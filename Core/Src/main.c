@@ -88,6 +88,8 @@ int main(void)
   /* Configure the system clock */
   SystemClock_Config();
 
+  while(1);
+
   /* USER CODE BEGIN SysInit */
 
   /* USER CODE END SysInit */
