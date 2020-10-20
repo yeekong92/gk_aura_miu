@@ -18,6 +18,7 @@ int main(void)
   /* Configure the system clock */
   SystemClock_Config();
 
+  SPI_Init();
   while (1)
   {
   }
