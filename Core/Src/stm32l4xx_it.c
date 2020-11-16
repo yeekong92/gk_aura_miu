@@ -190,14 +190,29 @@ void SysTick_Handler(void)
   /* USER CODE END SysTick_IRQn 1 */
 }
 
-/******************************************************************************/
-/* STM32L4xx Peripheral Interrupt Handlers                                    */
-/* Add here the Interrupt Handlers for the used peripherals.                  */
-/* For the available peripheral interrupt handler names,                      */
-/* please refer to the startup file (startup_stm32l4xx.s).                    */
-/******************************************************************************/
+/**
+  * @brief  This function handles DMA1 interrupt request.
+  * @param  None
+  * @retval None
+  */
+void SPI_TransactionCpltCallback(void);
+void DMA1_Channel3_IRQHandler(void)
+{
+	if(1== LL_DMA_IsActiveFlag_TC3(DMA1))
+	{
+		LL_DMA_ClearFlag_TC3(DMA1);
+		SPI_TransactionCpltCallback();
+	}
+	LL_DMA_ClearFlag_GI3(DMA1);/*global int flag also need to be cleared*/
+	//DEBUG_IF_Print("woken by DMA1_Channel3_IRQHandler.\r\n");
+}
 
-/* USER CODE BEGIN 1 */
-
-/* USER CODE END 1 */
+/**
+  * @brief  This function handles DMA1 interrupt request.
+  * @param  None
+  * @retval None
+  */
+void DMA1_Channel4_IRQHandler(void)
+{
+}
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

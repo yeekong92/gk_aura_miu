@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 #include "main.h"
+#include "eeprom.h"
 
 void SystemClock_Config(void);
 
@@ -18,7 +19,21 @@ int main(void)
   /* Configure the system clock */
   SystemClock_Config();
 
-  SPI_Init();
+  EEPROM_Init();//SPI_Init();
+
+  uint8_t buffer[256];
+	/* fetch the logs from eeprom*/
+  EEPROM_ReadJob(
+  		EEPROM_PARTITION_RADIO_LOG,
+  		(uint8_t *) buffer,
+			16,
+			0,
+  		5);//TODO: scrutinize this timeout value
+
+	do
+	{
+		EEPROM_Job();
+	}while(EEPROM_STATUS_BUSY== EEPROM_GetJobStatus());
   while (1)
   {
   }

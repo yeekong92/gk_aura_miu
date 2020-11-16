@@ -56,7 +56,6 @@ void EEPROM_Init(void)
 	/* CS pin */
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	//LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOB);
 	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
 
 	LL_GPIO_SetOutputPin(CS_EEPROM_GPIO_Port, CS_EEPROM_Pin);
@@ -74,16 +73,16 @@ void EEPROM_Init(void)
 
 void EEPROM_SetTimeout(uint16_t _seconds)
 {
-    uwTimeoutValue= RTC_GetSecondsTick()+ _seconds;
-    RTC_RequestSecondsTick(_seconds);
+//    uwTimeoutValue= RTC_GetSecondsTick()+ _seconds;
+//    RTC_RequestSecondsTick(_seconds);
 }
 
 bool EEPROM_IsTimeout(void)
 {
-    if(uwTimeoutValue<= RTC_GetSecondsTick())
-    {
-        return true;
-    }
+//    if(uwTimeoutValue<= RTC_GetSecondsTick())
+//    {
+//        return true;
+//    }
 
     return false;
 }
@@ -490,7 +489,7 @@ void EEPROM_Job(void)
             break;
 
         default:
-			MGT_FailsaveReboot();
+			//MGT_FailsaveReboot();
             break;
     }
 }

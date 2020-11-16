@@ -1,0 +1,64 @@
+/*
+ * utili.h
+ *
+ *  Created on: 7 Jul 2018
+ *      Author: muhammad.ahmad@georgekent.net
+ */
+
+#ifndef UTILI_H_
+#define UTILI_H_
+
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+#include <stdlib.h>
+#include "main.h"
+
+#define BYTE_TO_BINARY_PATTERN "%c%c%c%c%c%c%c%c"
+#define BYTE_TO_BINARY(byte)  \
+  (byte & 0x80 ? '1' : '0'), \
+  (byte & 0x40 ? '1' : '0'), \
+  (byte & 0x20 ? '1' : '0'), \
+  (byte & 0x10 ? '1' : '0'), \
+  (byte & 0x08 ? '1' : '0'), \
+  (byte & 0x04 ? '1' : '0'), \
+  (byte & 0x02 ? '1' : '0'), \
+  (byte & 0x01 ? '1' : '0')
+
+#define NIBBLE_TO_BINARY_PATTERN "%c%c%c%c"
+#define NIBBLE_TO_BINARY(byte)  \
+  (byte & 0x08 ? '1' : '0'), \
+  (byte & 0x04 ? '1' : '0'), \
+  (byte & 0x02 ? '1' : '0'), \
+  (byte & 0x01 ? '1' : '0')
+
+#define MAKEWORD(msb, lsb)                    ((uint16_t)( (((uint16_t)((uint8_t)(msb))) << 8) | ((uint8_t)(lsb))) )
+#define MAKELONG(val3, val2, val1, val0)      ((uint32_t)( (((uint32_t)((uint8_t)(val3))) << 24) | (((uint32_t)((uint8_t)(val2))) << 16) | (((uint32_t)((uint8_t)(val1))) << 8) | ((uint8_t)(val0))) )
+
+void UTILI_Init(void);
+bool UTILI_IsArrayTheSame(uint8_t *_array1, uint8_t *_array2, uint32_t _arrayLen);
+uint32_t UTILI_GetRandom(uint32_t _min, uint32_t _max);
+void UTILI_GetFloatString(float _floatValue, char *_floatString);
+uint8_t UTILI_BCDToBin(uint8_t _value);
+uint8_t UTILI_BinToBCD(uint8_t _value);
+uint32_t UTILI_BCDAddition(uint32_t _value1, uint32_t _value2);
+uint32_t UTILI_BCDSubstraction(uint32_t _value1, uint32_t _value2);
+void UTILI_HexStringToBytes(uint8_t *_bytes, char *_hexStr, uint16_t _len);
+void UTILI_usDelay(uint16_t _value);
+//uint8_t UTILI_GetMeterModel(Transmission_Typedef _transmissionType, float _literPerPulse, PULSE_CNTR_Mode _pulseCounterMode, char _band);
+uint16_t UTILI_GetChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len);
+uint8_t UTILI_GetCRC8(uint8_t _crc, uint8_t *_in, uint16_t _len);
+void UTILI_WaitRTCSync(void);
+uint32_t UTILI_100usTimeStamp(void);
+uint32_t UTILI_100usTimDiffFromNow(uint32_t t0);
+bool UTILI_100usIsTimeout(uint32_t _from, uint32_t _period);
+uint32_t UTILI_msTimeStamp(void);
+uint32_t UTILI_msTimDiffFromNow(uint32_t t0);
+bool UTILI_msIsTimeout(uint32_t _from, uint32_t _period);
+uint32_t UTILI_sTimeStamp(void);
+uint32_t UTILI_sTimDiffFromNow(uint32_t t0);
+bool UTILI_sIsTimeout(uint32_t _from, uint32_t _period);
+uint32_t UTILI_dayTimeStamp(void);
+uint16_t UTILI_minutesSinceMonthBegin(void);
+
+#endif /* UTILI_H_ */

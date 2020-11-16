@@ -1,0 +1,568 @@
+/*
+ * utili.c
+ *
+ *  Created on: 7 Jul 2018
+ *      Author: muhammad.ahmad@georgekent.net
+ */
+
+#include <string.h>
+#include <math.h>
+#include "utili.h"
+#include "time.h"
+//#include "rtc.h"
+//#include "printf.h"
+//#include "pulse_cntr.h"
+//#include "transmission.h"
+#define tfp_sprintf(...)
+
+void UTILI_Init(void)
+{
+	uint32_t _seed= 0;
+
+	_seed^= LL_GetUID_Word0();
+	_seed^= LL_GetUID_Word1();
+	_seed^= LL_GetUID_Word2();
+	_seed^= UTILI_msTimeStamp();
+
+	srand(_seed);/*set random seed once*/
+}
+
+bool UTILI_IsArrayTheSame(uint8_t *_array1, uint8_t *_array2, uint32_t _arrayLen)
+{
+	for(int i= 0; i< _arrayLen; i++)
+	{
+		if(_array1[i]!= _array2[i])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+uint32_t UTILI_GetRandom(uint32_t _min, uint32_t _max)
+{
+	return (_min+ (rand()% ((_max- _min)+ 1)));
+}
+
+void UTILI_GetFloatString(float _floatValue, char *_floatString)
+{
+	_floatString[0]= '\0';/*reset string*/
+	int32_t _floatInteger= (int32_t)_floatValue;
+	float	_floatRemainder_f= 	    fabs(_floatValue)- (abs(_floatInteger)/1.0);
+	uint32_t	_floatRemainder_i= 	(uint32_t)((fabs(_floatValue)- abs(_floatInteger))* 100000);
+	while((0== (_floatRemainder_i% 10))&& (0!= _floatRemainder_i))
+	{
+		_floatRemainder_i/= 10;/*remove trailing zero*/
+	}
+	uint8_t _noOfLeadingZeroes= 0;
+
+	if(0!= _floatRemainder_f)
+	{
+		for(float _i= 0.1; _i> 0.00000001; _i/= 10)
+		{
+			if(_i> _floatRemainder_f)
+			{
+				_noOfLeadingZeroes++;
+			}
+			else
+			{
+				break;
+			}
+		}
+	}
+
+	if(0== _noOfLeadingZeroes)
+	{
+		tfp_sprintf(_floatString, "%d.%u", _floatInteger, _floatRemainder_i);
+	}
+	else
+	{
+		tfp_sprintf(_floatString, "%d.", _floatInteger);
+		uint8_t _currentLen= strlen(_floatString);
+		for(int _i= 0; _i<_noOfLeadingZeroes; _i++)
+		{
+			if(32!= _currentLen)
+			{
+				_floatString[_currentLen++]= '0';
+			}
+		}
+		tfp_sprintf(_floatString+ _currentLen, "%u", _floatRemainder_i);
+	}
+}
+
+uint8_t UTILI_BCDToBin(uint8_t _value)
+{
+	return (uint8_t)(((uint8_t)((_value) & (uint8_t)0xF0U) >> (uint8_t)0x4U) * 10U + ((_value) & (uint8_t)0x0FU));
+}
+
+uint8_t UTILI_BinToBCD(uint8_t _value)
+{
+	return (uint8_t)((((_value) / 10U) << 4U) | ((_value) % 10U));
+}
+
+uint32_t UTILI_BCDAddition(uint32_t _value1, uint32_t _value2)
+{
+	/*refer http://homepage.divms.uiowa.edu/~jones/bcd/bcd.html*/
+    /*
+     *add(a,b)
+       t1 = a + 0x06666666
+       t2 = t1 + b
+       t3 = t1 ^ b
+       t4 = t2 ^ t3
+       t5 = ~t4 & 0x11111110
+       t6 = (t5 >> 2) | (t5 >> 3)
+       return t2 - t6
+      */
+	uint32_t _t;
+
+	_value1+= 0x06666666;
+	_t= _value1+ _value2;
+	_value2^= _value1^ _t;
+	_value2= (~_value2& 0x11111110)>> 3;
+	_value2|= _value2* 2;
+
+	return (_t- _value2);
+}
+
+uint32_t UTILI_BCDSubstraction(uint32_t _value1, uint32_t _value2)
+{
+	/*refer http://homepage.divms.uiowa.edu/~jones/bcd/bcd.html*/
+    /*10's complement addition should be used for substraction.
+     *tencomp(a)
+       t1 = 0xF9999999 - a
+       return add( t1, 0x00000001 )
+      */
+	uint32_t _tenComplement;
+
+	_tenComplement= 0xF9999999- _value2;
+	_tenComplement= UTILI_BCDAddition(_tenComplement, 0x00000001);
+
+	return UTILI_BCDAddition(_value1, _tenComplement);
+}
+
+void UTILI_HexStringToBytes(uint8_t *_bytes, char *_hexStr, uint16_t _len)
+{
+	for(int i= 0, j= 0; i< (_len* 2); i+=2, j++)
+	{
+		_bytes[j]=  ((_hexStr[i]> '9')? (_hexStr[i]>= 'a')? (_hexStr[i]- 'a')+ 10: (_hexStr[i]- 'A')+ 10: _hexStr[i]- '0')<< 4;
+		_bytes[j]|= (_hexStr[i+ 1]> '9')? (_hexStr[i+ 1]>= 'a')? (_hexStr[i+ 1]- 'a')+ 10: (_hexStr[i+ 1]- 'A')+ 10: _hexStr[i+ 1]- '0';
+	}
+    return;
+}
+
+void UTILI_usDelay(uint16_t _value)
+{
+	uint32_t _multiplier= SystemCoreClock/ 1000000;/*assuming clock in Mhz range*/
+
+	for(int i= 0; i< (_value* _multiplier); i++)
+	{
+		__NOP();
+	}
+}
+
+#ifdef NBIOT
+uint8_t UTILI_GetMeterModel(Transmission_Typedef _transmissionType, float _literPerPulse, PULSE_CNTR_Mode _pulseCounterMode, char _band)
+{
+	uint8_t _meterModelIndex= 0;
+
+	switch(_pulseCounterMode)
+	{
+		case REED_SW:
+			if(0.5== _literPerPulse)
+			{
+				_meterModelIndex= 0x00;
+			}
+			else if(5== _literPerPulse)
+			{
+				_meterModelIndex= 0x01;
+			}
+			break;
+		case ELSTER_PR6:
+			if(1== _literPerPulse)
+			{
+				_meterModelIndex= 0x05;
+			}
+			else if(10== _literPerPulse)
+			{
+				_meterModelIndex= 0x06;
+			}
+			break;
+		case LCSENSE:
+			if(1== _literPerPulse)
+			{
+				_meterModelIndex= 0x07;
+			}
+			break;
+		case MAGSENSE2w:
+		case MAGSENSE2:
+		case MAGSENSE2i:
+			if(0.25== _literPerPulse)
+			{
+				_meterModelIndex= 0x02;
+			}
+			else if(2.5== _literPerPulse)
+			{
+				_meterModelIndex= 0x03;
+			}
+			break;
+		case MAGSENSE1:
+			break;
+		case ELSTER_PR7:
+			if(100== _literPerPulse)
+			{
+				_meterModelIndex= 0x04;
+			}
+			break;
+		default:
+			break;
+	}
+
+	if(TRANSMISSION_NBIOT== _transmissionType)
+	{
+		if('5'== _band)
+		{
+			_meterModelIndex|= 0x20;
+		}
+		else //if('8'== _band)
+		{
+			_meterModelIndex|= 0x10;
+		}
+	}
+
+	return _meterModelIndex;
+}
+#endif
+
+/**
+ * This checksum can be verified by the following site:
+ * website: https://crccalc.com/
+ * data: 0050002089980008
+ * input type: Hex
+ * type: CRC-16/ARC
+ * poly: 0x8005
+ * init: 0x0000
+ * result: 0xB77B
+ */
+#define POLY 0xa001
+uint16_t UTILI_GetChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len)
+{
+    while (_len--)
+    {
+    	_crc ^= *_buf++;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    }
+    return _crc;
+}
+
+/*
+This code is from Colin O'Flynn - Copyright (c) 2002.
+Modified to suit UTILI style.
+*/
+#define CRC8POLY    0x18              //0X18 = X^8+X^5+X^4+X^0
+uint8_t UTILI_GetCRC8(uint8_t _crc, uint8_t *_in, uint16_t _len)
+{
+	uint8_t  _data;
+	uint8_t  _bitCtr;
+	uint8_t  _feedbackBit;
+
+	for(int i= 0; i< _len; i++)
+	{
+		_data= _in[i];
+		_bitCtr= 8;
+
+		do
+		{
+			_feedbackBit= (_crc^ _data)& 0x01;
+
+			if(_feedbackBit== 0x01)
+			{
+				_crc= _crc^ CRC8POLY;
+			}
+			_crc= (_crc>> 1)& 0x7F;
+			if(_feedbackBit== 0x01)
+			{
+				_crc= _crc| 0x80;
+			}
+
+			_data= _data>> 1;
+			_bitCtr--;
+		}while(_bitCtr> 0);
+	}
+	return _crc;
+}
+
+static bool UTILI_isLeapYear(uint16_t _year)
+{
+    return (((_year% 4)== 0)&& ((_year% 100)!= 0)) || ((_year% 400)== 0);
+}
+
+static uint16_t UTILI_daysInYear(uint8_t _day, uint8_t _mon, uint16_t _year)
+{
+    static const uint16_t _days[2][13]=
+    {
+        {0, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334},
+        {0, 0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335}
+    };
+    uint8_t _leap= (true== UTILI_isLeapYear(_year))? 1: 0;
+
+    return _days[_leap][_mon]+ _day;
+}
+
+uint16_t UTILI_GetDays(void)
+{
+	uint8_t _day= 	UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC));
+	uint8_t _month= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC));
+	uint8_t _year= 	UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC));
+
+	return UTILI_daysInYear(_day, _month, 2000+ _year);
+}
+
+void UTILI_WaitRTCSync(void)
+{
+	__IO uint32_t _timeout= 500;
+	while((0U!= _timeout)&& (0== LL_RTC_IsActiveFlag_RS(RTC)))/*wait for sync*/
+	{
+		_timeout-= (1U== LL_SYSTICK_IsActiveCounterFlag())? 1: 0;/*every systick*/
+	}
+
+	if(0== _timeout)
+	{
+		/*this works only second round. TODO:investigate why*/
+		LL_RTC_DisableWriteProtection(RTC); /* Disable the write protection for RTC registers */
+		if (LL_RTC_EnterInitMode(RTC) != ERROR)
+		{
+			LL_RTC_DisableInitMode(RTC);
+		}
+		LL_RTC_EnableWriteProtection(RTC);/* Enable the write protection for RTC registers */
+	}
+}
+
+uint32_t UTILI_100usTimeStamp(void)
+{
+	UTILI_WaitRTCSync();/*wait for sync*/
+
+	/*TODO: optimize this if needed*/
+	__IO float _subseconds= (LL_RTC_GetSynchPrescaler(RTC)- LL_RTC_TIME_GetSubSecond(RTC))/ ((LL_RTC_GetSynchPrescaler(RTC)+ 1)/ 1.0);
+	uint32_t _sec= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC));
+	uint32_t _min= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC));
+	uint32_t _hour= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC));
+	uint32_t _day= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC));
+	uint32_t _month= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC));
+	uint32_t _year= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC));
+	uint32_t _daysInYear= UTILI_daysInYear(_day, _month, 2000+ _year);
+	_year+= 100;
+
+	uint32_t  _timestamp;
+	_timestamp= _sec;
+	_timestamp+= (_min* 60);
+	_timestamp+= (_hour* 3600);
+	_timestamp+= (_daysInYear* 86400);
+	_timestamp+= ((_year-70)* 31536000);
+	_timestamp+= (((_year-69)/4)* 86400);
+	_timestamp-= (((_year-1)/100)* 86400);
+	_timestamp+= (((_year+299)/400)* 86400);
+
+	_timestamp*= 10000;/*seconds to 100us*/
+	_timestamp+= (_subseconds* 10000.0);/*seconds to 100us*/
+
+	return _timestamp;
+}
+
+uint32_t UTILI_100usTimDiffFromNow(uint32_t t0)
+{
+	uint32_t _now= UTILI_100usTimeStamp();
+	uint32_t _timeDiff;
+
+	if(_now< t0)
+	{
+	/*
+		case in which the current now is after the 32 bits max
+				_t0       2^32|0        now
+		---------|------------|----------|----
+		*/
+		_timeDiff= (0xffffffff- t0+ _now);
+	}
+	else
+	{
+		_timeDiff= (_now- t0);/* else return the simple difference */
+	}
+
+	return _timeDiff;
+}
+
+bool UTILI_100usIsTimeout(uint32_t _from, uint32_t _period)
+{
+	uint32_t _timDiffFromNow= UTILI_100usTimDiffFromNow(_from);
+
+	if(_timDiffFromNow>= _period)
+	{
+		RTC_ConfigureWakeupTimerInMs(0);
+		return true;
+	}
+	else
+	{
+		RTC_ConfigureWakeupTimerInMs((_period- _timDiffFromNow)/ 10);
+	}
+
+	return false;
+}
+
+uint32_t UTILI_msTimeStamp(void)
+{
+	return (UTILI_100usTimeStamp()/ 10);
+}
+
+uint32_t UTILI_msTimDiffFromNow(uint32_t t0)
+{
+	uint32_t _now= UTILI_msTimeStamp();
+	uint32_t _timeDiff;
+
+	if(_now< t0)
+	{
+	/*
+		case in which the current now is after the 32 bits max
+				_t0       2^32|0        now
+		---------|------------|----------|----
+		*/
+		_timeDiff= (0xffffffff- t0+ _now);
+	}
+	else
+	{
+		_timeDiff= (_now- t0);/* else return the simple difference */
+	}
+
+	return _timeDiff;
+}
+
+bool UTILI_msIsTimeout(uint32_t _from, uint32_t _period)
+{
+	uint32_t _timDiffFromNow= UTILI_msTimDiffFromNow(_from);
+
+	if(_timDiffFromNow>= _period)
+	{
+		RTC_ConfigureWakeupTimerInMs(0);
+		return true;
+	}
+	else
+	{
+		RTC_ConfigureWakeupTimerInMs(_period- _timDiffFromNow);
+	}
+
+	return false;
+}
+
+uint32_t UTILI_sTimeStamp(void)
+{
+	UTILI_WaitRTCSync();/*wait for sync*/
+
+	/*TODO: optimize this if needed*/
+	uint32_t _sec= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC));
+	uint32_t _min= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC));
+	uint32_t _hour= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC));
+	uint32_t _day= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC));
+	uint32_t _month= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC));
+	uint32_t _year= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC));
+	uint32_t _daysInYear= UTILI_daysInYear(_day, _month, 2000+ _year);
+	_year+= 100;
+
+	uint32_t  _timestamp;
+	_timestamp= _sec;
+	_timestamp+= (_min* 60);
+	_timestamp+= (_hour* 3600);
+	_timestamp+= (_daysInYear* 86400);
+	_timestamp+= ((_year-70)* 31536000);
+	_timestamp+= (((_year-69)/4)* 86400);
+	_timestamp-= (((_year-1)/100)* 86400);
+	_timestamp+= (((_year+299)/400)* 86400);
+
+	return _timestamp;
+}
+
+uint32_t UTILI_sTimDiffFromNow(uint32_t t0)
+{
+	uint32_t _now= UTILI_sTimeStamp();
+	uint32_t _timeDiff;
+
+	if(_now< t0)
+	{
+	/*
+		case in which the current now is after the 32 bits max
+				_t0       2^32|0        now
+		---------|------------|----------|----
+		*/
+		_timeDiff= (0xffffffff- t0+ _now);
+	}
+	else
+	{
+		_timeDiff= (_now- t0);/* else return the simple difference */
+	}
+
+	return _timeDiff;
+}
+
+bool UTILI_sIsTimeout(uint32_t _from, uint32_t _period)
+{
+	uint32_t _timDiffFromNow= UTILI_sTimDiffFromNow(_from);
+
+	if(_timDiffFromNow>= _period)
+	{
+		RTC_ConfigureWakeupTimerInMs(0);
+		return true;
+	}
+	else
+	{
+		RTC_ConfigureWakeupTimerInMs((_period- _timDiffFromNow)* 1000);
+	}
+
+	return false;
+}
+
+uint32_t UTILI_dayTimeStamp(void)/*this is wrong, should get numbers of days isntead of zeroing hr/min/sec, need to resync with wmbus mobile in the future*/
+{
+	UTILI_WaitRTCSync();/*wait for sync*/
+
+	/*TODO: optimize this if needed*/
+	float _subseconds= 0;
+	uint8_t _sec= 0;
+	uint8_t _min= 0;
+	uint8_t _hour= 0;
+	uint8_t _day= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC));
+#if WMBUS_USE_BUG_ENCRYPT == 1
+	uint8_t _month= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC))- 1;
+#else
+	uint8_t _month= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC));
+#endif
+	uint8_t _year= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC));
+	uint16_t _daysInYear= UTILI_daysInYear(_day, _month, 2000+ _year);
+	_year+= 100;
+
+	uint32_t  _timestamp= _sec + _min*60 + _hour*3600 + _daysInYear*86400 +
+		    (_year-70)*31536000 + ((_year-69)/4)*86400 -
+		    ((_year-1)/100)*86400 + ((_year+299)/400)*86400;
+
+	_timestamp*= 10000;/*seconds to 100us*/
+	_timestamp+= (_subseconds* 10000.0);/*seconds to 100us*/
+
+	return _timestamp;
+}
+
+uint16_t UTILI_minutesSinceMonthBegin(void)
+{
+	UTILI_WaitRTCSync();/*wait for sync*/
+
+	/*TODO: optimize this if needed*/
+	uint8_t _min= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC));
+	uint8_t _hour= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC));
+	uint8_t _day= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC));
+
+	return _min + _hour*60 + _day*60*24;
+}
+
