@@ -6,37 +6,42 @@
  */
 #include "main.h"
 #include "eeprom.h"
+#include "lptim2.h"
 
 void SystemClock_Config(void);
 
 int main(void)
 {
-  /* MCU Configuration--------------------------------------------------------*/
-  LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
-  LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
-  NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
+	/* MCU Configuration--------------------------------------------------------*/
+	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
+	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
+	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
-  /* Configure the system clock */
-  SystemClock_Config();
+	/* Configure the system clock */
+	SystemClock_Config();
 
-  EEPROM_Init();//SPI_Init();
+	EEPROM_Init();//SPI_Init();
 
-  uint8_t buffer[256];
+	uint8_t buffer[256];
 	/* fetch the logs from eeprom*/
-  EEPROM_ReadJob(
-  		EEPROM_PARTITION_RADIO_LOG,
-  		(uint8_t *) buffer,
+	EEPROM_ReadJob(
+		EEPROM_PARTITION_RADIO_LOG,
+		(uint8_t *) buffer,
 			16,
 			0,
-  		5);//TODO: scrutinize this timeout value
+		5);//TODO: scrutinize this timeout value
 
 	do
 	{
 		EEPROM_Job();
 	}while(EEPROM_STATUS_BUSY== EEPROM_GetJobStatus());
-  while (1)
-  {
-  }
+
+	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
+	LPTIM2_Init();
+	LPTIM2_Sleep(NoTask_TaskId, 3000);
+	while (1)
+	{
+	}
 }
 
 /**

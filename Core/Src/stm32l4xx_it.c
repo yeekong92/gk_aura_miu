@@ -215,4 +215,45 @@ void DMA1_Channel3_IRQHandler(void)
 void DMA1_Channel4_IRQHandler(void)
 {
 }
+
+void LPTIM2_EventCallback(void);
+/**
+* @brief  This function handles LPTIM2 interrupts.
+* @param  None
+* @retval None
+*/
+void LPTIM2_IRQHandler(void)
+{
+  if(LL_LPTIM_IsActiveFlag_CMPM(LPTIM2) == 1)
+  {
+    LL_LPTIM_ClearFLAG_CMPM(LPTIM2);
+
+    LPTIM2_EventCallback();
+  }
+
+}
+
+void RTC_WKUP_EventCallback(void);
+/**
+  * Brief   This function handles RTC interrupt request.
+  * Param   None
+  * Retval  None
+  */
+void RTC_WKUP_IRQHandler(void)
+{
+  /* Check WUT flag */
+  if(LL_RTC_IsActiveFlag_WUT(RTC) == 1)
+  {
+    LL_RTC_ClearFlag_WUT(RTC); /* Reset Wake up flag */
+    LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_20);/* clear exti line 20 flag */
+
+    RTC_WKUP_EventCallback();
+  }
+  else
+  {
+    /* Disable RTC_IRQn */
+    NVIC_DisableIRQ(RTC_WKUP_IRQn);
+  }
+}
+
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

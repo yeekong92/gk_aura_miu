@@ -28,51 +28,42 @@ extern "C" {
 #endif
 
 /* Includes ------------------------------------------------------------------*/
-#include "stm32l4xx_ll_dac.h"
 #include "stm32l4xx.h"
+#include "stm32l4xx_ll_dac.h"
 #include "stm32l4xx_ll_i2c.h"
 #include "stm32l4xx_ll_crs.h"
 #include "stm32l4xx_ll_rcc.h"
 #include "stm32l4xx_ll_bus.h"
 #include "stm32l4xx_ll_system.h"
 #include "stm32l4xx_ll_exti.h"
+#include "stm32l4xx_ll_rtc.h"
 #include "stm32l4xx_ll_cortex.h"
 #include "stm32l4xx_ll_utils.h"
 #include "stm32l4xx_ll_pwr.h"
 #include "stm32l4xx_ll_dma.h"
 #include "stm32l4xx_ll_spi.h"
 #include "stm32l4xx_ll_gpio.h"
+#include "stm32l4xx_ll_lptim.h"
 
 #if defined(USE_FULL_ASSERT)
 #include "stm32_assert.h"
 #endif /* USE_FULL_ASSERT */
 
-/* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */
-
-/* USER CODE END Includes */
-
-/* Exported types ------------------------------------------------------------*/
-/* USER CODE BEGIN ET */
-
-/* USER CODE END ET */
-
-/* Exported constants --------------------------------------------------------*/
-/* USER CODE BEGIN EC */
-
-/* USER CODE END EC */
-
-/* Exported macro ------------------------------------------------------------*/
-/* USER CODE BEGIN EM */
-
-/* USER CODE END EM */
-
-/* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
-/* USER CODE BEGIN EFP */
+#ifndef NVIC_PRIORITYGROUP_0
 
-/* USER CODE END EFP */
+#define NVIC_PRIORITYGROUP_0         ((uint32_t)0x00000007) /*!< 0 bit  for pre-emption priority,
+                                                                 4 bits for subpriority */
+#define NVIC_PRIORITYGROUP_1         ((uint32_t)0x00000006) /*!< 1 bit  for pre-emption priority,
+                                                                 3 bits for subpriority */
+#define NVIC_PRIORITYGROUP_2         ((uint32_t)0x00000005) /*!< 2 bits for pre-emption priority,
+                                                                 2 bits for subpriority */
+#define NVIC_PRIORITYGROUP_3         ((uint32_t)0x00000004) /*!< 3 bits for pre-emption priority,
+                                                                 1 bit  for subpriority */
+#define NVIC_PRIORITYGROUP_4         ((uint32_t)0x00000003) /*!< 4 bits for pre-emption priority,
+                                                                 0 bit  for subpriority */
+#endif
 
 /* Private defines -----------------------------------------------------------*/
 #define TAMPER_IN_Pin 				LL_GPIO_PIN_13
@@ -120,21 +111,29 @@ void Error_Handler(void);
 #define PWR_EXT_PULSER_Pin 			LL_GPIO_PIN_8
 #define PWR_EXT_PULSER_GPIO_Port 	GPIOB
 
-#ifndef NVIC_PRIORITYGROUP_0
-#define NVIC_PRIORITYGROUP_0         ((uint32_t)0x00000007) /*!< 0 bit  for pre-emption priority,
-                                                                 4 bits for subpriority */
-#define NVIC_PRIORITYGROUP_1         ((uint32_t)0x00000006) /*!< 1 bit  for pre-emption priority,
-                                                                 3 bits for subpriority */
-#define NVIC_PRIORITYGROUP_2         ((uint32_t)0x00000005) /*!< 2 bits for pre-emption priority,
-                                                                 2 bits for subpriority */
-#define NVIC_PRIORITYGROUP_3         ((uint32_t)0x00000004) /*!< 3 bits for pre-emption priority,
-                                                                 1 bit  for subpriority */
-#define NVIC_PRIORITYGROUP_4         ((uint32_t)0x00000003) /*!< 4 bits for pre-emption priority,
-                                                                 0 bit  for subpriority */
-#endif
-/* USER CODE BEGIN Private defines */
+#define MAIN_CFG_PULSE_CNTR_PRIORITY 	1
+#define MAIN_CFG_EXTI_PRIORITY 			2
+#define MAIN_CFG_EEPROM_PRIORITY 		2
+#define MAIN_CFG_NBIOT_PRIORITY 		2
+#define MAIN_CFG_WMBUS_PRIORITY			2
+#define MAIN_CFG_NFC_PRIORITY 			2
+#define MAIN_CFG_RTC_PRIORITY 			1
+#define MAIN_CFG_SYSTIC_PRIORITY 		0
 
-/* USER CODE END Private defines */
+typedef enum
+{
+	NoTask_TaskId= 0,
+	Pulse_Cntr_TaskId,
+	Exti_TaskId,
+	Meter_Log_TaskId,
+	Nbiot_TaskId,
+	Nbiot_MsgReply_SubTaskId,/*this is actually a subtask*/
+	Nfc_TaskId,
+	Rtc_TaskId,
+	Msg_TaskId,
+	Wmbus_TaskId,
+	MAX_TASKID
+}TaskID_TypeDef;
 
 #ifdef __cplusplus
 }
