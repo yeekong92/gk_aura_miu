@@ -216,7 +216,8 @@ void DMA1_Channel4_IRQHandler(void)
 {
 }
 
-void LPTIM2_EventCallback(void);
+void LPTIM2_ARRM_EventCallback(void);
+void LPTIM2_CMPM_EventCallback(void);
 /**
 * @brief  This function handles LPTIM2 interrupts.
 * @param  None
@@ -224,13 +225,17 @@ void LPTIM2_EventCallback(void);
 */
 void LPTIM2_IRQHandler(void)
 {
-  if(LL_LPTIM_IsActiveFlag_CMPM(LPTIM2) == 1)
-  {
-    LL_LPTIM_ClearFLAG_CMPM(LPTIM2);
+	if(LL_LPTIM_IsActiveFlag_ARRM(LPTIM2) == 1)
+	{
+		LL_LPTIM_ClearFLAG_ARRM(LPTIM2);
+		LPTIM2_ARRM_EventCallback();
+	}
 
-    LPTIM2_EventCallback();
-  }
-
+	if(LL_LPTIM_IsActiveFlag_CMPM(LPTIM2) == 1)
+	{
+		LL_LPTIM_ClearFLAG_CMPM(LPTIM2);
+		LPTIM2_CMPM_EventCallback();
+	}
 }
 
 void RTC_WKUP_EventCallback(void);

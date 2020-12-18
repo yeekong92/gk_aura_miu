@@ -129,7 +129,7 @@ void RTC_WKUP_EventCallback(void)
 	RTC_WKUP_SetMs(ulWKUPCurrRequest);
 }
 
-void RTC_WKUP_Sleep(TaskID_TypeDef _taskId, uint32_t _periodMs)
+void RTC_WKUP_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 {
 }
 

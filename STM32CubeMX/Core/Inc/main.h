@@ -28,6 +28,7 @@ extern "C" {
 #endif
 
 /* Includes ------------------------------------------------------------------*/
+#include "stm32l4xx_hal.h"
 #include "stm32l4xx_ll_dac.h"
 #include "stm32l4xx.h"
 #include "stm32l4xx_ll_i2c.h"
@@ -42,10 +43,6 @@ extern "C" {
 #include "stm32l4xx_ll_dma.h"
 #include "stm32l4xx_ll_spi.h"
 #include "stm32l4xx_ll_gpio.h"
-
-#if defined(USE_FULL_ASSERT)
-#include "stm32_assert.h"
-#endif /* USE_FULL_ASSERT */
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -81,6 +78,8 @@ void Error_Handler(void);
 #define TILT_IN_GPIO_Port GPIOA
 #define P_UP_PWR_2_Pin LL_GPIO_PIN_1
 #define P_UP_PWR_2_GPIO_Port GPIOA
+#define LC_2_Pin LL_GPIO_PIN_3
+#define LC_2_GPIO_Port GPIOA
 #define DAC_OUT_Pin LL_GPIO_PIN_4
 #define DAC_OUT_GPIO_Port GPIOA
 #define SPI_NSS_Pin LL_GPIO_PIN_0
@@ -95,34 +94,22 @@ void Error_Handler(void);
 #define NFC_BUSY_GPIO_Port GPIOB
 #define NFC_PWR_Pin LL_GPIO_PIN_15
 #define NFC_PWR_GPIO_Port GPIOB
+#define SER_DBG_TX_Pin LL_GPIO_PIN_9
+#define SER_DBG_TX_GPIO_Port GPIOA
 #define PWR_BY_MAG_Pin LL_GPIO_PIN_11
 #define PWR_BY_MAG_GPIO_Port GPIOA
 #define P_UP_PWR_3_Pin LL_GPIO_PIN_12
 #define P_UP_PWR_3_GPIO_Port GPIOA
 #define P_UP_PWR_1_Pin LL_GPIO_PIN_15
 #define P_UP_PWR_1_GPIO_Port GPIOA
-#define PWR_CTRL_Pin LL_GPIO_PIN_3
-#define PWR_CTRL_GPIO_Port GPIOB
+#define ADC_EN_CIRUIT_FLOAT_Pin LL_GPIO_PIN_3
+#define ADC_EN_CIRUIT_FLOAT_GPIO_Port GPIOB
 #define LC_1_Pin LL_GPIO_PIN_4
 #define LC_1_GPIO_Port GPIOB
 #define NB_IOT_RESET_Pin LL_GPIO_PIN_5
 #define NB_IOT_RESET_GPIO_Port GPIOB
 #define LC_3_Pin LL_GPIO_PIN_6
 #define LC_3_GPIO_Port GPIOB
-#define PWR_EXT_PULSER_Pin LL_GPIO_PIN_8
-#define PWR_EXT_PULSER_GPIO_Port GPIOB
-#ifndef NVIC_PRIORITYGROUP_0
-#define NVIC_PRIORITYGROUP_0         ((uint32_t)0x00000007) /*!< 0 bit  for pre-emption priority,
-                                                                 4 bits for subpriority */
-#define NVIC_PRIORITYGROUP_1         ((uint32_t)0x00000006) /*!< 1 bit  for pre-emption priority,
-                                                                 3 bits for subpriority */
-#define NVIC_PRIORITYGROUP_2         ((uint32_t)0x00000005) /*!< 2 bits for pre-emption priority,
-                                                                 2 bits for subpriority */
-#define NVIC_PRIORITYGROUP_3         ((uint32_t)0x00000004) /*!< 3 bits for pre-emption priority,
-                                                                 1 bit  for subpriority */
-#define NVIC_PRIORITYGROUP_4         ((uint32_t)0x00000003) /*!< 4 bits for pre-emption priority,
-                                                                 0 bit  for subpriority */
-#endif
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */

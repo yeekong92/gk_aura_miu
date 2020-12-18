@@ -7,6 +7,7 @@
 #include "main.h"
 #include "eeprom.h"
 #include "lptim2.h"
+#include "dbg.h"
 
 void SystemClock_Config(void);
 
@@ -20,6 +21,7 @@ int main(void)
 	/* Configure the system clock */
 	SystemClock_Config();
 
+	MGT_Init();
 	EEPROM_Init();//SPI_Init();
 
 	uint8_t buffer[256];
@@ -38,9 +40,12 @@ int main(void)
 
 	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
 	LPTIM2_Init();
-	LPTIM2_Sleep(NoTask_TaskId, 3000);
+	DBG_Init();
+	DBG_Print("Running in Main. \r\n");
 	while (1)
 	{
+		DBG_Task();
+		MGT_Task();
 	}
 }
 
@@ -67,14 +72,31 @@ void SystemClock_Config(void)
   LL_RCC_MSI_SetRange(LL_RCC_MSIRANGE_6);
   LL_RCC_MSI_SetCalibTrimming(16);
   LL_PWR_EnableBkUpAccess();
-  LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
-  LL_RCC_LSE_Enable();
 
-   /* Wait till LSE is ready */
-  while(LL_RCC_LSE_IsReady() != 1)
+//  LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
+//  LL_RCC_LSE_Enable();
+//
+//  /* Wait till LSE is ready */
+// while(LL_RCC_LSE_IsReady() != 1)
+// {
+//
+// }
+  if(0== LL_RCC_LSE_IsReady())
   {
+    LL_RCC_ForceBackupDomainReset();
+    LL_RCC_ReleaseBackupDomainReset();
+    LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
+    LL_RCC_LSE_Enable();
+    while(1!= LL_RCC_LSE_IsReady())
+    {
+    }
+    LL_RCC_SetRTCClockSource(LL_RCC_RTC_CLKSOURCE_LSE);
 
+    /*##-3- Enable RTC peripheral Clocks #######################################*/
+    /* Enable RTC Clock */
+    LL_RCC_EnableRTC();
   }
+
   LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_MSI);
 
    /* Wait till System clock is ready */
@@ -112,7 +134,7 @@ void MX_GPIO_Init(void)
 
   /**/
   LL_GPIO_ResetOutputPin(GPIOB, /*SPI_NSS_Pin|*/PWR_EN_RADIO_Pin|NB_IOT_RESET_Pin|PWR_EN_Pin
-                          |NFC_PWR_Pin|PWR_CTRL_Pin|LC_1_Pin|LC_2_LPTIM_IN_Pin
+                          |NFC_PWR_Pin|SER_DBG_TX_Pin|LC_1_Pin|LC_2_LPTIM_IN_Pin
                           |LC_3_Pin|PWR_EXT_PULSER_Pin);
 
   /**/
@@ -152,7 +174,7 @@ void MX_GPIO_Init(void)
 
   /**/
   GPIO_InitStruct.Pin = /*SPI_NSS_Pin|*/PWR_EN_RADIO_Pin|NB_IOT_RESET_Pin|PWR_EN_Pin
-                          |NFC_PWR_Pin|PWR_CTRL_Pin|LC_1_Pin|LC_2_LPTIM_IN_Pin
+                          |NFC_PWR_Pin|SER_DBG_TX_Pin|LC_1_Pin|LC_2_LPTIM_IN_Pin
                           |LC_3_Pin|PWR_EXT_PULSER_Pin;
   GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
   GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;

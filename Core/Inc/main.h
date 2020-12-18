@@ -44,6 +44,10 @@ extern "C" {
 #include "stm32l4xx_ll_spi.h"
 #include "stm32l4xx_ll_gpio.h"
 #include "stm32l4xx_ll_lptim.h"
+#include "stm32l4xx_ll_usart.h"
+
+#include "mgt.h"
+#include "utili.h"
 
 #if defined(USE_FULL_ASSERT)
 #include "stm32_assert.h"
@@ -80,6 +84,10 @@ void Error_Handler(void);
 #define SPI_MOSI_GPIO_Port 			GPIOA
 #define SPI_CLK_Pin 				LL_GPIO_PIN_5
 #define SPI_CLK_GPIO_Port 			GPIOA
+#define I2C_SDA_Pin 				LL_GPIO_PIN_10
+#define I2C_SDA_GPIO_Port 			GPIOA
+#define I2C_SCL_Pin 				LL_GPIO_PIN_8
+#define I2C_SCL_GPIO_Port 			GPIOB
 #define CS_EEPROM_Pin 				LL_GPIO_PIN_0
 #define CS_EEPROM_GPIO_Port 		GPIOB
 #define VBATT_ADC_Pin 				LL_GPIO_PIN_1
@@ -100,8 +108,8 @@ void Error_Handler(void);
 #define P_UP_PWR_3_GPIO_Port 		GPIOA
 #define P_UP_PWR_1_Pin 				LL_GPIO_PIN_15
 #define P_UP_PWR_1_GPIO_Port 		GPIOA
-#define PWR_CTRL_Pin 				LL_GPIO_PIN_3
-#define PWR_CTRL_GPIO_Port 			GPIOB
+#define SER_DBG_TX_Pin 				LL_GPIO_PIN_9
+#define SER_DBG_TX_GPIO_Port 		GPIOA
 #define LC_1_Pin 					LL_GPIO_PIN_4
 #define LC_1_GPIO_Port 				GPIOB
 #define LC_2_LPTIM_IN_Pin 			LL_GPIO_PIN_5
@@ -110,30 +118,6 @@ void Error_Handler(void);
 #define LC_3_GPIO_Port 				GPIOB
 #define PWR_EXT_PULSER_Pin 			LL_GPIO_PIN_8
 #define PWR_EXT_PULSER_GPIO_Port 	GPIOB
-
-#define MAIN_CFG_PULSE_CNTR_PRIORITY 	1
-#define MAIN_CFG_EXTI_PRIORITY 			2
-#define MAIN_CFG_EEPROM_PRIORITY 		2
-#define MAIN_CFG_NBIOT_PRIORITY 		2
-#define MAIN_CFG_WMBUS_PRIORITY			2
-#define MAIN_CFG_NFC_PRIORITY 			2
-#define MAIN_CFG_RTC_PRIORITY 			1
-#define MAIN_CFG_SYSTIC_PRIORITY 		0
-
-typedef enum
-{
-	NoTask_TaskId= 0,
-	Pulse_Cntr_TaskId,
-	Exti_TaskId,
-	Meter_Log_TaskId,
-	Nbiot_TaskId,
-	Nbiot_MsgReply_SubTaskId,/*this is actually a subtask*/
-	Nfc_TaskId,
-	Rtc_TaskId,
-	Msg_TaskId,
-	Wmbus_TaskId,
-	MAX_TASKID
-}TaskID_TypeDef;
 
 #ifdef __cplusplus
 }
