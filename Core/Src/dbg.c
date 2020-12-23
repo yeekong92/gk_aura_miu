@@ -55,6 +55,11 @@ void DBG_Init(void)
 	DBG_InitPrintf();
 }
 
+__INLINE void DBG_PrintByte(uint8_t byte)
+{
+	pucDbgBuf[ucDbgTail++% DBG_CONFIG_BUF_SIZE]= byte;
+}
+
 void DBG_Putc(void* _p, char _c)
 {
 	pucDbgBuf[ucDbgTail++% DBG_CONFIG_BUF_SIZE]= _c;

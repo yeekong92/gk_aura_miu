@@ -28,6 +28,7 @@ extern "C" {
 #endif
 
 /* Includes ------------------------------------------------------------------*/
+#include "stm32l4xx_hal.h"
 #include "stm32l4xx.h"
 #include "stm32l4xx_ll_dac.h"
 #include "stm32l4xx_ll_i2c.h"
@@ -45,6 +46,7 @@ extern "C" {
 #include "stm32l4xx_ll_gpio.h"
 #include "stm32l4xx_ll_lptim.h"
 #include "stm32l4xx_ll_usart.h"
+#include "stm32l4xx_ll_lpuart.h"
 
 #include "mgt.h"
 #include "utili.h"
@@ -118,6 +120,16 @@ void Error_Handler(void);
 #define LC_3_GPIO_Port 				GPIOB
 #define PWR_EXT_PULSER_Pin 			LL_GPIO_PIN_8
 #define PWR_EXT_PULSER_GPIO_Port 	GPIOB
+#define SIM_TAMPER_DT_Pin 			LL_GPIO_PIN_9
+#define SIM_TAMPER_DT_GPIO_Port 	GPIOB
+#define LPUART_TX_Pin 				LL_GPIO_PIN_2
+#define LPUART_TX_GPIO_Port 		GPIOA
+#define LPUART_RX_Pin 				LL_GPIO_PIN_10
+#define LPUART_RX_GPIO_Port 		GPIOB
+#define LPUART_RTS_Pin 				LL_GPIO_PIN_12
+#define LPUART_RTS_GPIO_Port 		GPIOB
+#define LPUART_CTS_Pin 				LL_GPIO_PIN_13
+#define LPUART_CTS_GPIO_Port 		GPIOB
 
 #ifdef __cplusplus
 }

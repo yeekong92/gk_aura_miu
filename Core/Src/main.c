@@ -8,6 +8,7 @@
 #include "eeprom.h"
 #include "lptim2.h"
 #include "dbg.h"
+#include "nfctag.h"
 
 void SystemClock_Config(void);
 
@@ -42,6 +43,7 @@ int main(void)
 	LPTIM2_Init();
 	DBG_Init();
 	DBG_Print("Running in Main. \r\n");
+	NFCTAG_Init();
 	while (1)
 	{
 		DBG_Task();

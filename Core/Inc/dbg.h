@@ -23,5 +23,6 @@ void DBG_Task(void);
 bool DBG_KeepAwake(void);
 #define DBG_Print(f_, ...)  		tfp_printf((f_), ##__VA_ARGS__)
 #define DBG_PrintLine(f_, ...)  	{tfp_printf((f_), ##__VA_ARGS__);tfp_printf("\r\n");}
+void DBG_PrintByte(uint8_t byte);
 
 #endif /* INC_DBG_H_ */
