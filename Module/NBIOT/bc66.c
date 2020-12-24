@@ -333,17 +333,17 @@ void BC66_SetTimeout(uint16_t _seconds)
 {
 	if(0!= _seconds)
 	{
-		uwTimeoutValue= RTC_GetSecondsTick()+ _seconds;
-		RTC_RequestSecondsTick(_seconds);
+//		uwTimeoutValue= RTC_GetSecondsTick()+ _seconds;
+//		RTC_RequestSecondsTick(_seconds);
 	}
 }
 
 bool BC66_IsTimeout(void)
 {
-	if(uwTimeoutValue<= RTC_GetSecondsTick())
-	{
-		return true;
-	}
+//	if(uwTimeoutValue<= RTC_GetSecondsTick())
+//	{
+//		return true;
+//	}
 
 	return false;
 }

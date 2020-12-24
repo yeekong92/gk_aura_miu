@@ -44,10 +44,12 @@ int main(void)
 	DBG_Init();
 	DBG_Print("Running in Main. \r\n");
 	NFCTAG_Init();
+	NBIOT_Init();
 	while (1)
 	{
+		NBIOT_Task();
 		DBG_Task();
-		MGT_Task();
+		//MGT_Task();
 	}
 }
 

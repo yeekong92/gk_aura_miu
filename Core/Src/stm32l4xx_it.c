@@ -261,4 +261,50 @@ void RTC_WKUP_IRQHandler(void)
   }
 }
 
+/**
+ * DMA1 channel 4, channel 5, channel 6 and channel 7 interrupts.
+ */
+ void BC66_TxCpltCallback(void);
+ void DMA2_Channel6_IRQHandler(void)
+ {
+ 	if(1== LL_DMA_IsActiveFlag_TC6(DMA2))
+ 	{
+ 		LL_DMA_ClearFlag_TC6(DMA2);
+ 		BC66_TxCpltCallback();
+ 	}
+
+ 	LL_DMA_ClearFlag_GI6(DMA2);/*global int flag also need to be cleared*/
+ 	//DEBUG_IF_Print("woken by DMA1_Channel4_5_6_7_IRQHandler.\r\n");
+ }
+
+
+/**
+ * Brief   This function handles LPUARTx Instance interrupt request.
+ * Param   None
+ * Retval  None
+ */
+void BC66_RxCpltCallback(void); /*long isr to be moved to a task in freertos*/
+void LPUART1_IRQHandler(void)
+{
+ /* Check WUF flag value in ISR register */
+ if(LL_LPUART_IsActiveFlag_WKUP(LPUART1) && LL_LPUART_IsEnabledIT_WKUP(LPUART1))
+ {
+   /* Configure LPUART1 transfer interrupts : */
+   /* Disable the UART Wake UP from stop mode Interrupt */
+   LL_LPUART_DisableIT_WKUP(LPUART1);
+
+   /* WUF flag clearing */
+   LL_LPUART_ClearFlag_WKUP(LPUART1);
+
+   /* Call function in charge of handling Character reception */
+   BC66_RxCpltCallback();
+ }
+ else
+ {
+   /* Call Error function */
+   //Error_Callback();
+ }
+
+}
+
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

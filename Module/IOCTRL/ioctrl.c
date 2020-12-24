@@ -191,6 +191,18 @@ void IOCTRL_RadioPower_Init(bool _enable)
 	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 }
 
+void IOCTRL_RadioPower_Enable(bool _enable)
+{
+	if(true== _enable)
+	{
+		LL_GPIO_SetOutputPin(GPIOB, PWR_EN_RADIO_Pin);
+	}
+	else
+	{
+		LL_GPIO_ResetOutputPin(GPIOB, PWR_EN_RADIO_Pin);
+	}
+}
+
 void IOCTRL_RadioPowerSignal_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;

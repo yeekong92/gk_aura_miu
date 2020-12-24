@@ -43,7 +43,7 @@
 	#define NBIOT_APP_PAYLOAD_BUF_SIZE	NBIOT_APP_DOWNLINK_PAYLOAD_BUF_SIZE
 #endif
 
-#define NBIOT_APP_LOG_BUF_SIZE 					(NBIOT_APP_MAX_LOGS* sizeof(METER_LOG_LogTypeDef))
+#define NBIOT_APP_LOG_BUF_SIZE 					(NBIOT_APP_MAX_LOGS* 16)//sizeof(METER_LOG_LogTypeDef))
 #define NBIOT_APP_MSG_BUF_SIZE 					((/*flash msg header*/8+ /*fota packet*/128)* NBIOT_APP_FOTA_PACKET_COUNT/*queue all at the same time*/)/*this is specifically for fota, for tlv message downlink, we use nbiot_packet buffer*/
 
 #define NBIOT_APP_MAX_TRX_RETRY					3

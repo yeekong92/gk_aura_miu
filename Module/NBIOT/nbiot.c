@@ -248,10 +248,10 @@ void NBIOT_ResetHandler(void)
 			//config.diagnostic.nbiotSelfResetCount++;
 		}
 
-		if((0!= MSG_Msg_Depth())&& (Nbiot_TaskId== MSG_Msg_TaskId_Peek()))
-		{
-			(void)MSG_Msg_Dequeue();/*consume message; but no process to indicate failure*/
-		}
+//		if((0!= MSG_Msg_Depth())&& (Nbiot_TaskId== MSG_Msg_TaskId_Peek()))
+//		{
+//			(void)MSG_Msg_Dequeue();/*consume message; but no process to indicate failure*/
+//		}
 		while(true== BC66_IsTxInProgress())
 		{
 
@@ -342,15 +342,15 @@ void NBIOT_URCHandler(void)
 			}
 			else if(NULL!= strstr(_URCMsg, "+CEDRXRDP:"))
 			{
-				char* _paramString = _URCMsg+ strlen("+CEDRXRDP:");
-				char* _marker;
-				nbiot.status.eDrx.actType = strtol(_paramString, &_marker, 10);
-				if(5== nbiot.status.eDrx.actType )
-				{
-					nbiot.status.eDrx.requested= NBIOT_UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
-					nbiot.status.eDrx.provided= NBIOT_UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
-					nbiot.status.eDrx.pagingTime= NBIOT_UTIL_PagingTimeToMiliseconds(strtol(_marker+ 2, &_marker, 2));/*in miliseconds*/
-				}
+//				char* _paramString = _URCMsg+ strlen("+CEDRXRDP:");
+//				char* _marker;
+//				nbiot.status.eDrx.actType = strtol(_paramString, &_marker, 10);
+//				if(5== nbiot.status.eDrx.actType )
+//				{
+//					nbiot.status.eDrx.requested= NBIOT_UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
+//					nbiot.status.eDrx.provided= NBIOT_UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
+//					nbiot.status.eDrx.pagingTime= NBIOT_UTIL_PagingTimeToMiliseconds(strtol(_marker+ 2, &_marker, 2));/*in miliseconds*/
+//				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+CEREG:"))
 			{
