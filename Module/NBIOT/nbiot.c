@@ -697,8 +697,8 @@ const char *rx_CGMR[]= 			{NULL, "OK"};
 
 void NBIOT_LowLevelTask(void)
 {
-	static uint32_t _mcuBaudrate= 9600;
-	static uint32_t _baudrateToSet= 9600;
+	static uint32_t _mcuBaudrate= 115200;
+	static uint32_t _baudrateToSet= 115200;
 	static bool cgattSetFlag= false;
 	//NBIOT_URCHandler();
 	BC66_Job();
@@ -718,7 +718,7 @@ void NBIOT_LowLevelTask(void)
 			BC66_PowerUp();
 			BC66_Reset();
 			LL_mDelay(500);/*ignore startup message cos it might be in different baudrate*/
-			BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			//BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			nbiot.state= 0;
 			break;
 

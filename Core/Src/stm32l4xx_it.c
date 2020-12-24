@@ -286,25 +286,33 @@ void RTC_WKUP_IRQHandler(void)
 void BC66_RxCpltCallback(void); /*long isr to be moved to a task in freertos*/
 void LPUART1_IRQHandler(void)
 {
- /* Check WUF flag value in ISR register */
- if(LL_LPUART_IsActiveFlag_WKUP(LPUART1) && LL_LPUART_IsEnabledIT_WKUP(LPUART1))
- {
-   /* Configure LPUART1 transfer interrupts : */
-   /* Disable the UART Wake UP from stop mode Interrupt */
-   LL_LPUART_DisableIT_WKUP(LPUART1);
-
-   /* WUF flag clearing */
-   LL_LPUART_ClearFlag_WKUP(LPUART1);
-
-   /* Call function in charge of handling Character reception */
-   BC66_RxCpltCallback();
- }
- else
- {
-   /* Call Error function */
-   //Error_Callback();
- }
-
+// /* Check WUF flag value in ISR register */
+// if(LL_LPUART_IsActiveFlag_WKUP(LPUART1) && LL_LPUART_IsEnabledIT_WKUP(LPUART1))
+// {
+//   /* Configure LPUART1 transfer interrupts : */
+//   /* Disable the UART Wake UP from stop mode Interrupt */
+//   LL_LPUART_DisableIT_WKUP(LPUART1);
+//
+//   /* WUF flag clearing */
+//   LL_LPUART_ClearFlag_WKUP(LPUART1);
+//
+//   /* Call function in charge of handling Character reception */
+//   BC66_RxCpltCallback();
+// }
+// else
+// {
+//   /* Call Error function */
+//   //Error_Callback();
+// }
+ if(1== LL_LPUART_IsActiveFlag_RXNE(LPUART1))
+	{
+		/* isr flag is automatically cleared by reading LPUART1->RDR*/
+	   BC66_RxCpltCallback();
+	}
+	else
+	{
+		 WRITE_REG(LPUART1->ICR, 0xFFFF);
+	}
 }
 
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

@@ -119,7 +119,7 @@ void BC66_Init(void)
     NVIC_SetPriority(LPUART1_IRQn, MGT_CFG_NBIOT_PRIORITY);
     NVIC_EnableIRQ(LPUART1_IRQn);
 
-	LPUART_InitStruct.BaudRate = 9600;
+	LPUART_InitStruct.BaudRate = 115200;
 	LPUART_InitStruct.DataWidth = LL_LPUART_DATAWIDTH_8B;
 	LPUART_InitStruct.StopBits = LL_LPUART_STOPBITS_1;
 	LPUART_InitStruct.Parity = LL_LPUART_PARITY_NONE;
@@ -292,14 +292,14 @@ void BC66_ExitPSM(void)
 
 ErrorStatus BC66_Tx(__IO char* _string)
 {
-	if(RESET== BC66_IsTxInProgress())
+	//if(RESET== BC66_IsTxInProgress())
 	{
 		uint16_t _len= strlen((char *)_string);
 		bTxInProgress= true;
 
-		LL_DMA_SetMemoryAddress(DMA1, LL_DMA_CHANNEL_7, (uint32_t )_string);
-		LL_DMA_SetDataLength(DMA1, LL_DMA_CHANNEL_7, _len);
-		LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_7);
+		LL_DMA_SetMemoryAddress(DMA2, LL_DMA_CHANNEL_6, (uint32_t )_string);
+		LL_DMA_SetDataLength(DMA2, LL_DMA_CHANNEL_6, _len);
+		LL_DMA_EnableChannel(DMA2, LL_DMA_CHANNEL_6);
 
 #if  ENABLE_DEBUG_PRINTF == 1
 			for(int i= 0; i< _len; i++)
@@ -311,8 +311,8 @@ ErrorStatus BC66_Tx(__IO char* _string)
 
 		return SUCCESS;
 	}
-	else
-		return ERROR;
+//	else
+//		return ERROR;
 }
 
 void BC66_TxCpltCallback(void)
