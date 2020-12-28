@@ -9,8 +9,6 @@
 #define INC_I2C1_H_
 
 #include "main.h"
-#include "mgt.h"
-#include "utili.h"
 
 HAL_StatusTypeDef I2C1_Init(void);
 HAL_StatusTypeDef I2C1_DeInit(void);

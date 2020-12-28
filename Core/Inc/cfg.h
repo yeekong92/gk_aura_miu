@@ -1,0 +1,279 @@
+/*
+ * configuration.h
+ *
+ *  Created on: 28 Dec 2020
+ *      Author: muhammad.ahmad@georgekent.net
+ */
+
+#ifndef INC_CONFIGURATION_H_
+#define INC_CONFIGURATION_H_
+
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include "main.h"
+
+#define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
+#define CFG_CONFIG_SECTOR_SIZE			(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
+#define CFG_PROGRAM_SECTOR_SIZE			((CFG_MCU_FLASH_SIZE- CFG_CONFIG_SECTOR_SIZE)/ 2)
+#define CFG_PROGRAM_SECTOR_1_ADDR  		(FLASH_BASE)/*start of flash address*/
+#define CFG_PROGRAM_SECTOR_2_ADDR 		(CFG_PROGRAM_SECTOR_1_ADDR+ CFG_PROGRAM_SECTOR_SIZE)
+#define CFG_CONFIG_SECTOR_ADDR			(CFG_PROGRAM_SECTOR_2_ADDR+ CFG_PROGRAM_SECTOR_SIZE)
+
+#define CFG_FW_VERSION_LEN				35
+#define CFG_HW_VERSION_LEN				35
+#define CFG_MFC_DATE_LEN				8 /*yyyyddmm*/
+#define CFG_SERIAL_NO_LEN				35
+#define CFG_NAME_LEN					35
+#define CFG_ADDRESS_LEN					140
+#define CFG_NDEF_URL_LEN				140
+#define CFG_NOTE_LEN					140
+
+#define CFG_NBIOT_IMEI_LEN				15/*15 characters*/
+#define CFG_NBIOT_IMSI_LEN				15/*int mobile subscriber identity 15 digits long.*/
+#define CFG_NBIOT_ICCID_LEN				20/*ICCID is either 19 or 20 digits long.*/
+#define CFG_NBIOT_PDP_ADDR_LEN			15/*255.255.255.255*/
+#define CFG_NBIOT_IP_LEN				15
+#define CFG_NBIOT_PORT_LEN				4
+#define CFG_NBIOT_URI_LEN				35
+#define CFG_NBIOT_APN_LEN				32
+
+#define CFG_RF_UID_LEN					8
+
+#define UNINIT_STRING 					""
+#define EMPTY_STRING 					""
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+	uint16_t configVersion;
+	/*operational parameters*/
+	uint32_t programStartAddress;/*indicate which sector should we run the mcu program from*/
+	uint32_t programLength;
+	uint32_t programChecksum;
+	bool inhibitStopMode;
+	bool isReboot;
+	bool powerEnabled;
+	bool isNFCEHMode;
+	/*encryption keys*/
+	uint8_t key0[16];
+	uint8_t key1[16];/*key 0 is master key to read other key*/
+	uint8_t key2[16];
+	uint8_t key3[16];
+	/*default date and time*/
+	uint8_t hours;
+	uint8_t minutes;
+	uint8_t seconds;
+	uint8_t day;
+	uint8_t month;
+	uint8_t year;
+	/*reserve*/
+	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}System_Typedef;
+
+typedef struct __attribute__((aligned(8)))
+{
+	/*+1 byte null terminator fro string*/
+	uint32_t checksum;
+	/*pcb/electronics info*/
+	char fwVersion[CFG_FW_VERSION_LEN+ 1];
+	char hwVersion[CFG_HW_VERSION_LEN+ 1];
+	char mfcDate[CFG_MFC_DATE_LEN+ 1];
+	char serialNo[CFG_SERIAL_NO_LEN+ 1];
+	char name[CFG_NAME_LEN+ 1];
+	char address[CFG_ADDRESS_LEN+ 1];
+	char ndefUrl[CFG_NDEF_URL_LEN+ 1];
+	char note[CFG_NOTE_LEN+ 1];
+	/*mechanical meter info*/
+	char meterSerialNo[CFG_SERIAL_NO_LEN+ 1];
+	/*nbiot info*/
+	char imei[CFG_NBIOT_IMEI_LEN+ 1];
+	char imsi[CFG_NBIOT_IMSI_LEN+ 1];
+	char iccid[CFG_NBIOT_ICCID_LEN+ 1];
+	char pdpAddress[CFG_NBIOT_PDP_ADDR_LEN+ 1];
+	char cdpIP[CFG_NBIOT_IP_LEN+ 1];
+	char coapIP[CFG_NBIOT_IP_LEN+ 1];
+	char coapPort[CFG_NBIOT_PORT_LEN+ 1];
+	char coapRegisterURI[CFG_NBIOT_URI_LEN+ 1];
+	char coapReportingURI[CFG_NBIOT_URI_LEN+ 1];
+	char coapFOTAURI[CFG_NBIOT_URI_LEN+ 1];
+	char apn[CFG_NBIOT_APN_LEN+ 1];
+	char coapIP2[CFG_NBIOT_IP_LEN+ 1];
+	char coapPort2[CFG_NBIOT_PORT_LEN+ 1];
+	char coapKeyExchangeURI[CFG_NBIOT_URI_LEN+ 1];
+	char coapMsgReplyURI[CFG_NBIOT_URI_LEN+ 1];
+	/*wmbus*/
+	char uid[CFG_RF_UID_LEN+ 1];
+	/*other info*/
+	float latitude;
+	float longitude;
+	uint32_t meterModel;
+	float initialMeterReading;
+	uint32_t initialPulseReading;
+	/*reserve*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Info_TypeDef;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+	float lowVBattThreshold;
+	uint8_t statusEnabledMask;
+	uint32_t minADCSensorsBackOffPeriod;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
+	uint16_t lowVBattDebounceValue;/*basically times minADCSensorsBackOffPeriod*/
+	uint8_t acceleroRWRegisters[23];
+	uint16_t tiltAutoClearBackOffPeriod;/*in 15 min interval*/
+	uint16_t magnetAutoClearBackOffPeriod;/*in 15 min interval*/
+	uint16_t backFlowAutoClearBackOffPeriod;/*in 15 min interval*/
+	uint16_t lowBattAutoClearBackOffPeriod;/*in 15 min interval*/
+	uint16_t tamperAutoClearBackOffPeriod;/*in 15 min interval*/
+	uint16_t burstAutoClearBackOffPeriod;/*in 15 min interval*/
+	uint16_t noConsumptionAutoClearBackOffPeriod;/*in 15 min interval*/
+	uint16_t leakageAutoClearBackOffPeriod;/*in 15 min interval*/
+	uint8_t acceleroMode;
+	bool useAcceleroTempSensor;
+	int8_t temperatureOffset;
+	uint8_t accelero6DThreshold;/*region of which 6D interrupt is generated*/
+	uint8_t accelero6DThresClearance;/*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
+	uint8_t reserve[20];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Sensors_TypeDef;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+	//PULSE_CNTR_Mode mode;
+	int32_t offsetPulse;
+	int32_t lastPulse;
+	float literPerPulse;
+	float rate;
+	float slowRate;
+	uint32_t rateSeconds;
+	struct
+	{
+		float burstThreshold;/*in m3*/
+		uint32_t burstSamplingInterval;/*in seconds*/
+		uint32_t noConsumpSamplingInterval;/*in seconds*/
+		float leakageThreshold;/*in m3*/
+		uint32_t leakageSamplingInterval;/*in seconds*/
+		uint32_t backflowThreshold;
+	}pipe;
+	float minRate;
+	float maxRate;
+	int32_t backwardPulse;
+	bool contextSaved;
+	/*reserve*/
+	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}PulseCntr_TypeDef;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+	uint32_t logTickValue;
+	uint32_t nextLogTick;
+	struct
+	{
+		uint32_t currIndex;
+		uint32_t currentEEPROMAddress;
+		uint16_t logsInRamCount;
+		uint32_t logsInEEPROMFloorIndex;
+		uint32_t logsInEEPROMCeilingIndex;
+	}meter;
+	struct
+	{
+		uint32_t currIndex;
+		uint32_t currentEEPROMAddress;
+		uint16_t logsInRamCount;
+		uint32_t logsInEEPROMFloorIndex;
+		uint32_t logsInEEPROMCeilingIndex;
+	}radio;
+	bool logIsConfigured;
+	bool contextSaved;
+	bool enableAdHocMeterAlarm;/*immedietly log when alarm detected*/
+	/*reserve*/
+	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Log_TypeDef;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+	uint32_t transmissionTickValue;
+	uint32_t nextTransmissionTick;
+	uint32_t transmitIndex;
+	uint32_t transmittedLogs;
+	uint16_t transmissionTimeout;
+	uint32_t transmitAttempted;/*to calculate power consumption*/
+	uint32_t transmitFailed;/*to calculate power consumption*/
+	uint32_t activeTime;
+	uint32_t periodicTau;
+	uint32_t edrx;
+	uint32_t pagingTime;
+	uint8_t activeIPPortSet;
+	uint32_t attachBackoffPeriod;/*in minutes*/
+	uint32_t radioTxTimeOffset;
+	uint32_t radioRxTimeOffset;
+	uint32_t blerTotalTxBytesOffset;
+	uint32_t blerTotalRxBytesOffset;
+	uint32_t blerTotalTxBlocksOffset;
+	uint32_t blerTotalRxBlocksOffset;
+	uint32_t blerTotalRtxBlocksOffset;
+	uint32_t blerTotalAckNackRxOffset;
+	bool contextSaved;
+	bool useStartTime;
+	uint32_t startTime;
+	uint32_t idlePeriod;/*in minutes*/
+	uint8_t packetType;
+	uint32_t attachCount;
+	uint32_t disattachCount;
+	bool transmitAdHocMeterAlarm;/*immedietly send report when alarm detected*/
+	uint32_t minRetryDelay;
+	uint32_t maxRetryDelay;
+	bool waitCereg2;
+	bool waitCereg4;
+	uint16_t lateReplyTimeout;
+	uint16_t maximumCSQRetry;
+	uint16_t delayBetweenCSQ;
+	uint16_t rrcDroppedDelay;
+	/*reserve*/
+	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Nbiot_TypeDef;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+	uint16_t mcuHardfaultRebootCount;
+	uint16_t mcuFailsafeRebootCount;
+	uint16_t mcuShutdownCount;
+	uint16_t mcuRebootCount;
+	uint16_t vRefDippedCount;
+	uint16_t nbiotSelfResetCount;
+	/*reserve*/
+	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Diagnostic_TypeDef;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+	/*reserve*/
+	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Failsafe_TypeDef;
+
+typedef struct
+{
+	System_Typedef system;
+	Info_TypeDef info;
+	Log_TypeDef log;
+	Nbiot_TypeDef nbiot;
+	PulseCntr_TypeDef pulseCntr;
+	Sensors_TypeDef sensors;
+	Diagnostic_TypeDef diagnostic;
+	Failsafe_TypeDef failsafe;
+}Config_TypeDef;
+
+extern Config_TypeDef config;
+
+ErrorStatus CFG_Erase(void);
+ErrorStatus CFG_Store(Config_TypeDef *_cfg);
+ErrorStatus CFG_Load(Config_TypeDef *_cfg);
+ErrorStatus CFG_LoadSystem(Config_TypeDef *_cfg);
+
+#endif /* INC_CONFIGURATION_H_ */

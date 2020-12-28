@@ -12,12 +12,12 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include "main.h"
-#include "mgt.h"
-#include "utili.h"
 #include "printf.h"
 
 #define DBG_CONFIG_BUF_SIZE	1200
 
+void DBG_Putc(void* _p, char _c);
+void DBG_InitPrintf(void);
 void DBG_Init(void);
 void DBG_Task(void);
 bool DBG_KeepAwake(void);

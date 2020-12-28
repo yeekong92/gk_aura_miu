@@ -65,6 +65,8 @@ void DBG_Putc(void* _p, char _c)
 	pucDbgBuf[ucDbgTail++% DBG_CONFIG_BUF_SIZE]= _c;
 }
 
+uint32_t ticks= 12000;
+
 void DBG_Task(void)
 {
 	if(true== LL_USART_IsActiveFlag_TC(USART1))
@@ -77,7 +79,8 @@ void DBG_Task(void)
 		{
 			if(true== MGT_IsAwake(Dbg_TaskId))
 			{
-				MGT_Sleep(Dbg_TaskId, 3000);
+				MGT_Sleep(Dbg_TaskId, ticks);
+				ticks+= 500;
 			}
 		}
 	}

@@ -12,7 +12,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include "main.h"
-#include "utili.h"
 
 typedef enum
 {
@@ -47,10 +46,10 @@ typedef struct
 
 extern MGT_TaskInfoTypeDef pMGT_TaskInfo[MAX_TASKID];
 
-#define MGT_IsAwake(x)	LPTIM2_IsAwake(x)
-#define MGT_Sleep(x, y)	LPTIM2_Sleep(x, y)
-#define MGT_GetTick		LPTIM2_GetTick
 void MGT_Init(void);
 void MGT_Task(void);
+uint32_t MGT_GetTick();
+bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId);
+void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
 
 #endif /* INC_MGT_H_ */

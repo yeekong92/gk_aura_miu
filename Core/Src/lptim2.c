@@ -40,7 +40,8 @@ void LPTIM2_Init(void)
 
 uint32_t LPTIM2_GetTick(void)
 {
-	return LL_LPTIM_GetCounter(LPTIM2)+ (0x10000* ulTickMultiplier);
+	uint32_t _tick= LL_LPTIM_GetCounter(LPTIM2)+ (0x10000* ulTickMultiplier);
+	return _tick;//(_tick* (32* 1000))/ 32768; /*scale to milisecond*/
 }
 
 static void LPTIM2_SetMinPeriod(void)
@@ -49,12 +50,12 @@ static void LPTIM2_SetMinPeriod(void)
 	ulCurrRequest= 0x1000;
 	LPTIM2_RequestAwakeTick(ulCurrRequest- 1);/*dummy request to activate the function call*/
 	ulMinPeriod= LL_LPTIM_GetCounter(LPTIM2)- ulMinPeriod;
-	ulMinPeriod= (LPTIM2_CONFIG_MIN_PERIOD>= ulMinPeriod)? LPTIM2_CONFIG_MIN_PERIOD: ulMinPeriod;
+	ulMinPeriod= (LPTIM2_CFG_MIN_PERIOD>= ulMinPeriod)? LPTIM2_CFG_MIN_PERIOD: ulMinPeriod;
 }
 
 static void LPTIM2_SetMs(uint32_t _periodMs)
 {
-	uint32_t _period= ((_periodMs* 32768)/ (32* 1000))- 1;
+	__IO uint32_t _period= ((_periodMs* 32768)/ (32* 1000))- 1;
 	//_period= (0xFFFF< _period)? (LL_LPTIM_GetCounter(LPTIM2)+ 0xFFFF): _period;
 	if(0xFFFF< _period)
 	{
@@ -117,6 +118,6 @@ void LPTIM2_ARRM_EventCallback(void)
 void LPTIM2_CMPM_EventCallback(void)
 {
 	ulCurrRequest= ulNextRequest;
-	ulNextRequest= LPTIM2_CONFIG_DEFAULT_NEXT_REQUEST;
+	ulNextRequest= LPTIM2_CFG_DEFAULT_NEXT_REQUEST;
 	LPTIM2_SetMs(ulCurrRequest);
 }

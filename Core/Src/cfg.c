@@ -1,0 +1,499 @@
+/*
+ * configuration.c
+ *
+ *  Created on: 28 Dec 2020
+ *      Author: muhammad.ahmad@georgekent.net
+ */
+
+#include "cfg.h"
+#include "dbg.h"
+
+static uint32_t 	CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
+static uint16_t 	CFG_GetConfigVersion(uint32_t _eepromAddress);
+static ErrorStatus 	CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
+static void 		CFG_ReadStruct(Config_TypeDef *_cfg, uint32_t _eepromAddress);
+static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
+
+Config_TypeDef config= {
+		.system.checksum= 0x09abcdef,
+		.system.programStartAddress= FLASH_BASE,
+		.system.programLength= 0x1F800,
+		.system.programChecksum= 0x00000000,
+		.system.inhibitStopMode= false,
+		.system.isReboot= false,
+		.system.powerEnabled= false,
+		.system.isNFCEHMode= false,
+		.system.key0=
+		{	//266DEBF48442A7712B45A46E26FC8634
+			0x26, 0x6D, 0xEB, 0xF4, 0x84, 0x42, 0xA7, 0x71,
+			0x2B, 0x45, 0xA4, 0x6E, 0x26, 0xFC, 0x86, 0x34
+		},
+		.system.key1=
+		{
+			0x26, 0x3D, 0xEB, 0xB4, 0x84, 0x42, 0xA7, 0x71,
+			0x2B, 0x45, 0xAE, 0x6E, 0x26, 0xF4, 0x85, 0x34
+		},
+		.system.key2=
+		{
+			0xc3, 0xd9, 0x81, 0xe8, 0x84, 0xd7, 0x04, 0xb8,
+			0xfa, 0x4b, 0x27, 0xb4, 0x24, 0xc6, 0xdf, 0xc9
+		},
+		.system.key3=
+		{
+			0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c,
+			0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96
+		},
+		.system.hours= 0x00,
+		.system.minutes= 0x00,
+		.system.seconds= 0x00,
+		.system.day= 0x01,
+		.system.month= LL_RTC_MONTH_JANUARY,
+		.system.year= 0x19,
+
+		//.info.fwVersion= FW_VERSION_STRING,
+		//.info.hwVersion= HW_VERSION_STRING,
+		.info.mfcDate= EMPTY_STRING,
+		//.info.serialNo= SERIAL_NUMBER,//"MRP433V00000003",
+		//.info.name= NAME_STRING,//"MB-GKMV Pulser (MRP-433V)",
+		//.info.address= ADDRESS_STRING,//"1115, Jalan Puchong, Taman Meranti Jaya, 47120 Puchong, Selangor, Malaysia",
+		.info.ndefUrl= "nbiotnfc.gkmetering.com/mica/nfc_reader.html",
+		.info.note= EMPTY_STRING,//"George Kent",
+
+		.info.meterSerialNo= EMPTY_STRING,//"PBA0180700003",
+
+#ifdef NBIOT
+		.info.imei= UNINIT_STRING,
+		.info.imsi= UNINIT_STRING,
+		.info.iccid= UNINIT_STRING,
+		.info.pdpAddress= UNINIT_STRING,
+		.info.apn= "nbiot",
+		.info.cdpIP= "172.16.8.3",
+		.info.coapIP= "110.74.177.201",
+		.info.coapPort= "5693",
+		.info.coapRegisterURI= "/device-register",
+		.info.coapReportingURI= "/device-data-changed",
+		.info.coapFOTAURI= "/FOTA",
+		.info.coapIP2= "223.25.247.73",
+		.info.coapPort2= "5693",
+		.info.coapKeyExchangeURI= "/device-key-exchange",
+		.info.coapMsgReplyURI= "/device-msg-reply",
+#endif
+		.info.uid= "00000001",
+
+		//.log.tickType= 0,
+		//.log.tickMarker.second= 0x01,//format is BCD !
+		//.log.tickMarker.minute= 0x01,//format is BCD !
+		//.log.tickMarker.hour= 0x01,//format is BCD !
+		//.log.tickMarker.date= 0x01,//format is BCD !
+		//.log.logTickValue= LOG_TICKVALUE,//how many tick per log
+		.log.nextLogTick= 0x00,//start log from exact time
+
+		.log.meter.currIndex= 0,// 8192,
+		.log.meter.currentEEPROMAddress= 0,
+		.log.meter.logsInRamCount= 0,
+		.log.meter.logsInEEPROMFloorIndex= 0,
+		.log.meter.logsInEEPROMCeilingIndex= 0,
+
+		.log.radio.currIndex= 0,// 8192,
+		.log.radio.currentEEPROMAddress= 0,
+		.log.radio.logsInRamCount= 0,
+		.log.radio.logsInEEPROMFloorIndex= 0,
+		.log.radio.logsInEEPROMCeilingIndex= 0,
+
+		.log.logIsConfigured= false,
+		.log.contextSaved= false,
+		.log.enableAdHocMeterAlarm= false,
+
+#ifdef NBIOT
+		.nbiot.exchangeType = DEFAULT_TRANSACTION_TYPE,
+		.nbiot.transmissionTickValue= DEFAULT_TRANSMISSION_TICK,//8192,
+		.nbiot.nextTransmissionTick= DEFAULT_TRANSMISSION_TICK,//8192,
+		.nbiot.transmitIndex= DEFAULT_TRANSMISSION_Index,
+		.nbiot.transmittedLogs= 0,
+		.nbiot.transmissionTimeout= DEFAULT_ACTIVE_TIME,
+		.nbiot.transmitAttempted= 0,
+		.nbiot.activeTime= 0,/*rrc drop experiment no need edrx 120,*/
+		.nbiot.periodicTau= (3600* 24),/*one day*/
+		.nbiot.edrx= 81920,
+		.nbiot.pagingTime= 2560,
+		.nbiot.activeIPPortSet= 1,
+		.nbiot.attachBackoffPeriod= (6* 60),/*wait time before turn on sara again, cos don't want to spend current searching for network when network down. In minute*/
+		.nbiot.radioTxTimeOffset= 0,
+		.nbiot.radioRxTimeOffset= 0,
+		.nbiot.blerTotalTxBytesOffset= 0,
+		.nbiot.blerTotalRxBytesOffset= 0,
+		.nbiot.blerTotalTxBlocksOffset= 0,
+		.nbiot.blerTotalRxBlocksOffset= 0,
+		.nbiot.blerTotalRtxBlocksOffset= 0,
+		.nbiot.blerTotalAckNackRxOffset= 0,
+		.nbiot.contextSaved= false,
+		.nbiot.useStartTime= false,
+		.nbiot.startTime= 0,
+		.nbiot.idlePeriod= (24* 60),/*in minutes*/
+		.nbiot.packetType= 0x12,
+		.nbiot.attachCount= 0,
+		.nbiot.disattachCount= 0,
+		.nbiot.transmitAdHocMeterAlarm= false,
+		.nbiot.minRetryDelay= 20, /*min wait 20 seconds if server failed before retry*/
+		.nbiot.maxRetryDelay= 360, /*max wait 360 seconds if server failed before retry*/
+		.nbiot.waitCereg2= false, /*don't wait fro network search*/
+		.nbiot.waitCereg4= false, /*don't wait fro network search*/
+		.nbiot.lateReplyTimeout= 0,
+		.nbiot.maximumCSQRetry= 15,
+		.nbiot.delayBetweenCSQ= 15,
+		.nbiot.rrcDroppedDelay= 4,
+#endif
+
+		.pulseCntr.offsetPulse= 0,
+		.pulseCntr.lastPulse= 0,
+
+		.pulseCntr.rate= 0,
+		.pulseCntr.slowRate= 0,
+		.pulseCntr.rateSeconds= 5,
+		.pulseCntr.pipe.burstThreshold= 3500/3600.0,//(2200* 1000)/3600.0,/*2500 m3/hr*//*changed to 2200(mcu limit)*/
+		.pulseCntr.pipe.burstSamplingInterval= 604800,/*7 days*///600,/*10min*/
+		.pulseCntr.pipe.noConsumpSamplingInterval= 604800,/*7 days*/
+		.pulseCntr.pipe.leakageThreshold= 16/ 3600.0,/*100 l/hr*/
+		.pulseCntr.pipe.leakageSamplingInterval= 604800,/*7 days*///43200,/*12hours*/
+		.pulseCntr.pipe.backflowThreshold= 60,
+		.pulseCntr.maxRate= 0,
+		.pulseCntr.minRate= 0,
+		.pulseCntr.backwardPulse= 0,
+		.pulseCntr.contextSaved= false,
+
+#ifdef WMBUS
+		.wmbus.transmissionTickValue= WMBUS_TRANSMISSION_TICK,
+		.wmbus.mField= {0x6d,0x1d},
+		.wmbus.aField= {0xAF,0x00,0x00,0x00,0x01,0x07},
+		.wmbus.linkTimeout= 10000,
+		.wmbus.linkFreqAccessCycle= 0x00,
+
+		.wmbus.spirit.devMode= F2_MODE,
+		.wmbus.spirit.devType= METER,
+		.wmbus.spirit.channel= 0,
+#if WMBUS_TEMP_ENC == 1
+		.wmbus.spirit.responseTimeMin= 3,//1,//58,/*ms*//*time to delay before opening receving window*/
+#else
+		.wmbus.spirit.responseTimeMin= 0,/*some time for encryption*/
+#endif
+		.wmbus.spirit.responseTimeMax= 70,/*ms*/
+		.wmbus.spirit.responseTimeTyp= 5,
+		.wmbus.spirit.FACDelay= 0,//2000,
+		.wmbus.spirit.FACTimeout= 0,//25000,
+		.wmbus.spirit.nominalTime= 86400e3,
+		.wmbus.spirit.preambleLength= PKT_PREAMBLE_LENGTH_10BYTES,
+		.wmbus.spirit.postambleLength= 0,
+		.wmbus.spirit.rfPower= 13.0,
+		.wmbus.spirit.rxRSSIThreshold= 0,
+		.wmbus.spirit.txInterval= 3600,
+		.wmbus.spirit.rfOffset= 0/*31*1587*/,//0,
+		.wmbus.spirit.rxTimeout= 53,//73,/*ms*//*time to open receive window*/
+		.wmbus.spirit.csmode= 1,
+		.wmbus.spirit.custDatarate= 2400,
+		.wmbus.spirit.csmaEnabled= 0x01,
+		.wmbus.spirit.csmaRSSIThreshold= -3,/*for random transmission csma rssi need to be disabled*///-90,
+		.wmbus.spirit.csmaOverrideFail= 0x00,
+		.wmbus.spirit.csmaCcaPeriod= 0x00,
+		.wmbus.spirit.csmaCcaLength= 0x01,
+		.wmbus.spirit.csmaMaxNb= 0x01,
+		.wmbus.spirit.csmaBuSeed= 0x01,
+		.wmbus.spirit.csmaBuPrescaler= 0x01,
+		.wmbus.spirit.channelSpace= 20000,
+		.wmbus.spirit.configChannelNumber=	20,
+		.wmbus.spirit.freqDev= 5.5e3,
+		.wmbus.spirit.bandwidth= 20000,
+
+		.wmbus.startTime= 0x000000,
+		.wmbus.stopTime= 0x000000,
+
+		.wmbus.transmitIndex= 0,
+		.wmbus.contextSaved= false,
+		.wmbus.transmittedLogs= 0,
+		.wmbus.transmitAttempted= 0,
+		.wmbus.transmitFailed= 0,
+		.wmbus.transmitBackedOff= 0,
+		.wmbus.receiveWindowFrequency= 	1,
+#endif
+
+		//.ioctrl
+
+		//.sensors.lowVBattThreshold= LOW_VBATT_THRESHOLD,
+		.sensors.statusEnabledMask= 0b11111111,
+		.sensors.minADCSensorsBackOffPeriod= (60),
+		.sensors.lowVBattDebounceValue= 10,
+		.sensors.acceleroRWRegisters[0]= 0x10,
+		.sensors.acceleroRWRegisters[1]= 0x00,
+		.sensors.acceleroRWRegisters[2]= 0x3F,
+		.sensors.acceleroRWRegisters[3]= 0x0C,
+		.sensors.acceleroRWRegisters[4]= 0x40,
+		.sensors.acceleroRWRegisters[5]= 0x00,
+		.sensors.acceleroRWRegisters[6]= 0x00,
+		.sensors.acceleroRWRegisters[7]= 0x20,
+		.sensors.acceleroRWRegisters[8]= 0x00,
+		.sensors.acceleroRWRegisters[9]= 0x00,
+		.sensors.acceleroRWRegisters[10]= 0xD0,
+		.sensors.acceleroRWRegisters[11]= 0x3E,
+		.sensors.acceleroRWRegisters[12]= 0x03,
+		.sensors.acceleroRWRegisters[13]= 0x95,
+		.sensors.acceleroRWRegisters[14]= 0x0A,
+		.sensors.acceleroRWRegisters[15]= 0x10,
+		.sensors.acceleroRWRegisters[16]= 0x00,
+		.sensors.acceleroRWRegisters[17]= 0x00,
+		.sensors.acceleroRWRegisters[18]= 0x00,
+		.sensors.acceleroRWRegisters[19]= 0x00,
+		.sensors.acceleroRWRegisters[20]= 0x00,
+		.sensors.acceleroRWRegisters[21]= 0x00,
+		.sensors.acceleroRWRegisters[22]= 0x00,
+		.sensors.tiltAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+		.sensors.magnetAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+		.sensors.backFlowAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+		.sensors.lowBattAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+		.sensors.tamperAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+		.sensors.burstAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+		.sensors.noConsumptionAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+		.sensors.leakageAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+		//.sensors.acceleroMode= ACCELERO_MODE_6D_EXTENDED,
+		.sensors.useAcceleroTempSensor= false,
+		.sensors.temperatureOffset= 0,
+		.sensors.accelero6DThreshold= 0x36,/*0x36 is 60 degree*/
+		.sensors.accelero6DThresClearance= 0x0C,/*about 500ms*/
+
+		//.interface
+};
+
+static uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)
+{
+	uint32_t _crc32;
+
+    LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_CRC);
+
+	LL_CRC_SetPolynomialCoef(CRC, LL_CRC_DEFAULT_CRC32_POLY);
+	LL_CRC_SetInitialData(CRC, LL_CRC_DEFAULT_CRC_INITVALUE);
+	LL_CRC_SetInputDataReverseMode(CRC, LL_CRC_INDATA_REVERSE_NONE);
+	LL_CRC_SetOutputDataReverseMode(CRC, LL_CRC_OUTDATA_REVERSE_NONE);
+	LL_CRC_SetPolynomialSize(CRC, LL_CRC_POLYLENGTH_32B);
+
+	LL_CRC_ResetCRCCalculationUnit(CRC);
+	for(int i= 0; i<_length; i++)
+    {
+		LL_CRC_FeedData8(CRC, _ptr[i]);
+    }
+	_crc32= LL_CRC_ReadData32(CRC);
+
+    LL_AHB1_GRP1_DisableClock(LL_AHB1_GRP1_PERIPH_CRC);
+
+	return _crc32;
+}
+
+static uint16_t CFG_GetConfigVersion(uint32_t _eepromAddress)
+{
+	uint16_t _configVersion= *((__IO uint16_t*)(_eepromAddress+ 4));/*2 bytes len, 5th bytes from top*/
+
+	return _configVersion;
+}
+
+static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
+{
+	ErrorStatus _status= SUCCESS;
+	uint32_t _checksumRead= ((uint32_t*)_address)[0];
+	uint32_t _checksumCalculated= CFG_GetChecksum((uint8_t*)(_address+ 4), _length- 4);
+
+	if(_checksumRead== _checksumCalculated)/*check sum is correct*/
+	{
+		DBG_PrintLine("Checksum OK(%d bytes).", _length);
+		for(int i= 0; i< _length; i++)
+		{
+			_struct[i]= *((__IO uint8_t*)(_address+ (i)));
+		}
+	}
+	else
+	{
+		DBG_PrintLine("Checksum FAILED(%d bytes).", _length);
+		_status= ERROR;
+	}
+	return _status;
+}
+
+static void CFG_ReadStruct(Config_TypeDef *_cfg, uint32_t _eepromAddress)
+{
+	/*CFG_ReadStruct won't overwrite buffer if checksum failed, thus if failed, default valuye is loaded.*/
+	DBG_Print("System_Typedef: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_Typedef), 	_eepromAddress); _eepromAddress+= sizeof(System_Typedef);
+	DBG_Print("Info_TypeDef: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_TypeDef), 		_eepromAddress); _eepromAddress+= sizeof(Info_TypeDef);
+	DBG_Print("Log_TypeDef: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_TypeDef), 		_eepromAddress); _eepromAddress+= sizeof(Log_TypeDef);
+	DBG_Print("Nbiot_TypeDef: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_TypeDef),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_TypeDef);
+	DBG_Print("PulseCntr_TypeDef: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulseCntr), sizeof(PulseCntr_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_TypeDef);
+	DBG_Print("Sensors_TypeDef: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(Sensors_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(Sensors_TypeDef);
+	DBG_Print("Diagnostic_TypeDef: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_TypeDef), _eepromAddress); _eepromAddress+= sizeof(Diagnostic_TypeDef);
+	DBG_Print("Failsafe_TypeDef: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_TypeDef);
+}
+
+static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
+{
+	uint32_t _checksumRam= CFG_GetChecksum((uint8_t*)(_struct+ 4), _length- 4);/*calculated cheksum*/
+	HAL_StatusTypeDef _status;
+
+	HAL_FLASH_Unlock();
+	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
+
+	((uint32_t *)_struct)[0]= _checksumRam;
+	_length/= 8;/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
+
+	for(int i= 0; i< _length; i++)
+	{
+		_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, *(__IO uint64_t*)_struct);
+		_address+= 8;
+		_struct+= 8;
+
+		if(HAL_OK!= _status)
+		{
+			HAL_FLASH_Lock();
+			return ERROR;
+		}
+	}
+
+	HAL_FLASH_Lock();
+	return SUCCESS;
+}
+
+ErrorStatus CFG_Erase(void)
+{
+	FLASH_EraseInitTypeDef _eraseInitStruct;
+	uint32_t _pageError= 0;
+
+	HAL_FLASH_Unlock();
+	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
+	_eraseInitStruct.TypeErase= FLASH_TYPEERASE_PAGES;
+	_eraseInitStruct.Banks= FLASH_BANK_1;/*only have one bank for stm32l431/433*/
+	_eraseInitStruct.Page= (CFG_CONFIG_SECTOR_ADDR- FLASH_BASE)/ FLASH_PAGE_SIZE;
+	_eraseInitStruct.NbPages= CFG_CONFIG_SECTOR_SIZE/ FLASH_PAGE_SIZE;
+
+	if(HAL_OK!= HAL_FLASHEx_Erase(&_eraseInitStruct, &_pageError))
+	{
+		HAL_FLASH_Lock();
+		return ERROR;
+	}
+
+	HAL_FLASH_Lock();
+	return SUCCESS;
+}
+
+ErrorStatus CFG_Store(Config_TypeDef *_cfg)
+{
+	ErrorStatus _status;
+	uint32_t _eepromAddress= CFG_CONFIG_SECTOR_ADDR;
+
+	//IOCTRL_MainPower_Enable(true);/*IO_PINS_Power_Enable(true)*/;/*when writing to flash it's crucial to have the power on all the time*/
+	//LL_mDelay(5);/*untested delay supposedly for power stabilization. this delay is minor compared to writing to eeprom itself*/
+
+	_status= CFG_Erase();
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_Typedef), 	_eepromAddress); _eepromAddress+= sizeof(System_Typedef);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_TypeDef), 		_eepromAddress); _eepromAddress+= sizeof(Info_TypeDef);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_TypeDef), 		_eepromAddress); _eepromAddress+= sizeof(Log_TypeDef);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(Nbiot_TypeDef),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_TypeDef);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulseCntr), 	sizeof(PulseCntr_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_TypeDef);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(Sensors_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(Sensors_TypeDef);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(Diagnostic_TypeDef), _eepromAddress); _eepromAddress+= sizeof(Diagnostic_TypeDef);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_TypeDef);
+
+	//IOCTRL_MainPower_Enable(config.misc.powerEnabled);/*IO_PINS_Power_Enable(config.misc.powerEnabled)*/;/*revert back to previous*/
+
+	return _status;
+}
+
+ErrorStatus CFG_Load(Config_TypeDef *_cfg)
+{
+	uint8_t _status= SUCCESS;
+	uint32_t _address= CFG_CONFIG_SECTOR_ADDR;
+	uint16_t _configVersion= CFG_GetConfigVersion(_address);
+
+	CFG_ReadStruct(_cfg, _address);
+
+	if(CFG_DEVICE_CONFIG_VERSION!= _configVersion)
+	{
+		switch(_configVersion)
+		{
+			case 0x1006:
+				{
+					uint8_t _key0[]=
+					{	//266DEBF48442A7712B45A46E26FC8634
+							0x26, 0x6D, 0xEB, 0xF4, 0x84, 0x42, 0xA7, 0x71,
+							0x2B, 0x45, 0xA4, 0x6E, 0x26, 0xFC, 0x86, 0x34
+					};
+					uint8_t _key1[]={
+						//263DEBB48442A7712B45AE6E26F48534
+							0x26, 0x3D, 0xEB, 0xB4, 0x84, 0x42, 0xA7, 0x71,
+							0x2B, 0x45, 0xAE, 0x6E, 0x26, 0xF4, 0x85, 0x34
+					};
+					uint8_t _key2[]={
+						//C3D981E884D704B8FA4B27B424C6DFC9
+							0xc3, 0xd9, 0x81, 0xe8, 0x84, 0xd7, 0x04, 0xb8,
+							0xfa, 0x4b, 0x27, 0xb4, 0x24, 0xc6, 0xdf, 0xc9
+					};
+					uint8_t _key3[]={
+						//311C9C8F08CDC98CB65C26EE66DE3896
+							0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c,
+							0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96
+					};
+					memcpy(config.system.key0, _key0, 16);
+					memcpy(config.system.key1, _key1, 16);
+					memcpy(config.system.key2, _key2, 16);
+					memcpy(config.system.key3, _key3, 16);
+				}
+
+				/*to add more:
+			case 0xXXXX://previous config
+				{
+					//initialize newly added variable
+				}
+				*/
+
+				/*
+				For backward compatibility make sure to adjust the reserve array to match the following size:
+				<11-02-20 - 10:57:58>Misc_Typedef: 		Checksum OK(176 bytes).
+				<11-02-20 - 10:57:58>Info_TypeDef: 		Checksum OK(1096 bytes).
+				<11-02-20 - 10:57:58>Rtc_TypeDef: 		Checksum OK(76 bytes).
+				<11-02-20 - 10:57:58>Log_TypeDef: 		Checksum OK(128 bytes).
+				<11-02-20 - 10:57:58>Nbiot_TypeDef: 	Checksum OK(160 bytes).
+				<11-02-20 - 10:57:58>PulseCntr_TypeDef: Checksum OK(152 bytes).
+				<11-02-20 - 10:57:58>Wmbus_TypeDef: 	Checksum OK(216 bytes).
+				<11-02-20 - 10:57:58>Ioctrl_TypeDef: 	Checksum OK(68 bytes).
+				<11-02-20 - 10:57:58>Sensors_TypeDef: 	Checksum OK(84 bytes).
+				<11-02-20 - 10:57:58>Interface_TypeDef: Checksum OK(68 bytes).
+				<11-02-20 - 10:57:58>Diagnostic_TypeDef:Checksum OK(80 bytes).
+				<11-02-20 - 10:57:58>Failsafe_TypeDef: 	Checksum OK(68 bytes).
+
+				PLEASE check by enable debug print and check to not get this kind of error:<11-02-20 - 11:05:23>Misc_Typedef: Checksum OK(176 bytes).
+				<11-02-20 - 11:05:23>Info_TypeDef: 		Checksum OK(1096 bytes).
+				<11-02-20 - 11:05:23>Rtc_TypeDef: 		Checksum OK(76 bytes).
+				<11-02-20 - 11:05:23>Log_TypeDef: 		Checksum OK(128 bytes).
+				<11-02-20 - 11:05:23>Nbiot_TypeDef: 	Checksum FAILED(164 bytes).<--by calculation is correct but compiler alignment need to get into account.
+				<11-02-20 - 11:05:23>PulseCntr_TypeDef: Checksum FAILED(152 bytes).
+				<11-02-20 - 11:05:23>Wmbus_TypeDef: 	Checksum FAILED(216 bytes).
+				<11-02-20 - 11:05:23>Ioctrl_TypeDef: 	Checksum FAILED(68 bytes).
+				<11-02-20 - 11:05:23>Sensors_TypeDef: 	Checksum FAILED(84 bytes).
+				<11-02-20 - 11:05:23>Interface_TypeDef: Checksum FAILED(68 bytes).
+				<11-02-20 - 11:05:23>Diagnostic_TypeDef:Checksum FAILED(80 bytes).
+				<11-02-20 - 11:05:23>Failsafe_TypeDef: 	Checksum FAILED(68 bytes).
+				*/
+			break;/*break only on last case.*/
+
+			default:
+				_status= ERROR;
+				break;
+		}
+	}
+
+	/*below are parameters that to be loaded not from EEPROM*/
+	_cfg->system.configVersion= CFG_DEVICE_CONFIG_VERSION;/*jic config misc same*/
+	tfp_sprintf(_cfg->info.fwVersion, "%s.%s.%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA);
+	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
+
+	return _status;
+}
+
+ErrorStatus CFG_LoadSystem(Config_TypeDef *_cfg)
+{
+	uint32_t _address= CFG_CONFIG_SECTOR_ADDR;
+	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_Typedef), 	CFG_CONFIG_SECTOR_ADDR);
+}
+

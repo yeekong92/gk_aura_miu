@@ -47,14 +47,19 @@ extern "C" {
 #include "stm32l4xx_ll_lptim.h"
 #include "stm32l4xx_ll_usart.h"
 #include "stm32l4xx_ll_lpuart.h"
+#include "stm32l4xx_ll_crc.h"
 
 #include "mgt.h"
 #include "utili.h"
+#include "cfg.h"
+#include "cfg_device.h"
+#include "dbg.h"
 
 #if defined(USE_FULL_ASSERT)
 #include "stm32_assert.h"
 #endif /* USE_FULL_ASSERT */
 
+int main(void);
 void Error_Handler(void);
 
 #ifndef NVIC_PRIORITYGROUP_0

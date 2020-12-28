@@ -14,6 +14,7 @@ void SystemClock_Config(void);
 
 int main(void)
 {
+	MGT_Init();
 	/* MCU Configuration--------------------------------------------------------*/
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
@@ -21,8 +22,9 @@ int main(void)
 
 	/* Configure the system clock */
 	SystemClock_Config();
-
-	MGT_Init();
+	CFG_Load(&config);
+	CFG_Store(&config);
+	CFG_Load(&config);
 	EEPROM_Init();//SPI_Init();
 
 	uint8_t buffer[256];
@@ -43,13 +45,13 @@ int main(void)
 	LPTIM2_Init();
 	DBG_Init();
 	DBG_Print("Running in Main. \r\n");
-	NFCTAG_Init();
-	NBIOT_Init();
+	//NFCTAG_Init();
+	//NBIOT_Init();
 	while (1)
 	{
-		NBIOT_Task();
+		//NBIOT_Task();
 		DBG_Task();
-		//MGT_Task();
+		MGT_Task();
 	}
 }
 

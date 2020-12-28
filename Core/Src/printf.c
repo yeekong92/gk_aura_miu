@@ -28,12 +28,12 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY
  * OF SUCH DAMAGE.
  */
-
+#include "dbg.h"
 #include "printf.h"
 
 typedef void (*putcf) (void*,char);
-static putcf stdout_putf;
-static void* stdout_putp;
+static putcf stdout_putf= DBG_Putc;
+static void* stdout_putp= NULL;
 
 
 #ifdef PRINTF_LONG_SUPPORT
