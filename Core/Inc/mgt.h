@@ -31,7 +31,7 @@ typedef enum
 
 typedef struct
 {
-	uint32_t sleepTimestamp;
+	uint64_t sleepTimestamp;
 	uint32_t sleepPeriod;
 }MGT_TaskInfoTypeDef;
 

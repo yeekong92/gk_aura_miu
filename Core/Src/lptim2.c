@@ -11,11 +11,11 @@ static void LPTIM2_SetMinPeriod(void);
 static void LPTIM2_SetMs(uint32_t _periodMs);
 static void LPTIM2_RequestAwakeTick(uint32_t _requestMs);
 
-__IO static uint32_t ulTickMultiplier= 0;
+__IO static uint64_t ulTickMultiplier= 0;//10518984(10 years of 30secs);
 __IO static uint32_t ulMinPeriod= 0;
-__IO static uint32_t ulCurrRequest= 0x10000;
-__IO static uint32_t ulCurrRequestTimestamp= 0;
-__IO static uint32_t ulNextRequest= 0x10000;
+__IO static uint64_t ulCurrRequest= 0x10000;
+__IO static uint64_t ulCurrRequestTimestamp= 0;
+__IO static uint64_t ulNextRequest= 0x10000;
 
 void LPTIM2_Init(void)
 {
@@ -38,16 +38,17 @@ void LPTIM2_Init(void)
 	LPTIM2_SetMinPeriod();
 }
 
-uint32_t LPTIM2_GetTick(void)
+uint64_t LPTIM2_GetTick(void)
 {
-	uint32_t _tick= LL_LPTIM_GetCounter(LPTIM2)+ (0x10000* ulTickMultiplier);
-	return _tick;//(_tick* (32* 1000))/ 32768; /*scale to milisecond*/
+	uint64_t _tick= LL_LPTIM_GetCounter(LPTIM2)+ (0x10000UL* ulTickMultiplier);
+	_tick= (_tick* (32* 1000UL))/ 32768UL; /*scale to milisecond*/
+	return _tick;
 }
 
 static void LPTIM2_SetMinPeriod(void)
 {
 	ulMinPeriod= LL_LPTIM_GetCounter(LPTIM2);
-	ulCurrRequest= 0x1000;
+	ulCurrRequest= 0x1000UL;
 	LPTIM2_RequestAwakeTick(ulCurrRequest- 1);/*dummy request to activate the function call*/
 	ulMinPeriod= LL_LPTIM_GetCounter(LPTIM2)- ulMinPeriod;
 	ulMinPeriod= (LPTIM2_CFG_MIN_PERIOD>= ulMinPeriod)? LPTIM2_CFG_MIN_PERIOD: ulMinPeriod;
@@ -55,7 +56,7 @@ static void LPTIM2_SetMinPeriod(void)
 
 static void LPTIM2_SetMs(uint32_t _periodMs)
 {
-	__IO uint32_t _period= ((_periodMs* 32768)/ (32* 1000))- 1;
+	uint64_t _period= ((_periodMs* 32768UL)/ (32* 1000UL))- 1;
 	//_period= (0xFFFF< _period)? (LL_LPTIM_GetCounter(LPTIM2)+ 0xFFFF): _period;
 	if(0xFFFF< _period)
 	{
@@ -71,7 +72,7 @@ static void LPTIM2_SetMs(uint32_t _periodMs)
 static void LPTIM2_RequestAwakeTick(uint32_t _requestMs)
 {
 	//_requestMs= (_requestMs> 0x10000)? 0x10000: _requestMs;
-	uint32_t ulCurrRequestRemaining= (ulCurrRequest- (LPTIM2_GetTick()- ulCurrRequestTimestamp));
+	uint64_t ulCurrRequestRemaining= (ulCurrRequest- (LPTIM2_GetTick()- ulCurrRequestTimestamp));
 
 	if((_requestMs< ulCurrRequestRemaining)|| (ulMinPeriod>= ulCurrRequestRemaining))
 	{
@@ -90,7 +91,7 @@ static void LPTIM2_RequestAwakeTick(uint32_t _requestMs)
 
 bool LPTIM2_IsAwake(MGT_TaskIDTypeDef _taskId)
 {
-	uint32_t _currTick= LPTIM2_GetTick();
+	uint64_t _currTick= LPTIM2_GetTick();
 
 	if(_currTick>= (pMGT_TaskInfo[_taskId].sleepTimestamp+ pMGT_TaskInfo[_taskId].sleepPeriod))
 	{
@@ -113,6 +114,7 @@ void LPTIM2_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 void LPTIM2_ARRM_EventCallback(void)
 {
 	ulTickMultiplier++;
+	DBG_Print("ulTickMultiplier : %d .\r\n", ulTickMultiplier);
 }
 
 void LPTIM2_CMPM_EventCallback(void)
@@ -120,4 +122,5 @@ void LPTIM2_CMPM_EventCallback(void)
 	ulCurrRequest= ulNextRequest;
 	ulNextRequest= LPTIM2_CFG_DEFAULT_NEXT_REQUEST;
 	LPTIM2_SetMs(ulCurrRequest);
+	DBG_Print("--- LPTIM2_CMPM_EventCallback ---", ulTickMultiplier);
 }

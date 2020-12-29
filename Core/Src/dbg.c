@@ -65,7 +65,7 @@ void DBG_Putc(void* _p, char _c)
 	pucDbgBuf[ucDbgTail++% DBG_CONFIG_BUF_SIZE]= _c;
 }
 
-uint32_t ticks= 12000;
+uint32_t ticks= 1;
 
 void DBG_Task(void)
 {
@@ -80,7 +80,7 @@ void DBG_Task(void)
 			if(true== MGT_IsAwake(Dbg_TaskId))
 			{
 				MGT_Sleep(Dbg_TaskId, ticks);
-				ticks+= 500;
+				ticks+= 100;
 			}
 		}
 	}

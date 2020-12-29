@@ -19,7 +19,7 @@
 #define LPTIM2_CFG_DEFAULT_NEXT_REQUEST		0x10000
 
 void LPTIM2_Init(void);
-uint32_t LPTIM2_GetTick(void);
+uint64_t LPTIM2_GetTick(void);
 bool LPTIM2_IsAwake(MGT_TaskIDTypeDef _taskId);
 void LPTIM2_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
 
