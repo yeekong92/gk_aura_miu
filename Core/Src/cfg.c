@@ -61,7 +61,6 @@ Config_TypeDef config= {
 
 		.info.meterSerialNo= EMPTY_STRING,//"PBA0180700003",
 
-#ifdef NBIOT
 		.info.imei= UNINIT_STRING,
 		.info.imsi= UNINIT_STRING,
 		.info.iccid= UNINIT_STRING,
@@ -77,7 +76,6 @@ Config_TypeDef config= {
 		.info.coapPort2= "5693",
 		.info.coapKeyExchangeURI= "/device-key-exchange",
 		.info.coapMsgReplyURI= "/device-msg-reply",
-#endif
 		.info.uid= "00000001",
 
 		//.log.tickType= 0,
@@ -104,13 +102,12 @@ Config_TypeDef config= {
 		.log.contextSaved= false,
 		.log.enableAdHocMeterAlarm= false,
 
-#ifdef NBIOT
-		.nbiot.exchangeType = DEFAULT_TRANSACTION_TYPE,
-		.nbiot.transmissionTickValue= DEFAULT_TRANSMISSION_TICK,//8192,
-		.nbiot.nextTransmissionTick= DEFAULT_TRANSMISSION_TICK,//8192,
-		.nbiot.transmitIndex= DEFAULT_TRANSMISSION_Index,
+		//.nbiot.exchangeType = 1,//DEFAULT_TRANSACTION_TYPE,
+		.nbiot.transmissionTickValue= 8192,//DEFAULT_TRANSMISSION_TICK,//8192,
+		.nbiot.nextTransmissionTick= 8192,//DEFAULT_TRANSMISSION_TICK,//8192,
+		.nbiot.transmitIndex= 0,//DEFAULT_TRANSMISSION_Index,
 		.nbiot.transmittedLogs= 0,
-		.nbiot.transmissionTimeout= DEFAULT_ACTIVE_TIME,
+		.nbiot.transmissionTimeout= 20,//DEFAULT_ACTIVE_TIME,
 		.nbiot.transmitAttempted= 0,
 		.nbiot.activeTime= 0,/*rrc drop experiment no need edrx 120,*/
 		.nbiot.periodicTau= (3600* 24),/*one day*/
@@ -142,7 +139,6 @@ Config_TypeDef config= {
 		.nbiot.maximumCSQRetry= 15,
 		.nbiot.delayBetweenCSQ= 15,
 		.nbiot.rrcDroppedDelay= 4,
-#endif
 
 		.pulseCntr.offsetPulse= 0,
 		.pulseCntr.lastPulse= 0,

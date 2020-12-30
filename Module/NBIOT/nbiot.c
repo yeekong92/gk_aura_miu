@@ -13,7 +13,7 @@
 #include "nbiot.h"
 //#include "nbiot_mgt.h"
 #include "nbiot_app.h"
-//#include "nbiot_util.h"
+#include "nbiot_util.h"
 //#include "msg.h"
 //#include "configuration.h"
 //#include "utili.h"
@@ -697,8 +697,8 @@ const char *rx_CGMR[]= 			{NULL, "OK"};
 
 void NBIOT_LowLevelTask(void)
 {
-	static uint32_t _mcuBaudrate= 115200;
-	static uint32_t _baudrateToSet= 115200;
+	static uint32_t _mcuBaudrate= 9600;
+	static uint32_t _baudrateToSet= 9600;
 	static bool cgattSetFlag= false;
 	//NBIOT_URCHandler();
 	BC66_Job();
@@ -723,7 +723,7 @@ void NBIOT_LowLevelTask(void)
 			break;
 
 		case 0:
-			BC66_Job();/*just place this here to empty queue from sara POR rubbish*/
+			BC66_Job();/*just place this here to empty queue from POR rubbish*/
 			if(9600== _baudrateToSet)
 			{
 				BC66_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 5, 2);
@@ -748,7 +748,7 @@ void NBIOT_LowLevelTask(void)
 					_mcuBaudrate= 9600;
 					BC66_InitBaudrate(_mcuBaudrate);
 				}
-				nbiot.state= 0;
+				nbiot.state= RESET_STATE;
 			}
 			else
 			{
@@ -768,118 +768,122 @@ void NBIOT_LowLevelTask(void)
 			nbiot.state= 3;
 			break;
 
-//		case 3:
-//			BC66_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
-//			nbiot.state= 4;
-//			break;
-//
-//		case 4:
-//			tfp_sprintf((char *)pucNbiotBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
-//			BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
-//			nbiot.state= 5;
-//			break;
-//
-//		case 5:
-//			BC66_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
-//			nbiot.state= 6;
-//			break;
-//
-//		case 6:
-//			BC66_TxRxJob("AT+QRST=1\r\n", 1, rx_reset, 5, 2);/*reset*/
-//			nbiot.state= 7;
-//			break;
-//
-//		case 7:
-//
-//		case 8:
-//			BC66_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
-//			nbiot.state= 10;
-//			break;
-//
-//		case 10:
-//			BC66_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
-//			nbiot.state= 11;
-//			break;
-//
-//		case 11:
-//			BC66_TxRxJob("AT+CGPADDR=1\r\n", 1, rx_OK, 5, 2);/*show pdp address*/
-//			nbiot.state= 12;
-//			break;
-//
-//		case 12:
-//			BC66_TxRxJob("AT+CEREG=5\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
-//			nbiot.state= 13;
-//			break;
-//
-//		case 13:
-//			BC66_TxRxJob("AT+CSCON=1\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
-//			nbiot.state= 14;
-//			break;
-//
-//		case 14:
-//			if(0== config.nbiot.periodicTau)
-//			{
-//				/*invalid value, skip*/
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
-//			}
-//			else
-//			{
-//				tfp_sprintf((char *)pucNbiotBuffer, "AT+CPSMS=1,,,\""BYTE_TO_BINARY_PATTERN"\",\""BYTE_TO_BINARY_PATTERN"\"\r\n",
-//						BYTE_TO_BINARY(NBIOT_UTIL_SecondsToGPRSTimer3(config.nbiot.periodicTau)),
-//						BYTE_TO_BINARY(NBIOT_UTIL_SecondsToGPRSTimer2(config.nbiot.activeTime)));
-//
-//				BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
-//			}
-//			nbiot.state= 15;
-//			break;
-//
-//		case 15:
-//			if((0== config.nbiot.pagingTime)|| (0== config.nbiot.edrx))
-//			{
-//				/*invalid value, skip*/
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
-//			}
-//			else
-//			{
-//				tfp_sprintf((char *)pucNbiotBuffer, "AT+CEDRXS=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
-//						NIBBLE_TO_BINARY(NBIOT_UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)),
-//						NIBBLE_TO_BINARY(NBIOT_UTIL_MilisecondsToEDrx(config.nbiot.edrx)));
-//
-//				BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
-//			}
-//			nbiot.state= 16;
-//			break;
-//
-//		case 16:
-//			BC66_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 5, 2);
-//			nbiot.state= 17;
-//			break;
-//
-//		case 17:
-//			if((true== nbiot.status.cmeErrorReceived)&& (4== nbiot.status.cmeErrorType))/*cfun=1 cannot execute could be cos of sim card not available*/
-//			{
-//				/*disable nbiot*/
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
-//				nbiot.state= DISABLE_NBIOT;
-//			}
-//			else
-//			{
-//				BC66_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay*///for CFUN to power up
-//				nbiot.state= 18;
-//			}
-//			break;
-//
-//		case 18:
-//			BC66_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
-//			nbiot.state= 19;
-//			break;
-//
-//		case 19:
-//			BC66_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.info.imsi);
-//			nbiot.state= 20;
-//			nbiot.enable= true;/*TODO: remove this*/
-//			break;
-//
+		case 3:
+			BC66_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
+			nbiot.state= 4;
+			break;
+
+		case 4:
+			tfp_sprintf((char *)pucNbiotBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
+			BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
+			nbiot.state= 5;
+			break;
+
+		case 5:
+			BC66_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
+			nbiot.state= 6;
+			break;
+
+		case 6:
+			BC66_TxRxJob("AT+QRST=1\r\n", 1, rx_reset, 5, 2);/*reset*/
+			nbiot.state= 7;
+			break;
+
+		case 7:
+			BC66_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay after reset*/
+			nbiot.state= 8;
+			break;
+
+		case 8:
+			BC66_Job();/*just place this here to empty queue from POR rubbish*/
+			BC66_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
+			nbiot.state= 10;
+			break;
+
+		case 10:
+			BC66_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
+			nbiot.state= 11;
+			break;
+
+		case 11:
+			BC66_TxRxJob("AT+CGPADDR=1\r\n", 1, rx_OK, 5, 2);/*show pdp address*/
+			nbiot.state= 12;
+			break;
+
+		case 12:
+			BC66_TxRxJob("AT+CEREG=5\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
+			nbiot.state= 13;
+			break;
+
+		case 13:
+			BC66_TxRxJob("AT+CSCON=1\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
+			nbiot.state= 14;
+			break;
+
+		case 14:
+			if(0== config.nbiot.periodicTau)
+			{
+				/*invalid value, skip*/
+				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			}
+			else
+			{
+				tfp_sprintf((char *)pucNbiotBuffer, "AT+CPSMS=1,,,\""BYTE_TO_BINARY_PATTERN"\",\""BYTE_TO_BINARY_PATTERN"\"\r\n",
+						BYTE_TO_BINARY(NBIOT_UTIL_SecondsToGPRSTimer3(config.nbiot.periodicTau)),
+						BYTE_TO_BINARY(NBIOT_UTIL_SecondsToGPRSTimer2(config.nbiot.activeTime)));
+
+				BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
+			}
+			nbiot.state= 15;
+			break;
+
+		case 15:
+			if((0== config.nbiot.pagingTime)|| (0== config.nbiot.edrx))
+			{
+				/*invalid value, skip*/
+				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			}
+			else
+			{
+				tfp_sprintf((char *)pucNbiotBuffer, "AT+CEDRXS=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
+						NIBBLE_TO_BINARY(NBIOT_UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)),
+						NIBBLE_TO_BINARY(NBIOT_UTIL_MilisecondsToEDrx(config.nbiot.edrx)));
+
+				BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
+			}
+			nbiot.state= 16;
+			break;
+
+		case 16:
+			BC66_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 5, 2);
+			nbiot.state= 17;
+			break;
+
+		case 17:
+			if((true== nbiot.status.cmeErrorReceived)&& (4== nbiot.status.cmeErrorType))/*cfun=1 cannot execute could be cos of sim card not available*/
+			{
+				/*disable nbiot*/
+				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				nbiot.state= DISABLE_NBIOT;
+			}
+			else
+			{
+				BC66_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay*///for CFUN to power up
+				nbiot.state= 18;
+			}
+			break;
+
+		case 18:
+			BC66_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
+			nbiot.state= 19;
+			break;
+
+		case 19:
+			BC66_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.info.imsi);
+			nbiot.state= 20;
+			nbiot.enable= true;/*TODO: remove this*/
+			break;
+
 //		case 20:/*here we check whether we need to enable radio or not. Previously we just need to populate until CCID.*/
 //			if(true== nbiot.enable)
 //			{

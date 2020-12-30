@@ -9,6 +9,7 @@
 #include "lptim2.h"
 #include "dbg.h"
 #include "nfctag.h"
+#include "nbiot.h"
 
 void SystemClock_Config(void);
 
@@ -22,7 +23,7 @@ int main(void)
 
 	/* Configure the system clock */
 	SystemClock_Config();
-	CFG_Load(&config);
+	//CFG_Load(&config);
 	CFG_Store(&config);
 	CFG_Load(&config);
 	EEPROM_Init();//SPI_Init();
@@ -46,12 +47,12 @@ int main(void)
 	DBG_Init();
 	DBG_Print("Running in Main. \r\n");
 	//NFCTAG_Init();
-	//NBIOT_Init();
-	while (1)
+	NBIOT_Init();
+	while( 1)
 	{
-		//NBIOT_Task();
+		NBIOT_Task();
 		DBG_Task();
-		MGT_Task();
+		//MGT_Task();
 	}
 }
 

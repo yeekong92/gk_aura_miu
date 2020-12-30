@@ -119,7 +119,7 @@ void BC66_Init(void)
     NVIC_SetPriority(LPUART1_IRQn, MGT_CFG_NBIOT_PRIORITY);
     NVIC_EnableIRQ(LPUART1_IRQn);
 
-	LPUART_InitStruct.BaudRate = 115200;
+	LPUART_InitStruct.BaudRate = 9600;
 	LPUART_InitStruct.DataWidth = LL_LPUART_DATAWIDTH_8B;
 	LPUART_InitStruct.StopBits = LL_LPUART_STOPBITS_1;
 	LPUART_InitStruct.Parity = LL_LPUART_PARITY_NONE;
@@ -146,6 +146,9 @@ void BC66_Init(void)
 void BC66_InitBaudrate(uint32_t _baudrate)
 {
 	LL_LPUART_InitTypeDef LPUART_InitStruct;
+
+	LL_DMA_ClearFlag_TC6(DMA2);
+	LL_DMA_DisableChannel(DMA2, LL_DMA_CHANNEL_6);
 
 	LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_LPUART1);
 
@@ -292,27 +295,27 @@ void BC66_ExitPSM(void)
 
 ErrorStatus BC66_Tx(__IO char* _string)
 {
-	//if(RESET== BC66_IsTxInProgress())
+	if(RESET== BC66_IsTxInProgress())
 	{
 		uint16_t _len= strlen((char *)_string);
 		bTxInProgress= true;
+
+//#if  ENABLE_DEBUG_PRINTF == 1
+					for(int i= 0; i< _len; i++)
+					{
+						DBG_PrintByte( _string[i]);
+					}
+//#endif
 
 		LL_DMA_SetMemoryAddress(DMA2, LL_DMA_CHANNEL_6, (uint32_t )_string);
 		LL_DMA_SetDataLength(DMA2, LL_DMA_CHANNEL_6, _len);
 		LL_DMA_EnableChannel(DMA2, LL_DMA_CHANNEL_6);
 
-#if  ENABLE_DEBUG_PRINTF == 1
-			for(int i= 0; i< _len; i++)
-			{
-				pucDbgBuf[ucDbgTail++% DEBUG_IF_BUF_SIZE]= _string[i];
-				//ucDbgTail++;
-			}
-#endif
 
 		return SUCCESS;
 	}
-//	else
-//		return ERROR;
+	else
+		return ERROR;
 }
 
 void BC66_TxCpltCallback(void)
@@ -321,7 +324,7 @@ void BC66_TxCpltCallback(void)
 	{
 		bTxInProgress= false;
 	}
-	LL_DMA_DisableChannel(DMA1, LL_DMA_CHANNEL_7);
+	LL_DMA_DisableChannel(DMA2, LL_DMA_CHANNEL_6);
 }
 
 bool BC66_IsTxInProgress(void)
@@ -333,19 +336,13 @@ void BC66_SetTimeout(uint16_t _seconds)
 {
 	if(0!= _seconds)
 	{
-//		uwTimeoutValue= RTC_GetSecondsTick()+ _seconds;
-//		RTC_RequestSecondsTick(_seconds);
+		MGT_Sleep(Nbiot_TaskId, _seconds* 1000);
 	}
 }
 
 bool BC66_IsTimeout(void)
 {
-//	if(uwTimeoutValue<= RTC_GetSecondsTick())
-//	{
-//		return true;
-//	}
-
-	return false;
+	return (true== MGT_IsAwake(Nbiot_TaskId));
 }
 
 ErrorStatus BC66_PrepareRx(void)
@@ -365,12 +362,9 @@ ErrorStatus BC66_PrepareRx(void)
 
 void BC66_RxCpltCallback(void) /*long isr to be moved to a task in freertos*/
 {
-//#ifdef NBIOT
 	ucCurrByte= LL_LPUART_ReceiveData8(LPUART1);
 
-//#if  ENABLE_DEBUG_PRINTF == 1
 	DBG_PrintByte( ucCurrByte);
-//#endif
 
 	if(((true!= ubIsURCMsg)&& (ubReplyMsgIndex== 0))&&
 			((ucCurrByte== '\r')|| (ucCurrByte== '\n'))) /* "/r/n" at the start of message */
@@ -399,17 +393,10 @@ void BC66_RxCpltCallback(void) /*long isr to be moved to a task in freertos*/
 	}
 	else
 	{
-//#ifdef QUECTEL_BC66_TEST
 		if(ucCurrByte== '+')
 		{
 			ubIsURCMsg= true;
 		}
-//#else
-//		if((ucCurrByte== '+')/*urc message marker*/|| (ucCurrByte== 'N')/*risky handling, we want to capture that fucking big neustats data as urc*/)
-//		{
-//			ubIsURCMsg= true;
-//		}
-//#endif
 
 		if(true== ubIsURCMsg)
 		{
@@ -432,7 +419,6 @@ void BC66_RxCpltCallback(void) /*long isr to be moved to a task in freertos*/
 	}
 
 	ucPrevByte= ucCurrByte;
-//#endif
 }
 
 uint8_t BC66_ReplyMsg_Depth(void)
@@ -526,7 +512,7 @@ void BC66_Job(void)
 			BC66_SetTimeout(eBC66Job.timeout);
 			if(NULL!= eBC66Job.txString)
 			{
-				//LL_mDelay(20);/*sara-n2 good practice at least 20ms before transmission*/
+				LL_mDelay(20);/*sara-n2 good practice at least 20ms before transmission*/
 				BC66_Tx(eBC66Job.txString);
 			}
 			eBC66Job.state= BC66_STATE_TRANSMITTING;
@@ -535,7 +521,7 @@ void BC66_Job(void)
 		case BC66_STATE_TRANSMITTING:
 			if(false== BC66_IsTxInProgress())
 			{
-				//LL_mDelay(20);/*sleep inhibition to avoid cmeerror*/
+				LL_mDelay(20);/*sleep inhibition to avoid cmeerror*/
 				eBC66Job.state= BC66_STATE_RECEIVING;
 			}
 			else if(true== BC66_IsTimeout())

@@ -84,7 +84,7 @@ void MGT_Task(void)
 		MGT_StopMode2_Enter();
 		uint32_t _timestamp2= MGT_GetTick();
 		uint32_t _timestamp3= _timestamp2-_timestamp;
-		DBG_Print("Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+		DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 	}
 }
 

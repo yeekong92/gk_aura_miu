@@ -65,7 +65,8 @@ void DBG_Putc(void* _p, char _c)
 	pucDbgBuf[ucDbgTail++% DBG_CONFIG_BUF_SIZE]= _c;
 }
 
-uint32_t ticks= 1;
+uint32_t ticks= 10000;
+uint32_t _timestamp= 0, _timestamp2, _timestamp3;
 
 void DBG_Task(void)
 {
@@ -77,11 +78,15 @@ void DBG_Task(void)
 		}
 		else
 		{
-			if(true== MGT_IsAwake(Dbg_TaskId))
-			{
-				MGT_Sleep(Dbg_TaskId, ticks);
-				ticks+= 100;
-			}
+//			if(true== MGT_IsAwake(Dbg_TaskId))
+//			{
+//				_timestamp2= MGT_GetTick();
+//				_timestamp3= _timestamp2-_timestamp;
+//				DBG_Print("DBG Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+//				MGT_Sleep(Dbg_TaskId, ticks);
+//				ticks+= 10000;
+//				_timestamp= MGT_GetTick();
+//			}
 		}
 	}
 }
