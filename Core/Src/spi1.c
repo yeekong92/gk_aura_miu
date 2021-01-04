@@ -1,16 +1,16 @@
 /*
- * spi.c
+ * spi1.c
  *
  *  Created on: 16 Oct 2020
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#include "spi.h"
+#include "spi1.h"
 #include "utili.h"
 
-static void SPI_Transaction(void);
+static void SPI1_Transaction(void);
 
-SPI_TransactionTypeDef 	eNoSpiTrx= {
+SPI1_TransactionTypeDef 	eNoSpiTrx= {
 										.txBuffer= NULL,
 										.rxBuffer= NULL,
 										.bufferLen= 0,
@@ -19,29 +19,29 @@ SPI_TransactionTypeDef 	eNoSpiTrx= {
 										.CSPin= NULL,
 										.TransactionCompletedCb= NULL,
 									};
-SPI_TransactionTypeDef 	*eSpiTrxQueue[SPI_MAX_TRX_QUEUE];
-SPI_TransactionTypeDef 	*eCurrentSpiTrx= &eNoSpiTrx;
+SPI1_TransactionTypeDef 	*eSpiTrxQueue[CFG_SPI1_MAX_TRX_QUEUE];
+SPI1_TransactionTypeDef 	*eCurrentSpiTrx= &eNoSpiTrx;
 uint8_t 				ucSpiTrxQueueDepth= 0;
 uint8_t 				ucSpiTrxDequeueIndex= 0;
 
-uint8_t SPI_QueueDepth(void)
+uint8_t SPI1_QueueDepth(void)
 {
 	return ucSpiTrxQueueDepth;
 }
 
-ErrorStatus SPI_Enqueue(SPI_TransactionTypeDef *_trx)
+ErrorStatus SPI1_Enqueue(SPI1_TransactionTypeDef *_trx)
 {
-	if(SPI_MAX_TRX_QUEUE!= ucSpiTrxQueueDepth)
+	if(CFG_SPI1_MAX_TRX_QUEUE!= ucSpiTrxQueueDepth)
 	{
 		_trx->transactionInProgress= false;
 		_trx->transactionCompleted= false;
-		eSpiTrxQueue[(ucSpiTrxDequeueIndex+ ucSpiTrxQueueDepth)% SPI_MAX_TRX_QUEUE]= _trx;
+		eSpiTrxQueue[(ucSpiTrxDequeueIndex+ ucSpiTrxQueueDepth)% CFG_SPI1_MAX_TRX_QUEUE]= _trx;
 		ucSpiTrxQueueDepth++;
 
 		if(false== eCurrentSpiTrx->transactionInProgress)/*can start immediately since we use DMA peripheral*/
 		{
-			eCurrentSpiTrx= SPI_Dequeue();
-			SPI_Transaction();
+			eCurrentSpiTrx= SPI1_Dequeue();
+			SPI1_Transaction();
 		}
 		return SUCCESS;
 	}
@@ -49,19 +49,19 @@ ErrorStatus SPI_Enqueue(SPI_TransactionTypeDef *_trx)
 	return ERROR;
 }
 
-SPI_TransactionTypeDef *SPI_Dequeue(void)
+SPI1_TransactionTypeDef *SPI1_Dequeue(void)
 {
-	SPI_TransactionTypeDef *_trx= NULL;
+	SPI1_TransactionTypeDef *_trx= NULL;
 	if(0!= ucSpiTrxQueueDepth)
 	{
 		_trx= eSpiTrxQueue[ucSpiTrxDequeueIndex];
 		ucSpiTrxQueueDepth--;
-		ucSpiTrxDequeueIndex= (ucSpiTrxDequeueIndex+ 1)% SPI_MAX_TRX_QUEUE;
+		ucSpiTrxDequeueIndex= (ucSpiTrxDequeueIndex+ 1)% CFG_SPI1_MAX_TRX_QUEUE;
 	}
 	return _trx;
 }
 
-static void SPI_Transaction(void)
+static void SPI1_Transaction(void)
 {
 	if(NULL!= eCurrentSpiTrx->CSPin)
 	{
@@ -78,7 +78,7 @@ static void SPI_Transaction(void)
 	LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_4);
 }
 
-void SPI_TransactionCpltCallback(void)
+void SPI1_TransactionCpltCallback(void)
 {
 	LL_DMA_DisableChannel(DMA1, LL_DMA_CHANNEL_3);
 	LL_DMA_DisableChannel(DMA1, LL_DMA_CHANNEL_4);
@@ -94,10 +94,10 @@ void SPI_TransactionCpltCallback(void)
 		eCurrentSpiTrx->TransactionCompletedCb();
 	}
 
-	if(0!= SPI_QueueDepth())
+	if(0!= SPI1_QueueDepth())
 	{
-		eCurrentSpiTrx= SPI_Dequeue();
-		SPI_Transaction();
+		eCurrentSpiTrx= SPI1_Dequeue();
+		SPI1_Transaction();
 	}
 	else
 	{
@@ -105,7 +105,7 @@ void SPI_TransactionCpltCallback(void)
 	}
 }
 
-void SPI_Init(void)
+void SPI1_Init(void)
 {
 	static bool isInitialized= false;
 

@@ -144,16 +144,16 @@ void NBIOT_StatusInit(void)
 	nbiot.data.isSent= false;
 	nbiot.data.isReceived= false;
 
-//	if(1== config.nbiot.activeIPPortSet)
-//	{
-//		nbiot.coapIP= config.info.coapIP;
-//		nbiot.coapPort= config.info.coapPort;
-//	}
-//	else
-//	{
-//		nbiot.coapIP= config.info.coapIP2;
-//		nbiot.coapPort= config.info.coapPort2;
-//	}
+	if(1== config.nbiot.activeIPPortSet)
+	{
+		nbiot.coapIP= config.info.coapIP;
+		nbiot.coapPort= config.info.coapPort;
+	}
+	else
+	{
+		nbiot.coapIP= config.info.coapIP2;
+		nbiot.coapPort= config.info.coapPort2;
+	}
 //
 //	nbiot.status.radio.txTime= config.nbiot.radioTxTimeOffset;
 //	nbiot.status.radio.rxTime= config.nbiot.radioRxTimeOffset;
@@ -354,18 +354,18 @@ void NBIOT_URCHandler(void)
 			}
 			else if(NULL!= strstr(_URCMsg, "+CEREG:"))
 			{
-//				char* _paramString = _URCMsg+ strlen("+CEREG:");
-//				char* _marker;
-//				nbiot.status.cereg.regStatus= (NBIOT_NetworkRegType)strtol(_paramString, &_marker, 10);
-//				nbiot.status.cereg.trackingAreaCode= strtol(_marker+ 1, &_marker, 16);
-//				nbiot.status.cereg.cellId= strtol(_marker+ 1, &_marker, 16);
-//				nbiot.status.cereg.accessTechnology= strtol(_marker+ 1, &_marker, 10);
-//				nbiot.status.cereg.rejectType= strtol(_marker+ 1, &_marker, 10);
-//				nbiot.status.cereg.rejectCause= strtol(_marker+ 1, &_marker, 10);
-//				nbiot.status.cereg.activeTime_raw= strtol(_marker+ 1, &_marker, 2);
-//				nbiot.status.cereg.periodicTau_raw= strtol(_marker+ 1, &_marker, 2);
-//				nbiot.status.cereg.activeTime= NBIOT_UTIL_GPRSTimer2ToSeconds(nbiot.status.cereg.activeTime_raw);
-//				nbiot.status.cereg.periodicTau= NBIOT_UTIL_GPRSTimer3ToSeconds(nbiot.status.cereg.periodicTau_raw);
+				char* _paramString = _URCMsg+ strlen("+CEREG:");
+				char* _marker;
+				nbiot.status.cereg.regStatus= (NBIOT_NetworkRegType)strtol(_paramString, &_marker, 10);
+				nbiot.status.cereg.trackingAreaCode= strtol(_marker+ 1, &_marker, 16);
+				nbiot.status.cereg.cellId= strtol(_marker+ 1, &_marker, 16);
+				nbiot.status.cereg.accessTechnology= strtol(_marker+ 1, &_marker, 10);
+				nbiot.status.cereg.rejectType= strtol(_marker+ 1, &_marker, 10);
+				nbiot.status.cereg.rejectCause= strtol(_marker+ 1, &_marker, 10);
+				nbiot.status.cereg.activeTime_raw= strtol(_marker+ 1, &_marker, 2);
+				nbiot.status.cereg.periodicTau_raw= strtol(_marker+ 1, &_marker, 2);
+				nbiot.status.cereg.activeTime= NBIOT_UTIL_GPRSTimer2ToSeconds(nbiot.status.cereg.activeTime_raw);
+				nbiot.status.cereg.periodicTau= NBIOT_UTIL_GPRSTimer3ToSeconds(nbiot.status.cereg.periodicTau_raw);
 			}
 			else if(NULL!= strstr(_URCMsg, "+CSQ:"))//+CSQ: 28,99
 			{
@@ -697,8 +697,7 @@ const char *rx_CGMR[]= 			{NULL, "OK"};
 
 void NBIOT_LowLevelTask(void)
 {
-	static uint32_t _mcuBaudrate= 9600;
-	static uint32_t _baudrateToSet= 9600;
+	static uint32_t _baudrateToSet= CFG_NBIOT_DFT_BAUDRATE;
 	static bool cgattSetFlag= false;
 	//NBIOT_URCHandler();
 	BC66_Job();
@@ -724,6 +723,7 @@ void NBIOT_LowLevelTask(void)
 
 		case 0:
 			BC66_Job();/*just place this here to empty queue from POR rubbish*/
+			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
 			if(9600== _baudrateToSet)
 			{
 				BC66_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 5, 2);
@@ -738,24 +738,21 @@ void NBIOT_LowLevelTask(void)
 		case 1:
 			if(BC66_STATUS_SUCCESS!= BC66_GetJobStatus())
 			{
-				if(9600== _mcuBaudrate)
+				if(9600== LPUART1_GetBaudrate())
 				{
-					_mcuBaudrate= 115200;
-					BC66_InitBaudrate(_mcuBaudrate);
+					BC66_InitBaudrate(115200);
 				}
-				else if(115200== _mcuBaudrate)
+				else if(115200== LPUART1_GetBaudrate())
 				{
-					_mcuBaudrate= 9600;
-					BC66_InitBaudrate(_mcuBaudrate);
+					BC66_InitBaudrate(9600);
 				}
 				nbiot.state= RESET_STATE;
 			}
 			else
 			{
-				if(_baudrateToSet!= _mcuBaudrate)
+				if(_baudrateToSet!= LPUART1_GetBaudrate())
 				{
-					_mcuBaudrate= _baudrateToSet;
-					BC66_InitBaudrate(_mcuBaudrate);
+					BC66_InitBaudrate(_baudrateToSet);
 				}
 				LL_mDelay(300);/*need some delay for baud change i guess*/
 				BC66_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
@@ -764,6 +761,7 @@ void NBIOT_LowLevelTask(void)
 			break;
 
 		case 2:
+			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
 			BC66_TxRxJob2("ATI\r\n", 4, rx_ATI, 5, 2, (char *)nbiot.BC66Info);
 			nbiot.state= 3;
 			break;
@@ -884,7 +882,7 @@ void NBIOT_LowLevelTask(void)
 			nbiot.enable= true;/*TODO: remove this*/
 			break;
 
-//		case 20:/*here we check whether we need to enable radio or not. Previously we just need to populate until CCID.*/
+		case 20:/*here we check whether we need to enable radio or not. Previously we just need to populate until CCID.*/
 //			if(true== nbiot.enable)
 //			{
 //				bDoBackoff= true;/*for every failed network attachement, we implement back-off before restarting Sara*/
@@ -899,74 +897,74 @@ void NBIOT_LowLevelTask(void)
 //				nbiot.state= DISABLE_NBIOT;
 //			}
 //			break;
-//
-//		case 21:/*wait for automatic network registration*/
-//			BC66_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
-//			nbiot.state= 22;
-//			break;
-//
-//		case 22:/*check signal strength*/
-//			nbiot.status.rssi = 99;
-//			BC66_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
-//			nbiot.status.csqAttemptCount++;
-//			nbiot.state= 23;
-//			break;
-//
-//		case 23:/*delibrate if we're connected or not*/
-//			if(false== NBIOT_NetworkIsRegistered())
-//			{
-//				if((0!= config.nbiot.maximumCSQRetry)/*if 0, we never turn off sara module*/
-//					&&(
-//							(config.nbiot.maximumCSQRetry< nbiot.status.csqAttemptCount)/*we going to stop trying*/
-//							||(Network_Registration_Unknown== nbiot.status.cereg.regStatus)/*sara it self has stopped trying (it will auto retry later though)*/
-//						)
-//					)
-//				{
-//					/*disable nbiot*/
-//					nbiot.state= DISABLE_NBIOT;
-//				}
-//				else/*wait and check signal/network*/
-//				{
-//					nbiot.state= 21;
-//				}
-//			}
-//			else/*successfully registered*/
-//			{
-//				if(0!= nbiot.status.csqAttemptCount)
-//				{
-//					nbiot.status.csqAttemptCount= 0;
-//				}
-//				nbiot.state= 30;
-//			}
-//			BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
-//			break;
-//
-//		case 30:/*config LwM2M*/
-//			tfp_sprintf((char *)pucNbiotBuffer, "AT"
-//					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
+
+		case 21:/*wait for automatic network registration*/
+			BC66_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
+			nbiot.state= 22;
+			break;
+
+		case 22:/*check signal strength*/
+			nbiot.status.rssi = 99;
+			BC66_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
+			nbiot.status.csqAttemptCount++;
+			nbiot.state= 23;
+			break;
+
+		case 23:/*delibrate if we're connected or not*/
+			if(false== NBIOT_NetworkIsRegistered())
+			{
+				if((0!= config.nbiot.maximumCSQRetry)/*if 0, we never turn off sara module*/
+					&&(
+							(config.nbiot.maximumCSQRetry< nbiot.status.csqAttemptCount)/*we going to stop trying*/
+							||(Network_Registration_Unknown== nbiot.status.cereg.regStatus)/*sara it self has stopped trying (it will auto retry later though)*/
+						)
+					)
+				{
+					/*disable nbiot*/
+					nbiot.state= DISABLE_NBIOT;
+				}
+				else/*wait and check signal/network*/
+				{
+					nbiot.state= 21;
+				}
+			}
+			else/*successfully registered*/
+			{
+				if(0!= nbiot.status.csqAttemptCount)
+				{
+					nbiot.status.csqAttemptCount= 0;
+				}
+				nbiot.state= 30;
+			}
+			BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			break;
+
+		case 30:/*config LwM2M*/
+			tfp_sprintf((char *)pucNbiotBuffer, "AT"
+					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
+					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
+					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
+					"\r\n", nbiot.coapIP, nbiot.coapPort);
+			BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
+//			BC66_TxRxJob("AT+QLWCONFIG=0"
+//					",\"223.25.247.73\""
+//					",5603"
 //					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
 //					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
-//					"\r\n", nbiot.coapIP, nbiot.coapPort);
-//			BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
-////			BC66_TxRxJob("AT+QLWCONFIG=0"
-////					",\"223.25.247.73\""
-////					",5603"
-////					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
-////					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
-////					"\r\n", 1, rx_OK, 5, 2);
-////			BC66_TxRxJob("AT+QLWCONFIG=0"
-////					",\"leshan.eclipseprojects.io\""
-////					",5684"
-////					",\"GKM_TEST_urn:imei:867997030045487\",900,0"
-////					",\"GKM_TEST_urn:imei:867997030045487\",\"30313233343536373839\" "
-////					"\r\n", 1, rx_OK, 5, 2);
-//			nbiot.state= 31;
-//			break;
-//
-//		case 31:/*Execute register*/
-//			BC66_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
-//			nbiot.state= 32;
-//			break;
+//					"\r\n", 1, rx_OK, 5, 2);
+//			BC66_TxRxJob("AT+QLWCONFIG=0"
+//					",\"leshan.eclipseprojects.io\""
+//					",5684"
+//					",\"GKM_TEST_urn:imei:867997030045487\",900,0"
+//					",\"GKM_TEST_urn:imei:867997030045487\",\"30313233343536373839\" "
+//					"\r\n", 1, rx_OK, 5, 2);
+			nbiot.state= 31;
+			break;
+
+		case 31:/*Execute register*/
+			BC66_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
+			nbiot.state= 32;
+			break;
 //
 //		case 32:
 //			break;
@@ -1797,6 +1795,22 @@ void NBIOT_NonSignallingMode(bool _enter, uint8_t _mode, uint32_t _par1, uint32_
 	bUTestSent= false;
 	nbiot.state= RESET_STATE;
 	return;
+}
+
+bool NBIOT_KeepAwake(void)
+{
+	if(
+		(true== BC66_IsTxInProgress())
+		|| (0!= BC66_GetJobState())
+		|| (0!= BC66_ReplyMsg_Depth())
+		|| (0!= BC66_URCMsg_Depth())
+		//|| (0!= NBIOT_APP_GetTaskState())
+	  )
+	{
+		return true;
+	}
+
+	return false;
 }
 
 //TaskState_TypeDef NBIOT_GetTaskState(void)

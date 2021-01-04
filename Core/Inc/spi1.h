@@ -5,15 +5,15 @@
  *      Author: muhammad.ahamd@georgekent.net
  */
 
-#ifndef INC_SPI_H_
-#define INC_SPI_H_
+#ifndef INC_SPI1_H_
+#define INC_SPI1_H_
 
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include "main.h"
 
-#define SPI_MAX_TRX_QUEUE 2
+#define CFG_SPI1_MAX_TRX_QUEUE 2
 
 typedef struct
 {
@@ -24,12 +24,12 @@ typedef struct
 	__IO bool transactionCompleted;
 	void (*CSPin)(uint8_t _level);
 	void (*TransactionCompletedCb)(void);
-}SPI_TransactionTypeDef;
+}SPI1_TransactionTypeDef;
 
-uint8_t SPI_QueueDepth(void);
-ErrorStatus SPI_Enqueue(SPI_TransactionTypeDef *_msg);
-SPI_TransactionTypeDef *SPI_Dequeue(void);
-void SPI_TransactionCpltCallback(void);
-void SPI_Init(void);
+uint8_t SPI1_QueueDepth(void);
+ErrorStatus SPI1_Enqueue(SPI1_TransactionTypeDef *_msg);
+SPI1_TransactionTypeDef *SPI1_Dequeue(void);
+void SPI1_TransactionCpltCallback(void);
+void SPI1_Init(void);
 
-#endif /* INC_SPI_H_ */
+#endif /* INC_SPI1_H_ */

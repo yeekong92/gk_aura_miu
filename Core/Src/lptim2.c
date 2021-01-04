@@ -114,12 +114,12 @@ void LPTIM2_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 void LPTIM2_ARRM_EventCallback(void)
 {
 	ulTickMultiplier++;
-	DBG_Print("ulTickMultiplier : %u .\r\n", ulTickMultiplier);
+	//DBG_Print("ulTickMultiplier : %u .\r\n", ulTickMultiplier);
 }
 
 void LPTIM2_CMPM_EventCallback(void)
 {
-	DBG_Print("ulCurrRequest : %u, ulNextRequest : %u .\r\n", (uint32_t)ulCurrRequest, (uint32_t)ulNextRequest);
+	//DBG_Print("ulCurrRequest : %u, ulNextRequest : %u .\r\n", (uint32_t)ulCurrRequest, (uint32_t)ulNextRequest);
 	ulCurrRequest= ulNextRequest;
 	ulNextRequest= LPTIM2_CFG_DEFAULT_NEXT_REQUEST;
 	LPTIM2_SetMs(ulCurrRequest);

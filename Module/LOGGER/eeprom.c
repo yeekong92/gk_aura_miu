@@ -6,7 +6,7 @@
  */
 
 #include "eeprom.h"
-#include "spi.h"
+#include "spi1.h"
 #include "mgt.h"
 
 static uint32_t uwTimeoutValue= 0;
@@ -37,7 +37,7 @@ EEPROM_Job_TypeDef eEepromJob = {
 		.retryCounter= 0
 };
 
-SPI_TransactionTypeDef eEepromSpiTrx;
+SPI1_TransactionTypeDef eEepromSpiTrx;
 
 void EEPROM_CSPin(uint8_t _level)
 {
@@ -68,7 +68,7 @@ void EEPROM_Init(void)
 
 	eEepromSpiTrx.CSPin= EEPROM_CSPin;
 	eEepromSpiTrx.TransactionCompletedCb= NULL;
-	SPI_Init();
+	SPI1_Init();
 }
 
 void EEPROM_SetTimeout(uint16_t _seconds)
@@ -94,7 +94,7 @@ ErrorStatus EEPROM_TxCmd(uint8_t _cmd, uint16_t _timeout)
     eEepromSpiTrx.txBuffer= pucTxBytes;
     eEepromSpiTrx.rxBuffer= pucTxBytes;
     eEepromSpiTrx.bufferLen= 1;
-    if(SUCCESS== SPI_Enqueue(&eEepromSpiTrx))
+    if(SUCCESS== SPI1_Enqueue(&eEepromSpiTrx))
     {
         EEPROM_SetTimeout(_timeout);
         return SUCCESS;
@@ -111,7 +111,7 @@ ErrorStatus EEPROM_TxRxCmd(uint8_t _cmd, uint16_t _timeout)
     eEepromSpiTrx.txBuffer= pucTxBytes;
     eEepromSpiTrx.rxBuffer= pucRxBytes;
     eEepromSpiTrx.bufferLen= 2;
-    if(SUCCESS== SPI_Enqueue(&eEepromSpiTrx))
+    if(SUCCESS== SPI1_Enqueue(&eEepromSpiTrx))
     {
         EEPROM_SetTimeout(_timeout);
         return SUCCESS;
@@ -131,7 +131,7 @@ ErrorStatus EEPROM_WriteData(uint32_t _address, const uint8_t *_data, uint16_t _
     eEepromSpiTrx.txBuffer= pucTxBytes;
     eEepromSpiTrx.rxBuffer= pucTxBytes;
     eEepromSpiTrx.bufferLen= 4+ _len;
-    if(SUCCESS== SPI_Enqueue(&eEepromSpiTrx))
+    if(SUCCESS== SPI1_Enqueue(&eEepromSpiTrx))
     {
         EEPROM_SetTimeout(_timeout);
         return SUCCESS;
@@ -150,7 +150,7 @@ ErrorStatus EEPROM_ReadData(uint32_t _address, uint16_t _len, uint16_t _timeout)
     eEepromSpiTrx.txBuffer= pucTxBytes;
     eEepromSpiTrx.rxBuffer= pucRxBytes;
     eEepromSpiTrx.bufferLen= 4+ _len;
-    if(SUCCESS== SPI_Enqueue(&eEepromSpiTrx))
+    if(SUCCESS== SPI1_Enqueue(&eEepromSpiTrx))
     {
         EEPROM_SetTimeout(_timeout);
         return SUCCESS;

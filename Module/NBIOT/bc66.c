@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdbool.h>
 
+#include "lpuart1.h"
 #include "rtc.h"
 #include "bc66.h"
 #include "ioctrl.h"
@@ -40,7 +41,6 @@ static BC66_Job_TypeDef eBC66Job = {
 
 void BC66_Init(void)
 {
-	LL_LPUART_InitTypeDef LPUART_InitStruct;
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
 	IOCTRL_RadioPower_Init(false);
@@ -68,160 +68,17 @@ void BC66_Init(void)
 	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 	/*END TEMPORARY TO TYURN OFF SARA-N2*/
 
-
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-	/**LPUART1 GPIO Configuration
-	PA2     ------> LPUART1_TX
-	PA3     ------> LPUART1_RX
-	*/
-	GPIO_InitStruct.Pin = LPUART_TX_Pin;
-	GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
-	GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
-	LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-	GPIO_InitStruct.Pin = LPUART_RX_Pin;
-	GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
-	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
-	GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
-	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-	/*
-	DMA
-	*/
-	LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA2);
-
-    NVIC_SetPriority(DMA2_Channel6_IRQn, MGT_CFG_NBIOT_PRIORITY);
-    NVIC_EnableIRQ(DMA2_Channel6_IRQn);
-
-	/* LPUART1_TX DMA Init */
-	LL_DMA_SetPeriphRequest(DMA2, LL_DMA_CHANNEL_6, LL_DMA_REQUEST_4);
-    LL_DMA_SetPeriphAddress(DMA2, LL_DMA_CHANNEL_6, (uint32_t)&LPUART1->TDR);
-	LL_DMA_ConfigTransfer(DMA2, LL_DMA_CHANNEL_6, 	LL_DMA_DIRECTION_MEMORY_TO_PERIPH/*Direction*/ |
-													LL_DMA_MODE_NORMAL/*Mode*/                   |
-													LL_DMA_PERIPH_NOINCREMENT/*PeriphOrM2MSrcIncMode*/  |
-													LL_DMA_MEMORY_INCREMENT/*MemoryOrM2MDstIncMode*/  |
-													LL_DMA_PDATAALIGN_BYTE/*PeriphOrM2MSrcDataSize*/ |
-													LL_DMA_MDATAALIGN_BYTE/*MemoryOrM2MDstDataSize*/ |
-													LL_DMA_PRIORITY_LOW/*DMA_InitStruct->Priority*/);
-	LL_DMA_EnableIT_TC(DMA2, LL_DMA_CHANNEL_6);
-
-	/*
-	LPUART
-	*/
-	LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_LPUART1);
-
-    NVIC_SetPriority(LPUART1_IRQn, MGT_CFG_NBIOT_PRIORITY);
-    NVIC_EnableIRQ(LPUART1_IRQn);
-
-	LPUART_InitStruct.BaudRate = 9600;
-	LPUART_InitStruct.DataWidth = LL_LPUART_DATAWIDTH_8B;
-	LPUART_InitStruct.StopBits = LL_LPUART_STOPBITS_1;
-	LPUART_InitStruct.Parity = LL_LPUART_PARITY_NONE;
-	LPUART_InitStruct.TransferDirection = LL_LPUART_DIRECTION_TX_RX;
-	LPUART_InitStruct.HardwareFlowControl = LL_LPUART_HWCONTROL_NONE;
-	LL_LPUART_Init(LPUART1, &LPUART_InitStruct);
-
-	LL_LPUART_EnableDMAReq_TX(LPUART1);/*send using dma*/
-	LL_LPUART_EnableIT_RXNE(LPUART1);/*receive using isr*/
-	LL_LPUART_Enable(LPUART1);
-
-    LL_LPUART_SetWKUPType(LPUART1, LL_LPUART_WAKEUP_ON_RXNE);/*wakeup on receive complete byte*/
-    while(0== LL_LPUART_IsActiveFlag_REACK(LPUART1))/* wait receive enable acknowledge, to make sure receiver is ready before entering stop mode*/
-    {
-
-    }
-
-#ifndef LPUART_USE_HSI /*hsi no need to turn on during sleep*/
-    SET_BIT(LPUART1->CR3, USART_CR3_UCESM);/*enable clock in stop mode to be able to use lpuart to wake up from stop mode. refer datasheet*/
-#endif
-    LL_LPUART_EnableInStopMode(LPUART1);/*enable lpuart in stop mode to be able to wake up cpu*/
+	LPUART1_Init();
 }
 
 void BC66_InitBaudrate(uint32_t _baudrate)
 {
-	LL_LPUART_InitTypeDef LPUART_InitStruct;
-
-	LL_DMA_ClearFlag_TC6(DMA2);
-	LL_DMA_DisableChannel(DMA2, LL_DMA_CHANNEL_6);
-
-	LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_LPUART1);
-
-    NVIC_SetPriority(LPUART1_IRQn, MGT_CFG_NBIOT_PRIORITY);
-    NVIC_EnableIRQ(LPUART1_IRQn);
-
-	LPUART_InitStruct.BaudRate = _baudrate;
-	LPUART_InitStruct.DataWidth = LL_LPUART_DATAWIDTH_8B;
-	LPUART_InitStruct.StopBits = LL_LPUART_STOPBITS_1;
-	LPUART_InitStruct.Parity = LL_LPUART_PARITY_NONE;
-	LPUART_InitStruct.TransferDirection = LL_LPUART_DIRECTION_TX_RX;
-	LPUART_InitStruct.HardwareFlowControl = LL_LPUART_HWCONTROL_NONE;
-	LL_LPUART_DeInit(LPUART1);
-	LL_LPUART_Init(LPUART1, &LPUART_InitStruct);
-
-	LL_LPUART_EnableDMAReq_TX(LPUART1);/*send using dma*/
-	LL_LPUART_EnableIT_RXNE(LPUART1);/*receive using isr*/
-	LL_LPUART_Enable(LPUART1);
-
-    LL_LPUART_SetWKUPType(LPUART1, LL_LPUART_WAKEUP_ON_RXNE);/*wakeup on receive complete byte*/
-    while(0== LL_LPUART_IsActiveFlag_REACK(LPUART1))/* wait receive enable acknowledge, to make sure receiver is ready before entering stop mode*/
-    {
-
-    }
-
-#ifndef LPUART_USE_HSI /*hsi no need to turn on during sleep*/
-    SET_BIT(LPUART1->CR3, USART_CR3_UCESM);/*enable clock in stop mode to be able to use lpuart to wake up from stop mode. refer datasheet*/
-#endif
-    LL_LPUART_EnableInStopMode(LPUART1);/*enable lpuart in stop mode to be able to wake up cpu*/
+	LPUART1_ReInit(_baudrate);
 }
 
 void BC66_SetRxTxPinOD(bool _set)
 {
-	LL_GPIO_InitTypeDef GPIO_InitStruct;
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-
-	/**LPUART1 GPIO Configuration
-	PA2     ------> LPUART1_TX
-	PB10    ------> LPUART1_RX
-	*/
-
-	if(true== _set)
-	{
-		GPIO_InitStruct.Pin = LPUART_TX_Pin;
-		GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-		GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
-		GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-		GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-		GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
-		LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-		GPIO_InitStruct.Pin = LPUART_RX_Pin;
-		LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-	}
-	else
-	{
-		GPIO_InitStruct.Pin = LPUART_TX_Pin;
-		GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-		GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-		GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-		GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
-		GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
-		LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-		GPIO_InitStruct.Pin = LPUART_RX_Pin;
-		GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-		GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
-		GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-		GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
-		GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
-		LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-	}
+	LPUART1_SetPinoutsOpenDrain(_set);
 }
 
 void BC66_PowerPin(uint8_t _state)
@@ -293,43 +150,9 @@ void BC66_ExitPSM(void)
 	BC66_PSMPin(0);
 }
 
-ErrorStatus BC66_Tx(__IO char* _string)
-{
-	if(RESET== BC66_IsTxInProgress())
-	{
-		uint16_t _len= strlen((char *)_string);
-		bTxInProgress= true;
-
-//#if  ENABLE_DEBUG_PRINTF == 1
-					for(int i= 0; i< _len; i++)
-					{
-						DBG_PrintByte( _string[i]);
-					}
-//#endif
-
-		LL_DMA_SetMemoryAddress(DMA2, LL_DMA_CHANNEL_6, (uint32_t )_string);
-		LL_DMA_SetDataLength(DMA2, LL_DMA_CHANNEL_6, _len);
-		LL_DMA_EnableChannel(DMA2, LL_DMA_CHANNEL_6);
-
-
-		return SUCCESS;
-	}
-	else
-		return ERROR;
-}
-
-void BC66_TxCpltCallback(void)
-{
-	if(true== bTxInProgress)
-	{
-		bTxInProgress= false;
-	}
-	LL_DMA_DisableChannel(DMA2, LL_DMA_CHANNEL_6);
-}
-
 bool BC66_IsTxInProgress(void)
 {
-	return ((false== LL_LPUART_IsActiveFlag_TC(LPUART1))|| bTxInProgress);/*just because dma complete, doesnt mean uart tx is complete.*/
+	return LPUART1_IsTransmitInProgress();
 }
 
 void BC66_SetTimeout(uint16_t _seconds)
@@ -347,7 +170,7 @@ bool BC66_IsTimeout(void)
 
 ErrorStatus BC66_PrepareRx(void)
 {
-	LL_LPUART_RequestRxDataFlush(LPUART1);
+	LPUART1_RequestReceiveDataFlush();
 
 	ucPrevByte= 0;
 	ubIsURCMsg= false;
@@ -360,9 +183,9 @@ ErrorStatus BC66_PrepareRx(void)
 	return SUCCESS;
 }
 
-void BC66_RxCpltCallback(void) /*long isr to be moved to a task in freertos*/
+void LPUART1_ReceiveCallback(uint8_t _data8)
 {
-	ucCurrByte= LL_LPUART_ReceiveData8(LPUART1);
+	ucCurrByte= _data8;
 
 	DBG_PrintByte( ucCurrByte);
 
@@ -513,13 +336,13 @@ void BC66_Job(void)
 			if(NULL!= eBC66Job.txString)
 			{
 				LL_mDelay(20);/*sara-n2 good practice at least 20ms before transmission*/
-				BC66_Tx(eBC66Job.txString);
+				LPUART1_Transmit(eBC66Job.txString);
 			}
 			eBC66Job.state= BC66_STATE_TRANSMITTING;
 			break;
 
 		case BC66_STATE_TRANSMITTING:
-			if(false== BC66_IsTxInProgress())
+			if(false== LPUART1_IsTransmitInProgress())
 			{
 				LL_mDelay(20);/*sleep inhibition to avoid cmeerror*/
 				eBC66Job.state= BC66_STATE_RECEIVING;

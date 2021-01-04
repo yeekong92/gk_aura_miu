@@ -195,13 +195,13 @@ void SysTick_Handler(void)
   * @param  None
   * @retval None
   */
-void SPI_TransactionCpltCallback(void);
+void SPI1_TransactionCpltCallback(void);
 void DMA1_Channel3_IRQHandler(void)
 {
 	if(1== LL_DMA_IsActiveFlag_TC3(DMA1))
 	{
 		LL_DMA_ClearFlag_TC3(DMA1);
-		SPI_TransactionCpltCallback();
+		SPI1_TransactionCpltCallback();
 	}
 	LL_DMA_ClearFlag_GI3(DMA1);/*global int flag also need to be cleared*/
 	//DEBUG_IF_Print("woken by DMA1_Channel3_IRQHandler.\r\n");
@@ -264,13 +264,13 @@ void RTC_WKUP_IRQHandler(void)
 /**
  * DMA1 channel 4, channel 5, channel 6 and channel 7 interrupts.
  */
- void BC66_TxCpltCallback(void);
+ void LPUART1_TransmitCpltCallback(void);
  void DMA2_Channel6_IRQHandler(void)
  {
  	if(1== LL_DMA_IsActiveFlag_TC6(DMA2))
  	{
  		LL_DMA_ClearFlag_TC6(DMA2);
- 		BC66_TxCpltCallback();
+ 		LPUART1_TransmitCpltCallback();
  	}
 
  	LL_DMA_ClearFlag_GI6(DMA2);/*global int flag also need to be cleared*/
@@ -283,7 +283,7 @@ void RTC_WKUP_IRQHandler(void)
  * Param   None
  * Retval  None
  */
-void BC66_RxCpltCallback(void); /*long isr to be moved to a task in freertos*/
+void LPUART1_ReceiveCallback(uint8_t _data8);
 void LPUART1_IRQHandler(void)
 {
 // /* Check WUF flag value in ISR register */
@@ -304,14 +304,14 @@ void LPUART1_IRQHandler(void)
 //   /* Call Error function */
 //   //Error_Callback();
 // }
- if(1== LL_LPUART_IsActiveFlag_RXNE(LPUART1))
+	if(1== LL_LPUART_IsActiveFlag_RXNE(LPUART1))
 	{
 		/* isr flag is automatically cleared by reading LPUART1->RDR*/
-	   BC66_RxCpltCallback();
+		LPUART1_ReceiveCallback(LL_LPUART_ReceiveData8(LPUART1));
 	}
 	else
 	{
-		 WRITE_REG(LPUART1->ICR, 0xFFFF);
+		WRITE_REG(LPUART1->ICR, 0xFFFF);
 	}
 }
 
