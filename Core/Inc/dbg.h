@@ -8,9 +8,6 @@
 #ifndef INC_DBG_H_
 #define INC_DBG_H_
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
 #include "main.h"
 #include "printf.h"
 

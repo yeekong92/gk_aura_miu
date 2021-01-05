@@ -8,9 +8,6 @@
 #ifndef INC_LPTIM2_H_
 #define INC_LPTIM2_H_
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
 #include "main.h"
 
 #define LPTIM2_CFG_NVIC_WKUP_PRIORITY		0x00

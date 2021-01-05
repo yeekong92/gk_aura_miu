@@ -1,0 +1,181 @@
+/*
+ * bc66_link.h
+ *
+ *  Created on: 5 Jan 2021
+ *      Author: muhammad.ahmad@georgekenet.net
+ */
+
+#ifndef NBIOT_BC66_LINK_H_
+#define NBIOT_BC66_LINK_H_
+
+#include "main.h"
+
+#define CFG_BC66_LINK_BUF_SIZE 				5000
+#define CFG_BC66_LINK_MAX_TRX_QUEUE 		1
+
+typedef enum
+{
+	Trx_Rssi,
+	Trx_Nuestats,
+	Trx_Shutdown,
+	Trx_Coap,
+	Trx_Cdp,
+} BC66_LINK_TrxExchangeType;
+
+typedef enum
+{
+	Coap_Get= 0,
+	Coap_Post,
+	Coap_Delete,
+	Coap_Push,
+} BC66_LINK_CoapExchangeType;
+
+typedef struct
+{
+	BC66_LINK_TrxExchangeType exchangeType;
+	BC66_LINK_CoapExchangeType coapExchangeType;
+	char *coapURI;
+	uint8_t *txBuffer;
+	uint16_t txLen;
+	uint8_t *rxBuffer;
+	uint16_t rxLen;
+	bool transactionInProgress;
+	bool transactionCompleted;
+	bool txSent;
+	bool rxReceived;
+	uint16_t 	timeout;
+	void (*TransactionCompletedCb)(void);
+}BC66_LINK_TransactionTypeDef;
+
+typedef enum
+{
+  RESET_STATE = 100,
+  CONTROL_CONFIG_STATE,
+  NETWORK_SERVICE_CONFIG_STATE,
+  DISABLE_NBIOT,
+  WAIT_FOR_ENABLE_STATE,
+  WAIT_FOR_REQUEST_STATE,
+  PROCESS_REQUEST_STATE,
+  UTEST_STATE,
+  BC66_LINK_STATE_MAX
+} BC66_LINK_STATE;
+
+typedef enum
+{
+	Network_Not_Registered= 0,
+	Network_Registered_Home= 1,
+	Network_Trying_To_Register= 2,
+	Network_Registration_Denied= 3,
+	Network_Registration_Unknown= 4,
+	Network_Registered_Roaming= 5
+}BC66_LINK_NetworkRegType;
+
+typedef struct
+{
+	bool enable;
+	uint16_t state;
+	char* coapIP;
+	char* coapPort;
+
+	struct
+	{
+		bool ufotas01Received;//temp
+		bool isWaitingForUfotas01;
+		uint16_t cgpaddrCnt;//temp
+		uint16_t cgpaddrRetried;//temp
+		bool cmeErrorReceived;
+		uint16_t cmeErrorType;
+		bool inPowerSavingMode;
+		bool cpsmsIsEnabled;
+		uint8_t cpsmsTauValue;
+		uint8_t cpsmsActiveTimeValue;
+		uint8_t rssi;
+		bool rssiQueryReceived;
+		uint16_t csqAttemptCount;
+		uint8_t ceregAttemptCount;
+		bool isAttached;
+		bool resetPending;
+
+		struct
+		{
+			uint8_t actType;
+			uint32_t requested;
+			uint32_t provided;
+			uint32_t pagingTime;
+		}eDrx;
+
+		struct
+		{
+			BC66_LINK_NetworkRegType regStatus;
+			uint16_t trackingAreaCode;
+			uint32_t cellId;
+			uint8_t accessTechnology;
+			uint8_t rejectType;
+			uint8_t rejectCause;
+			uint8_t activeTime_raw;
+			uint8_t periodicTau_raw;
+			uint32_t activeTime;
+			uint32_t periodicTau;
+		}cereg;
+
+		struct
+		{
+			int16_t signalPower;
+			int16_t totalPower;
+			int16_t txPower;
+			uint32_t txTime;
+			uint32_t rxTime;
+			uint32_t cellID;
+			uint8_t ecl;
+			int16_t snr;
+			uint16_t earfcn;
+			uint16_t pci;
+			int16_t rsrq;
+		}radio;
+
+		struct
+		{
+			uint16_t rlcUlBler;
+			uint16_t rlcDlBler;
+			uint16_t macUlBler;
+			uint16_t macDlBler;
+			uint32_t totalTxBytes;
+			uint32_t totalRxBytes;
+			uint32_t totalTxBlocks;
+			uint32_t totalRxBlocks;
+			uint32_t totalRtxBlocks;
+			uint32_t totalAckNackRx;
+		}bler;
+
+		struct
+		{
+			uint16_t rlcUl;
+			uint16_t rlcDl;
+			uint16_t macUl;
+			uint16_t macDl;
+		}thp;
+
+		struct
+		{
+			uint8_t autoconnect;
+			uint8_t cr03540338Scrambling;
+			uint8_t cr0859CiAvoid;
+			uint8_t combineAttach;
+			uint8_t cellReselection;
+			uint8_t enableBip;
+			uint8_t NASSimPowerSavingEnable;
+			uint8_t rlfUpdate;
+		}nconfig;
+
+	}status;
+
+	struct
+	{
+		bool isSent;
+		bool isReceived;
+	}data;
+
+	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
+}BC66_LINK_TypeDef;
+
+#endif /* NBIOT_BC66_LINK_H_ */

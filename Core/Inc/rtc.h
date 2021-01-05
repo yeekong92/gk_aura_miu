@@ -8,7 +8,6 @@
 #ifndef INC_RTC_H_
 #define INC_RTC_H_
 
-#include <stdint.h>
 #include "main.h"
 
 typedef enum

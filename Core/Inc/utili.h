@@ -8,10 +8,6 @@
 #ifndef UTILI_H_
 #define UTILI_H_
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <string.h>
-#include <stdlib.h>
 #include "main.h"
 
 #define BYTE_TO_BINARY_PATTERN "%c%c%c%c%c%c%c%c"

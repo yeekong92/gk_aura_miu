@@ -9,7 +9,7 @@
 #include <stdlib.h>
 
 #include "rtc.h"
-#include "bc66.h"
+#include "bc66_phy.h"
 #include "nbiot.h"
 //#include "nbiot_mgt.h"
 #include "nbiot_app.h"
@@ -176,10 +176,10 @@ void NBIOT_StatusInit(void)
 void NBIOT_Init(void)
 {
 	NBIOT_StatusInit();
-	BC66_Init();
-	BC66_PowerPin(0);
-	BC66_PowerSignalPin(0);
-	BC66_ResetPin(0);
+	BC66_PHY_Init();
+	BC66_PHY_PowerPin(0);
+	BC66_PHY_PowerSignalPin(0);
+	BC66_PHY_ResetPin(0);
 #if ENABLE_NBIOT_UPKI == 1
 	NBIOT_MGT_Init();
 #endif
@@ -252,28 +252,28 @@ void NBIOT_ResetHandler(void)
 //		{
 //			(void)MSG_Msg_Dequeue();/*consume message; but no process to indicate failure*/
 //		}
-		while(true== BC66_IsTxInProgress())
+		while(true== BC66_PHY_IsTxInProgress())
 		{
 
 		}
 		NBIOT_SaveSaraN2Context();/*save previous tx/rx time*/
 		nbiot.state= RESET_STATE;
-		BC66_ResetJob();
+		BC66_PHY_ResetJob();
 	}
 }
 
 void NBIOT_URCHandler(void)
 {
-	if(0!= BC66_URCMsg_Depth())
+	if(0!= BC66_PHY_URCMsg_Depth())
 	{
-		uint8_t _depth= BC66_URCMsg_Depth();
+		uint8_t _depth= BC66_PHY_URCMsg_Depth();
 		char* _URCMsg= NULL;
 
 		while(_depth)
 		{
 			_depth--;
 
-			_URCMsg= BC66_URCMsg_Peek();
+			_URCMsg= BC66_PHY_URCMsg_Peek();
 			if(NULL!= strstr(_URCMsg, "+CGSN:"))
 			{
 //#ifndef SOFTRADIO
@@ -675,7 +675,7 @@ void NBIOT_URCHandler(void)
 				nbiot.status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEERROR:"));
 			}
 
-			BC66_URCMsg_Dequeue();
+			BC66_PHY_URCMsg_Dequeue();
 		}
 	}
 }
@@ -700,11 +700,11 @@ void NBIOT_LowLevelTask(void)
 	static uint32_t _baudrateToSet= CFG_NBIOT_DFT_BAUDRATE;
 	static bool cgattSetFlag= false;
 	//NBIOT_URCHandler();
-	BC66_Job();
+	BC66_PHY_Job();
 	NBIOT_URCHandler();//or put b4 and after to increase redundancy
 	NBIOT_ResetHandler();
 
-	if(BC66_STATUS_BUSY== BC66_GetJobStatus())
+	if(BC66_PHY_STATUS_BUSY== BC66_PHY_GetJobStatus())
 	{
 		return;
 	}
@@ -713,38 +713,38 @@ void NBIOT_LowLevelTask(void)
 	{
 		case RESET_STATE:
 			NBIOT_StatusInit();
-			BC66_PrepareRx();//receive interrupt
-			BC66_PowerUp();
-			BC66_Reset();
+			BC66_PHY_PrepareRx();//receive interrupt
+			BC66_PHY_PowerUp();
+			BC66_PHY_Reset();
 			LL_mDelay(500);/*ignore startup message cos it might be in different baudrate*/
-			//BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			//BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			nbiot.state= 0;
 			break;
 
 		case 0:
-			BC66_Job();/*just place this here to empty queue from POR rubbish*/
+			BC66_PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
 			if(9600== _baudrateToSet)
 			{
-				BC66_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 5, 2);
+				BC66_PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 5, 2);
 			}
 			else if(115200== _baudrateToSet)
 			{
-				BC66_TxRxJob("AT+IPR=115200\r\n", 1, rx_EchoOK, 5, 2);
+				BC66_PHY_TxRxJob("AT+IPR=115200\r\n", 1, rx_EchoOK, 5, 2);
 			}
 			nbiot.state= 1;
 			break;
 
 		case 1:
-			if(BC66_STATUS_SUCCESS!= BC66_GetJobStatus())
+			if(BC66_PHY_STATUS_SUCCESS!= BC66_PHY_GetJobStatus())
 			{
 				if(9600== LPUART1_GetBaudrate())
 				{
-					BC66_InitBaudrate(115200);
+					BC66_PHY_InitBaudrate(115200);
 				}
 				else if(115200== LPUART1_GetBaudrate())
 				{
-					BC66_InitBaudrate(9600);
+					BC66_PHY_InitBaudrate(9600);
 				}
 				nbiot.state= RESET_STATE;
 			}
@@ -752,69 +752,69 @@ void NBIOT_LowLevelTask(void)
 			{
 				if(_baudrateToSet!= LPUART1_GetBaudrate())
 				{
-					BC66_InitBaudrate(_baudrateToSet);
+					BC66_PHY_InitBaudrate(_baudrateToSet);
 				}
 				LL_mDelay(300);/*need some delay for baud change i guess*/
-				BC66_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
+				BC66_PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
 				nbiot.state= 2;
 			}
 			break;
 
 		case 2:
 			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
-			BC66_TxRxJob2("ATI\r\n", 4, rx_ATI, 5, 2, (char *)nbiot.BC66Info);
+			BC66_PHY_TxRxJob2("ATI\r\n", 4, rx_ATI, 5, 2, (char *)nbiot.BC66Info);
 			nbiot.state= 3;
 			break;
 
 		case 3:
-			BC66_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
+			BC66_PHY_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
 			nbiot.state= 4;
 			break;
 
 		case 4:
 			tfp_sprintf((char *)pucNbiotBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
-			BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
+			BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
 			nbiot.state= 5;
 			break;
 
 		case 5:
-			BC66_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
+			BC66_PHY_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
 			nbiot.state= 6;
 			break;
 
 		case 6:
-			BC66_TxRxJob("AT+QRST=1\r\n", 1, rx_reset, 5, 2);/*reset*/
+			BC66_PHY_TxRxJob("AT+QRST=1\r\n", 1, rx_reset, 5, 2);/*reset*/
 			nbiot.state= 7;
 			break;
 
 		case 7:
-			BC66_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay after reset*/
+			BC66_PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay after reset*/
 			nbiot.state= 8;
 			break;
 
 		case 8:
-			BC66_Job();/*just place this here to empty queue from POR rubbish*/
-			BC66_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
+			BC66_PHY_Job();/*just place this here to empty queue from POR rubbish*/
+			BC66_PHY_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
 			nbiot.state= 10;
 			break;
 
 		case 10:
-			BC66_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
+			BC66_PHY_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
 			nbiot.state= 11;
 			break;
 
 		case 11:
-			BC66_TxRxJob("AT+CGPADDR=1\r\n", 1, rx_OK, 5, 2);/*show pdp address*/
+			BC66_PHY_TxRxJob("AT+CGPADDR=1\r\n", 1, rx_OK, 5, 2);/*show pdp address*/
 			nbiot.state= 12;
 			break;
 
 		case 12:
-			BC66_TxRxJob("AT+CEREG=5\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
+			BC66_PHY_TxRxJob("AT+CEREG=5\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
 			nbiot.state= 13;
 			break;
 
 		case 13:
-			BC66_TxRxJob("AT+CSCON=1\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
+			BC66_PHY_TxRxJob("AT+CSCON=1\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
 			nbiot.state= 14;
 			break;
 
@@ -822,7 +822,7 @@ void NBIOT_LowLevelTask(void)
 			if(0== config.nbiot.periodicTau)
 			{
 				/*invalid value, skip*/
-				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			}
 			else
 			{
@@ -830,7 +830,7 @@ void NBIOT_LowLevelTask(void)
 						BYTE_TO_BINARY(NBIOT_UTIL_SecondsToGPRSTimer3(config.nbiot.periodicTau)),
 						BYTE_TO_BINARY(NBIOT_UTIL_SecondsToGPRSTimer2(config.nbiot.activeTime)));
 
-				BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
+				BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
 			}
 			nbiot.state= 15;
 			break;
@@ -839,7 +839,7 @@ void NBIOT_LowLevelTask(void)
 			if((0== config.nbiot.pagingTime)|| (0== config.nbiot.edrx))
 			{
 				/*invalid value, skip*/
-				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			}
 			else
 			{
@@ -847,13 +847,13 @@ void NBIOT_LowLevelTask(void)
 						NIBBLE_TO_BINARY(NBIOT_UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)),
 						NIBBLE_TO_BINARY(NBIOT_UTIL_MilisecondsToEDrx(config.nbiot.edrx)));
 
-				BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
+				BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
 			}
 			nbiot.state= 16;
 			break;
 
 		case 16:
-			BC66_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 5, 2);
+			BC66_PHY_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 5, 2);
 			nbiot.state= 17;
 			break;
 
@@ -861,23 +861,23 @@ void NBIOT_LowLevelTask(void)
 			if((true== nbiot.status.cmeErrorReceived)&& (4== nbiot.status.cmeErrorType))/*cfun=1 cannot execute could be cos of sim card not available*/
 			{
 				/*disable nbiot*/
-				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 				nbiot.state= DISABLE_NBIOT;
 			}
 			else
 			{
-				BC66_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay*///for CFUN to power up
+				BC66_PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay*///for CFUN to power up
 				nbiot.state= 18;
 			}
 			break;
 
 		case 18:
-			BC66_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
+			BC66_PHY_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
 			nbiot.state= 19;
 			break;
 
 		case 19:
-			BC66_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.info.imsi);
+			BC66_PHY_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.info.imsi);
 			nbiot.state= 20;
 			nbiot.enable= true;/*TODO: remove this*/
 			break;
@@ -887,25 +887,25 @@ void NBIOT_LowLevelTask(void)
 //			{
 //				bDoBackoff= true;/*for every failed network attachement, we implement back-off before restarting Sara*/
 //				nbiot.state= 21;
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //			}
 //			else
 //			{
 //				/*disable nbiot*/
 //				bDoBackoff= false;/*no need to back off, cos we turn off not because of failed network search.*/
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //				nbiot.state= DISABLE_NBIOT;
 //			}
 //			break;
 
 		case 21:/*wait for automatic network registration*/
-			BC66_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
+			BC66_PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
 			nbiot.state= 22;
 			break;
 
 		case 22:/*check signal strength*/
 			nbiot.status.rssi = 99;
-			BC66_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
+			BC66_PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
 			nbiot.status.csqAttemptCount++;
 			nbiot.state= 23;
 			break;
@@ -936,7 +936,7 @@ void NBIOT_LowLevelTask(void)
 				}
 				nbiot.state= 30;
 			}
-			BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			break;
 
 		case 30:/*config LwM2M*/
@@ -945,14 +945,14 @@ void NBIOT_LowLevelTask(void)
 					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
 					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
 					"\r\n", nbiot.coapIP, nbiot.coapPort);
-			BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
-//			BC66_TxRxJob("AT+QLWCONFIG=0"
+			BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 5, 2);
+//			BC66_PHY_TxRxJob("AT+QLWCONFIG=0"
 //					",\"223.25.247.73\""
 //					",5603"
 //					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
 //					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
 //					"\r\n", 1, rx_OK, 5, 2);
-//			BC66_TxRxJob("AT+QLWCONFIG=0"
+//			BC66_PHY_TxRxJob("AT+QLWCONFIG=0"
 //					",\"leshan.eclipseprojects.io\""
 //					",5684"
 //					",\"GKM_TEST_urn:imei:867997030045487\",900,0"
@@ -962,7 +962,7 @@ void NBIOT_LowLevelTask(void)
 			break;
 
 		case 31:/*Execute register*/
-			BC66_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
+			BC66_PHY_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
 			nbiot.state= 32;
 			break;
 //
@@ -970,7 +970,7 @@ void NBIOT_LowLevelTask(void)
 //			break;
 //
 //		case 50:
-//			BC66_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
+//			BC66_PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
 //			nbiot.state= 51;
 //			break;
 //
@@ -983,29 +983,29 @@ void NBIOT_LowLevelTask(void)
 ////#else
 ////			tfp_sprintf((char *)pucNbiotBuffer, "AT+NCDP=%s\r\n", config.info.cdpIP);
 ////#endif
-////			BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);/*cfun must be 0 before issuing NCDP, and only effective after reboot*/
+////			BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);/*cfun must be 0 before issuing NCDP, and only effective after reboot*/
 ////			nbiot.state= 12;
 ////			break;
 ////
 ////		case 12:
 ////#ifndef SOFTRADIO
-////			BC66_TxRxJob("AT+NCONFIG=\"AUTOCONNECT\",\"FALSE\"\r\n", 1, rx_OK, 10, 2);//TODO: check diff in performance/power consumption
+////			BC66_PHY_TxRxJob("AT+NCONFIG=\"AUTOCONNECT\",\"FALSE\"\r\n", 1, rx_OK, 10, 2);//TODO: check diff in performance/power consumption
 ////			nbiot.state= 13;
 ////			break;
 ////
 ////		case 13:
-////			BC66_TxRxJob("AT+NCONFIG=\"NAS_SIM_POWER_SAVING_ENABLE\",\"TRUE\"\r\n", 1, rx_OK, 10, 2);//TODO: check diff in performance/power consumption
+////			BC66_PHY_TxRxJob("AT+NCONFIG=\"NAS_SIM_POWER_SAVING_ENABLE\",\"TRUE\"\r\n", 1, rx_OK, 10, 2);//TODO: check diff in performance/power consumption
 ////			nbiot.state= 14;
 ////			break;
 ////
 ////		case 14:
-////			BC66_TxRxJob("AT+NCONFIG=\"CR_0354_0338_SCRAMBLING\",\"TRUE\"\r\n", 1, rx_OK, 10, 2);//TODO: check diff in performance/power consumption
+////			BC66_PHY_TxRxJob("AT+NCONFIG=\"CR_0354_0338_SCRAMBLING\",\"TRUE\"\r\n", 1, rx_OK, 10, 2);//TODO: check diff in performance/power consumption
 ////			nbiot.state= 15;
 ////			break;
 ////#endif
 ////
 ////		case 15:
-////			BC66_TxRxJob("AT+NRB\r\n", 1, rx_reboot_part0, 10, 2);
+////			BC66_PHY_TxRxJob("AT+NRB\r\n", 1, rx_reboot_part0, 10, 2);
 ////			nbiot.status.ufotas01Received= false;
 ////			nbiot.status.isWaitingForUfotas01= true;
 ////			nbiot.state= 16;
@@ -1014,7 +1014,7 @@ void NBIOT_LowLevelTask(void)
 ////		case 16:
 ////#ifndef SOFTRADIO
 ////#ifndef SOFTESTRADIO
-////			BC66_TxRxJob(NULL, 4, rx_reboot_part2, 10, 2);
+////			BC66_PHY_TxRxJob(NULL, 4, rx_reboot_part2, 10, 2);
 ////			nbiot.state= 20;
 ////			break;
 ////
@@ -1022,13 +1022,13 @@ void NBIOT_LowLevelTask(void)
 ////			if(false== nbiot.status.ufotas01Received)
 ////			{
 ////				/*wait for ufotas 0,1*/
-////				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+////				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 ////			}
 ////			else
 ////			{
 ////				nbiot.status.ufotas01Received= false;
 ////				nbiot.status.isWaitingForUfotas01= false;
-////				BC66_TxRxJob(NULL, 5, rx_OK, 2, 0);/*emulate delay(needed?)*/
+////				BC66_PHY_TxRxJob(NULL, 5, rx_OK, 2, 0);/*emulate delay(needed?)*/
 ////				nbiot.state= 30;
 ////			}
 ////			break;
@@ -1037,71 +1037,71 @@ void NBIOT_LowLevelTask(void)
 ////
 ////		case 30:
 ////#ifndef SOFTESTRADIO
-////			BC66_Job();/*just place this here to empty queue from sara POR rubbish*/
-////			BC66_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, (3* 60), 2);/*keep minimum functionality during setting up, to save power. Can take up to 3 minutes.*/
+////			BC66_PHY_Job();/*just place this here to empty queue from sara POR rubbish*/
+////			BC66_PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, (3* 60), 2);/*keep minimum functionality during setting up, to save power. Can take up to 3 minutes.*/
 ////#else
-////			BC66_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 3, 2);/*keep minimum functionality during setting up, to save power. Can take up to 3 minutes.*/
+////			BC66_PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 3, 2);/*keep minimum functionality during setting up, to save power. Can take up to 3 minutes.*/
 ////#endif
 ////			nbiot.state= 31;
 ////			break;
 ////
 ////		case 31:
-////			BC66_TxRxJob("AT+CMEE=1;+NCONFIG?\r\n", 1, rx_OK, 10, 2);
+////			BC66_PHY_TxRxJob("AT+CMEE=1;+NCONFIG?\r\n", 1, rx_OK, 10, 2);
 ////			nbiot.state= 32;
 ////			break;
 ////
 ////		case 32:
 ////			tfp_sprintf((char *)pucNbiotBuffer, "AT+CGDCONT=1,\"IP\",\"%s\"\r\n", config.info.apn);
-////			BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
+////			BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
 ////			nbiot.state= 33;
 ////			break;
 ////
 ////		case 33:
-////			BC66_TxRxJob("AT+CGPADDR=1\r\n", 1, rx_OK, 10, 2);
+////			BC66_PHY_TxRxJob("AT+CGPADDR=1\r\n", 1, rx_OK, 10, 2);
 ////			nbiot.state= 40;
 ////			break;
 ////
 ////		case 40:
-////			BC66_TxRxJob("AT+NSMI=1\r\n", 1, rx_OK, 10, 2);
+////			BC66_PHY_TxRxJob("AT+NSMI=1\r\n", 1, rx_OK, 10, 2);
 ////			nbiot.state= 41;
 ////			break;
 ////
 ////		case 41:
-////			BC66_TxRxJob("AT+NNMI=1\r\n", 1, rx_OK, 10, 2);
+////			BC66_PHY_TxRxJob("AT+NNMI=1\r\n", 1, rx_OK, 10, 2);
 ////			nbiot.state= 42;
 ////			break;
 ////
 ////		case 42:
 ////#ifndef SOFTRADIO
-////			BC66_TxRxJob("AT+NPSMR=1\r\n", 1, rx_OK, 10, 2);
+////			BC66_PHY_TxRxJob("AT+NPSMR=1\r\n", 1, rx_OK, 10, 2);
 ////			nbiot.state= 51;
 ////			break;
 ////#endif
 ////
 ////		case 51:
-////			BC66_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 10, 2);
+////			BC66_PHY_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 10, 2);
 ////			nbiot.state= 52;
 ////			break;
 ////
 ////		case 52:
 ////#ifndef SOFTRADIO
-////			BC66_TxRxJob("AT+CEREG=5\r\n", 1, rx_OK, 10, 2);/*enable cereg urc*/
+////			BC66_PHY_TxRxJob("AT+CEREG=5\r\n", 1, rx_OK, 10, 2);/*enable cereg urc*/
 ////#else
-////			BC66_TxRxJob("AT+CEREG=1\r\n", 1, rx_OK, 10, 2);/*enable cereg urc*/
+////			BC66_PHY_TxRxJob("AT+CEREG=1\r\n", 1, rx_OK, 10, 2);/*enable cereg urc*/
 ////#endif
 ////			nbiot.state= 53;
 ////			break;
 //
 //		case 53:
 //#ifndef SOFTRADIO
-//			//BC66_TxRxJob(NBIOT_UTIL_EncodeCPSMS(METER_LOG_GetLogTickType(), config.nbiot.transmissionTickValue, 120), 1, rx_OK, 10, 2);/*cpsms*/
-//			//gune ni- > BC66_TxRxJob(NBIOT_UTIL_EncodeCPSMS(Hour, 1, 120), 1, rx_OK, 10, 2);/*cpsms*/
-//			//BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
+//			//BC66_PHY_TxRxJob(NBIOT_UTIL_EncodeCPSMS(METER_LOG_GetLogTickType(), config.nbiot.transmissionTickValue, 120), 1, rx_OK, 10, 2);/*cpsms*/
+//			//gune ni- > BC66_PHY_TxRxJob(NBIOT_UTIL_EncodeCPSMS(Hour, 1, 120), 1, rx_OK, 10, 2);/*cpsms*/
+//			//BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
 //
 //			if(0== config.nbiot.periodicTau)
 //			{
 //				/*invalid value, skip*/
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //			}
 //			else
 //			{
@@ -1109,19 +1109,19 @@ void NBIOT_LowLevelTask(void)
 //						BYTE_TO_BINARY(NBIOT_UTIL_SecondsToGPRSTimer3(config.nbiot.periodicTau)),
 //						BYTE_TO_BINARY(NBIOT_UTIL_SecondsToGPRSTimer2(config.nbiot.activeTime)));
 //
-//				BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
+//				BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
 //			}
 //			nbiot.state= 54;
 //			break;
 //
 //		case 54:
-//			//BC66_TxRxJob("AT+NPTWEDRXS=1,5,\"0111\",\"0101\"\r\n", 1, rx_OK, 10, 2);
-//			//BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
+//			//BC66_PHY_TxRxJob("AT+NPTWEDRXS=1,5,\"0111\",\"0101\"\r\n", 1, rx_OK, 10, 2);
+//			//BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
 //
 //			if((0== config.nbiot.pagingTime)|| (0== config.nbiot.edrx))
 //			{
 //				/*invalid value, skip*/
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //			}
 //			else
 //			{
@@ -1129,7 +1129,7 @@ void NBIOT_LowLevelTask(void)
 //						NIBBLE_TO_BINARY(NBIOT_UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)),
 //						NIBBLE_TO_BINARY(NBIOT_UTIL_MilisecondsToEDrx(config.nbiot.edrx)));
 //
-//				BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
+//				BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
 //			}
 //			nbiot.state= 55;
 //			break;
@@ -1137,9 +1137,9 @@ void NBIOT_LowLevelTask(void)
 //
 //		case 55:
 //#ifndef SOFTESTRADIO
-//			BC66_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, (3* 60), 2);/*we are ready to go full functionality, CFUN can take up to 3 minutes.*/
+//			BC66_PHY_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, (3* 60), 2);/*we are ready to go full functionality, CFUN can take up to 3 minutes.*/
 //#else
-//			BC66_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 3, 2);/*we are ready to go full functionality, CFUN can take up to 3 minutes.*/
+//			BC66_PHY_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 3, 2);/*we are ready to go full functionality, CFUN can take up to 3 minutes.*/
 //#endif
 //			nbiot.status.cmeErrorReceived= false;/*check for cmeError received*/
 //			nbiot.state= 56;
@@ -1149,26 +1149,26 @@ void NBIOT_LowLevelTask(void)
 //			if((true== nbiot.status.cmeErrorReceived)&& (4== nbiot.status.cmeErrorType))/*cfun=1 cannot execute could be cos of sim card not available*/
 //			{
 //				/*disable nbiot*/
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //				nbiot.state= DISABLE_NBIOT;
 //			}
 //			else
 //			{
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //				nbiot.state= 57;
 //			}
 //			break;
 //
 //		case 57:
 //#ifndef SOFTRADIO
-//			BC66_TxRxJob("AT+CCID\r\n", 1, rx_OK, 10, 2);/*get simcard ccid*/
+//			BC66_PHY_TxRxJob("AT+CCID\r\n", 1, rx_OK, 10, 2);/*get simcard ccid*/
 //			nbiot.state= 58;
 //			break;
 //#endif
 //
 //		case 58:
 //#ifndef SOFTRADIO
-//			BC66_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 10, 2, config.info.imsi);
+//			BC66_PHY_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 10, 2, config.info.imsi);
 //			nbiot.state= 59;
 //			break;
 //
@@ -1177,13 +1177,13 @@ void NBIOT_LowLevelTask(void)
 //			{
 //				bDoBackoff= true;/*for every failed network attachement, we implement back-off before restarting Sara*/
 //				nbiot.state= 60;
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //			}
 //			else
 //			{
 //				/*disable nbiot*/
 //				bDoBackoff= false;/*no need to back off, cos we turn off not because of failed network search.*/
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //				nbiot.state= DISABLE_NBIOT;
 //			}
 //			break;
@@ -1193,7 +1193,7 @@ void NBIOT_LowLevelTask(void)
 //			nbiot.status.cgpaddrCnt= 0;
 //			nbiot.status.csqAttemptCount= 0;
 //
-//			BC66_TxRxJob("AT+CGATT=1\r\n", 1, rx_OK, 10, 2);
+//			BC66_PHY_TxRxJob("AT+CGATT=1\r\n", 1, rx_OK, 10, 2);
 //			cgattSetFlag= true;
 //			config.nbiot.attachCount++;
 //			nbiot.state= 61;
@@ -1201,7 +1201,7 @@ void NBIOT_LowLevelTask(void)
 //
 //		case 61:/*wait for automatic network registration*/
 //#ifndef SOFTESTRADIO
-//			BC66_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
+//			BC66_PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
 //#endif
 //			nbiot.state= 62;
 //#ifndef SOFTESTRADIO
@@ -1219,14 +1219,14 @@ void NBIOT_LowLevelTask(void)
 //					)
 //				{
 //					/*disable nbiot*/
-//					BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//					BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //					nbiot.state= DISABLE_NBIOT;
 //				}
 //				else/*check network*/
 //				{
 //					nbiot.status.rssi = 99;
-//					//BC66_TxRxJob("AT+CSQ;+CPSMS=1,,,\"00000110\",\"00100010\";+NPTWEDRXS=1,5,\"0000\",\"0101\";+NCONFIG=\"NAS_SIM_POWER_SAVING_ENABLE\",\"TRUE\";+NCONFIG=\"AUTOCONNECT\",\"FALSE\";+NCONFIG=\"NAS_SIM_POWER_SAVING_ENABLE\",\"TRUE\"\r\n", 6, rx_OK, 10, 2);
-//					BC66_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 10, 2);
+//					//BC66_PHY_TxRxJob("AT+CSQ;+CPSMS=1,,,\"00000110\",\"00100010\";+NPTWEDRXS=1,5,\"0000\",\"0101\";+NCONFIG=\"NAS_SIM_POWER_SAVING_ENABLE\",\"TRUE\";+NCONFIG=\"AUTOCONNECT\",\"FALSE\";+NCONFIG=\"NAS_SIM_POWER_SAVING_ENABLE\",\"TRUE\"\r\n", 6, rx_OK, 10, 2);
+//					BC66_PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 10, 2);
 //					nbiot.status.csqAttemptCount++;
 //					nbiot.state= 61;
 //				}
@@ -1237,7 +1237,7 @@ void NBIOT_LowLevelTask(void)
 //				{
 //					nbiot.status.csqAttemptCount= 0;
 //				}
-//				BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //#ifndef SOFTRADIO
 //				nbiot.state= NETWORK_SERVICE_CONFIG_STATE;
 //#else
@@ -1249,7 +1249,7 @@ void NBIOT_LowLevelTask(void)
 //		case NETWORK_SERVICE_CONFIG_STATE:
 //			if(NBIOT_NetworkIsRegistered())
 //			{
-//				BC66_TxRxJob("AT+CEDRXRDP\r\n", 1, socket_OK, 10, 0);
+//				BC66_PHY_TxRxJob("AT+CEDRXRDP\r\n", 1, socket_OK, 10, 0);
 //				if(Coap== config.nbiot.exchangeType)
 //				{
 //					nbiot.state= 70;
@@ -1262,15 +1262,15 @@ void NBIOT_LowLevelTask(void)
 //			break;
 //
 //		case 70:
-//			BC66_TxRxJob("AT+NUESTATS=\"ALL\"\r\n", 1, rx_OK, 10, 1);/*since the reply is big, it is treated as URC(special)*/
+//			BC66_PHY_TxRxJob("AT+NUESTATS=\"ALL\"\r\n", 1, rx_OK, 10, 1);/*since the reply is big, it is treated as URC(special)*/
 //			nbiot.state= 71;
 //			break;
 //
 //		case 71:
 //			/*create socket to try to drop rrc using socket transmission(drop not supported by coap)*/
-//			BC66_TxRxJob("AT+NSOCR=\"DGRAM\",17,42000,1\r\n", 1, rx_OK, 10, 1);/*42000 is listening port, cannot be 5683*/
+//			BC66_PHY_TxRxJob("AT+NSOCR=\"DGRAM\",17,42000,1\r\n", 1, rx_OK, 10, 1);/*42000 is listening port, cannot be 5683*/
 //			nbiot.state= 72;
-////			BC66_TxRxJob("AT+NPING=\"223.25.247.73\"\r\n", 1, rx_OK, 10, 0);
+////			BC66_PHY_TxRxJob("AT+NPING=\"223.25.247.73\"\r\n", 1, rx_OK, 10, 0);
 ////			nbiot.state= 72;
 ////			//retturn= +NPING: "223.25.247.73",112,7201
 ////			break;
@@ -1282,12 +1282,12 @@ void NBIOT_LowLevelTask(void)
 //					"+UCOAP=3,\"0\";"/*current profile number*/
 //					"+UCOAP=4,\"1\""/*current profile valid flag*/
 //					"\r\n", nbiot.coapIP, nbiot.coapPort);
-//			BC66_TxRxJob(pucNbiotBuffer, 3, rx_OK, 10, 0);
+//			BC66_PHY_TxRxJob(pucNbiotBuffer, 3, rx_OK, 10, 0);
 //			nbiot.state= 73;
 //			break;
 //
 //		case 73:
-//			BC66_TxRxJob("AT"
+//			BC66_PHY_TxRxJob("AT"
 //					"+UCOAP=2,\"0\",\"0\";"/*option mask*/
 //					"+UCOAP=2,\"1\",\"0\";"/*option mask*/
 //					"+UCOAP=2,\"2\",\"1\";"/*option mask*/
@@ -1299,7 +1299,7 @@ void NBIOT_LowLevelTask(void)
 //			break;
 //
 //		case 74:
-//			BC66_TxRxJob("AT"
+//			BC66_PHY_TxRxJob("AT"
 //					//"+UCOAP=6,\"0\";"/*store profile*/
 //					//"+UCOAP=5,\"0\";"/*restore profile*/
 ////					"+UCOAP?"/*read current coap*//*+UCOAP? is dangerous, please handle the replies or use delay to receive all the replies BEFORE put the state to "WAIT_FOR_REQUEST_STATE"*/
@@ -1309,7 +1309,7 @@ void NBIOT_LowLevelTask(void)
 ////			break;
 ////
 ////		case 75:
-////			BC66_TxRxJob("AT"
+////			BC66_PHY_TxRxJob("AT"
 ////					"+UCOAP=1,\"/hello\";"/*uri*/
 ////					"+UCOAPC=1"/*coap GET*/
 ////					"\r\n", 2, rx_OK, 10, 0);
@@ -1318,12 +1318,12 @@ void NBIOT_LowLevelTask(void)
 //
 //		case 80:/*rrc drop experiment*/
 //			tfp_sprintf((char *)pucNbiotBuffer, "AT+NSOSTF=0,\"%s\",%s,0x200,0,\"\"\r\n", nbiot.coapIP, nbiot.coapPort);
-//			BC66_TxRxJob(pucNbiotBuffer, 2, socketRx_OK, 10, 0);
+//			BC66_PHY_TxRxJob(pucNbiotBuffer, 2, socketRx_OK, 10, 0);
 //#ifndef SOFTESTRADIO
 //			nbiot.state= 81;
 //			break;
 //		case 81:/*based on observation, we kinda need a bit delay after rrc dropped*/	/*delay between consecutive transmission*/
-//			BC66_TxRxJob(NULL, 5, rx_OK, config.nbiot.rrcDroppedDelay, 0);/*emulate delay*///TODO: determine delay
+//			BC66_PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.rrcDroppedDelay, 0);/*emulate delay*///TODO: determine delay
 //#endif
 //			if((0!= config.nbiot.lateReplyTimeout)&& ((&eNoNbiotTrx)!= eCurrentNbiotTrx))
 //			{
@@ -1369,7 +1369,7 @@ void NBIOT_LowLevelTask(void)
 //
 //		case DISABLE_NBIOT:
 //			while(1);
-//			BC66_TxRxJob("AT+CGATT=0;\r\n", 1, rx_OK, 10, 2);
+//			BC66_PHY_TxRxJob("AT+CGATT=0;\r\n", 1, rx_OK, 10, 2);
 //			if(true== cgattSetFlag)
 //			{
 //				cgattSetFlag= false;
@@ -1378,8 +1378,8 @@ void NBIOT_LowLevelTask(void)
 //			nbiot.state= 83;
 //			break;
 //		case 83:
-//			//BC66_SetRxTxPinOD(true);/*sara rx suck mcu tx current, but in new board, setting to OD would actually intermittently suck current*/
-//			BC66_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 10, 2);
+//			//BC66_PHY_SetRxTxPinOD(true);/*sara rx suck mcu tx current, but in new board, setting to OD would actually intermittently suck current*/
+//			BC66_PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 10, 2);
 //
 //			ulNbiotBackOffTimestamp_s= UTILI_sTimeStamp();
 //			nbiot.enable= false;
@@ -1422,7 +1422,7 @@ void NBIOT_LowLevelTask(void)
 //				}
 //				else
 //				{
-//					BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//					BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //					nbiot.state= RESET_STATE;
 //					//nbiot.state= 55;/*instead of sara hard reboot we try to start from cfun=1*/
 //					if(false== bDoBackoff)
@@ -1442,7 +1442,7 @@ void NBIOT_LowLevelTask(void)
 //					/*network is still ok, no need to do anything, just wait for request*/
 //				    if(0!= NBIOT_QueueDepth())/*transaction queued by other task*/
 //				    {
-//						BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//						BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //						nbiot.state= PROCESS_REQUEST_STATE;
 //				    }
 //					break;
@@ -1452,7 +1452,7 @@ void NBIOT_LowLevelTask(void)
 //				case Network_Registration_Denied:/*not sure what will cause this*/
 //				default:
 //					/*when network remove our profile this case could happen, so we simply reset sara*/
-//					BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//					BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 //					nbiot.state= DISABLE_NBIOT;
 //					bDoBackoff= false;/*but dont back off, restart immediately*/
 //					break;
@@ -1466,14 +1466,14 @@ void NBIOT_LowLevelTask(void)
 //		    	switch(eCurrentNbiotTrx->exchangeType)
 //		    	{
 //					case Trx_Rssi:
-//						BC66_TxRxJob("AT+CSQ\r\n", 1, rx_OK, eCurrentNbiotTrx->timeout, 0);
+//						BC66_PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, eCurrentNbiotTrx->timeout, 0);
 //						break;
 //					case Trx_Nuestats:
-//						BC66_TxRxJob("AT+NUESTATS=\"ALL\"\r\n", 1, rx_OK, eCurrentNbiotTrx->timeout, 1);/*since the reply is big, it is treated as URC(special)*/
+//						BC66_PHY_TxRxJob("AT+NUESTATS=\"ALL\"\r\n", 1, rx_OK, eCurrentNbiotTrx->timeout, 1);/*since the reply is big, it is treated as URC(special)*/
 //						break;
 //					case Trx_Shutdown:
 //						/*disable nbiot*/
-//						BC66_TxRxJob("AT+CGATT=0;+CFUN=0\r\n", 2, rx_OK, 10, 2);
+//						BC66_PHY_TxRxJob("AT+CGATT=0;+CFUN=0\r\n", 2, rx_OK, 10, 2);
 //						if(true== cgattSetFlag)
 //						{
 //							cgattSetFlag= false;
@@ -1574,7 +1574,7 @@ void NBIOT_LowLevelTask(void)
 //							}
 //
 //							tfp_sprintf((char *)(pucNbiotBuffer+ _strLen), "\",0\r\n\0");
-//							BC66_TxRxJob(pucNbiotBuffer, 3, rx_OK, eCurrentNbiotTrx->timeout, 0);
+//							BC66_PHY_TxRxJob(pucNbiotBuffer, 3, rx_OK, eCurrentNbiotTrx->timeout, 0);
 //							config.nbiot.transmitAttempted++;
 //		    			}
 //		    			else if(Coap_Get==  eCurrentNbiotTrx->coapExchangeType)
@@ -1601,7 +1601,7 @@ void NBIOT_LowLevelTask(void)
 //									}
 //									break;
 //							}
-//		    				BC66_TxRxJob(pucNbiotBuffer, 3, rx_OK, eCurrentNbiotTrx->timeout, 0);
+//		    				BC66_PHY_TxRxJob(pucNbiotBuffer, 3, rx_OK, eCurrentNbiotTrx->timeout, 0);
 //		    			}
 //		    			break;
 //		    		case Trx_Cdp:
@@ -1615,7 +1615,7 @@ void NBIOT_LowLevelTask(void)
 //						}
 //						_strLen+= (eCurrentNbiotTrx->txLen* 2);
 //						tfp_sprintf((char *)(pucNbiotBuffer+ _strLen), "\"\r\n\0");
-//						BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, eCurrentNbiotTrx->timeout, 0);//TODO:tally with above no of command
+//						BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, eCurrentNbiotTrx->timeout, 0);//TODO:tally with above no of command
 //						config.nbiot.transmitAttempted++;
 //						break;
 //#else
@@ -1627,7 +1627,7 @@ void NBIOT_LowLevelTask(void)
 //						}
 //						_strLen+= (eCurrentNbiotTrx->txLen* 2);
 //						tfp_sprintf((char *)(pucNbiotBuffer+ _strLen), "\r\n\0");
-//						BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, eCurrentNbiotTrx->timeout, 0);//TODO:tally with above no of command
+//						BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, eCurrentNbiotTrx->timeout, 0);//TODO:tally with above no of command
 //						config.nbiot.transmitAttempted++;
 //		    			break;
 //#endif
@@ -1700,12 +1700,12 @@ void NBIOT_LowLevelTask(void)
 //				if(2== ucUTestMode)
 //				{
 //					tfp_sprintf((char *)pucNbiotBuffer, "AT+UTEST=%d,%d,%d\r\n", ucUTestMode, ulUTestPar1, ulUTestPar2);
-//					BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
+//					BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
 //				}
 //				else if(3== ucUTestMode)
 //				{
 //					tfp_sprintf((char *)pucNbiotBuffer, "AT+UTEST=%d,%d,%d,%d\r\n", ucUTestMode, ulUTestPar1, ulUTestPar2, ulUTestPar3);
-//					BC66_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
+//					BC66_PHY_TxRxJob(pucNbiotBuffer, 1, rx_OK, 10, 2);
 //				}
 //			}
 //			break;
@@ -1732,9 +1732,9 @@ uint8_t NBIOT_SyncRssi(void)
 	{
 		nbiot.status.rssiQueryReceived= true;
 		nbiot.status.rssi= 99;
-		if(true== BC66_IsIdle())
+		if(true== BC66_PHY_IsIdle())
 		{
-			BC66_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep.*/
+			BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep.*/
 		}
 		return 0;
 	}
@@ -1748,16 +1748,16 @@ uint8_t NBIOT_GetRssi(void)
 
 void NBIOT_TurnOff(void)
 {
-	BC66_PowerPin(0);
-	BC66_PowerSignalPin(0);
-	BC66_ResetPin(0);
+	BC66_PHY_PowerPin(0);
+	BC66_PHY_PowerSignalPin(0);
+	BC66_PHY_ResetPin(0);
 }
 
 void NBIOT_TurnOn(void)
 {
-	BC66_PowerPin(1);
-	BC66_PowerSignalPin(1);
-	BC66_ResetPin(1);
+	BC66_PHY_PowerPin(1);
+	BC66_PHY_PowerSignalPin(1);
+	BC66_PHY_ResetPin(1);
 }
 
 void NBIOT_HardReset(void)
@@ -1800,10 +1800,7 @@ void NBIOT_NonSignallingMode(bool _enter, uint8_t _mode, uint32_t _par1, uint32_
 bool NBIOT_KeepAwake(void)
 {
 	if(
-		(true== BC66_IsTxInProgress())
-		|| (0!= BC66_GetJobState())
-		|| (0!= BC66_ReplyMsg_Depth())
-		|| (0!= BC66_URCMsg_Depth())
+		(true== BC66_PHY_KeepAwake())
 		//|| (0!= NBIOT_APP_GetTaskState())
 	  )
 	{
@@ -1816,10 +1813,10 @@ bool NBIOT_KeepAwake(void)
 //TaskState_TypeDef NBIOT_GetTaskState(void)
 //{
 //	if(
-//		(true== BC66_IsTxInProgress())
-//		|| (0!= BC66_GetJobState())
-//		|| (0!= BC66_ReplyMsg_Depth())
-//		|| (0!= BC66_URCMsg_Depth())
+//		(true== BC66_PHY_IsTxInProgress())
+//		|| (0!= BC66_PHY_GetJobState())
+//		|| (0!= BC66_PHY_ReplyMsg_Depth())
+//		|| (0!= BC66_PHY_URCMsg_Depth())
 //#if ENABLE_NBIOT_UPKI == 1
 //		|| (0!= NBIOT_MGT_GetTaskState())
 //#endif

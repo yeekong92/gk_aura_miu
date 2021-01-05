@@ -8,9 +8,6 @@
 #ifndef INC_SPI1_H_
 #define INC_SPI1_H_
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
 #include "main.h"
 
 #define CFG_SPI1_MAX_TRX_QUEUE 2

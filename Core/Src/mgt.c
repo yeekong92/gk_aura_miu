@@ -279,3 +279,12 @@ void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 	LPTIM2_Sleep(_taskId, _periodMs);
 }
 
+void MGT_Delay(uint32_t _periodMs)
+{
+	LL_mDelay(_periodMs);
+}
+
+void MGT_FailureHandler(void)
+{
+
+}

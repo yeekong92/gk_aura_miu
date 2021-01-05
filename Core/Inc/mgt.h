@@ -8,9 +8,6 @@
 #ifndef INC_MGT_H_
 #define INC_MGT_H_
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
 #include "main.h"
 
 typedef enum
@@ -20,6 +17,8 @@ typedef enum
 	Exti_TaskId,
 	Meter_Log_TaskId,
 	Nbiot_TaskId,
+	BC66_Phy_TaskId,
+	BC66_Link_TaskId,
 	Nbiot_MsgReply_SubTaskId,/*this is actually a subtask*/
 	Nfc_TaskId,
 	Rtc_TaskId,
@@ -51,5 +50,7 @@ void MGT_Task(void);
 uint32_t MGT_GetTick();
 bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId);
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
+void MGT_Delay(uint32_t _periodMs);
+void MGT_FailureHandler(void);
 
 #endif /* INC_MGT_H_ */

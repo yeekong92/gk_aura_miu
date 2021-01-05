@@ -49,6 +49,11 @@ extern "C" {
 #include "stm32l4xx_ll_lpuart.h"
 #include "stm32l4xx_ll_crc.h"
 
+#include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+
 #include "mgt.h"
 #include "utili.h"
 #include "cfg.h"

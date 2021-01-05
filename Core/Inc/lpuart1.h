@@ -8,10 +8,6 @@
 #ifndef INC_LPUART1_H_
 #define INC_LPUART1_H_
 
-#include <string.h>
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
 #include "main.h"
 
 #define CFG_LPUART1_DFT_BAUDRATE	9600

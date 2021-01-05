@@ -153,7 +153,6 @@
 						<entry excluding="Src/LOGGER" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Core"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Drivers"/>
 						<entry excluding="MGT/startup" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Module"/>
-						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Module/MGT/startup"/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -304,7 +303,6 @@
 						<entry excluding="Src/LOGGER" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Core"/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Drivers"/>
 						<entry excluding="MGT/startup" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Module"/>
-						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="Module/MGT/startup"/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
