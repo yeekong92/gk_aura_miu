@@ -13,12 +13,13 @@
 typedef enum
 {
 	NoTask_TaskId= 0,
+	M95M01_TaskId,
+	BC66_Phy_TaskId,
+	BC66_Link_TaskId,
 	Pulse_Cntr_TaskId,
 	Exti_TaskId,
 	Meter_Log_TaskId,
 	Nbiot_TaskId,
-	BC66_Phy_TaskId,
-	BC66_Link_TaskId,
 	Nbiot_MsgReply_SubTaskId,/*this is actually a subtask*/
 	Nfc_TaskId,
 	Rtc_TaskId,
@@ -45,6 +46,7 @@ typedef struct
 
 extern MGT_TaskInfoTypeDef pMGT_TaskInfo[MAX_TASKID];
 
+void MGT_PreInit(void);
 void MGT_Init(void);
 void MGT_Task(void);
 uint32_t MGT_GetTick();

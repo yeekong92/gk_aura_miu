@@ -5,24 +5,25 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 #include "main.h"
-#include "eeprom.h"
 #include "lptim2.h"
-#include "dbg.h"
 #include "nfctag.h"
 #include "nbiot.h"
+#include "m95m01.h"
 
 int main(void)
 {
- 	MGT_Init();
-	//CFG_Load(&config);
-	CFG_Store(&config);
+ 	MGT_PreInit();
+
 	CFG_Load(&config);
-	EEPROM_Init();//SPI_Init();
+	CFG_Store(&config);
+
+	MGT_Init();
+	M95M01_Init();//SPI_Init();
 
 	uint8_t buffer[256];
 	/* fetch the logs from eeprom*/
-	EEPROM_ReadJob(
-		EEPROM_PARTITION_RADIO_LOG,
+	M95M01_ReadJob(
+		M95M01_PARTITION_RADIO_LOG,
 		(uint8_t *) buffer,
 			16,
 			0,
@@ -30,11 +31,8 @@ int main(void)
 
 	do
 	{
-		EEPROM_Job();
-	}while(EEPROM_STATUS_BUSY== EEPROM_GetJobStatus());
-
-	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
-	LPTIM2_Init();
+		M95M01_Job();
+	}while(M95M01_STATUS_BUSY== M95M01_GetJobStatus());
 	DBG_Init();
 	DBG_Print("Running in Main. \r\n");
 	//NFCTAG_Init();
@@ -43,7 +41,7 @@ int main(void)
 	{
 		NBIOT_Task();
 		DBG_Task();
-		MGT_Task();
+		//MGT_Task();
 	}
 }
 

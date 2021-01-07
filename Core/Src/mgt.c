@@ -63,7 +63,7 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	}
 }
 
-void MGT_Init(void)
+void MGT_PreInit(void)
 {
 	if(SUCCESS== CFG_LoadSystem(&config))
 	{
@@ -72,6 +72,11 @@ void MGT_Init(void)
 
 	MGT_InitMCU();
 	MGT_StopMode();
+}
+
+void MGT_Init(void)
+{
+	LPTIM2_Init();
 }
 
 static void MGT_InitMCU(void)
@@ -87,6 +92,7 @@ static void MGT_InitMCU(void)
 
 static void MGT_StopMode(void)
 {
+	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
 	//LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_HSI);
 }
 
@@ -276,6 +282,7 @@ bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId)
 
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 {
+	DBG_Print("%d Request sleep for %d ms.\r\n", _taskId, _periodMs);
 	LPTIM2_Sleep(_taskId, _periodMs);
 }
 

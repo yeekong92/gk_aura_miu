@@ -726,11 +726,11 @@ void NBIOT_LowLevelTask(void)
 			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
 			if(9600== _baudrateToSet)
 			{
-				BC66_PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 5, 2);
+				BC66_PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 2, 1);
 			}
 			else if(115200== _baudrateToSet)
 			{
-				BC66_PHY_TxRxJob("AT+IPR=115200\r\n", 1, rx_EchoOK, 5, 2);
+				BC66_PHY_TxRxJob("AT+IPR=115200\r\n", 1, rx_EchoOK, 2, 1);
 			}
 			nbiot.state= 1;
 			break;

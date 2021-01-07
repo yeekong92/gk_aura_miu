@@ -75,7 +75,7 @@ static void LPUART1_Start(uint32_t _baudrate)
 	}
 	else
 	{
-		ulLPUART1ClockSource= LL_RCC_LPUART1_CLKSOURCE_HSI;
+		ulLPUART1ClockSource= LL_RCC_LPUART1_CLKSOURCE_PCLK1;
 	}
 	LL_RCC_SetLPUARTClockSource(ulLPUART1ClockSource);
 
