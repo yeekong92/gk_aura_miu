@@ -178,4 +178,8 @@ typedef struct
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66_LINK_TypeDef;
 
+
+void BC66_LINK_Init(void);
+void BC66_LINK_Task(void);
+
 #endif /* NBIOT_BC66_LINK_H_ */

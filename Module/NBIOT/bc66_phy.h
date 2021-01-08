@@ -11,6 +11,8 @@
 #include "main.h"
 #include "nbiot_app.h"
 
+#define CFG_BC66_LINK_DFT_BAUDRATE	9600
+
 #if ENABLE_NBIOT_UPKI == 1
 	#define NBIOT_DOWNLINK_PAYLOAD_SIZE		NBIOT_MGT_DOWNLINK_PAYLOAD_BUF_SIZE
 #else

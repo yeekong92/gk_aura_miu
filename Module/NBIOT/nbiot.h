@@ -42,25 +42,25 @@
 
 typedef enum
 {
-	Coap= 0,
-	Cdp,
+	_Coap= 0,
+	_Cdp,
 } NBIOT_ExchangeType;
 
 typedef enum
 {
-	Trx_Rssi,
-	Trx_Nuestats,
-	Trx_Shutdown,
-	Trx_Coap,
-	Trx_Cdp,
+	_Trx_Rssi,
+	_Trx_Nuestats,
+	_Trx_Shutdown,
+	_Trx_Coap,
+	_Trx_Cdp,
 } NBIOT_TrxExchangeType;
 
 typedef enum
 {
-	Coap_Get= 0,
-	Coap_Post,
-	Coap_Delete,
-	Coap_Push,
+	_Coap_Get= 0,
+	_Coap_Post,
+	_Coap_Delete,
+	_Coap_Push,
 } NBIOT_CoapExchangeType;
 
 typedef struct
@@ -97,25 +97,25 @@ typedef struct
 
 typedef enum
 {
-  RESET_STATE = 100,
-  CONTROL_CONFIG_STATE,
-  NETWORK_SERVICE_CONFIG_STATE,
-  DISABLE_NBIOT,
-  WAIT_FOR_ENABLE_STATE,
-  WAIT_FOR_REQUEST_STATE,
-  PROCESS_REQUEST_STATE,
-  UTEST_STATE,
-  NBIOT_MAJOR_STATE_MAX
+  _RESET_STATE = 100,
+  _CONTROL_CONFIG_STATE,
+  _NETWORK_SERVICE_CONFIG_STATE,
+  _DISABLE_NBIOT,
+  _WAIT_FOR_ENABLE_STATE,
+  _WAIT_FOR_REQUEST_STATE,
+  _PROCESS_REQUEST_STATE,
+  _UTEST_STATE,
+  _NBIOT_MAJOR_STATE_MAX
 } NBIOT_MAJOR_STATE;
 
 typedef enum
 {
-	Network_Not_Registered= 0,
-	Network_Registered_Home= 1,
-	Network_Trying_To_Register= 2,
-	Network_Registration_Denied= 3,
-	Network_Registration_Unknown= 4,
-	Network_Registered_Roaming= 5
+	_Network_Not_Registered= 0,
+	_Network_Registered_Home= 1,
+	_Network_Trying_To_Register= 2,
+	_Network_Registration_Denied= 3,
+	_Network_Registration_Unknown= 4,
+	_Network_Registered_Roaming= 5
 }NBIOT_NetworkRegType;
 
 typedef struct

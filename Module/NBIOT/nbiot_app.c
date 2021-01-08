@@ -1201,7 +1201,7 @@ void NBIOT_APP_Task(void)
 //			break;
 
 			case NBIOT_APP_SHUTDOWN:
-				if(SUCCESS== NBIOT_APP_NbiotTrx_Enqueue(&eNbiotTrx, Trx_Shutdown, 0, NULL, NULL, 0, NULL, 5))
+				if(SUCCESS== NBIOT_APP_NbiotTrx_Enqueue(&eNbiotTrx, _Trx_Shutdown, 0, NULL, NULL, 0, NULL, 5))
 				{
 					appType= NBIOT_APP_DEAD;
 				}

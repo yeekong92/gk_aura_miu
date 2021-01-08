@@ -259,7 +259,7 @@ static void MGT_EnterStopMode2(void)
 void MGT_Task(void)
 {
 	if( 	  (false== DBG_KeepAwake())
-			&&(false== NBIOT_KeepAwake())
+			&&(false== BC66_LINK_KeepAwake())
 		)
 	{
 		uint32_t _timestamp= MGT_GetTick();

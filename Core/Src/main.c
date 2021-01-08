@@ -9,6 +9,7 @@
 #include "nfctag.h"
 #include "nbiot.h"
 #include "m95m01.h"
+#include "bc66_link.h"
 
 int main(void)
 {
@@ -36,12 +37,12 @@ int main(void)
 	DBG_Init();
 	DBG_Print("Running in Main. \r\n");
 	//NFCTAG_Init();
-	NBIOT_Init();
+	BC66_LINK_Init();
 	while( 1)
 	{
-		NBIOT_Task();
+		BC66_LINK_Task();
 		DBG_Task();
-		//MGT_Task();
+		MGT_Task();
 	}
 }
 

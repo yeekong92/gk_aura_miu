@@ -240,7 +240,7 @@ void BC66_LINK_URCHandler(void)
 //				if(NULL!= _token)
 //				{
 //					uint8_t _len= strlen(_token   );
-//					memcpy(config.info.pdpAddress, _token, (_len> CONFIG_NBIOT_PDP_ADDR_LEN)? CONFIG_NBIOT_PDP_ADDR_LEN: _len);
+//					memcpy(config.info.pdpAddress, _token, (_len> CONFIG_BC66_PDP_ADDR_LEN)? CONFIG_BC66_PDP_ADDR_LEN: _len);
 //				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+CGATT:"))
@@ -282,9 +282,9 @@ void BC66_LINK_URCHandler(void)
 //				sBC66Link.status.eDrx.actType = strtol(_paramString, &_marker, 10);
 //				if(5== sBC66Link.status.eDrx.actType )
 //				{
-//					sBC66Link.status.eDrx.requested= NBIOT_UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
-//					sBC66Link.status.eDrx.provided= NBIOT_UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
-//					sBC66Link.status.eDrx.pagingTime= NBIOT_UTIL_PagingTimeToMiliseconds(strtol(_marker+ 2, &_marker, 2));/*in miliseconds*/
+//					sBC66Link.status.eDrx.requested= BC66_UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
+//					sBC66Link.status.eDrx.provided= BC66_UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
+//					sBC66Link.status.eDrx.pagingTime= BC66_UTIL_PagingTimeToMiliseconds(strtol(_marker+ 2, &_marker, 2));/*in miliseconds*/
 //				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+CEREG:"))
@@ -299,8 +299,8 @@ void BC66_LINK_URCHandler(void)
 				sBC66Link.status.cereg.rejectCause= strtol(_marker+ 1, &_marker, 10);
 				sBC66Link.status.cereg.activeTime_raw= strtol(_marker+ 1, &_marker, 2);
 				sBC66Link.status.cereg.periodicTau_raw= strtol(_marker+ 1, &_marker, 2);
-				sBC66Link.status.cereg.activeTime= NBIOT_UTIL_GPRSTimer2ToSeconds(sBC66Link.status.cereg.activeTime_raw);
-				sBC66Link.status.cereg.periodicTau= NBIOT_UTIL_GPRSTimer3ToSeconds(sBC66Link.status.cereg.periodicTau_raw);
+				sBC66Link.status.cereg.activeTime= BC66_UTIL_GPRSTimer2ToSeconds(sBC66Link.status.cereg.activeTime_raw);
+				sBC66Link.status.cereg.periodicTau= BC66_UTIL_GPRSTimer3ToSeconds(sBC66Link.status.cereg.periodicTau_raw);
 			}
 			else if(NULL!= strstr(_URCMsg, "+CSQ:"))//+CSQ: 28,99
 			{
@@ -376,7 +376,7 @@ void BC66_LINK_URCHandler(void)
 //								_tempBuf+= 1;/*offset status*/
 //								_tempBufLen-= 4;/*remove status byte, 2Bcrc and packet counter*/
 //
-//								uint8_t _packetEncType= (0x0F& config.sBC66Link.packetType);
+//								uint8_t _packetEncType= (0x0F& config.nbiot.packetType);
 //								switch(_packetEncType)
 //								{
 //									case 0x00:/*plain*/
@@ -465,7 +465,7 @@ void BC66_LINK_URCHandler(void)
 //							eCurrentNbiotTrx->rxReceived= false;/*bugfix*/
 //							eCurrentNbiotTrx->transactionInProgress= false;
 //							eCurrentNbiotTrx->transactionCompleted= true;
-//							config.sBC66Link.transmitFailed++;
+//							config.nbiot.transmitFailed++;
 //						}
 //					}
 //					else/*non 2 respond code*/
@@ -476,7 +476,7 @@ void BC66_LINK_URCHandler(void)
 //						eCurrentNbiotTrx->rxReceived= false;/*bugfix*/
 //						eCurrentNbiotTrx->transactionInProgress= false;
 //						eCurrentNbiotTrx->transactionCompleted= true;
-//						config.sBC66Link.transmitFailed++;
+//						config.nbiot.transmitFailed++;
 //					}
 //				}
 			}
@@ -507,8 +507,8 @@ void BC66_LINK_URCHandler(void)
 //					if(0== strcmp(_token, "Signalpower"))		{ sBC66Link.status.radio.signalPower= atoi(strtok(NULL, ",")); }
 //					else if(0== strcmp(_token, "Totalpower"))	{ sBC66Link.status.radio.totalPower= atoi(strtok(NULL, ",")); }
 //					else if(0== strcmp(_token, "TXpower"))		{ sBC66Link.status.radio.txPower= atoi(strtok(NULL, ",")); }
-//					else if(0== strcmp(_token, "TXtime"))		{ sBC66Link.status.radio.txTime= config.sBC66Link.radioTxTimeOffset+ (atol(strtok(NULL, ","))); }
-//					else if(0== strcmp(_token, "RXtime"))		{ sBC66Link.status.radio.rxTime= config.sBC66Link.radioRxTimeOffset+ (atol(strtok(NULL, ","))); }
+//					else if(0== strcmp(_token, "TXtime"))		{ sBC66Link.status.radio.txTime= config.nbiot.radioTxTimeOffset+ (atol(strtok(NULL, ","))); }
+//					else if(0== strcmp(_token, "RXtime"))		{ sBC66Link.status.radio.rxTime= config.nbiot.radioRxTimeOffset+ (atol(strtok(NULL, ","))); }
 //					else if(0== strcmp(_token, "CellID"))		{ sBC66Link.status.radio.cellID= atol(strtok(NULL, ",")); }
 //					else if(0== strcmp(_token, "ECL"))			{ sBC66Link.status.radio.ecl= (uint8_t)atoi(strtok(NULL, ",")); }
 //					else if(0== strcmp(_token, "SNR"))			{ sBC66Link.status.radio.snr= atoi(strtok(NULL, ",")); }
@@ -523,12 +523,12 @@ void BC66_LINK_URCHandler(void)
 //					else if(0== strcmp(_token, "RLCDLBLER"))		{ sBC66Link.status.bler.rlcDlBler= (uint16_t)atoi(strtok(NULL, ",")); }
 //					else if(0== strcmp(_token, "MACULBLER"))		{ sBC66Link.status.bler.macUlBler= (uint16_t)atoi(strtok(NULL, ",")); }
 //					else if(0== strcmp(_token, "MACDLBLER"))		{ sBC66Link.status.bler.macDlBler= (uint16_t)atoi(strtok(NULL, ",")); }
-//					else if(0== strcmp(_token, "TotalTXbytes"))		{ sBC66Link.status.bler.totalTxBytes= config.sBC66Link.blerTotalTxBytesOffset+ atol(strtok(NULL, ",")); }
-//					else if(0== strcmp(_token, "TotalRXbytes"))		{ sBC66Link.status.bler.totalRxBytes= config.sBC66Link.blerTotalRxBytesOffset+ atol(strtok(NULL, ",")); }
-//					else if(0== strcmp(_token, "TotalTXblocks"))	{ sBC66Link.status.bler.totalTxBlocks= config.sBC66Link.blerTotalTxBlocksOffset+ atol(strtok(NULL, ",")); }
-//					else if(0== strcmp(_token, "TotalRXblocks"))	{ sBC66Link.status.bler.totalRxBlocks= config.sBC66Link.blerTotalRxBlocksOffset+ atol(strtok(NULL, ",")); }
-//					else if(0== strcmp(_token, "TotalRTXblocks"))	{ sBC66Link.status.bler.totalRtxBlocks= config.sBC66Link.blerTotalRtxBlocksOffset+ atol(strtok(NULL, ",")); }
-//					else if(0== strcmp(_token, "TotalACK/NACKRX"))	{ sBC66Link.status.bler.totalAckNackRx= config.sBC66Link.blerTotalAckNackRxOffset+ atol(strtok(NULL, ",")); }
+//					else if(0== strcmp(_token, "TotalTXbytes"))		{ sBC66Link.status.bler.totalTxBytes= config.nbiot.blerTotalTxBytesOffset+ atol(strtok(NULL, ",")); }
+//					else if(0== strcmp(_token, "TotalRXbytes"))		{ sBC66Link.status.bler.totalRxBytes= config.nbiot.blerTotalRxBytesOffset+ atol(strtok(NULL, ",")); }
+//					else if(0== strcmp(_token, "TotalTXblocks"))	{ sBC66Link.status.bler.totalTxBlocks= config.nbiot.blerTotalTxBlocksOffset+ atol(strtok(NULL, ",")); }
+//					else if(0== strcmp(_token, "TotalRXblocks"))	{ sBC66Link.status.bler.totalRxBlocks= config.nbiot.blerTotalRxBlocksOffset+ atol(strtok(NULL, ",")); }
+//					else if(0== strcmp(_token, "TotalRTXblocks"))	{ sBC66Link.status.bler.totalRtxBlocks= config.nbiot.blerTotalRtxBlocksOffset+ atol(strtok(NULL, ",")); }
+//					else if(0== strcmp(_token, "TotalACK/NACKRX"))	{ sBC66Link.status.bler.totalAckNackRx= config.nbiot.blerTotalAckNackRxOffset+ atol(strtok(NULL, ",")); }
 //				}
 //				else if(0== strcmp(_token, "THP"))
 //				{
@@ -547,9 +547,9 @@ void BC66_LINK_URCHandler(void)
 //						if((true== eCurrentNbiotTrx->transactionInProgress)
 //								&&(Trx_Nuestats== eCurrentNbiotTrx->exchangeType))
 //						{
-//							NBIOT_TrxNuestatsTypeDef *_nuestats;
-//							_nuestats= (NBIOT_TrxNuestatsTypeDef *)eCurrentNbiotTrx->rxBuffer;
-//							eCurrentNbiotTrx->rxLen= sizeof(NBIOT_TrxNuestatsTypeDef);
+//							BC66_TrxNuestatsTypeDef *_nuestats;
+//							_nuestats= (BC66_TrxNuestatsTypeDef *)eCurrentNbiotTrx->rxBuffer;
+//							eCurrentNbiotTrx->rxLen= sizeof(BC66_TrxNuestatsTypeDef);
 //							_nuestats->signalPower= sBC66Link.status.radio.signalPower;
 //							_nuestats->totalPower= sBC66Link.status.radio.totalPower;
 //							_nuestats->txPower= sBC66Link.status.radio.txPower;
@@ -598,5 +598,366 @@ void BC66_LINK_URCHandler(void)
 		}
 	}
 }
+
+const char *rx_reset[]= 		{"RbbRDY"};
+const char *rx_resetFull[]= 	{NULL, "F1:", "V0:", "00:", "01:", "U0:", "T0:", "Leaving the BROM" "OK"};
+const char *rx_reboot_part0[]= 	{"REBOOTING"};
+const char *rx_reboot_part1[]= 	{"OK", "OK", "REBOOTING"};
+const char *rx_reboot_part2[]= 	{NULL, "REBOOT_CAUSE_APPLICATION_AT", "u-blox ", "OK"};
+const char *rx_EchoATE0[]=		{"ATE0","OK"};
+const char *rx_ATI[]=			{"Quectel_Ltd","Quectel_BC66", NULL, "OK"};
+const char *rx_EchoOK[]=		{"ATOK"};/*echo like "AT+IPR=115200"+"OK" will get reduced to "ATOK" cos "+IPR=115200" is treated as URCMsg*/
+const char *rx_OK[]= 			{"OK", "OK", "OK", "OK", "OK", "OK"};
+const char *socket_OK[]= 		{"0", "OK"};
+const char *socketRx_OK[]= 		{"0,0", "OK"};
+//const char *rx_NUESTATS[]= 		{"NUESTATS: \"CELL\"", "OK"};
+const char *rx_CIMI[]= 			{NULL, "OK"};
+const char *rx_CGMR[]= 			{NULL, "OK"};
+
+void BC66_LINK_LowLevelTask(void)
+{
+	static uint32_t _baudrateToSet= CFG_BC66_LINK_DFT_BAUDRATE;
+	static bool cgattSetFlag= false;
+	//BC66_LINK_URCHandler();
+	BC66_PHY_Job();
+	BC66_LINK_URCHandler();//or put b4 and after to increase redundancy
+	BC66_LINK_ResetHandler();
+
+	if(BC66_PHY_STATUS_BUSY== BC66_PHY_GetJobStatus())
+	{
+		return;
+	}
+
+	switch(sBC66Link.state)
+	{
+		case RESET_STATE:
+			BC66_LINK_StatusInit();
+			BC66_PHY_PrepareRx();//receive interrupt
+			BC66_PHY_PowerUp();
+			BC66_PHY_Reset();
+			MGT_Delay(500);/*ignore startup message cos it might be in different baudrate*/
+			//BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			sBC66Link.state= 0;
+			break;
+
+		case 0:
+			BC66_PHY_Job();/*just place this here to empty queue from POR rubbish*/
+			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
+			if(9600== _baudrateToSet)
+			{
+				BC66_PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 2, 1);
+			}
+			else if(115200== _baudrateToSet)
+			{
+				BC66_PHY_TxRxJob("AT+IPR=115200\r\n", 1, rx_EchoOK, 2, 1);
+			}
+			sBC66Link.state= 1;
+			break;
+
+		case 1:
+			if(BC66_PHY_STATUS_SUCCESS!= BC66_PHY_GetJobStatus())
+			{
+				if(9600== LPUART1_GetBaudrate())
+				{
+					BC66_PHY_InitBaudrate(115200);
+				}
+				else if(115200== LPUART1_GetBaudrate())
+				{
+					BC66_PHY_InitBaudrate(9600);
+				}
+				sBC66Link.state= RESET_STATE;
+			}
+			else
+			{
+				if(_baudrateToSet!= LPUART1_GetBaudrate())
+				{
+					BC66_PHY_InitBaudrate(_baudrateToSet);
+				}
+				MGT_Delay(300);/*need some delay for baud change i guess*/
+				BC66_PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
+				sBC66Link.state= 2;
+			}
+			break;
+
+		case 2:
+			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
+			BC66_PHY_TxRxJob2("ATI\r\n", 4, rx_ATI, 5, 2, (char *)sBC66Link.BC66Info);
+			sBC66Link.state= 3;
+			break;
+
+		case 3:
+			BC66_PHY_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
+			sBC66Link.state= 4;
+			break;
+
+		case 4:
+			tfp_sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
+			BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			sBC66Link.state= 5;
+			break;
+
+		case 5:
+			BC66_PHY_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
+			sBC66Link.state= 6;
+			break;
+
+		case 6:
+			BC66_PHY_TxRxJob("AT+QRST=1\r\n", 1, rx_reset, 5, 2);/*reset*/
+			sBC66Link.state= 7;
+			break;
+
+		case 7:
+			BC66_PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay after reset*/
+			sBC66Link.state= 8;
+			break;
+
+		case 8:
+			BC66_PHY_Job();/*just place this here to empty queue from POR rubbish*/
+			BC66_PHY_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
+			sBC66Link.state= 10;
+			break;
+
+		case 10:
+			BC66_PHY_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
+			sBC66Link.state= 11;
+			break;
+
+		case 11:
+			BC66_PHY_TxRxJob("AT+CGPADDR=1\r\n", 1, rx_OK, 5, 2);/*show pdp address*/
+			sBC66Link.state= 12;
+			break;
+
+		case 12:
+			BC66_PHY_TxRxJob("AT+CEREG=5\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
+			sBC66Link.state= 13;
+			break;
+
+		case 13:
+			BC66_PHY_TxRxJob("AT+CSCON=1\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
+			sBC66Link.state= 14;
+			break;
+
+		case 14:
+			if(0== config.nbiot.periodicTau)
+			{
+				/*invalid value, skip*/
+				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			}
+			else
+			{
+				tfp_sprintf((char *)pucBuffer, "AT+CPSMS=1,,,\""BYTE_TO_BINARY_PATTERN"\",\""BYTE_TO_BINARY_PATTERN"\"\r\n",
+						BYTE_TO_BINARY(BC66_UTIL_SecondsToGPRSTimer3(config.nbiot.periodicTau)),
+						BYTE_TO_BINARY(BC66_UTIL_SecondsToGPRSTimer2(config.nbiot.activeTime)));
+
+				BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			}
+			sBC66Link.state= 15;
+			break;
+
+		case 15:
+			if((0== config.nbiot.pagingTime)|| (0== config.nbiot.edrx))
+			{
+				/*invalid value, skip*/
+				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			}
+			else
+			{
+				tfp_sprintf((char *)pucBuffer, "AT+CEDRXS=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
+						NIBBLE_TO_BINARY(BC66_UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)),
+						NIBBLE_TO_BINARY(BC66_UTIL_MilisecondsToEDrx(config.nbiot.edrx)));
+
+				BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			}
+			sBC66Link.state= 16;
+			break;
+
+		case 16:
+			BC66_PHY_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.state= 17;
+			break;
+
+		case 17:
+			if((true== sBC66Link.status.cmeErrorReceived)&& (4== sBC66Link.status.cmeErrorType))/*cfun=1 cannot execute could be cos of sim card not available*/
+			{
+				/*disable nbiot*/
+				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				sBC66Link.state= DISABLE_NBIOT;
+			}
+			else
+			{
+				BC66_PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay*///for CFUN to power up
+				sBC66Link.state= 18;
+			}
+			break;
+
+		case 18:
+			BC66_PHY_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
+			sBC66Link.state= 19;
+			break;
+
+		case 19:
+			BC66_PHY_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.info.imsi);
+			sBC66Link.state= 20;
+			sBC66Link.enable= true;/*TODO: remove this*/
+			break;
+
+		case 20:/*here we check whether we need to enable radio or not. Previously we just need to populate until CCID.*/
+//			if(true== sBC66Link.enable)
+//			{
+//				bDoBackoff= true;/*for every failed network attachement, we implement back-off before restarting Sara*/
+//				sBC66Link.state= 21;
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//			}
+//			else
+//			{
+//				/*disable nbiot*/
+//				bDoBackoff= false;/*no need to back off, cos we turn off not because of failed network search.*/
+//				BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+//				sBC66Link.state= DISABLE_NBIOT;
+//			}
+//			break;
+
+		case 21:/*wait for automatic network registration*/
+			BC66_PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
+			sBC66Link.state= 22;
+			break;
+
+		case 22:/*check signal strength*/
+			sBC66Link.status.rssi = 99;
+			BC66_PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.status.csqAttemptCount++;
+			sBC66Link.state= 23;
+			break;
+
+		case 23:/*delibrate if we're connected or not*/
+			if(false== BC66_LINK_NetworkIsRegistered())
+			{
+				if((0!= config.nbiot.maximumCSQRetry)/*if 0, we never turn off sara module*/
+					&&(
+							(config.nbiot.maximumCSQRetry< sBC66Link.status.csqAttemptCount)/*we going to stop trying*/
+							||(Network_Registration_Unknown== sBC66Link.status.cereg.regStatus)/*sara it self has stopped trying (it will auto retry later though)*/
+						)
+					)
+				{
+					/*disable nbiot*/
+					sBC66Link.state= DISABLE_NBIOT;
+				}
+				else/*wait and check signal/network*/
+				{
+					sBC66Link.state= 21;
+				}
+			}
+			else/*successfully registered*/
+			{
+				if(0!= sBC66Link.status.csqAttemptCount)
+				{
+					sBC66Link.status.csqAttemptCount= 0;
+				}
+				sBC66Link.state= 30;
+			}
+			BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			break;
+
+		case 30:/*config LwM2M*/
+			tfp_sprintf((char *)pucBuffer, "AT"
+					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
+					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
+					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
+					"\r\n", sBC66Link.coapIP, sBC66Link.coapPort);
+			BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+//			BC66_PHY_TxRxJob("AT+QLWCONFIG=0"
+//					",\"223.25.247.73\""
+//					",5603"
+//					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
+//					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
+//					"\r\n", 1, rx_OK, 5, 2);
+//			BC66_PHY_TxRxJob("AT+QLWCONFIG=0"
+//					",\"leshan.eclipseprojects.io\""
+//					",5684"
+//					",\"GKM_TEST_urn:imei:867997030045487\",900,0"
+//					",\"GKM_TEST_urn:imei:867997030045487\",\"30313233343536373839\" "
+//					"\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.state= 31;
+			break;
+
+		case 31:/*Execute register*/
+			BC66_PHY_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.state= 32;
+			break;
+
+		case 32:
+			BC66_PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
+			sBC66Link.state= 33;
+			break;
+
+		case 33:
+			break;
+
+		default:
+			MGT_FailureHandler();
+			break;
+	}
+}
+
+void BC66_LINK_Task(void)
+{
+	BC66_LINK_LowLevelTask();
+}
+
+uint8_t BC66_LINK_SyncRssi(void)
+{
+	if(WAIT_FOR_REQUEST_STATE==	sBC66Link.state)
+	{
+		sBC66Link.status.rssiQueryReceived= true;
+		sBC66Link.status.rssi= 99;
+		if(true== BC66_PHY_IsIdle())
+		{
+			BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep.*/
+		}
+		return 0;
+	}
+	return 1;
+}
+
+uint8_t BC66_LINK_GetRssi(void)
+{
+	return sBC66Link.status.rssi;
+}
+
+void BC66_LINK_TurnOff(void)
+{
+	BC66_PHY_PowerPin(0);
+	BC66_PHY_PowerSignalPin(0);
+	BC66_PHY_ResetPin(0);
+}
+
+void BC66_LINK_TurnOn(void)
+{
+	BC66_PHY_PowerPin(1);
+	BC66_PHY_PowerSignalPin(1);
+	BC66_PHY_ResetPin(1);
+}
+
+void BC66_LINK_HardReset(void)
+{
+	BC66_LINK_TurnOff();
+	MGT_Delay(1000);
+	BC66_LINK_TurnOn();
+	sBC66Link.status.resetPending= true;
+}
+
+bool BC66_LINK_KeepAwake(void)
+{
+	if(
+		(true== BC66_PHY_KeepAwake())
+		//|| (0!= BC66_APP_GetTaskState())
+	  )
+	{
+		return true;
+	}
+
+	return false;
+}
+
 
 
