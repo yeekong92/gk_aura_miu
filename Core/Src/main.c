@@ -15,7 +15,7 @@ int main(void)
 {
  	MGT_PreInit();
 
-	CFG_Load(&config);
+	//CFG_Load(&config);
 	CFG_Store(&config);
 
 	MGT_Init();

@@ -30,7 +30,7 @@
 #define CFG_NBIOT_IMSI_LEN				15/*int mobile subscriber identity 15 digits long.*/
 #define CFG_NBIOT_ICCID_LEN				20/*ICCID is either 19 or 20 digits long.*/
 #define CFG_NBIOT_PDP_ADDR_LEN			15/*255.255.255.255*/
-#define CFG_NBIOT_IP_LEN				15
+#define CFG_NBIOT_IP_LEN				150
 #define CFG_NBIOT_PORT_LEN				4
 #define CFG_NBIOT_URI_LEN				35
 #define CFG_NBIOT_APN_LEN				32

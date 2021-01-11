@@ -67,7 +67,7 @@ Config_TypeDef config= {
 		.info.pdpAddress= UNINIT_STRING,
 		.info.apn= "nbiot",
 		.info.cdpIP= "172.16.8.3",
-		.info.coapIP= "23.97.187.154",
+		.info.coapIP= "leshan.eclipseprojects.io",//"23.97.187.154",//,
 		.info.coapPort= "5683",
 		.info.coapRegisterURI= "/device-register",
 		.info.coapReportingURI= "/device-data-changed",
@@ -137,7 +137,7 @@ Config_TypeDef config= {
 		.nbiot.waitCereg4= false, /*don't wait fro network search*/
 		.nbiot.lateReplyTimeout= 0,
 		.nbiot.maximumCSQRetry= 15,
-		.nbiot.delayBetweenCSQ= 15,
+		.nbiot.delayBetweenCSQ= 1,
 		.nbiot.rrcDroppedDelay= 4,
 
 		.pulseCntr.offsetPulse= 0,

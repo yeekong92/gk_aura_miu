@@ -388,6 +388,7 @@ void BC66_PHY_Job(void)
 				if(BC66_PHY_STATUS_RESPONSE_ERROR!= eBC66Job.status)
 				{
 					eBC66Job.status= BC66_PHY_STATUS_SUCCESS;
+					DBG_Print("BC66_PHY_STATUS_SUCCESS.\r\n");
 				}
 				eBC66Job.state= BC66_PHY_STATE_IDLE;
 			}
@@ -398,12 +399,14 @@ void BC66_PHY_Job(void)
 				{
 					eBC66Job.noOfRetry--;
 					eBC66Job.state= BC66_PHY_STATE_PREPARING;
+					DBG_Print("noOfRetry: %d.\r\n", eBC66Job.noOfRetry);
 					break;
 				}
 				else
 				{
 					eBC66Job.status= BC66_PHY_STATUS_RESPONSE_TIMEOUT;
 					eBC66Job.state= BC66_PHY_STATE_IDLE;
+					DBG_Print("BC66_PHY_STATUS_RESPONSE_TIMEOUT.\r\n");
 				}
 			}
 			break;
