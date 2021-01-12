@@ -49,22 +49,22 @@ void BC66_PHY_Init(void)
 
 	/*todo: remove turn off sara-n2*/
 	/*TEMPORARY TO TYURN OFF SARA-N2*/
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-	LL_GPIO_ResetOutputPin(GPIOB, PWR_EN_RADIO_Pin);
-	GPIO_InitStruct.Pin = PWR_EN_RADIO_Pin;
-	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-	/* pulled high by Sara N2, active low */
-	LL_GPIO_SetOutputPin(GPIOB, NB_IOT_RESET_Pin);/* to place the open drain output to open */
-	GPIO_InitStruct.Pin = NB_IOT_RESET_Pin;
-	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;/*changed in new board*/
-	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+//	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
+//	LL_GPIO_ResetOutputPin(GPIOB, PWR_EN_RADIO_Pin);
+//	GPIO_InitStruct.Pin = PWR_EN_RADIO_Pin;
+//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+//	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+//	/* pulled high by Sara N2, active low */
+//	LL_GPIO_SetOutputPin(GPIOB, NB_IOT_RESET_Pin);/* to place the open drain output to open */
+//	GPIO_InitStruct.Pin = NB_IOT_RESET_Pin;
+//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;/*changed in new board*/
+//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+//	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 	/*END TEMPORARY TO TYURN OFF SARA-N2*/
 
 	LPUART1_Init();
@@ -130,6 +130,7 @@ void BC66_PHY_PSMPin(uint8_t _state)
 
 void BC66_PHY_PowerUp(void)
 {
+	BC66_PHY_PowerPin(1);
 	BC66_PHY_PowerSignalPin(1);
 	MGT_Delay(500);/*500ms atleast*/
 	BC66_PHY_PowerSignalPin(0);

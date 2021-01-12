@@ -83,23 +83,24 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef* i2cHandle)
 	  LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
 
 	  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
+
+	  GPIO_InitStruct.Pin= I2C1_SDA_Pin;
+	  GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
+	  GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
+	  GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
+	  GPIO_InitStruct.Pull= LL_GPIO_PULL_UP;
+	  GPIO_InitStruct.Alternate= LL_GPIO_AF_4;
+	  LL_GPIO_Init(I2C1_SDA_GPIO_Port, &GPIO_InitStruct);
+
 	  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
 
-	  GPIO_InitStruct.Pin= LL_GPIO_PIN_10;
+	  GPIO_InitStruct.Pin= I2C1_SCL_Pin;
 	  GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 	  GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
 	  GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
 	  GPIO_InitStruct.Pull= LL_GPIO_PULL_UP;
 	  GPIO_InitStruct.Alternate= LL_GPIO_AF_4;
-	  LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-	  GPIO_InitStruct.Pin= LL_GPIO_PIN_8;
-	  GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
-	  GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
-	  GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
-	  GPIO_InitStruct.Pull= LL_GPIO_PULL_UP;
-	  GPIO_InitStruct.Alternate= LL_GPIO_AF_4;
-	  LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+	  LL_GPIO_Init(I2C1_SCL_GPIO_Port, &GPIO_InitStruct);
 
     /* I2C1 clock enable */
     __HAL_RCC_I2C1_CLK_ENABLE();

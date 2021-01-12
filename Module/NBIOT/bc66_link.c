@@ -859,12 +859,12 @@ void BC66_LINK_LowLevelTask(void)
 			break;
 
 		case 30:/*config LwM2M*/
-//			tfp_sprintf((char *)pucBuffer, "AT"
-//					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
-//					",\"GKM_TEST_urn:imei:867997030045602\",900,3"
-//					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
-//					"\r\n", sBC66Link.coapIP, sBC66Link.coapPort);
-//			BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			tfp_sprintf((char *)pucBuffer, "AT"
+					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
+					",\"GKM_TEST_urn:imei:867997030045602\",900,3"
+					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
+					"\r\n", sBC66Link.coapIP, sBC66Link.coapPort);
+			BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 //			BC66_PHY_TxRxJob("AT+QLWCONFIG=0"
 //					",\"223.25.247.73\""
 //					",5603"
@@ -877,12 +877,12 @@ void BC66_LINK_LowLevelTask(void)
 //					",\"GKM_TEST_urn:imei:867997030045602\",900,0"
 //					",\"GKM_TEST_urn:imei:867997030045602\",\"30313233343536373839\" "
 //					"\r\n", 1, rx_OK, 5, 2);
-			BC66_PHY_TxRxJob("AT+QLWCONFIG=1"
-					",\"leshan.eclipseprojects.io\""
-					",\"5783\""
-					",\"mud_urn:imei:867997030045602\",900,3"
-					",\"mud_urn:imei:867997030045602\",\"30313233343536373839\" "
-					"\r\n", 1, rx_OK, 5, 2);
+//			BC66_PHY_TxRxJob("AT+QLWCONFIG=1"
+//					",\"leshan.eclipseprojects.io\""
+//					",\"5783\""
+//					",\"mud_urn:imei:867997030045602\",900,0"
+//					",\"mud_urn:imei:867997030045602\",\"30313233343536373839\" "
+//					"\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.state= 31;
 			break;
 

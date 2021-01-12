@@ -129,9 +129,9 @@ void SPI1_Init(void)
 	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
 	GPIO_InitStruct.Pull= 		LL_GPIO_PULL_NO;
 	GPIO_InitStruct.Alternate= 	LL_GPIO_AF_5;
-	GPIO_InitStruct.Pin= SPI_MISO_Pin;	LL_GPIO_Init(SPI_MISO_GPIO_Port, &GPIO_InitStruct);
-	GPIO_InitStruct.Pin= SPI_MOSI_Pin;	LL_GPIO_Init(SPI_MOSI_GPIO_Port, &GPIO_InitStruct);
-	GPIO_InitStruct.Pin= SPI_CLK_Pin;	LL_GPIO_Init(SPI_CLK_GPIO_Port, &GPIO_InitStruct);
+	GPIO_InitStruct.Pin= SPI1_MISO_Pin;	LL_GPIO_Init(SPI1_MISO_GPIO_Port, &GPIO_InitStruct);
+	GPIO_InitStruct.Pin= SPI1_MOSI_Pin;	LL_GPIO_Init(SPI1_MOSI_GPIO_Port, &GPIO_InitStruct);
+	GPIO_InitStruct.Pin= SPI1_SCK_Pin;	LL_GPIO_Init(SPI1_SCK_GPIO_Port, &GPIO_InitStruct);
 
 	/*
 	DMA

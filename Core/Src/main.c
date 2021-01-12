@@ -15,9 +15,8 @@ int main(void)
 {
  	MGT_PreInit();
 
-	//CFG_Load(&config);
+	CFG_Load(&config);
 	CFG_Store(&config);
-
 	MGT_Init();
 	M95M01_Init();//SPI_Init();
 
@@ -34,6 +33,7 @@ int main(void)
 	{
 		M95M01_Job();
 	}while(M95M01_STATUS_BUSY== M95M01_GetJobStatus());
+
 	DBG_Init();
 	DBG_Print("Running in Main. \r\n");
 	//NFCTAG_Init();
@@ -42,7 +42,7 @@ int main(void)
 	{
 		BC66_LINK_Task();
 		DBG_Task();
-		MGT_Task();
+		//MGT_Task();
 	}
 }
 

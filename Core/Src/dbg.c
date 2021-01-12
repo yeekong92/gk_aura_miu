@@ -25,13 +25,13 @@ void DBG_Init(void)
 
 	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
 
-	GPIO_InitStruct.Pin= SER_DBG_TX_Pin;
+	GPIO_InitStruct.Pin= USART1_TX_Pin;
 	GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
 	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
 	GPIO_InitStruct.Pull= LL_GPIO_PULL_UP;
 	GPIO_InitStruct.Alternate= LL_GPIO_AF_7;
-	LL_GPIO_Init(SER_DBG_TX_GPIO_Port, &GPIO_InitStruct);
+	LL_GPIO_Init(USART1_TX_GPIO_Port, &GPIO_InitStruct);
 
 	/* Peripheral clock enable */
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_USART1);
@@ -48,10 +48,10 @@ void DBG_Init(void)
 	LL_USART_ConfigHalfDuplexMode(USART1);
 
 	LL_USART_Enable(USART1);
-	  /* Polling USART initialisation */
-	  while((!(LL_USART_IsActiveFlag_TEACK(USART1))) || (!(LL_USART_IsActiveFlag_REACK(USART1))))
-	  {
-	  }
+	/* Polling USART initialisation */
+	while((!(LL_USART_IsActiveFlag_TEACK(USART1))) || (!(LL_USART_IsActiveFlag_REACK(USART1))))
+	{
+	}
 	DBG_InitPrintf();
 }
 

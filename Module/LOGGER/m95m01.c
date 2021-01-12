@@ -43,11 +43,11 @@ void M95M01_CSPin(uint8_t _level)
 {
 	if(0== _level)
 	{
-		LL_GPIO_ResetOutputPin(CS_EEPROM_GPIO_Port, CS_EEPROM_Pin);
+		LL_GPIO_ResetOutputPin(SPI1_NSS_GPIO_Port, SPI1_NSS_Pin);
 	}
 	else
 	{
-		LL_GPIO_SetOutputPin(CS_EEPROM_GPIO_Port, CS_EEPROM_Pin);
+		LL_GPIO_SetOutputPin(SPI1_NSS_GPIO_Port, SPI1_NSS_Pin);
 	}
 }
 
@@ -58,13 +58,13 @@ void M95M01_Init(void)
 
 	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
 
-	LL_GPIO_SetOutputPin(CS_EEPROM_GPIO_Port, CS_EEPROM_Pin);
-	GPIO_InitStruct.Pin = CS_EEPROM_Pin;
+	LL_GPIO_SetOutputPin(SPI1_NSS_GPIO_Port, SPI1_NSS_Pin);
+	GPIO_InitStruct.Pin = SPI1_NSS_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
 	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
 	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
-	LL_GPIO_Init(CS_EEPROM_GPIO_Port, &GPIO_InitStruct);
+	LL_GPIO_Init(SPI1_NSS_GPIO_Port, &GPIO_InitStruct);
 
 	eEepromSpiTrx.CSPin= M95M01_CSPin;
 	eEepromSpiTrx.TransactionCompletedCb= NULL;
