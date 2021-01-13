@@ -82,8 +82,7 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef* i2cHandle)
   {
 	  LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
 
-	  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-
+	  MGT_EnablePortClock(I2C1_SDA_GPIO_Port);
 	  GPIO_InitStruct.Pin= I2C1_SDA_Pin;
 	  GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 	  GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
@@ -92,8 +91,7 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef* i2cHandle)
 	  GPIO_InitStruct.Alternate= LL_GPIO_AF_4;
 	  LL_GPIO_Init(I2C1_SDA_GPIO_Port, &GPIO_InitStruct);
 
-	  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-
+	  MGT_EnablePortClock(I2C1_SCL_GPIO_Port);
 	  GPIO_InitStruct.Pin= I2C1_SCL_Pin;
 	  GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 	  GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;

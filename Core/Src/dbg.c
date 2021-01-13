@@ -23,8 +23,7 @@ void DBG_Init(void)
 	LL_USART_InitTypeDef USART_InitStruct;
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-
+	MGT_EnablePortClock(USART1_TX_GPIO_Port);
 	GPIO_InitStruct.Pin= USART1_TX_Pin;
 	GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;

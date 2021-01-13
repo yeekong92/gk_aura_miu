@@ -1,7 +1,7 @@
 /*
  * ioctrl.c
  *
- *  Created on: 15 Dec 2018
+ *  Created on: 15 Dec 2020
  *      Author: muhammad.ahmad@georgekent.net
  */
 #include "ioctrl.h"
@@ -148,9 +148,8 @@ void IOCTRL_NFCPower_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-
-	IOCTRL_NFCPower_Enable(_enable);
+	MGT_EnablePortClock(NFC_PWR_GPIO_Port);
+	IOCTRL_NFCPower_Enable(_enable);/*to set default value*/
 	GPIO_InitStruct.Pin = NFC_PWR_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
@@ -180,8 +179,7 @@ void IOCTRL_RadioPower_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-
+	MGT_EnablePortClock(NB_PWR_EN_GPIO_Port);
 	IOCTRL_RadioPower_Enable(_enable);
 	GPIO_InitStruct.Pin = NB_PWR_EN_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -207,8 +205,7 @@ void IOCTRL_RadioPowerSignal_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-
+	MGT_EnablePortClock(NB_ONOFF_GPIO_Port);
 	IOCTRL_RadioPowerSignal_Enable(_enable);
 	GPIO_InitStruct.Pin = NB_ONOFF_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -234,8 +231,7 @@ void IOCTRL_RadioReset_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOH);
-
+	MGT_EnablePortClock(NB_RESET_GPIO_Port);
 	IOCTRL_RadioReset_Enable(_enable);
 	GPIO_InitStruct.Pin = NB_RESET_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -261,8 +257,7 @@ void IOCTRL_RadioPSM_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOC);
-
+	MGT_EnablePortClock(NB_PSM_EINT_GPIO_Port);
 	IOCTRL_RadioPSM_Enable(_enable);
 	GPIO_InitStruct.Pin = NB_PSM_EINT_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;

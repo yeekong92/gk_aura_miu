@@ -146,7 +146,7 @@ void NFCTAG_GPOInit( void )
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
+	MGT_EnablePortClock(NFC_BUSY_GPIO_Port);
 
 	/* configure pin as exti interrupt*/
 	LL_SYSCFG_SetEXTISource(LL_SYSCFG_EXTI_PORTB, LL_SYSCFG_EXTI_LINE14);

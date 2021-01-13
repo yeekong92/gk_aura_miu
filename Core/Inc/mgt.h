@@ -53,6 +53,7 @@ uint32_t MGT_GetTick();
 bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId);
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
 void MGT_Delay(uint32_t _periodMs);
+void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort);
 void MGT_FailureHandler(void);
 
 #endif /* INC_MGT_H_ */

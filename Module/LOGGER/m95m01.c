@@ -56,9 +56,8 @@ void M95M01_Init(void)
 	/* CS pin */
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-
-	LL_GPIO_SetOutputPin(SPI1_NSS_GPIO_Port, SPI1_NSS_Pin);
+	MGT_EnablePortClock(SPI1_NSS_GPIO_Port);
+	LL_GPIO_SetOutputPin(SPI1_NSS_GPIO_Port, SPI1_NSS_Pin);/*to set default value*/
 	GPIO_InitStruct.Pin = SPI1_NSS_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;

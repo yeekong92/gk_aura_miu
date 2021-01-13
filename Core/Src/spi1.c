@@ -117,21 +117,34 @@ void SPI1_Init(void)
 	LL_SPI_InitTypeDef SPI_InitStruct= {0};
 	LL_GPIO_InitTypeDef GPIO_InitStruct= {0};
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-
-	/*
-	PA5   ------> SPI1_SCK
-	PA6   ------> SPI1_MISO
-	PA7   ------> SPI1_MOSI
-	*/
+	MGT_EnablePortClock(SPI1_SCK_GPIO_Port);
 	GPIO_InitStruct.Mode= 		LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.Speed= 		LL_GPIO_SPEED_FREQ_HIGH;
 	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
 	GPIO_InitStruct.Pull= 		LL_GPIO_PULL_NO;
 	GPIO_InitStruct.Alternate= 	LL_GPIO_AF_5;
-	GPIO_InitStruct.Pin= SPI1_MISO_Pin;	LL_GPIO_Init(SPI1_MISO_GPIO_Port, &GPIO_InitStruct);
-	GPIO_InitStruct.Pin= SPI1_MOSI_Pin;	LL_GPIO_Init(SPI1_MOSI_GPIO_Port, &GPIO_InitStruct);
-	GPIO_InitStruct.Pin= SPI1_SCK_Pin;	LL_GPIO_Init(SPI1_SCK_GPIO_Port, &GPIO_InitStruct);
+	GPIO_InitStruct.Pin= SPI1_MISO_Pin;
+	LL_GPIO_Init(SPI1_MISO_GPIO_Port, &GPIO_InitStruct);
+
+	MGT_EnablePortClock(SPI1_MOSI_GPIO_Port);
+	GPIO_InitStruct.Pin= SPI1_MOSI_Pin;
+	GPIO_InitStruct.Mode= 		LL_GPIO_MODE_ALTERNATE;
+	GPIO_InitStruct.Speed= 		LL_GPIO_SPEED_FREQ_HIGH;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull= 		LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Alternate= 	LL_GPIO_AF_5;
+	GPIO_InitStruct.Pin= SPI1_MISO_Pin;
+	LL_GPIO_Init(SPI1_MOSI_GPIO_Port, &GPIO_InitStruct);
+
+	MGT_EnablePortClock(SPI1_SCK_GPIO_Port);
+	GPIO_InitStruct.Pin= SPI1_SCK_Pin;
+	GPIO_InitStruct.Mode= 		LL_GPIO_MODE_ALTERNATE;
+	GPIO_InitStruct.Speed= 		LL_GPIO_SPEED_FREQ_HIGH;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull= 		LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Alternate= 	LL_GPIO_AF_5;
+	GPIO_InitStruct.Pin= SPI1_MISO_Pin;
+	LL_GPIO_Init(SPI1_SCK_GPIO_Port, &GPIO_InitStruct);
 
 	/*
 	DMA

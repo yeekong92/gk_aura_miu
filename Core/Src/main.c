@@ -40,9 +40,9 @@ int main(void)
 	BC66_LINK_Init();
 	while( 1)
 	{
-		BC66_LINK_Task();
+		//BC66_LINK_Task();
 		DBG_Task();
-		//MGT_Task();
+		MGT_Task();
 	}
 }
 

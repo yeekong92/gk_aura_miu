@@ -18,8 +18,7 @@ void LPUART1_Init(void)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-
+	MGT_EnablePortClock(LPUART1_TX_GPIO_Port);
 	GPIO_InitStruct.Pin = LPUART1_TX_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
@@ -28,6 +27,7 @@ void LPUART1_Init(void)
 	GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
 	LL_GPIO_Init(LPUART1_TX_GPIO_Port, &GPIO_InitStruct);
 
+	MGT_EnablePortClock(LPUART1_RX_GPIO_Port);
 	GPIO_InitStruct.Pin = LPUART1_RX_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;

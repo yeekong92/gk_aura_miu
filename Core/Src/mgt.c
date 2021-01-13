@@ -266,7 +266,7 @@ void MGT_Task(void)
 		MGT_EnterStopMode2();
 		uint32_t _timestamp2= MGT_GetTick();
 		uint32_t _timestamp3= _timestamp2-_timestamp;
-		//DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+		DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 	}
 }
 
@@ -289,6 +289,31 @@ void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 void MGT_Delay(uint32_t _periodMs)
 {
 	LL_mDelay(_periodMs);
+}
+
+void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort)
+{
+	switch((uint32_t)_gpioPort)
+	{
+		case (uint32_t)GPIOA:
+			LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
+			break;
+		case (uint32_t)GPIOB:
+			LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
+			break;
+		case (uint32_t)GPIOC:
+			LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOC);
+			break;
+		case (uint32_t)GPIOD:
+			LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOD);
+			break;
+		case (uint32_t)GPIOE:
+			LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOE);
+			break;
+		case (uint32_t)GPIOH:
+			LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOH);
+			break;
+	}
 }
 
 void MGT_FailureHandler(void)
