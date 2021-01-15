@@ -897,6 +897,11 @@ void BC66_LINK_LowLevelTask(void)
 			break;
 
 		case 33:
+			BC66_LINK_Init();
+			sBC66Link.state= 34;
+			break;
+
+		case 34:
 			break;
 
 		default:
