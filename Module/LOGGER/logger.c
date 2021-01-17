@@ -40,7 +40,7 @@
 //		_trx->transactionInProgress= false;
 //		_trx->transactionStatusOK= false;
 //		_trx->transactionCompleted= false;
-//		eLoggerTrxQueue[(ucLoggerTrxDequeueIndex+ ucLoggerTrxQueueDepth)% LOGGER_MAX_TRX_QUEUE]= _trx;
+//		eLoggerTrxQueue[(ucLoggerTrxDequeueIndex+ ucLoggerTrxQueueDepth)% CFG_LOGGER_MAX_TRX_QUEUE]= _trx;
 //		ucLoggerTrxQueueDepth++;
 //		return SUCCESS;
 //	}

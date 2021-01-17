@@ -11,7 +11,7 @@
 #include "rtc.h"
 #include "ioctrl.h"
 
-__IO ITStatus NFCTAG_GPOInterrupt= RESET;
+__IO ITStatus NFCTAG_Interrupt_GPO= RESET;
 
 static uint32_t uwTimeoutValue= 0;
 
@@ -148,18 +148,20 @@ void NFCTAG_GPOInit( void )
 
 	MGT_EnablePortClock(NFC_BUSY_GPIO_Port);
 
-	/* configure pin as exti interrupt*/
-	LL_SYSCFG_SetEXTISource(LL_SYSCFG_EXTI_PORTB, LL_SYSCFG_EXTI_LINE14);
+	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
+	LL_SYSCFG_SetEXTISource(NFC_BUSY_SYSCFG_EXTI_Port, NFC_BUSY_SYSCFG_EXTI_Line);
+
 	LL_GPIO_SetPinPull(NFC_BUSY_GPIO_Port, NFC_BUSY_Pin, LL_GPIO_PULL_NO);
 	LL_GPIO_SetPinMode(NFC_BUSY_GPIO_Port, NFC_BUSY_Pin, LL_GPIO_MODE_INPUT);
-	EXTI_InitStruct.Line_0_31 = LL_EXTI_LINE_14;
-	EXTI_InitStruct.LineCommand = ENABLE;
-	EXTI_InitStruct.Mode = LL_EXTI_MODE_IT;
-	EXTI_InitStruct.Trigger = LL_EXTI_TRIGGER_FALLING;
+
+	EXTI_InitStruct.Line_0_31= NFC_BUSY_EXTI_Line;
+	EXTI_InitStruct.LineCommand= ENABLE;
+	EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
+	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_FALLING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
-	NVIC_SetPriority( EXTI15_10_IRQn, MGT_CFG_EXTI_PRIORITY);
-	NVIC_EnableIRQ( EXTI15_10_IRQn);
+	NVIC_SetPriority(NFC_BUSY_EXTI_IRQn, MGT_CFG_EXTI_PRIORITY);
+	NVIC_EnableIRQ(NFC_BUSY_EXTI_IRQn);
 }
 
 void NFCTAG_PowerPinInit(void)

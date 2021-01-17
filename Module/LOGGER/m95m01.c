@@ -11,12 +11,12 @@
 static void M95M01_SetTimeout(uint16_t _seconds);
 static bool M95M01_IsTimeout(void);
 
-uint32_t ulEepromStartAddress[]= 	{CFG_M95M01_PARTITION_NONE_START_ADDR, 	CFG_M95M01_PARTITION_1_START_ADDR, 	CFG_M95M01_PARTITION_2_START_ADDR};
-uint32_t ulEepromLastAddress[]= 	{CFG_M95M01_PARTITION_NONE_LAST_ADDR, 	CFG_M95M01_PARTITION_1_LAST_ADDR, 	CFG_M95M01_PARTITION_2_LAST_ADDR};
-uint32_t ulEepromSize[]= 			{CFG_M95M01_PARTITION_NONE_SIZE,		CFG_M95M01_PARTITION_1_SIZE, 		CFG_M95M01_PARTITION_2_SIZE};
+uint32_t ulEepromStartAddress[]= 	{M95M01_CFG_PARTITION_NONE_START_ADDR, 	M95M01_CFG_PARTITION_1_START_ADDR, 	M95M01_CFG_PARTITION_2_START_ADDR};
+uint32_t ulEepromLastAddress[]= 	{M95M01_CFG_PARTITION_NONE_LAST_ADDR, 	M95M01_CFG_PARTITION_1_LAST_ADDR, 	M95M01_CFG_PARTITION_2_LAST_ADDR};
+uint32_t ulEepromSize[]= 			{M95M01_CFG_PARTITION_NONE_SIZE,		M95M01_CFG_PARTITION_1_SIZE, 		M95M01_CFG_PARTITION_2_SIZE};
 
-__IO uint8_t pucTxBytes[4+ CFG_M95M01_PAGE_SIZE];
-__IO uint8_t pucRxBytes[4+ (CFG_M95M01_PAGE_SIZE* 2)];/*TODO: the size of this buffer give me the infamous "out of order log transmission" bug!!*/
+__IO uint8_t pucTxBytes[4+ M95M01_CFG_PAGE_SIZE];
+__IO uint8_t pucRxBytes[4+ (M95M01_CFG_PAGE_SIZE* 2)];/*TODO: the size of this buffer give me the infamous "out of order log transmission" bug!!*/
 __IO uint8_t *pucWriteData= &pucTxBytes[4];//pucTxBytes[0]: cmd, pucTxBytes[1-3]: address
 __IO uint8_t *pucCmdReply= &pucRxBytes[1];//pucRxBytes[0] is rubbish data from spi clock
 __IO uint8_t *pucReadData= &pucRxBytes[4];//pucRxBytes[0-3] are rubbish data from spi clock

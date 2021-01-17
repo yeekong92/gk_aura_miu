@@ -23,7 +23,7 @@ int main(void)
 	uint8_t buffer[256];
 	/* fetch the logs from eeprom*/
 	M95M01_ReadJob(
-		M95M01_PARTITION_RADIO_LOG,
+		M95M01_PARTITION_RADIOLOG,
 		(uint8_t *) buffer,
 			16,
 			0,

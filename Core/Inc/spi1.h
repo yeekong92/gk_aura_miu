@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-#define CFG_SPI1_MAX_TRX_QUEUE 2
+#define SPI1_CFG_MAX_TRX_QUEUE 2
 
 typedef struct
 {
