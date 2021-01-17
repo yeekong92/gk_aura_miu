@@ -29,6 +29,7 @@ typedef struct __attribute__((aligned(4)))
 	uint16_t voltage;/*milivolt*/
 	uint32_t coulomb;
 	uint8_t tamper;
+	uint8_t magnetTamper;
 	uint8_t positionX;
 	uint8_t positionY;
 	uint8_t positionZ;

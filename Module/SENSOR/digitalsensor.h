@@ -10,4 +10,16 @@
 
 #include "main.h"
 
+uint32_t DIGISENSOR_GetCount_TamperIN(void);
+uint32_t DIGISENSOR_GetTotalCount_TamperIN(void);
+void DIGISENSOR_ClearCount_TamperIN(void);
+void  DIGISENSOR_ClearTotal_TamperIN(void);
+uint32_t DIGISENSOR_GetCount_RSTamper(void);
+uint32_t DIGISENSOR_GetTotalCount_RSTamper(void);
+void DIGISENSOR_ClearCount_RSTamper(void);
+void  DIGISENSOR_ClearTotal_RSTamper(void);
+void DIGISENSOR_Init(void);
+void DIGISENSOR_Task(void);
+bool DIGISENSOR_KeepAwake(void);
+
 #endif /* SENSOR_DIGITALSENSOR_H_ */

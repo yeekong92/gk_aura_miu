@@ -6,8 +6,9 @@
  */
 
 #include "pulsecntr.h"
+#include "tracsens.h"
 
-static PULSECNTR_Mode ePulsecntrMode= PULSECNTR_MODE_UNSUPPORTED;
+static PULSECNTR_Mode ePulsecntrMode= TRACSENS;
 static int32_t ulPreviousPulse= 0;
 
 void PULSE_CNTR_Init(PULSECNTR_Mode _mode)
@@ -27,13 +28,15 @@ void PULSE_CNTR_Init(PULSECNTR_Mode _mode)
 			ePulsecntrMode= LCSENSE;
 			break;
 
-		case MAGSENSE2w/*MAGSENSE2w and MAGSENSE2 are exactly the same*/:
-		case MAGSENSE2:
-			ePulsecntrMode= MAGSENSE2;
+		case TRACSENSw/*TRACSENSw and TRACSENS are exactly the same*/:
+		case TRACSENS:
+			ePulsecntrMode= TRACSENS;
+			TRACSENS_Init(Normal);
 			break;
 
-		case MAGSENSE2i:
-			ePulsecntrMode= MAGSENSE2i;
+		case TRACSENSi:
+			ePulsecntrMode= TRACSENSi;
+			TRACSENS_Init(Invert);
 			break;
 
 		case MAGSENSE1:
@@ -59,15 +62,13 @@ void PULSE_CNTR_Start(void)
 		case ELSTER_PR7:
 			break;
 		case LCSENSE:
-#if ENABLE_LCSENSE != 0
-			LCSENSE_StartCounting();
-#endif
+			//LCSENSE_StartCounting();
 			break;
-		case MAGSENSE2w:
-		case MAGSENSE2:
+		case TRACSENSw:
+		case TRACSENS:
 			break;
 
-		case MAGSENSE2i:
+		case TRACSENSi:
 			break;
 
 		case MAGSENSE1:
@@ -127,9 +128,9 @@ void PULSE_CNTR_Stop(void)
 		case LCSENSE:
 			break;
 
-		case MAGSENSE2w:
-		case MAGSENSE2:
-		case MAGSENSE2i:
+		case TRACSENSw:
+		case TRACSENS:
+		case TRACSENSi:
 			break;
 
 		case MAGSENSE1:
@@ -147,9 +148,6 @@ uint32_t PULSE_CNTR_Value(void)
 	switch(ePulsecntrMode)
 	{
 		case REED_SW:
-#if ENABLE_REED_SW != 0
-			_pulseValue= REED_SW_GetValue();
-#endif
 			break;
 
 		case ELSTER_PR6:
@@ -159,9 +157,10 @@ uint32_t PULSE_CNTR_Value(void)
 		case LCSENSE:
 			break;
 
-		case MAGSENSE2w:
-		case MAGSENSE2:
-		case MAGSENSE2i:
+		case TRACSENSw:
+		case TRACSENS:
+		case TRACSENSi:
+			_pulseValue= TRACSENS_GetValue();
 			break;
 
 		case MAGSENSE1:
@@ -196,12 +195,10 @@ uint32_t PULSE_CNTR_BackflowValue(void)
 		case LCSENSE:
 			break;
 
-		case MAGSENSE2w:
-		case MAGSENSE2:
-		case MAGSENSE2i:
-#if ENABLE_MAGSENSE2 != 0
-			_backflowValue= MAGSENSE2_GetBackflowValue();
-#endif
+		case TRACSENSw:
+		case TRACSENS:
+		case TRACSENSi:
+			_backflowValue= TRACSENS_GetBackflowValue();
 			break;
 
 		case MAGSENSE1:
@@ -228,9 +225,9 @@ void PULSE_CNTR_Task(void)
 		case LCSENSE:
 			break;
 
-		case MAGSENSE2w:
-		case MAGSENSE2:
-		case MAGSENSE2i:
+		case TRACSENSw:
+		case TRACSENS:
+		case TRACSENSi:
 			break;
 
 		case MAGSENSE1:

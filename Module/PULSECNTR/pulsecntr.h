@@ -13,15 +13,24 @@
 typedef enum
 {
   REED_SW= 0,
-  MAGSENSE2w= 1, /*MAGSENSE2w(wmbus) and MAGSENSE2 are exactly the same. WMBUS API given to SMK doesn't have value more than 2, thus we use back value 1*/
+  TRACSENSw= 1, /*TRACSENSw(wmbus) and TRACSENS are exactly the same. WMBUS API given to SMK doesn't have value more than 2, thus we use back value 1*/
   LCSENSE= 2,
-  MAGSENSE2= 3,
+  TRACSENS= 3,
   MAGSENSE1= 4,
   ELSTER_PR6= 5,
   ELSTER_PR7= 6,
-  MAGSENSE2i= 7,/*magsense2 but inverted*/
+  TRACSENSi= 7,/*TRACSENS but inverted*/
   PULSECNTR_MODE_UNSUPPORTED,
 } PULSECNTR_Mode;
+
+void PULSE_CNTR_Init(PULSECNTR_Mode _mode);
+void PULSE_CNTR_SaveContext(void);
+void PULSE_CNTR_Start(void);
+void PULSE_CNTR_Stop(void);
+uint32_t PULSE_CNTR_Value(void);
+float PULSE_CNTR_ConvertToMeterReading(uint32_t _pulseValue);
+uint32_t PULSE_CNTR_BackflowValue(void);
+void PULSE_CNTR_Task(void);
 
 
 #endif /* PULSECNTR_PULSECNTR_H_ */
