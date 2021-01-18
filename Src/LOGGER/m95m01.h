@@ -97,6 +97,6 @@ void M95M01_Job(void);
 void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint8_t _timeout);
 void M95M01_ReadJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint8_t _timeout);
 M95M01_Job_Status M95M01_GetJobStatus(void);
-uint8_t M95M01_GetJobState(void);
+bool M95M01_KeepAwake(void);
 
 #endif /* METER_LOG_M95M01_H_ */

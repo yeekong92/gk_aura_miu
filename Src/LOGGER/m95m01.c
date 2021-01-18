@@ -518,12 +518,12 @@ M95M01_Job_Status M95M01_GetJobStatus(void)
     return eEepromJob.status;
 }
 
-M95M01_Job_States M95M01_GetJobState(void)
+bool M95M01_KeepAwake(void)
 {
 	if(M95M01_STATE_IDLE== eEepromJob.state)
     {
-    	return 0;
+    	return false;
     }
-    return 1;
+    return true;
 }
 

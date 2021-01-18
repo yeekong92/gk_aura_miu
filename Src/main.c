@@ -26,12 +26,15 @@ int main(void)
 
 	DBG_Print("Running in Main. \r\n");
 
+	LOGGER_Init();
+
 	while( 1)
 	{
 		PULSECNTR_Task();
 		BC66_LINK_Task();
 		DBG_Task();
 		SENSOR_Task();
+		LOGGER_Task();
 		MGT_Task();
 	}
 }

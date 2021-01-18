@@ -40,4 +40,14 @@ typedef struct
 	void (*TransactionCompletedCb)(void);
 }LOGGER_TransactionTypeDef;
 
+void LOGGER_App_Meter_PeriodicLog(void);
+void LOGGER_App_Meter_TamperedLog(void);
+void LOGGER_App_Radio(void);
+ErrorStatus LOGGER_Test(void);
+void LOGGER_SaveContext(void);
+void LOGGER_RestoreContext(void);
+uint8_t LOGGER_Status(void);
+void LOGGER_Task(void);
+bool LOGGER_KeepAwake(void);
+
 #endif /* LOGGER_LOGGER_H_ */

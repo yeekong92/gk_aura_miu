@@ -163,7 +163,7 @@ void RTC_AlarmA_Enable(RTC_TickType_TypeDef _tickType, RTC_AlarmStartMarker_Type
 {
 	LL_RTC_AlarmTypeDef RTC_AlarmStruct;
 
-	RTC_DisableLogTick();
+	RTC_AlarmA_Disable();
 
 	LL_RTC_ALMA_StructInit(&RTC_AlarmStruct);/*default value*/
 	RTC_AlarmStruct.AlarmTime.Hours= _alarmStartMarker.hour;

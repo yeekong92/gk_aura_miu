@@ -22,8 +22,8 @@ void METERLOG_Construct(METERLOG_LogTypeDef *_log)
 	_log->date= 	LL_RTC_DATE_GetDay(RTC);/* 5 bit */
 	_log->month= 	LL_RTC_DATE_GetMonth(RTC);/* 4 bit */
 	_log->year= 	LL_RTC_DATE_GetYear(RTC);/* 7 bit (0-99years) */
-	_log->meterReading= PULSE_CNTR_Value();
-	_log->backflowReading= PULSE_CNTR_BackflowValue();
+	_log->meterReading= PULSECNTR_Value();
+	_log->backflowReading= PULSECNTR_BackflowValue();
 	_log->temperature= SENSOR_GetValue(Temperature);
 	_log->voltage= SENSOR_GetValue(BatteryVoltage);
 	_log->coulomb= SENSOR_GetValue(CoulombCounter);
