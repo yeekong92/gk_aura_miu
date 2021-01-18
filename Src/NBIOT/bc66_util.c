@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "bc66_util.h"
 
 void BC66_UTIL_EncodeCPSMS(uint8_t pucNbiotBuffer[], RTC_TickType_TypeDef _tickType, uint32_t _transmissionTick, uint16_t _activeTime/*seconds*/)

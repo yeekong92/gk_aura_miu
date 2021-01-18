@@ -5,6 +5,7 @@
  *      Author: muhammad.ahamd@georgekent.net
  */
 
+#include "common.h"
 #include "lptim2.h"
 
 static void LPTIM2_SetMinPeriod(void);

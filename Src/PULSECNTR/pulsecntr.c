@@ -5,6 +5,7 @@
  *      Author: muhammad.ahamd@georgekent.net
  */
 
+#include "common.h"
 #include "pulsecntr.h"
 #include "tracsens.h"
 

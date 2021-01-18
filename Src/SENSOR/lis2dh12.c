@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "lis2dh12.h"
 #include "i2c1.h"
 

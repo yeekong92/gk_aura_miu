@@ -4,7 +4,9 @@
  *  Created on: 16 Oct 2020
  *      Author: muhammad.ahmad@georgekent.net
  */
+
 #include "main.h"
+#include "common.h"
 #include "sensor.h"
 #include "nfctag.h"
 #include "bc66_link.h"

@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "tracsens.h"
 
 extern void (*fpCounterCompareCallback)(void);

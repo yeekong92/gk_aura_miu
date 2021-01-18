@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include <string.h>
 #include <math.h>
 #include "utili.h"

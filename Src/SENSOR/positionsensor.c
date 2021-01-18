@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "positionsensor.h"
 #include "lis2dh12.h"
 

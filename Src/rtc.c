@@ -4,6 +4,8 @@
  *  Created on: 16 Dec 2020
  *      Author: muhammad.ahmad@georgekent.net
  */
+
+#include "common.h"
 #include "rtc.h"
 #include "utili.h"
 

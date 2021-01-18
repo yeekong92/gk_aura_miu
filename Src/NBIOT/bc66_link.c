@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "bc66_link.h"
 #include "bc66_phy.h"
 

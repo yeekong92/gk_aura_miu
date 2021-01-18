@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "meterlog.h"
 #include "sensor.h"
 #include "pulsecntr.h"

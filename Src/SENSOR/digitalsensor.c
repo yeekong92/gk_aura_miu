@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "digitalsensor.h"
 
 static void DIGISENSOR_Init_TamperIn(void);

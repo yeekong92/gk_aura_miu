@@ -5,6 +5,7 @@
  *      Author: muhammad.ahamad@georgekent.net
  */
 
+#include "common.h"
 #include "lpuart1.h"
 
 static void LPUART1_Start(uint32_t _baudrate);
