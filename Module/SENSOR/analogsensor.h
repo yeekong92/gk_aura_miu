@@ -8,6 +8,6 @@
 #ifndef SENSOR_ANALOGSENSOR_H_
 #define SENSOR_ANALOGSENSOR_H_
 
-
+#include "main.h"
 
 #endif /* SENSOR_ANALOGSENSOR_H_ */

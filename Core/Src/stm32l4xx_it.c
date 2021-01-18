@@ -255,6 +255,35 @@ void LPUART1_IRQHandler(void)
 	}
 }
 
+__IO extern ITStatus POSSENSOR_Interrupt_INT1;
+/**
+  * @brief  This function handles external lines 0 interrupt request.
+  * @param  None
+  * @retval None
+  */
+void EXTI0_IRQHandler(void)
+{
+	if(LL_EXTI_IsActiveFlag_0_31(MEMS_INT1_EXTI_Line)!= RESET)
+	{
+		LL_EXTI_ClearFlag_0_31(MEMS_INT1_EXTI_Line);
+		POSSENSOR_Interrupt_INT1= SET;
+	}
+}
+
+__IO extern ITStatus POSSENSOR_Interrupt_INT2;
+/**
+  * @brief  This function handles external lines 1 interrupt request.
+  * @param  None
+  * @retval None
+  */
+void EXTI1_IRQHandler(void)
+{
+	if(LL_EXTI_IsActiveFlag_0_31(MEMS_INT2_EXTI_Line)!= RESET)
+	{
+		LL_EXTI_ClearFlag_0_31(MEMS_INT2_EXTI_Line);
+		POSSENSOR_Interrupt_INT2= SET;
+	}
+}
 
 __IO extern ITStatus NFCTAG_Interrupt_GPO;
 /**

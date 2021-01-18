@@ -100,4 +100,3 @@ bool DBG_KeepAwake(void)
 
 	return false;
 }
-
