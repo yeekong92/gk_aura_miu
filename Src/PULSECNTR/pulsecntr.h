@@ -23,14 +23,14 @@ typedef enum
   PULSECNTR_MODE_UNSUPPORTED,
 } PULSECNTR_Mode;
 
-void PULSE_CNTR_Init(PULSECNTR_Mode _mode);
-void PULSE_CNTR_SaveContext(void);
-void PULSE_CNTR_Start(void);
-void PULSE_CNTR_Stop(void);
-uint32_t PULSE_CNTR_Value(void);
-float PULSE_CNTR_ConvertToMeterReading(uint32_t _pulseValue);
-uint32_t PULSE_CNTR_BackflowValue(void);
-void PULSE_CNTR_Task(void);
+void PULSECNTR_Init(PULSECNTR_Mode _mode);
+void PULSECNTR_SaveContext(void);
+void PULSECNTR_Start(void);
+void PULSECNTR_Stop(void);
+uint32_t PULSECNTR_Value(void);
+float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue);
+uint32_t PULSECNTR_BackflowValue(void);
+void PULSECNTR_Task(void);
 
 
 #endif /* PULSECNTR_PULSECNTR_H_ */

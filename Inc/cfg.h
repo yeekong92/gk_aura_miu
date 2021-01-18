@@ -165,6 +165,8 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
+	RTC_TickType_TypeDef tickType;
+	RTC_AlarmStartMarker_TypeDef tickMarker;
 	uint32_t logTickValue;
 	uint32_t nextLogTick;
 	struct

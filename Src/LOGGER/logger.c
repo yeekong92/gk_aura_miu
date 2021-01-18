@@ -7,6 +7,9 @@
 //
 //#include "logger.h"
 //#include "m95m01.h"
+//#include "meterlog.h"
+//#include "radiolog.h"
+//#include "rtc.h"
 //
 //LOGGER_TransactionTypeDef		eNoTrx= {
 //												.transactionType= TRANSACTION_TYPE_READ,
@@ -25,6 +28,18 @@
 //												  };
 //uint8_t 						ucLoggerTrxQueueDepth= 0;
 //uint8_t 						ucLoggerTrxDequeueIndex= 0;
+//
+//METERLOG_LogTypeDef 			eMeterLog;
+//RADIOLOG_LogTypeDef 			eRadioLog;
+//
+//static uint8_t ucPrevStatusCode= 0;
+//static bool bIsTamperLog= false;
+//static uint32_t ulStatusChangedLogCount= 0;
+//static bool bWaitForStartTick;
+//
+//static bool bDoRadioLog= false;
+//
+//bool bLoggerIsFunctional= false;
 //
 //uint8_t LOGGER_QueueDepth(void)
 //{
@@ -64,64 +79,7 @@
 //void LOGGER_Init(void)
 //{
 //	M95M01_Init();
-//
-//	if(true== config.log.contextSaved)
-//	{	/*miu was just bank switched(fw update)/rebooted*/
-//
-//#if ENABLE_WRITING_LOG_TO_RAM == 0
-//
-//		//config.log.meter.logsInRamCount= 0;/*bugfix buffer overflow when before firmware update didnt support writing to RAM*/
-//		//config.log.radio.logsInRamCount= 0;
-//
-//		/*bugfix rubbish log when before firmware update didnt support writing to RAM*/
-//		/*bugfix buffer overflow when before firmware update didnt support writing to RAM*/
-//		if(0!= config.log.meter.logsInRamCount)
-//		{
-//			config.log.meter.logsInEEPROMCeilingIndex+= config.log.meter.logsInRamCount;//(EEPROM_PAGE_SIZE/ sizeof(METER_LOG_LogTypeDef));
-//			config.log.meter.logsInEEPROMFloorIndex= ((config.log.meter.logsInEEPROMCeilingIndex> METER_LOG_MAX_LOGS_IN_EEPROM)? config.log.meter.logsInEEPROMCeilingIndex- METER_LOG_MAX_LOGS_IN_EEPROM: 0);
-//			config.log.meter.currentEEPROMAddress= (config.log.meter.currentEEPROMAddress+ (config.log.meter.logsInRamCount* sizeof(METER_LOG_LogTypeDef))); /*overflow is automatically rollover in eeprom job*/
-//			config.log.meter.logsInRamCount= 0;
-//		}
-//
-//		/*bugfix rubbish log when before firmware update didnt support writing to RAM*/
-//		/*bugfix buffer overflow when before firmware update didnt support writing to RAM*/
-//		if(0!= config.log.radio.logsInRamCount)
-//		{
-//			config.log.radio.logsInEEPROMCeilingIndex+= config.log.radio.logsInRamCount;//(EEPROM_PAGE_SIZE/ sizeof(RADIO_LOG_LogTypeDef));
-//			config.log.radio.logsInEEPROMFloorIndex= ((config.log.radio.logsInEEPROMCeilingIndex> RADIO_LOG_MAX_LOGS_IN_EEPROM)? config.log.radio.logsInEEPROMCeilingIndex- RADIO_LOG_MAX_LOGS_IN_EEPROM: 0);
-//			config.log.radio.currentEEPROMAddress= (config.log.radio.currentEEPROMAddress+ 	(config.log.radio.logsInRamCount* sizeof(RADIO_LOG_LogTypeDef))); /*overflow is automatically rollover in eeprom job*/
-//			config.log.radio.logsInRamCount= 0;
-//		}
-//#endif
-//		LOGGER_RestoreContext();
-//
-//		config.log.contextSaved= false;
-//		if(true== config.log.logIsConfigured)
-//		{
-//			LOGGER_ConfigureLogTickStart(true, true);
-//		}
-//	}
-//	else
-//	{	/*miu was just reset*/
-//
-//		/*check if eeprom is ok*/
-//		/*this check is particularly for production test. Only check once when turned on.*/
-//		bLoggerIsFunctional= (SUCCESS== LOGGER_Test())? true: false;
-//
-//		config.log.meter.currIndex= 0;
-//		config.log.meter.currentEEPROMAddress= 0;
-//		config.log.meter.logsInRamCount= 0;
-//		config.log.meter.logsInEEPROMFloorIndex= 0;
-//		config.log.meter.logsInEEPROMCeilingIndex= 0;
-//
-//		config.log.radio.currIndex= 0;
-//		config.log.radio.currentEEPROMAddress= 0;
-//		config.log.radio.logsInRamCount= 0;
-//		config.log.radio.logsInEEPROMFloorIndex= 0;
-//		config.log.radio.logsInEEPROMCeilingIndex= 0;
-//
-//		config.log.logIsConfigured= false;
-//	}
+//	LOGGER_ConfigureLogTickStart(true, true);
 //}
 //
 //void LOGGER_ConfigureLogTickStart(bool _startNow, bool _contextSaved)
@@ -129,7 +87,7 @@
 //	if(true== _contextSaved)
 //	{
 //		/*typically case after reboot/bank switched(context is saved*/
-//		RTC_EnableLogTick(config.log.tickType, config.log.tickMarker);
+//		RTC_AlarmA_Enable(config.log.tickType, config.log.tickMarker);
 //		config.log.nextLogTick= RTC_GetLogTick()+ 0x01;/*start immediately*/
 //		bWaitForStartTick= false;
 //	}
@@ -149,7 +107,7 @@
 //			config.log.tickMarker.minute= LL_RTC_TIME_GetMinute(RTC);
 //			config.log.tickMarker.second= LL_RTC_TIME_GetSecond(RTC);
 //
-//			RTC_EnableLogTick(config.log.tickType, config.log.tickMarker);
+//			RTC_AlarmA_Enable(config.log.tickType, config.log.tickMarker);
 //			config.log.nextLogTick= RTC_GetLogTick()+ 0x01;/*start immediately*/
 //			bWaitForStartTick= false;
 //		}
@@ -209,7 +167,7 @@
 //	}
 //}
 //
-//uint32_t LOGGER_TickInSeconds(RTC_TickTypeTypeDef _tickType, uint32_t _tickValue)
+//uint32_t LOGGER_TickInSeconds(RTC_TickType_TypeDef _tickType, uint32_t _tickValue)
 //{
 //	switch(_tickType)
 //	{
@@ -228,7 +186,7 @@
 //	return 0;
 //}
 //
-//RTC_TickTypeTypeDef LOGGER_GetLogTickType(void)
+//RTC_TickType_TypeDef LOGGER_GetLogTickType(void)
 //{
 //	return config.log.tickType;
 //}

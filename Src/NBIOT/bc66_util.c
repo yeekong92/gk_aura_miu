@@ -7,7 +7,7 @@
 
 #include "bc66_util.h"
 
-void BC66_UTIL_EncodeCPSMS(uint8_t pucNbiotBuffer[], RTC_TickTypeTypeDef _tickType, uint32_t _transmissionTick, uint16_t _activeTime/*seconds*/)
+void BC66_UTIL_EncodeCPSMS(uint8_t pucNbiotBuffer[], RTC_TickType_TypeDef _tickType, uint32_t _transmissionTick, uint16_t _activeTime/*seconds*/)
 {
 	uint8_t //_periodicRAU= 0,/*coded as GPRS Timer 3 value*/
 			//_GPRSReady= 0,/*coded as GPRS Timer 3 value*/

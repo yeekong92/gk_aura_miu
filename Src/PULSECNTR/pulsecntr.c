@@ -11,7 +11,7 @@
 static PULSECNTR_Mode ePulsecntrMode= TRACSENS;
 static int32_t ulPreviousPulse= 0;
 
-void PULSE_CNTR_Init(PULSECNTR_Mode _mode)
+void PULSECNTR_Init(PULSECNTR_Mode _mode)
 {
 	switch(_mode)
 	{
@@ -48,11 +48,11 @@ void PULSE_CNTR_Init(PULSECNTR_Mode _mode)
 	}
 }
 
-void PULSE_CNTR_SaveContext(void)
+void PULSECNTR_SaveContext(void)
 {
 }
 
-void PULSE_CNTR_Start(void)
+void PULSECNTR_Start(void)
 {
 	switch(ePulsecntrMode)
 	{
@@ -94,10 +94,10 @@ void PULSE_CNTR_Start(void)
 //			_pulseValueToSet= config.pulseCntr.lastPulse;
 //		}
 //		config.pulseCntr.lastPulse= 0;
-//		_pulseValueToSet-= PULSE_CNTR_Value();
+//		_pulseValueToSet-= PULSECNTR_Value();
 //		config.pulseCntr.offsetPulse+= _pulseValueToSet;
 //
-//		ulPreviousPulse= PULSE_CNTR_Value();
+//		ulPreviousPulse= PULSECNTR_Value();
 	}
 	else
 	{
@@ -114,7 +114,7 @@ void PULSE_CNTR_Start(void)
 	}
 }
 
-void PULSE_CNTR_Stop(void)
+void PULSECNTR_Stop(void)
 {
 	switch(ePulsecntrMode)
 	{
@@ -141,7 +141,7 @@ void PULSE_CNTR_Stop(void)
 	}
 }
 
-uint32_t PULSE_CNTR_Value(void)
+uint32_t PULSECNTR_Value(void)
 {
 	uint32_t _pulseValue= 0;
 
@@ -173,14 +173,14 @@ uint32_t PULSE_CNTR_Value(void)
 	return _pulseValue;
 }
 
-float PULSE_CNTR_ConvertToMeterReading(uint32_t _pulseValue)
+float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue)
 {
 	int32_t _pulse= (int32_t)(_pulseValue);
 	float _readingInLiter = _pulse* config.pulseCntr.literPerPulse;
 	return _readingInLiter;
 }
 
-uint32_t PULSE_CNTR_BackflowValue(void)
+uint32_t PULSECNTR_BackflowValue(void)
 {
 	uint32_t _backflowValue= 0;
 
@@ -211,7 +211,7 @@ uint32_t PULSE_CNTR_BackflowValue(void)
 	return _backflowValue;
 }
 
-void PULSE_CNTR_Task(void)
+void PULSECNTR_Task(void)
 {
 	switch(ePulsecntrMode)
 	{

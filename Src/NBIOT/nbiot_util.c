@@ -10,7 +10,7 @@
 
 extern __IO uint8_t pucNbiotBuffer[NBIOT_BUF_SIZE];
 
-char*  NBIOT_UTIL_EncodeCPSMS(RTC_TickTypeTypeDef _tickType, uint32_t _transmissionTick, uint16_t _activeTime/*seconds*/)
+char*  NBIOT_UTIL_EncodeCPSMS(RTC_TickType_TypeDef _tickType, uint32_t _transmissionTick, uint16_t _activeTime/*seconds*/)
 {
 	uint8_t //_periodicRAU= 0,/*coded as GPRS Timer 3 value*/
 			//_GPRSReady= 0,/*coded as GPRS Timer 3 value*/

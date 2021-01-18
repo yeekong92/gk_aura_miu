@@ -16,6 +16,7 @@ int main(void)
 	CFG_Load(&config);
 	CFG_Store(&config);
 	MGT_Init();
+	PULSECNTR_Init();
 	DBG_Init();
 	SENSOR_Init();
 	NFCTAG_Init();
@@ -25,6 +26,7 @@ int main(void)
 
 	while( 1)
 	{
+		PULSECNTR_Task();
 		BC66_LINK_Task();
 		DBG_Task();
 		SENSOR_Task();

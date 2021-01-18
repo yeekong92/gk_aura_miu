@@ -178,6 +178,25 @@ void LPTIM2_IRQHandler(void)
 	}
 }
 
+void RTC_AlarmA_Callback(void);
+/**
+  * Brief   This function handles RTC interrupt request.
+  * Param   None
+  * Retval  None
+  */
+void RTC_Alarm_IRQHandler(void)
+{
+	if(0!= LL_RTC_IsEnabledIT_ALRA(RTC))
+	{
+		if(0!= LL_RTC_IsActiveFlag_ALRA(RTC))
+		{
+			RTC_AlarmA_Callback();
+			LL_RTC_ClearFlag_ALRA(RTC);
+		}
+	}
+	LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_18);
+}
+
 void RTC_WKUP_EventCallback(void);
 /**
   * Brief   This function handles RTC interrupt request.

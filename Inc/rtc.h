@@ -17,7 +17,7 @@ typedef enum
   Hour= 2,
   Day= 3,
   Month= 4,
-}RTC_TickTypeTypeDef;
+}RTC_TickType_TypeDef;
 
 typedef struct
 {
@@ -25,24 +25,13 @@ typedef struct
   uint8_t minute;
   uint8_t hour;
   uint8_t date;
-}RTC_TickMarkerTypeDef;
+}RTC_AlarmStartMarker_TypeDef;
 
 typedef struct
 {
   uint32_t sleepTimestamp;
   uint32_t sleepPeriod;
-}RTC_TaskSleepInfoTypeDef;
-
-void RTC_Init(void);
-void RTC_DisableSecondsTick(void);
-uint32_t RTC_GetSecondsTick(void);
-void RTC_RequestSecondsTick(uint16_t _ticks);
-void RTC_EnableLogTick(RTC_TickTypeTypeDef _tickType, RTC_TickMarkerTypeDef _tickMarker);
-uint32_t RTC_GetLogTick(void);
-void RTC_DisableLogTick(void);
-void RTC_UpdateTime(uint8_t date,uint8_t month,uint8_t  year,uint8_t hour,uint8_t minute,uint8_t second);
-void RTC_ConfigureWakeupTimerInMs(uint32_t _period);
-void RTC_DisableWakeupTimer(void);
+}RTC_TaskSleepInfo_TypeDef;
 
 #define RTC_CFG_HOUR_FORMAT		LL_RTC_HOURFORMAT_24HOUR
 #define RTC_CFG_ASYNCH_PREDIV  	127//0
@@ -64,5 +53,13 @@ void RTC_DisableWakeupTimer(void);
 
 #define RTC_CFG_BKP_REG_VALUE			0x32F2
 #define RTC_CFG_NVIC_WKUP_PRIORITY		0x00
+
+void RTC_Init(void);
+void RTC_UpdateTime(uint8_t date,uint8_t month,uint8_t  year,uint8_t hour,uint8_t minute,uint8_t second);
+void RTC_ConfigureWakeupTimerInMs(uint32_t _period);
+void RTC_DisabaleWakeupTimer(void);
+void RTC_AlarmA_Enable(RTC_TickType_TypeDef _tickType, RTC_AlarmStartMarker_TypeDef _alarmStartMarker);
+uint32_t RTC_AlarmA_GetTick(void);
+void RTC_AlarmA_Disable(void);
 
 #endif /* INC_RTC_H_ */

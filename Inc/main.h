@@ -56,6 +56,7 @@ extern "C" {
 
 #include "mgt.h"
 #include "utili.h"
+#include "rtc.h"
 #include "cfg.h"
 #include "cfg_device.h"
 #include "dbg.h"
