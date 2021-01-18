@@ -25,11 +25,15 @@ typedef enum
 	LIS2DH12_MODE_6D_EXTENDED= 1,
 }LIS2DH12_Mode_Typedef;
 
-typedef enum
-{
-	LIS2DH12_INT1= 0,
-	LIS2DH12_INT2= 1
-
-}LIS2DH12_INT_Typedef;
+ErrorStatus LIS2DH12_Register_WriteSingle(uint8_t _reg, uint8_t _value);
+ErrorStatus LIS2DH12_Register_ReadSingle(uint8_t _reg, uint8_t *_value);
+ErrorStatus LIS2DH12_Register_WriteAll(uint8_t _buffer[]);
+ErrorStatus LIS2DH12_Register_ReadAll(uint8_t _buffer[]);
+ErrorStatus LIS2DH12_Register_WriteDefault(void);
+void LIS2DH12_Callback_SetINT1(void* _callback);
+void LIS2DH12_Callback_SetINT2(void* _callback);
+void LIS2DH12_Init(void);
+void LIS2DH12_Task(void);
+bool LIS2DH12_KeepAwake(void);
 
 #endif /* SENSOR_LIS2DH12_H_ */

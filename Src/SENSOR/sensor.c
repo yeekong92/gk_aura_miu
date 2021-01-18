@@ -7,10 +7,12 @@
 
 #include "sensor.h"
 #include "digitalsensor.h"
+#include "tempsensor.h"
 
 void SENSOR_Init(void)
 {
 	DIGISENSOR_Init();
+	TEMPSENSOR_Init(true, true);
 }
 
 uint32_t SENSOR_GetValue(SENSOR_TypeDef _sensorType)
@@ -73,11 +75,14 @@ void SENSOR_ClearValue(SENSOR_TypeDef _sensorType)
 void SENSOR_Task(void)
 {
 	DIGISENSOR_Task();
+	TEMPSENSOR_Task();
 }
 
 bool SENSOR_KeepAwake(void)
 {
-	if(true== DIGISENSOR_KeepAwake())
+	if(   (true== DIGISENSOR_KeepAwake())
+		||(true== TEMPSENSOR_KeepAwake())
+	  )
 	{
 		return true;
 	}

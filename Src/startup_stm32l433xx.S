@@ -1,13 +1,13 @@
 /**
   ******************************************************************************
-  * @file      startup_stm32l431xx.s
+  * @file      startup_stm32l433xx.s
   * @author    MCD Application Team
-  * @brief     STM32L431xx devices vector table for GCC toolchain.
+  * @brief     STM32L433xx devices vector table for GCC toolchain.
   *            This module performs:
   *                - Set the initial SP
   *                - Set the initial PC == Reset_Handler,
   *                - Set the vector table entries with the exceptions ISR address,
-  *                - Configure the clock system
+  *                - Configure the clock system  
   *                - Branches to main in the C library (which eventually
   *                  calls main()).
   *            After Reset the Cortex-M4 processor is in Thread mode,
@@ -100,7 +100,7 @@ LoopFillZerobss:
 
 LoopForever:
     b LoopForever
-
+    
 .size	Reset_Handler, .-Reset_Handler
 
 /**
@@ -212,7 +212,7 @@ g_pfnVectors:
 	.word	COMP_IRQHandler
 	.word	LPTIM1_IRQHandler
 	.word	LPTIM2_IRQHandler
-	.word	0
+	.word	USB_IRQHandler
 	.word	DMA2_Channel6_IRQHandler
 	.word	DMA2_Channel7_IRQHandler
 	.word	LPUART1_IRQHandler
@@ -223,7 +223,7 @@ g_pfnVectors:
 	.word	0
 	.word	SWPMI1_IRQHandler
 	.word	TSC_IRQHandler
-	.word	0
+	.word	LCD_IRQHandler
 	.word	0
 	.word	RNG_IRQHandler
 	.word	FPU_IRQHandler
@@ -414,46 +414,52 @@ g_pfnVectors:
 
 	.weak	COMP_IRQHandler
 	.thumb_set COMP_IRQHandler,Default_Handler
-
+	
 	.weak	LPTIM1_IRQHandler
 	.thumb_set LPTIM1_IRQHandler,Default_Handler
-
+	
 	.weak	LPTIM2_IRQHandler
-	.thumb_set LPTIM2_IRQHandler,Default_Handler
-
+	.thumb_set LPTIM2_IRQHandler,Default_Handler	
+	
+	.weak	USB_IRQHandler
+	.thumb_set USB_IRQHandler,Default_Handler	
+	
 	.weak	DMA2_Channel6_IRQHandler
-	.thumb_set DMA2_Channel6_IRQHandler,Default_Handler
-
+	.thumb_set DMA2_Channel6_IRQHandler,Default_Handler	
+	
 	.weak	DMA2_Channel7_IRQHandler
-	.thumb_set DMA2_Channel7_IRQHandler,Default_Handler
-
+	.thumb_set DMA2_Channel7_IRQHandler,Default_Handler	
+	
 	.weak	LPUART1_IRQHandler
-	.thumb_set LPUART1_IRQHandler,Default_Handler
-
+	.thumb_set LPUART1_IRQHandler,Default_Handler	
+	
 	.weak	QUADSPI_IRQHandler
-	.thumb_set QUADSPI_IRQHandler,Default_Handler
-
+	.thumb_set QUADSPI_IRQHandler,Default_Handler	
+	
 	.weak	I2C3_EV_IRQHandler
-	.thumb_set I2C3_EV_IRQHandler,Default_Handler
-
+	.thumb_set I2C3_EV_IRQHandler,Default_Handler	
+	
 	.weak	I2C3_ER_IRQHandler
-	.thumb_set I2C3_ER_IRQHandler,Default_Handler
-
+	.thumb_set I2C3_ER_IRQHandler,Default_Handler	
+	
 	.weak	SAI1_IRQHandler
 	.thumb_set SAI1_IRQHandler,Default_Handler
-
+	
 	.weak	SWPMI1_IRQHandler
 	.thumb_set SWPMI1_IRQHandler,Default_Handler
-
+	
 	.weak	TSC_IRQHandler
 	.thumb_set TSC_IRQHandler,Default_Handler
-
+	
+	.weak	LCD_IRQHandler
+	.thumb_set LCD_IRQHandler,Default_Handler
+	
 	.weak	RNG_IRQHandler
 	.thumb_set RNG_IRQHandler,Default_Handler
-
+	
 	.weak	FPU_IRQHandler
 	.thumb_set FPU_IRQHandler,Default_Handler
-
+	
 	.weak	CRS_IRQHandler
 	.thumb_set CRS_IRQHandler,Default_Handler
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

@@ -5,10 +5,8 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 #include "main.h"
-#include "lptim2.h"
+#include "sensor.h"
 #include "nfctag.h"
-#include "nbiot.h"
-#include "m95m01.h"
 #include "bc66_link.h"
 
 int main(void)
@@ -18,33 +16,39 @@ int main(void)
 	CFG_Load(&config);
 	CFG_Store(&config);
 	MGT_Init();
-	M95M01_Init();//SPI_Init();
-
-	uint8_t buffer[256];
-	/* fetch the logs from eeprom*/
-	M95M01_ReadJob(
-		M95M01_PARTITION_RADIOLOG,
-		(uint8_t *) buffer,
-			16,
-			0,
-		5);//TODO: scrutinize this timeout value
-
-	do
-	{
-		M95M01_Job();
-	}while(M95M01_STATUS_BUSY== M95M01_GetJobStatus());
-
 	DBG_Init();
-	DBG_Print("Running in Main. \r\n");
-	//NFCTAG_Init();
+	SENSOR_Init();
+	NFCTAG_Init();
 	BC66_LINK_Init();
+
+	DBG_Print("Running in Main. \r\n");
+
 	while( 1)
 	{
 		BC66_LINK_Task();
 		DBG_Task();
+		SENSOR_Task();
 		MGT_Task();
 	}
 }
+
+
+//M95M01_Init();//SPI_Init();
+//
+//uint8_t buffer[256];
+///* fetch the logs from eeprom*/
+//M95M01_ReadJob(
+//	M95M01_PARTITION_RADIOLOG,
+//	(uint8_t *) buffer,
+//		16,
+//		0,
+//	5);//TODO: scrutinize this timeout value
+//
+//do
+//{
+//	M95M01_Job();
+//}while(M95M01_STATUS_BUSY== M95M01_GetJobStatus());
+
 
 void Error_Handler(void)
 {
