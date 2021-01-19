@@ -261,13 +261,14 @@ void MGT_Task(void)
 {
 	if( 	  (false== DBG_KeepAwake())
 			&&(false== BC66_LINK_KeepAwake())
+			&&(false== SENSOR_KeepAwake())
 		)
 	{
 		uint32_t _timestamp= MGT_GetTick();
 		MGT_EnterStopMode2();
 		uint32_t _timestamp2= MGT_GetTick();
 		uint32_t _timestamp3= _timestamp2-_timestamp;
-		DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+		//DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 	}
 }
 

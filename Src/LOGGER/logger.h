@@ -47,6 +47,7 @@ ErrorStatus LOGGER_Test(void);
 void LOGGER_SaveContext(void);
 void LOGGER_RestoreContext(void);
 uint8_t LOGGER_Status(void);
+void LOGGER_Init(void);
 void LOGGER_Task(void);
 bool LOGGER_KeepAwake(void);
 

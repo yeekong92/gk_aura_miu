@@ -179,12 +179,14 @@ void Error_Handler(void);
 #define LPUART1_TX_GPIO_Port 		GPIOB
 #define SIM_DT_Pin 					GPIO_PIN_12
 #define SIM_DT_GPIO_Port 			GPIOB
-#define I2C2SCL_Pin 				GPIO_PIN_13
-#define I2C2SCL_GPIO_Port 			GPIOB
+#define I2C1_SCL_Pin 				GPIO_PIN_8
+#define I2C1_SCL_GPIO_Port 			GPIOB
+#define I2C1_SDA_Pin 				GPIO_PIN_9
+#define I2C1_SDA_GPIO_Port 			GPIOB
+#define I2C2_SCL_Pin 				GPIO_PIN_13
+#define I2C2_SCL_GPIO_Port 			GPIOB
 #define I2C2_SDA_Pin 				GPIO_PIN_14
 #define I2C2_SDA_GPIO_Port 			GPIOB
-#define FUEL_GAUGE_ALRT_Pin 		GPIO_PIN_15
-#define FUEL_GAUGE_ALRT_GPIO_Port 	GPIOB
 #define VBATT_DET_Pin 				GPIO_PIN_8
 #define VBATT_DET_GPIO_Port 		GPIOA
 #define USART1_TX_Pin 				GPIO_PIN_9
@@ -217,14 +219,16 @@ void Error_Handler(void);
 #define NB_RESET_GPIO_Port 			GPIOH
 #define NB_PSM_EINT_Pin 			GPIO_PIN_13
 #define NB_PSM_EINT_GPIO_Port 		GPIOC
-#define I2C1_SCL_Pin 				GPIO_PIN_8
-#define I2C1_SCL_GPIO_Port 			GPIOB
-#define I2C1_SDA_Pin 				GPIO_PIN_9
-#define I2C1_SDA_GPIO_Port 			GPIOB
 #define LPTIM1_IN1_Pin				GPIO_PIN_5
 #define LPTIM1_IN1_GPIO_Port 		GPIOB
 #define LPTIM1_IN2_Pin				GPIO_PIN_7
 #define LPTIM1_IN2_GPIO_Port 		GPIOB
+#define FUEL_GAUGE_ALRT_Pin		 			GPIO_PIN_15
+#define FUEL_GAUGE_ALRT_GPIO_Port	 		GPIOB
+#define FUEL_GAUGE_ALRT_SYSCFG_EXTI_Port	LL_SYSCFG_EXTI_PORTB
+#define FUEL_GAUGE_ALRT_SYSCFG_EXTI_Line	LL_SYSCFG_EXTI_LINE15
+#define FUEL_GAUGE_ALRT_EXTI_Line 			LL_EXTI_LINE_15
+#define FUEL_GAUGE_ALRT_EXTI_IRQn 			EXTI15_10_IRQn
 
 #ifdef __cplusplus
 }

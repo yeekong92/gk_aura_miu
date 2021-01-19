@@ -10,11 +10,11 @@
 
 #include "main.h"
 
-#define LIS2DH12_CFG_I2C_TIMEOUT_MAX    0x2000
 
 #define LIS2DH12_CFG_I2C_ADDRESS_LOW    0x30  // SAD[0] = 0
 #define LIS2DH12_CFG_I2C_ADDRESS_HIGH   0x32  // SAD[0] = 1
 #define LIS2DH12_CFG_I2C_ADDRESS 		LIS2DH12_CFG_I2C_ADDRESS_HIGH
+#define LIS2DH12_CFG_I2C_TIMEOUT_MAX    0x2000
 
 #define LIS2DH12_CFG_6D_THRESHOLD			0x36//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
 #define LIS2DH12_CFG_6D_THRESHOLD_CLEARANCE	0x1F/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/

@@ -862,7 +862,7 @@ void BC66_LINK_LowLevelTask(void)
 		case 30:/*config LwM2M*/
 			tfp_sprintf((char *)pucBuffer, "AT"
 					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
-					",\"GKM_TEST_urn:imei:867997030045602\",900,3"
+					",\"GKM_TEST_urn:imei:867997030045602\",20,3"
 					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
 					"\r\n", sBC66Link.coapIP, sBC66Link.coapPort);
 			BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
@@ -898,7 +898,7 @@ void BC66_LINK_LowLevelTask(void)
 			break;
 
 		case 33:
-			BC66_LINK_Init();
+			//BC66_LINK_Init();
 			sBC66Link.state= 34;
 			break;
 

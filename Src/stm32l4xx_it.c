@@ -1,4 +1,5 @@
 #include "main.h"
+#include "common.h"
 #include "stm32l4xx_it.h"
 
 /******************************************************************************/
@@ -346,6 +347,22 @@ void EXTI9_5_IRQHandler(void)
 	{
 		LL_EXTI_ClearFlag_0_31(TAMPER_IN_EXTI_Line);
 		DIGISENSOR_Interrupt_TamperIn= SET;
+	}
+}
+
+__IO extern ITStatus MAX17260_Interrupt_ALRT;
+/**
+  * @brief  This function handles external lines 10 to 15 interrupt request.
+  * @param  None
+  * @retval None
+  */
+void EXTI15_10_IRQHandler(void)
+{
+	DBG_Print("------------------------------EXTI15_10_IRQHandler---------------------------------------------- \r\n");
+	if(LL_EXTI_IsActiveFlag_0_31(FUEL_GAUGE_ALRT_EXTI_Line)!= RESET)
+	{
+		LL_EXTI_ClearFlag_0_31(FUEL_GAUGE_ALRT_EXTI_Line);
+		MAX17260_Interrupt_ALRT= SET;
 	}
 }
 
