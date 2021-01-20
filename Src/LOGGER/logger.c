@@ -315,10 +315,12 @@ ErrorStatus LOGGER_Test(void)
 {
 	/*call this only once before program start to check eeprom*/
 	LOGGER_TransactionTypeDef _trx;
-	uint8_t _logBufferDefault[16];
-	uint8_t _logBufferWrite[16];
-	uint8_t _logBufferRead[16];
+	uint8_t _logBufferDefault[sizeof(METERLOG_LogTypeDef)];
+	uint8_t _logBufferWrite[sizeof(METERLOG_LogTypeDef)];
+	uint8_t _logBufferRead[sizeof(METERLOG_LogTypeDef)];
+	uint32_t _logsInEEPROMCeilingIndex= config.log.meter.logsInEEPROMCeilingIndex;
 
+	config.log.meter.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
 
 	/*1. read default data*/
 	_trx.logIndex= 0;
@@ -334,7 +336,9 @@ ErrorStatus LOGGER_Test(void)
 	}
 
 	/*2. set and write sample data*/
-	memset(_logBufferWrite, 0xBB, 16);/*sample data*/
+	//memset(_logBufferWrite, 0xBB, sizeof(_logBufferWrite));/*sample data*/
+	static int _multi= 0;
+	for(int i=0; i<16; i++){ _logBufferWrite[i]= ++_multi* i; }
 	_trx.transactionType= 	TRANSACTION_TYPE_WRITE;
 	_trx.logBuffer= 			_logBufferWrite;
 	LOGGER_Enqueue(&_trx);
@@ -351,13 +355,16 @@ ErrorStatus LOGGER_Test(void)
 	{
 		LOGGER_Task();/*sue me for doing this here :p*/
 	}
-	for(int i= 0; i<16; i++)
+	for(int i= 0; i<sizeof(_logBufferWrite); i++)
 	{
 		if(_logBufferRead[i]!= _logBufferWrite[i])
 		{
+			config.log.meter.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+			DBG_Print("LOGGER_Test_ERROR. \r\n");
 			return ERROR;
 		}
 	}
+	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 
 	/*4. write back default data*/
 	_trx.transactionType= 	TRANSACTION_TYPE_WRITE;
@@ -368,6 +375,7 @@ ErrorStatus LOGGER_Test(void)
 		LOGGER_Task();/*sue me for doing this here :p*/
 	}
 
+	config.log.meter.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 	return SUCCESS;
 }
 
@@ -395,6 +403,7 @@ uint8_t LOGGER_Status(void)
 void LOGGER_Init(void)
 {
 	M95M01_Init();
+	LOGGER_Test();
 	LOGGER_ConfigureLogTickStart(true, true);
 }
 
@@ -423,15 +432,15 @@ void LOGGER_Task(void)
 		}
     }
 
-    if(true== config.log.logIsConfigured)
-    {
-    	LOGGER_App_Meter_PeriodicLog();
-    	if(true== config.log.enableAdHocMeterAlarm)
-    	{
-        	LOGGER_App_Meter_TamperedLog();
-    	}
-    	LOGGER_App_Radio();
-    }
+//    if(true== config.log.logIsConfigured)
+//    {
+//    	LOGGER_App_Meter_PeriodicLog();
+//    	if(true== config.log.enableAdHocMeterAlarm)
+//    	{
+//        	LOGGER_App_Meter_TamperedLog();
+//    	}
+//    	LOGGER_App_Radio();
+//    }
 
 	/*READ/WRITE REQUEST FROM APP/OTHER TASK*/
     if((0!= LOGGER_QueueDepth())

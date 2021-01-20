@@ -11,7 +11,7 @@
 #include "main.h"
 #include "printf.h"
 
-#define DBG_CONFIG_BUF_SIZE	1200
+#define DBG_CONFIG_BUF_SIZE	2400
 
 void DBG_Putc(void* _p, char _c);
 void DBG_InitPrintf(void);

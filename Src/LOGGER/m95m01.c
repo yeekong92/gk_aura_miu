@@ -9,7 +9,7 @@
 #include "m95m01.h"
 #include "spi1.h"
 
-static void M95M01_SetTimeout(uint16_t _seconds);
+static void M95M01_SetTimeout(uint32_t _ms);
 static bool M95M01_IsTimeout(void);
 
 uint32_t ulEepromStartAddress[]= 	{M95M01_CFG_PARTITION_NONE_START_ADDR, 	M95M01_CFG_PARTITION_1_START_ADDR, 	M95M01_CFG_PARTITION_2_START_ADDR};
@@ -17,10 +17,10 @@ uint32_t ulEepromLastAddress[]= 	{M95M01_CFG_PARTITION_NONE_LAST_ADDR, 	M95M01_C
 uint32_t ulEepromSize[]= 			{M95M01_CFG_PARTITION_NONE_SIZE,		M95M01_CFG_PARTITION_1_SIZE, 		M95M01_CFG_PARTITION_2_SIZE};
 
 __IO uint8_t pucTxBytes[4+ M95M01_CFG_PAGE_SIZE];
-__IO uint8_t pucRxBytes[4+ (M95M01_CFG_PAGE_SIZE* 2)];/*TODO: the size of this buffer give me the infamous "out of order log transmission" bug!!*/
+__IO uint8_t pucRxBytes[M95M01_CFG_READ_OFFSET+ (M95M01_CFG_PAGE_SIZE* 2)];/*TODO: the size of this buffer give me the infamous "out of order log transmission" bug!!*/
 __IO uint8_t *pucWriteData= &pucTxBytes[4];//pucTxBytes[0]: cmd, pucTxBytes[1-3]: address
 __IO uint8_t *pucCmdReply= &pucRxBytes[1];//pucRxBytes[0] is rubbish data from spi clock
-__IO uint8_t *pucReadData= &pucRxBytes[4];//pucRxBytes[0-3] are rubbish data from spi clock
+__IO uint8_t *pucReadData= &pucRxBytes[M95M01_CFG_READ_OFFSET];//pucRxBytes[0-4] are rubbish data from spi clock
 
 uint32_t ulDataAddress;
 uint16_t uwDataLen;
@@ -71,17 +71,22 @@ void M95M01_Init(void)
 	SPI1_Init();
 }
 
-static void M95M01_SetTimeout(uint16_t _seconds)
+static void M95M01_SetTimeout(uint32_t _ms)
 {
-	if(0!= _seconds)
+	if(0!= _ms)
 	{
-		MGT_Sleep(M95M01_TaskId, _seconds* 1000);
+		MGT_Sleep(M95M01_TaskId, _ms);
 	}
 }
 
 static bool M95M01_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(M95M01_TaskId));
+	if(true== MGT_IsAwake(M95M01_TaskId))
+	{
+		DBG_Print("M95M01_IsTimeout. \r\n");
+		return true;
+	}
+	return false;
 }
 
 ErrorStatus M95M01_TxCmd(uint8_t _cmd, uint16_t _timeout)
@@ -146,7 +151,7 @@ ErrorStatus M95M01_ReadData(uint32_t _address, uint16_t _len, uint16_t _timeout)
 
     eEepromSpiTrx.txBuffer= pucTxBytes;
     eEepromSpiTrx.rxBuffer= pucRxBytes;
-    eEepromSpiTrx.bufferLen= 4+ _len;
+    eEepromSpiTrx.bufferLen= M95M01_CFG_READ_OFFSET+ _len;
     if(SUCCESS== SPI1_Enqueue(&eEepromSpiTrx))
     {
         M95M01_SetTimeout(_timeout);
@@ -179,7 +184,7 @@ void M95M01_Job(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
@@ -209,7 +214,7 @@ void M95M01_Job(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
@@ -235,7 +240,7 @@ void M95M01_Job(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
@@ -286,7 +291,7 @@ void M95M01_Job(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
@@ -312,7 +317,7 @@ void M95M01_Job(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
@@ -343,7 +348,7 @@ void M95M01_Job(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
@@ -369,7 +374,7 @@ void M95M01_Job(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
@@ -383,7 +388,7 @@ void M95M01_Job(void)
             }
             if(0!= memcmp((uint8_t *)pucReadData, pucDataPtr, uwDataLenToFetch))
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
@@ -392,6 +397,8 @@ void M95M01_Job(void)
                 {
                     eEepromJob.status= M95M01_STATUS_VALIDATE_ERROR;
                     eEepromJob.state= M95M01_STATE_IDLE;
+
+                    DBG_Print("M95M01_WRITE_VALIDATE_ERROR.\r\n");
                 }
                 break;
             }
@@ -405,6 +412,8 @@ void M95M01_Job(void)
         	{
                 eEepromJob.status= M95M01_STATUS_SUCCESS;
                 eEepromJob.state= M95M01_STATE_IDLE;
+
+                DBG_Print("M95M01_WRITE_SUCCESS. \r\n");
         	}
         	else
         	{
@@ -454,7 +463,7 @@ void M95M01_Job(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_MAX_RETRY_COUNT< eEepromJob.retryCounter)
+                if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
                     eEepromJob.state= M95M01_STATE_READ_DATA_1;
@@ -478,6 +487,8 @@ void M95M01_Job(void)
         	{
                 eEepromJob.status= M95M01_STATUS_SUCCESS;
                 eEepromJob.state= M95M01_STATE_IDLE;
+
+                DBG_Print("M95M01_READ_SUCCESS. \r\n");
         	}
         	else
         	{
@@ -491,7 +502,7 @@ void M95M01_Job(void)
     }
 }
 
-void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint8_t _timeout)
+void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
 {
     eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
     eEepromJob.partition= _partition;
@@ -502,7 +513,7 @@ void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _d
     eEepromJob.retryCounter= 0;
 }
 
-void M95M01_ReadJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint8_t _timeout)
+void M95M01_ReadJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
 {
     eEepromJob.state= M95M01_STATE_READ_DATA_1;
     eEepromJob.partition= _partition;

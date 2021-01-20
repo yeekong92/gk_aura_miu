@@ -137,14 +137,14 @@ void SysTick_Handler(void)
   * @retval None
   */
 void SPI1_TransactionCpltCallback(void);
-void DMA1_Channel3_IRQHandler(void)
+void DMA1_Channel2_IRQHandler(void)
 {
-	if(1== LL_DMA_IsActiveFlag_TC3(DMA1))
+	if(1== LL_DMA_IsActiveFlag_TC2(DMA1))
 	{
-		LL_DMA_ClearFlag_TC3(DMA1);
+		LL_DMA_ClearFlag_TC2(DMA1);
 		SPI1_TransactionCpltCallback();
 	}
-	LL_DMA_ClearFlag_GI3(DMA1);/*global int flag also need to be cleared*/
+	LL_DMA_ClearFlag_GI2(DMA1);/*global int flag also need to be cleared*/
 	//DEBUG_IF_Print("woken by DMA1_Channel3_IRQHandler.\r\n");
 }
 
@@ -153,7 +153,7 @@ void DMA1_Channel3_IRQHandler(void)
   * @param  None
   * @retval None
   */
-void DMA1_Channel4_IRQHandler(void)
+void DMA1_Channel3_IRQHandler(void)
 {
 }
 

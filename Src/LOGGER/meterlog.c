@@ -22,16 +22,16 @@ void METERLOG_Construct(METERLOG_LogTypeDef *_log)
 	_log->date= 	LL_RTC_DATE_GetDay(RTC);/* 5 bit */
 	_log->month= 	LL_RTC_DATE_GetMonth(RTC);/* 4 bit */
 	_log->year= 	LL_RTC_DATE_GetYear(RTC);/* 7 bit (0-99years) */
-	_log->meterReading= PULSECNTR_Value();
-	_log->backflowReading= PULSECNTR_BackflowValue();
-	_log->temperature= SENSOR_GetValue(Temperature);
-	_log->voltage= SENSOR_GetValue(BatteryVoltage);
-	_log->coulomb= SENSOR_GetValue(CoulombCounter);
-	_log->tamper= (SENSOR_GetValue(Tamper)> 0xFF? 0xFF: SENSOR_GetValue(Tamper));
-	_log->magnetTamper= (SENSOR_GetValue(MagnetTamper)> 0xFF? 0xFF: SENSOR_GetValue(MagnetTamper));
-	_log->positionX= SENSOR_GetValue(PositionX);
-	_log->positionY= SENSOR_GetValue(PositionY);
-	_log->positionZ= SENSOR_GetValue(PositionZ);
+//	_log->meterReading= PULSECNTR_Value();
+//	_log->backflowReading= PULSECNTR_BackflowValue();
+//	_log->temperature= SENSOR_GetValue(Temperature);
+//	_log->voltage= SENSOR_GetValue(BatteryVoltage);
+//	_log->coulomb= SENSOR_GetValue(CoulombCounter);
+//	_log->tamper= (SENSOR_GetValue(Tamper)> 0xFF? 0xFF: SENSOR_GetValue(Tamper));
+//	_log->magnetTamper= (SENSOR_GetValue(MagnetTamper)> 0xFF? 0xFF: SENSOR_GetValue(MagnetTamper));
+//	_log->positionX= SENSOR_GetValue(PositionX);
+//	_log->positionY= SENSOR_GetValue(PositionY);
+//	_log->positionZ= SENSOR_GetValue(PositionZ);
 }
 
 void METERLOG_Write(METERLOG_LogTypeDef _log)
@@ -42,7 +42,7 @@ void METERLOG_Write(METERLOG_LogTypeDef _log)
 		/* flush the logs into eeprom*/
 		M95M01_WriteJob(
 	    		M95M01_PARTITION_METERLOG,
-				(uint8_t*)pucEEPROMBuf, (uint16_t)METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE, config.log.meter.currentEEPROMAddress, 5);
+				(uint8_t*)pucEEPROMBuf, (uint16_t)METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE, config.log.meter.currentEEPROMAddress, METERLOG_CFG_EEPROM_TIMEOUT);
         config.log.meter.logsInEEPROMCeilingIndex+= METERLOG_CFG_MAX_LOGS_IN_RAM;//(EEPROM_PAGE_SIZE/ sizeof(METER_LOG_LogTypeDef));
         config.log.meter.logsInEEPROMFloorIndex= ((config.log.meter.logsInEEPROMCeilingIndex> METERLOG_CFG_MAX_LOGS_IN_EEPROM)? config.log.meter.logsInEEPROMCeilingIndex- METERLOG_CFG_MAX_LOGS_IN_EEPROM: 0);
         config.log.meter.currentEEPROMAddress= (config.log.meter.currentEEPROMAddress+ METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE); /*overflow is automatically rollover in eeprom job*/
@@ -79,6 +79,6 @@ void METERLOG_ReadLog(uint32_t _logIndex, uint32_t _logCount, METERLOG_LogTypeDe
         		(uint8_t *) _logBuf,
 				(_logCount- _noOfLogsInRAM)* sizeof(METERLOG_LogTypeDef),
 				(_logIndex* sizeof(METERLOG_LogTypeDef)), /*overflow is automatically rollover in eeprom job*/
-        		5);//TODO: scrutinize this timeout value
+				METERLOG_CFG_EEPROM_TIMEOUT);//TODO: scrutinize this timeout value
 	}
 }

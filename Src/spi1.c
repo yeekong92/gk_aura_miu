@@ -63,25 +63,28 @@ SPI1_TransactionTypeDef *SPI1_Dequeue(void)
 
 static void SPI1_Transaction(void)
 {
+	LL_DMA_DisableChannel(DMA1, LL_DMA_CHANNEL_2);
+	LL_DMA_DisableChannel(DMA1, LL_DMA_CHANNEL_3);
+
 	if(NULL!= eCurrentSpiTrx->CSPin)
 	{
 		eCurrentSpiTrx->CSPin(0);
-		UTILI_usDelay(2);/*at least 2us bt CS low and SCLK high for spirit1 module*/
+		UTILI_usDelay(100);/*at least 2us bt CS low and SCLK high for spirit1 module*/
 	}
 	eCurrentSpiTrx->transactionCompleted= false;
 	eCurrentSpiTrx->transactionInProgress= true;
-	LL_DMA_SetMemoryAddress(DMA1, LL_DMA_CHANNEL_4, (uint32_t )(eCurrentSpiTrx->txBuffer));
-	LL_DMA_SetDataLength(DMA1, LL_DMA_CHANNEL_4, eCurrentSpiTrx->bufferLen);
-	LL_DMA_SetMemoryAddress(DMA1, LL_DMA_CHANNEL_3, (uint32_t )(eCurrentSpiTrx->rxBuffer));
+	LL_DMA_SetMemoryAddress(DMA1, LL_DMA_CHANNEL_3, (uint32_t )(eCurrentSpiTrx->txBuffer));
 	LL_DMA_SetDataLength(DMA1, LL_DMA_CHANNEL_3, eCurrentSpiTrx->bufferLen);
-	LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_3);/*enable Rx first to avoid missing Rx data when Tx*/
-	LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_4);
+	LL_DMA_SetMemoryAddress(DMA1, LL_DMA_CHANNEL_2, (uint32_t )(eCurrentSpiTrx->rxBuffer));
+	LL_DMA_SetDataLength(DMA1, LL_DMA_CHANNEL_2, eCurrentSpiTrx->bufferLen);
+	LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_2);/*enable Rx first to avoid missing Rx data when Tx*/
+	LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_3);
 }
 
 void SPI1_TransactionCpltCallback(void)
 {
+	LL_DMA_DisableChannel(DMA1, LL_DMA_CHANNEL_2);
 	LL_DMA_DisableChannel(DMA1, LL_DMA_CHANNEL_3);
-	LL_DMA_DisableChannel(DMA1, LL_DMA_CHANNEL_4);
 
 	if(NULL!= eCurrentSpiTrx->CSPin)
 	{
@@ -117,13 +120,13 @@ void SPI1_Init(void)
 	LL_SPI_InitTypeDef SPI_InitStruct= {0};
 	LL_GPIO_InitTypeDef GPIO_InitStruct= {0};
 
-	MGT_EnablePortClock(SPI1_SCK_GPIO_Port);
+	MGT_EnablePortClock(SPI1_MISO_GPIO_Port);
+	GPIO_InitStruct.Pin= SPI1_MISO_Pin;
 	GPIO_InitStruct.Mode= 		LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.Speed= 		LL_GPIO_SPEED_FREQ_HIGH;
-	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
-	GPIO_InitStruct.Pull= 		LL_GPIO_PULL_NO;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
+	GPIO_InitStruct.Pull= 		LL_GPIO_PULL_DOWN;
 	GPIO_InitStruct.Alternate= 	LL_GPIO_AF_5;
-	GPIO_InitStruct.Pin= SPI1_MISO_Pin;
 	LL_GPIO_Init(SPI1_MISO_GPIO_Port, &GPIO_InitStruct);
 
 	MGT_EnablePortClock(SPI1_MOSI_GPIO_Port);
@@ -133,7 +136,6 @@ void SPI1_Init(void)
 	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
 	GPIO_InitStruct.Pull= 		LL_GPIO_PULL_NO;
 	GPIO_InitStruct.Alternate= 	LL_GPIO_AF_5;
-	GPIO_InitStruct.Pin= SPI1_MISO_Pin;
 	LL_GPIO_Init(SPI1_MOSI_GPIO_Port, &GPIO_InitStruct);
 
 	MGT_EnablePortClock(SPI1_SCK_GPIO_Port);
@@ -143,7 +145,6 @@ void SPI1_Init(void)
 	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
 	GPIO_InitStruct.Pull= 		LL_GPIO_PULL_NO;
 	GPIO_InitStruct.Alternate= 	LL_GPIO_AF_5;
-	GPIO_InitStruct.Pin= SPI1_MISO_Pin;
 	LL_GPIO_Init(SPI1_SCK_GPIO_Port, &GPIO_InitStruct);
 
 	/*
@@ -151,13 +152,13 @@ void SPI1_Init(void)
 	*/
 	LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1);
 
-	NVIC_SetPriority(DMA1_Channel3_IRQn, 1);
-	NVIC_EnableIRQ(DMA1_Channel3_IRQn);
+	NVIC_SetPriority(DMA1_Channel2_IRQn, 1);
+	NVIC_EnableIRQ(DMA1_Channel2_IRQn);
 
 	/* SPI1_TX DMA Init */
-	LL_DMA_SetPeriphRequest(DMA1, LL_DMA_CHANNEL_4, LL_DMA_REQUEST_1);/*DMA channel 3 remapped to SPI1_TX*/
-    LL_DMA_SetPeriphAddress(DMA1, LL_DMA_CHANNEL_4, (uint32_t)&SPI1->DR);
-	LL_DMA_ConfigTransfer(DMA1, LL_DMA_CHANNEL_4, 	LL_DMA_DIRECTION_MEMORY_TO_PERIPH/*Direction*/ |
+	LL_DMA_SetPeriphRequest(DMA1, LL_DMA_CHANNEL_3, LL_DMA_REQUEST_1);/*DMA channel 3 remapped to SPI1_TX*/
+    LL_DMA_SetPeriphAddress(DMA1, LL_DMA_CHANNEL_3, (uint32_t)&SPI1->DR);
+	LL_DMA_ConfigTransfer(DMA1, LL_DMA_CHANNEL_3, 	LL_DMA_DIRECTION_MEMORY_TO_PERIPH/*Direction*/ |
 													LL_DMA_MODE_NORMAL/*Mode*/                   |
 													LL_DMA_PERIPH_NOINCREMENT/*PeriphOrM2MSrcIncMode*/  |
 													LL_DMA_MEMORY_INCREMENT/*MemoryOrM2MDstIncMode*/  |
@@ -166,9 +167,9 @@ void SPI1_Init(void)
 													LL_DMA_PRIORITY_LOW/*DMA_InitStruct->Priority*/);
 
 	/* SPI1_RX DMA Init */
-	LL_DMA_SetPeriphRequest(DMA1, LL_DMA_CHANNEL_3, LL_DMA_REQUEST_1);/*DMA channel 2 remapped to SPI1_RX*/
-    LL_DMA_SetPeriphAddress(DMA1, LL_DMA_CHANNEL_3, (uint32_t)&SPI1->DR);
-	LL_DMA_ConfigTransfer(DMA1, LL_DMA_CHANNEL_3, 	LL_DMA_DIRECTION_PERIPH_TO_MEMORY/*Direction*/ |
+	LL_DMA_SetPeriphRequest(DMA1, LL_DMA_CHANNEL_2, LL_DMA_REQUEST_1);/*DMA channel 2 remapped to SPI1_RX*/
+    LL_DMA_SetPeriphAddress(DMA1, LL_DMA_CHANNEL_2, (uint32_t)&SPI1->DR);
+	LL_DMA_ConfigTransfer(DMA1, LL_DMA_CHANNEL_2, 	LL_DMA_DIRECTION_PERIPH_TO_MEMORY/*Direction*/ |
 													LL_DMA_MODE_NORMAL/*Mode*/                   |
 													LL_DMA_PERIPH_NOINCREMENT/*PeriphOrM2MSrcIncMode*/  |
 													LL_DMA_MEMORY_INCREMENT/*MemoryOrM2MDstIncMode*/  |
@@ -176,7 +177,7 @@ void SPI1_Init(void)
 													LL_DMA_MDATAALIGN_BYTE/*MemoryOrM2MDstDataSize*/ |
 													LL_DMA_PRIORITY_LOW/*DMA_InitStruct->Priority*/);
 
-	LL_DMA_EnableIT_TC(DMA1, LL_DMA_CHANNEL_3);/* Only for Rx - basically after Tx + Rx is completed. */
+	LL_DMA_EnableIT_TC(DMA1, LL_DMA_CHANNEL_2);/* Only for Rx - basically after Tx + Rx is completed. */
 
 	/*
 	SPI

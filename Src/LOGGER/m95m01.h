@@ -42,7 +42,8 @@
 #define M95M01_STATUS_WEL     	0x02    /* Write Enable*/
 #define M95M01_STATUS_WIP     	0x01    /* Write in Progress*/
 
-#define M95M01_MAX_RETRY_COUNT	0x02 /*try 3 times*/
+#define M95M01_CFG_READ_OFFSET		5/*before 5th byte are rubbish*/
+#define M95M01_CFG_MAX_RETRY_COUNT	0x02 /*try 3 times*/
 
 typedef enum
 {
@@ -87,15 +88,14 @@ typedef struct
     uint16_t dataLen;
     uint32_t dataAddress;
     M95M01_Job_Status status;
-    uint8_t timeout;
+    uint32_t timeout;
     uint8_t retryCounter;
-
 }M95M01_Job_TypeDef;
 
 void M95M01_Init(void);
 void M95M01_Job(void);
-void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint8_t _timeout);
-void M95M01_ReadJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint8_t _timeout);
+void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
+void M95M01_ReadJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
 M95M01_Job_Status M95M01_GetJobStatus(void);
 bool M95M01_KeepAwake(void);
 

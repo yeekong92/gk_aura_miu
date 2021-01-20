@@ -22,9 +22,9 @@ int main(void)
 	MGT_Init();
 	//PULSECNTR_Init(TRACSENS);
 	DBG_Init();
-	SENSOR_Init();
+	//SENSOR_Init();
 	//NFCTAG_Init();
-	BC66_LINK_Init();
+	//BC66_LINK_Init();
 
 	DBG_Print("Running in Main. \r\n");
 
@@ -33,11 +33,11 @@ int main(void)
 	while( 3)
 	{
 		//PULSECNTR_Task();
-		BC66_LINK_Task();
+		//BC66_LINK_Task();
 		DBG_Task();
-		SENSOR_Task();
+		//SENSOR_Task();
 		//LOGGER_Task();
-		MGT_Task();
+		//MGT_Task();
 	}
 }
 
