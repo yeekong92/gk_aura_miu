@@ -11,6 +11,8 @@
 
 static void M95M01_SetTimeout(uint32_t _ms);
 static bool M95M01_IsTimeout(void);
+static void M95M01_Job_Read(void);
+static void M95M01_Job_Write(void);
 
 uint32_t ulEepromStartAddress[]= 	{M95M01_CFG_PARTITION_NONE_START_ADDR, 	M95M01_CFG_PARTITION_1_START_ADDR, 	M95M01_CFG_PARTITION_2_START_ADDR};
 uint32_t ulEepromLastAddress[]= 	{M95M01_CFG_PARTITION_NONE_LAST_ADDR, 	M95M01_CFG_PARTITION_1_LAST_ADDR, 	M95M01_CFG_PARTITION_2_LAST_ADDR};
@@ -28,7 +30,8 @@ uint16_t uwDataLenToFetch;
 uint8_t *pucDataPtr;
 
 M95M01_Job_TypeDef eEepromJob = {
-	    .state= M95M01_STATE_IDLE,
+		.type=  M95M01_TYPE_WRITE,
+	    .state.write= M95M01_WRITE_STATE_IDLE,
 		.partition= M95M01_PARTITION_NONE,
 	    .dataPtr= NULL,
 	    .dataLen= 0,
@@ -163,21 +166,38 @@ ErrorStatus M95M01_ReadData(uint32_t _address, uint16_t _len, uint16_t _timeout)
 
 void M95M01_Job(void)
 {
-    switch(eEepromJob.state)
+	switch(eEepromJob.type)
+	{
+		case M95M01_TYPE_WRITE:
+			M95M01_Job_Write();
+			break;
+		case M95M01_TYPE_READ:
+			M95M01_Job_Read();
+			break;
+		default:
+            eEepromJob.status= M95M01_STATUS_UNSUPPORTED_JOB;
+            eEepromJob.state.write = M95M01_WRITE_STATE_IDLE;
+			break;
+	}
+}
+
+static void M95M01_Job_Write(void)
+{
+    switch(eEepromJob.state.write)
     {
-        case M95M01_STATE_IDLE:
+        case M95M01_WRITE_STATE_IDLE:
             break;
 
-        case M95M01_STATE_READ_RDSR_REGISTER:
+        case M95M01_WRITE_STATE_READ_RDSR_REGISTER:
         	eEepromJob.status= M95M01_STATUS_BUSY;
 
             if(SUCCESS== M95M01_TxRxCmd(M95M01_CMD_RDSR, eEepromJob.timeout))
             {
-            	eEepromJob.state= M95M01_STATE_CHECK_WRITE_BUSY;
+            	eEepromJob.state.write= M95M01_WRITE_STATE_CHECK_WRITE_BUSY;
             }
             break;
 
-        case M95M01_STATE_CHECK_WRITE_BUSY:
+        case M95M01_WRITE_STATE_CHECK_WRITE_BUSY:
             if((false== eEepromSpiTrx.transactionCompleted)&& (false== M95M01_IsTimeout()))
             {
                 break;
@@ -187,27 +207,27 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
                 }
                 break;
             }
 
             if(1== (pucCmdReply[0]& M95M01_STATUS_WIP))//write busy
             {
-                eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
             }
             else
             {
-                eEepromJob.state= M95M01_STATE_SET_WRITE_ENABLE;
+                eEepromJob.state.write= M95M01_WRITE_STATE_SET_WRITE_ENABLE;
             }
             break;
 
-        case M95M01_STATE_SET_WRITE_ENABLE:
+        case M95M01_WRITE_STATE_SET_WRITE_ENABLE:
             if((false== eEepromSpiTrx.transactionCompleted)&& (false== M95M01_IsTimeout()))
             {
                 break;
@@ -217,23 +237,23 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
                 }
                 break;
             }
 
             if(SUCCESS== M95M01_TxCmd(M95M01_CMD_WREN, eEepromJob.timeout))
             {
-            	eEepromJob.state= M95M01_STATE_WRITE_DATA_1;
+            	eEepromJob.state.write= M95M01_WRITE_STATE_WRITE_DATA_1;
             }
             break;
 
-        case M95M01_STATE_WRITE_DATA_1:
+        case M95M01_WRITE_STATE_WRITE_DATA_1:
             if((false== eEepromSpiTrx.transactionCompleted)&& (false== M95M01_IsTimeout()))
             {
                 break;
@@ -243,12 +263,12 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
                 }
                 break;
             }
@@ -258,7 +278,7 @@ void M95M01_Job(void)
     		uwDataLen= eEepromJob.dataLen;
     		ulDataAddress+= ulEepromStartAddress[eEepromJob.partition];/*plus address offset*/
 
-        case M95M01_STATE_WRITE_DATA_2:
+        case M95M01_WRITE_STATE_WRITE_DATA_2:
         	/*if address not in range we roll over*/
         	while(ulDataAddress> ulEepromLastAddress[eEepromJob.partition])
         	{
@@ -275,16 +295,16 @@ void M95M01_Job(void)
         		/*data to write exceeds start and last address, so we fetch in-range first*/
         		uwDataLenToFetch= (ulEepromLastAddress[eEepromJob.partition]- ulDataAddress)+ 1;
         	}
-        	eEepromJob.state= M95M01_STATE_WRITE_DATA_3;
+        	eEepromJob.state.write= M95M01_WRITE_STATE_WRITE_DATA_3;
 
-        case M95M01_STATE_WRITE_DATA_3:
+        case M95M01_WRITE_STATE_WRITE_DATA_3:
             if(SUCCESS== M95M01_WriteData(ulDataAddress, pucDataPtr, uwDataLenToFetch, eEepromJob.timeout))
             {
-            	eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER_2;
+            	eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER_2;
             }
             break;
 
-        case M95M01_STATE_READ_RDSR_REGISTER_2:
+        case M95M01_WRITE_STATE_READ_RDSR_REGISTER_2:
             if((false== eEepromSpiTrx.transactionCompleted)&& (false== M95M01_IsTimeout()))
             {
                 break;
@@ -294,23 +314,23 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
                 }
                 break;
             }
 
             if(SUCCESS== M95M01_TxRxCmd(M95M01_CMD_RDSR, eEepromJob.timeout))
             {
-            	eEepromJob.state= M95M01_STATE_CHECK_WRITE_BUSY_2;
+            	eEepromJob.state.write= M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2;
             }
             break;
 
-        case M95M01_STATE_CHECK_WRITE_BUSY_2:
+        case M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2:
             if((false== eEepromSpiTrx.transactionCompleted)&& (false== M95M01_IsTimeout()))
             {
                 break;
@@ -320,28 +340,28 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
                 }
                 break;
             }
 
             if(1== (pucCmdReply[0]& M95M01_STATUS_WIP))//write busy
             {
-                eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER_2;
+                eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER_2;
             }
             else
             {
-                eEepromJob.state= M95M01_STATE_VALIDATE_DATA_1;
+                eEepromJob.state.write= M95M01_WRITE_STATE_VALIDATE_DATA_1;
             }
 
             break;
 
-        case M95M01_STATE_VALIDATE_DATA_1:
+        case M95M01_WRITE_STATE_VALIDATE_DATA_1:
             if((false== eEepromSpiTrx.transactionCompleted)&& (false== M95M01_IsTimeout()))
             {
                 break;
@@ -351,23 +371,23 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
                 }
                 break;
             }
 
             if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToFetch, eEepromJob.timeout))
             {
-            	eEepromJob.state= M95M01_STATE_VALIDATE_DATA_2;
+            	eEepromJob.state.write= M95M01_WRITE_STATE_VALIDATE_DATA_2;
             }
             break;
 
-        case M95M01_STATE_VALIDATE_DATA_2:
+        case M95M01_WRITE_STATE_VALIDATE_DATA_2:
             if((false== eEepromSpiTrx.transactionCompleted)&& (false== M95M01_IsTimeout()))
             {
                 break;
@@ -377,12 +397,12 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
                 }
                 break;
             }
@@ -391,12 +411,12 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_VALIDATE_ERROR;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
 
                     DBG_Print("M95M01_WRITE_VALIDATE_ERROR.\r\n");
                 }
@@ -411,18 +431,30 @@ void M95M01_Job(void)
         	if(0== uwDataLen)
         	{
                 eEepromJob.status= M95M01_STATUS_SUCCESS;
-                eEepromJob.state= M95M01_STATE_IDLE;
+                eEepromJob.state.write= M95M01_WRITE_STATE_IDLE;
 
                 DBG_Print("M95M01_WRITE_SUCCESS. \r\n");
         	}
         	else
         	{
-                eEepromJob.state= M95M01_STATE_WRITE_DATA_2;/*next iteration*/
+                eEepromJob.state.write= M95M01_WRITE_STATE_WRITE_DATA_2;/*next iteration*/
         	}
             break;
 
-/*READING EEPROM IS FROM THIS STATE*/
-        case M95M01_STATE_READ_DATA_1:
+        default:
+			MGT_FailureHandler();
+            break;
+    }
+}
+
+static void M95M01_Job_Read(void)
+{
+    switch(eEepromJob.state.read)
+    {
+        case M95M01_READ_STATE_IDLE:
+            break;
+
+        case M95M01_READ_STATE_READ_DATA_1:
         	eEepromJob.status= M95M01_STATUS_BUSY;
 
     		pucDataPtr= eEepromJob.dataPtr;/*this will be incremented if there is iteration*/
@@ -430,7 +462,7 @@ void M95M01_Job(void)
     		uwDataLen= eEepromJob.dataLen;
     		ulDataAddress+= ulEepromStartAddress[eEepromJob.partition];/*plus address offset*/
 
-        case M95M01_STATE_READ_DATA_2:
+        case M95M01_READ_STATE_READ_DATA_2:
         	/*if address not in range we roll over*/
         	while(ulDataAddress> ulEepromLastAddress[eEepromJob.partition])
         	{
@@ -447,16 +479,16 @@ void M95M01_Job(void)
         		/*data to fetch exceeds start and last address, so we fetch in-range first*/
         		uwDataLenToFetch= (ulEepromLastAddress[eEepromJob.partition]- ulDataAddress)+ 1;
         	}
-        	eEepromJob.state= M95M01_STATE_READ_DATA_3;
+        	eEepromJob.state.read= M95M01_READ_STATE_READ_DATA_3;
 
-        case M95M01_STATE_READ_DATA_3:
+        case M95M01_READ_STATE_READ_DATA_3:
             if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToFetch, eEepromJob.timeout))
             {
-            	eEepromJob.state= M95M01_STATE_READ_DATA_4;
+            	eEepromJob.state.read= M95M01_READ_STATE_READ_DATA_4;
             }
             break;
 
-        case M95M01_STATE_READ_DATA_4:
+        case M95M01_READ_STATE_READ_DATA_4:
             if((false== eEepromSpiTrx.transactionCompleted)&& (false== M95M01_IsTimeout()))
             {
                 break;
@@ -466,12 +498,12 @@ void M95M01_Job(void)
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
                 	eEepromJob.retryCounter++;
-                    eEepromJob.state= M95M01_STATE_READ_DATA_1;
+                    eEepromJob.state.read= M95M01_READ_STATE_READ_DATA_1;
                 }
                 else
                 {
                     eEepromJob.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eEepromJob.state= M95M01_STATE_IDLE;
+                    eEepromJob.state.read= M95M01_READ_STATE_IDLE;
                 }
                 break;
             }
@@ -486,13 +518,13 @@ void M95M01_Job(void)
         	if(0== uwDataLen)
         	{
                 eEepromJob.status= M95M01_STATUS_SUCCESS;
-                eEepromJob.state= M95M01_STATE_IDLE;
+                eEepromJob.state.read= M95M01_READ_STATE_IDLE;
 
                 DBG_Print("M95M01_READ_SUCCESS. \r\n");
         	}
         	else
         	{
-                eEepromJob.state= M95M01_STATE_READ_DATA_2;/*next iteration*/
+                eEepromJob.state.read= M95M01_READ_STATE_READ_DATA_2;/*next iteration*/
         	}
             break;
 
@@ -504,7 +536,8 @@ void M95M01_Job(void)
 
 void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
 {
-    eEepromJob.state= M95M01_STATE_READ_RDSR_REGISTER;
+	eEepromJob.type= M95M01_TYPE_WRITE;
+    eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
     eEepromJob.partition= _partition;
     eEepromJob.dataPtr= _dataPtr;
     eEepromJob.dataLen= _dataLen;
@@ -515,7 +548,8 @@ void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _d
 
 void M95M01_ReadJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
 {
-    eEepromJob.state= M95M01_STATE_READ_DATA_1;
+	eEepromJob.type= M95M01_TYPE_READ;
+    eEepromJob.state.read= M95M01_READ_STATE_READ_DATA_1;
     eEepromJob.partition= _partition;
     eEepromJob.dataPtr= _dataPtr;
     eEepromJob.dataLen= _dataLen;
@@ -531,10 +565,23 @@ M95M01_Job_Status M95M01_GetJobStatus(void)
 
 bool M95M01_KeepAwake(void)
 {
-	if(M95M01_STATE_IDLE== eEepromJob.state)
-    {
-    	return false;
-    }
+	switch(eEepromJob.type)
+	{
+		case M95M01_TYPE_WRITE:
+			if(M95M01_WRITE_STATE_IDLE== eEepromJob.state.write)
+		    {
+		    	return false;
+		    }
+			break;
+
+		case M95M01_TYPE_READ:
+			if(M95M01_READ_STATE_IDLE== eEepromJob.state.read)
+		    {
+		    	return false;
+		    }
+			break;
+	}
+
     return true;
 }
 

@@ -338,7 +338,7 @@ ErrorStatus LOGGER_Test(void)
 	/*2. set and write sample data*/
 	//memset(_logBufferWrite, 0xBB, sizeof(_logBufferWrite));/*sample data*/
 	static int _multi= 0;
-	for(int i=0; i<16; i++){ _logBufferWrite[i]= ++_multi* i; }
+	for(int i=0; i< sizeof(_logBufferWrite); i++){ _logBufferWrite[i]= ++_multi* i; }
 	_trx.transactionType= 	TRANSACTION_TYPE_WRITE;
 	_trx.logBuffer= 			_logBufferWrite;
 	LOGGER_Enqueue(&_trx);

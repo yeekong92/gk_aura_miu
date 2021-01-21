@@ -16,7 +16,7 @@ void LPUART1_Init(void);
 void LPUART1_ReInit(uint32_t _baudrate);
 uint32_t LPUART1_GetBaudrate(void);
 uint32_t LPUART1_GetAccurateBaudrate(void);
-void LPUART1_SetPinoutsOpenDrain(bool _set);
+void LPUART1_SetPinoutsOpenDrain(bool _mcuRxPin, bool _mcuTxPin);
 ErrorStatus LPUART1_Transmit(__IO char* _string);
 void LPUART1_TransmitCpltCallback(void);
 bool LPUART1_IsTransmitInProgress(void);

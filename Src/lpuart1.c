@@ -122,41 +122,25 @@ uint32_t LPUART1_GetAccurateBaudrate(void)
 	return LL_LPUART_GetBaudRate(LPUART1, LL_RCC_GetLPUARTClockFreq(ulLPUART1ClockSource));
 }
 
-void LPUART1_SetPinoutsOpenDrain(bool _set)
+void LPUART1_SetPinoutsOpenDrain(bool _rxPin, bool _txPin)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	if(true== _set)
-	{
-		GPIO_InitStruct.Pin= LPUART1_TX_Pin;
-		GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
-		GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
-		GPIO_InitStruct.Pull= LL_GPIO_PULL_NO;
-		GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_LOW;
-		GPIO_InitStruct.Alternate= LL_GPIO_AF_8;
-		LL_GPIO_Init(LPUART1_TX_GPIO_Port, &GPIO_InitStruct);
+	GPIO_InitStruct.Pin = LPUART1_RX_Pin;
+	GPIO_InitStruct.Mode = (true== _rxPin)? LL_GPIO_MODE_ANALOG: LL_GPIO_MODE_ALTERNATE;
+	GPIO_InitStruct.OutputType = (true== _rxPin)? LL_GPIO_OUTPUT_OPENDRAIN: LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
+	GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
+	LL_GPIO_Init(LPUART1_RX_GPIO_Port, &GPIO_InitStruct);
 
-		GPIO_InitStruct.Pin = LPUART1_RX_Pin;
-		LL_GPIO_Init(LPUART1_RX_GPIO_Port, &GPIO_InitStruct);
-	}
-	else
-	{
-		GPIO_InitStruct.Pin = LPUART1_TX_Pin;
-		GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-		GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-		GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-		GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
-		GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
-		LL_GPIO_Init(LPUART1_TX_GPIO_Port, &GPIO_InitStruct);
-
-		GPIO_InitStruct.Pin = LPUART1_RX_Pin;
-		GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-		GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
-		GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-		GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
-		GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
-		LL_GPIO_Init(LPUART1_RX_GPIO_Port, &GPIO_InitStruct);
-	}
+	GPIO_InitStruct.Pin= LPUART1_TX_Pin;
+	GPIO_InitStruct.Mode= (true== _txPin)? LL_GPIO_MODE_ANALOG: LL_GPIO_MODE_ALTERNATE;
+	GPIO_InitStruct.OutputType= (true== _txPin)? LL_GPIO_OUTPUT_OPENDRAIN: LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
+	GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
+	LL_GPIO_Init(LPUART1_TX_GPIO_Port, &GPIO_InitStruct);
 }
 
 ErrorStatus LPUART1_Transmit(__IO char* _string)

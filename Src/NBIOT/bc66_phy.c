@@ -55,9 +55,9 @@ void BC66_PHY_InitBaudrate(uint32_t _baudrate)
 	LPUART1_ReInit(_baudrate);
 }
 
-void BC66_PHY_SetRxTxPinOD(bool _set)
+void BC66_PHY_SetRxTxPinOD(bool _rxPin, bool _txPin)
 {
-	LPUART1_SetPinoutsOpenDrain(_set);
+	LPUART1_SetPinoutsOpenDrain(_rxPin, _txPin);
 }
 
 void BC66_PHY_PowerPin(uint8_t _state)
@@ -110,6 +110,7 @@ void BC66_PHY_PSMPin(uint8_t _state)
 
 void BC66_PHY_PowerUp(void)
 {
+	BC66_PHY_SetRxTxPinOD(false, false);
 	BC66_PHY_PowerPin(1);
 	BC66_PHY_PowerSignalPin(1);
 	MGT_Delay(500);/*500ms atleast*/

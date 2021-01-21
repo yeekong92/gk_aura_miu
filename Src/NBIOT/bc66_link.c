@@ -132,6 +132,7 @@ void BC66_LINK_StatusInit(void)
 void BC66_LINK_Init(void)
 {
 	BC66_PHY_Init();
+	BC66_PHY_SetRxTxPinOD(true, true);
 	BC66_PHY_PowerPin(0);
 	BC66_PHY_PowerSignalPin(0);
 	BC66_PHY_ResetPin(0);
@@ -618,7 +619,9 @@ const char *rx_CGMR[]= 			{NULL, "OK"};
 void BC66_LINK_LowLevelTask(void)
 {
 	static uint32_t _baudrateToSet= CFG_BC66_LINK_DFT_BAUDRATE;
-	static bool cgattSetFlag= false;
+	static bool _fwu= false;
+	if(true== _fwu){_baudrateToSet= 115200;}
+
 	//BC66_LINK_URCHandler();
 	BC66_PHY_Job();
 	BC66_LINK_URCHandler();//or put b4 and after to increase redundancy
@@ -689,6 +692,7 @@ void BC66_LINK_LowLevelTask(void)
 		case 3:
 			BC66_PHY_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
 			sBC66Link.state= 4;
+			if(true== _fwu){sBC66Link.state= 33; }
 			break;
 
 		case 4:
@@ -899,6 +903,7 @@ void BC66_LINK_LowLevelTask(void)
 
 		case 33:
 			//BC66_LINK_Init();
+			BC66_PHY_SetRxTxPinOD(true, true);
 			sBC66Link.state= 34;
 			break;
 
