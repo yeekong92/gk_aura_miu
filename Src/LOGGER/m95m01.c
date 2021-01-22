@@ -24,11 +24,6 @@ __IO uint8_t *pucWriteData= &pucTxBytes[4];//pucTxBytes[0]: cmd, pucTxBytes[1-3]
 __IO uint8_t *pucCmdReply= &pucRxBytes[1];//pucRxBytes[0] is rubbish data from spi clock
 __IO uint8_t *pucReadData= &pucRxBytes[M95M01_CFG_READ_OFFSET];//pucRxBytes[0-4] are rubbish data from spi clock
 
-uint32_t ulDataAddress;
-uint16_t uwDataLen;
-uint16_t uwDataLenToFetch;
-uint8_t *pucDataPtr;
-
 M95M01_Job_TypeDef eEepromJob = {
 		.type=  M95M01_TYPE_WRITE,
 	    .state.write= M95M01_WRITE_STATE_IDLE,
@@ -183,6 +178,11 @@ void M95M01_Job(void)
 
 static void M95M01_Job_Write(void)
 {
+	static uint32_t ulDataAddress;
+	static uint16_t uwDataLen;
+	static uint16_t uwDataLenToWrite;
+	static uint8_t *pucDataPtr;
+
     switch(eEepromJob.state.write)
     {
         case M95M01_WRITE_STATE_IDLE:
@@ -288,17 +288,17 @@ static void M95M01_Job_Write(void)
         	if((ulDataAddress+ uwDataLen)<= (ulEepromLastAddress[eEepromJob.partition]+ 1))
         	{
         		/*data to write is within start and last address*/
-        		uwDataLenToFetch= uwDataLen;
+        		uwDataLenToWrite= uwDataLen;
         	}
         	else
         	{
         		/*data to write exceeds start and last address, so we fetch in-range first*/
-        		uwDataLenToFetch= (ulEepromLastAddress[eEepromJob.partition]- ulDataAddress)+ 1;
+        		uwDataLenToWrite= (ulEepromLastAddress[eEepromJob.partition]- ulDataAddress)+ 1;
         	}
         	eEepromJob.state.write= M95M01_WRITE_STATE_WRITE_DATA_3;
 
         case M95M01_WRITE_STATE_WRITE_DATA_3:
-            if(SUCCESS== M95M01_WriteData(ulDataAddress, pucDataPtr, uwDataLenToFetch, eEepromJob.timeout))
+            if(SUCCESS== M95M01_WriteData(ulDataAddress, pucDataPtr, uwDataLenToWrite, eEepromJob.timeout))
             {
             	eEepromJob.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER_2;
             }
@@ -381,7 +381,7 @@ static void M95M01_Job_Write(void)
                 break;
             }
 
-            if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToFetch, eEepromJob.timeout))
+            if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToWrite, eEepromJob.timeout))
             {
             	eEepromJob.state.write= M95M01_WRITE_STATE_VALIDATE_DATA_2;
             }
@@ -406,7 +406,7 @@ static void M95M01_Job_Write(void)
                 }
                 break;
             }
-            if(0!= memcmp((uint8_t *)pucReadData, pucDataPtr, uwDataLenToFetch))
+            if(0!= memcmp((uint8_t *)pucReadData, pucDataPtr, uwDataLenToWrite))
             {
                 if(M95M01_CFG_MAX_RETRY_COUNT>= eEepromJob.retryCounter)
                 {
@@ -423,9 +423,9 @@ static void M95M01_Job_Write(void)
                 break;
             }
 
-            ulDataAddress+= uwDataLenToFetch;
-            uwDataLen-= uwDataLenToFetch;
-            pucDataPtr+= uwDataLenToFetch;
+            ulDataAddress+= uwDataLenToWrite;
+            uwDataLen-= uwDataLenToWrite;
+            pucDataPtr+= uwDataLenToWrite;
 
         	/*we decrement len every iteration, if len is 0 meaning all data fetched.*/
         	if(0== uwDataLen)
@@ -449,6 +449,11 @@ static void M95M01_Job_Write(void)
 
 static void M95M01_Job_Read(void)
 {
+	static uint32_t ulDataAddress;
+	static uint16_t uwDataLen;
+	static uint16_t uwDataLenToFetch;
+	static uint8_t *pucDataPtr;
+
     switch(eEepromJob.state.read)
     {
         case M95M01_READ_STATE_IDLE:

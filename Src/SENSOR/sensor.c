@@ -9,13 +9,13 @@
 #include "sensor.h"
 #include "digitalsensor.h"
 #include "tempsensor.h"
-#include "currentsensor.h"
+#include "batterysensor.h"
 
 void SENSOR_Init(void)
 {
 	DIGISENSOR_Init();
 	TEMPSENSOR_Init(true, true);
-	CURRSENSOR_Init();
+	BATTSENSOR_Init();
 }
 
 uint32_t SENSOR_GetValue(SENSOR_TypeDef _sensorType)
@@ -74,26 +74,26 @@ void SENSOR_ClearValue(SENSOR_TypeDef _sensorType)
 			break;
 	}
 }
-uint32_t CURRSENSOR_GetQH(void);
-uint16_t CURRSENSOR_GetRepCap(void);
-uint16_t CURRSENSOR_GetRepSOC(void);
+uint32_t BATTSENSOR_GetQH(void);
+uint16_t BATTSENSOR_GetRepCap(void);
+uint16_t BATTSENSOR_GetRepSOC(void);
 
 void SENSOR_Task(void)
 {
 	DIGISENSOR_Task();
 	TEMPSENSOR_Task();
-	CURRSENSOR_Task();
+	BATTSENSOR_Task();
 
 	if(true== MGT_IsAwake(Sensor_TaskId))
 	{
-		float CURRSENSOR_GetVCell(void);
-		float CURRSENSOR_GetAvgVCell(void);
-		float CURRSENSOR_GetCurrent(void);
-		float CURRSENSOR_GetAvgCurrent(void);
-		DBG_Print("-------------- Counter: %u, CurrentConsumed: %u mA.\r\n", CURRSENSOR_GetQH(), (uint32_t)(CURRSENSOR_GetCurrentUsed()* 1000));
-		DBG_Print("-------------- RepCap: %u, RepSOC: %u %.\r\n", CURRSENSOR_GetRepSOC(), CURRSENSOR_GetRepCap());
-		DBG_Print("-------------- VCell: %u mV, AvgVCell: %u mV.\r\n", (uint32_t)CURRSENSOR_GetVCell(), (uint32_t)CURRSENSOR_GetAvgVCell());
-		DBG_Print("-------------- Current: %u uA, AvgCurrent: %u uA.\r\n", (uint32_t)CURRSENSOR_GetCurrent(), (uint32_t)CURRSENSOR_GetAvgCurrent());
+		float BATTSENSOR_GetVCell(void);
+		float BATTSENSOR_GetAvgVCell(void);
+		float BATTSENSOR_GetCurrent(void);
+		float BATTSENSOR_GetAvgCurrent(void);
+		DBG_Print("-------------- Counter: %u, CurrentConsumed: %u mA.\r\n", BATTSENSOR_GetQH(), (uint32_t)(BATTSENSOR_GetCurrentUsed()* 1000));
+		DBG_Print("-------------- RepCap: %u, RepSOC: %u %.\r\n", BATTSENSOR_GetRepSOC(), BATTSENSOR_GetRepCap());
+		DBG_Print("-------------- VCell: %u mV, AvgVCell: %u mV.\r\n", (uint32_t)BATTSENSOR_GetVCell(), (uint32_t)BATTSENSOR_GetAvgVCell());
+		DBG_Print("-------------- Current: %u uA, AvgCurrent: %u uA.\r\n", (uint32_t)BATTSENSOR_GetCurrent(), (uint32_t)BATTSENSOR_GetAvgCurrent());
 		MGT_Sleep(Sensor_TaskId, 15000);
 	}
 }
@@ -102,7 +102,7 @@ bool SENSOR_KeepAwake(void)
 {
 	if(   (true== DIGISENSOR_KeepAwake())
 		||(true== TEMPSENSOR_KeepAwake())
-		||(true== CURRSENSOR_KeepAwake())
+		||(true== BATTSENSOR_KeepAwake())
 	  )
 	{
 		return true;

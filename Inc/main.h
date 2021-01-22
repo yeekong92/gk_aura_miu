@@ -30,6 +30,7 @@ extern "C" {
 /* Includes ------------------------------------------------------------------*/
 #include "stm32l4xx_hal.h"
 #include "stm32l4xx.h"
+#include "stm32l4xx_ll_adc.h"
 #include "stm32l4xx_ll_dac.h"
 #include "stm32l4xx_ll_i2c.h"
 #include "stm32l4xx_ll_crs.h"

@@ -27,6 +27,7 @@ typedef enum
 	Wmbus_TaskId,
 	Dbg_TaskId,
 	Sensor_TaskId,
+	McuAdc_TaskId,
 	MAX_TASKID
 }MGT_TaskIDTypeDef;
 
