@@ -10,7 +10,7 @@
 #include "lptim2.h"
 
 static void MGT_InitMCU(void);
-static void MGT_StopMode(void);
+static void MGT_InitStopMode(void);
 static void MGT_ConfigSystemClock(void);
 static void MGT_InitGPIO(void);
 static void MGT_EnterStopMode2(void);
@@ -72,7 +72,7 @@ void MGT_PreInit(void)
 	}
 
 	MGT_InitMCU();
-	MGT_StopMode();
+	MGT_InitStopMode();
 }
 
 void MGT_Init(void)
@@ -91,7 +91,7 @@ static void MGT_InitMCU(void)
 	MGT_ConfigSystemClock();
 }
 
-static void MGT_StopMode(void)
+static void MGT_InitStopMode(void)
 {
 	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
 	//LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_HSI);

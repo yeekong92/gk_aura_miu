@@ -10,6 +10,7 @@
   */
 void NMI_Handler(void)
 {
+	NVIC_SystemReset();/*TODO: proper handling for flash ecc error(trigger nmi interrupt, usually happen during large config read, i.e info config)*/
   /* USER CODE BEGIN NonMaskableInt_IRQn 0 */
 
   /* USER CODE END NonMaskableInt_IRQn 0 */
@@ -129,6 +130,24 @@ void SysTick_Handler(void)
   /* USER CODE BEGIN SysTick_IRQn 1 */
 
   /* USER CODE END SysTick_IRQn 1 */
+}
+
+/**
+  * @brief  This function handles ADC1 interrupt request.
+  * @param  None
+  * @retval None
+  */
+void ADC1_2_IRQHandler(void)
+{
+  /* Check whether ADC group regular overrun caused the ADC interruption */
+  if(LL_ADC_IsActiveFlag_OVR(ADC1) != 0)
+  {
+    /* Clear flag ADC group regular overrun */
+    LL_ADC_ClearFlag_OVR(ADC1);
+
+    /* Call interruption treatment function */
+    //AdcGrpRegularOverrunError_Callback();
+  }
 }
 
 /**
@@ -275,7 +294,7 @@ void LPUART1_IRQHandler(void)
 	}
 }
 
-__IO extern ITStatus LIS2DH12_Interrupt_INT1;
+__IO extern ITStatus LIS2DH12_Interrupt_INT2;
 /**
   * @brief  This function handles external lines 0 interrupt request.
   * @param  None
@@ -283,14 +302,14 @@ __IO extern ITStatus LIS2DH12_Interrupt_INT1;
   */
 void EXTI0_IRQHandler(void)
 {
-	if(LL_EXTI_IsActiveFlag_0_31(MEMS_INT1_EXTI_Line)!= RESET)
+	if(LL_EXTI_IsActiveFlag_0_31(MEMS_INT2_EXTI_Line)!= RESET)
 	{
-		LL_EXTI_ClearFlag_0_31(MEMS_INT1_EXTI_Line);
-		LIS2DH12_Interrupt_INT1= SET;
+		LL_EXTI_ClearFlag_0_31(MEMS_INT2_EXTI_Line);
+		LIS2DH12_Interrupt_INT2= SET;
 	}
 }
 
-__IO extern ITStatus LIS2DH12_Interrupt_INT2;
+__IO extern ITStatus LIS2DH12_Interrupt_INT1;
 /**
   * @brief  This function handles external lines 1 interrupt request.
   * @param  None
@@ -298,10 +317,10 @@ __IO extern ITStatus LIS2DH12_Interrupt_INT2;
   */
 void EXTI1_IRQHandler(void)
 {
-	if(LL_EXTI_IsActiveFlag_0_31(MEMS_INT2_EXTI_Line)!= RESET)
+	if(LL_EXTI_IsActiveFlag_0_31(MEMS_INT1_EXTI_Line)!= RESET)
 	{
-		LL_EXTI_ClearFlag_0_31(MEMS_INT2_EXTI_Line);
-		LIS2DH12_Interrupt_INT2= SET;
+		LL_EXTI_ClearFlag_0_31(MEMS_INT1_EXTI_Line);
+		LIS2DH12_Interrupt_INT1= SET;
 	}
 }
 

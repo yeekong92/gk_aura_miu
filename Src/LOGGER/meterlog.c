@@ -40,7 +40,7 @@ void METERLOG_Write(METERLOG_LogTypeDef _log)
 	if(METERLOG_CFG_MAX_LOGS_IN_RAM== config.log.meter.logsInRamCount)
 	{
 		/* flush the logs into eeprom*/
-		M95M01_WriteJob(
+		M95M01_WriteTask(
 	    		M95M01_PARTITION_METERLOG,
 				(uint8_t*)pucEEPROMBuf, (uint16_t)METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE, config.log.meter.currentEEPROMAddress, METERLOG_CFG_EEPROM_TIMEOUT);
         config.log.meter.logsInEEPROMCeilingIndex+= METERLOG_CFG_MAX_LOGS_IN_RAM;//(EEPROM_PAGE_SIZE/ sizeof(METER_LOG_LogTypeDef));
@@ -74,7 +74,7 @@ void METERLOG_ReadLog(uint32_t _logIndex, uint32_t _logCount, METERLOG_LogTypeDe
 		}
 
 		/* fetch the logs from eeprom*/
-		M95M01_ReadJob(
+		M95M01_ReadTask(
 				M95M01_PARTITION_METERLOG,
         		(uint8_t *) _logBuf,
 				(_logCount- _noOfLogsInRAM)* sizeof(METERLOG_LogTypeDef),

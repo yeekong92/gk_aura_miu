@@ -17,6 +17,7 @@ int main(void)
 {
  	MGT_PreInit();
 
+	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stuckead at nmi interrupt.*/
 	CFG_Load(&config);
 	CFG_Store(&config);
 	MGT_Init();

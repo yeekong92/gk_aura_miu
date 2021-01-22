@@ -411,9 +411,9 @@ void LOGGER_Task(void)
 {
 	/*THIS PART IS THE TASK IT SELF*/
 	//METERLOG_Test();
-	M95M01_Job();
-	M95M01_Job_Status _M95M01JobStatus= M95M01_GetJobStatus();
-    if(M95M01_STATUS_BUSY== _M95M01JobStatus)
+	M95M01_Task();
+	M95M01_Task_Status _M95M01TaskStatus= M95M01_GetTaskStatus();
+    if(M95M01_STATUS_BUSY== _M95M01TaskStatus)
     {
         return;
     }
@@ -422,7 +422,7 @@ void LOGGER_Task(void)
 		if(true== eCurrentLoggerTrx->transactionInProgress)
 		{
 			eCurrentLoggerTrx->transactionInProgress= false;
-			eCurrentLoggerTrx->transactionStatusOK= (M95M01_STATUS_SUCCESS== _M95M01JobStatus)? true: false;
+			eCurrentLoggerTrx->transactionStatusOK= (M95M01_STATUS_SUCCESS== _M95M01TaskStatus)? true: false;
 			eCurrentLoggerTrx->transactionCompleted= true;
 			if(NULL!= eCurrentLoggerTrx->TransactionCompletedCb)
 			{

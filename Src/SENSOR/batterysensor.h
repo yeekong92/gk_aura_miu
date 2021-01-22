@@ -21,6 +21,8 @@ float BATTSENSOR_GetAvgVCell(void);
 float BATTSENSOR_GetCurrent(void);
 float BATTSENSOR_GetAvgCurrent(void);
 float BATTSENSOR_GetCurrentUsed(void);
+float BATTSENSOR_GetTemperature(void);
+float BATTSENSOR_GetAvgTemperature(void);
 void BATTSENSOR_Init(void);
 void BATTSENSOR_Task(void);
 bool BATTSENSOR_KeepAwake(void);

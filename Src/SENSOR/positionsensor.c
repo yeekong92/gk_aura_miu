@@ -117,7 +117,7 @@ void POSSENSOR_Init(void)
 	LIS2DH12_Init();
 	LIS2DH12_Callback_SetINT1(POSSENSOR_Callback_INT1);
 	LIS2DH12_Callback_SetINT2(POSSENSOR_Callback_INT2);
-	POSSENSOR_SetupMode(POSSENSOR_MODE_CUSTOM, config.sensors.acceleroRWRegisters);
+	//POSSENSOR_SetupMode(POSSENSOR_MODE_CUSTOM, config.sensors.acceleroRWRegisters);
 	POSSENSOR_SetupMode(POSSENSOR_MODE_6D_EXTENDED, NULL);
 }
 

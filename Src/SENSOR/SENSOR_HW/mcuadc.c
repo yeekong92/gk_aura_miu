@@ -8,7 +8,7 @@
 #include "common.h"
 #include "mcuadc.h"
 
-static bool  bKeepAwake= false;
+static bool  bKeepAwake= true;
 static uint8_t ucState;
 
 #define ADC_CONVERTED_DATA_BUFFER_SIZE   ((uint32_t)   2)/*for now just internal vref and temp sensor*/
@@ -20,149 +20,128 @@ uint16_t uwVRefLowDebounceCounter= 0;
 
 void MCUADC_Init(void)
 {
-	static bool isEnabled= false;
-	uint32_t _usTimeoutCounter= 5000* (SystemCoreClock/ 1000000);/*assuming clock in Mhz range*/
+	uint32_t _ulTimeoutCounter_ms;
 
-	if(false== isEnabled)
+	/*the internal temperature sensor is mapped to GPIO pin PA.04, so the pin need to be set as analog(bummer) */
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
+	LL_GPIO_SetPinMode(GPIOA, LL_GPIO_PIN_4, LL_GPIO_MODE_ANALOG);
+
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_ADC);
+
+	if(0== __LL_ADC_IS_ENABLED_ALL_COMMON_INSTANCE())/*shared ADC need to disable before setting*/
 	{
-		isEnabled= true;
-
-		LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_ADC);
-
 		LL_ADC_SetCommonClock(__LL_ADC_COMMON_INSTANCE(ADC1), LL_ADC_CLOCK_ASYNC_DIV2);
-	    //LL_ADC_REG_SetSequencerChannels(ADC1, LL_ADC_CHANNEL_VREFINT| LL_ADC_CHANNEL_TEMPSENSOR);
-		LL_ADC_SetCommonPathInternalCh(__LL_ADC_COMMON_INSTANCE(ADC1), (LL_ADC_PATH_INTERNAL_VREFINT| LL_ADC_PATH_INTERNAL_TEMPSENSOR));
-
-		UTILI_usDelay(LL_ADC_DELAY_VREFINT_STAB_US);/*Delay for vref/temp stabilization time*/
+		LL_ADC_SetCommonPathInternalCh(__LL_ADC_COMMON_INSTANCE(ADC1), (LL_ADC_PATH_INTERNAL_TEMPSENSOR/*| LL_ADC_PATH_INTERNAL_TEMPSENSOR*/));
+		UTILI_usDelay(LL_ADC_DELAY_TEMPSENSOR_STAB_US);/*Delay for vref/temp stabilization time*/
+	    MGT_Delay(1000);
 
 		LL_ADC_REG_SetTriggerSource(ADC1, LL_ADC_REG_TRIG_SOFTWARE);
 		LL_ADC_REG_SetContinuousMode(ADC1, LL_ADC_REG_CONV_SINGLE);
-		LL_ADC_REG_SetDMATransfer(ADC1, /*LL_ADC_REG_DMA_TRANSFER_NONE*/LL_ADC_REG_DMA_TRANSFER_UNLIMITED);
-
-	    /* Set ADC group regular sequencer length and scan direction */
-	    LL_ADC_REG_SetSequencerLength(ADC1, LL_ADC_REG_SEQ_SCAN_ENABLE_2RANKS);
-	    // LL_ADC_REG_SetSequencerDiscont(ADC1, LL_ADC_REG_SEQ_DISCONT_DISABLE);
-	    LL_ADC_REG_SetSequencerRanks(ADC1, LL_ADC_REG_RANK_1, LL_ADC_CHANNEL_VREFINT);
-	    LL_ADC_REG_SetSequencerRanks(ADC1, LL_ADC_REG_RANK_2, LL_ADC_CHANNEL_TEMPSENSOR);
-
-		LL_ADC_SetResolution(ADC1, LL_ADC_RESOLUTION_12B);
-		LL_ADC_SetDataAlignment(ADC1, LL_ADC_DATA_ALIGN_RIGHT);
-		LL_ADC_SetLowPowerMode(ADC1, LL_ADC_LP_AUTOWAIT);
-
-		/*TODO: refine this, smaller or larger better*/
-		//LL_ADC_SetClock(ADC1, LL_ADC_CLOCK_SYNC_PCLK_DIV2);
-		LL_ADC_SetChannelSamplingTime(ADC1, LL_ADC_CHANNEL_VREFINT, LL_ADC_SAMPLINGTIME_247CYCLES_5);
+		LL_ADC_REG_SetOverrun(ADC1, LL_ADC_REG_OVR_DATA_OVERWRITTEN);
+		LL_ADC_REG_SetSequencerLength(ADC1, LL_ADC_REG_SEQ_SCAN_DISABLE);
+		LL_ADC_REG_SetSequencerRanks(ADC1, LL_ADC_REG_RANK_1, LL_ADC_CHANNEL_TEMPSENSOR);
 		LL_ADC_SetChannelSamplingTime(ADC1, LL_ADC_CHANNEL_TEMPSENSOR, LL_ADC_SAMPLINGTIME_247CYCLES_5);
-		//LL_ADC_SetSamplingTimeCommonChannels(ADC1, LL_ADC_SAMPLINGTIME_160CYCLES_5);/*take maximum just in case*///LL_ADC_SAMPLINGTIME_79CYCLES_5);//LL_ADC_SAMPLINGTIME_1CYCLE_5);
-		LL_ADC_SetOverSamplingScope(ADC1, LL_ADC_OVS_DISABLE);
-		//LL_ADC_SetCommonFrequencyMode(__LL_ADC_COMMON_INSTANCE(ADC1), LL_ADC_CLOCK_FREQ_MODE_HIGH);
 
-		NVIC_SetPriority(DMA1_Channel1_IRQn, 1);
-		NVIC_EnableIRQ(DMA1_Channel1_IRQn);
+		NVIC_SetPriority(ADC1_2_IRQn, MGT_CFG_SENSOR_PRIORITY);
+		NVIC_EnableIRQ(ADC1_2_IRQn);
 
-		LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1);
+		LL_ADC_EnableIT_OVR(ADC1);
 
-		LL_DMA_ConfigTransfer(DMA1,
-								LL_DMA_CHANNEL_1,
-								LL_DMA_DIRECTION_PERIPH_TO_MEMORY |
-								LL_DMA_MODE_CIRCULAR              |
-								LL_DMA_PERIPH_NOINCREMENT         |
-								LL_DMA_MEMORY_INCREMENT           |
-								LL_DMA_PDATAALIGN_HALFWORD        |
-								LL_DMA_MDATAALIGN_HALFWORD        |
-								LL_DMA_PRIORITY_HIGH               );
+	    LL_ADC_DisableDeepPowerDown(ADC1);/* Disable ADC deep power down (enabled by default after reset state) */
+	    LL_ADC_EnableInternalRegulator(ADC1);
+	    UTILI_usDelay(LL_ADC_DELAY_INTERNAL_REGUL_STAB_US);
+	    MGT_Delay(1000);
 
-		LL_DMA_SetPeriphRequest(DMA1, LL_DMA_CHANNEL_1, LL_DMA_REQUEST_0);/* Select ADC as DMA transfer request */
-
-		/* Set DMA transfer addresses of source and destination */
-		LL_DMA_ConfigAddresses(DMA1,
-								LL_DMA_CHANNEL_1,
-								LL_ADC_DMA_GetRegAddr(ADC1, LL_ADC_DMA_REG_REGULAR_DATA),
-								(uint32_t)&aADC1ConvertedData,
-								LL_DMA_DIRECTION_PERIPH_TO_MEMORY);
-
-
-		LL_DMA_SetDataLength(DMA1, LL_DMA_CHANNEL_1, ADC_CONVERTED_DATA_BUFFER_SIZE);/* Set DMA transfer size */
-
-//		LL_DMA_EnableIT_TC(DMA1, LL_DMA_CHANNEL_1);/* Enable DMA transfer interruption: transfer complete */
-//		LL_DMA_EnableIT_TE(DMA1, LL_DMA_CHANNEL_1);/* Enable DMA transfer interruption: transfer error */
-
-		LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_1);
-
-		/* Disable ADC DMA transfer request during calibration. hardware constraint */
-		__IO uint32_t _tempDMAReg = LL_ADC_REG_GetDMATransfer(ADC1);
-	    LL_ADC_REG_SetDMATransfer(ADC1, LL_ADC_REG_DMA_TRANSFER_NONE);
-		LL_ADC_StartCalibration(ADC1, LL_ADC_SINGLE_ENDED);
-		while((1== LL_ADC_IsCalibrationOnGoing(ADC1))&& (0!= _usTimeoutCounter))
+	    //LL_ADC_StartCalibration(ADC1, LL_ADC_DIFFERENTIAL_ENDED);
+	    _ulTimeoutCounter_ms= MCUADC_CFG_CALIBRATION_TIMEOUT_MS;
+		while(0!= LL_ADC_IsCalibrationOnGoing(ADC1))
 		{
-			_usTimeoutCounter--;
+			if(1== LL_SYSTICK_IsActiveCounterFlag())
+			{
+				if(0== _ulTimeoutCounter_ms--)
+				{
+					/*TODO: handling for calibration timeout*/
+					break;
+				}
+			 }
 		}
 
-		UTILI_usDelay(5000);/*Must delay after calibration and before ADC enable*/
+	    UTILI_usDelay(LL_ADC_DELAY_CALIB_ENABLE_ADC_CYCLES* 32); /* Delay between ADC end of calibration and ADC enable. */
+	    MGT_Delay(1000);
+	    /* Use a higher delay if ratio (CPU clock / ADC clock) is above 32.  */
+	    LL_ADC_ClearFlag_ADRDY(ADC1);
+	    LL_ADC_Enable(ADC1);
 
-	    LL_ADC_REG_SetDMATransfer(ADC1, _tempDMAReg); /* Restore ADC DMA transfer request after calibration */
-		LL_ADC_Enable(ADC1);
+	    _ulTimeoutCounter_ms= MCUADC_CFG_ENABLE_TIMEOUT_MS* 10000;
+		while(0== LL_ADC_IsActiveFlag_ADRDY(ADC1))
+		{
+			if(1== LL_SYSTICK_IsActiveCounterFlag())
+			{
+				if(0== _ulTimeoutCounter_ms--)
+				{
+					/*TODO: handling for calibration timeout*/
+					break;
+				}
+			 }
+		}
 	}
+}
+
+uint32_t MCUADC_VRef_GetValue(void)
+{
+	return uwVRef;
+}
+
+bool MCUADC_VRef_IsLow(void)
+{
+	return bVRefIsLow;
+}
+
+int32_t MCUADC_Temperature_GetValue(void)
+{
+	return ucTemperature;
 }
 
 void MCUADC_Task(void)
 {
-	static uint32_t _ulTimeoutCounter_us;
+	static uint32_t _ulTimeoutCounter_ms;
 	static uint32_t _ulBackOffTimestamp_s;
 
 	switch(ucState)
 	{
 		case INIT_COUNTER:
-			_ulBackOffTimestamp_s= MGT_GetTick();
-			_ulTimeoutCounter_us= 1000* (SystemCoreClock/ 1000000);/*assuming clock in Mhz range*/
 			ucState= WAIT_VREFINTRDY;
+
 		case WAIT_VREFINTRDY:
-			if((0== LL_PWR_IsActiveFlag_VREFINTRDY())&& (0!= _ulTimeoutCounter_us))
-			{
-				_ulTimeoutCounter_us--;
-				break;
-			}
 			ucState= START_CONVERSION;
+
 		case START_CONVERSION:
 			LL_ADC_REG_StartConversion(ADC1);
+			_ulTimeoutCounter_ms= 1000;//MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS;
 			ucState= WAIT_CONVERSION_FINISH;
+
 		case WAIT_CONVERSION_FINISH:
-			if((0== LL_ADC_IsActiveFlag_EOS(ADC1))&& (0!= _ulTimeoutCounter_us))/*wait till end of ADC sequence*/
+			if(0== LL_ADC_IsActiveFlag_EOC(ADC1))
 			{
-				_ulTimeoutCounter_us--;
+				if(1== LL_SYSTICK_IsActiveCounterFlag())
+				{
+					if(0== _ulTimeoutCounter_ms--)
+					{
+						/*TODO: handling for calibration timeout*/
+						break;
+					}
+				 }
 				break;
 			}
-			/*done*/
-			if(0!= _ulTimeoutCounter_us)
-			{
-				LL_ADC_ClearFlag_EOS(ADC1);
-				uwVRef= (__LL_ADC_CALC_VREFANALOG_VOLTAGE(aADC1ConvertedData[0], LL_ADC_RESOLUTION_12B));
-				ucTemperature= (uint8_t)( __LL_ADC_CALC_TEMPERATURE( ADC_SENSORS_VRef_GetValue(), aADC1ConvertedData[1], LL_ADC_RESOLUTION_12B));
-				DBG_PrintLine("Temperature: %d", ucTemperature);
-			}
-			else
-			{
-				/*TODO: restart ADC*/
-			}
 
-			/*deliberate low voltage*/
-			if((uwVRef/ 1000.0)< config.sensors.lowVBattThreshold)
-			{
-				config.diagnostic.vRefDippedCount++;
-				uwVRefLowDebounceCounter++;
-				if(config.sensors.lowVBattDebounceValue<= uwVRefLowDebounceCounter)
-				{
-					uwVRefLowDebounceCounter= 0;
-					bVRefIsLow= true;
-				}
-			}
-
-			ucState= WAIT_BACK_OFF;
+			ucTemperature= LL_ADC_REG_ReadConversionData12(ADC1);
+			ucTemperature= __LL_ADC_CALC_TEMPERATURE(3600, ucTemperature, LL_ADC_RESOLUTION_12B);
+			ucState= BACK_OFF;
 			bKeepAwake= false;
 			break;
 
 		case BACK_OFF:
-			MGT_Sleep(McuAdc_TaskId, MGT_GetTick()- _ulBackOffTimestamp_s);
+			MGT_Sleep(McuAdc_TaskId, config.sensors.minADCSensorsBackOffPeriod);
 			ucState= WAIT_BACK_OFF;
 			break;
 

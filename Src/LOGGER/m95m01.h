@@ -57,7 +57,7 @@ typedef enum
 {
     M95M01_TYPE_WRITE= 0,
     M95M01_TYPE_READ,
-} M95M01_Job_Types;
+} M95M01_Task_Types;
 
 typedef enum
 {
@@ -66,7 +66,7 @@ typedef enum
     M95M01_STATUS_TXRX_TIMEOUT,
     M95M01_STATUS_VALIDATE_ERROR,
     M95M01_STATUS_UNSUPPORTED_JOB
-}M95M01_Job_Status;
+}M95M01_Task_Status;
 
 typedef enum
 {
@@ -81,7 +81,7 @@ typedef enum
     M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2,
     M95M01_WRITE_STATE_VALIDATE_DATA_1,
     M95M01_WRITE_STATE_VALIDATE_DATA_2,
-} M95M01_Job_Write_States;
+} M95M01_Task_Write_States;
 
 typedef enum
 {
@@ -90,32 +90,32 @@ typedef enum
     M95M01_READ_STATE_READ_DATA_2,
     M95M01_READ_STATE_READ_DATA_3,
     M95M01_READ_STATE_READ_DATA_4
-} M95M01_Job_Read_States;
+} M95M01_Task_Read_States;
 
 typedef union
 {
-	M95M01_Job_Write_States write;
-	M95M01_Job_Read_States read;
-}M95M01_Job_States;
+	M95M01_Task_Write_States write;
+	M95M01_Task_Read_States read;
+}M95M01_Task_States;
 
 typedef struct
 {
-	M95M01_Job_Types type;
-	M95M01_Job_States state;
+	M95M01_Task_Types type;
+	M95M01_Task_States state;
 	M95M01_Partition partition;
     uint8_t *dataPtr;
     uint16_t dataLen;
     uint32_t dataAddress;
-    M95M01_Job_Status status;
+    M95M01_Task_Status status;
     uint32_t timeout;
     uint8_t retryCounter;
-}M95M01_Job_TypeDef;
+}M95M01_Task_TypeDef;
 
 void M95M01_Init(void);
-void M95M01_Job(void);
-void M95M01_WriteJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
-void M95M01_ReadJob(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
-M95M01_Job_Status M95M01_GetJobStatus(void);
+void M95M01_Task(void);
+void M95M01_WriteTask(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
+void M95M01_ReadTask(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
+M95M01_Task_Status M95M01_GetTaskStatus(void);
 bool M95M01_KeepAwake(void);
 
 #endif /* METER_LOG_M95M01_H_ */

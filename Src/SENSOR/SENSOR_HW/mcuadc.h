@@ -18,6 +18,20 @@ typedef enum
 	WAIT_CONVERSION_FINISH,
 	BACK_OFF,
 	WAIT_BACK_OFF,
-}ADC_SENSORS_States_TypeDef;
+}MCUADC_States_TypeDef;
+
+#define MCUADC_CFG_CALIBRATION_TIMEOUT_MS       	((uint32_t)   1)
+#define MCUADC_CFG_ENABLE_TIMEOUT_MS            	((uint32_t)   1)
+#define MCUADC_CFG_DISABLE_TIMEOUT_MS           	((uint32_t)   1)
+#define MCUADC_CFG_STOP_CONVERSION_TIMEOUT_MS   	((uint32_t)   1)
+#define MCUADC_CFG_CONVERSION_TIMEOUT_MS        	((uint32_t) 500)                         */
+#define MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS	((uint32_t)   1)
+
+void MCUADC_Init(void);
+uint32_t MCUADC_VRef_GetValue(void);
+bool MCUADC_VRef_IsLow(void);
+int32_t MCUADC_Temperature_GetValue(void);
+void MCUADC_Task(void);
+bool MCUADC_KeepAwake(void);
 
 #endif /* SENSOR_MCUADC_H_ */

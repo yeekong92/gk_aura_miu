@@ -97,33 +97,24 @@ float BATTSENSOR_GetAvgVCell(void)
 	return ((_value* _oneUnit)* 1000);
 }
 
-int32_t _twosComp(uint32_t value)
-{
-        return (value << 16) >> 16;
-}
-
 float BATTSENSOR_GetCurrent(void)
 {
-	uint16_t _value;
+	int16_t _value;
 	float _oneUnit= (0.0000015625/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
 
-	MAX17260_Register_ReadSingle(CURRENT, &_value);
+	MAX17260_Register_ReadSingle(CURRENT, (uint16_t*)&_value);
 
-	int32_t _value2= _twosComp(_value);
-
-	return ((_value2* _oneUnit)* 1000000);
+	return ((_value* _oneUnit)* 1000000);
 }
 
 float BATTSENSOR_GetAvgCurrent(void)
 {
-	uint16_t _value;
+	int16_t _value;
 	float _oneUnit= (0.0000015625/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
 
-	MAX17260_Register_ReadSingle(AVG_CURRENT, &_value);
+	MAX17260_Register_ReadSingle(AVG_CURRENT, (uint16_t*)&_value);
 
-	int32_t _value2= _twosComp(_value);
-
-	return ((_value2* _oneUnit)* 1000000);
+	return ((_value* _oneUnit)* 1000000);
 }
 
 float BATTSENSOR_GetCurrentUsed(void)
@@ -132,6 +123,26 @@ float BATTSENSOR_GetCurrentUsed(void)
 	float _oneUnit= (0.000005/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
 
 	return (_counter* _oneUnit);
+}
+
+float BATTSENSOR_GetTemperature(void)
+{
+	int16_t _value;
+	float _oneUnit= 1/ 256.0;
+
+	MAX17260_Register_ReadSingle(TEMP, (uint16_t*)&_value);
+
+	return (_value* _oneUnit);
+}
+
+float BATTSENSOR_GetAvgTemperature(void)
+{
+	int16_t _value;
+	float _oneUnit= 1/ 256.0;
+
+	MAX17260_Register_ReadSingle(AVG_TA, (uint16_t*)&_value);
+
+	return (_value* _oneUnit);
 }
 
 void BATTSENSOR_Init(void)
