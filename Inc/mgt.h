@@ -37,15 +37,16 @@ typedef struct
 	uint32_t sleepPeriod;
 }MGT_TaskInfoTypeDef;
 
-#define MGT_CFG_PULSE_CNTR_PRIORITY 	1
-#define MGT_CFG_EXTI_PRIORITY 			2
-#define MGT_CFG_SENSOR_PRIORITY 		2
-#define MGT_CFG_EEPROM_PRIORITY 		2
-#define MGT_CFG_NBIOT_PRIORITY	 		2
-#define MGT_CFG_WMBUS_PRIORITY			2
-#define MGT_CFG_NFC_PRIORITY 			2
-#define MGT_CFG_RTC_PRIORITY 			1
-#define MGT_CFG_SYSTIC_PRIORITY 		0
+#define MGT_CFG_PULSE_CNTR_PRIORITY 		1
+#define MGT_CFG_EXTI_PRIORITY 				2
+#define MGT_CFG_SENSOR_PRIORITY 			2
+#define MGT_CFG_SENSOR_DMA_PRIORITY 		3/*ADC DMA priority must be lower than ADC itself*/
+#define MGT_CFG_EEPROM_PRIORITY 			2
+#define MGT_CFG_NBIOT_PRIORITY	 			2
+#define MGT_CFG_WMBUS_PRIORITY				2
+#define MGT_CFG_NFC_PRIORITY 				2
+#define MGT_CFG_RTC_PRIORITY 				1
+#define MGT_CFG_SYSTIC_PRIORITY 			0
 
 extern MGT_TaskInfoTypeDef pMGT_TaskInfo[MAX_TASKID];
 
