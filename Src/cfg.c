@@ -216,7 +216,7 @@ Config_TypeDef config= {
 
 		//.sensors.lowVBattThreshold= LOW_VBATT_THRESHOLD,
 		.sensors.statusEnabledMask= 0b11111111,
-		.sensors.minADCSensorsBackOffPeriod= (10000),
+		.sensors.minADCSensorsBackOffPeriod= (3000),
 		.sensors.lowVBattDebounceValue= 10,
 		.sensors.acceleroRWRegisters[0]= 0x10,
 		.sensors.acceleroRWRegisters[1]= 0x00,

@@ -6,15 +6,14 @@
  */
 #include <string.h>
 #include <math.h>
+#include "common.h"
 #include "nfctag.h"
 #include "nfctag_ndef.h"
 #include "rtc.h"
 #include "ioctrl.h"
+#include "msg.h"
 
 __IO ITStatus NFCTAG_Interrupt_GPO= RESET;
-
-static uint32_t uwTimeoutValue= 0;
-
 __IO uint8_t pucNfctagRxTxBuf[NFCTAG_RXTX_BUF_SIZE];
 
 void st25_error(NFCTAG_StatusTypeDef status)
@@ -305,144 +304,138 @@ NFCTAG_StatusTypeDef NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * con
 
 void NFCTAG_PowerPinSetTimeout(uint16_t _seconds)
 {
-	uwTimeoutValue= RTC_GetSecondsTick()+ _seconds;
-	RTC_RequestSecondsTick(_seconds);
+	MGT_Sleep(Nfc_TaskId, _seconds* 1000);
 }
 
 bool NFCTAG_PowerPinIsTimeout(void)
 {
-	if(uwTimeoutValue<= RTC_GetSecondsTick())
-	{
-		return true;
-	}
-
-	return false;
+	return MGT_IsAwake(Nfc_TaskId);
 }
 
 void NFCTAG_Task(void)
 {
-//	static uint8_t _failedCounter= 0;
-//	if(true== NFCTAG_PowerPinIsTimeout())
-//	{
-//		if(1== NFCTAG_PowerPinGet())
-//		{
-//			NFCTAG_PowerPinSet(0);
-//		}
-//	}
-//
-//	if((0!= MSG_Msg_Depth())&& (Nfc_TaskId== MSG_Msg_TaskId_Peek()))
-//	{
-//		NFCTAG_PowerPinSetTimeout(5);
-//		NFCTAG_PowerPinSet(1);
-//		//if(NFCTAG_OK== St25Dv_i2c_ExtDrv.SetMBEN_Dyn()
-//		//	)
-//		{
-//			MSG_TypeDef _msg= MSG_Msg_Dequeue();
-//			uint16_t _bufferLen= _msg.bufferLen;
-//			uint16_t _checksum= UTILI_GetChecksum(0x0000, _msg.buffer, _bufferLen);
-//			_msg.buffer[_bufferLen++]= _checksum>> 8;
-//			_msg.buffer[_bufferLen++]= _checksum>> 0;
-//
-//			_bufferLen+= (16- (_bufferLen% 16));/*pad the buffer*/
-//
-//			SECURE_ELEM_ECB_Encrypt((uint8_t *)_msg.buffer, _bufferLen);
-//			NFCTAG_Mailbox_Write(_msg.buffer, _bufferLen);
-//		}
-//	}
-//
-//	if(RESET== NFCTAG_GPOInterrupt)
-//	{
-//		return;
-//	}
-//
-//	NFCTAG_GPOInterrupt= RESET;
-//	NFCTAG_PowerPinSetTimeout(5);
-//	NFCTAG_PowerPinSet(1);
-//
-//	NFC_GPOStatus_t _gpoStatus= {0};
-//
-//	if(SUCCESS!= NFCTAG_GetGPOStatus(&_gpoStatus))
-//	{
-//		_failedCounter++;
-//		if(2== _failedCounter)
-//		{
-//			/*nfc i2c comm might be error, we do reinit and try again*/
-////			St25Dv_i2c_Drv.Init();//NFCTAG_Init();
-////			if(SUCCESS!= NFCTAG_GetGPOStatus(&_gpoStatus))
+	static uint8_t _failedCounter= 0;
+	if(true== NFCTAG_PowerPinIsTimeout())
+	{
+		if(1== NFCTAG_PowerPinGet())
+		{
+			NFCTAG_PowerPinSet(0);
+		}
+	}
+
+	if((0!= MSG_Msg_Depth())&& (Nfc_TaskId== MSG_Msg_TaskId_Peek()))
+	{
+		NFCTAG_PowerPinSetTimeout(5);
+		NFCTAG_PowerPinSet(1);
+		//if(NFCTAG_OK== St25Dv_i2c_ExtDrv.SetMBEN_Dyn()
+		//	)
+		{
+			MSG_TypeDef _msg= MSG_Msg_Dequeue();
+			uint16_t _bufferLen= _msg.bufferLen;
+			uint16_t _checksum= UTILI_GetChecksum(0x0000, _msg.buffer, _bufferLen);
+			_msg.buffer[_bufferLen++]= _checksum>> 8;
+			_msg.buffer[_bufferLen++]= _checksum>> 0;
+
+			_bufferLen+= (16- (_bufferLen% 16));/*pad the buffer*/
+
+			SECURE_ELEM_ECB_Encrypt((uint8_t *)_msg.buffer, _bufferLen);
+			NFCTAG_Mailbox_Write(_msg.buffer, _bufferLen);
+		}
+	}
+
+	if(RESET== NFCTAG_Interrupt_GPO)
+	{
+		return;
+	}
+
+	NFCTAG_Interrupt_GPO= RESET;
+	NFCTAG_PowerPinSetTimeout(5);
+	NFCTAG_PowerPinSet(1);
+
+	NFC_GPOStatus_t _gpoStatus= {0};
+
+	if(SUCCESS!= NFCTAG_GetGPOStatus(&_gpoStatus))
+	{
+		_failedCounter++;
+		if(2== _failedCounter)
+		{
+			/*nfc i2c comm might be error, we do reinit and try again*/
+//			St25Dv_i2c_Drv.Init();//NFCTAG_Init();
+//			if(SUCCESS!= NFCTAG_GetGPOStatus(&_gpoStatus))
+			{
+					/*TODO: flag nfc error*/
+					/*nfc i2c comm might be error, we do reinit and try again*/
+					NFCTAG_PowerPinSet(0);
+					UTILI_usDelay(600);/*shutdown time, remove if not required*/
+					NFCTAG_Init();
+					_failedCounter= 0;
+					if(SUCCESS!= NFCTAG_GetGPOStatus(&_gpoStatus))
+					{
+						/*TODO: flag nfc error*/
+					}
+					return;
+			}
+		}
+		else
+		{
+//			St25Dv_i2c_Drv.Init();
+//			if(SUCCESS!= NFCTAG_GetGPOStatus(&_gpoStatus))
 //			{
-//					/*TODO: flag nfc error*/
-//					/*nfc i2c comm might be error, we do reinit and try again*/
-//					NFCTAG_PowerPinSet(0);
-//					UTILI_usDelay(600);/*shutdown time, remove if not required*/
-//					NFCTAG_Init();
-//					_failedCounter= 0;
-//					if(SUCCESS!= NFCTAG_GetGPOStatus(&_gpoStatus))
-//					{
-//						/*TODO: flag nfc error*/
-//					}
-//					return;
+//				NFCTAG_PowerPinSet(0);
+				return;
 //			}
-//		}
-//		else
-//		{
-////			St25Dv_i2c_Drv.Init();
-////			if(SUCCESS!= NFCTAG_GetGPOStatus(&_gpoStatus))
-////			{
-////				NFCTAG_PowerPinSet(0);
-//				return;
-////			}
-//		}
-//	}
-//	else
-//	{
-//		_failedCounter= 0;
-//	}
-//
-//	if(1== _gpoStatus.rf_interrupt)
-//	{
-//		NFCTAG_PowerPinSetTimeout(5);
-//	}
-//
-//	if(1== _gpoStatus.rf_putMsg) //msg arrived in mailbox || msg placed in mailbox has been read
-//	{
-//		uint16_t _bufferLen;
-//
-//		NFCTAG_Mailbox_Read((uint8_t *)pucNfctagRxTxBuf, &_bufferLen);
-//		SECURE_ELEM_ECB_Decrypt((uint8_t *)pucNfctagRxTxBuf, _bufferLen);
-//		_bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
-//
-//		if(0x00== (MAKEWORD(pucNfctagRxTxBuf[_bufferLen], pucNfctagRxTxBuf[_bufferLen+ 1])^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxTxBuf, _bufferLen)))
-//		{
-//			MSG_TypeDef _msg= {0};
-//			_msg.taskId= Msg_TaskId;
-//			_msg.buffer= (uint8_t *)pucNfctagRxTxBuf;
-//			_msg.bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
-//			_msg.sendResponse= true;
-//			_msg.responseTaskId= Nfc_TaskId;
-//			MSG_Msg_Enqueue(_msg);
-//		}
-//	}
-//
-//	if(1== _gpoStatus.rf_getMsg)
-//	{
-//	}
-//
-//	if(1== _gpoStatus.field_rising)//temp
-//	{
-//#if ENABLE_NFCTAG_NDEF == 1
-//		if(false== NFCTAG_NDEF_IsLocked())
-//		{
-//			NFCTAG_NDEF_Init();
-//			NFCTAG_NDEF_writeURI();
-//			NFCTAG_NDEF_SetLock(5);/*seconds*/
-//		}
-//#endif
-//	}
-//
-//	if(1== _gpoStatus.field_falling)
-//	{
-//
-//	}
+		}
+	}
+	else
+	{
+		_failedCounter= 0;
+	}
+
+	if(1== _gpoStatus.rf_interrupt)
+	{
+		NFCTAG_PowerPinSetTimeout(5);
+	}
+
+	if(1== _gpoStatus.rf_putMsg) //msg arrived in mailbox || msg placed in mailbox has been read
+	{
+		uint16_t _bufferLen;
+
+		NFCTAG_Mailbox_Read((uint8_t *)pucNfctagRxTxBuf, &_bufferLen);
+		SECURE_ELEM_ECB_Decrypt((uint8_t *)pucNfctagRxTxBuf, _bufferLen);
+		_bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
+
+		if(0x00== (MAKEWORD(pucNfctagRxTxBuf[_bufferLen], pucNfctagRxTxBuf[_bufferLen+ 1])^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxTxBuf, _bufferLen)))
+		{
+			MSG_TypeDef _msg= {0};
+			_msg.taskId= Msg_TaskId;
+			_msg.buffer= (uint8_t *)pucNfctagRxTxBuf;
+			_msg.bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
+			_msg.sendResponse= true;
+			_msg.responseTaskId= Nfc_TaskId;
+			MSG_Msg_Enqueue(_msg);
+		}
+	}
+
+	if(1== _gpoStatus.rf_getMsg)
+	{
+	}
+
+	if(1== _gpoStatus.field_rising)//temp
+	{
+#if ENABLE_NFCTAG_NDEF == 1
+		if(false== NFCTAG_NDEF_IsLocked())
+		{
+			NFCTAG_NDEF_Init();
+			NFCTAG_NDEF_writeURI();
+			NFCTAG_NDEF_SetLock(5);/*seconds*/
+		}
+#endif
+	}
+
+	if(1== _gpoStatus.field_falling)
+	{
+
+	}
 }
 
 
