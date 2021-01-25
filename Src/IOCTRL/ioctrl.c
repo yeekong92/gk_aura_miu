@@ -4,146 +4,35 @@
  *  Created on: 15 Dec 2020
  *      Author: muhammad.ahmad@georgekent.net
  */
+#include "common.h"
 #include "ioctrl.h"
 
-//static TaskState_TypeDef  eTaskState= StopAble;
-//
-//void IOCTRL_MainPower_Init(bool _enable)
-//{
-//	LL_GPIO_InitTypeDef GPIO_InitStruct;
-//	LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOB);/* turn on gpiob clock */
-//
-//	IOCTRL_MainPower_Enable(_enable);
-//	GPIO_InitStruct.Pin = PWR_EN_Pin;
-//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//	GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;/*somehow for wmbus this need a pullup.(not checked for nbiot)*/
-//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-//}
-//
-//void IOCTRL_MainPower_Enable(bool _enable)
-//{
-//	if(true== _enable)
-//	{
-//		LL_GPIO_SetOutputPin(GPIOB, PWR_EN_Pin);
-//	}
-//	else
-//	{
-//		LL_GPIO_ResetOutputPin(GPIOB, PWR_EN_Pin);
-//	}
-//}
-//
-//void IOCTRL_PullUpPower1_Init(bool _enable)
-//{
-//	LL_GPIO_InitTypeDef GPIO_InitStruct;
-//
-//	LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOA);
-//
-//	IOCTRL_PullUpPower1_Enable(_enable);
-//	GPIO_InitStruct.Pin = P_UP_PWR_1_Pin;
-//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//	LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-//}
-//
-//void IOCTRL_PullUpPower1_Enable(bool _enable)
-//{
-//	if(true== _enable)
-//	{
-//		LL_GPIO_SetOutputPin(GPIOA, P_UP_PWR_1_Pin);
-//	}
-//	else
-//	{
-//		LL_GPIO_ResetOutputPin(GPIOA, P_UP_PWR_1_Pin);
-//	}
-//}
-//
-//void IOCTRL_PullUpPower2_Init(bool _enable)
-//{
-//	LL_GPIO_InitTypeDef GPIO_InitStruct;
-//
-//	LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOA);
-//
-//	/* always on */
-//	IOCTRL_PullUpPower2_Enable(_enable);
-//	GPIO_InitStruct.Pin = P_UP_PWR_2_Pin;
-//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//	LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-//}
-//
-//void IOCTRL_PullUpPower2_Enable(bool _enable)
-//{
-//	if(true== _enable)
-//	{
-//		LL_GPIO_SetOutputPin(GPIOA, P_UP_PWR_2_Pin);
-//	}
-//	else
-//	{
-//		LL_GPIO_ResetOutputPin(GPIOA, P_UP_PWR_2_Pin);
-//	}
-//}
-//
-//void IOCTRL_PullUpPower3_Init(bool _enable)
-//{
-//	LL_GPIO_InitTypeDef GPIO_InitStruct;
-//
-//	LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOA);
-//
-//	/* always on */
-//	IOCTRL_PullUpPower3_Enable(_enable);
-//	GPIO_InitStruct.Pin = P_UP_PWR_3_Pin;
-//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//	LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-//}
-//
-//void IOCTRL_PullUpPower3_Enable(bool _enable)
-//{
-//	if(true== _enable)
-//	{
-//		LL_GPIO_SetOutputPin(GPIOA, P_UP_PWR_3_Pin);
-//	}
-//	else
-//	{
-//		LL_GPIO_ResetOutputPin(GPIOA, P_UP_PWR_3_Pin);
-//	}
-//}
-//
-//void IOCTRL_ExtPulserPower_Init(bool _enable)
-//{
-//	LL_GPIO_InitTypeDef GPIO_InitStruct;
-//
-//	LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOB);
-//
-//	IOCTRL_ExtPulserPower_Enable(_enable);
-//	GPIO_InitStruct.Pin = PWR_EXT_PULSER_Pin;
-//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-//}
-//
-//void IOCTRL_ExtPulserPower_Enable(bool _enable)
-//{
-//	if(true== _enable)
-//	{
-//		LL_GPIO_SetOutputPin(GPIOB, PWR_EXT_PULSER_Pin);
-//	}
-//	else
-//	{
-//		LL_GPIO_ResetOutputPin(GPIOB, PWR_EXT_PULSER_Pin);
-//	}
-//}
-//
+void IOCTRL_MainPower_Init(bool _enable)
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct;
+
+	MGT_EnablePortClock(PWR_EN_GPIO_Port);
+	IOCTRL_MainPower_Enable(_enable);/*to set default value*/
+	GPIO_InitStruct.Pin = PWR_EN_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LL_GPIO_Init(PWR_EN_GPIO_Port, &GPIO_InitStruct);
+}
+
+void IOCTRL_MainPower_Enable(bool _enable)
+{
+	if(true== _enable)
+	{
+		LL_GPIO_SetOutputPin(PWR_EN_GPIO_Port, PWR_EN_Pin);
+	}
+	else
+	{
+		LL_GPIO_ResetOutputPin(PWR_EN_GPIO_Port, PWR_EN_Pin);
+	}
+}
+
 void IOCTRL_NFCPower_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
@@ -253,94 +142,86 @@ void IOCTRL_RadioReset_Enable(bool _enable)
 	}
 }
 
-void IOCTRL_RadioPSM_Init(bool _enable)
+void IOCTRL_RadioPSM_Init(bool _enable, IOCTRL_RadioPSMPin_t _type)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(NB_PSM_EINT_GPIO_Port);
-	IOCTRL_RadioPSM_Enable(_enable);
-	GPIO_InitStruct.Pin = NB_PSM_EINT_Pin;
-	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
-	GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
-	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-	LL_GPIO_Init(NB_PSM_EINT_GPIO_Port, &GPIO_InitStruct);
+	switch(_type)
+	{
+		case IOCTRL_RadioPSMPin_NBIOT:
+			MGT_EnablePortClock(NB_PSM_EINT_GPIO_Port);
+			IOCTRL_RadioPSM_Enable(_enable, IOCTRL_RadioPSMPin_NBIOT);
+			GPIO_InitStruct.Pin = NB_PSM_EINT_Pin;
+			GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+			GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
+			GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
+			GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+			LL_GPIO_Init(NB_PSM_EINT_GPIO_Port, &GPIO_InitStruct);
+			break;
+
+		case IOCTRL_RadioPSMPin_RTCOUT:
+			MGT_EnablePortClock(NB_PSM_EINT_GPIO_Port);
+			IOCTRL_RadioPSM_Enable(_enable, IOCTRL_RadioPSMPin_RTCOUT);
+			GPIO_InitStruct.Pin = NB_PSM_EINT_Pin;
+			GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+			GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+			GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+			GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+			LL_GPIO_Init(NB_PSM_EINT_GPIO_Port, &GPIO_InitStruct);
+			break;
+
+		default:
+			break;
+	}
 }
 
-void IOCTRL_RadioPSM_Enable(bool _enable)
+void IOCTRL_RadioPSM_Enable(bool _enable, IOCTRL_RadioPSMPin_t _type)
 {
-	if(true== _enable)
+	switch(_type)
 	{
-		LL_GPIO_SetOutputPin(NB_PSM_EINT_GPIO_Port, NB_PSM_EINT_Pin);
-	}
-	else
-	{
-		LL_GPIO_ResetOutputPin(NB_PSM_EINT_GPIO_Port, NB_PSM_EINT_Pin);
+		case IOCTRL_RadioPSMPin_NBIOT:
+			if(true== _enable)
+			{
+				LL_GPIO_SetOutputPin(NB_PSM_EINT_GPIO_Port, NB_PSM_EINT_Pin);
+			}
+			else
+			{
+				LL_GPIO_ResetOutputPin(NB_PSM_EINT_GPIO_Port, NB_PSM_EINT_Pin);
+			}
+			break;
+
+		case IOCTRL_RadioPSMPin_RTCOUT:
+			LL_RTC_DisableWriteProtection(RTC);/* needed as RTC registers are write protected */
+			if(true== _enable)
+			{
+				LL_RTC_CAL_SetOutputFreq(RTC, LL_RTC_CALIB_OUTPUT_512HZ);
+			}
+			else
+			{
+				LL_RTC_CAL_SetOutputFreq(RTC, LL_RTC_CALIB_OUTPUT_NONE);
+			}
+			LL_RTC_EnableWriteProtection(RTC);
+			break;
+
+		default:
+			break;
 	}
 }
 
-//#if ENABLE_NFC_EH == 1
-//void IOCTRL_ADCEnCircuit_Init(bool _enable)
-//{
-//	LL_GPIO_InitTypeDef GPIO_InitStruct;
-//
-//	LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOB);
-//
-//	IOCTRL_ADCEnCircuit_Enable(_enable);
-//	GPIO_InitStruct.Pin = ADC_EN_CIRUIT_Pin;
-//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
-//	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-//}
-//
-//void IOCTRL_ADCEnCircuit_DeInit()
-//{
-//	LL_GPIO_InitTypeDef GPIO_InitStruct;
-//
-//	LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOB);
-//
-//	IOCTRL_ADCEnCircuit_Enable(false);
-//	GPIO_InitStruct.Pin = ADC_EN_CIRUIT_Pin;
-//	GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
-//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
-//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-//}
-//
-//void IOCTRL_ADCEnCircuit_Enable(bool _enable)
-//{
-//	if(true== _enable)
-//	{
-//		LL_GPIO_SetOutputPin(GPIOB, ADC_EN_CIRUIT_Pin);
-//	}
-//	else
-//	{
-//		LL_GPIO_ResetOutputPin(GPIOB, ADC_EN_CIRUIT_Pin);
-//	}
-//}
-//#endif
-//
-//void IOCTRL_Init(void)
-//{
-//	//IOCTRL_MainPower_Init(config.misc.powerEnabled);/*this latches power for the whole board, enable by demand*/
-//	//IOCTRL_PullUpPower1_Init(true);/*tamper in pullup*/
-//	//IOCTRL_PullUpPower2_Init(true);/*tilt sensor pullup*/
-//	//IOCTRL_PullUpPower3_Init(true);/*external tamper pullup, also used for Elster Pr6 backward flow pin*/
-//	//IOCTRL_ExtPulserPower_Init(true);/*pull up power for pulser(reed or elster pr6 forward flow pin)*/
-//	//IOCTRL_NFCPower_Init(false);/*NFC st25dv chip power by demand when using mailbox function*/
-//	//IOCTRL_CtrlPower_Init(false);/*3lc pulser power control, enable by demand*/
-//}
-//
-//void IOCTRL_Task(void)
-//{
-//}
-//
-//TaskState_TypeDef IOCTRL_TaskState(void)
-//{
-//	return eTaskState;
-//}
+void IOCTRL_Init(void)
+{
+
+}
+
+void IOCTRL_Task(void)
+{
+
+}
+
+bool IOCTRL_KeepAwake(void)
+{
+	return false;
+}
 
 
 

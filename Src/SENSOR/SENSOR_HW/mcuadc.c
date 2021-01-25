@@ -18,13 +18,34 @@ int32_t lTemperature= 28;
 bool bVRefIsLow= false;
 uint16_t uwVRefLowDebounceCounter= 0;
 
+void MCUADC_ErrorHandler(MCUADC_Error_t _type)
+{
+	switch(_type)
+	{
+		case MCUADC_Error_Calibration_Timeout:
+			break;
+
+		case MCUADC_Error_ARDY_Timeout:
+			break;
+
+		case MCUADC_Error_Conversion_Timeout:
+			break;
+
+		case MCUADC_Error_ADC_Overrun:
+			break;
+
+		case MCUADC_Error_DMA_TE:
+			break;
+
+		default:
+			break;
+	}
+}
+
+
 void MCUADC_Init(void)
 {
 	uint32_t _ulTimeoutCounter_ms;
-
-	/*the internal temperature sensor is mapped to GPIO pin PA.04, so the pin need to be set as analog(bummer) */
-//	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-//	LL_GPIO_SetPinMode(GPIOA, LL_GPIO_PIN_4, LL_GPIO_MODE_ANALOG);
 
 	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_ADC);
 
@@ -49,43 +70,43 @@ void MCUADC_Init(void)
 
 		LL_ADC_EnableIT_OVR(ADC1);
 
-		  NVIC_SetPriority(DMA1_Channel1_IRQn, MGT_CFG_SENSOR_DMA_PRIORITY); /* DMA IRQ lower priority than ADC IRQ */
-		  NVIC_EnableIRQ(DMA1_Channel1_IRQn);
+		NVIC_SetPriority(DMA1_Channel1_IRQn, MGT_CFG_SENSOR_DMA_PRIORITY); /* DMA IRQ lower priority than ADC IRQ */
+		NVIC_EnableIRQ(DMA1_Channel1_IRQn);
 
-		  LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1);
+		LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1);
 
-		  LL_DMA_ConfigTransfer(DMA1,
-		                        LL_DMA_CHANNEL_1,
-		                        LL_DMA_DIRECTION_PERIPH_TO_MEMORY |
-		                        LL_DMA_MODE_CIRCULAR              |
-		                        LL_DMA_PERIPH_NOINCREMENT         |
-		                        LL_DMA_MEMORY_INCREMENT           |
-		                        LL_DMA_PDATAALIGN_HALFWORD        |
-		                        LL_DMA_MDATAALIGN_HALFWORD        |
-		                        LL_DMA_PRIORITY_HIGH               );
+		LL_DMA_ConfigTransfer(DMA1,
+						LL_DMA_CHANNEL_1,
+						LL_DMA_DIRECTION_PERIPH_TO_MEMORY |
+						LL_DMA_MODE_CIRCULAR              |
+						LL_DMA_PERIPH_NOINCREMENT         |
+						LL_DMA_MEMORY_INCREMENT           |
+						LL_DMA_PDATAALIGN_HALFWORD        |
+						LL_DMA_MDATAALIGN_HALFWORD        |
+						LL_DMA_PRIORITY_HIGH               );
 
-		  LL_DMA_SetPeriphRequest(DMA1, LL_DMA_CHANNEL_1, LL_DMA_REQUEST_0);
+		LL_DMA_SetPeriphRequest(DMA1, LL_DMA_CHANNEL_1, LL_DMA_REQUEST_0);
 
-		  /* Set DMA transfer addresses of source and destination */
-		  LL_DMA_ConfigAddresses(DMA1,
-		                         LL_DMA_CHANNEL_1,
-		                         LL_ADC_DMA_GetRegAddr(ADC1, LL_ADC_DMA_REG_REGULAR_DATA),
-		                         (uint32_t)&aADC1ConvertedData,
-		                         LL_DMA_DIRECTION_PERIPH_TO_MEMORY);
+		/* Set DMA transfer addresses of source and destination */
+		LL_DMA_ConfigAddresses(DMA1,
+						 LL_DMA_CHANNEL_1,
+						 LL_ADC_DMA_GetRegAddr(ADC1, LL_ADC_DMA_REG_REGULAR_DATA),
+						 (uint32_t)&aADC1ConvertedData,
+						 LL_DMA_DIRECTION_PERIPH_TO_MEMORY);
 
-		  /* Set DMA transfer size */
-		  LL_DMA_SetDataLength(DMA1,
-		                       LL_DMA_CHANNEL_1,
-		                       ADC_CONVERTED_DATA_BUFFER_SIZE);
+		/* Set DMA transfer size */
+		LL_DMA_SetDataLength(DMA1,
+					   LL_DMA_CHANNEL_1,
+					   ADC_CONVERTED_DATA_BUFFER_SIZE);
 
 
-		  LL_DMA_EnableIT_TC(DMA1, LL_DMA_CHANNEL_1);/* Enable DMA transfer interruption: transfer complete */
+		LL_DMA_EnableIT_TC(DMA1, LL_DMA_CHANNEL_1);/* Enable DMA transfer interruption: transfer complete */
 
-		  LL_DMA_EnableIT_TE(DMA1, LL_DMA_CHANNEL_1);/* Enable DMA transfer interruption: transfer error */
+		LL_DMA_EnableIT_TE(DMA1, LL_DMA_CHANNEL_1);/* Enable DMA transfer interruption: transfer error */
 
-		  /*## Activation of DMA #####################################################*/
-		  /* Enable the DMA transfer */
-		  LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_1);
+		/*## Activation of DMA #####################################################*/
+		/* Enable the DMA transfer */
+		LL_DMA_EnableChannel(DMA1, LL_DMA_CHANNEL_1);
 
 	    LL_ADC_DisableDeepPowerDown(ADC1);/* Disable ADC deep power down (enabled by default after reset state) */
 	    LL_ADC_EnableInternalRegulator(ADC1);
@@ -143,7 +164,6 @@ int32_t MCUADC_Temperature_GetValue(void)
 void MCUADC_Task(void)
 {
 	static uint32_t _ulTimeoutCounter_ms;
-	static uint32_t _ulBackOffTimestamp_s;
 
 	switch(ucState)
 	{
@@ -155,7 +175,7 @@ void MCUADC_Task(void)
 
 		case START_CONVERSION:
 			LL_ADC_REG_StartConversion(ADC1);
-			_ulTimeoutCounter_ms= 1000;//MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS;
+			_ulTimeoutCounter_ms= MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS;
 			ucState= WAIT_CONVERSION_1_FINISH;
 
 		case WAIT_CONVERSION_1_FINISH:

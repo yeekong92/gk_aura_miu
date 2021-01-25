@@ -26,5 +26,6 @@ void SENSOR_Init(void);
 uint32_t SENSOR_GetValue(SENSOR_TypeDef _sensorType);
 void SENSOR_ClearValue(SENSOR_TypeDef _sensorType);
 void SENSOR_Task(void);
+bool SENSOR_KeepAwake(void);
 
 #endif /* SENSOR_SENSOR_H_ */

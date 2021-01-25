@@ -4,14 +4,14 @@
  *  Created on: 23 May 2018
  *      Author: muhammad.ahmad@georgekent.net
  */
-#include <string.h>
-#include <math.h>
+
 #include "common.h"
 #include "nfctag.h"
 #include "nfctag_ndef.h"
 #include "rtc.h"
 #include "ioctrl.h"
 #include "msg.h"
+#include "security.h"
 
 __IO ITStatus NFCTAG_Interrupt_GPO= RESET;
 __IO uint8_t pucNfctagRxTxBuf[NFCTAG_RXTX_BUF_SIZE];
@@ -338,7 +338,7 @@ void NFCTAG_Task(void)
 
 			_bufferLen+= (16- (_bufferLen% 16));/*pad the buffer*/
 
-			SECURE_ELEM_ECB_Encrypt((uint8_t *)_msg.buffer, _bufferLen);
+			SECURE_ECB_Encrypt((uint8_t *)_msg.buffer, _bufferLen);
 			NFCTAG_Mailbox_Write(_msg.buffer, _bufferLen);
 		}
 	}
@@ -401,7 +401,7 @@ void NFCTAG_Task(void)
 		uint16_t _bufferLen;
 
 		NFCTAG_Mailbox_Read((uint8_t *)pucNfctagRxTxBuf, &_bufferLen);
-		SECURE_ELEM_ECB_Decrypt((uint8_t *)pucNfctagRxTxBuf, _bufferLen);
+		SECURE_ECB_Decrypt((uint8_t *)pucNfctagRxTxBuf, _bufferLen);
 		_bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
 
 		if(0x00== (MAKEWORD(pucNfctagRxTxBuf[_bufferLen], pucNfctagRxTxBuf[_bufferLen+ 1])^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxTxBuf, _bufferLen)))
@@ -436,7 +436,11 @@ void NFCTAG_Task(void)
 	{
 
 	}
-}
+  }
 
+bool NFCTAG_KeepAwake(void)
+{
+	return false;
+}
 
 

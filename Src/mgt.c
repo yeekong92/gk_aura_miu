@@ -8,6 +8,11 @@
 #include "common.h"
 #include "mgt.h"
 #include "lptim2.h"
+#include "sensor.h"
+#include "bc66_link.h"
+#include "logger.h"
+#include "nfctag.h"
+#include "pulsecntr.h"
 
 static void MGT_InitMCU(void);
 static void MGT_InitStopMode(void);
@@ -129,7 +134,7 @@ static void MGT_ConfigSystemClock(void)
   {
     LL_RCC_ForceBackupDomainReset();
     LL_RCC_ReleaseBackupDomainReset();
-    LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
+    LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_HIGH);
     LL_RCC_LSE_Enable();
     while(1!= LL_RCC_LSE_IsReady())
     {
@@ -297,9 +302,12 @@ static void MGT_EnterStopMode2(void)
 
 void MGT_Task(void)
 {
-	if( 	  (false== DBG_KeepAwake())
+	if( 	  (false== PULSECNTR_KeepAwake())
 			&&(false== BC66_LINK_KeepAwake())
 			&&(false== SENSOR_KeepAwake())
+			&&(false== LOGGER_KeepAwake())
+			&&(false== NFCTAG_KeepAwake())
+			&&(false== MSG_KeepAwake())
 		)
 	{
 		uint32_t _timestamp= MGT_GetTick();

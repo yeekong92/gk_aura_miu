@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "bc66_phy.h"
 #include "lpuart1.h"
 #include "ioctrl.h"
@@ -45,7 +46,7 @@ void BC66_PHY_Init(void)
 	IOCTRL_RadioPower_Init(false);
 	IOCTRL_RadioPowerSignal_Init(false);
 	IOCTRL_RadioReset_Init(false);
-	IOCTRL_RadioPSM_Init(false);
+	IOCTRL_RadioPSM_Init(false, IOCTRL_RadioPSMPin_NBIOT);
 
 	LPUART1_Init();
 }
@@ -100,11 +101,11 @@ void BC66_PHY_PSMPin(uint8_t _state)
 {
 	if(0== _state)
 	{
-		IOCTRL_RadioPSM_Enable(false);
+		IOCTRL_RadioPSM_Enable(false, IOCTRL_RadioPSMPin_NBIOT);
 	}
 	else
 	{
-		IOCTRL_RadioPSM_Enable(true);
+		IOCTRL_RadioPSM_Enable(true, IOCTRL_RadioPSMPin_NBIOT);
 	}
 }
 

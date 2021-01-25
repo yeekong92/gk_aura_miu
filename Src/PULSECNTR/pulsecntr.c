@@ -10,7 +10,6 @@
 #include "tracsens.h"
 
 static PULSECNTR_Mode ePulsecntrMode= TRACSENS;
-static int32_t ulPreviousPulse= 0;
 
 void PULSECNTR_Init(PULSECNTR_Mode _mode)
 {
@@ -59,17 +58,19 @@ void PULSECNTR_Start(void)
 	{
 		case REED_SW:
 			break;
+
 		case ELSTER_PR6:
 		case ELSTER_PR7:
 			break;
+
 		case LCSENSE:
 			//LCSENSE_StartCounting();
 			break;
+
 		case TRACSENSw:
 		case TRACSENS:
-			break;
-
 		case TRACSENSi:
+			TRACSENS_StartCounting();
 			break;
 
 		case MAGSENSE1:
@@ -214,6 +215,8 @@ uint32_t PULSECNTR_BackflowValue(void)
 
 void PULSECNTR_Task(void)
 {
+	static uint32_t _prevPulse= 0;
+
 	switch(ePulsecntrMode)
 	{
 		case REED_SW:
@@ -238,4 +241,19 @@ void PULSECNTR_Task(void)
 			break;
 	}
 
+	if(true== MGT_IsAwake(Pulse_Cntr_TaskId))
+	{
+		uint16_t _x, _y, _z;
+		POSSENSOR_Position_Read(&_x, &_y, &_z);
+		DBG_Print("\r\n------------------------------------\r\n");
+		DBG_Print("-------------- Pulse: %d .\r\n", PULSECNTR_Value());
+		DBG_Print("------------------------------------\r\n");
+		MGT_Sleep(Pulse_Cntr_TaskId, 3000);
+	}
+
+}
+
+bool PULSECNTR_KeepAwake(void)
+{
+	return false;
 }

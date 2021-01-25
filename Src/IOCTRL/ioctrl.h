@@ -8,11 +8,13 @@
 #ifndef SRC_IOCTRL_IOCTRL_H_
 #define SRC_IOCTRL_IOCTRL_H_
 
-#include <stdint.h>
-#include <stdbool.h>
 #include "main.h"
-#include "mgt.h"
-#include "utili.h"
+
+typedef enum
+{
+	IOCTRL_RadioPSMPin_NBIOT,
+	IOCTRL_RadioPSMPin_RTCOUT,
+}IOCTRL_RadioPSMPin_t;
 
 void IOCTRL_MainPower_Init(bool _enable);
 void IOCTRL_MainPower_Enable(bool _enable);
@@ -33,8 +35,8 @@ void IOCTRL_RadioPowerSignal_Init(bool _enable);
 void IOCTRL_RadioPowerSignal_Enable(bool _enable);
 void IOCTRL_RadioReset_Init(bool _enable);
 void IOCTRL_RadioReset_Enable(bool _enable);
-void IOCTRL_RadioPSM_Init(bool _enable);
-void IOCTRL_RadioPSM_Enable(bool _enable);
+void IOCTRL_RadioPSM_Init(bool _enable, IOCTRL_RadioPSMPin_t _type);
+void IOCTRL_RadioPSM_Enable(bool _enable, IOCTRL_RadioPSMPin_t _type);
 void IOCTRL_CtrlPower_Init(bool _enable);
 void IOCTRL_CtrlPower_Enable(bool _enable);
 void IOCTRL_ADCEnCircuit_Init(bool _enable);

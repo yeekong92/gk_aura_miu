@@ -181,5 +181,6 @@ typedef struct
 
 void BC66_LINK_Init(void);
 void BC66_LINK_Task(void);
+bool BC66_LINK_KeepAwake(void);
 
 #endif /* NBIOT_BC66_LINK_H_ */

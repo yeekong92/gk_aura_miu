@@ -71,11 +71,11 @@ void RTC_Init(void)
 		LL_RTC_BAK_SetRegister(RTC, RTC_CFG_BKP_REG, RTC_CFG_BKP_REG_VALUE);
 	}
 
-	/*WKUP RTC interrupt Init */
-	LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_20);
-	LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_20);
-	NVIC_SetPriority(RTC_WKUP_IRQn, RTC_CFG_NVIC_WKUP_PRIORITY);
-	NVIC_EnableIRQ(RTC_WKUP_IRQn);
+//	/*WKUP RTC interrupt Init */
+//	LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_20);
+//	LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_20);
+//	NVIC_SetPriority(RTC_WKUP_IRQn, RTC_CFG_NVIC_WKUP_PRIORITY);
+//	NVIC_EnableIRQ(RTC_WKUP_IRQn);
 }
 
 __IO static uint32_t ulWKUPCurrTick= 0;

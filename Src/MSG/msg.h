@@ -132,4 +132,8 @@ MSG_TypeDef 		MSG_Msg_Dequeue(void);
 MSG_TypeDef 		MSG_Msg_Peek(void);
 MGT_TaskIDTypeDef 	MSG_Msg_TaskId_Peek(void);
 
+void MSG_Init(void);
+void MSG_Task(void);
+bool MSG_KeepAwake(void);
+
 #endif /* MSG_MSG_H_ */

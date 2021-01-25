@@ -74,5 +74,6 @@ NFCTAG_StatusTypeDef NFCTAG_Mailbox_DeInit( void );
 NFCTAG_StatusTypeDef NFCTAG_Mailbox_Write(const uint8_t * const _pData, const uint16_t _NbBytes );
 NFCTAG_StatusTypeDef NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * const _pLength );
 void NFCTAG_Task(void);
+bool NFCTAG_KeepAwake(void);
 
 #endif /* NFC_NFCTAG_H_ */
