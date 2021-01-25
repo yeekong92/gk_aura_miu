@@ -71,8 +71,9 @@ void SLS32AIA_Callback_Set(void* _callback)
 void SLS32AIA_Reset(void)
 {
 	IOCTRL_SEReset_Enable( false);
-	UTILI_usDelay( SLS32AIA_CFG_RST_DELAY);
+	UTILI_usDelay( SLS32AIA_CFG_RST_LOW_TIME_US);
 	IOCTRL_SEReset_Enable( true);
+	UTILI_usDelay( SLS32AIA_CFG_STARTUP_TIME_US);
 }
 
 void SLS32AIA_Init(void)
