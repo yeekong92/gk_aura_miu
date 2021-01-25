@@ -208,6 +208,58 @@ void IOCTRL_RadioPSM_Enable(bool _enable, IOCTRL_RadioPSMPin_t _type)
 	}
 }
 
+void IOCTRL_SEOnOff_Init(bool _enable)
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct;
+
+	MGT_EnablePortClock(VBATT_ADC_GPIO_Port);
+	IOCTRL_RadioReset_Enable(_enable);
+	GPIO_InitStruct.Pin = VBATT_ADC_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LL_GPIO_Init(VBATT_ADC_GPIO_Port, &GPIO_InitStruct);
+}
+
+void IOCTRL_SEOnOff_Enable(bool _enable)
+{
+	if(true== _enable)
+	{
+		LL_GPIO_SetOutputPin(VBATT_ADC_GPIO_Port, VBATT_ADC_Pin);
+	}
+	else
+	{
+		LL_GPIO_ResetOutputPin(VBATT_ADC_GPIO_Port, VBATT_ADC_Pin);
+	}
+}
+
+void IOCTRL_SEReset_Init(bool _enable)
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct;
+
+	MGT_EnablePortClock(DAC1_OUT1_GPIO_Port);
+	IOCTRL_RadioReset_Enable(_enable);
+	GPIO_InitStruct.Pin = DAC1_OUT1_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LL_GPIO_Init(DAC1_OUT1_GPIO_Port, &GPIO_InitStruct);
+}
+
+void IOCTRL_SEReset_Enable(bool _enable)
+{
+	if(true== _enable)
+	{
+		LL_GPIO_SetOutputPin(DAC1_OUT1_GPIO_Port, DAC1_OUT1_Pin);
+	}
+	else
+	{
+		LL_GPIO_ResetOutputPin(DAC1_OUT1_GPIO_Port, DAC1_OUT1_Pin);
+	}
+}
+
 void IOCTRL_Init(void)
 {
 

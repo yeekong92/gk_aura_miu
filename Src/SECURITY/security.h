@@ -5,8 +5,8 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#ifndef SECURITY_SECURITY_H_
-#define SECURITY_SECURITY_H_
+#ifndef SECURE_SECURITY_H_
+#define SECURE_SECURITY_H_
 
 #include "main.h"
 
@@ -17,4 +17,4 @@ void SECURE_CBC_Encrypt(uint8_t *_iv, uint8_t *_buffer, uint32_t _bufferLen);
 void SECURE_CBC_Decrypt(uint8_t *_iv, uint8_t *_buffer, uint32_t _bufferLen);
 void SECURE_CTR_Transcrypt(uint8_t _keyNo, uint8_t *_iv, uint8_t *_buffer, uint32_t _bufferLen);
 
-#endif /* SECURITY_SECURITY_H_ */
+#endif /* SECURE_SECURITY_H_ */

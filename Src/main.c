@@ -43,6 +43,8 @@ int main(void)
 	MSG_Init();
 	DBG_Print("Running in Main. \r\n");
 
+
+	SLS32AIA_Init();
 	LOGGER_Init();
 
 	while( 3)

@@ -6,15 +6,7 @@
  */
 
 #include "common.h"
-#include "max17260.h"/*
- * lis2dh12.c
- *
- *  Created on: 18 Jan 2021
- *      Author: muhammad.ahmad@georgekent.net
- */
-
-#include "common.h"
-#include "lis2dh12.h"
+#include "max17260.h"
 #include "i2c1.h"
 
 static ErrorStatus MAX17260_Register_Write(uint8_t _reg, uint8_t *_pBuffer, uint16_t _size);
