@@ -18,14 +18,6 @@ typedef enum
 
 void IOCTRL_MainPower_Init(bool _enable);
 void IOCTRL_MainPower_Enable(bool _enable);
-void IOCTRL_PullUpPower1_Init(bool _enable);
-void IOCTRL_PullUpPower1_Enable(bool _enable);
-void IOCTRL_PullUpPower2_Init(bool _enable);
-void IOCTRL_PullUpPower2_Enable(bool _enable);
-void IOCTRL_PullUpPower3_Init(bool _enable);
-void IOCTRL_PullUpPower3_Enable(bool _enable);
-void IOCTRL_ExtPulserPower_Init(bool _enable);
-void IOCTRL_ExtPulserPower_Enable(bool _enable);
 void IOCTRL_NFCPower_Init(bool _enable);
 void IOCTRL_NFCPower_Enable(bool _enable);
 bool IOCTRL_NFCPower_IsEnable(void);
@@ -45,6 +37,6 @@ void IOCTRL_SEReset_Init(bool _enable);
 void IOCTRL_SEReset_Enable(bool _enable);
 void IOCTRL_Init(void);
 void IOCTRL_Task(void);
-//TaskState_TypeDef IOCTRL_TaskState(void);
+bool IOCTRL_KeepAwake(void);
 
 #endif /* SRC_IOCTRL_IOCTRL_H_ */

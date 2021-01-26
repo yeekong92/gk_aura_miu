@@ -9,6 +9,7 @@
 
 void DBG_Putc(void* _p, char _c);
 
+static bool  bKeepAwake= false;
 static uint16_t ucDbgHead= 0;
 static uint16_t ucDbgTail= 0;
 static uint8_t  pucDbgBuf[DBG_CONFIG_BUF_SIZE];
@@ -73,6 +74,7 @@ void DBG_Task(void)
 	{
 		if(ucDbgHead!= ucDbgTail)
 		{
+			bKeepAwake= true;
 			LL_USART_TransmitData8(USART1, pucDbgBuf[ucDbgHead++% DBG_CONFIG_BUF_SIZE]);
 		}
 		else
@@ -93,7 +95,7 @@ void DBG_Task(void)
 bool DBG_KeepAwake(void)
 {
 	if((false== LL_USART_IsActiveFlag_TC(USART1))
-		|| (ucDbgHead!= ucDbgTail))
+		|| (bKeepAwake))
 	{
 		return true;
 	}

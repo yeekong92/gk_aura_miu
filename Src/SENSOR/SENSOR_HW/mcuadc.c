@@ -8,7 +8,7 @@
 #include "common.h"
 #include "mcuadc.h"
 
-static bool  bKeepAwake= true;
+static bool  bKeepAwake= false;
 static uint8_t ucState;
 
 #define ADC_CONVERTED_DATA_BUFFER_SIZE   ((uint32_t)   2)/*for now just internal vref and temp sensor*/
@@ -171,6 +171,7 @@ void MCUADC_Task(void)
 			ucState= WAIT_VREFINTRDY;
 
 		case WAIT_VREFINTRDY:
+			bKeepAwake= true;
 			ucState= START_CONVERSION;
 
 		case START_CONVERSION:

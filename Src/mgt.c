@@ -16,8 +16,9 @@
 
 static void MGT_InitMCU(void);
 static void MGT_InitStopMode(void);
-static void MGT_ConfigSystemClock(void);
 static void MGT_InitGPIO(void);
+static void MGT_InitPower(void);
+static void MGT_ConfigSystemClock(void);
 static void MGT_EnterStopMode2(void);
 
 MGT_TaskInfoTypeDef pMGT_TaskInfo[MAX_TASKID];
@@ -71,10 +72,10 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 
 void MGT_PreInit(void)
 {
-	if(SUCCESS== CFG_LoadSystem(&config))
-	{
-		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
-	}
+//	if(SUCCESS== CFG_LoadSystem(&config))
+//	{
+//		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
+//	}
 
 	MGT_InitMCU();
 	MGT_InitStopMode();
@@ -92,14 +93,52 @@ static void MGT_InitMCU(void)
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
+	MGT_InitGPIO();
+	MGT_InitPower();
+
 	/* Configure the system clock */
 	MGT_ConfigSystemClock();
+}
+
+static void MGT_InitGPIO(void)
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
+	GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	GPIO_InitStruct.Mode= LL_GPIO_MODE_ANALOG;
+	GPIO_InitStruct.Pull= LL_GPIO_PULL_NO;
+
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
+	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOC);
+	LL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOH);
+	LL_GPIO_Init(GPIOH, &GPIO_InitStruct);
+
+	/*except debug swdio(a13) and swclk(a14)*/
+	GPIO_InitStruct.Pin= (	LL_GPIO_PIN_0| LL_GPIO_PIN_1| LL_GPIO_PIN_2| LL_GPIO_PIN_3| LL_GPIO_PIN_4|
+							LL_GPIO_PIN_5| LL_GPIO_PIN_6| LL_GPIO_PIN_7| LL_GPIO_PIN_8| LL_GPIO_PIN_9|
+							LL_GPIO_PIN_10|	LL_GPIO_PIN_11| LL_GPIO_PIN_12| LL_GPIO_PIN_15);
+	//GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
+	LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+}
+
+static void MGT_InitPower(void)
+{
+	IOCTRL_MainPower_Init(true);
+
+	IOCTRL_NFCPower_Init(false);
+	IOCTRL_RadioPower_Init(false);
+	IOCTRL_RadioPowerBypass_Init(false);
+	IOCTRL_SEOnOff_Init(false);
 }
 
 static void MGT_InitStopMode(void)
 {
 	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
-	//LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_HSI);
+	LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
 }
 
 static void MGT_ConfigSystemClock(void)
@@ -134,7 +173,7 @@ static void MGT_ConfigSystemClock(void)
   {
     LL_RCC_ForceBackupDomainReset();
     LL_RCC_ReleaseBackupDomainReset();
-    LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_HIGH);
+    LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
     LL_RCC_LSE_Enable();
     while(1!= LL_RCC_LSE_IsReady())
     {
@@ -199,98 +238,6 @@ void MGT_ConfigSystemClock1(void)
 
   /* Update CMSIS variable (which can be updated also through SystemCoreClockUpdate function) */
   LL_SetSystemCoreClock(80000000);
-}
-
-static void MGT_InitGPIO(void)
-{
-//  LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
-//
-//  /* GPIO Ports Clock Enable */
-//  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOC);
-//  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOH);
-//  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-//  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-//
-//  /**/
-//  LL_GPIO_ResetOutputPin(GPIOA, P_UP_PWR_2_Pin|P_UP_PWR_3_Pin|P_UP_PWR_1_Pin);
-//
-//  /**/
-//  LL_GPIO_ResetOutputPin(GPIOB, /*SPI_NSS_Pin|*/PWR_EN_RADIO_Pin|NB_IOT_RESET_Pin|PWR_EN_Pin
-//                          |NFC_PWR_Pin|SER_DBG_TX_Pin|LC_1_Pin|LC_2_LPTIM_IN_Pin
-//                          |LC_3_Pin|PWR_EXT_PULSER_Pin);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = TAMPER_IN_Pin;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  LL_GPIO_Init(TAMPER_IN_GPIO_Port, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = LL_GPIO_PIN_0|LL_GPIO_PIN_1|LL_GPIO_PIN_3;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  LL_GPIO_Init(GPIOH, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = TILT_IN_Pin|PWR_BY_MAG_Pin;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = P_UP_PWR_2_Pin|P_UP_PWR_3_Pin|P_UP_PWR_1_Pin;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-//  GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//  GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = LL_GPIO_PIN_2|LL_GPIO_PIN_3;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-//  GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
-//  GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
-//  LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = /*SPI_NSS_Pin|*/PWR_EN_RADIO_Pin|NB_IOT_RESET_Pin|PWR_EN_Pin
-//                          |NFC_PWR_Pin|SER_DBG_TX_Pin|LC_1_Pin|LC_2_LPTIM_IN_Pin
-//                          |LC_3_Pin|PWR_EXT_PULSER_Pin;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-//  GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//  GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = VBATT_ADC_Pin|LL_GPIO_PIN_12|LL_GPIO_PIN_13|LL_GPIO_PIN_9;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = NFC_BUSY_Pin;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  LL_GPIO_Init(NFC_BUSY_GPIO_Port, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = LL_GPIO_PIN_8;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-//
-//  /**/
-//  GPIO_InitStruct.Pin = LL_GPIO_PIN_7;
-//  GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-//  GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//  GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-//  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//  GPIO_InitStruct.Alternate = LL_GPIO_AF_1;
-//  LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
 }
 
 static void MGT_EnterStopMode2(void)
