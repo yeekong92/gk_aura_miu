@@ -224,5 +224,9 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 
 bool MSG_KeepAwake(void)
 {
+	if(0!= MSG_Msg_Depth())
+	{
+		return true;
+	}
 	return false;
 }

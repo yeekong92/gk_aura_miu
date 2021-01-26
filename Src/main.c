@@ -27,19 +27,17 @@ int main(void)
 //	PULSECNTR_Start();
 //	DBG_Init();
 //	SENSOR_Init();
-//	NFCTAG_Init();
+	NFCTAG_Init();
 //	BC66_LINK_Init();
-
-//	RTC_Init();
-//	//IOCTRL_RadioPSM_Init(false, IOCTRL_RadioPSMPin_RTCOUT);
-//	//IOCTRL_RadioPSM_Enable(true, IOCTRL_RadioPSMPin_RTCOUT);
 //
-//	SECURE_InitKey(0, config.system.key0, 16);
-//	SECURE_InitKey(1, config.system.key1, 16);
-//	SECURE_InitKey(2, config.system.key2, 16);
-//	SECURE_InitKey(3, config.system.key3, 16);
+	RTC_Init();
 //
-//	MSG_Init();
+	SECURE_InitKey(0, config.system.key0, 16);
+	SECURE_InitKey(1, config.system.key1, 16);
+	SECURE_InitKey(2, config.system.key2, 16);
+	SECURE_InitKey(3, config.system.key3, 16);
+//
+	MSG_Init();
 //	DBG_Print("Running in Main. \r\n");
 //
 //
@@ -47,13 +45,13 @@ int main(void)
 
 	while( 3)
 	{
-		//PULSECNTR_Task();
-		//BC66_LINK_Task();
-		//SENSOR_Task();
-		//LOGGER_Task();
-		//NFCTAG_Task();
-		//MSG_Task();
-		//DBG_Task();
+//		PULSECNTR_Task();
+//		BC66_LINK_Task();
+//		SENSOR_Task();
+//		LOGGER_Task();
+		NFCTAG_Task();
+		MSG_Task();
+//		DBG_Task();
 		MGT_Task();
 	}
 }

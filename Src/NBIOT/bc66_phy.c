@@ -126,7 +126,7 @@ void BC66_PHY_PowerUp(void)
 {
 	BC66_PHY_SetRxTxPinOD(false, false);
 	BC66_PHY_PowerPin(1);
-	BC66_PHY_PowerBypassPin(1);
+	BC66_PHY_PowerBypassPin(0);
 	BC66_PHY_PowerSignalPin(1);
 	MGT_Delay(500);/*500ms atleast*/
 	BC66_PHY_PowerSignalPin(0);

@@ -72,10 +72,10 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 
 void MGT_PreInit(void)
 {
-//	if(SUCCESS== CFG_LoadSystem(&config))
-//	{
-//		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
-//	}
+	if(SUCCESS== CFG_LoadSystem(&config))
+	{
+		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
+	}
 
 	MGT_InitMCU();
 	MGT_InitStopMode();
@@ -129,16 +129,62 @@ static void MGT_InitPower(void)
 {
 	IOCTRL_MainPower_Init(true);
 
-	IOCTRL_NFCPower_Init(false);
+	//IOCTRL_NFCPower_Init(false);
 	IOCTRL_RadioPower_Init(false);
-	IOCTRL_RadioPowerBypass_Init(false);
-	IOCTRL_SEOnOff_Init(false);
+	//IOCTRL_RadioPowerBypass_Init(false);
+	//IOCTRL_SEOnOff_Init(false);
 }
 
 static void MGT_InitStopMode(void)
 {
+	//LL_DBGMCU_EnableDBGStopMode();
 	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
 	LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
+}
+
+static void MGT_EnterStopMode2(void)
+{
+    LL_PWR_SetPowerMode(LL_PWR_MODE_STOP2); /* Enter STOP 2 mode */
+    LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
+    __WFI();/* Request Wait For Interrupt */
+}
+
+static void MGT_ConfigSystemClock1(void)
+{
+  /* MSI configuration and activation */
+  LL_FLASH_SetLatency(LL_FLASH_LATENCY_4);
+  LL_RCC_MSI_Enable();
+  while(LL_RCC_MSI_IsReady() != 1)
+  {
+  };
+
+  /* Main PLL configuration and activation */
+  LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_MSI, LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2);
+  LL_RCC_PLL_Enable();
+  LL_RCC_PLL_EnableDomain_SYS();
+  while(LL_RCC_PLL_IsReady() != 1)
+  {
+  };
+
+  /* Sysclk activation on the main PLL */
+  LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
+  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL);
+  while(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_PLL)
+  {
+  };
+
+  /* Set APB1 & APB2 prescaler*/
+  LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
+  LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_1);
+
+  /* Set systick to 1ms in using frequency set to 80MHz */
+  /* This frequency can be calculated through LL RCC macro */
+  /* ex: __LL_RCC_CALC_PLLCLK_FREQ(__LL_RCC_CALC_MSI_FREQ(LL_RCC_MSIRANGESEL_RUN, LL_RCC_MSIRANGE_6),
+                                  LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2)*/
+  LL_Init1msTick(80000000);
+
+  /* Update CMSIS variable (which can be updated also through SystemCoreClockUpdate function) */
+  LL_SetSystemCoreClock(80000000);
 }
 
 static void MGT_ConfigSystemClock(void)
@@ -200,51 +246,6 @@ static void MGT_ConfigSystemClock(void)
 
   LL_SetSystemCoreClock(4000000);
   LL_RCC_SetI2CClockSource(LL_RCC_I2C1_CLKSOURCE_PCLK1);
-}
-
-void MGT_ConfigSystemClock1(void)
-{
-  /* MSI configuration and activation */
-  LL_FLASH_SetLatency(LL_FLASH_LATENCY_4);
-  LL_RCC_MSI_Enable();
-  while(LL_RCC_MSI_IsReady() != 1)
-  {
-  };
-
-  /* Main PLL configuration and activation */
-  LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_MSI, LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2);
-  LL_RCC_PLL_Enable();
-  LL_RCC_PLL_EnableDomain_SYS();
-  while(LL_RCC_PLL_IsReady() != 1)
-  {
-  };
-
-  /* Sysclk activation on the main PLL */
-  LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
-  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL);
-  while(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_PLL)
-  {
-  };
-
-  /* Set APB1 & APB2 prescaler*/
-  LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
-  LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_1);
-
-  /* Set systick to 1ms in using frequency set to 80MHz */
-  /* This frequency can be calculated through LL RCC macro */
-  /* ex: __LL_RCC_CALC_PLLCLK_FREQ(__LL_RCC_CALC_MSI_FREQ(LL_RCC_MSIRANGESEL_RUN, LL_RCC_MSIRANGE_6),
-                                  LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2)*/
-  LL_Init1msTick(80000000);
-
-  /* Update CMSIS variable (which can be updated also through SystemCoreClockUpdate function) */
-  LL_SetSystemCoreClock(80000000);
-}
-
-static void MGT_EnterStopMode2(void)
-{
-    LL_PWR_SetPowerMode(LL_PWR_MODE_STOP2); /* Enter STOP 2 mode */
-    LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
-    __WFI();/* Request Wait For Interrupt */
 }
 
 void MGT_Task(void)
