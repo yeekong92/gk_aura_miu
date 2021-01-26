@@ -114,8 +114,12 @@ void Error_Handler(void);
 #define RS_TAMPER_GPIO_Port GPIOB
 #define COMP2_INP_CH2_Pin GPIO_PIN_4
 #define COMP2_INP_CH2_GPIO_Port GPIOB
+#define LPTIM1_IN1_Pin GPIO_PIN_5
+#define LPTIM1_IN1_GPIO_Port GPIOB
 #define PWR_EN_Pin GPIO_PIN_6
 #define PWR_EN_GPIO_Port GPIOB
+#define LPTIM1_IN2_Pin GPIO_PIN_7
+#define LPTIM1_IN2_GPIO_Port GPIOB
 #define NB_RESET_Pin GPIO_PIN_3
 #define NB_RESET_GPIO_Port GPIOH
 #define I2C1_SCL_Pin GPIO_PIN_8

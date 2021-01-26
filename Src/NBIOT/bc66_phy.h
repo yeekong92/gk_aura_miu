@@ -64,6 +64,7 @@ void BC66_PHY_Init(void);
 void BC66_PHY_InitBaudrate(uint32_t _baudrate);
 void BC66_PHY_SetRxTxPinOD(bool _rxPin, bool _txPin);
 void BC66_PHY_PowerPin(uint8_t _state);
+void BC66_PHY_PowerBypassPin(uint8_t _state);
 void BC66_PHY_PowerSignalPin(uint8_t _state);
 void BC66_PHY_ResetPin(uint8_t _state);
 void BC66_PHY_PSMPin(uint8_t _state);

@@ -308,6 +308,7 @@ void MGT_Task(void)
 			&&(false== LOGGER_KeepAwake())
 			&&(false== NFCTAG_KeepAwake())
 			&&(false== MSG_KeepAwake())
+			&&(false== DBG_KeepAwake())
 		)
 	{
 		uint32_t _timestamp= MGT_GetTick();

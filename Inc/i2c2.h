@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-#define I2C2_CFG_TIMING	0x00000708/* 0x00000708 for 100K */
+#define I2C2_CFG_TIMING	0x00000E14/* 0x00000708 for 100K */
 
 HAL_StatusTypeDef I2C2_Init(void);
 HAL_StatusTypeDef I2C2_DeInit(void);

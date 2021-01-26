@@ -34,14 +34,90 @@ static ErrorStatus SLS32AIA_Register_Write(uint8_t _reg, uint8_t *_pBuffer, uint
 	return SUCCESS;
 }
 
+//static ErrorStatus SLS32AIA_Register_Read(uint8_t _reg, uint8_t *_pBuffer, uint16_t _size)
+//{
+//	if(HAL_OK!= I2C2_MemRead(SLS32AIA_CFG_I2C_ADDRESS, (uint16_t)_reg, I2C_MEMADD_SIZE_8BIT, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+//	{
+//		if(HAL_OK!= I2C2_MemRead(SLS32AIA_CFG_I2C_ADDRESS, (uint16_t)_reg, I2C_MEMADD_SIZE_8BIT, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+//		{
+//			if(HAL_OK!= I2C2_MemRead(SLS32AIA_CFG_I2C_ADDRESS, (uint16_t)_reg, I2C_MEMADD_SIZE_8BIT, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+//			{
+////				I2C2_DeInit();
+////				I2C2_Init();
+//				return ERROR;
+//			}
+//		}
+//	}
+//
+//	return SUCCESS;
+//}
+
 static ErrorStatus SLS32AIA_Register_Read(uint8_t _reg, uint8_t *_pBuffer, uint16_t _size)
 {
-	if(HAL_OK!= I2C2_MemRead(SLS32AIA_CFG_I2C_ADDRESS, (uint16_t)_reg, I2C_MEMADD_SIZE_8BIT, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+	if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 	{
-		if(HAL_OK!= I2C2_MemRead(SLS32AIA_CFG_I2C_ADDRESS, (uint16_t)_reg, I2C_MEMADD_SIZE_8BIT, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+		DBG_PrintLine("I2C2_Write FAILED 1/r/n");
+		if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 		{
-			if(HAL_OK!= I2C2_MemRead(SLS32AIA_CFG_I2C_ADDRESS, (uint16_t)_reg, I2C_MEMADD_SIZE_8BIT, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+			DBG_PrintLine("I2C2_Write FAILED 2/r/n");
+			if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 			{
+				DBG_PrintLine("I2C2_Write FAILED 3/r/n");
+//				I2C2_DeInit();
+//				I2C2_Init();
+//				return ERROR;
+				if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+				{
+					DBG_PrintLine("I2C2_Write FAILED 4/r/n");
+	//				I2C2_DeInit();
+	//				I2C2_Init();
+	//				return ERROR;
+					if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+					{
+		//				I2C2_DeInit();
+		//				I2C2_Init();
+		//				return ERROR;
+						if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+						{
+			//				I2C2_DeInit();
+			//				I2C2_Init();
+			//				return ERROR;
+							if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+							{
+				//				I2C2_DeInit();
+				//				I2C2_Init();
+				//				return ERROR;
+								if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+								{
+					//				I2C2_DeInit();
+					//				I2C2_Init();
+					//				return ERROR;
+									if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+									{
+						//				I2C2_DeInit();
+						//				I2C2_Init();
+						//				return ERROR;
+
+										DBG_PrintLine("I2C2_Write FAILED/r/n");
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if(HAL_OK!= I2C2_Read(SLS32AIA_CFG_I2C_ADDRESS, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+	{
+		DBG_PrintLine("I2C2_Read FAILED 1/r/n");
+		if(HAL_OK!= I2C2_Read(SLS32AIA_CFG_I2C_ADDRESS, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+		{
+			DBG_PrintLine("I2C2_Read FAILED 2/r/n");
+			if(HAL_OK!= I2C2_Read(SLS32AIA_CFG_I2C_ADDRESS, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
+			{
+				DBG_PrintLine("I2C2_Read FAILED/r/n");
 				I2C2_DeInit();
 				I2C2_Init();
 				return ERROR;
@@ -49,6 +125,7 @@ static ErrorStatus SLS32AIA_Register_Read(uint8_t _reg, uint8_t *_pBuffer, uint1
 		}
 	}
 
+	DBG_PrintLine("I2C2_Write read SUCCESS/r/n");
 	return SUCCESS;
 }
 
@@ -78,20 +155,21 @@ void SLS32AIA_Reset(void)
 
 void SLS32AIA_Init(void)
 {
+	IOCTRL_SEReset_Init(true);
 	IOCTRL_SEOnOff_Init(false);
 	IOCTRL_SEOnOff_Enable(true);
-	IOCTRL_SEReset_Init(true);
 	I2C2_Init();
 
 	SLS32AIA_Reset();
 
 	uint16_t _value= 0x0f;
-	SLS32AIA_Register_ReadSingle(0x83, &_value);
+	SLS32AIA_Register_ReadSingle(0x82, &_value);
+	SLS32AIA_Register_ReadSingle(0x82, &_value);
 }
 
 void SLS32AIA_Task(void)
 {
-
+	I2C2_Task();
 }
 
 bool SLS32AIA_KeepAwake(void)

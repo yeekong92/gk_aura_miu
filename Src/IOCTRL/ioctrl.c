@@ -90,6 +90,32 @@ void IOCTRL_RadioPower_Enable(bool _enable)
 	}
 }
 
+void IOCTRL_RadioPowerBypass_Init(bool _enable)
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct;
+
+	MGT_EnablePortClock(NB_PWR_BYPASS_GPIO_Port);
+	IOCTRL_RadioPowerBypass_Enable(_enable);
+	GPIO_InitStruct.Pin = NB_PWR_BYPASS_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LL_GPIO_Init(NB_PWR_BYPASS_GPIO_Port, &GPIO_InitStruct);
+}
+
+void IOCTRL_RadioPowerBypass_Enable(bool _enable)
+{
+	if(true== _enable)
+	{
+		LL_GPIO_SetOutputPin(NB_PWR_BYPASS_GPIO_Port, NB_PWR_BYPASS_Pin);
+	}
+	else
+	{
+		LL_GPIO_ResetOutputPin(NB_PWR_BYPASS_GPIO_Port, NB_PWR_BYPASS_Pin);
+	}
+}
+
 void IOCTRL_RadioPowerSignal_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
@@ -213,7 +239,7 @@ void IOCTRL_SEOnOff_Init(bool _enable)
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
 	MGT_EnablePortClock(VBATT_ADC_GPIO_Port);
-	IOCTRL_RadioReset_Enable(_enable);
+	IOCTRL_SEOnOff_Enable(_enable);
 	GPIO_InitStruct.Pin = VBATT_ADC_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
@@ -239,7 +265,7 @@ void IOCTRL_SEReset_Init(bool _enable)
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
 	MGT_EnablePortClock(DAC1_OUT1_GPIO_Port);
-	IOCTRL_RadioReset_Enable(_enable);
+	IOCTRL_SEReset_Enable(_enable);
 	GPIO_InitStruct.Pin = DAC1_OUT1_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;

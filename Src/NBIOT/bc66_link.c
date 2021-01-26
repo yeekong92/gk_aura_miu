@@ -134,6 +134,7 @@ void BC66_LINK_Init(void)
 	BC66_PHY_Init();
 	BC66_PHY_SetRxTxPinOD(true, true);
 	BC66_PHY_PowerPin(0);
+	BC66_PHY_PowerBypassPin(0);
 	BC66_PHY_PowerSignalPin(0);
 	BC66_PHY_ResetPin(0);
 	BC66_LINK_StatusInit();
@@ -944,6 +945,7 @@ uint8_t BC66_LINK_GetRssi(void)
 void BC66_LINK_TurnOff(void)
 {
 	BC66_PHY_PowerPin(0);
+	BC66_PHY_PowerBypassPin(0);
 	BC66_PHY_PowerSignalPin(0);
 	BC66_PHY_ResetPin(0);
 }
@@ -951,6 +953,7 @@ void BC66_LINK_TurnOff(void)
 void BC66_LINK_TurnOn(void)
 {
 	BC66_PHY_PowerPin(1);
+	BC66_PHY_PowerBypassPin(1);
 	BC66_PHY_PowerSignalPin(1);
 	BC66_PHY_ResetPin(1);
 }

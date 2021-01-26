@@ -21,7 +21,7 @@ HAL_StatusTypeDef I2C1_Init(void)
 		  GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 		  GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
 		  GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
-		  GPIO_InitStruct.Pull= LL_GPIO_PULL_UP;
+		  GPIO_InitStruct.Pull= LL_GPIO_PULL_NO;
 		  GPIO_InitStruct.Alternate= LL_GPIO_AF_4;
 		  LL_GPIO_Init(I2C1_SDA_GPIO_Port, &GPIO_InitStruct);
 
@@ -30,14 +30,14 @@ HAL_StatusTypeDef I2C1_Init(void)
 		  GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 		  GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
 		  GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
-		  GPIO_InitStruct.Pull= LL_GPIO_PULL_UP;
+		  GPIO_InitStruct.Pull= LL_GPIO_PULL_NO;
 		  GPIO_InitStruct.Alternate= LL_GPIO_AF_4;
 		  LL_GPIO_Init(I2C1_SCL_GPIO_Port, &GPIO_InitStruct);
 
 	    /* I2C1 clock enable */
 	    __HAL_RCC_I2C1_CLK_ENABLE();
-	    __HAL_RCC_I2C1_FORCE_RESET( );//TODO necessary? added cos of nucleo board
-	    __HAL_RCC_I2C1_RELEASE_RESET( );//TODO necessary? added cos of nucleo board
+	    __HAL_RCC_I2C1_FORCE_RESET();//TODO necessary? added cos of nucleo board
+	    __HAL_RCC_I2C1_RELEASE_RESET();//TODO necessary? added cos of nucleo board
 		eHi2c1.Instance= I2C1;
 		eHi2c1.Init.Timing= I2C1_CFG_TIMING;
 		eHi2c1.Init.OwnAddress1= 0;

@@ -22,6 +22,7 @@ int main(void)
 	CFG_Load(&config);
 	CFG_Store(&config);
 	MGT_Init();
+	SLS32AIA_Init();
 	PULSECNTR_Init(TRACSENS);
 	PULSECNTR_Start();
 	DBG_Init();
@@ -32,8 +33,8 @@ int main(void)
 	IOCTRL_MainPower_Init(false);
 	IOCTRL_MainPower_Enable(true);
 	RTC_Init();
-	IOCTRL_RadioPSM_Init(false, IOCTRL_RadioPSMPin_RTCOUT);
-	IOCTRL_RadioPSM_Enable(true, IOCTRL_RadioPSMPin_RTCOUT);
+	//IOCTRL_RadioPSM_Init(false, IOCTRL_RadioPSMPin_RTCOUT);
+	//IOCTRL_RadioPSM_Enable(true, IOCTRL_RadioPSMPin_RTCOUT);
 
 	SECURE_InitKey(0, config.system.key0, 16);
 	SECURE_InitKey(1, config.system.key1, 16);
@@ -44,13 +45,12 @@ int main(void)
 	DBG_Print("Running in Main. \r\n");
 
 
-	SLS32AIA_Init();
 	LOGGER_Init();
 
 	while( 3)
 	{
 		PULSECNTR_Task();
-		//BC66_LINK_Task();
+		BC66_LINK_Task();
 		DBG_Task();
 		SENSOR_Task();
 		LOGGER_Task();

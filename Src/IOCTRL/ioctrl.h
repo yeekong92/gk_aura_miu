@@ -31,6 +31,8 @@ void IOCTRL_NFCPower_Enable(bool _enable);
 bool IOCTRL_NFCPower_IsEnable(void);
 void IOCTRL_RadioPower_Init(bool _enable);
 void IOCTRL_RadioPower_Enable(bool _enable);
+void IOCTRL_RadioPowerBypass_Init(bool _enable);
+void IOCTRL_RadioPowerBypass_Enable(bool _enable);
 void IOCTRL_RadioPowerSignal_Init(bool _enable);
 void IOCTRL_RadioPowerSignal_Enable(bool _enable);
 void IOCTRL_RadioReset_Init(bool _enable);
