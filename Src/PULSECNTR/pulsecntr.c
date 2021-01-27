@@ -248,7 +248,7 @@ void PULSECNTR_Task(void)
 		DBG_Print("\r\n------------------------------------\r\n");
 		DBG_Print("-------------- Pulse: %d .\r\n", PULSECNTR_Value());
 		DBG_Print("------------------------------------\r\n");
-		MGT_Sleep(Pulse_Cntr_TaskId, 3000);
+		MGT_Sleep(Pulse_Cntr_TaskId, 20000);
 	}
 
 }

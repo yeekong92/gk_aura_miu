@@ -137,7 +137,7 @@ Config_TypeDef config= {
 		.nbiot.waitCereg2= false, /*don't wait fro network search*/
 		.nbiot.waitCereg4= false, /*don't wait fro network search*/
 		.nbiot.lateReplyTimeout= 0,
-		.nbiot.maximumCSQRetry= 15,
+		.nbiot.maximumCSQRetry= 0xffff,//15,
 		.nbiot.delayBetweenCSQ= 1,
 		.nbiot.rrcDroppedDelay= 4,
 

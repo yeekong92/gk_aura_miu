@@ -93,8 +93,8 @@ static void MGT_InitMCU(void)
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
-	MGT_InitGPIO();
-	MGT_InitPower();
+	//MGT_InitGPIO();
+	//MGT_InitPower();
 
 	/* Configure the system clock */
 	MGT_ConfigSystemClock();
@@ -139,7 +139,7 @@ static void MGT_InitStopMode(void)
 {
 	//LL_DBGMCU_EnableDBGStopMode();
 	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
-	LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
+	//LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
 }
 
 static void MGT_EnterStopMode2(void)

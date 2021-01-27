@@ -100,7 +100,7 @@ void SENSOR_Task(void)
 		DBG_Print("-------------- IntTemp: %d C, ExtTemp: %d C.\r\n", (int32_t)TEMPSENSOR_Read(Internal), (int32_t)TEMPSENSOR_Read(External));
 		DBG_Print("-------------- X: %u , Y: %u , Z: %u .\r\n", _x, _y, _z);
 		DBG_Print("------------------------------------\r\n");
-		MGT_Sleep(Sensor_TaskId, 3000);
+		MGT_Sleep(Sensor_TaskId, 20000);
 	}
 }
 

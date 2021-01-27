@@ -720,6 +720,11 @@ void BC66_LINK_LowLevelTask(void)
 		case 8:
 			BC66_PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			BC66_PHY_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
+			sBC66Link.state= 9;
+			break;
+
+		case 9:
+			BC66_PHY_TxRxJob("AT+QLEDMODE=1\r\n", 2, rx_OK, 5, 2);
 			sBC66Link.state= 10;
 			break;
 
