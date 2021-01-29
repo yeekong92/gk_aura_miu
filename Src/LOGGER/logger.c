@@ -404,7 +404,7 @@ void LOGGER_Init(void)
 {
 	M95M01_Init();
 	LOGGER_Test();
-	LOGGER_ConfigureLogTickStart(true, true);
+	//LOGGER_ConfigureLogTickStart(true, true);
 }
 
 void LOGGER_Task(void)

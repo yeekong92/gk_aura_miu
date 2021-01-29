@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "dbg.h"
 
 void DBG_Putc(void* _p, char _c);
@@ -27,8 +28,8 @@ void DBG_Init(void)
 	GPIO_InitStruct.Pin= USART1_TX_Pin;
 	GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
-	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
-	GPIO_InitStruct.Pull= LL_GPIO_PULL_UP;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull= LL_GPIO_PULL_NO;
 	GPIO_InitStruct.Alternate= LL_GPIO_AF_7;
 	LL_GPIO_Init(USART1_TX_GPIO_Port, &GPIO_InitStruct);
 
@@ -77,15 +78,15 @@ void DBG_Task(void)
 		}
 		else
 		{
-//			if(true== MGT_IsAwake(Dbg_TaskId))
-//			{
-//				_timestamp2= MGT_GetTick();
-//				_timestamp3= _timestamp2-_timestamp;
-//				DBG_Print("DBG Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
-//				MGT_Sleep(Dbg_TaskId, ticks);
-//				ticks+= 10000;
-//				_timestamp= MGT_GetTick();
-//			}
+			if(true== MGT_IsAwake(Dbg_TaskId))
+			{
+				_timestamp2= MGT_GetTick();
+				_timestamp3= _timestamp2-_timestamp;
+				DBG_Print("DBG Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+				MGT_Sleep(Dbg_TaskId, ticks);
+				ticks+= 1000;
+				_timestamp= MGT_GetTick();
+			}
 		}
 	}
 }

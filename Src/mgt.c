@@ -93,8 +93,8 @@ static void MGT_InitMCU(void)
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
-	//MGT_InitGPIO();
-	//MGT_InitPower();
+	MGT_InitGPIO();
+	MGT_InitPower();
 
 	/* Configure the system clock */
 	MGT_ConfigSystemClock();
@@ -129,17 +129,19 @@ static void MGT_InitPower(void)
 {
 	IOCTRL_MainPower_Init(true);
 
-	//IOCTRL_NFCPower_Init(false);
 	IOCTRL_RadioPower_Init(false);
-	//IOCTRL_RadioPowerBypass_Init(false);
+	IOCTRL_RadioPowerBypass_Init(true);
+	//IOCTRL_NFCPower_Init(false);
 	//IOCTRL_SEOnOff_Init(false);
 }
 
 static void MGT_InitStopMode(void)
 {
-	//LL_DBGMCU_EnableDBGStopMode();
+	//LL_DBGMCU_DisableDBGStopMode();
+	//LL_DBGMCU_APB1_GRP1_UnFreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
+	LL_DBGMCU_EnableDBGStopMode();
 	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
-	//LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
+	LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
 }
 
 static void MGT_EnterStopMode2(void)
@@ -250,7 +252,15 @@ static void MGT_ConfigSystemClock(void)
 
 void MGT_Task(void)
 {
-	if( 	  (false== PULSECNTR_KeepAwake())
+	/*Extra awake cycle is needed because KeepAwake and Task are called independently.
+	 * KeepAwake might already approved sleep condition but Task might just finish sleep inhibited job and switching to next job.
+	 * We want to give the Task to check for next job before we sleep.*/
+
+	static uint8_t _extraCycle= MGT_CFG_EXTRA_AWAKE_CYCLE;
+
+	if(
+			(0== _extraCycle--)
+			&&(false== PULSECNTR_KeepAwake())
 			&&(false== BC66_LINK_KeepAwake())
 			&&(false== SENSOR_KeepAwake())
 			&&(false== LOGGER_KeepAwake())
@@ -260,10 +270,13 @@ void MGT_Task(void)
 		)
 	{
 		uint32_t _timestamp= MGT_GetTick();
+
 		MGT_EnterStopMode2();
+		_extraCycle= MGT_CFG_EXTRA_AWAKE_CYCLE;
+
 		uint32_t _timestamp2= MGT_GetTick();
 		uint32_t _timestamp3= _timestamp2-_timestamp;
-		//DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+		DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 	}
 }
 
@@ -279,7 +292,7 @@ bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId)
 
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 {
-	//DBG_Print("%d Request sleep for %d ms.\r\n", _taskId, _periodMs);
+	DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
 	LPTIM2_Sleep(_taskId, _periodMs);
 }
 
@@ -311,6 +324,67 @@ void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort)
 			LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOH);
 			break;
 	}
+}
+
+const char* MGT_GetTaskIdName(MGT_TaskIDTypeDef _taskId)
+{
+	 switch(_taskId)
+	 {
+		 case NoTask_TaskId:
+			 return "NoTask";
+			 break;
+		case M95M01_TaskId:
+			 return "M95M01";
+			 break;
+		case BC66_Phy_TaskId:
+			 return "BC66_Phy";
+			 break;
+		case BC66_Link_TaskId:
+			 return "BC66_Link";
+			 break;
+		case Pulse_Cntr_TaskId:
+			 return "Pulse_Cntr";
+			 break;
+		case Exti_TaskId:
+			 return "Exti";
+			 break;
+		case Meter_Log_TaskId:
+			 return "Meter_Log";
+			 break;
+		case Nbiot_TaskId:
+			 return "Nbiot";
+			 break;
+		case Nbiot_MsgReply_SubTaskId:
+			 return "Nbiot_MsgReply";
+			 break;
+		case Nfc_TaskId:
+			 return "Nfc";
+			 break;
+		case Rtc_TaskId:
+			 return "Rtc";
+			 break;
+		case Msg_TaskId:
+			 return "Msg";
+			 break;
+		case Wmbus_TaskId:
+			 return "Wmbus";
+			 break;
+		case Dbg_TaskId:
+			 return "Dbg";
+			 break;
+		case Sensor_TaskId:
+			 return "Sensor";
+			 break;
+		case McuAdc_TaskId:
+			 return "McuAdc";
+			 break;
+		case MAX_TASKID:
+			 return "MAX";
+			 break;
+		default:
+			 return "";
+			 break;
+	 }
 }
 
 void MGT_FailureHandler(void)

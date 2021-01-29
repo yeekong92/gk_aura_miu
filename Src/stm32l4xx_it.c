@@ -125,24 +125,27 @@ void LPTIM1_IRQHandler(void)/*This function handles LPTIM1 interrupt request.*/
 	{
 		LL_LPTIM_ClearFLAG_CMPM(LPTIM1);
 		LPTIM1_CompareCallback();
-	}
+		DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_CMPM------ \r\n");	}
 
 	if(1== LL_LPTIM_IsActiveFlag_ARRM(LPTIM1))
 	{
 		LL_LPTIM_ClearFLAG_ARRM(LPTIM1);
 		LPTIM1_AutoReloadMatchCallback();
+		DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_ARRM------ \r\n");
 	}
 
 	if(1== LL_LPTIM_IsActiveFlag_UP(LPTIM1))
 	{
 		LL_LPTIM_ClearFlag_UP(LPTIM1);
 		LPTIM1_CounterChangedToUpCallback();
+		DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_UP------ \r\n");
 	}
 
 	if(1== LL_LPTIM_IsActiveFlag_DOWN(LPTIM1))
 	{
 		LL_LPTIM_ClearFlag_DOWN(LPTIM1);
 		LPTIM1_CounterChangedToDownCallback();
+		DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_DOWN------ \r\n");
 	}
 }
 

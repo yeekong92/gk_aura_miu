@@ -13,6 +13,7 @@
 #include "nfctag.h"
 #include "bc66_link.h"
 #include "security.h"
+#include "msg.h"
 
 int main(void)
 {
@@ -24,15 +25,13 @@ int main(void)
 	MGT_Init();
 
 
-
-
 	SLS32AIA_Init();
 	PULSECNTR_Init(TRACSENS);
 	PULSECNTR_Start();
 	DBG_Init();
-	SENSOR_Init();
+	//SENSOR_Init();
 	NFCTAG_Init();
-	BC66_LINK_Init();
+	//BC66_LINK_Init();
 
 	RTC_Init();
 
@@ -48,46 +47,24 @@ int main(void)
 	LOGGER_Init();
 
 
-	IOCTRL_MainPower_Init(true);
-	IOCTRL_MainPower_Enable(true);
+	//IOCTRL_MainPower_Enable(true);
 
 	while( 3)
 	{
 		PULSECNTR_Task();
-		BC66_LINK_Task();
-		SENSOR_Task();
+		//BC66_LINK_Task();
+		//SENSOR_Task();
 		LOGGER_Task();
 		NFCTAG_Task();
 		MSG_Task();
 		DBG_Task();
-		//MGT_Task();
+		MGT_Task();
 	}
 }
 
 
-//M95M01_Init();//SPI_Init();
-//
-//uint8_t buffer[256];
-///* fetch the logs from eeprom*/
-//M95M01_ReadJob(
-//	M95M01_PARTITION_RADIOLOG,
-//	(uint8_t *) buffer,
-//		16,
-//		0,
-//	5);//TODO: scrutinize this timeout value
-//
-//do
-//{
-//	M95M01_Job();
-//}while(M95M01_STATUS_BUSY== M95M01_GetJobStatus());
-
-
 void Error_Handler(void)
 {
-  /* USER CODE BEGIN Error_Handler_Debug */
-  /* User can add his own implementation to report the HAL error return state */
-
-  /* USER CODE END Error_Handler_Debug */
 }
 
 #ifdef  USE_FULL_ASSERT

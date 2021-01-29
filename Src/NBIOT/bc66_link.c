@@ -724,7 +724,7 @@ void BC66_LINK_LowLevelTask(void)
 			break;
 
 		case 9:
-			BC66_PHY_TxRxJob("AT+QLEDMODE=1\r\n", 2, rx_OK, 5, 2);
+			BC66_PHY_TxRxJob("AT+QLEDMODE=1\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.state= 10;
 			break;
 

@@ -37,6 +37,7 @@ typedef struct
 	uint32_t sleepPeriod;
 }MGT_TaskInfoTypeDef;
 
+#define MGT_CFGLPTIM2_PRIORITY		 		1
 #define MGT_CFG_PULSE_CNTR_PRIORITY 		1
 #define MGT_CFG_EXTI_PRIORITY 				2
 #define MGT_CFG_SENSOR_PRIORITY 			2
@@ -46,7 +47,9 @@ typedef struct
 #define MGT_CFG_WMBUS_PRIORITY				2
 #define MGT_CFG_NFC_PRIORITY 				2
 #define MGT_CFG_RTC_PRIORITY 				1
-#define MGT_CFG_SYSTIC_PRIORITY 			0
+#define MGT_CFG_SYSTIC_PRIORITY 			1
+
+#define MGT_CFG_EXTRA_AWAKE_CYCLE 			1
 
 extern MGT_TaskInfoTypeDef pMGT_TaskInfo[MAX_TASKID];
 
@@ -58,6 +61,7 @@ bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId);
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
 void MGT_Delay(uint32_t _periodMs);
 void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort);
+const char* MGT_GetTaskIdName(MGT_TaskIDTypeDef _taskId);
 void MGT_FailureHandler(void);
 
 #endif /* INC_MGT_H_ */
