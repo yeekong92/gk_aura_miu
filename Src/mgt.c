@@ -83,7 +83,7 @@ void MGT_PreInit(void)
 
 void MGT_Init(void)
 {
-	LPTIM2_Init();
+	RTC_WKUP_Init();
 }
 
 static void MGT_InitMCU(void)
@@ -103,18 +103,8 @@ static void MGT_InitMCU(void)
 static void MGT_InitGPIO(void)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
-	GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
 	GPIO_InitStruct.Mode= LL_GPIO_MODE_ANALOG;
 	GPIO_InitStruct.Pull= LL_GPIO_PULL_NO;
-
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
-	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOC);
-	LL_GPIO_Init(GPIOC, &GPIO_InitStruct);
-
-	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOH);
-	LL_GPIO_Init(GPIOH, &GPIO_InitStruct);
 
 	/*except debug swdio(a13) and swclk(a14)*/
 	GPIO_InitStruct.Pin= (	LL_GPIO_PIN_0| LL_GPIO_PIN_1| LL_GPIO_PIN_2| LL_GPIO_PIN_3| LL_GPIO_PIN_4|
@@ -123,6 +113,20 @@ static void MGT_InitGPIO(void)
 	//GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
 	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
 	LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+	GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
+	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+	/*except debug LSE pins. Port C only have 3 pins*/
+	GPIO_InitStruct.Pin= LL_GPIO_PIN_13;
+	//GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOC);
+	LL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+	GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOH);
+	LL_GPIO_Init(GPIOH, &GPIO_InitStruct);
 }
 
 static void MGT_InitPower(void)
@@ -130,7 +134,7 @@ static void MGT_InitPower(void)
 	IOCTRL_MainPower_Init(true);
 
 	IOCTRL_RadioPower_Init(false);
-	IOCTRL_RadioPowerBypass_Init(true);
+	//IOCTRL_RadioPowerBypass_Init(true);
 	//IOCTRL_NFCPower_Init(false);
 	//IOCTRL_SEOnOff_Init(false);
 }
@@ -138,10 +142,10 @@ static void MGT_InitPower(void)
 static void MGT_InitStopMode(void)
 {
 	//LL_DBGMCU_DisableDBGStopMode();
-	//LL_DBGMCU_APB1_GRP1_UnFreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
+	//LL_DBGMCU_APB1_GRP1_UnFreezePeriph(LL_DBGMCU_APB1_GRP1_LPTIM1_STOP);
 	LL_DBGMCU_EnableDBGStopMode();
-	LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
-	LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
+	//LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
+	//LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
 }
 
 static void MGT_EnterStopMode2(void)
@@ -282,18 +286,18 @@ void MGT_Task(void)
 
 uint32_t MGT_GetTick()
 {
-	return LPTIM2_GetTick();
+	return RTC_GetTick_Milisecond();
 }
 
 bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId)
 {
-	return LPTIM2_IsAwake(_taskId);
+	return RTC_WKUP_IsAwake(_taskId);
 }
 
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 {
 	DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
-	LPTIM2_Sleep(_taskId, _periodMs);
+	RTC_WKUP_Sleep(_taskId, _periodMs);
 }
 
 void MGT_Delay(uint32_t _periodMs)

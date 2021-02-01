@@ -25,12 +25,12 @@ int main(void)
 	MGT_Init();
 
 
-	SLS32AIA_Init();
-	PULSECNTR_Init(TRACSENS);
-	PULSECNTR_Start();
+	//SLS32AIA_Init();
+	//PULSECNTR_Init(TRACSENS);
+	//PULSECNTR_Start();
 	DBG_Init();
-	//SENSOR_Init();
 	NFCTAG_Init();
+	//SENSOR_Init();
 	//BC66_LINK_Init();
 
 	RTC_Init();
@@ -44,19 +44,19 @@ int main(void)
 	DBG_Print("Running in Main. \r\n");
 
 
-	LOGGER_Init();
+	//LOGGER_Init();
 
 
-	//IOCTRL_MainPower_Enable(true);
+	IOCTRL_MainPower_Enable(true);
 
 	while( 3)
 	{
-		PULSECNTR_Task();
-		//BC66_LINK_Task();
-		//SENSOR_Task();
-		LOGGER_Task();
+		//PULSECNTR_Task();
+		//LOGGER_Task();
 		NFCTAG_Task();
 		MSG_Task();
+		//SENSOR_Task();
+		//BC66_LINK_Task();
 		DBG_Task();
 		MGT_Task();
 	}

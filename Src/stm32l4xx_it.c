@@ -190,15 +190,10 @@ void RTC_WKUP_IRQHandler(void)/*This function handles RTC_WKUP interrupt request
   if(LL_RTC_IsActiveFlag_WUT(RTC) == 1)
   {
     LL_RTC_ClearFlag_WUT(RTC); /* Reset Wake up flag */
-    LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_20);/* clear exti line 20 flag */
 
     RTC_WKUP_EventCallback();
   }
-  else
-  {
-    /* Disable RTC_IRQn */
-    NVIC_DisableIRQ(RTC_WKUP_IRQn);
-  }
+  LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_20);/* clear exti line 20 flag */
 }
 
 
