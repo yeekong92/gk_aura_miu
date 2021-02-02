@@ -1,0 +1,120 @@
+/*
+ * rtcwkup.c
+ *
+ *  Created on: 2 Feb 2021
+ *      Author: muhammad.ahmad@georgekent.net
+ */
+
+#include "common.h"
+#include "rtcwkup.h"
+
+static void RTC_WKUP_SetMinPeriod(void);
+static void RTC_WKUP_SetMs(uint32_t _periodMs);
+static void RTC_WKUP_RequestAwakeTick(uint32_t _requestMs);
+
+__IO static uint64_t ulTickMultiplier= 0;//10518984(10 years of 30secs);
+__IO static uint32_t ulMinPeriod= 0;
+__IO static uint64_t ulCurrRequest= 0x10000;
+__IO static uint64_t ulCurrRequestTimestamp= 0;
+__IO static uint64_t ulNextRequest= 0x10000;
+
+void RTC_WKUP_Init(void)
+{
+	/*WKUP RTC interrupt Init */
+	LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_20);
+	LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_20);
+	NVIC_SetPriority(RTC_WKUP_IRQn, MGT_CFG_RTC_WKUP_PRIORITY);
+	NVIC_EnableIRQ(RTC_WKUP_IRQn);
+
+	RTC_WKUP_SetMinPeriod();
+}
+
+static void RTC_WKUP_SetMinPeriod(void)
+{
+	ulMinPeriod= RTC_GetTick_Milisecond();
+	ulCurrRequest= 0x1000UL;
+	RTC_WKUP_RequestAwakeTick(ulCurrRequest- 1);/*dummy request to activate the function call*/
+	ulMinPeriod= RTC_GetTick_Milisecond()- ulMinPeriod;
+	ulMinPeriod= (RTC_WKUP_CFG_MIN_PERIOD>= ulMinPeriod)? RTC_WKUP_CFG_MIN_PERIOD: ulMinPeriod;
+}
+
+static void RTC_WKUP_SetMs(uint32_t _periodMs)
+{
+	uint64_t _period= ((_periodMs* 32768UL)/ (16* 1000UL))- 1;
+	if(0xFFFF< _period)
+	{
+		_period= 0xFFFF;
+	}
+
+	LL_RTC_DisableWriteProtection(RTC);
+
+	LL_RTC_WAKEUP_Disable(RTC);/* Disable wake up timer to modify it */
+	while(1!= LL_RTC_IsActiveFlag_WUTW(RTC))/* Wait until it is allow to modify wake up reload value */
+	{
+	}
+	LL_RTC_WAKEUP_SetAutoReload(RTC, _period);
+	LL_RTC_WAKEUP_SetClock(RTC, LL_RTC_WAKEUPCLOCK_DIV_16);
+	/* Enable wake up counter and wake up interrupt */
+	LL_RTC_WAKEUP_Enable(RTC);
+	LL_RTC_EnableIT_WUT(RTC);
+	LL_RTC_ClearFlag_WUT(RTC);
+
+	LL_RTC_EnableWriteProtection(RTC);
+}
+
+static void RTC_WKUP_RequestAwakeTick(uint32_t _requestMs)
+{
+	uint64_t ulCurrRequestRemaining= (ulCurrRequest- (RTC_GetTick_Milisecond()- ulCurrRequestTimestamp));
+
+	if((_requestMs< ulCurrRequestRemaining)|| (ulMinPeriod>= ulCurrRequestRemaining))
+	{
+		ulCurrRequest= _requestMs;
+
+		RTC_WKUP_SetMs(ulCurrRequest);
+	}
+	else
+	{
+		if((_requestMs- ulCurrRequestRemaining)< ulNextRequest)
+		{
+			ulNextRequest= (_requestMs- ulCurrRequestRemaining);
+		}
+	}
+}
+
+bool RTC_WKUP_IsAwake(MGT_TaskIDTypeDef _taskId)
+{
+	uint64_t _currTick= RTC_GetTick_Milisecond();
+
+	if(_currTick>= (pMGT_TaskInfo[_taskId].sleepTimestamp+ pMGT_TaskInfo[_taskId].sleepPeriod))
+	{
+		return true;
+	}
+	else
+	{
+		RTC_WKUP_RequestAwakeTick(pMGT_TaskInfo[_taskId].sleepPeriod- (_currTick- pMGT_TaskInfo[_taskId].sleepTimestamp));
+	}
+	return false;
+}
+
+void RTC_WKUP_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
+{
+	pMGT_TaskInfo[_taskId].sleepTimestamp= RTC_GetTick_Milisecond();
+	pMGT_TaskInfo[_taskId].sleepPeriod= _periodMs;
+	(void)RTC_WKUP_IsAwake(_taskId); /*call once to initiate sleep*/
+}
+
+void RTC_WKUP_EventCallback(void)
+{
+	RTC_WKUP_Disable();
+	//DBG_Print("ulCurrRequest : %u, ulNextRequest : %u .\r\n", (uint32_t)ulCurrRequest, (uint32_t)ulNextRequest);
+	ulCurrRequest= ulNextRequest;
+	ulNextRequest= RTC_WKUP_CFG_DEFAULT_NEXT_REQUEST;
+	RTC_WKUP_SetMs(ulCurrRequest);
+}
+
+void RTC_WKUP_Disable(void)
+{
+	LL_RTC_DisableWriteProtection(RTC);/* needed as RTC registers are write protected */
+	LL_RTC_WAKEUP_Disable(RTC);
+	LL_RTC_EnableWriteProtection(RTC);
+}

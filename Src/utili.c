@@ -16,6 +16,11 @@
 //#include "transmission.h"
 #define tfp_sprintf(...)
 
+void RTC_ConfigureWakeupTimerInMs(uint32_t _period)
+{
+
+}
+
 void UTILI_Init(void)
 {
 	uint32_t _seed= 0;

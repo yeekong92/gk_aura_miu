@@ -35,6 +35,7 @@ void TRACSENS_Init(TRACSENS_Mode _mode)
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
     GPIO_InitStruct.Alternate = LL_GPIO_AF_1;
     LL_GPIO_Init(LPTIM1_IN1_GPIO_Port, &GPIO_InitStruct);
 
@@ -43,6 +44,7 @@ void TRACSENS_Init(TRACSENS_Mode _mode)
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
     GPIO_InitStruct.Alternate = LL_GPIO_AF_1;
     LL_GPIO_Init(LPTIM1_IN2_GPIO_Port, &GPIO_InitStruct);
 

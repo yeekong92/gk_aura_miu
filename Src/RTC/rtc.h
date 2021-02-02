@@ -27,12 +27,6 @@ typedef struct
   uint8_t date;
 }RTC_AlarmStartMarker_TypeDef;
 
-typedef struct
-{
-  uint32_t sleepTimestamp;
-  uint32_t sleepPeriod;
-}RTC_TaskSleepInfo_TypeDef;
-
 #define RTC_CFG_HOUR_FORMAT		LL_RTC_HOURFORMAT_24HOUR
 #define RTC_CFG_ASYNCH_PREDIV  	127//0
 #define RTC_CFG_SYNCH_PREDIV	255//32767
@@ -55,11 +49,9 @@ typedef struct
 #define RTC_CFG_NVIC_WKUP_PRIORITY		0x00
 
 void RTC_Init(void);
-void RTC_UpdateTime(uint8_t date,uint8_t month,uint8_t  year,uint8_t hour,uint8_t minute,uint8_t second);
-void RTC_ConfigureWakeupTimerInMs(uint32_t _period);
-void RTC_DisabaleWakeupTimer(void);
-void RTC_AlarmA_Enable(RTC_TickType_TypeDef _tickType, RTC_AlarmStartMarker_TypeDef _alarmStartMarker);
-uint32_t RTC_AlarmA_GetTick(void);
-void RTC_AlarmA_Disable(void);
+uint64_t RTC_GetTick_100us(void);
+uint64_t RTC_GetTick_Milisecond(void);
+void RTC_WaitSync(void);
+void RTC_UpdateDateTime(uint8_t date, uint8_t month, uint8_t  year, uint8_t hour, uint8_t minute, uint8_t second);
 
 #endif /* INC_RTC_H_ */

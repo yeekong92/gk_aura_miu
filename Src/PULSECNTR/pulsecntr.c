@@ -241,14 +241,14 @@ void PULSECNTR_Task(void)
 			break;
 	}
 
-	if(true== MGT_IsAwake(Pulse_Cntr_TaskId))
-	{
-		uint16_t _x, _y, _z;
-		DBG_Print("\r\n------------------------------------\r\n");
-		DBG_Print("-------------- Pulse: %d .\r\n", PULSECNTR_Value());
-		DBG_Print("------------------------------------\r\n");
-		MGT_Sleep(Pulse_Cntr_TaskId, 3000);
-	}
+//	if(true== MGT_IsAwake(Pulse_Cntr_TaskId))
+//	{
+//		uint16_t _x, _y, _z;
+//		DBG_Print("\r\n------------------------------------\r\n");
+//		DBG_Print("-------------- Pulse: %d .\r\n", PULSECNTR_Value());
+//		DBG_Print("------------------------------------\r\n");
+//		MGT_Sleep(Pulse_Cntr_TaskId, 3000);
+//	}
 
 }
 

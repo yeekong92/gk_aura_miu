@@ -5,6 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include "common.h"
 #include "spi1.h"
 #include "utili.h"
 

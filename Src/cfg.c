@@ -137,12 +137,13 @@ Config_TypeDef config= {
 		.nbiot.waitCereg2= false, /*don't wait fro network search*/
 		.nbiot.waitCereg4= false, /*don't wait fro network search*/
 		.nbiot.lateReplyTimeout= 0,
-		.nbiot.maximumCSQRetry= 0xffff,//15,
-		.nbiot.delayBetweenCSQ= 1,
+		.nbiot.maximumCSQRetry= 15,//15,
+		.nbiot.delayBetweenCSQ= 15,
 		.nbiot.rrcDroppedDelay= 4,
 
 		.pulseCntr.offsetPulse= 0,
 		.pulseCntr.lastPulse= 0,
+		.pulseCntr.literPerPulse= 0.25,
 
 		.pulseCntr.rate= 0,
 		.pulseCntr.slowRate= 0,

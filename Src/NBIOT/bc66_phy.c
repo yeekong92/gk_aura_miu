@@ -44,7 +44,7 @@ void BC66_PHY_Init(void)
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
 	IOCTRL_RadioPower_Init(false);
-	IOCTRL_RadioPowerBypass_Init(false);
+	IOCTRL_RadioPowerBypass_Init(true);
 	IOCTRL_RadioPowerSignal_Init(false);
 	IOCTRL_RadioReset_Init(false);
 	IOCTRL_RadioPSM_Init(false, IOCTRL_RadioPSMPin_NBIOT);

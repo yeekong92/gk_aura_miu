@@ -703,11 +703,12 @@ void BC66_LINK_LowLevelTask(void)
 
 		case 5:
 			BC66_PHY_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
-			sBC66Link.state= 0xFF04;
+			sBC66Link.state= 0xFF05;
 			break;
 
-		case 0xFF04:
-			BC66_PHY_TxRxJob("AT+QBANDSL=1,3,5,8,20\r\n", 1, rx_OK, 5, 2);
+		case 0xFF05:
+			BC66_PHY_TxRxJob("AT+QBANDSL=1,3,8,5,20\r\n", 1, rx_OK, 5, 2);/*Set B8,B5 and B20 as the preferred bands to be searched.*/
+			//BC66_PHY_TxRxJob("AT+QBANDSL=1,1,8\r\n", 1, rx_OK, 5, 2);/*Set B8bas the preferred band to be searched.*/
 			sBC66Link.state= 6;
 			break;
 
@@ -734,6 +735,11 @@ void BC66_LINK_LowLevelTask(void)
 
 		case 10:
 			BC66_PHY_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
+			sBC66Link.state= 0xFF10;
+			break;
+
+		case 0xFF10:
+			BC66_PHY_TxRxJob("AT+QNBIOTEVENT=1,1\r\n", 1, rx_OK, 5, 2);/*Enable the indication of PSM event*/
 			sBC66Link.state= 11;
 			break;
 
@@ -917,13 +923,16 @@ void BC66_LINK_LowLevelTask(void)
 
 		case 34:/*wait for automatic network registration*/
 			BC66_PHY_TxRxJob(NULL, 5, rx_OK, 8, 0);/*emulate delay*///TODO: determine delay
-			sBC66Link.state= 33;
+			sBC66Link.state= DISABLE_NBIOT;
 			break;
 
 		case DISABLE_NBIOT:
 			//BC66_LINK_Init();
 			BC66_PHY_SetRxTxPinOD(true, true);
-			sBC66Link.state= 34;
+			sBC66Link.state= 0xFFFF;
+			break;
+
+		case 0xFFFF:
 			break;
 
 		default:

@@ -13,6 +13,8 @@
 #include "logger.h"
 #include "nfctag.h"
 #include "pulsecntr.h"
+#include "rtc.h"
+#include "rtcwkup.h"
 
 static void MGT_InitMCU(void);
 static void MGT_InitStopMode(void);
@@ -110,7 +112,7 @@ static void MGT_InitGPIO(void)
 	GPIO_InitStruct.Pin= (	LL_GPIO_PIN_0| LL_GPIO_PIN_1| LL_GPIO_PIN_2| LL_GPIO_PIN_3| LL_GPIO_PIN_4|
 							LL_GPIO_PIN_5| LL_GPIO_PIN_6| LL_GPIO_PIN_7| LL_GPIO_PIN_8| LL_GPIO_PIN_9|
 							LL_GPIO_PIN_10|	LL_GPIO_PIN_11| LL_GPIO_PIN_12| LL_GPIO_PIN_15);
-	//GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
 	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
 	LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
@@ -141,9 +143,9 @@ static void MGT_InitPower(void)
 
 static void MGT_InitStopMode(void)
 {
-	//LL_DBGMCU_DisableDBGStopMode();
+	LL_DBGMCU_DisableDBGStopMode();
 	//LL_DBGMCU_APB1_GRP1_UnFreezePeriph(LL_DBGMCU_APB1_GRP1_LPTIM1_STOP);
-	LL_DBGMCU_EnableDBGStopMode();
+	//LL_DBGMCU_EnableDBGStopMode();
 	//LL_DBGMCU_APB1_GRP2_FreezePeriph(LL_DBGMCU_APB1_GRP2_LPTIM2_STOP);
 	//LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
 }
@@ -297,6 +299,16 @@ bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId)
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 {
 	DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
+	RTC_WKUP_Sleep(_taskId, _periodMs);
+}
+
+bool MGT_IsTimeout(MGT_TaskIDTypeDef _taskId)
+{
+	return RTC_WKUP_IsAwake(_taskId);
+}
+
+void MGT_SetTimeout(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
+{
 	RTC_WKUP_Sleep(_taskId, _periodMs);
 }
 

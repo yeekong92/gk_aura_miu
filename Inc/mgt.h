@@ -37,8 +37,8 @@ typedef struct
 	uint32_t sleepPeriod;
 }MGT_TaskInfoTypeDef;
 
-#define MGT_CFGLPTIM2_PRIORITY		 		1
-#define MGT_CFG_PULSE_CNTR_PRIORITY 		1
+#define MGT_CFG_LPTIM2_PRIORITY		 		1
+#define MGT_CFG_PULSE_CNTR_PRIORITY 		0
 #define MGT_CFG_EXTI_PRIORITY 				2
 #define MGT_CFG_SENSOR_PRIORITY 			2
 #define MGT_CFG_SENSOR_DMA_PRIORITY 		3/*ADC DMA priority must be lower than ADC itself*/
@@ -46,7 +46,8 @@ typedef struct
 #define MGT_CFG_NBIOT_PRIORITY	 			2
 #define MGT_CFG_WMBUS_PRIORITY				2
 #define MGT_CFG_NFC_PRIORITY 				2
-#define MGT_CFG_RTC_PRIORITY 				1
+#define MGT_CFG_RTC_ALARM_PRIORITY			1
+#define MGT_CFG_RTC_WKUP_PRIORITY			1
 #define MGT_CFG_SYSTIC_PRIORITY 			1
 
 #define MGT_CFG_EXTRA_AWAKE_CYCLE 			1
@@ -59,6 +60,8 @@ void MGT_Task(void);
 uint32_t MGT_GetTick();
 bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId);
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
+bool MGT_IsTimeout(MGT_TaskIDTypeDef _taskId);
+void MGT_SetTimeout(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
 void MGT_Delay(uint32_t _periodMs);
 void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort);
 const char* MGT_GetTaskIdName(MGT_TaskIDTypeDef _taskId);

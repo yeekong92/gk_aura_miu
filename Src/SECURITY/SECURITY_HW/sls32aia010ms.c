@@ -165,6 +165,8 @@ void SLS32AIA_Init(void)
 	uint16_t _value= 0x0f;
 	SLS32AIA_Register_ReadSingle(0x82, &_value);
 	SLS32AIA_Register_ReadSingle(0x82, &_value);
+
+	IOCTRL_SEOnOff_Enable(false);
 }
 
 void SLS32AIA_Task(void)

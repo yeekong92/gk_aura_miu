@@ -8,7 +8,9 @@
 #include "common.h"
 #include "msg.h"
 
+static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
 static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
+static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
 
 __IO static MSG_TypeDef	eMsgQueue[MSG_MAX_MSG_ARRAY];
 __IO static uint16_t 	ubMsgIndex= 0;
@@ -99,7 +101,7 @@ void MSG_Task(void)
 		switch(_reqPtr[MSG_TAG])
 		{
 			case FLASH_TAG:
-				//_status= MSG_FLASH_ProcessTlvs(&_reqPtr[MSG_VALUE], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
+				_status= MSG_FLASH_ProcessTlvs(&_reqPtr[MSG_VALUE], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
 				break;
 
 			case INFO_READ_TAG:
@@ -107,7 +109,7 @@ void MSG_Task(void)
 				break;
 
 			case INFO_WRITE_TAG:
-				//_status= MSG_INFO_WRITE_ProcessTlvs(&_reqPtr[MSG_VALUE], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
+				_status= MSG_INFO_WRITE_ProcessTlvs(&_reqPtr[MSG_VALUE], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
 				break;
 
 			case CMD_TAG:
@@ -154,6 +156,174 @@ void MSG_Task(void)
 	}
 }
 
+static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen)
+{
+	TLV_Typedef _tlv;
+	TLV_Typedef _respTlv;
+	uint16_t 	 _tlvsIndex= 0;
+	uint16_t     _respTlvsIndex= 0;
+	ErrorStatus  _status= SUCCESS;
+
+	static 	bool 							_ucFlashInitialized= false;
+	static 	bool 							_ucFlashErased= false;
+	__IO 	uint32_t 						_pulFlashBuffer[64];
+
+	while(_tlvsIndex< _TLVsBufferLen)
+	{
+		_tlv.tag= 		(_TLVsBuffer+ _tlvsIndex)[0];
+		_tlv.len= 		(_TLVsBuffer+ _tlvsIndex)[1];
+		_tlv.value=		(_TLVsBuffer+ _tlvsIndex)+ 2;
+		_respTlv.tag= 	 (_respTLVsBuffer+ _respTlvsIndex)[0]= _tlv.tag;
+		_respTlv.len= 	 (_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
+		_respTlv.value= (_respTLVsBuffer+ _respTlvsIndex)+ 2;
+
+		switch(_tlv.tag)
+		{
+			case FLASH_INIT_TAG:
+//				{
+//					FLASH_AdvOBProgramInitTypeDef 	_advConfig;
+//					HAL_FLASHEx_AdvOBGetConfig(&_advConfig);
+//					FLASH_If_Init();
+//					_ucFlashInitialized= true;
+//					uint32_t _addr= CFG_FLASH_BANK2_ADDRESS;
+//					memcpy(_respTlv.value, (uint8_t *)&(_addr), 4);
+//					_respTlv.value[4]= _advConfig.BootConfig;
+//					_respTlv.len= 5;
+//
+//					if(2== _tlv.len)
+//					{
+//						uint16_t _NoOfPageToErase;
+//						memcpy(&_NoOfPageToErase, &_tlv.value[0], 2);
+//						if(FLASHIF_OK== FLASH_If_ErasePage(CONFIG_FLASH_BANK2_ADDRESS, _NoOfPageToErase))
+//						{
+//							_ucFlashErased= true;
+//						}
+//						else
+//						{
+//							_status= ERROR;
+//						}
+//					}
+//				}
+				break;
+			case FLASH_WRITE_TAG:
+//				if(false== _ucFlashInitialized)
+//				{
+//					_status= ERROR;
+//				}
+//				else if(((4+ 128+ 2)!= _tlv.len)&& ((4+ 256+ 2)!= _tlv.len))
+//				{
+//					_status= ERROR;
+//				}
+//				else
+//				{
+//					uint32_t _noOfBytesToProgram= _tlv.len- (4+ 2);
+//					uint32_t _result;
+//					uint32_t _location;
+//					memcpy(&_location, _tlv.value, 4);
+//					if((_location+ _noOfBytesToProgram)> CFG_FLASH_BANK_CODE_SIZE)/*check for address overflow*/
+//					{
+//						_status= ERROR;
+//					}
+//					else
+//					{
+//						_location+= CFG_FLASH_BANK2_ADDRESS;
+//
+//						if(true== _ucFlashErased)
+//						{
+//							_result= FLASHIF_OK;
+//						}
+//						else
+//						{
+//							_result= FLASH_If_ErasePage(_location, _noOfBytesToProgram/ 128);
+//						}
+//						if(FLASHIF_OK== _result)
+//						{
+//							memcpy((uint8_t *)_pulFlashBuffer, _tlv.value+  4, _noOfBytesToProgram);
+//							_result= FLASH_If_WritePage(_location , _pulFlashBuffer, _noOfBytesToProgram/ 128);
+//						}
+//						if(FLASHIF_OK!= _result)
+//						{
+//							_status= ERROR;
+//						}
+//						else
+//						{
+//							_respTlv.value[0]= _location>> 24;
+//							_respTlv.value[1]= _location>> 16;
+//							_respTlv.value[2]= _location>> 8;
+//							_respTlv.value[3]= _location>> 0;
+//							_respTlv.len= 4;
+//						}
+//					}
+//				}
+				break;
+			case FLASH_READ_TAG:
+				break;
+			case FLASH_SWITCH_TAG:
+//				if(6!= _tlv.len)/*4 bytes length, 2 bytes checksum*/
+//				{
+//					_status= ERROR;
+//				}
+//				else
+//				{
+//					uint32_t _fwLength;
+//					uint16_t _fwChecksum;
+//
+//					memcpy(&_fwLength, _tlv.value, 4);
+//					memcpy(&_fwChecksum, _tlv.value+ 4, 2);
+//					if((0== _fwLength)||
+//						(0!= (_fwChecksum^ UTILI_GetChecksum(0x0000,  (uint8_t *)CONFIG_FLASH_BANK2_ADDRESS, _fwLength))))
+//					{
+//						_status= ERROR;
+//					}
+//					else
+//					{
+//						FLASH_AdvOBProgramInitTypeDef 	_advConfig;
+//						HAL_FLASHEx_AdvOBGetConfig(&_advConfig );
+//						if(OB_BOOT_BANK1== _advConfig.BootConfig)
+//						{
+//							_advConfig.BootConfig= OB_BOOT_BANK2;
+//						}
+//						else
+//						{
+//							_advConfig.BootConfig= OB_BOOT_BANK1;
+//						}
+//						MGT_RequestReboot(true);/*switch bank and reboot*/
+//
+//						_respTlv.value[0]= _advConfig.BootConfig;
+//						_respTlv.len= 1;
+//					}
+//				}
+				break;
+			case FLASH_EEPROM_SAVE_TAG:
+				if(SUCCESS!= CFG_Store(&config))
+				{
+					_status= ERROR;
+				}
+				break;
+			default:
+				_status= ERROR;
+				break;
+		}
+
+		if(ERROR!= _status)
+		{
+			_tlvsIndex+= (1+ 1+ _tlv.len);/*increment TLV buffer index*/
+			if(0!= _respTlv.len)/*we have response*/
+			{
+				(_respTLVsBuffer+ _respTlvsIndex)[1]= _respTlv.len;/*copy the len into our response TLV buffer*/
+				_respTlvsIndex+= (1+ 1+ _respTlv.len);/*increment resp TLV buffer index*/
+			}
+		}
+		else
+		{
+			break;/*error detected, soko madei neh - keluar loop */
+		}
+	}
+
+	*_respTLVsBufferLen= _respTlvsIndex;
+	return _status;
+}
+
 static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen)
 {
 	TLV_Typedef  _tlv;
@@ -193,6 +363,68 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 					_respTlv.len= 1;
 				}
 				break;
+			case INFO_MFC_DATE_TAG:
+				_stringLoc= config.info.mfcDate;
+				break;
+			case INFO_SERIAL_NO_TAG:
+				_stringLoc= config.info.serialNo;
+				break;
+			case INFO_NAME_TAG:
+				_stringLoc= config.info.name;
+				break;
+			case INFO_ADDRESS_TAG:
+				_stringLoc= config.info.address;
+				break;
+			case INFO_NDEF_URL_TAG:
+				_stringLoc= config.info.ndefUrl;
+				break;
+			case INFO_NOTE_TAG:
+				_stringLoc= config.info.note;
+				break;
+			case INFO_METER_SERIAL_NO_TAG:
+				_stringLoc= config.info.meterSerialNo;
+				break;
+			case INFO_PULSE_CNTR_PARAM_TAG:
+				_respTlv.value[0]= (uint8_t)3;
+				memcpy(_respTlv.value+ 1, (uint8_t *)&(config.pulseCntr.offsetPulse), 4);
+				memcpy(_respTlv.value+ 5, (uint8_t *)&(config.pulseCntr.lastPulse), 4);
+				memcpy(_respTlv.value+ 9, (uint8_t *)&(config.pulseCntr.literPerPulse), 4);
+				memcpy(_respTlv.value+ 13, (uint8_t *)&(config.pulseCntr.rateSeconds), 4);
+				memcpy(_respTlv.value+ 17, (uint8_t *)&(config.pulseCntr.backwardPulse), 4);
+				_respTlv.len= 21;
+				break;
+			case INFO_PULSE_CNTR_VALUE_TAG:
+				{
+					uint32_t _pulseValue= (PULSECNTR_Value());
+					memcpy(_respTlv.value, (uint8_t *)&_pulseValue, 4);
+					_respTlv.len= 4;
+				}
+				break;
+			case INFO_PULSE_CNTR_RATE_TAG:
+				memcpy(_respTlv.value, (uint8_t *)&config.pulseCntr.rate, 4);
+				memcpy(_respTlv.value+ 4, (uint8_t *)&config.pulseCntr.slowRate, 4);
+				memcpy(_respTlv.value+ 8, (uint8_t *)&config.pulseCntr.maxRate, 4);
+				memcpy(_respTlv.value+ 12, (uint8_t *)&config.pulseCntr.minRate, 4);
+				_respTlv.len= 16;
+				break;
+			case INFO_PULSE_CNTR_READING_TAG:
+				{
+					float _readingInLiter = PULSECNTR_ConvertToMeterReading(PULSECNTR_Value());
+					memcpy(_respTlv.value, (uint8_t *)&_readingInLiter, 4);
+					_respTlv.len= 4;
+				}
+				break;
+			case INFO_RTC_PARAM_TAG:
+				UTILI_WaitRTCSync();/*wait for sync*/
+				_respTlv.value[0]= UTILI_BCDToBin(LL_RTC_DATE_GetWeekDay(RTC) );//_date.WeekDay;
+				_respTlv.value[1]= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC) );//_date.Date;
+				_respTlv.value[2]= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC) );//_date.Month;
+				_respTlv.value[3]= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC) );//_date.Year;
+				_respTlv.value[4]= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC) );//_time.Hours;
+				_respTlv.value[5]= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC) );//_time.Minutes;
+				_respTlv.value[6]= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC) );//_time.Seconds;
+				_respTlv.len= 7;
+				break;
 			default:
 				_status= ERROR;
 				break;
@@ -215,6 +447,209 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 		else
 		{
 			break;/*error detected, soko madei neiiiii*/
+		}
+	}
+
+	*_respTLVsBufferLen= _respTlvsIndex;
+	return _status;
+}
+
+static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen)
+{
+	TLV_Typedef  _tlv;
+	TLV_Typedef  _respTlv;
+	uint16_t 	 _tlvsIndex= 0;
+	uint16_t     _respTlvsIndex= 0;
+	ErrorStatus  _status= SUCCESS;
+	uint8_t 	 _stringLen;
+	char 		 *_stringLoc= NULL;
+
+	while(_tlvsIndex< _TLVsBufferLen)
+	{
+		_tlv.tag= 		(_TLVsBuffer+ _tlvsIndex)[0];
+		_tlv.len= 		(_TLVsBuffer+ _tlvsIndex)[1];
+		_tlv.value=		(_TLVsBuffer+ _tlvsIndex)+ 2;
+		_respTlv.tag= 	 (_respTLVsBuffer+ _respTlvsIndex)[0]= _tlv.tag;
+		_respTlv.len= 	 (_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
+		_respTlv.value= (_respTLVsBuffer+ _respTlvsIndex)+ 2;
+
+		_stringLen= 0;
+		switch(_tlv.tag)
+		{
+			case INFO_FW_VERSION_TAG:
+				_stringLoc= config.info.fwVersion;
+				_stringLen= CFG_FW_VERSION_LEN;
+				break;
+			case INFO_HW_VERSION_TAG:
+				_stringLoc= config.info.hwVersion;
+				_stringLen= CFG_HW_VERSION_LEN;
+				break;
+			case INFO_MFC_DATE_TAG:
+				_stringLoc= config.info.mfcDate;
+				_stringLen= CFG_MFC_DATE_LEN;
+				break;
+			case INFO_SERIAL_NO_TAG:
+				_stringLoc= config.info.serialNo;
+				_stringLen= CFG_SERIAL_NO_LEN;
+				break;
+			case INFO_NAME_TAG:
+				_stringLoc= config.info.name;
+				_stringLen= CFG_NAME_LEN;
+				break;
+			case INFO_ADDRESS_TAG:
+				_stringLoc= config.info.address;
+				_stringLen= CFG_ADDRESS_LEN;
+				break;
+			case INFO_NDEF_URL_TAG:
+				_stringLoc= config.info.ndefUrl;
+				_stringLen= CFG_NDEF_URL_LEN;
+				break;
+			case INFO_NOTE_TAG:
+				_stringLoc= config.info.note;
+				_stringLen= CFG_NOTE_LEN;
+				break;
+			case INFO_METER_SERIAL_NO_TAG:
+				_stringLoc= config.info.meterSerialNo;
+				_stringLen= CFG_SERIAL_NO_LEN;
+				break;
+			case INFO_PULSE_CNTR_PARAM_TAG:
+				if((5== _tlv.len)|| (6== _tlv.len)|| (10== _tlv.len))
+				{
+					/*quick fix for IPM: we want to ignore setting pulse mode, thus we ignore first byte*/
+					//config.pulseCntr.mode= (PULSE_CNTR_Mode)_tlv.value[0];
+					memcpy(&config.pulseCntr.literPerPulse, &_tlv.value[1], 4);//config.pulseCntr.pulsePerLiter= MAKELONG(_tlv.value[12], _tlv.value[11], _tlv.value[10], _tlv.value[9]);
+
+					//SENSORS_ReInitPipeSense();
+				}
+				else
+				{
+					_status= ERROR;
+				}
+				break;
+			case INFO_PULSE_CNTR_VALUE_TAG:
+				if(4== _tlv.len)
+				{
+					int32_t _pulseValueToSet;
+					memcpy(&_pulseValueToSet, &_tlv.value[0], 4);
+					_pulseValueToSet-= PULSECNTR_Value();
+					config.pulseCntr.offsetPulse+= _pulseValueToSet;
+					//SENSORS_ReInitPipeSense();
+				}
+				else
+				{
+					_status= ERROR;
+				}
+				break;
+			case INFO_PULSE_CNTR_RATE_TAG:
+				if(12== _tlv.len)
+				{
+					memcpy(&config.pulseCntr.slowRate, &_tlv.value[0], 4);
+					memcpy(&config.pulseCntr.maxRate, &_tlv.value[4], 4);
+					memcpy(&config.pulseCntr.minRate, &_tlv.value[8], 4);
+				}
+				else
+				{
+					_status= ERROR;
+				}
+				break;
+			case INFO_PULSE_CNTR_PIPE_TAG:
+				if((20== _tlv.len)|| (24== _tlv.len))
+				{
+					memcpy(&config.pulseCntr.pipe.burstThreshold, &_tlv.value[0], 4);
+					memcpy(&config.pulseCntr.pipe.burstSamplingInterval, &_tlv.value[4], 4);
+					memcpy(&config.pulseCntr.pipe.noConsumpSamplingInterval, &_tlv.value[8], 4);
+					memcpy(&config.pulseCntr.pipe.leakageThreshold, &_tlv.value[12], 4);
+					memcpy(&config.pulseCntr.pipe.leakageSamplingInterval, &_tlv.value[16], 4);
+					if(24== _tlv.len)
+					{
+						memcpy(&config.pulseCntr.pipe.backflowThreshold, &_tlv.value[20], 4);
+					}
+					//SENSORS_ReInitPipeSense();
+				}
+				else
+				{
+					_status= ERROR;
+				}
+				break;
+			case INFO_PULSE_CNTR_READING_TAG:
+				if(4== _tlv.len)
+				{
+					float _readingToSet;
+					int32_t _pulseValueToSet;
+
+					memcpy(&_readingToSet, &_tlv.value[0], 4);
+					_pulseValueToSet= (int32_t)(_readingToSet/ config.pulseCntr.literPerPulse);
+					_pulseValueToSet-= PULSECNTR_Value();
+					config.pulseCntr.offsetPulse+= _pulseValueToSet;
+					//SENSORS_ReInitPipeSense();
+				}
+				else
+				{
+					_status= ERROR;
+				}
+				break;
+			case INFO_RTC_PARAM_TAG:
+				if(7== _tlv.len)
+				{
+					LL_RTC_TimeTypeDef RTC_TimeStruct;
+					LL_RTC_DateTypeDef RTC_DateStruct;
+
+					RTC_DateStruct.WeekDay= UTILI_BinToBCD(_tlv.value[0]);
+					RTC_DateStruct.Day= 		UTILI_BinToBCD(_tlv.value[1]);
+					RTC_DateStruct.Month= 	UTILI_BinToBCD(_tlv.value[2]);
+					RTC_DateStruct.Year= 		UTILI_BinToBCD(_tlv.value[3]);
+					RTC_TimeStruct.Hours= 	UTILI_BinToBCD(_tlv.value[4]);
+					RTC_TimeStruct.Minutes= UTILI_BinToBCD(_tlv.value[5]);
+					RTC_TimeStruct.Seconds= UTILI_BinToBCD(_tlv.value[6]);
+					LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct);
+					LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
+				}
+				else
+				{
+					_status= ERROR;
+				}
+				break;
+			case INFO_DIAGNOSTIC_TAG:
+				if(12== _tlv.len)
+				{
+					memcpy(&config.diagnostic.mcuHardfaultRebootCount, &_tlv.value[0], 2);
+					memcpy(&config.diagnostic.mcuFailsafeRebootCount, &_tlv.value[2], 2);
+					memcpy(&config.diagnostic.mcuShutdownCount, &_tlv.value[4], 2);
+					memcpy(&config.diagnostic.mcuRebootCount, &_tlv.value[6], 2);
+					memcpy(&config.diagnostic.vRefDippedCount, &_tlv.value[8], 2);
+					memcpy(&config.diagnostic.nbiotSelfResetCount, &_tlv.value[10], 2);
+				}
+				else
+				{
+					_status= ERROR;
+				}
+				break;
+			case INFO_DIAGNOSTIC_STATUS_TAG:
+				_status= ERROR;
+				break;
+			default:
+				_status= ERROR;
+				break;
+		}
+
+		if(ERROR!= _status)
+		{
+			_tlvsIndex+= (1+ 1+ _tlv.len);/*increment TLV buffer index*/
+			if(0!= _stringLen)/*there is a string that need to be copied*/
+			{
+				_stringLen= ( _tlv.len> _stringLen)? _stringLen: _tlv.len;/*if len is shorter, use that len*/
+				memcpy(_stringLoc, _tlv.value, _stringLen);
+				_stringLoc[_stringLen]= '\0';
+			}
+			if(0!= _respTlv.len)/*we have response*/
+			{
+				(_respTLVsBuffer+ _respTlvsIndex)[1]= _respTlv.len;/*copy the len into our response TLV buffer*/
+				_respTlvsIndex+= (1+ 1+ _respTlv.len);/*increment resp TLV buffer index*/
+			}
+		}
+		else
+		{
+			break;/*error detected, soko madei neh - keluar loop */
 		}
 	}
 

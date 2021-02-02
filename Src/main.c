@@ -13,6 +13,7 @@
 #include "nfctag.h"
 #include "bc66_link.h"
 #include "security.h"
+#include "dbg.h"
 #include "msg.h"
 
 int main(void)
@@ -22,42 +23,40 @@ int main(void)
 	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	CFG_Load(&config);
 	CFG_Store(&config);
+	MSG_Init();
 	MGT_Init();
-
-
-	//SLS32AIA_Init();
-	//PULSECNTR_Init(TRACSENS);
-	//PULSECNTR_Start();
-	DBG_Init();
-	NFCTAG_Init();
-	//SENSOR_Init();
-	//BC66_LINK_Init();
-
-	RTC_Init();
 
 	SECURE_InitKey(0, config.system.key0, 16);
 	SECURE_InitKey(1, config.system.key1, 16);
 	SECURE_InitKey(2, config.system.key2, 16);
 	SECURE_InitKey(3, config.system.key3, 16);
 
-	MSG_Init();
+	RTC_Init();
+
+	DBG_Init();
+	NFCTAG_Init();
+	PULSECNTR_Init(TRACSENS);
+	PULSECNTR_Start();
+	SENSOR_Init();
+
+
+	LOGGER_Init();
+	//BC66_LINK_Init();
+
+	SLS32AIA_Init();
+
 	DBG_Print("Running in Main. \r\n");
-
-
-	//LOGGER_Init();
-
-
 	IOCTRL_MainPower_Enable(true);
 
 	while( 3)
 	{
-		//PULSECNTR_Task();
-		//LOGGER_Task();
-		NFCTAG_Task();
-		MSG_Task();
-		//SENSOR_Task();
-		//BC66_LINK_Task();
 		DBG_Task();
+		NFCTAG_Task();
+		PULSECNTR_Task();
+		SENSOR_Task();
+		LOGGER_Task();
+		//BC66_LINK_Task();
+		MSG_Task();
 		MGT_Task();
 	}
 }

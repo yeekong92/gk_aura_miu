@@ -12,7 +12,7 @@ void DBG_Putc(void* _p, char _c);
 
 static uint16_t ucDbgHead= 0;
 static uint16_t ucDbgTail= 0;
-static uint8_t  pucDbgBuf[DBG_CONFIG_BUF_SIZE];
+static uint8_t  pucDbgBuf[DBG_CFG_BUF_SIZE];
 
 void DBG_InitPrintf(void)
 {
@@ -63,18 +63,17 @@ void DBG_Sleep(void)
 void DBG_Awake(void)
 {
 	LL_GPIO_SetPinMode(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_MODE_ALTERNATE);
-	//LL_GPIO_SetPinOutputType(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_OUTPUT_PUSHPULL);
 	LL_GPIO_SetAFPin_8_15(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_AF_7);
 }
 
 __INLINE void DBG_PrintByte(uint8_t byte)
 {
-	pucDbgBuf[ucDbgTail++% DBG_CONFIG_BUF_SIZE]= byte;
+	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= byte;
 }
 
 void DBG_Putc(void* _p, char _c)
 {
-	pucDbgBuf[ucDbgTail++% DBG_CONFIG_BUF_SIZE]= _c;
+	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= _c;
 }
 
 uint32_t ticks= 10000;
@@ -82,25 +81,37 @@ uint32_t _timestamp= 0, _timestamp2, _timestamp3;
 
 void DBG_Task(void)
 {
+	static uint8_t _dbgIsAwake= true;
+
 	if(true== LL_USART_IsActiveFlag_TC(USART1))
 	{
 		if(ucDbgHead!= ucDbgTail)
 		{
-			DBG_Awake();
-			LL_USART_TransmitData8(USART1, pucDbgBuf[ucDbgHead++% DBG_CONFIG_BUF_SIZE]);
+			if(false== _dbgIsAwake)
+			{
+				_dbgIsAwake= true;
+				DBG_Awake();
+			}
+
+			LL_USART_TransmitData8(USART1, pucDbgBuf[ucDbgHead++% DBG_CFG_BUF_SIZE]);
 		}
 		else
 		{
-			DBG_Sleep();
-			if(true== MGT_IsAwake(Dbg_TaskId))
+			if(true== _dbgIsAwake)
 			{
-				_timestamp2= MGT_GetTick();
-				_timestamp3= _timestamp2-_timestamp;
-				DBG_Print("DBG Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
-				MGT_Sleep(Dbg_TaskId, ticks);
-				ticks+= 1000;
-				_timestamp= MGT_GetTick();
+				_dbgIsAwake= false;
+				DBG_Sleep();
 			}
+
+//			if(true== MGT_IsAwake(Dbg_TaskId))
+//			{
+//				_timestamp2= MGT_GetTick();
+//				_timestamp3= _timestamp2-_timestamp;
+//				DBG_Print("DBG Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+//				MGT_Sleep(Dbg_TaskId, ticks);
+//				ticks+= 1000;
+//				_timestamp= MGT_GetTick();
+//			}
 		}
 	}
 }
