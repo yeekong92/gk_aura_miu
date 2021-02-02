@@ -41,10 +41,8 @@ static BC66_PHY_Job_TypeDef eBC66Job = {
 
 void BC66_PHY_Init(void)
 {
-	LL_GPIO_InitTypeDef GPIO_InitStruct;
-
 	IOCTRL_RadioPower_Init(false);
-	IOCTRL_RadioPowerBypass_Init(true);
+	IOCTRL_RadioPowerBypass_Init(false);/*never set to 1 when RadioPower is off, cos the pin will suck current*/
 	IOCTRL_RadioPowerSignal_Init(false);
 	IOCTRL_RadioReset_Init(false);
 	IOCTRL_RadioPSM_Init(false, IOCTRL_RadioPSMPin_NBIOT);
@@ -62,27 +60,28 @@ void BC66_PHY_SetRxTxPinOD(bool _rxPin, bool _txPin)
 	LPUART1_SetPinoutsOpenDrain(_rxPin, _txPin);
 }
 
-void BC66_PHY_PowerPin(uint8_t _state)
+void BC66_PHY_PowerState(BC66_PHY_Power _state)
 {
-	if(0== _state)
+	switch(_state)
 	{
-		IOCTRL_RadioPower_Enable(false);
-	}
-	else
-	{
-		IOCTRL_RadioPower_Enable(true);
-	}
-}
+		case BC66_PHY_POWER_DISABLED:
+			IOCTRL_RadioPower_Enable(false);
+			IOCTRL_RadioPowerBypass_Enable(false);/*never set to 1 when RadioPower is off, cos the pin will suck current*/
+			break;
 
-void BC66_PHY_PowerBypassPin(uint8_t _state)
-{
-	if(0== _state)
-	{
-		IOCTRL_RadioPowerBypass_Enable(false);
-	}
-	else
-	{
-		IOCTRL_RadioPowerBypass_Enable(true);
+		case BC66_PHY_POWER_SLEEP:
+			IOCTRL_RadioPower_Enable(true);
+			IOCTRL_RadioPowerBypass_Enable(true);
+			break;
+
+		case BC66_PHY_POWER_ACTIVE:
+			IOCTRL_RadioPower_Enable(true);
+			IOCTRL_RadioPowerBypass_Enable(false);
+			break;
+
+		default:
+			MGT_FailureHandler();
+			break;
 	}
 }
 

@@ -136,7 +136,7 @@ static void MGT_InitPower(void)
 	IOCTRL_MainPower_Init(true);
 
 	IOCTRL_RadioPower_Init(false);
-	//IOCTRL_RadioPowerBypass_Init(true);
+	//IOCTRL_RadioPowerBypass_Init(false);/*never set to 1 when RadioPower is off, cos the pin will suck current*/
 	//IOCTRL_NFCPower_Init(false);
 	//IOCTRL_SEOnOff_Init(false);
 }

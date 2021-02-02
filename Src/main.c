@@ -41,7 +41,7 @@ int main(void)
 
 
 	LOGGER_Init();
-	//BC66_LINK_Init();
+	BC66_LINK_Init();
 
 	SLS32AIA_Init();
 

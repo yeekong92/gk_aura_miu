@@ -133,10 +133,10 @@ void BC66_LINK_Init(void)
 {
 	BC66_PHY_Init();
 	BC66_PHY_SetRxTxPinOD(true, true);
-	BC66_PHY_PowerPin(0);
-	BC66_PHY_PowerBypassPin(1);
+	BC66_PHY_PowerState(BC66_PHY_POWER_DISABLED);
 	BC66_PHY_PowerSignalPin(0);
 	BC66_PHY_ResetPin(0);
+
 	BC66_LINK_StatusInit();
 }
 
