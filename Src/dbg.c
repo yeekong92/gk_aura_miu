@@ -87,21 +87,21 @@ void DBG_Task(void)
 	{
 		if(ucDbgHead!= ucDbgTail)
 		{
-			if(false== _dbgIsAwake)
-			{
-				_dbgIsAwake= true;
-				DBG_Awake();
-			}
+//			if(false== _dbgIsAwake)
+//			{
+//				_dbgIsAwake= true;
+//				DBG_Awake();
+//			}
 
 			LL_USART_TransmitData8(USART1, pucDbgBuf[ucDbgHead++% DBG_CFG_BUF_SIZE]);
 		}
 		else
 		{
-			if(true== _dbgIsAwake)
-			{
-				_dbgIsAwake= false;
-				DBG_Sleep();
-			}
+//			if(true== _dbgIsAwake)
+//			{
+//				_dbgIsAwake= false;
+//				DBG_Sleep();
+//			}
 
 //			if(true== MGT_IsAwake(Dbg_TaskId))
 //			{

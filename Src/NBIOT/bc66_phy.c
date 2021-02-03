@@ -9,6 +9,7 @@
 #include "bc66_phy.h"
 #include "lpuart1.h"
 #include "ioctrl.h"
+#include "batterysensor.h"
 
 static void BC66_PHY_SetTimeout(uint16_t _seconds);
 static bool BC66_PHY_IsTimeout(void);
@@ -124,10 +125,22 @@ void BC66_PHY_PSMPin(uint8_t _state)
 void BC66_PHY_PowerUp(void)
 {
 	BC66_PHY_SetRxTxPinOD(false, false);
-	BC66_PHY_PowerState(BC66_PHY_POWER_ACTIVE);
+	BC66_PHY_PowerState(BC66_PHY_POWER_SLEEP);
 	BC66_PHY_PowerSignalPin(1);
 	MGT_Delay(500);/*500ms atleast*/
 	BC66_PHY_PowerSignalPin(0);
+}
+
+void BC66_PHY_Power_EnterPSM(void)
+{
+	BC66_PHY_PowerState(BC66_PHY_POWER_SLEEP);
+	DBG_Print("Sleep Mode: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
+}
+
+void BC66_PHY_Power_ExitPSM(void)
+{
+	BC66_PHY_PowerState(BC66_PHY_POWER_ACTIVE);
+	DBG_Print("Active Mode: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
 }
 
 void BC66_PHY_Reset(void)

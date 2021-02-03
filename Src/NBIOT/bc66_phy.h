@@ -75,6 +75,8 @@ void BC66_PHY_PowerSignalPin(uint8_t _state);
 void BC66_PHY_ResetPin(uint8_t _state);
 void BC66_PHY_PSMPin(uint8_t _state);
 void BC66_PHY_PowerUp(void);
+void BC66_PHY_Power_EnterPSM(void);
+void BC66_PHY_Power_ExitPSM(void);
 void BC66_PHY_Reset(void);
 void BC66_PHY_ExitPSM(void);
 ErrorStatus BC66_PHY_Tx(__IO char* _string);

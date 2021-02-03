@@ -128,8 +128,8 @@ void LPUART1_SetPinoutsOpenDrain(bool _rxPin, bool _txPin)
 
 	GPIO_InitStruct.Pin = LPUART1_RX_Pin;
 	GPIO_InitStruct.Mode = (true== _rxPin)? LL_GPIO_MODE_ANALOG: LL_GPIO_MODE_ALTERNATE;
-	GPIO_InitStruct.OutputType = (true== _rxPin)? LL_GPIO_OUTPUT_OPENDRAIN: LL_GPIO_OUTPUT_PUSHPULL;
-	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
+	GPIO_InitStruct.Pull = (true== _rxPin)? LL_GPIO_PULL_NO: LL_GPIO_PULL_UP;
 	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_VERY_HIGH;
 	GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
 	LL_GPIO_Init(LPUART1_RX_GPIO_Port, &GPIO_InitStruct);

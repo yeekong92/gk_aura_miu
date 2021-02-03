@@ -282,7 +282,7 @@ void MGT_Task(void)
 
 		uint32_t _timestamp2= MGT_GetTick();
 		uint32_t _timestamp3= _timestamp2-_timestamp;
-		DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+		//DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 	}
 }
 
@@ -298,7 +298,7 @@ bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId)
 
 void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs)
 {
-	DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
+	//DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
 	RTC_WKUP_Sleep(_taskId, _periodMs);
 }
 

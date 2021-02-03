@@ -8,6 +8,7 @@
 #include "common.h"
 #include "bc66_link.h"
 #include "bc66_phy.h"
+#include "batterysensor.h"
 
 static void BC66_LINK_SetTimeout(uint16_t _seconds);
 static bool BC66_LINK_IsTimeout(void);
@@ -596,6 +597,18 @@ void BC66_LINK_URCHandler(void)
 				sBC66Link.status.cmeErrorReceived= true;/*513 module not registered*/
 				sBC66Link.status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEERROR:"));
 			}
+			else if(NULL!= strstr(_URCMsg, "+QNBIOTEVENT:"))
+			{
+				char *_token= strtok(_URCMsg+ strlen("+QNBIOTEVENT:"), ",");
+				if(0== strcmp(_token, "ENTERPSM"))
+				{
+					BC66_PHY_Power_EnterPSM();
+				}
+				else if(0== strcmp(_token, "EXITPSM"))
+				{
+					BC66_PHY_Power_ExitPSM();
+				}
+			}
 
 			BC66_PHY_URCMsg_Dequeue();
 		}
@@ -639,6 +652,7 @@ void BC66_LINK_LowLevelTask(void)
 			BC66_LINK_StatusInit();
 			BC66_PHY_PrepareRx();//receive interrupt
 			BC66_PHY_PowerUp();
+			BC66_PHY_Power_EnterPSM();/*turn of dc-dc converter*/
 			BC66_PHY_Reset();
 			MGT_Delay(500);/*ignore startup message cos it might be in different baudrate*/
 			//BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
@@ -647,7 +661,6 @@ void BC66_LINK_LowLevelTask(void)
 
 		case 0:
 			BC66_PHY_Job();/*just place this here to empty queue from POR rubbish*/
-			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
 			if(9600== _baudrateToSet)
 			{
 				BC66_PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 2, 1);
@@ -680,31 +693,35 @@ void BC66_LINK_LowLevelTask(void)
 				}
 				MGT_Delay(300);/*need some delay for baud change i guess*/
 				BC66_PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
-				sBC66Link.state= 2;
+				sBC66Link.state= 0xFF01;
 			}
 			break;
 
+		case 0xFF01:
+			BC66_PHY_TxRxJob("AT+CMEE=2\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
+			sBC66Link.state= 2;
+			break;
+
 		case 2:
-			DBG_Print("LPUART1 Baudrate: %d .\r\n", LPUART1_GetBaudrate());
-			BC66_PHY_TxRxJob2("ATI\r\n", 4, rx_ATI, 5, 2, (char *)sBC66Link.BC66Info);
+			BC66_PHY_TxRxJob2("ATI\r\n", 4, rx_ATI, 5, 2, (char *)sBC66Link.BC66Info);/*Display Product Identification Information*/
 			sBC66Link.state= 3;
 			break;
 
 		case 3:
 			BC66_PHY_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
 			sBC66Link.state= 4;
-			if(true== _fwu){sBC66Link.state= 33; }
 			break;
 
 		case 4:
-			tfp_sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
-			BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66_PHY_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
+			BC66_PHY_Power_EnterPSM();
 			sBC66Link.state= 5;
+			break;
 
 		case 5:
-			BC66_PHY_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
+			tfp_sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
+			BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			sBC66Link.state= 0xFF05;
-			break;
 
 		case 0xFF05:
 			BC66_PHY_TxRxJob("AT+QBANDSL=1,3,8,5,20\r\n", 1, rx_OK, 5, 2);/*Set B8,B5 and B20 as the preferred bands to be searched.*/
@@ -725,20 +742,20 @@ void BC66_LINK_LowLevelTask(void)
 		case 8:
 			BC66_PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			BC66_PHY_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
+			sBC66Link.state= 0xFF08;
+			break;
+
+		case 0xFF08:
+			BC66_PHY_TxRxJob("AT+CMEE=2\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
 			sBC66Link.state= 9;
 			break;
 
 		case 9:
-			BC66_PHY_TxRxJob("AT+QLEDMODE=1\r\n", 1, rx_OK, 5, 2);
+			BC66_PHY_TxRxJob("AT+QLEDMODE=1\r\n", 1, rx_OK, 5, 2);/*Configure the Network LED Patterns*/
 			sBC66Link.state= 10;
 			break;
 
 		case 10:
-			BC66_PHY_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
-			sBC66Link.state= 0xFF10;
-			break;
-
-		case 0xFF10:
 			BC66_PHY_TxRxJob("AT+QNBIOTEVENT=1,1\r\n", 1, rx_OK, 5, 2);/*Enable the indication of PSM event*/
 			sBC66Link.state= 11;
 			break;
@@ -790,9 +807,11 @@ void BC66_LINK_LowLevelTask(void)
 				BC66_PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			}
 			sBC66Link.state= 16;
+			break;
 
 		case 16:
 			BC66_PHY_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 5, 2);
+			BC66_PHY_Power_ExitPSM();
 			sBC66Link.state= 17;
 			break;
 
@@ -806,8 +825,18 @@ void BC66_LINK_LowLevelTask(void)
 			else
 			{
 				BC66_PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay*///for CFUN to power up
-				sBC66Link.state= 18;
+				sBC66Link.state= 0xFF17;
 			}
+			break;
+
+		case 0xFF17:
+			BC66_PHY_TxRxJob("AT+CPIN?\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
+			sBC66Link.state= 0xFF18;
+			break;
+
+		case 0xFF18:
+			BC66_PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
+			sBC66Link.state= 18;
 			break;
 
 		case 18:
@@ -873,7 +902,7 @@ void BC66_LINK_LowLevelTask(void)
 				{
 					sBC66Link.status.csqAttemptCount= 0;
 				}
-				sBC66Link.state= 30;
+				sBC66Link.state= 35;
 			}
 			BC66_PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			break;
@@ -912,24 +941,45 @@ void BC66_LINK_LowLevelTask(void)
 			break;
 
 		case 32:
-			BC66_PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
-			sBC66Link.state= 33;
-			break;
+//			BC66_PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
+//			sBC66Link.state= 33;
+//			break;
 
 		case 33:
-			BC66_PHY_TxRxJob("AT+QPING=1,\"8.8.8.8\"\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
-			sBC66Link.state= 34;
-			break;
+//			BC66_PHY_TxRxJob("AT+QPING=1,\"8.8.8.8\"\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
+//			sBC66Link.state= 34;
+//			break;
 
 		case 34:/*wait for automatic network registration*/
 			BC66_PHY_TxRxJob(NULL, 5, rx_OK, 8, 0);/*emulate delay*///TODO: determine delay
 			sBC66Link.state= DISABLE_NBIOT;
 			break;
 
+		case 35:/*wait to Enter PSM*/
+			BC66_PHY_TxRxJob(NULL, 5, rx_OK, 60, 0);/*emulate delay*///TODO: determine delay
+			sBC66Link.state= 36;
+			DBG_Print(">>>>>Wait to Enter PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
+			//BC66_PHY_SetRxTxPinOD(true, true);
+			break;
+
+		case 36:/*Exit PSM*/
+			//BC66_PHY_SetRxTxPinOD(false, false);
+			BC66_PHY_ExitPSM();
+			sBC66Link.state= 37;
+			DBG_Print(">>>>>Exiting PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
+			break;
+
+		case 37:/*wait to Exit PSM*/
+			BC66_PHY_TxRxJob(NULL, 5, rx_OK, 60, 0);/*emulate delay*///TODO: determine delay
+			sBC66Link.state= DISABLE_NBIOT;
+			DBG_Print(">>>>>Wait to Exit PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
+			break;
+
 		case DISABLE_NBIOT:
 			//BC66_LINK_Init();
 			BC66_PHY_SetRxTxPinOD(true, true);
 			sBC66Link.state= 0xFFFF;
+			DBG_Print(">>>>>Nbiot Disabled: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
 			break;
 
 		case 0xFFFF:
