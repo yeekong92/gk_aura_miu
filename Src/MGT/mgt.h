@@ -9,6 +9,8 @@
 #define INC_MGT_H_
 
 #include "main.h"
+#include "clockmgt.h"
+#include "powermgt.h"
 
 typedef enum
 {
@@ -29,13 +31,20 @@ typedef enum
 	Sensor_TaskId,
 	McuAdc_TaskId,
 	MAX_TASKID
-}MGT_TaskIDTypeDef;
+}MGT_TaskID_t;
+
+typedef enum
+{
+	TaskStateSleep= 0,
+	TaskStateRun= 1,
+	TaskStateBackgroundRun= 3,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
+}MGT_TaskState_t;
 
 typedef struct
 {
 	uint64_t sleepTimestamp;
 	uint32_t sleepPeriod;
-}MGT_TaskInfoTypeDef;
+}MGT_TaskInfo_t;
 
 #define MGT_CFG_LPTIM2_PRIORITY		 		1
 #define MGT_CFG_PULSE_CNTR_PRIORITY 		0
@@ -52,19 +61,19 @@ typedef struct
 
 #define MGT_CFG_EXTRA_AWAKE_CYCLE 			1
 
-extern MGT_TaskInfoTypeDef pMGT_TaskInfo[MAX_TASKID];
+extern MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
 
 void MGT_PreInit(void);
 void MGT_Init(void);
 void MGT_Task(void);
 uint32_t MGT_GetTick();
-bool MGT_IsAwake(MGT_TaskIDTypeDef _taskId);
-void MGT_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
-bool MGT_IsTimeout(MGT_TaskIDTypeDef _taskId);
-void MGT_SetTimeout(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
+bool MGT_IsAwake(MGT_TaskID_t _taskId);
+void MGT_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs);
+bool MGT_IsTimeout(MGT_TaskID_t _taskId);
+void MGT_SetTimeout(MGT_TaskID_t _taskId, uint32_t _periodMs);
 void MGT_Delay(uint32_t _periodMs);
 void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort);
-const char* MGT_GetTaskIdName(MGT_TaskIDTypeDef _taskId);
+const char* MGT_GetTaskIdName(MGT_TaskID_t _taskId);
 void MGT_FailureHandler(void);
 
 #endif /* INC_MGT_H_ */

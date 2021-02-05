@@ -14,11 +14,11 @@ typedef enum
 {
 	Internal,
 	External,
-}TEMPSENSOR_TypeDef;
+}TEMPSENSOR_t;
 
-int8_t TEMPSENSOR_Read(TEMPSENSOR_TypeDef _type);
+int8_t TEMPSENSOR_Read(TEMPSENSOR_t _type);
 void TEMPSENSOR_Init(bool _enableInternal, bool _enableExternal);
 void TEMPSENSOR_Task(void);
-bool TEMPSENSOR_KeepAwake(void);
+uint8_t TEMPSENSOR_TaskState(void);
 
 #endif /* SENSOR_TEMPSENSOR_H_ */

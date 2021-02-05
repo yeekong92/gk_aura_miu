@@ -298,7 +298,7 @@ void LIS2DH12_Task(void)
 	}
 }
 
-bool LIS2DH12_KeepAwake(void)
+uint8_t LIS2DH12_TaskState(void)
 {
 	return false;
 }

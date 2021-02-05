@@ -12,7 +12,7 @@
 #include "radiolog.h"
 #include "rtc.h"
 
-LOGGER_TransactionTypeDef		eNoTrx= {
+LOGGER_Transaction_t		eNoTrx= {
 												.transactionType= TRANSACTION_TYPE_READ,
 												.logBuffer= NULL,
 												.logIndex= 0,
@@ -21,17 +21,17 @@ LOGGER_TransactionTypeDef		eNoTrx= {
 												.transactionStatusOK= false,
 												.TransactionCompletedCb= NULL,
 											};
-LOGGER_TransactionTypeDef 		*eLoggerTrxQueue[CFG_LOGGER_MAX_TRX_QUEUE];
-LOGGER_TransactionTypeDef 		*eCurrentLoggerTrx= &eNoTrx;
-LOGGER_TransactionTypeDef	 	eWriteLogTrx= {
+LOGGER_Transaction_t 		*eLoggerTrxQueue[CFG_LOGGER_MAX_TRX_QUEUE];
+LOGGER_Transaction_t 		*eCurrentLoggerTrx= &eNoTrx;
+LOGGER_Transaction_t	 	eWriteLogTrx= {
 														.transactionType= TRANSACTION_TYPE_WRITE,
 														.TransactionCompletedCb= NULL,
 												  };
 uint8_t 						ucLoggerTrxQueueDepth= 0;
 uint8_t 						ucLoggerTrxDequeueIndex= 0;
 
-METERLOG_LogTypeDef 			eMeterLog;
-RADIOLOG_LogTypeDef 			eRadioLog;
+METERLOG_Log_t 			eMeterLog;
+RADIOLOG_Log_t 			eRadioLog;
 
 static uint8_t ucPrevStatusCode= 0;
 static bool bIsTamperLog= false;
@@ -47,7 +47,7 @@ uint8_t LOGGER_QueueDepth(void)
 	return ucLoggerTrxQueueDepth;
 }
 
-ErrorStatus LOGGER_Enqueue(LOGGER_TransactionTypeDef *_trx)
+ErrorStatus LOGGER_Enqueue(LOGGER_Transaction_t *_trx)
 {
 	/*TODO: boundary check for logs - so far logs task has no error checking :(*/
 	if(CFG_LOGGER_MAX_TRX_QUEUE!= ucLoggerTrxQueueDepth)
@@ -64,9 +64,9 @@ ErrorStatus LOGGER_Enqueue(LOGGER_TransactionTypeDef *_trx)
 	return ERROR;
 }
 
-LOGGER_TransactionTypeDef *LOGGER_Dequeue(void)
+LOGGER_Transaction_t *LOGGER_Dequeue(void)
 {
-	LOGGER_TransactionTypeDef *_trx= NULL;
+	LOGGER_Transaction_t *_trx= NULL;
 	if(0!= ucLoggerTrxQueueDepth)
 	{
 		_trx= eLoggerTrxQueue[ucLoggerTrxDequeueIndex];
@@ -162,7 +162,7 @@ void LOGGER_RefactorSecondsTick(uint32_t _secondsTick)
 	}
 }
 
-uint32_t LOGGER_TickInSeconds(RTC_TickType_TypeDef _tickType, uint32_t _tickValue)
+uint32_t LOGGER_TickInSeconds(RTC_TickType_t _tickType, uint32_t _tickValue)
 {
 	switch(_tickType)
 	{
@@ -181,7 +181,7 @@ uint32_t LOGGER_TickInSeconds(RTC_TickType_TypeDef _tickType, uint32_t _tickValu
 	return 0;
 }
 
-RTC_TickType_TypeDef LOGGER_GetLogTickType(void)
+RTC_TickType_t LOGGER_GetLogTickType(void)
 {
 	return config.log.tickType;
 }
@@ -314,10 +314,10 @@ void LOGGER_App_Radio(void)
 ErrorStatus LOGGER_Test(void)
 {
 	/*call this only once before program start to check eeprom*/
-	LOGGER_TransactionTypeDef _trx;
-	uint8_t _logBufferDefault[sizeof(METERLOG_LogTypeDef)];
-	uint8_t _logBufferWrite[sizeof(METERLOG_LogTypeDef)];
-	uint8_t _logBufferRead[sizeof(METERLOG_LogTypeDef)];
+	LOGGER_Transaction_t _trx;
+	uint8_t _logBufferDefault[sizeof(METERLOG_Log_t)];
+	uint8_t _logBufferWrite[sizeof(METERLOG_Log_t)];
+	uint8_t _logBufferRead[sizeof(METERLOG_Log_t)];
 	uint32_t _logsInEEPROMCeilingIndex= config.log.meter.logsInEEPROMCeilingIndex;
 
 	config.log.meter.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
@@ -452,11 +452,11 @@ void LOGGER_Task(void)
     		case LOG_TYPE_METER:
     	    	if(TRANSACTION_TYPE_WRITE== eCurrentLoggerTrx->transactionType)
     	    	{
-    	    		METERLOG_Write(*((METERLOG_LogTypeDef *)(eCurrentLoggerTrx->logBuffer)));
+    	    		METERLOG_Write(*((METERLOG_Log_t *)(eCurrentLoggerTrx->logBuffer)));
     	    	}
     	    	else
     	    	{
-    	    		METERLOG_ReadLog(eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (METERLOG_LogTypeDef *)(eCurrentLoggerTrx->logBuffer));
+    	    		METERLOG_ReadLog(eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (METERLOG_Log_t *)(eCurrentLoggerTrx->logBuffer));
     	    	}
     			break;
 
@@ -464,11 +464,11 @@ void LOGGER_Task(void)
     		case LOG_TYPE_RADIO:
     	    	if(true== eCurrentLoggerTrx->isWriteTransaction)
     	    	{
-    	    		RADIO_LOG_Write((*(RADIO_LOG_LogTypeDef *)(eCurrentLoggerTrx->logBuffer)));
+    	    		RADIO_LOG_Write((*(RADIO_LOG_Log_t *)(eCurrentLoggerTrx->logBuffer)));
     	    	}
     	    	else
     	    	{
-    	    		RADIO_LOG_ReadLog(eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (RADIO_LOG_LogTypeDef *)(eCurrentLoggerTrx->logBuffer));
+    	    		RADIO_LOG_ReadLog(eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (RADIO_LOG_Log_t *)(eCurrentLoggerTrx->logBuffer));
     	    	}
     			break;
 #endif
@@ -481,7 +481,7 @@ void LOGGER_Task(void)
     }
 }
 
-bool LOGGER_KeepAwake(void)
+uint8_t LOGGER_TaskState(void)
 {
-	return M95M01_KeepAwake();
+	return M95M01_TaskState();
 }

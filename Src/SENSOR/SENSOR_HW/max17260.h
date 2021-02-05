@@ -112,6 +112,6 @@ ErrorStatus MAX17260_Register_ReadSingle(uint8_t _reg, uint16_t *_value);
 void MAX17260_Callback_Set(void* _callback);
 void MAX17260_Init(void);
 void MAX17260_Task(void);
-bool MAX17260_KeepAwake(void);
+uint8_t MAX17260_TaskState(void);
 
 #endif /* SENSOR_MAX17260_H_ */

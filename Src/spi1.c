@@ -11,7 +11,7 @@
 
 static void SPI1_Transaction(void);
 
-SPI1_TransactionTypeDef 	eNoSpiTrx= {
+SPI1_Transaction_t 	eNoSpiTrx= {
 										.txBuffer= NULL,
 										.rxBuffer= NULL,
 										.bufferLen= 0,
@@ -20,8 +20,8 @@ SPI1_TransactionTypeDef 	eNoSpiTrx= {
 										.CSPin= NULL,
 										.TransactionCompletedCb= NULL,
 									};
-SPI1_TransactionTypeDef 	*eSpiTrxQueue[SPI1_CFG_MAX_TRX_QUEUE];
-SPI1_TransactionTypeDef 	*eCurrentSpiTrx= &eNoSpiTrx;
+SPI1_Transaction_t 	*eSpiTrxQueue[SPI1_CFG_MAX_TRX_QUEUE];
+SPI1_Transaction_t 	*eCurrentSpiTrx= &eNoSpiTrx;
 uint8_t 				ucSpiTrxQueueDepth= 0;
 uint8_t 				ucSpiTrxDequeueIndex= 0;
 
@@ -30,7 +30,7 @@ uint8_t SPI1_QueueDepth(void)
 	return ucSpiTrxQueueDepth;
 }
 
-ErrorStatus SPI1_Enqueue(SPI1_TransactionTypeDef *_trx)
+ErrorStatus SPI1_Enqueue(SPI1_Transaction_t *_trx)
 {
 	if(SPI1_CFG_MAX_TRX_QUEUE!= ucSpiTrxQueueDepth)
 	{
@@ -50,9 +50,9 @@ ErrorStatus SPI1_Enqueue(SPI1_TransactionTypeDef *_trx)
 	return ERROR;
 }
 
-SPI1_TransactionTypeDef *SPI1_Dequeue(void)
+SPI1_Transaction_t *SPI1_Dequeue(void)
 {
-	SPI1_TransactionTypeDef *_trx= NULL;
+	SPI1_Transaction_t *_trx= NULL;
 	if(0!= ucSpiTrxQueueDepth)
 	{
 		_trx= eSpiTrxQueue[ucSpiTrxDequeueIndex];

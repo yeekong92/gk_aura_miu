@@ -34,6 +34,6 @@ void LIS2DH12_Callback_SetINT1(void* _callback);
 void LIS2DH12_Callback_SetINT2(void* _callback);
 void LIS2DH12_Init(void);
 void LIS2DH12_Task(void);
-bool LIS2DH12_KeepAwake(void);
+uint8_t LIS2DH12_TaskState(void);
 
 #endif /* SENSOR_LIS2DH12_H_ */

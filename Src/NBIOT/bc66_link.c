@@ -13,19 +13,19 @@
 static void BC66_LINK_SetTimeout(uint16_t _seconds);
 static bool BC66_LINK_IsTimeout(void);
 
-static BC66_LINK_TransactionTypeDef	eNoTrx= {
+static BC66_LINK_Transaction_t	eNoTrx= {
 											.txBuffer= NULL,
 											.rxBuffer= NULL,
 											.transactionInProgress= false,
 											.transactionCompleted= false,
 											.TransactionCompletedCb= NULL,
 										};
-static BC66_LINK_TransactionTypeDef	*eTrxQueue[CFG_BC66_LINK_MAX_TRX_QUEUE];
-static BC66_LINK_TransactionTypeDef *eCurrentTrx= &eNoTrx;
+static BC66_LINK_Transaction_t	*eTrxQueue[CFG_BC66_LINK_MAX_TRX_QUEUE];
+static BC66_LINK_Transaction_t *eCurrentTrx= &eNoTrx;
 static uint8_t 						ucTrxQueueDepth= 0;
 static uint8_t 						ucTrxDequeueIndex= 0;
 __IO char pucBuffer[CFG_BC66_LINK_BUF_SIZE];
-BC66_LINK_TypeDef sBC66Link={
+BC66_LINK_t sBC66Link={
 							.enable= true,
 						};
 
@@ -47,7 +47,7 @@ uint8_t BC66_LINK_QueueDepth(void)
 	return ucTrxQueueDepth;
 }
 
-ErrorStatus BC66_LINK_Enqueue(BC66_LINK_TransactionTypeDef *_trx)
+ErrorStatus BC66_LINK_Enqueue(BC66_LINK_Transaction_t *_trx)
 {
 	if(CFG_BC66_LINK_MAX_TRX_QUEUE!= ucTrxQueueDepth)
 	{
@@ -63,9 +63,9 @@ ErrorStatus BC66_LINK_Enqueue(BC66_LINK_TransactionTypeDef *_trx)
 	return ERROR;
 }
 
-BC66_LINK_TransactionTypeDef *BC66_LINK_Dequeue(void)
+BC66_LINK_Transaction_t *BC66_LINK_Dequeue(void)
 {
-	BC66_LINK_TransactionTypeDef *_trx= NULL;
+	BC66_LINK_Transaction_t *_trx= NULL;
 	if(0!= ucTrxQueueDepth)
 	{
 		_trx= eTrxQueue[ucTrxDequeueIndex];
@@ -551,9 +551,9 @@ void BC66_LINK_URCHandler(void)
 //						if((true== eCurrentNbiotTrx->transactionInProgress)
 //								&&(Trx_Nuestats== eCurrentNbiotTrx->exchangeType))
 //						{
-//							BC66_TrxNuestatsTypeDef *_nuestats;
-//							_nuestats= (BC66_TrxNuestatsTypeDef *)eCurrentNbiotTrx->rxBuffer;
-//							eCurrentNbiotTrx->rxLen= sizeof(BC66_TrxNuestatsTypeDef);
+//							BC66_TrxNuestats_t *_nuestats;
+//							_nuestats= (BC66_TrxNuestats_t *)eCurrentNbiotTrx->rxBuffer;
+//							eCurrentNbiotTrx->rxLen= sizeof(BC66_TrxNuestats_t);
 //							_nuestats->signalPower= sBC66Link.status.radio.signalPower;
 //							_nuestats->totalPower= sBC66Link.status.radio.totalPower;
 //							_nuestats->txPower= sBC66Link.status.radio.txPower;
@@ -1040,10 +1040,10 @@ void BC66_LINK_HardReset(void)
 	sBC66Link.status.resetPending= true;
 }
 
-bool BC66_LINK_KeepAwake(void)
+uint8_t BC66_LINK_TaskState(void)
 {
 	if(
-		(true== BC66_PHY_KeepAwake())
+		(true== BC66_PHY_TaskState())
 		//|| (0!= BC66_APP_GetTaskState())
 	  )
 	{

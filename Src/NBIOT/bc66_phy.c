@@ -29,7 +29,7 @@ __IO static uint16_t 	ubURCMsgIndex= 0;
 __IO static uint8_t 	ubURCArrayHead= 0;
 __IO static uint8_t 	ubURCArrayTail= 0;
 
-static BC66_PHY_Job_TypeDef eBC66Job = {
+static BC66_PHY_Job_t eBC66Job = {
 		.status= BC66_PHY_STATUS_SUCCESS,
 		.state= BC66_PHY_STATE_IDLE,
 		.txString= NULL,
@@ -463,7 +463,7 @@ BC66_PHY_Job_Status BC66_PHY_GetJobStatus(void)
 	return eBC66Job.status;
 }
 
-bool BC66_PHY_KeepAwake(void)
+uint8_t BC66_PHY_TaskState(void)
 {
 	if(
 		(BC66_PHY_STATE_PREPARING== eBC66Job.state)

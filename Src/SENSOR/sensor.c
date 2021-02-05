@@ -20,7 +20,7 @@ void SENSOR_Init(void)
 	BATTSENSOR_Init();
 }
 
-uint32_t SENSOR_GetValue(SENSOR_TypeDef _sensorType)
+uint32_t SENSOR_GetValue(SENSOR_t _sensorType)
 {
 	uint32_t _value= 0;
 	switch(_sensorType)
@@ -50,7 +50,7 @@ uint32_t SENSOR_GetValue(SENSOR_TypeDef _sensorType)
 	return _value;
 }
 
-void SENSOR_ClearValue(SENSOR_TypeDef _sensorType)
+void SENSOR_ClearValue(SENSOR_t _sensorType)
 {
 	switch(_sensorType)
 	{
@@ -104,12 +104,12 @@ void SENSOR_Task(void)
 //	}
 }
 
-bool SENSOR_KeepAwake(void)
+uint8_t SENSOR_TaskState(void)
 {
-	if(   (true== POSSENSOR_KeepAwake())
-			||(true== DIGISENSOR_KeepAwake())
-			||(true== TEMPSENSOR_KeepAwake())
-			||(true== BATTSENSOR_KeepAwake())
+	if(   (true== POSSENSOR_TaskState())
+			||(true== DIGISENSOR_TaskState())
+			||(true== TEMPSENSOR_TaskState())
+			||(true== BATTSENSOR_TaskState())
 	  )
 	{
 		return true;

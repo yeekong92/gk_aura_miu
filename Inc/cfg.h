@@ -66,7 +66,7 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t year;
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}System_Typedef;
+}System_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -109,7 +109,7 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t initialPulseReading;
 	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Info_TypeDef;
+}Info_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -133,7 +133,7 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t accelero6DThreshold;/*region of which 6D interrupt is generated*/
 	uint8_t accelero6DThresClearance;/*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 	uint8_t reserve[20];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Sensors_TypeDef;
+}Sensors_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -160,13 +160,13 @@ typedef struct __attribute__((aligned(8)))
 	bool contextSaved;
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}PulseCntr_TypeDef;
+}PulseCntr_t;
 
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
-	RTC_TickType_TypeDef tickType;
-	RTC_AlarmStartMarker_TypeDef tickMarker;
+	RTC_TickType_t tickType;
+	RTC_AlarmStartMarker_t tickMarker;
 	uint32_t logTickValue;
 	uint32_t nextLogTick;
 	struct
@@ -190,7 +190,7 @@ typedef struct __attribute__((aligned(8)))
 	bool enableAdHocMeterAlarm;/*immedietly log when alarm detected*/
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Log_TypeDef;
+}Log_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -234,7 +234,7 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t rrcDroppedDelay;
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Nbiot_TypeDef;
+}Nbiot_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -247,32 +247,32 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t nbiotSelfResetCount;
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Diagnostic_TypeDef;
+}Diagnostic_t;
 
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Failsafe_TypeDef;
+}Failsafe_t;
 
 typedef struct
 {
-	System_Typedef system;
-	Info_TypeDef info;
-	Log_TypeDef log;
-	Nbiot_TypeDef nbiot;
-	PulseCntr_TypeDef pulseCntr;
-	Sensors_TypeDef sensors;
-	Diagnostic_TypeDef diagnostic;
-	Failsafe_TypeDef failsafe;
-}Config_TypeDef;
+	System_t system;
+	Info_t info;
+	Log_t log;
+	Nbiot_t nbiot;
+	PulseCntr_t pulseCntr;
+	Sensors_t sensors;
+	Diagnostic_t diagnostic;
+	Failsafe_t failsafe;
+}Config_t;
 
-extern Config_TypeDef config;
+extern Config_t config;
 
 ErrorStatus CFG_Erase(void);
-ErrorStatus CFG_Store(Config_TypeDef *_cfg);
-ErrorStatus CFG_Load(Config_TypeDef *_cfg);
-ErrorStatus CFG_LoadSystem(Config_TypeDef *_cfg);
+ErrorStatus CFG_Store(Config_t *_cfg);
+ErrorStatus CFG_Load(Config_t *_cfg);
+ErrorStatus CFG_LoadSystem(Config_t *_cfg);
 
 #endif /* INC_CONFIGURATION_H_ */

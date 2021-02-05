@@ -252,7 +252,7 @@ void PULSECNTR_Task(void)
 
 }
 
-bool PULSECNTR_KeepAwake(void)
+uint8_t PULSECNTR_TaskState(void)
 {
 	return false;
 }

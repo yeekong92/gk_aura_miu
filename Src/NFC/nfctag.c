@@ -16,12 +16,12 @@
 __IO ITStatus NFCTAG_Interrupt_GPO= RESET;
 __IO uint8_t pucNfctagRxTxBuf[NFCTAG_RXTX_BUF_SIZE];
 
-void st25_error(NFCTAG_StatusTypeDef status)
+void st25_error(NFCTAG_Status_t status)
 {
   if(status > NFCTAG_NACK)
   {
     /* select unknown status */
-    status = (NFCTAG_StatusTypeDef)5;
+    status = (NFCTAG_Status_t)5;
   }
 
   //Menu_MsgStatus(titles[status], "RF may be busy.\nPlease move the reader...\nOr reconnect the board.", MSG_STATUS_ERROR);
@@ -230,9 +230,9 @@ ErrorStatus NFCTAG_OpenSecuritySession(uint32_t _msb, uint32_t _lsb)
 	return ERROR;
 }
 
-NFCTAG_StatusTypeDef NFCTAG_Mailbox_Init(void )
+NFCTAG_Status_t NFCTAG_Mailbox_Init(void )
 {
-  NFCTAG_StatusTypeDef _status= NFCTAG_OK;
+  NFCTAG_Status_t _status= NFCTAG_OK;
   ST25DV_EN_STATUS _mbMode= ST25DV_DISABLE;
 
   St25Dv_i2c_ExtDrv.ReadMBMode(&_mbMode);
@@ -253,14 +253,14 @@ NFCTAG_StatusTypeDef NFCTAG_Mailbox_Init(void )
   return _status;
 }
 
-NFCTAG_StatusTypeDef NFCTAG_Mailbox_DeInit( void )
+NFCTAG_Status_t NFCTAG_Mailbox_DeInit( void )
 {
   return St25Dv_i2c_ExtDrv.ResetMBEN_Dyn( );
 }
 
-NFCTAG_StatusTypeDef NFCTAG_Mailbox_Write(const uint8_t * const _pData, const uint16_t _NbBytes )
+NFCTAG_Status_t NFCTAG_Mailbox_Write(const uint8_t * const _pData, const uint16_t _NbBytes )
 {
-  NFCTAG_StatusTypeDef _status = NFCTAG_OK;
+  NFCTAG_Status_t _status = NFCTAG_OK;
   ST25DV_MB_CTRL_DYN_STATUS _data = {0};
 
   /* Check if Mailbox is available */
@@ -285,9 +285,9 @@ NFCTAG_StatusTypeDef NFCTAG_Mailbox_Write(const uint8_t * const _pData, const ui
   return _status;
 }
 
-NFCTAG_StatusTypeDef NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * const _pLength )
+NFCTAG_Status_t NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * const _pLength )
 {
-  NFCTAG_StatusTypeDef _status = NFCTAG_OK;
+  NFCTAG_Status_t _status = NFCTAG_OK;
   uint16_t _mbLength = 0;
 
   /* Read length of message */
@@ -330,7 +330,7 @@ void NFCTAG_Task(void)
 		//if(NFCTAG_OK== St25Dv_i2c_ExtDrv.SetMBEN_Dyn()
 		//	)
 		{
-			MSG_TypeDef _msg= MSG_Msg_Dequeue();
+			MSG_t _msg= MSG_Msg_Dequeue();
 			uint16_t _bufferLen= _msg.bufferLen;
 			uint16_t _checksum= UTILI_GetChecksum(0x0000, _msg.buffer, _bufferLen);
 			_msg.buffer[_bufferLen++]= _checksum>> 8;
@@ -406,7 +406,7 @@ void NFCTAG_Task(void)
 
 		if(0x00== (MAKEWORD(pucNfctagRxTxBuf[_bufferLen], pucNfctagRxTxBuf[_bufferLen+ 1])^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxTxBuf, _bufferLen)))
 		{
-			MSG_TypeDef _msg= {0};
+			MSG_t _msg= {0};
 			_msg.taskId= Msg_TaskId;
 			_msg.buffer= (uint8_t *)pucNfctagRxTxBuf;
 			_msg.bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
@@ -438,7 +438,7 @@ void NFCTAG_Task(void)
 	}
   }
 
-bool NFCTAG_KeepAwake(void)
+uint8_t NFCTAG_TaskState(void)
 {
 	return false;
 }

@@ -12,10 +12,10 @@
 static uint32_t 	CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
 static uint16_t 	CFG_GetConfigVersion(uint32_t _eepromAddress);
 static ErrorStatus 	CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
-static void 		CFG_ReadStruct(Config_TypeDef *_cfg, uint32_t _eepromAddress);
+static void 		CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress);
 static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
 
-Config_TypeDef config= {
+Config_t config= {
 		.system.checksum= 0x09abcdef,
 		.system.programStartAddress= FLASH_BASE,
 		.system.programLength= 0x1F800,
@@ -312,17 +312,17 @@ static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint
 	return _status;
 }
 
-static void CFG_ReadStruct(Config_TypeDef *_cfg, uint32_t _eepromAddress)
+static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 {
 	/*CFG_ReadStruct won't overwrite buffer if checksum failed, thus if failed, default valuye is loaded.*/
-	DBG_Print("System_Typedef: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_Typedef), 	_eepromAddress); _eepromAddress+= sizeof(System_Typedef);
-	DBG_Print("Info_TypeDef: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_TypeDef), 		_eepromAddress); _eepromAddress+= sizeof(Info_TypeDef);
-	DBG_Print("Log_TypeDef: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_TypeDef), 		_eepromAddress); _eepromAddress+= sizeof(Log_TypeDef);
-	DBG_Print("Nbiot_TypeDef: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_TypeDef),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_TypeDef);
-	DBG_Print("PulseCntr_TypeDef: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulseCntr), sizeof(PulseCntr_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_TypeDef);
-	DBG_Print("Sensors_TypeDef: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(Sensors_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(Sensors_TypeDef);
-	DBG_Print("Diagnostic_TypeDef: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_TypeDef), _eepromAddress); _eepromAddress+= sizeof(Diagnostic_TypeDef);
-	DBG_Print("Failsafe_TypeDef: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_TypeDef);
+	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	_eepromAddress); _eepromAddress+= sizeof(System_t);
+	DBG_Print("Info_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_t), 		_eepromAddress); _eepromAddress+= sizeof(Info_t);
+	DBG_Print("Log_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_t), 		_eepromAddress); _eepromAddress+= sizeof(Log_t);
+	DBG_Print("Nbiot_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
+	DBG_Print("PulseCntr_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulseCntr), sizeof(PulseCntr_t), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_t);
+	DBG_Print("Sensors_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(Sensors_t), 	_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
+	DBG_Print("Diagnostic_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_t), _eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
+	DBG_Print("Failsafe_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
 }
 
 static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
@@ -375,7 +375,7 @@ ErrorStatus CFG_Erase(void)
 	return SUCCESS;
 }
 
-ErrorStatus CFG_Store(Config_TypeDef *_cfg)
+ErrorStatus CFG_Store(Config_t *_cfg)
 {
 	ErrorStatus _status;
 	uint32_t _eepromAddress= CFG_CONFIG_SECTOR_ADDR;
@@ -384,21 +384,21 @@ ErrorStatus CFG_Store(Config_TypeDef *_cfg)
 	//LL_mDelay(5);/*untested delay supposedly for power stabilization. this delay is minor compared to writing to eeprom itself*/
 
 	_status= CFG_Erase();
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_Typedef), 	_eepromAddress); _eepromAddress+= sizeof(System_Typedef);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_TypeDef), 		_eepromAddress); _eepromAddress+= sizeof(Info_TypeDef);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_TypeDef), 		_eepromAddress); _eepromAddress+= sizeof(Log_TypeDef);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(Nbiot_TypeDef),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_TypeDef);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulseCntr), 	sizeof(PulseCntr_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_TypeDef);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(Sensors_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(Sensors_TypeDef);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(Diagnostic_TypeDef), _eepromAddress); _eepromAddress+= sizeof(Diagnostic_TypeDef);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_TypeDef), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_TypeDef);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_t), 	_eepromAddress); _eepromAddress+= sizeof(System_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_t), 		_eepromAddress); _eepromAddress+= sizeof(Info_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_t), 		_eepromAddress); _eepromAddress+= sizeof(Log_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulseCntr), 	sizeof(PulseCntr_t), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(Sensors_t), 	_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(Diagnostic_t), _eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
 
 	//IOCTRL_MainPower_Enable(config.misc.powerEnabled);/*IO_PINS_Power_Enable(config.misc.powerEnabled)*/;/*revert back to previous*/
 
 	return _status;
 }
 
-ErrorStatus CFG_Load(Config_TypeDef *_cfg)
+ErrorStatus CFG_Load(Config_t *_cfg)
 {
 	uint8_t _status= SUCCESS;
 	uint32_t _address= CFG_CONFIG_SECTOR_ADDR;
@@ -447,31 +447,31 @@ ErrorStatus CFG_Load(Config_TypeDef *_cfg)
 
 				/*
 				For backward compatibility make sure to adjust the reserve array to match the following size:
-				<11-02-20 - 10:57:58>Misc_Typedef: 		Checksum OK(176 bytes).
-				<11-02-20 - 10:57:58>Info_TypeDef: 		Checksum OK(1096 bytes).
-				<11-02-20 - 10:57:58>Rtc_TypeDef: 		Checksum OK(76 bytes).
-				<11-02-20 - 10:57:58>Log_TypeDef: 		Checksum OK(128 bytes).
-				<11-02-20 - 10:57:58>Nbiot_TypeDef: 	Checksum OK(160 bytes).
-				<11-02-20 - 10:57:58>PulseCntr_TypeDef: Checksum OK(152 bytes).
-				<11-02-20 - 10:57:58>Wmbus_TypeDef: 	Checksum OK(216 bytes).
-				<11-02-20 - 10:57:58>Ioctrl_TypeDef: 	Checksum OK(68 bytes).
-				<11-02-20 - 10:57:58>Sensors_TypeDef: 	Checksum OK(84 bytes).
-				<11-02-20 - 10:57:58>Interface_TypeDef: Checksum OK(68 bytes).
-				<11-02-20 - 10:57:58>Diagnostic_TypeDef:Checksum OK(80 bytes).
-				<11-02-20 - 10:57:58>Failsafe_TypeDef: 	Checksum OK(68 bytes).
+				<11-02-20 - 10:57:58>Misc_t: 		Checksum OK(176 bytes).
+				<11-02-20 - 10:57:58>Info_t: 		Checksum OK(1096 bytes).
+				<11-02-20 - 10:57:58>Rtc_t: 		Checksum OK(76 bytes).
+				<11-02-20 - 10:57:58>Log_t: 		Checksum OK(128 bytes).
+				<11-02-20 - 10:57:58>Nbiot_t: 	Checksum OK(160 bytes).
+				<11-02-20 - 10:57:58>PulseCntr_t: Checksum OK(152 bytes).
+				<11-02-20 - 10:57:58>Wmbus_t: 	Checksum OK(216 bytes).
+				<11-02-20 - 10:57:58>Ioctrl_t: 	Checksum OK(68 bytes).
+				<11-02-20 - 10:57:58>Sensors_t: 	Checksum OK(84 bytes).
+				<11-02-20 - 10:57:58>Interface_t: Checksum OK(68 bytes).
+				<11-02-20 - 10:57:58>Diagnostic_t:Checksum OK(80 bytes).
+				<11-02-20 - 10:57:58>Failsafe_t: 	Checksum OK(68 bytes).
 
-				PLEASE check by enable debug print and check to not get this kind of error:<11-02-20 - 11:05:23>Misc_Typedef: Checksum OK(176 bytes).
-				<11-02-20 - 11:05:23>Info_TypeDef: 		Checksum OK(1096 bytes).
-				<11-02-20 - 11:05:23>Rtc_TypeDef: 		Checksum OK(76 bytes).
-				<11-02-20 - 11:05:23>Log_TypeDef: 		Checksum OK(128 bytes).
-				<11-02-20 - 11:05:23>Nbiot_TypeDef: 	Checksum FAILED(164 bytes).<--by calculation is correct but compiler alignment need to get into account.
-				<11-02-20 - 11:05:23>PulseCntr_TypeDef: Checksum FAILED(152 bytes).
-				<11-02-20 - 11:05:23>Wmbus_TypeDef: 	Checksum FAILED(216 bytes).
-				<11-02-20 - 11:05:23>Ioctrl_TypeDef: 	Checksum FAILED(68 bytes).
-				<11-02-20 - 11:05:23>Sensors_TypeDef: 	Checksum FAILED(84 bytes).
-				<11-02-20 - 11:05:23>Interface_TypeDef: Checksum FAILED(68 bytes).
-				<11-02-20 - 11:05:23>Diagnostic_TypeDef:Checksum FAILED(80 bytes).
-				<11-02-20 - 11:05:23>Failsafe_TypeDef: 	Checksum FAILED(68 bytes).
+				PLEASE check by enable debug print and check to not get this kind of error:<11-02-20 - 11:05:23>Misc_t: Checksum OK(176 bytes).
+				<11-02-20 - 11:05:23>Info_t: 		Checksum OK(1096 bytes).
+				<11-02-20 - 11:05:23>Rtc_t: 		Checksum OK(76 bytes).
+				<11-02-20 - 11:05:23>Log_t: 		Checksum OK(128 bytes).
+				<11-02-20 - 11:05:23>Nbiot_t: 	Checksum FAILED(164 bytes).<--by calculation is correct but compiler alignment need to get into account.
+				<11-02-20 - 11:05:23>PulseCntr_t: Checksum FAILED(152 bytes).
+				<11-02-20 - 11:05:23>Wmbus_t: 	Checksum FAILED(216 bytes).
+				<11-02-20 - 11:05:23>Ioctrl_t: 	Checksum FAILED(68 bytes).
+				<11-02-20 - 11:05:23>Sensors_t: 	Checksum FAILED(84 bytes).
+				<11-02-20 - 11:05:23>Interface_t: Checksum FAILED(68 bytes).
+				<11-02-20 - 11:05:23>Diagnostic_t:Checksum FAILED(80 bytes).
+				<11-02-20 - 11:05:23>Failsafe_t: 	Checksum FAILED(68 bytes).
 				*/
 			break;/*break only on last case.*/
 
@@ -489,9 +489,9 @@ ErrorStatus CFG_Load(Config_TypeDef *_cfg)
 	return _status;
 }
 
-ErrorStatus CFG_LoadSystem(Config_TypeDef *_cfg)
+ErrorStatus CFG_LoadSystem(Config_t *_cfg)
 {
 	uint32_t _address= CFG_CONFIG_SECTOR_ADDR;
-	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_Typedef), 	CFG_CONFIG_SECTOR_ADDR);
+	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	CFG_CONFIG_SECTOR_ADDR);
 }
 

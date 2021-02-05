@@ -43,11 +43,11 @@ typedef struct
 
 /**
   * @brief Iterate ST25DV command depending on the command return status.
-  * @param cmd A ST25DV function returning a NFCTAG_StatusTypeDef status.
+  * @param cmd A ST25DV function returning a NFCTAG_Status_t status.
   */
 #define ST25_RETRY(cmd) do {                                                  \
                           int st25_retry = ST25_RETRY_NB;                     \
-                          NFCTAG_StatusTypeDef st25_status = NFCTAG_ERROR;    \
+                          NFCTAG_Status_t st25_status = NFCTAG_ERROR;    \
                           while(st25_status != NFCTAG_OK)                     \
                           {                                                   \
                             st25_status = cmd;                                \
@@ -69,11 +69,12 @@ uint8_t NFCTAG_PowerPinGet(void);
 void NFCTAG_PowerPinSetTimeout(uint16_t _seconds);
 bool NFCTAG_PowerPinIsTimeout(void);
 void NFCTAG_UpdateGPOStatus(NFC_GPOStatus_t* _gpoStatus);
-ErrorStatus NFCTAG_OpenSecuritySession(uint32_t _msb, uint32_t _lsb);NFCTAG_StatusTypeDef NFCTAG_Mailbox_Init(void );
-NFCTAG_StatusTypeDef NFCTAG_Mailbox_DeInit( void );
-NFCTAG_StatusTypeDef NFCTAG_Mailbox_Write(const uint8_t * const _pData, const uint16_t _NbBytes );
-NFCTAG_StatusTypeDef NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * const _pLength );
+ErrorStatus NFCTAG_OpenSecuritySession(uint32_t _msb, uint32_t _lsb);
+NFCTAG_Status_t NFCTAG_Mailbox_Init(void );
+NFCTAG_Status_t NFCTAG_Mailbox_DeInit( void );
+NFCTAG_Status_t NFCTAG_Mailbox_Write(const uint8_t * const _pData, const uint16_t _NbBytes );
+NFCTAG_Status_t NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * const _pLength );
 void NFCTAG_Task(void);
-bool NFCTAG_KeepAwake(void);
+uint8_t NFCTAG_TaskState(void);
 
 #endif /* NFC_NFCTAG_H_ */

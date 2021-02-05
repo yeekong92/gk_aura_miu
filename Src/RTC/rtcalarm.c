@@ -10,7 +10,7 @@
 
 __IO static uint32_t ulAlarmATick= 0;
 
-void RTC_AlarmA_Enable(RTC_TickType_TypeDef _tickType, RTC_AlarmStartMarker_TypeDef _alarmStartMarker)
+void RTC_AlarmA_Enable(RTC_TickType_t _tickType, RTC_AlarmStartMarker_t _alarmStartMarker)
 {
 	LL_RTC_AlarmTypeDef RTC_AlarmStruct;
 

@@ -108,7 +108,7 @@ static void TEMPSENSOR_External_Task(void)
 	/*temperature is by demand*/
 }
 
-int8_t TEMPSENSOR_Read(TEMPSENSOR_TypeDef _type)
+int8_t TEMPSENSOR_Read(TEMPSENSOR_t _type)
 {
 	int8_t _temp= 0;
 
@@ -148,11 +148,11 @@ void TEMPSENSOR_Task(void)
 	TEMPSENSOR_External_Task();
 }
 
-bool TEMPSENSOR_KeepAwake(void)
+uint8_t TEMPSENSOR_TaskState(void)
 {
 	if(
-		(true== LIS2DH12_KeepAwake())
-		||(true== MCUADC_KeepAwake())
+		(true== LIS2DH12_TaskState())
+		||(true== MCUADC_TaskState())
 	   )
 	{
 		return true;

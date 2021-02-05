@@ -24,7 +24,7 @@ __IO uint8_t *pucWriteData= &pucTxBytes[4];//pucTxBytes[0]: cmd, pucTxBytes[1-3]
 __IO uint8_t *pucCmdReply= &pucRxBytes[1];//pucRxBytes[0] is rubbish data from spi clock
 __IO uint8_t *pucReadData= &pucRxBytes[M95M01_CFG_READ_OFFSET];//pucRxBytes[0-4] are rubbish data from spi clock
 
-M95M01_Task_TypeDef eM95m01Task = {
+M95M01_Task_t eM95m01Task = {
 		.type=  M95M01_TYPE_WRITE,
 	    .state.write= M95M01_WRITE_STATE_IDLE,
 		.partition= M95M01_PARTITION_NONE,
@@ -36,7 +36,7 @@ M95M01_Task_TypeDef eM95m01Task = {
 		.retryCounter= 0
 };
 
-SPI1_TransactionTypeDef eEepromSpiTrx;
+SPI1_Transaction_t eEepromSpiTrx;
 
 void M95M01_CSPin(uint8_t _level)
 {
@@ -568,7 +568,7 @@ M95M01_Task_Status M95M01_GetTaskStatus(void)
     return eM95m01Task.status;
 }
 
-bool M95M01_KeepAwake(void)
+uint8_t M95M01_TaskState(void)
 {
 	switch(eM95m01Task.type)
 	{

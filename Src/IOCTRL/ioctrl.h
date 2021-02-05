@@ -37,6 +37,6 @@ void IOCTRL_SEReset_Init(bool _enable);
 void IOCTRL_SEReset_Enable(bool _enable);
 void IOCTRL_Init(void);
 void IOCTRL_Task(void);
-bool IOCTRL_KeepAwake(void);
+uint8_t IOCTRL_TaskState(void);
 
 #endif /* SRC_IOCTRL_IOCTRL_H_ */

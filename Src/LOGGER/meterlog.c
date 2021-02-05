@@ -11,9 +11,9 @@
 #include "pulsecntr.h"
 
 static __IO uint8_t 				pucEEPROMBuf[METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE];/*Logs are stored in RAM for faster access. When overflowed logs are pushed to EEPROM*/
-static __IO METERLOG_LogTypeDef 	*ulLogsInRAM= (METERLOG_LogTypeDef*)pucEEPROMBuf;
+static __IO METERLOG_Log_t 	*ulLogsInRAM= (METERLOG_Log_t*)pucEEPROMBuf;
 
-void METERLOG_Construct(METERLOG_LogTypeDef *_log)
+void METERLOG_Construct(METERLOG_Log_t *_log)
 {
 	UTILI_WaitRTCSync();/*wait for sync*/
 	_log->hours= 	LL_RTC_TIME_GetHour(RTC);/* 5 bit */
@@ -34,7 +34,7 @@ void METERLOG_Construct(METERLOG_LogTypeDef *_log)
 //	_log->positionZ= SENSOR_GetValue(PositionZ);
 }
 
-void METERLOG_Write(METERLOG_LogTypeDef _log)
+void METERLOG_Write(METERLOG_Log_t _log)
 {
 	ulLogsInRAM[config.log.meter.logsInRamCount++]= _log;
 	if(METERLOG_CFG_MAX_LOGS_IN_RAM== config.log.meter.logsInRamCount)
@@ -43,14 +43,14 @@ void METERLOG_Write(METERLOG_LogTypeDef _log)
 		M95M01_WriteTask(
 	    		M95M01_PARTITION_METERLOG,
 				(uint8_t*)pucEEPROMBuf, (uint16_t)METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE, config.log.meter.currentEEPROMAddress, METERLOG_CFG_EEPROM_TIMEOUT);
-        config.log.meter.logsInEEPROMCeilingIndex+= METERLOG_CFG_MAX_LOGS_IN_RAM;//(EEPROM_PAGE_SIZE/ sizeof(METER_LOG_LogTypeDef));
+        config.log.meter.logsInEEPROMCeilingIndex+= METERLOG_CFG_MAX_LOGS_IN_RAM;//(EEPROM_PAGE_SIZE/ sizeof(METER_LOG_Log_t));
         config.log.meter.logsInEEPROMFloorIndex= ((config.log.meter.logsInEEPROMCeilingIndex> METERLOG_CFG_MAX_LOGS_IN_EEPROM)? config.log.meter.logsInEEPROMCeilingIndex- METERLOG_CFG_MAX_LOGS_IN_EEPROM: 0);
         config.log.meter.currentEEPROMAddress= (config.log.meter.currentEEPROMAddress+ METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE); /*overflow is automatically rollover in eeprom job*/
         config.log.meter.logsInRamCount= 0;
 	}
 }
 
-void METERLOG_ReadLog(uint32_t _logIndex, uint32_t _logCount, METERLOG_LogTypeDef *_logBuf)
+void METERLOG_ReadLog(uint32_t _logIndex, uint32_t _logCount, METERLOG_Log_t *_logBuf)
 {
 	if(_logIndex>= config.log.meter.logsInEEPROMCeilingIndex)/* logs still in RAM */
 	{
@@ -77,8 +77,8 @@ void METERLOG_ReadLog(uint32_t _logIndex, uint32_t _logCount, METERLOG_LogTypeDe
 		M95M01_ReadTask(
 				M95M01_PARTITION_METERLOG,
         		(uint8_t *) _logBuf,
-				(_logCount- _noOfLogsInRAM)* sizeof(METERLOG_LogTypeDef),
-				(_logIndex* sizeof(METERLOG_LogTypeDef)), /*overflow is automatically rollover in eeprom job*/
+				(_logCount- _noOfLogsInRAM)* sizeof(METERLOG_Log_t),
+				(_logIndex* sizeof(METERLOG_Log_t)), /*overflow is automatically rollover in eeprom job*/
 				METERLOG_CFG_EEPROM_TIMEOUT);//TODO: scrutinize this timeout value
 	}
 }

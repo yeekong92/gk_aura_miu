@@ -8,7 +8,7 @@
 #include "st25dv.h"
 #include "st25dv_io.h"
 
-NFCTAG_StatusTypeDef ST25DV_IO_ConvertHALStatus( const HAL_StatusTypeDef status )
+NFCTAG_Status_t ST25DV_IO_ConvertHALStatus( const HAL_StatusTypeDef status )
 {
   switch( status )
   {
@@ -26,7 +26,7 @@ NFCTAG_StatusTypeDef ST25DV_IO_ConvertHALStatus( const HAL_StatusTypeDef status 
   }
 }
 
-NFCTAG_StatusTypeDef ST25DV_IO_Init( void )
+NFCTAG_Status_t ST25DV_IO_Init( void )
 {
 	static bool _isInitialized= false;
 
@@ -45,7 +45,7 @@ NFCTAG_StatusTypeDef ST25DV_IO_Init( void )
 	return NFCTAG_OK;
 }
 
-NFCTAG_StatusTypeDef ST25DV_IO_DeInit( void )
+NFCTAG_Status_t ST25DV_IO_DeInit( void )
 {
 	if(HAL_OK!= I2C1_DeInit())
 	{
@@ -55,10 +55,10 @@ NFCTAG_StatusTypeDef ST25DV_IO_DeInit( void )
 	return NFCTAG_OK;
 }
 
-NFCTAG_StatusTypeDef ST25DV_IO_MemWrite( const uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size )
+NFCTAG_Status_t ST25DV_IO_MemWrite( const uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size )
 {
-  NFCTAG_StatusTypeDef _pollstatus;
-  NFCTAG_StatusTypeDef _ret= NFCTAG_OK;
+  NFCTAG_Status_t _pollstatus;
+  NFCTAG_Status_t _ret= NFCTAG_OK;
   uint32_t _tickstart;
 
   if(HAL_OK== I2C1_MemWrite(DevAddr, TarAddr, I2C_MEMADD_SIZE_16BIT, (uint8_t *)pData, Size, ST25DV_I2C_TIMEOUT ))
@@ -88,17 +88,17 @@ NFCTAG_StatusTypeDef ST25DV_IO_MemWrite( const uint8_t * const pData, const uint
   return _ret;
 }
 
-NFCTAG_StatusTypeDef ST25DV_IO_MemRead(uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size )
+NFCTAG_Status_t ST25DV_IO_MemRead(uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size )
 {
 	return ST25DV_IO_ConvertHALStatus(I2C1_MemRead(DevAddr, TarAddr, I2C_MEMADD_SIZE_16BIT, pData, Size, ST25DV_I2C_TIMEOUT ));
 }
 
-NFCTAG_StatusTypeDef ST25DV_IO_Read(uint8_t * const pData, const uint8_t DevAddr, const uint16_t Size )
+NFCTAG_Status_t ST25DV_IO_Read(uint8_t * const pData, const uint8_t DevAddr, const uint16_t Size )
 {
   return ST25DV_IO_ConvertHALStatus(I2C1_Read(DevAddr, pData, Size, ST25DV_I2C_TIMEOUT));
 }
 
-NFCTAG_StatusTypeDef ST25DV_IO_IsDeviceReady( const uint8_t DevAddr, const uint32_t Trials )
+NFCTAG_Status_t ST25DV_IO_IsDeviceReady( const uint8_t DevAddr, const uint32_t Trials )
 {
   return  ST25DV_IO_ConvertHALStatus(I2C1_IsDeviceReady(DevAddr, Trials, ST25DV_I2C_TIMEOUT ));
 }

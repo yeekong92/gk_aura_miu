@@ -20,7 +20,7 @@ typedef enum
 	Trx_Shutdown,
 	Trx_Coap,
 	Trx_Cdp,
-} BC66_LINK_TrxExchangeType;
+} BC66_LINK_TrxExchange_t;
 
 typedef enum
 {
@@ -28,12 +28,12 @@ typedef enum
 	Coap_Post,
 	Coap_Delete,
 	Coap_Push,
-} BC66_LINK_CoapExchangeType;
+} BC66_LINK_CoapExchange_t;
 
 typedef struct
 {
-	BC66_LINK_TrxExchangeType exchangeType;
-	BC66_LINK_CoapExchangeType coapExchangeType;
+	BC66_LINK_TrxExchange_t exchangeType;
+	BC66_LINK_CoapExchange_t coapExchangeType;
 	char *coapURI;
 	uint8_t *txBuffer;
 	uint16_t txLen;
@@ -45,7 +45,7 @@ typedef struct
 	bool rxReceived;
 	uint16_t 	timeout;
 	void (*TransactionCompletedCb)(void);
-}BC66_LINK_TransactionTypeDef;
+}BC66_LINK_Transaction_t;
 
 typedef enum
 {
@@ -176,11 +176,11 @@ typedef struct
 	}data;
 
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
-}BC66_LINK_TypeDef;
+}BC66_LINK_t;
 
 
 void BC66_LINK_Init(void);
 void BC66_LINK_Task(void);
-bool BC66_LINK_KeepAwake(void);
+uint8_t BC66_LINK_TaskState(void);
 
 #endif /* NBIOT_BC66_LINK_H_ */

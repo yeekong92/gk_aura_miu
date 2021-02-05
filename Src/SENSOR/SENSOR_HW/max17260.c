@@ -114,7 +114,7 @@ void MAX17260_Task(void)
 	}
 }
 
-bool MAX17260_KeepAwake(void)
+uint8_t MAX17260_TaskState(void)
 {
 	return false;
 }

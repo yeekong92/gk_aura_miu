@@ -14,13 +14,13 @@
 #include "mgt.h"
 #include "utili.h"
 
-NFCTAG_StatusTypeDef ST25DV_IO_Init( void );
-NFCTAG_StatusTypeDef ST25DV_IO_DeInit( void );
-NFCTAG_StatusTypeDef ST25DV_IO_MemWrite( const uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size );
-NFCTAG_StatusTypeDef ST25DV_IO_MemRead( uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size );
-NFCTAG_StatusTypeDef ST25DV_IO_Read( uint8_t * const pData, const uint8_t DevAddr, const uint16_t Size );
+NFCTAG_Status_t ST25DV_IO_Init( void );
+NFCTAG_Status_t ST25DV_IO_DeInit( void );
+NFCTAG_Status_t ST25DV_IO_MemWrite( const uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size );
+NFCTAG_Status_t ST25DV_IO_MemRead( uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size );
+NFCTAG_Status_t ST25DV_IO_Read( uint8_t * const pData, const uint8_t DevAddr, const uint16_t Size );
 uint8_t ST25DV_IO_IsNacked( void );
-NFCTAG_StatusTypeDef ST25DV_IO_IsDeviceReady( const uint8_t DevAddress, const uint32_t Trials );
+NFCTAG_Status_t ST25DV_IO_IsDeviceReady( const uint8_t DevAddress, const uint32_t Trials );
 
 extern ITStatus ST25DV_IO_GPOInterrupt;
 

@@ -123,7 +123,7 @@ void DIGISENSOR_Task(void)
 	}
 }
 
-bool DIGISENSOR_KeepAwake(void)
+uint8_t DIGISENSOR_TaskState(void)
 {
 	return false;
 }

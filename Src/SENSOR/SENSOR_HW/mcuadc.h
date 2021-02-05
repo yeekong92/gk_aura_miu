@@ -19,7 +19,7 @@ typedef enum
 	WAIT_CONVERSION_2_FINISH,
 	BACK_OFF,
 	WAIT_BACK_OFF,
-}MCUADC_States_TypeDef;
+}MCUADC_States_t;
 
 typedef enum
 {
@@ -43,6 +43,6 @@ uint32_t MCUADC_VRef_GetValue(void);
 bool MCUADC_VRef_IsLow(void);
 int32_t MCUADC_Temperature_GetValue(void);
 void MCUADC_Task(void);
-bool MCUADC_KeepAwake(void);
+uint8_t MCUADC_TaskState(void);
 
 #endif /* SENSOR_MCUADC_H_ */

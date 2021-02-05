@@ -20,12 +20,12 @@ typedef enum
 	PositionX,
 	PositionY,
 	PositionZ,
-}SENSOR_TypeDef;
+}SENSOR_t;
 
 void SENSOR_Init(void);
-uint32_t SENSOR_GetValue(SENSOR_TypeDef _sensorType);
-void SENSOR_ClearValue(SENSOR_TypeDef _sensorType);
+uint32_t SENSOR_GetValue(SENSOR_t _sensorType);
+void SENSOR_ClearValue(SENSOR_t _sensorType);
 void SENSOR_Task(void);
-bool SENSOR_KeepAwake(void);
+uint8_t SENSOR_TaskState(void);
 
 #endif /* SENSOR_SENSOR_H_ */

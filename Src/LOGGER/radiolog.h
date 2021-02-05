@@ -61,6 +61,6 @@ typedef struct
 	uint8_t thpRlcDl[2];
 	uint8_t thpMacUl[2];
 	uint8_t thpMacDl[2];
-} RADIOLOG_LogTypeDef;
+} RADIOLOG_Log_t;
 
 #endif /* LOGGER_RADIOLOG_H_ */

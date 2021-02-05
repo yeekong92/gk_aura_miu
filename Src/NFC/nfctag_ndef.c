@@ -13,12 +13,12 @@ static uint32_t uwNDEFLockTimeoutValue= 0;
 
 static uint16_t usNDEFOffset;
 
-NFCTAG_StatusTypeDef NFCTAG_NDEF_Init(void)
+NFCTAG_Status_t NFCTAG_NDEF_Init(void)
 {
 	ST25DV_MEM_SIZE _memorySize;
 	uint32_t _memorySizeInByte;
 	uint8_t _data[10];
-	NFCTAG_StatusTypeDef _status;
+	NFCTAG_Status_t _status;
 
 	/*refer to nfc forum tag type 5*/
 
@@ -57,7 +57,7 @@ NFCTAG_StatusTypeDef NFCTAG_NDEF_Init(void)
 	return _status;
 }
 
-NFCTAG_StatusTypeDef NFCTAG_NDEF_Clear(void)
+NFCTAG_Status_t NFCTAG_NDEF_Clear(void)
 {
 	uint8_t _data[10];
 
@@ -66,7 +66,7 @@ NFCTAG_StatusTypeDef NFCTAG_NDEF_Clear(void)
 }
 
 //
-//NFCTAG_StatusTypeDef NFCTAG_NDEF_writeURI(void)
+//NFCTAG_Status_t NFCTAG_NDEF_writeURI(void)
 //{
 //	uint8_t _tlvBytes[512/*256*/+ 2];
 //	uint8_t *_NDEFMsg= _tlvBytes+ 2;

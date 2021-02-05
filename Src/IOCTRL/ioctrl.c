@@ -296,7 +296,7 @@ void IOCTRL_Task(void)
 
 }
 
-bool IOCTRL_KeepAwake(void)
+uint8_t IOCTRL_TaskState(void)
 {
 	return false;
 }

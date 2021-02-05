@@ -12,9 +12,9 @@
 #include "st25dv_io.h"
 #include "stm32l4xx_hal.h"
 
-NFCTAG_StatusTypeDef NFCTAG_NDEF_Init(void);
-NFCTAG_StatusTypeDef NFCTAG_NDEF_Clear(void);
-NFCTAG_StatusTypeDef NFCTAG_NDEF_writeURI(void);
+NFCTAG_Status_t NFCTAG_NDEF_Init(void);
+NFCTAG_Status_t NFCTAG_NDEF_Clear(void);
+NFCTAG_Status_t NFCTAG_NDEF_writeURI(void);
 void NFCTAG_NDEF_SetLock(uint16_t _seconds);
 bool NFCTAG_NDEF_IsLocked(void);
 

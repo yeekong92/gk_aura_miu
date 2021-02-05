@@ -33,7 +33,7 @@ void POSSENSOR_6DExtended_Calibrate(uint8_t _6Dthreshold, uint8_t _6DThresholdCl
 void POSSENSOR_SetupMode(LIS2DH12_Mode_Typedef _mode, uint8_t *_RWRegisters);
 void POSSENSOR_Init(void);
 void POSSENSOR_Task(void);
-bool POSSENSOR_KeepAwake(void);
+uint8_t POSSENSOR_TaskState(void);
 
 
 #endif /* SENSOR_ACCELEROMETER_H_ */

@@ -54,90 +54,90 @@
   
 /* Private macros ------------------------------------------------------------*/
 /* Private function prototypes -----------------------------------------------*/
-NFCTAG_StatusTypeDef ST25DV_i2c_Init( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadID( uint8_t * const pICRef );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadICRev( uint8_t * const pICRev );
-NFCTAG_StatusTypeDef ST25DV_i2c_IsDeviceReady( const uint32_t Trials );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetGPOStatus( uint16_t * const pGPOStatus );
-NFCTAG_StatusTypeDef ST25DV_i2c_ConfigureGPO( const uint16_t ITConf );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadITPulse( ST25DV_PULSE_DURATION * const pITtime );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteITPulse( const ST25DV_PULSE_DURATION ITtime );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadData( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteData( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadDataCurrentAddr( uint8_t * const pData, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadRegister( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteRegister( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadUID( ST25DV_UID * const pUid );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadDSFID( uint8_t * const pDsfid );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadDsfidRFProtection( ST25DV_LOCK_STATUS * const pLockDsfid );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadAFI( uint8_t * const pAfi );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadAfiRFProtection( ST25DV_LOCK_STATUS * const pLockAfi );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadI2CProtectZone( ST25DV_I2C_PROT_ZONE * const pProtZone );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteI2CProtectZonex( const ST25DV_PROTECTION_ZONE Zone, const ST25DV_PROTECTION_CONF ReadWriteProtection );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadLockCCFile( ST25DV_LOCK_CCFILE * const pLockCCFile );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteLockCCFile( const ST25DV_CCFILE_BLOCK NbBlockCCFile, const ST25DV_LOCK_STATUS LockCCFile );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadLockCFG( ST25DV_LOCK_STATUS * const pLockCfg );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteLockCFG( const ST25DV_LOCK_STATUS LockCfg );
-NFCTAG_StatusTypeDef ST25DV_i2c_PresentI2CPassword( const ST25DV_PASSWD PassWord );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteI2CPassword( const ST25DV_PASSWD PassWord );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFZxSS( const ST25DV_PROTECTION_ZONE Zone, ST25DV_RF_PROT_ZONE * const pRfprotZone );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFZxSS( const ST25DV_PROTECTION_ZONE Zone, const ST25DV_RF_PROT_ZONE RfProtZone );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadEndZonex( const ST25DV_END_ZONE EndZone, uint8_t * const pEndZ );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteEndZonex( const ST25DV_END_ZONE EndZone, const uint8_t EndZ );
-NFCTAG_StatusTypeDef ST25DV_i2c_InitEndZone( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_CreateUserZone( uint16_t Zone1Length, uint16_t Zone2Length, uint16_t Zone3Length, uint16_t Zone4Length );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMemSize( ST25DV_MEM_SIZE * const pSizeInfo );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadEHMode( ST25DV_EH_MODE_STATUS * const pEH_mode );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteEHMode( const ST25DV_EH_MODE_STATUS EH_mode );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFMngt( ST25DV_RF_MNGT * const pRF_Mngt );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFMngt( const uint8_t Rfmngt );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFDisable( ST25DV_EN_STATUS * const pRFDisable );
-NFCTAG_StatusTypeDef ST25DV_i2c_SetRFDisable( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFDisable( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFSleep( ST25DV_EN_STATUS * const pRFSleep );
-NFCTAG_StatusTypeDef ST25DV_i2c_SetRFSleep( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFSleep( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBMode( ST25DV_EN_STATUS * const pMB_mode );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteMBMode( const ST25DV_EN_STATUS MB_mode );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBWDG( uint8_t * const pWdgDelay );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteMBWDG( const uint8_t WdgDelay );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMailboxData( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteMailboxData( const uint8_t * const pData, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMailboxRegister( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteMailboxRegister( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadI2CSecuritySession_Dyn( ST25DV_I2CSSO_STATUS * const pSession );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadITSTStatus_Dyn( uint8_t * const pITStatus );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadGPO_Dyn( uint8_t *GPOConfig );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetGPO_en_Dyn( ST25DV_EN_STATUS * const pGPO_en );
-NFCTAG_StatusTypeDef ST25DV_i2c_SetGPO_en_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetGPO_en_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadEHCtrl_Dyn( ST25DV_EH_CTRL * const pEH_CTRL );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetEHENMode_Dyn( ST25DV_EN_STATUS * const pEH_Val );
-NFCTAG_StatusTypeDef ST25DV_i2c_SetEHENMode_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetEHENMode_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetEHON_Dyn( ST25DV_EN_STATUS * const pEHON );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFField_Dyn( ST25DV_FIELD_STATUS * const pRF_Field );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetVCC_Dyn( ST25DV_VCC_STATUS * const pVCC );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFMngt_Dyn( ST25DV_RF_MNGT * const pRF_Mngt );
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFMngt_Dyn( const uint8_t RF_Mngt );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFDisable_Dyn( ST25DV_EN_STATUS * const pRFDisable );
-NFCTAG_StatusTypeDef ST25DV_i2c_SetRFDisable_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFDisable_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFSleep_Dyn( ST25DV_EN_STATUS * const pRFSleep );
-NFCTAG_StatusTypeDef ST25DV_i2c_SetRFSleep_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFSleep_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBCtrl_Dyn( ST25DV_MB_CTRL_DYN_STATUS * const pCtrlStatus );
-NFCTAG_StatusTypeDef ST25DV_i2c_GetMBEN_Dyn( ST25DV_EN_STATUS * const pMBEN );
-NFCTAG_StatusTypeDef ST25DV_i2c_SetMBEN_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetMBEN_Dyn( void );
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBLength_Dyn( uint8_t * const pMBLength );
+NFCTAG_Status_t ST25DV_i2c_Init( void );
+NFCTAG_Status_t ST25DV_i2c_ReadID( uint8_t * const pICRef );
+NFCTAG_Status_t ST25DV_i2c_ReadICRev( uint8_t * const pICRev );
+NFCTAG_Status_t ST25DV_i2c_IsDeviceReady( const uint32_t Trials );
+NFCTAG_Status_t ST25DV_i2c_GetGPOStatus( uint16_t * const pGPOStatus );
+NFCTAG_Status_t ST25DV_i2c_ConfigureGPO( const uint16_t ITConf );
+NFCTAG_Status_t ST25DV_i2c_ReadITPulse( ST25DV_PULSE_DURATION * const pITtime );
+NFCTAG_Status_t ST25DV_i2c_WriteITPulse( const ST25DV_PULSE_DURATION ITtime );
+NFCTAG_Status_t ST25DV_i2c_ReadData( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_WriteData( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_ReadDataCurrentAddr( uint8_t * const pData, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_ReadRegister( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_WriteRegister( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_ReadUID( ST25DV_UID * const pUid );
+NFCTAG_Status_t ST25DV_i2c_ReadDSFID( uint8_t * const pDsfid );
+NFCTAG_Status_t ST25DV_i2c_ReadDsfidRFProtection( ST25DV_LOCK_STATUS * const pLockDsfid );
+NFCTAG_Status_t ST25DV_i2c_ReadAFI( uint8_t * const pAfi );
+NFCTAG_Status_t ST25DV_i2c_ReadAfiRFProtection( ST25DV_LOCK_STATUS * const pLockAfi );
+NFCTAG_Status_t ST25DV_i2c_ReadI2CProtectZone( ST25DV_I2C_PROT_ZONE * const pProtZone );
+NFCTAG_Status_t ST25DV_i2c_WriteI2CProtectZonex( const ST25DV_PROTECTION_ZONE Zone, const ST25DV_PROTECTION_CONF ReadWriteProtection );
+NFCTAG_Status_t ST25DV_i2c_ReadLockCCFile( ST25DV_LOCK_CCFILE * const pLockCCFile );
+NFCTAG_Status_t ST25DV_i2c_WriteLockCCFile( const ST25DV_CCFILE_BLOCK NbBlockCCFile, const ST25DV_LOCK_STATUS LockCCFile );
+NFCTAG_Status_t ST25DV_i2c_ReadLockCFG( ST25DV_LOCK_STATUS * const pLockCfg );
+NFCTAG_Status_t ST25DV_i2c_WriteLockCFG( const ST25DV_LOCK_STATUS LockCfg );
+NFCTAG_Status_t ST25DV_i2c_PresentI2CPassword( const ST25DV_PASSWD PassWord );
+NFCTAG_Status_t ST25DV_i2c_WriteI2CPassword( const ST25DV_PASSWD PassWord );
+NFCTAG_Status_t ST25DV_i2c_ReadRFZxSS( const ST25DV_PROTECTION_ZONE Zone, ST25DV_RF_PROT_ZONE * const pRfprotZone );
+NFCTAG_Status_t ST25DV_i2c_WriteRFZxSS( const ST25DV_PROTECTION_ZONE Zone, const ST25DV_RF_PROT_ZONE RfProtZone );
+NFCTAG_Status_t ST25DV_i2c_ReadEndZonex( const ST25DV_END_ZONE EndZone, uint8_t * const pEndZ );
+NFCTAG_Status_t ST25DV_i2c_WriteEndZonex( const ST25DV_END_ZONE EndZone, const uint8_t EndZ );
+NFCTAG_Status_t ST25DV_i2c_InitEndZone( void );
+NFCTAG_Status_t ST25DV_i2c_CreateUserZone( uint16_t Zone1Length, uint16_t Zone2Length, uint16_t Zone3Length, uint16_t Zone4Length );
+NFCTAG_Status_t ST25DV_i2c_ReadMemSize( ST25DV_MEM_SIZE * const pSizeInfo );
+NFCTAG_Status_t ST25DV_i2c_ReadEHMode( ST25DV_EH_MODE_STATUS * const pEH_mode );
+NFCTAG_Status_t ST25DV_i2c_WriteEHMode( const ST25DV_EH_MODE_STATUS EH_mode );
+NFCTAG_Status_t ST25DV_i2c_ReadRFMngt( ST25DV_RF_MNGT * const pRF_Mngt );
+NFCTAG_Status_t ST25DV_i2c_WriteRFMngt( const uint8_t Rfmngt );
+NFCTAG_Status_t ST25DV_i2c_GetRFDisable( ST25DV_EN_STATUS * const pRFDisable );
+NFCTAG_Status_t ST25DV_i2c_SetRFDisable( void );
+NFCTAG_Status_t ST25DV_i2c_ResetRFDisable( void );
+NFCTAG_Status_t ST25DV_i2c_GetRFSleep( ST25DV_EN_STATUS * const pRFSleep );
+NFCTAG_Status_t ST25DV_i2c_SetRFSleep( void );
+NFCTAG_Status_t ST25DV_i2c_ResetRFSleep( void );
+NFCTAG_Status_t ST25DV_i2c_ReadMBMode( ST25DV_EN_STATUS * const pMB_mode );
+NFCTAG_Status_t ST25DV_i2c_WriteMBMode( const ST25DV_EN_STATUS MB_mode );
+NFCTAG_Status_t ST25DV_i2c_ReadMBWDG( uint8_t * const pWdgDelay );
+NFCTAG_Status_t ST25DV_i2c_WriteMBWDG( const uint8_t WdgDelay );
+NFCTAG_Status_t ST25DV_i2c_ReadMailboxData( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_WriteMailboxData( const uint8_t * const pData, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_ReadMailboxRegister( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_WriteMailboxRegister( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte );
+NFCTAG_Status_t ST25DV_i2c_ReadI2CSecuritySession_Dyn( ST25DV_I2CSSO_STATUS * const pSession );
+NFCTAG_Status_t ST25DV_i2c_ReadITSTStatus_Dyn( uint8_t * const pITStatus );
+NFCTAG_Status_t ST25DV_i2c_ReadGPO_Dyn( uint8_t *GPOConfig );
+NFCTAG_Status_t ST25DV_i2c_GetGPO_en_Dyn( ST25DV_EN_STATUS * const pGPO_en );
+NFCTAG_Status_t ST25DV_i2c_SetGPO_en_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_ResetGPO_en_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_ReadEHCtrl_Dyn( ST25DV_EH_CTRL * const pEH_CTRL );
+NFCTAG_Status_t ST25DV_i2c_GetEHENMode_Dyn( ST25DV_EN_STATUS * const pEH_Val );
+NFCTAG_Status_t ST25DV_i2c_SetEHENMode_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_ResetEHENMode_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_GetEHON_Dyn( ST25DV_EN_STATUS * const pEHON );
+NFCTAG_Status_t ST25DV_i2c_GetRFField_Dyn( ST25DV_FIELD_STATUS * const pRF_Field );
+NFCTAG_Status_t ST25DV_i2c_GetVCC_Dyn( ST25DV_VCC_STATUS * const pVCC );
+NFCTAG_Status_t ST25DV_i2c_ReadRFMngt_Dyn( ST25DV_RF_MNGT * const pRF_Mngt );
+NFCTAG_Status_t ST25DV_i2c_WriteRFMngt_Dyn( const uint8_t RF_Mngt );
+NFCTAG_Status_t ST25DV_i2c_GetRFDisable_Dyn( ST25DV_EN_STATUS * const pRFDisable );
+NFCTAG_Status_t ST25DV_i2c_SetRFDisable_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_ResetRFDisable_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_GetRFSleep_Dyn( ST25DV_EN_STATUS * const pRFSleep );
+NFCTAG_Status_t ST25DV_i2c_SetRFSleep_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_ResetRFSleep_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_ReadMBCtrl_Dyn( ST25DV_MB_CTRL_DYN_STATUS * const pCtrlStatus );
+NFCTAG_Status_t ST25DV_i2c_GetMBEN_Dyn( ST25DV_EN_STATUS * const pMBEN );
+NFCTAG_Status_t ST25DV_i2c_SetMBEN_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_ResetMBEN_Dyn( void );
+NFCTAG_Status_t ST25DV_i2c_ReadMBLength_Dyn( uint8_t * const pMBLength );
 
 /* Global variables ---------------------------------------------------------*/
 /**
   * @brief    Standard NFC tag driver API for the ST25DV.
   * @details  Provides a generic way to access the ST25DV implementation of the NFC tag standard driver functions. 
   */
-NFCTAG_DrvTypeDef St25Dv_i2c_Drv =
+NFCTAG_Drv_t St25Dv_i2c_Drv =
 {
   ST25DV_i2c_Init,
   ST25DV_i2c_ReadID,
@@ -155,7 +155,7 @@ NFCTAG_DrvTypeDef St25Dv_i2c_Drv =
   * @brief    Extended NFC tag driver API for the ST25DV.
   * @details  Provides a generic way to access the ST25DV extended driver functions. 
   */
-NFCTAG_ExtDrvTypeDef St25Dv_i2c_ExtDrv =
+NFCTAG_ExtDrv_t St25Dv_i2c_ExtDrv =
 {
 //  0,//ST25DV_i2c_ReadICRev,
 //  0,//ST25DV_i2c_WriteITPulse,
@@ -234,9 +234,9 @@ uint8_t aSt25Dv[ST25DV_MAX_INSTANCE] = {0};
 /* Public functions ---------------------------------------------------------*/
 /**
   * @brief  ST25DV nfctag Initialization.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_Init( void )
+NFCTAG_Status_t ST25DV_i2c_Init( void )
 {
   /* Configure the low level interface */
   return ST25DV_IO_Init( );
@@ -245,9 +245,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_Init( void )
 /**
   * @brief  Reads the ST25DV ID.
   * @param  pICRef Pointeron a uint8_t used to return the ST25DV ID.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadID( uint8_t * const pICRef )
+NFCTAG_Status_t ST25DV_i2c_ReadID( uint8_t * const pICRef )
 {
   /* Read ICRef on device */
   return ST25DV_i2c_ReadRegister( pICRef, ST25DV_ICREF_REG, 1 );
@@ -256,9 +256,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadID( uint8_t * const pICRef )
 /**
   * @brief  Reads the ST25DV IC Revision.
   * @param  pICRev Pointer on the uint8_t used to return the ST25DV IC Revision number.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadICRev( uint8_t * const pICRev )
+NFCTAG_Status_t ST25DV_i2c_ReadICRev( uint8_t * const pICRev )
 {
   /* Read ICRev on device */
   return ST25DV_i2c_ReadRegister( pICRev, ST25DV_ICREV_REG, 1 );
@@ -269,9 +269,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadICRev( uint8_t * const pICRev )
   * @details  The ST25DV I2C is NACKed when a RF communication is on-going.
   *           This function determines if the ST25DV is ready to answer an I2C request. 
   * @param    Trials Max number of tentative.
-  * @retval   NFCTAG_StatusTypeDef enum status.
+  * @retval   NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_IsDeviceReady( const uint32_t Trials )
+NFCTAG_Status_t ST25DV_i2c_IsDeviceReady( const uint32_t Trials )
 {
   /* Test communication with device */
   return ST25DV_IO_IsDeviceReady( ST25DV_ADDR_DATA_I2C, Trials );
@@ -289,12 +289,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_IsDeviceReady( const uint32_t Trials )
   *                     - RFGETMSG = 0x40
   *                     - RFWRITE = 0x80
   *
-  * @retval   NFCTAG_StatusTypeDef enum status.
+  * @retval   NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetGPOStatus( uint16_t * const pGPOStatus )
+NFCTAG_Status_t ST25DV_i2c_GetGPOStatus( uint16_t * const pGPOStatus )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read value of GPO register */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_GPO_REG, 1 );
@@ -320,9 +320,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetGPOStatus( uint16_t * const pGPOStatus )
   *           - RFGETMSG = 0x40
   *           - RFWRITE = 0x80
   *
-  * @retval   NFCTAG_StatusTypeDef enum status.
+  * @retval   NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ConfigureGPO( const uint16_t ITConf )
+NFCTAG_Status_t ST25DV_i2c_ConfigureGPO( const uint16_t ITConf )
 {
   /* Write GPO configuration to register */
   return ST25DV_i2c_WriteRegister( (uint8_t *)&ITConf, ST25DV_GPO_REG, 1 );
@@ -332,12 +332,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ConfigureGPO( const uint16_t ITConf )
 /**
   * @brief  Reads the ST25DV ITtime duration for the GPO pulses.
   * @param  pITtime Pointer used to return the coefficient for the GPO Pulse duration (Pulse duration = 302,06 us - ITtime * 512 / fc).
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadITPulse( ST25DV_PULSE_DURATION * const pITtime )
+NFCTAG_Status_t ST25DV_i2c_ReadITPulse( ST25DV_PULSE_DURATION * const pITtime )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read ITtime register value */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_ITTIME_REG, 1 );
@@ -356,9 +356,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadITPulse( ST25DV_PULSE_DURATION * const pITti
   * @brief    Configures the ST25DV ITtime duration for the GPO pulse.
   * @details  Needs the I2C Password presentation to be effective.
   * @param    ITtime Coefficient for the Pulse duration to be written (Pulse duration = 302,06 us - ITtime * 512 / fc)
-  * @retval   NFCTAG_StatusTypeDef enum status.
+  * @retval   NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteITPulse( const ST25DV_PULSE_DURATION ITtime )
+NFCTAG_Status_t ST25DV_i2c_WriteITPulse( const ST25DV_PULSE_DURATION ITtime )
 {
   uint8_t reg_value;
   
@@ -374,9 +374,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteITPulse( const ST25DV_PULSE_DURATION ITtime
   * @param  pData   Pointer used to return the read data.
   * @param  TarAddr I2C data memory address to read.
   * @param  NbByte  Number of bytes to be read.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadData( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_ReadData( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
 {
   /* Read Data in user memory */
   return ST25DV_IO_MemRead( pData, ST25DV_ADDR_DATA_I2C, TarAddr, NbByte );
@@ -387,11 +387,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadData( uint8_t * const pData, const uint16_t 
   * @param  pData   Pointer on the data to be written.
   * @param  TarAddr I2C data memory address to be written.
   * @param  NbByte  Number of bytes to be written.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteData( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_WriteData( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
 { 
-  NFCTAG_StatusTypeDef ret;
+  NFCTAG_Status_t ret;
   uint16_t split_data_nb;
   const uint8_t *pdata_index = (const uint8_t *)pData;
   uint16_t bytes_to_write = NbByte;
@@ -428,9 +428,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteData( const uint8_t * const pData, const ui
   * @brief  Reads N bytes of Data, starting at current address.
   * @param  pData   Pointer used to return the read data.
   * @param  NbByte  Number of bytes to be read.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadDataCurrentAddr( uint8_t * const pData, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_ReadDataCurrentAddr( uint8_t * const pData, const uint16_t NbByte )
 {
   /* Read Data in user memory */
   return ST25DV_IO_Read( pData, ST25DV_ADDR_DATA_I2C, NbByte );
@@ -441,9 +441,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadDataCurrentAddr( uint8_t * const pData, cons
   * @param  pData   Pointer used to return the read data.
   * @param  TarAddr I2C memory address to be read.
   * @param  NbByte  Number of bytes to be read.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadRegister( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_ReadRegister( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
 {  
   /* Read Data in system memory */
   return ST25DV_IO_MemRead( pData, ST25DV_ADDR_SYST_I2C, TarAddr, NbByte );
@@ -455,11 +455,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadRegister( uint8_t * const pData, const uint1
   * @param    pData   Pointer on the data to be written.
   * @param    TarAddr I2C register address to written.
   * @param    NbByte  Number of bytes to be written.
-  * @return   NFCTAG_StatusTypeDef enum status.
+  * @return   NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteRegister( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_WriteRegister( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
 { 
-  NFCTAG_StatusTypeDef ret;
+  NFCTAG_Status_t ret;
   uint8_t split_data_nb;
   uint16_t bytes_to_write = NbByte;
   uint16_t mem_addr = TarAddr;
@@ -495,13 +495,13 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteRegister( const uint8_t * const pData, cons
 /**
   * @brief  Reads the ST25DV UID.
   * @param  pUid Pointer used to return the ST25DV UID value.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadUID( ST25DV_UID * const pUid )
+NFCTAG_Status_t ST25DV_i2c_ReadUID( ST25DV_UID * const pUid )
 {
   uint8_t reg_value[8];
   uint8_t i;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read value of UID registers */
   status = ST25DV_i2c_ReadRegister( reg_value, ST25DV_UID_REG, 8 );
@@ -531,9 +531,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadUID( ST25DV_UID * const pUid )
 /**
   * @brief  Reads the ST25DV DSFID.
   * @param  pDsfid Pointer used to return the ST25DV DSFID value.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadDSFID( uint8_t * const pDsfid )
+NFCTAG_Status_t ST25DV_i2c_ReadDSFID( uint8_t * const pDsfid )
 {
   /* Read DSFID register */
   return ST25DV_i2c_ReadRegister( pDsfid, ST25DV_DSFID_REG, 1 );
@@ -542,12 +542,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadDSFID( uint8_t * const pDsfid )
 /**
   * @brief  Reads the ST25DV DSFID RF Lock state.
   * @param  pLockDsfid Pointer on a ST25DV_LOCK_STATUS used to return the DSFID lock state.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadDsfidRFProtection( ST25DV_LOCK_STATUS * const pLockDsfid )
+NFCTAG_Status_t ST25DV_i2c_ReadDsfidRFProtection( ST25DV_LOCK_STATUS * const pLockDsfid )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read register */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_LOCKDSFID_REG, 1 );
@@ -571,9 +571,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadDsfidRFProtection( ST25DV_LOCK_STATUS * cons
 /**
   * @brief  Reads the ST25DV AFI.
   * @param  pAfi Pointer used to return the ST25DV AFI value.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadAFI( uint8_t * const pAfi )
+NFCTAG_Status_t ST25DV_i2c_ReadAFI( uint8_t * const pAfi )
 {
   /* Read AFI register */
   return ST25DV_i2c_ReadRegister( pAfi, ST25DV_AFI_REG, 1 );
@@ -582,12 +582,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadAFI( uint8_t * const pAfi )
 /**
   * @brief  Reads the AFI RF Lock state.
   * @param  pLockAfi Pointer on a ST25DV_LOCK_STATUS used to return the ASFID lock state.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadAfiRFProtection( ST25DV_LOCK_STATUS * const pLockAfi )
+NFCTAG_Status_t ST25DV_i2c_ReadAfiRFProtection( ST25DV_LOCK_STATUS * const pLockAfi )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read register */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_LOCKAFI_REG, 1 );
@@ -611,12 +611,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadAfiRFProtection( ST25DV_LOCK_STATUS * const 
 /**
   * @brief  Reads the I2C Protected Area state.
   * @param  pProtZone Pointer on a ST25DV_I2C_PROT_ZONE structure used to return the Protected Area state.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadI2CProtectZone( ST25DV_I2C_PROT_ZONE * const pProtZone )
+NFCTAG_Status_t ST25DV_i2c_ReadI2CProtectZone( ST25DV_I2C_PROT_ZONE * const pProtZone )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read value of I2c Protected Zone register */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_I2CZSS_REG, 1 );
@@ -639,11 +639,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadI2CProtectZone( ST25DV_I2C_PROT_ZONE * const
   * @details  Needs the I2C Password presentation to be effective.
   * @param    Zone                ST25DV_PROTECTION_ZONE value coresponding to the area to protect.
   * @param    ReadWriteProtection ST25DV_PROTECTION_CONF value corresponding to the protection to be set.
-  * @return   NFCTAG_StatusTypeDef enum status.
+  * @return   NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteI2CProtectZonex( const ST25DV_PROTECTION_ZONE Zone, const ST25DV_PROTECTION_CONF ReadWriteProtection )
+NFCTAG_Status_t ST25DV_i2c_WriteI2CProtectZonex( const ST25DV_PROTECTION_ZONE Zone, const ST25DV_PROTECTION_CONF ReadWriteProtection )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual i2c Zone Security Status */
@@ -683,12 +683,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteI2CProtectZonex( const ST25DV_PROTECTION_ZO
 /**
   * @brief  Reads the CCile protection state.
   * @param  pLockCCFile Pointer on a ST25DV_LOCK_CCFILE value corresponding to the lock state of the CCFile.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadLockCCFile( ST25DV_LOCK_CCFILE * const pLockCCFile )
+NFCTAG_Status_t ST25DV_i2c_ReadLockCCFile( ST25DV_LOCK_CCFILE * const pLockCCFile )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Get actual LOCKCCFILE register value */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_LOCKCCFILE_REG, 1 );
@@ -724,9 +724,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadLockCCFile( ST25DV_LOCK_CCFILE * const pLock
   * @details  Needs the I2C Password presentation to be effective.
   * @param  NbBlockCCFile ST25DV_CCFILE_BLOCK value corresponding to the number of blocks to be locked.
   * @param  LockCCFile    ST25DV_LOCK_CCFILE value corresponding to the lock state to apply on the CCFile.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteLockCCFile( const ST25DV_CCFILE_BLOCK NbBlockCCFile, const ST25DV_LOCK_STATUS LockCCFile )
+NFCTAG_Status_t ST25DV_i2c_WriteLockCCFile( const ST25DV_CCFILE_BLOCK NbBlockCCFile, const ST25DV_LOCK_STATUS LockCCFile )
 {
   uint8_t reg_value;
   
@@ -761,12 +761,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteLockCCFile( const ST25DV_CCFILE_BLOCK NbBlo
 /**
   * @brief  Reads the Cfg registers protection.
   * @param  pLockCfg Pointer on a ST25DV_LOCK_STATUS value corresponding to the Cfg registers lock state.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadLockCFG( ST25DV_LOCK_STATUS * const pLockCfg )
+NFCTAG_Status_t ST25DV_i2c_ReadLockCFG( ST25DV_LOCK_STATUS * const pLockCfg )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Get actual LOCKCCFILE register value */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_LOCKCFG_REG, 1 );
@@ -791,9 +791,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadLockCFG( ST25DV_LOCK_STATUS * const pLockCfg
   * @brief  Lock/Unlock the Cfg registers, to prevent any RF write access.
   * @details  Needs the I2C Password presentation to be effective.
   * @param  LockCfg ST25DV_LOCK_STATUS value corresponding to the lock state to be written.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteLockCFG( const ST25DV_LOCK_STATUS LockCfg )
+NFCTAG_Status_t ST25DV_i2c_WriteLockCFG( const ST25DV_LOCK_STATUS LockCfg )
 {
   uint8_t reg_value;
   
@@ -807,9 +807,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteLockCFG( const ST25DV_LOCK_STATUS LockCfg )
 /**
   * @brief  Presents I2C password, to authorize the I2C writes to protected areas.
   * @param  PassWord Password value on 32bits
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_PresentI2CPassword( const ST25DV_PASSWD PassWord )
+NFCTAG_Status_t ST25DV_i2c_PresentI2CPassword( const ST25DV_PASSWD PassWord )
 {
   uint8_t ai2c_message[17] = {0};
   uint8_t i;
@@ -832,9 +832,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_PresentI2CPassword( const ST25DV_PASSWD PassWord
   * @brief  Writes a new I2C password.
   * @details  Needs the I2C Password presentation to be effective.
   * @param  PassWord New I2C PassWord value on 32bits.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteI2CPassword( const ST25DV_PASSWD PassWord )
+NFCTAG_Status_t ST25DV_i2c_WriteI2CPassword( const ST25DV_PASSWD PassWord )
 {
   uint8_t ai2c_message[17] = {0};
   uint8_t i;
@@ -858,12 +858,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteI2CPassword( const ST25DV_PASSWD PassWord )
   * @brief  Reads the RF Zone Security Status (defining the allowed RF accesses).
   * @param  Zone        ST25DV_PROTECTION_ZONE value coresponding to the protected area.
   * @param  pRfprotZone Pointer on a ST25DV_RF_PROT_ZONE value corresponding to the area protection state.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFZxSS( const ST25DV_PROTECTION_ZONE Zone, ST25DV_RF_PROT_ZONE * const pRfprotZone )
+NFCTAG_Status_t ST25DV_i2c_ReadRFZxSS( const ST25DV_PROTECTION_ZONE Zone, ST25DV_RF_PROT_ZONE * const pRfprotZone )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint16_t sector_security_addr;
   
   /* Select Sector Security register address */
@@ -905,9 +905,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFZxSS( const ST25DV_PROTECTION_ZONE Zone, S
   * @details  Needs the I2C Password presentation to be effective.
   * @param  Zone        ST25DV_PROTECTION_ZONE value corresponding to the area on which to set the RF protection.
   * @param  RfProtZone  Pointer on a ST25DV_RF_PROT_ZONE value defininf the protection to be set on the area.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFZxSS( const ST25DV_PROTECTION_ZONE Zone, const ST25DV_RF_PROT_ZONE RfProtZone )
+NFCTAG_Status_t ST25DV_i2c_WriteRFZxSS( const ST25DV_PROTECTION_ZONE Zone, const ST25DV_RF_PROT_ZONE RfProtZone )
 {
   uint8_t reg_value;
   uint16_t sector_security_addr;
@@ -944,9 +944,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFZxSS( const ST25DV_PROTECTION_ZONE Zone, 
   * @brief  Reads the value of the an area end address.
   * @param  EndZone ST25DV_END_ZONE value corresponding to an area end address.
   * @param  pEndZ   Pointer used to return the end address of the area.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadEndZonex( const ST25DV_END_ZONE EndZone, uint8_t * const pEndZ )
+NFCTAG_Status_t ST25DV_i2c_ReadEndZonex( const ST25DV_END_ZONE EndZone, uint8_t * const pEndZ )
 {
   uint16_t mem_addr;
   
@@ -978,12 +978,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadEndZonex( const ST25DV_END_ZONE EndZone, uin
   *           These NACKs are ok.
   * @param  EndZone ST25DV_END_ZONE value corresponding to an area.
   * @param  EndZ   End zone value to be written.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteEndZonex( const ST25DV_END_ZONE EndZone, const uint8_t EndZ )
+NFCTAG_Status_t ST25DV_i2c_WriteEndZonex( const ST25DV_END_ZONE EndZone, const uint8_t EndZ )
 {
   uint16_t mem_addr;
-  NFCTAG_StatusTypeDef ret;
+  NFCTAG_Status_t ret;
   
   /* End zone register address to write */
   switch( EndZone )
@@ -1013,14 +1013,14 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteEndZonex( const ST25DV_END_ZONE EndZone, co
   * @details  Needs the I2C Password presentation to be effective..
   *           The ST25DV answers a NACK when setting the EndZone2 & EndZone3 to same value than repectively EndZone1 & EndZone2.
   *           These NACKs are ok.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_InitEndZone( void )
+NFCTAG_Status_t ST25DV_i2c_InitEndZone( void )
 {
   uint8_t endval = 0xFF;
   uint32_t maxmemlength;
   ST25DV_MEM_SIZE memsize;
-  NFCTAG_StatusTypeDef ret;
+  NFCTAG_Status_t ret;
   
   memsize.Mem_Size = 0;
   memsize.BlockSize = 0;
@@ -1061,14 +1061,14 @@ NFCTAG_StatusTypeDef ST25DV_i2c_InitEndZone( void )
   * @param  Zone2Length Length of area2 in bytes (0 to 8128, 0x00 to 0x1FC0)
   * @param  Zone3Length Length of area3 in bytes (0 to 8064, 0x00 to 0x1F80)
   * @param  Zone4Length Length of area4 in bytes (0 to 8000, 0x00 to 0x1F40)
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_CreateUserZone( uint16_t Zone1Length, uint16_t Zone2Length, uint16_t Zone3Length, uint16_t Zone4Length )
+NFCTAG_Status_t ST25DV_i2c_CreateUserZone( uint16_t Zone1Length, uint16_t Zone2Length, uint16_t Zone3Length, uint16_t Zone4Length )
 {
   uint8_t EndVal;
   ST25DV_MEM_SIZE memsize;
   uint16_t maxmemlength = 0;
-  NFCTAG_StatusTypeDef ret;
+  NFCTAG_Status_t ret;
   
   memsize.Mem_Size = 0;
   memsize.BlockSize = 0;
@@ -1141,12 +1141,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_CreateUserZone( uint16_t Zone1Length, uint16_t Z
 /**
   * @brief  Reads the ST25DV Memory Size.
   * @param  pSizeInfo Pointer on a ST25DV_MEM_SIZE structure used to return the Memory size information.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMemSize( ST25DV_MEM_SIZE * const pSizeInfo )
+NFCTAG_Status_t ST25DV_i2c_ReadMemSize( ST25DV_MEM_SIZE * const pSizeInfo )
 {
   uint8_t reg_value[3];
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of MEM_SIZE register */
   status = ST25DV_i2c_ReadRegister( reg_value, ST25DV_MEM_SIZE_REG, 3 );
@@ -1163,12 +1163,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadMemSize( ST25DV_MEM_SIZE * const pSizeInfo )
 /**
   * @brief  Reads the Energy harvesting mode.
   * @param  pEH_mode Pointer on a ST25DV_EH_MODE_STATUS value corresponding to the Energy Harvesting state.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadEHMode( ST25DV_EH_MODE_STATUS * const pEH_mode )
+NFCTAG_Status_t ST25DV_i2c_ReadEHMode( ST25DV_EH_MODE_STATUS * const pEH_mode )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of EH_MODE register */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_EH_MODE_REG, 1 );
@@ -1192,9 +1192,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadEHMode( ST25DV_EH_MODE_STATUS * const pEH_mo
   * @brief  Sets the Energy harvesting mode.
   * @details  Needs the I2C Password presentation to be effective.
   * @param  EH_mode ST25DV_EH_MODE_STATUS value for the Energy harvesting mode to be set.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteEHMode( const ST25DV_EH_MODE_STATUS EH_mode )
+NFCTAG_Status_t ST25DV_i2c_WriteEHMode( const ST25DV_EH_MODE_STATUS EH_mode )
 {
   uint8_t reg_value;
   
@@ -1208,11 +1208,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteEHMode( const ST25DV_EH_MODE_STATUS EH_mode
 /**
   * @brief  Reads the RF Management configuration.
   * @param  pRF_Mngt Pointer on a ST25DV_RF_MNGT structure used to return the RF Management configuration.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFMngt( ST25DV_RF_MNGT * const pRF_Mngt )
+NFCTAG_Status_t ST25DV_i2c_ReadRFMngt( ST25DV_RF_MNGT * const pRF_Mngt )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT register */
@@ -1248,9 +1248,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFMngt( ST25DV_RF_MNGT * const pRF_Mngt )
   * @brief  Sets the RF Management configuration.
   * @details  Needs the I2C Password presentation to be effective.
   * @param  Rfmngt Value of the RF Management configuration to be written.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFMngt( const uint8_t Rfmngt )
+NFCTAG_Status_t ST25DV_i2c_WriteRFMngt( const uint8_t Rfmngt )
 {
   /* Write RF_MNGT register */
   return ST25DV_i2c_WriteRegister( &Rfmngt, ST25DV_RF_MNGT_REG, 1 );
@@ -1259,11 +1259,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFMngt( const uint8_t Rfmngt )
 /**
   * @brief  Reads the RFDisable register information.
   * @param  pRFDisable Pointer on a ST25DV_EN_STATUS value corresponding to the RF Disable status.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFDisable( ST25DV_EN_STATUS * const pRFDisable )
+NFCTAG_Status_t ST25DV_i2c_GetRFDisable( ST25DV_EN_STATUS * const pRFDisable )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT register */
@@ -1289,11 +1289,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetRFDisable( ST25DV_EN_STATUS * const pRFDisabl
 /**
   * @brief  Sets the RF Disable configuration.
   * @details  Needs the I2C Password presentation to be effective.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_SetRFDisable( void )
+NFCTAG_Status_t ST25DV_i2c_SetRFDisable( void )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_RMNGT register */
@@ -1313,11 +1313,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_SetRFDisable( void )
 /**
   * @brief  Resets the RF Disable configuration
   * @details  Needs the I2C Password presentation to be effective.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFDisable( void )
+NFCTAG_Status_t ST25DV_i2c_ResetRFDisable( void )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_RMNGT register */
@@ -1337,11 +1337,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFDisable( void )
 /**
   * @brief  Reads the RFSleep register information.
   * @param  pRFSleep Pointer on a ST25DV_EN_STATUS value corresponding to the RF Sleep status.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFSleep( ST25DV_EN_STATUS * const pRFSleep )
+NFCTAG_Status_t ST25DV_i2c_GetRFSleep( ST25DV_EN_STATUS * const pRFSleep )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT register */
@@ -1367,11 +1367,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetRFSleep( ST25DV_EN_STATUS * const pRFSleep )
 /**
   * @brief  Sets the RF Sleep configuration.
   * @details  Needs the I2C Password presentation to be effective.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_SetRFSleep( void )
+NFCTAG_Status_t ST25DV_i2c_SetRFSleep( void )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_RMNGT register */
@@ -1391,11 +1391,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_SetRFSleep( void )
 /**
   * @brief  Resets the RF Sleep configuration.
   * @details  Needs the I2C Password presentation to be effective.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFSleep( void )
+NFCTAG_Status_t ST25DV_i2c_ResetRFSleep( void )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_RMNGT register */
@@ -1415,12 +1415,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFSleep( void )
 /**
   * @brief  Reads the Mailbox mode.
   * @param  pMB_mode Pointer on a ST25DV_EH_MODE_STATUS value used to return the Mailbox mode.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBMode( ST25DV_EN_STATUS * const pMB_mode )
+NFCTAG_Status_t ST25DV_i2c_ReadMBMode( ST25DV_EN_STATUS * const pMB_mode )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of MB_MODE register */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_MB_MODE_REG, 1 );
@@ -1446,9 +1446,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBMode( ST25DV_EN_STATUS * const pMB_mode )
   * @brief  Sets the Mailbox mode.
   * @details  Needs the I2C Password presentation to be effective.
   * @param  MB_mode ST25DV_EN_STATUS value corresponding to the Mailbox mode to be set.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteMBMode( const ST25DV_EN_STATUS MB_mode )
+NFCTAG_Status_t ST25DV_i2c_WriteMBMode( const ST25DV_EN_STATUS MB_mode )
 {
   uint8_t reg_value;
   
@@ -1462,12 +1462,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteMBMode( const ST25DV_EN_STATUS MB_mode )
 /**
   * @brief  Reads the Mailbox watchdog duration coefficient.
   * @param  pWdgDelay Pointer on a uint8_t used to return the watchdog duration coefficient.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBWDG( uint8_t * const pWdgDelay )
+NFCTAG_Status_t ST25DV_i2c_ReadMBWDG( uint8_t * const pWdgDelay )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of MB_WDG register */
   status = ST25DV_i2c_ReadRegister( &reg_value, ST25DV_MB_WDG_REG, 1 );
@@ -1486,9 +1486,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBWDG( uint8_t * const pWdgDelay )
   * @brief  Writes the Mailbox watchdog coefficient delay
   * @details  Needs the I2C Password presentation to be effective.
   * @param  WdgDelay Watchdog duration coefficient to be written (Watch dog duration = MB_WDG*30 ms +/- 6%).
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteMBWDG( const uint8_t WdgDelay )
+NFCTAG_Status_t ST25DV_i2c_WriteMBWDG( const uint8_t WdgDelay )
 {
   uint8_t reg_value;
   
@@ -1504,9 +1504,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteMBWDG( const uint8_t WdgDelay )
   * @param  pData   Pointer on the buffer used to return the read data.
   * @param  Offset  Offset in the Mailbox memory, byte number to start the read.
   * @param  NbByte  Number of bytes to be read.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMailboxData( uint8_t * const pData, const uint16_t Offset, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_ReadMailboxData( uint8_t * const pData, const uint16_t Offset, const uint16_t NbByte )
 {
   if( Offset > ST25DV_MAX_MAILBOX_LENGTH )
   {
@@ -1521,11 +1521,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadMailboxData( uint8_t * const pData, const ui
   * @brief  Writes N bytes of data in the Mailbox, starting from first Mailbox Address.
   * @param  pData   Pointer to the buffer containing the data to be written.
   * @param  NbByte  Number of bytes to be written.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteMailboxData( const uint8_t * const pData, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_WriteMailboxData( const uint8_t * const pData, const uint16_t NbByte )
 { 
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* ST25DV can write a maximum of 256 bytes in Mailbox */
   if( NbByte < ST25DV_MAX_MAILBOX_LENGTH )
@@ -1546,9 +1546,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteMailboxData( const uint8_t * const pData, c
   * @param  pData   Pointer on the buffer used to return the data.
   * @param  TarAddr I2C memory address to be read.
   * @param  NbByte  Number of bytes to be read.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMailboxRegister( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_ReadMailboxRegister( uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
 { 
   if( (TarAddr < ST25DV_EH_CTRL_DYN_REG) || (TarAddr > ST25DV_MBLEN_DYN_REG) )
   {
@@ -1563,11 +1563,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadMailboxRegister( uint8_t * const pData, cons
   * @param  pData   Pointer on the data to be written.
   * @param  TarAddr I2C register address to be written.
   * @param  NbByte  Number of bytes to be written.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteMailboxRegister( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
+NFCTAG_Status_t ST25DV_i2c_WriteMailboxRegister( const uint8_t * const pData, const uint16_t TarAddr, const uint16_t NbByte )
 { 
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   if( (TarAddr < ST25DV_EH_CTRL_DYN_REG) || (TarAddr > ST25DV_MBLEN_DYN_REG) )
   {
@@ -1591,12 +1591,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteMailboxRegister( const uint8_t * const pDat
 /**
   * @brief  Reads the status of the security session open register.
   * @param  pSession Pointer on a ST25DV_I2CSSO_STATUS value used to return the session status.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadI2CSecuritySession_Dyn( ST25DV_I2CSSO_STATUS * const pSession )
+NFCTAG_Status_t ST25DV_i2c_ReadI2CSecuritySession_Dyn( ST25DV_I2CSSO_STATUS * const pSession )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
 
   /* Read actual value of I2C_SSO_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_I2C_SSO_DYN_REG, 1 );
@@ -1630,9 +1630,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadI2CSecuritySession_Dyn( ST25DV_I2CSSO_STATUS
   *                       - RFGETMSG = 0x40
   *                       - RFWRITE = 0x80
   *
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadITSTStatus_Dyn( uint8_t * const pITStatus )
+NFCTAG_Status_t ST25DV_i2c_ReadITSTStatus_Dyn( uint8_t * const pITStatus )
 {
   /* Read value of ITStatus register */
   return ST25DV_i2c_ReadMailboxRegister( pITStatus, ST25DV_ITSTS_DYN_REG, 1 );
@@ -1643,7 +1643,7 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadITSTStatus_Dyn( uint8_t * const pITStatus )
   * @param  pGPO ST25DV_GPO pointer of the dynamic GPO configuration to store.
   * @retval NFCTAG enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadGPO_Dyn( uint8_t *GPOConfig )
+NFCTAG_Status_t ST25DV_i2c_ReadGPO_Dyn( uint8_t *GPOConfig )
 {
   /* Read actual value of ST25DV_GPO_DYN_REG register */
   return ST25DV_i2c_ReadMailboxRegister( GPOConfig, ST25DV_GPO_DYN_REG, 1 );
@@ -1654,10 +1654,10 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadGPO_Dyn( uint8_t *GPOConfig )
   * @param  pGPO_en ST25DV_EN_STATUS pointer of the GPO enable status to store
   * @retval NFCTAG enum status
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetGPO_en_Dyn( ST25DV_EN_STATUS * const pGPO_en )
+NFCTAG_Status_t ST25DV_i2c_GetGPO_en_Dyn( ST25DV_EN_STATUS * const pGPO_en )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of GPO_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_GPO_DYN_REG, 1 );
@@ -1684,10 +1684,10 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetGPO_en_Dyn( ST25DV_EN_STATUS * const pGPO_en 
   * @param  None No parameters.
   * @retval NFCTAG enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_SetGPO_en_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_SetGPO_en_Dyn( void )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of GPO_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_GPO_DYN_REG, 1 );
@@ -1708,10 +1708,10 @@ NFCTAG_StatusTypeDef ST25DV_i2c_SetGPO_en_Dyn( void )
   * @param  None No parameters.
   * @retval NFCTAG enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetGPO_en_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_ResetGPO_en_Dyn( void )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of GPO_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_GPO_DYN_REG, 1 );
@@ -1732,9 +1732,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ResetGPO_en_Dyn( void )
   * @param  pEH_CTRL : ST25DV_EH_CTRL pointer of the dynamic EH Ctrl configuration to store
   * @retval NFCTAG enum status
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadEHCtrl_Dyn( ST25DV_EH_CTRL * const pEH_CTRL )
+NFCTAG_Status_t ST25DV_i2c_ReadEHCtrl_Dyn( ST25DV_EH_CTRL * const pEH_CTRL )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of ST25DV_EH_CTRL_DYN_REG register */
@@ -1791,12 +1791,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadEHCtrl_Dyn( ST25DV_EH_CTRL * const pEH_CTRL 
 /**
   * @brief  Reads the Energy Harvesting dynamic status.
   * @param  pEH_Val Pointer on a ST25DV_EN_STATUS value used to return the Energy Harvesting dynamic status.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetEHENMode_Dyn( ST25DV_EN_STATUS * const pEH_Val )
+NFCTAG_Status_t ST25DV_i2c_GetEHENMode_Dyn( ST25DV_EN_STATUS * const pEH_Val )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of EH_CTRL_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_EH_CTRL_DYN_REG, 1 );
@@ -1820,12 +1820,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetEHENMode_Dyn( ST25DV_EN_STATUS * const pEH_Va
 
 /**
   * @brief  Dynamically sets the Energy Harvesting mode.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_SetEHENMode_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_SetEHENMode_Dyn( void )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of EH_CTRL_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_EH_CTRL_DYN_REG, 1 );
@@ -1843,12 +1843,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_SetEHENMode_Dyn( void )
 
 /**
   * @brief  Dynamically unsets the Energy Harvesting mode.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetEHENMode_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_ResetEHENMode_Dyn( void )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read actual value of EH_CTRL_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_EH_CTRL_DYN_REG, 1 );
@@ -1867,11 +1867,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ResetEHENMode_Dyn( void )
 /**
   * @brief  Reads the EH_ON status from the EH_CTRL_DYN register.
   * @param  pEHON Pointer on a ST25DV_EN_STATUS value used to return the EHON status.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetEHON_Dyn( ST25DV_EN_STATUS * const pEHON )
+NFCTAG_Status_t ST25DV_i2c_GetEHON_Dyn( ST25DV_EN_STATUS * const pEHON )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of EH_CTRL_DYN register */
@@ -1897,11 +1897,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetEHON_Dyn( ST25DV_EN_STATUS * const pEHON )
 /**
   * @brief  Checks if RF Field is present in front of the ST25DV.
   * @param  pRF_Field Pointer on a ST25DV_FIELD_STATUS value used to return the field presence.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFField_Dyn( ST25DV_FIELD_STATUS * const pRF_Field )
+NFCTAG_Status_t ST25DV_i2c_GetRFField_Dyn( ST25DV_FIELD_STATUS * const pRF_Field )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of EH_CTRL_DYN register */
@@ -1929,9 +1929,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetRFField_Dyn( ST25DV_FIELD_STATUS * const pRF_
   * @param  pVCC ST25DV_VCC_STATUS pointer of the VCC status to store
   * @retval NFCTAG enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetVCC_Dyn( ST25DV_VCC_STATUS * const pVCC )
+NFCTAG_Status_t ST25DV_i2c_GetVCC_Dyn( ST25DV_VCC_STATUS * const pVCC )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of EH_CTRL_DYN register */
@@ -1959,9 +1959,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetVCC_Dyn( ST25DV_VCC_STATUS * const pVCC )
   * @param  pRF_Mngt : ST25DV_RF_MNGT pointer of the dynamic RF Management configuration to store
   * @retval NFCTAG enum status
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFMngt_Dyn( ST25DV_RF_MNGT * const pRF_Mngt )
+NFCTAG_Status_t ST25DV_i2c_ReadRFMngt_Dyn( ST25DV_RF_MNGT * const pRF_Mngt )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT_DYN register */
@@ -1998,9 +1998,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadRFMngt_Dyn( ST25DV_RF_MNGT * const pRF_Mngt 
 /**
   * @brief  Writes a value to the RF Management dynamic register.
   * @param  RF_Mngt Value to be written to the RF Management dynamic register.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFMngt_Dyn( const uint8_t RF_Mngt )
+NFCTAG_Status_t ST25DV_i2c_WriteRFMngt_Dyn( const uint8_t RF_Mngt )
 {
   /* Write value to RF_MNGT_DYN register */
   return ST25DV_i2c_WriteMailboxRegister( &RF_Mngt, ST25DV_RF_MNGT_DYN_REG, 1 );
@@ -2009,11 +2009,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_WriteRFMngt_Dyn( const uint8_t RF_Mngt )
 /**
   * @brief  Reads the RFDisable dynamic register information.
   * @param  pRFDisable Pointer on a ST25DV_EN_STATUS value used to return the RF Disable state.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFDisable_Dyn( ST25DV_EN_STATUS * const pRFDisable )
+NFCTAG_Status_t ST25DV_i2c_GetRFDisable_Dyn( ST25DV_EN_STATUS * const pRFDisable )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT_DYN register */
@@ -2038,11 +2038,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetRFDisable_Dyn( ST25DV_EN_STATUS * const pRFDi
 
 /**
   * @brief  Sets the RF Disable dynamic configuration.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_SetRFDisable_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_SetRFDisable_Dyn( void )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT_DYN register */
@@ -2061,11 +2061,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_SetRFDisable_Dyn( void )
 
 /**
   * @brief  Unsets the RF Disable dynamic configuration.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFDisable_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_ResetRFDisable_Dyn( void )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT_DYN register */
@@ -2085,11 +2085,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFDisable_Dyn( void )
 /**
   * @brief  Reads the RFSleep dynamic register information.
   * @param  pRFSleep Pointer on a ST25DV_EN_STATUS values used to return the RF Sleep state.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetRFSleep_Dyn( ST25DV_EN_STATUS * const pRFSleep )
+NFCTAG_Status_t ST25DV_i2c_GetRFSleep_Dyn( ST25DV_EN_STATUS * const pRFSleep )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT_DYN register */
@@ -2114,11 +2114,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetRFSleep_Dyn( ST25DV_EN_STATUS * const pRFSlee
 
 /**
   * @brief  Sets the RF Sleep dynamic configuration.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_SetRFSleep_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_SetRFSleep_Dyn( void )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT_DYN register */
@@ -2137,11 +2137,11 @@ NFCTAG_StatusTypeDef ST25DV_i2c_SetRFSleep_Dyn( void )
 
 /**
   * @brief  Unsets the RF Sleep dynamic configuration.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFSleep_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_ResetRFSleep_Dyn( void )
 {
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   uint8_t reg_value = 0;
   
   /* Read actual value of RF_MNGT_DYN register */
@@ -2161,12 +2161,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ResetRFSleep_Dyn( void )
 /**
   * @brief  Reads the Mailbox ctrl dynamic register.
   * @param  pCtrlStatus Pointer on a ST25DV_MB_CTRL_DYN_STATUS structure used to return the dynamic Mailbox ctrl information.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBCtrl_Dyn( ST25DV_MB_CTRL_DYN_STATUS * const pCtrlStatus )
+NFCTAG_Status_t ST25DV_i2c_ReadMBCtrl_Dyn( ST25DV_MB_CTRL_DYN_STATUS * const pCtrlStatus )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read MB_CTRL_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_MB_CTRL_DYN_REG, 1 );
@@ -2188,12 +2188,12 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBCtrl_Dyn( ST25DV_MB_CTRL_DYN_STATUS * cons
 
 /**
   * @brief  Reads the Mailbox Enable dynamic configuration.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_GetMBEN_Dyn( ST25DV_EN_STATUS * const pMBEN )
+NFCTAG_Status_t ST25DV_i2c_GetMBEN_Dyn( ST25DV_EN_STATUS * const pMBEN )
 {
   uint8_t reg_value;
-  NFCTAG_StatusTypeDef status;
+  NFCTAG_Status_t status;
   
   /* Read MB_CTRL_DYN register */
   status = ST25DV_i2c_ReadMailboxRegister( &reg_value, ST25DV_MB_CTRL_DYN_REG, 1 );
@@ -2216,9 +2216,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_GetMBEN_Dyn( ST25DV_EN_STATUS * const pMBEN )
 
 /**
   * @brief  Sets the Mailbox Enable dynamic configuration.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_SetMBEN_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_SetMBEN_Dyn( void )
 {
   uint8_t reg_value;
   
@@ -2231,9 +2231,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_SetMBEN_Dyn( void )
 
 /**
   * @brief  Unsets the Mailbox Enable dynamic configuration.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ResetMBEN_Dyn( void )
+NFCTAG_Status_t ST25DV_i2c_ResetMBEN_Dyn( void )
 {
   uint8_t reg_value;
   
@@ -2247,9 +2247,9 @@ NFCTAG_StatusTypeDef ST25DV_i2c_ResetMBEN_Dyn( void )
 /**
   * @brief  Reads the Mailbox message length dynamic register.
   * @param  pMBLength Pointer on a uint8_t used to return the Mailbox message length.
-  * @return NFCTAG_StatusTypeDef enum status.
+  * @return NFCTAG_Status_t enum status.
   */
-NFCTAG_StatusTypeDef ST25DV_i2c_ReadMBLength_Dyn( uint8_t * const pMBLength )
+NFCTAG_Status_t ST25DV_i2c_ReadMBLength_Dyn( uint8_t * const pMBLength )
 {
   /* Read actual value of MBLEN_DYN register */
   return ST25DV_i2c_ReadMailboxRegister( pMBLength, ST25DV_MBLEN_DYN_REG, 1 );

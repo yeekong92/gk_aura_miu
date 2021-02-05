@@ -12,12 +12,12 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
 static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
 
-__IO static MSG_TypeDef	eMsgQueue[MSG_MAX_MSG_ARRAY];
+__IO static MSG_t	eMsgQueue[MSG_MAX_MSG_ARRAY];
 __IO static uint16_t 	ubMsgIndex= 0;
 __IO static uint8_t 	ubMsgArrayHead= 0;
 __IO static uint8_t 	ubMsgArrayTail= 0;
 
-__IO MSG_TypeDef		eCurrMsg;
+__IO MSG_t		eCurrMsg;
 
 uint8_t MSG_Msg_Depth(void)
 {
@@ -35,7 +35,7 @@ uint8_t MSG_Msg_Depth(void)
 	}
 }
 
-ErrorStatus MSG_Msg_Enqueue(MSG_TypeDef _msg)
+ErrorStatus MSG_Msg_Enqueue(MSG_t _msg)
 {
 	if(MSG_MAX_MSG_ARRAY> MSG_Msg_Depth())
 	{
@@ -46,9 +46,9 @@ ErrorStatus MSG_Msg_Enqueue(MSG_TypeDef _msg)
 	return ERROR;
 }
 
-MSG_TypeDef MSG_Msg_Dequeue(void)
+MSG_t MSG_Msg_Dequeue(void)
 {
-	MSG_TypeDef _msg= {0};
+	MSG_t _msg= {0};
 	if(ubMsgArrayTail!= ubMsgArrayHead)
 	{
 		_msg= eMsgQueue[ubMsgArrayTail];
@@ -57,9 +57,9 @@ MSG_TypeDef MSG_Msg_Dequeue(void)
 	return _msg;
 }
 
-MSG_TypeDef MSG_Msg_Peek(void)
+MSG_t MSG_Msg_Peek(void)
 {
-	MSG_TypeDef _msg= {0};
+	MSG_t _msg= {0};
 	if(ubMsgArrayTail!= ubMsgArrayHead)
 	{
 		_msg= eMsgQueue[ubMsgArrayTail];
@@ -68,7 +68,7 @@ MSG_TypeDef MSG_Msg_Peek(void)
 	return _msg;
 }
 
-MGT_TaskIDTypeDef MSG_Msg_TaskId_Peek(void)
+MGT_TaskID_t MSG_Msg_TaskId_Peek(void)
 {
 	return eMsgQueue[ubMsgArrayTail].taskId;
 }
@@ -657,7 +657,7 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 	return _status;
 }
 
-bool MSG_KeepAwake(void)
+uint8_t MSG_TaskState(void)
 {
 	if(0!= MSG_Msg_Depth())
 	{

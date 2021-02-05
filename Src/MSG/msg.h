@@ -114,10 +114,10 @@ typedef struct
 {
 	uint8_t *buffer;
 	uint16_t bufferLen;
-	MGT_TaskIDTypeDef taskId;
+	MGT_TaskID_t taskId;
 	bool sendResponse;
-	MGT_TaskIDTypeDef responseTaskId;
-}MSG_TypeDef;
+	MGT_TaskID_t responseTaskId;
+}MSG_t;
 
 typedef struct
 {
@@ -127,13 +127,13 @@ typedef struct
 }TLV_Typedef, *pTLV_Typedef;/*if modified, check padding*/
 
 uint8_t 			MSG_Msg_Depth(void);
-ErrorStatus 		MSG_Msg_Enqueue(MSG_TypeDef _msg);
-MSG_TypeDef 		MSG_Msg_Dequeue(void);
-MSG_TypeDef 		MSG_Msg_Peek(void);
-MGT_TaskIDTypeDef 	MSG_Msg_TaskId_Peek(void);
+ErrorStatus 		MSG_Msg_Enqueue(MSG_t _msg);
+MSG_t 		MSG_Msg_Dequeue(void);
+MSG_t 		MSG_Msg_Peek(void);
+MGT_TaskID_t 	MSG_Msg_TaskId_Peek(void);
 
 void MSG_Init(void);
 void MSG_Task(void);
-bool MSG_KeepAwake(void);
+uint8_t MSG_TaskState(void);
 
 #endif /* MSG_MSG_H_ */

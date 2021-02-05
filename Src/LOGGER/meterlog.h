@@ -43,16 +43,16 @@ typedef struct __attribute__((aligned(4)))
 	uint8_t statusCode;
 	uint8_t reserved;
 	uint8_t adcVoltage[4];
-} METERLOG_LogTypeDef;
+} METERLOG_Log_t;
 
 #define METERLOG_CFG_EEPROM_TIMEOUT 1000
 
-#define METERLOG_CFG_MAX_LOGS_IN_RAM  		1//(M95M01_CFG_PAGE_SIZE/ sizeof(METERLOG_LogTypeDef)) /*for now calculate in such away that total bytes not exceed 256*/
-#define METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE	(METERLOG_CFG_MAX_LOGS_IN_RAM* sizeof(METERLOG_LogTypeDef))
-#define METERLOG_CFG_MAX_LOGS_IN_EEPROM		(M95M01_CFG_PARTITION_1_SIZE/ sizeof(METERLOG_LogTypeDef))
+#define METERLOG_CFG_MAX_LOGS_IN_RAM  		1//(M95M01_CFG_PAGE_SIZE/ sizeof(METERLOG_Log_t)) /*for now calculate in such away that total bytes not exceed 256*/
+#define METERLOG_CFG_MAX_LOGS_IN_RAM_SIZE	(METERLOG_CFG_MAX_LOGS_IN_RAM* sizeof(METERLOG_Log_t))
+#define METERLOG_CFG_MAX_LOGS_IN_EEPROM		(M95M01_CFG_PARTITION_1_SIZE/ sizeof(METERLOG_Log_t))
 
-void METERLOG_Construct(METERLOG_LogTypeDef *_log);
-void METERLOG_Write(METERLOG_LogTypeDef _log);
-void METERLOG_ReadLog(uint32_t _logIndex, uint32_t _logCount, METERLOG_LogTypeDef *_logBuf);
+void METERLOG_Construct(METERLOG_Log_t *_log);
+void METERLOG_Write(METERLOG_Log_t _log);
+void METERLOG_ReadLog(uint32_t _logIndex, uint32_t _logCount, METERLOG_Log_t *_logBuf);
 
 #endif /* LOGGER_METERLOG_H_ */

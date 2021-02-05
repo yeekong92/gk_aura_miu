@@ -21,11 +21,11 @@ typedef struct
 	__IO bool transactionCompleted;
 	void (*CSPin)(uint8_t _level);
 	void (*TransactionCompletedCb)(void);
-}SPI1_TransactionTypeDef;
+}SPI1_Transaction_t;
 
 uint8_t SPI1_QueueDepth(void);
-ErrorStatus SPI1_Enqueue(SPI1_TransactionTypeDef *_msg);
-SPI1_TransactionTypeDef *SPI1_Dequeue(void);
+ErrorStatus SPI1_Enqueue(SPI1_Transaction_t *_msg);
+SPI1_Transaction_t *SPI1_Dequeue(void);
 void SPI1_TransactionCpltCallback(void);
 void SPI1_Init(void);
 

@@ -9,7 +9,42 @@
 #define NBIOT_BC66_H_
 
 #include "main.h"
-#include "nbiot_app.h"
+
+#if ENABLE_NBIOT_UPKI == 1
+	#define NBIOT_APP_UPKI_MAX_DATA_SIZE			(512- (/*upki header*/1+ /*iv*/16+ 12/*tag*/))
+	#define NBIOT_APP_UPKI_MAX_LOGS					(1+ (/*max upki lib buff*/NBIOT_APP_UPKI_MAX_DATA_SIZE- (/*rssi*/1+ /*1st log(full)*/16+ /*hasMore*/1+ /*hasMore2*/1+ /*radio log*/40+ /*diag info*/20+ /*padding?*/1))/ /*subsequent log size*/10)
+#if NBIOT_APP_UPKI_MAX_LOGS > 31
+	#define NBIOT_APP_MAX_LOGS						31
+#else
+	#define NBIOT_APP_MAX_LOGS						NBIOT_APP_UPKI_MAX_LOGS
+#endif
+	#define NBIOT_APP_FOTA_PACKET_COUNT				(NBIOT_APP_UPKI_MAX_DATA_SIZE/ 128)//1/*expecting to do only 128(1* 128)  FOTA at a time, not enough RAM for PKI*/
+#else
+	#define NBIOT_APP_MAX_LOGS						31
+	#define NBIOT_APP_FOTA_PACKET_COUNT				4/*expecting to do 512(4* 128) FOTA at a time*/
+#endif
+
+#define NBIOT_APP_FOTA_RESPONSE_SIZE			(128* (NBIOT_APP_FOTA_PACKET_COUNT))
+#define NBIOT_APP_REPORT_REGISTER_RESPONSE_SIZE	(/*time*/6+ /*no of command*/1+ /*maximum tlv message payload*/256)
+
+#define NBIOT_APP_UPLINK_PAYLOAD_BUF_SIZE	   	(/*rssi*/1+ /*1st log(full)*/16+ /*hasMore*/1+ /*10B x subsequent logs*/(10* (NBIOT_APP_MAX_LOGS- 1))+ /*hasMore2*/1+ /*radio log*/40+ /*diag info*/20+ /*padding?*/1)
+#if NBIOT_APP_FOTA_RESPONSE_SIZE > NBIOT_APP_REPORT_REGISTER_RESPONSE_SIZE
+	#define NBIOT_APP_DOWNLINK_PAYLOAD_BUF_SIZE 	NBIOT_APP_FOTA_RESPONSE_SIZE
+#else
+	#define NBIOT_APP_DOWNLINK_PAYLOAD_BUF_SIZE 	NBIOT_APP_REPORT_REGISTER_RESPONSE_SIZE
+#endif
+
+#if NBIOT_APP_UPLINK_PAYLOAD_BUF_SIZE > NBIOT_APP_DOWNLINK_PAYLOAD_BUF_SIZE
+	#define NBIOT_APP_PAYLOAD_BUF_SIZE	NBIOT_APP_UPLINK_PAYLOAD_BUF_SIZE
+#else
+	#define NBIOT_APP_PAYLOAD_BUF_SIZE	NBIOT_APP_DOWNLINK_PAYLOAD_BUF_SIZE
+#endif
+
+#define NBIOT_APP_LOG_BUF_SIZE 					(NBIOT_APP_MAX_LOGS* 16)//sizeof(METER_LOG_LogTypeDef))
+#define NBIOT_APP_MSG_BUF_SIZE 					((/*flash msg header*/8+ /*fota packet*/128)* NBIOT_APP_FOTA_PACKET_COUNT/*queue all at the same time*/)/*this is specifically for fota, for tlv message downlink, we use nbiot_packet buffer*/
+
+#define NBIOT_APP_MAX_TRX_RETRY					3
+#define NBIOT_APP_MAX_EEPROM_TRX_RETRY
 
 #define CFG_BC66_LINK_DFT_BAUDRATE	9600
 
@@ -65,7 +100,7 @@ typedef struct
 	uint16_t timeout;
 	uint8_t noOfRetry;
 	char *rxBuffer;
-}BC66_PHY_Job_TypeDef;
+}BC66_PHY_Job_t;
 
 void BC66_PHY_Init(void);
 void BC66_PHY_InitBaudrate(uint32_t _baudrate);
@@ -96,6 +131,6 @@ void BC66_PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char
 void BC66_PHY_ResetJob(void);
 bool BC66_PHY_IsIdle(void);
 BC66_PHY_Job_Status BC66_PHY_GetJobStatus(void);
-bool BC66_PHY_KeepAwake(void);
+uint8_t BC66_PHY_TaskState(void);
 
 #endif /* NBIOT_BC66_PHY_H_ */

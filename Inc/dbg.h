@@ -18,7 +18,7 @@ void DBG_Putc(void* _p, char _c);
 void DBG_InitPrintf(void);
 void DBG_Init(void);
 void DBG_Task(void);
-bool DBG_KeepAwake(void);
+uint8_t DBG_TaskState(void);
 #define DBG_Print(f_, ...)  		tfp_printf((f_), ##__VA_ARGS__)
 #define DBG_PrintLine(f_, ...)  	{tfp_printf((f_), ##__VA_ARGS__);tfp_printf("\r\n");}
 void DBG_PrintByte(uint8_t byte);

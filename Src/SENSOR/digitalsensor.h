@@ -20,6 +20,6 @@ void DIGISENSOR_ClearCount_RSTamper(void);
 void  DIGISENSOR_ClearTotal_RSTamper(void);
 void DIGISENSOR_Init(void);
 void DIGISENSOR_Task(void);
-bool DIGISENSOR_KeepAwake(void);
+uint8_t DIGISENSOR_TaskState(void);
 
 #endif /* SENSOR_DIGITALSENSOR_H_ */

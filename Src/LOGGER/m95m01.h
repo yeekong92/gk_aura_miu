@@ -109,13 +109,13 @@ typedef struct
     M95M01_Task_Status status;
     uint32_t timeout;
     uint8_t retryCounter;
-}M95M01_Task_TypeDef;
+}M95M01_Task_t;
 
 void M95M01_Init(void);
 void M95M01_Task(void);
 void M95M01_WriteTask(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
 void M95M01_ReadTask(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
 M95M01_Task_Status M95M01_GetTaskStatus(void);
-bool M95M01_KeepAwake(void);
+uint8_t M95M01_TaskState(void);
 
 #endif /* METER_LOG_M95M01_H_ */

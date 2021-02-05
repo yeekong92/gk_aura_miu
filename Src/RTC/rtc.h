@@ -17,7 +17,7 @@ typedef enum
   Hour= 2,
   Day= 3,
   Month= 4,
-}RTC_TickType_TypeDef;
+}RTC_TickType_t;
 
 typedef struct
 {
@@ -25,7 +25,7 @@ typedef struct
   uint8_t minute;
   uint8_t hour;
   uint8_t date;
-}RTC_AlarmStartMarker_TypeDef;
+}RTC_AlarmStartMarker_t;
 
 #define RTC_CFG_HOUR_FORMAT		LL_RTC_HOURFORMAT_24HOUR
 #define RTC_CFG_ASYNCH_PREDIV  	127//0

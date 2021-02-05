@@ -126,9 +126,9 @@ void POSSENSOR_Task(void)
 	LIS2DH12_Task();
 }
 
-bool POSSENSOR_KeepAwake(void)
+uint8_t POSSENSOR_TaskState(void)
 {
-	if(true== LIS2DH12_KeepAwake())
+	if(true== LIS2DH12_TaskState())
 	{
 		return true;
 	}

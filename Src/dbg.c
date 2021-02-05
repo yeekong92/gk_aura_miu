@@ -116,7 +116,7 @@ void DBG_Task(void)
 	}
 }
 
-bool DBG_KeepAwake(void)
+uint8_t DBG_TaskState(void)
 {
 	if((false== LL_USART_IsActiveFlag_TC(USART1))
 		|| (ucDbgHead!= ucDbgTail))

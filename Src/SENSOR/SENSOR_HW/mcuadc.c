@@ -216,7 +216,7 @@ void MCUADC_Task(void)
 	}
 }
 
-bool MCUADC_KeepAwake(void)
+uint8_t MCUADC_TaskState(void)
 {
 	return bKeepAwake;
 }

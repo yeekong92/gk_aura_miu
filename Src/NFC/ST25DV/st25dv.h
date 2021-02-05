@@ -59,7 +59,7 @@ typedef enum
   NFCTAG_BUSY    = 2,
   NFCTAG_TIMEOUT = 3,
   NFCTAG_NACK    = 4
-} NFCTAG_StatusTypeDef;
+} NFCTAG_Status_t;
 
 /**
  * @brief  ST25DV Enable Disable enumerator definition.
@@ -302,92 +302,92 @@ typedef struct
  */
 typedef struct
 {
-  NFCTAG_StatusTypeDef       (*Init)( void );
-  NFCTAG_StatusTypeDef       (*ReadID)( uint8_t * const );
-  NFCTAG_StatusTypeDef       (*IsReady)( const uint32_t );
-  NFCTAG_StatusTypeDef       (*GetITStatus)( uint16_t * const );
-  NFCTAG_StatusTypeDef       (*ConfigIT)( const uint16_t );
-  NFCTAG_StatusTypeDef       (*ReadData)( uint8_t * const, const uint16_t, const uint16_t );
-  NFCTAG_StatusTypeDef       (*WriteData)( const uint8_t * const, const uint16_t, const uint16_t );
-  NFCTAG_StatusTypeDef       (*ReadRegister)( uint8_t * const, const uint16_t, const uint16_t );
-  NFCTAG_StatusTypeDef       (*WriteRegister)( const uint8_t * const, const uint16_t, const uint16_t );
+  NFCTAG_Status_t       (*Init)( void );
+  NFCTAG_Status_t       (*ReadID)( uint8_t * const );
+  NFCTAG_Status_t       (*IsReady)( const uint32_t );
+  NFCTAG_Status_t       (*GetITStatus)( uint16_t * const );
+  NFCTAG_Status_t       (*ConfigIT)( const uint16_t );
+  NFCTAG_Status_t       (*ReadData)( uint8_t * const, const uint16_t, const uint16_t );
+  NFCTAG_Status_t       (*WriteData)( const uint8_t * const, const uint16_t, const uint16_t );
+  NFCTAG_Status_t       (*ReadRegister)( uint8_t * const, const uint16_t, const uint16_t );
+  NFCTAG_Status_t       (*WriteRegister)( const uint8_t * const, const uint16_t, const uint16_t );
   void                       *pData;
-} NFCTAG_DrvTypeDef;
+} NFCTAG_Drv_t;
 
 /**
  * @brief  NFCTAG extended driver API structure definition.
  */
 typedef struct
 {
-//  NFCTAG_StatusTypeDef (*ReadICRev)( uint8_t * const );
-//  NFCTAG_StatusTypeDef (*WriteITPulse)( const ST25DV_PULSE_DURATION );
-//  NFCTAG_StatusTypeDef (*ReadITPulse)( ST25DV_PULSE_DURATION * const );
-//  NFCTAG_StatusTypeDef (*ReadDataCurrentAddr)( uint8_t * const, const uint16_t );
-//  NFCTAG_StatusTypeDef (*ReadUID)( ST25DV_UID * const );
-//  NFCTAG_StatusTypeDef (*ReadDSFID)( uint8_t * const );
-//  NFCTAG_StatusTypeDef (*ReadDsfidRFProtection)( ST25DV_LOCK_STATUS * const );
-//  NFCTAG_StatusTypeDef (*ReadAFI)( uint8_t * const );
-//  NFCTAG_StatusTypeDef (*ReadAfiRFProtection)( ST25DV_LOCK_STATUS * const );
-//  NFCTAG_StatusTypeDef (*ReadI2CProtectZone)( ST25DV_I2C_PROT_ZONE * const );
-//  NFCTAG_StatusTypeDef (*WriteI2CProtectZonex)( const ST25DV_PROTECTION_ZONE, const ST25DV_PROTECTION_CONF );
-//  NFCTAG_StatusTypeDef (*ReadLockCCFile)( ST25DV_LOCK_CCFILE * const );
-//  NFCTAG_StatusTypeDef (*WriteLockCCFile)( const ST25DV_CCFILE_BLOCK, const ST25DV_LOCK_STATUS );
-//  NFCTAG_StatusTypeDef (*ReadLockCFG)( ST25DV_LOCK_STATUS * const );
-//  NFCTAG_StatusTypeDef (*WriteLockCFG)( const ST25DV_LOCK_STATUS );
-  NFCTAG_StatusTypeDef (*PresentI2CPassword)( const ST25DV_PASSWD );
-  NFCTAG_StatusTypeDef (*WriteI2CPassword)( const ST25DV_PASSWD );
-//  NFCTAG_StatusTypeDef (*ReadRFZxSS)( const ST25DV_PROTECTION_ZONE, ST25DV_RF_PROT_ZONE * const );
-//  NFCTAG_StatusTypeDef (*WriteRFZxSS)( const ST25DV_PROTECTION_ZONE, const ST25DV_RF_PROT_ZONE );
-//  NFCTAG_StatusTypeDef (*ReadEndZonex)( const ST25DV_END_ZONE, uint8_t * const );
-//  NFCTAG_StatusTypeDef (*WriteEndZonex)( const ST25DV_END_ZONE, const uint8_t );
-//  NFCTAG_StatusTypeDef (*InitEndZone)( void );
-//  NFCTAG_StatusTypeDef (*CreateUserZone)( uint16_t, uint16_t, uint16_t, uint16_t );
-  NFCTAG_StatusTypeDef (*ReadMemSize)( ST25DV_MEM_SIZE * const );
-  NFCTAG_StatusTypeDef (*ReadEHMode)( ST25DV_EH_MODE_STATUS * const );
-  NFCTAG_StatusTypeDef (*WriteEHMode)( const ST25DV_EH_MODE_STATUS );
-//  NFCTAG_StatusTypeDef (*ReadRFMngt)( ST25DV_RF_MNGT * const );
-  NFCTAG_StatusTypeDef (*WriteRFMngt)( const uint8_t );
-//  NFCTAG_StatusTypeDef (*GetRFDisable)( ST25DV_EN_STATUS * const );
-//  NFCTAG_StatusTypeDef (*SetRFDisable)( void );
-//  NFCTAG_StatusTypeDef (*ResetRFDisable)( void );
-//  NFCTAG_StatusTypeDef (*GetRFSleep)( ST25DV_EN_STATUS * const );
-//  NFCTAG_StatusTypeDef (*SetRFSleep)( void );
-//  NFCTAG_StatusTypeDef (*ResetRFSleep)( void );
-  NFCTAG_StatusTypeDef (*ReadMBMode)( ST25DV_EN_STATUS * const );
-  NFCTAG_StatusTypeDef (*WriteMBMode)( const ST25DV_EN_STATUS );
-//  NFCTAG_StatusTypeDef (*ReadMBWDG)( uint8_t * const );
-  NFCTAG_StatusTypeDef (*WriteMBWDG)( const uint8_t );
-  NFCTAG_StatusTypeDef (*ReadMailboxData)( uint8_t * const, const uint16_t, const uint16_t );
-  NFCTAG_StatusTypeDef (*WriteMailboxData)( const uint8_t * const, const uint16_t );
-//  NFCTAG_StatusTypeDef (*ReadMailboxRegister)( uint8_t * const, const uint16_t, const uint16_t );
-//  NFCTAG_StatusTypeDef (*WriteMailboxRegister)( const uint8_t * const, const uint16_t, const uint16_t );
-  NFCTAG_StatusTypeDef (*ReadI2CSecuritySession_Dyn)( ST25DV_I2CSSO_STATUS * const );
-  NFCTAG_StatusTypeDef (*ReadITSTStatus_Dyn)( uint8_t * const );
-//  NFCTAG_StatusTypeDef (*ReadGPO_Dyn)( uint8_t * );
-//  NFCTAG_StatusTypeDef (*GetGPO_en_Dyn)( ST25DV_EN_STATUS * const );
-//  NFCTAG_StatusTypeDef (*SetGPO_en_Dyn)( void );
-//  NFCTAG_StatusTypeDef (*ResetGPO_en_Dyn)( void );
-//  NFCTAG_StatusTypeDef (*ReadEHCtrl_Dyn)( ST25DV_EH_CTRL * const );
-//  NFCTAG_StatusTypeDef (*GetEHENMode_Dyn)( ST25DV_EN_STATUS * const );
-//  NFCTAG_StatusTypeDef (*SetEHENMode_Dyn)( void );
-  NFCTAG_StatusTypeDef (*ResetEHENMode_Dyn)( void );
-//  NFCTAG_StatusTypeDef (*GetEHON_Dyn)( ST25DV_EN_STATUS * const );
-//  NFCTAG_StatusTypeDef (*GetRFField_Dyn)( ST25DV_FIELD_STATUS * const );
-//  NFCTAG_StatusTypeDef (*GetVCC_Dyn)( ST25DV_VCC_STATUS * const );
-//  NFCTAG_StatusTypeDef (*ReadRFMngt_Dyn)( ST25DV_RF_MNGT * const );
-//  NFCTAG_StatusTypeDef (*WriteRFMngt_Dyn)( const uint8_t );
-//  NFCTAG_StatusTypeDef (*GetRFDisable_Dyn)( ST25DV_EN_STATUS * const );
-//  NFCTAG_StatusTypeDef (*SetRFDisable_Dyn)( void );
-//  NFCTAG_StatusTypeDef (*ResetRFDisable_Dyn)( void );
-//  NFCTAG_StatusTypeDef (*GetRFSleep_Dyn)( ST25DV_EN_STATUS * const );
-//  NFCTAG_StatusTypeDef (*SetRFSleep_Dyn)( void );
-//  NFCTAG_StatusTypeDef (*ResetRFSleep_Dyn)( void );
-  NFCTAG_StatusTypeDef (*ReadMBctrl_Dyn)( ST25DV_MB_CTRL_DYN_STATUS * const );
-//  NFCTAG_StatusTypeDef (*GetMBEN_Dyn)( ST25DV_EN_STATUS * const );
-  NFCTAG_StatusTypeDef (*SetMBEN_Dyn)( void );
-  NFCTAG_StatusTypeDef (*ResetMBEN_Dyn)( void );
-  NFCTAG_StatusTypeDef (*ReadMBLength_Dyn)( uint8_t * const );
-} NFCTAG_ExtDrvTypeDef;
+//  NFCTAG_Status_t (*ReadICRev)( uint8_t * const );
+//  NFCTAG_Status_t (*WriteITPulse)( const ST25DV_PULSE_DURATION );
+//  NFCTAG_Status_t (*ReadITPulse)( ST25DV_PULSE_DURATION * const );
+//  NFCTAG_Status_t (*ReadDataCurrentAddr)( uint8_t * const, const uint16_t );
+//  NFCTAG_Status_t (*ReadUID)( ST25DV_UID * const );
+//  NFCTAG_Status_t (*ReadDSFID)( uint8_t * const );
+//  NFCTAG_Status_t (*ReadDsfidRFProtection)( ST25DV_LOCK_STATUS * const );
+//  NFCTAG_Status_t (*ReadAFI)( uint8_t * const );
+//  NFCTAG_Status_t (*ReadAfiRFProtection)( ST25DV_LOCK_STATUS * const );
+//  NFCTAG_Status_t (*ReadI2CProtectZone)( ST25DV_I2C_PROT_ZONE * const );
+//  NFCTAG_Status_t (*WriteI2CProtectZonex)( const ST25DV_PROTECTION_ZONE, const ST25DV_PROTECTION_CONF );
+//  NFCTAG_Status_t (*ReadLockCCFile)( ST25DV_LOCK_CCFILE * const );
+//  NFCTAG_Status_t (*WriteLockCCFile)( const ST25DV_CCFILE_BLOCK, const ST25DV_LOCK_STATUS );
+//  NFCTAG_Status_t (*ReadLockCFG)( ST25DV_LOCK_STATUS * const );
+//  NFCTAG_Status_t (*WriteLockCFG)( const ST25DV_LOCK_STATUS );
+  NFCTAG_Status_t (*PresentI2CPassword)( const ST25DV_PASSWD );
+  NFCTAG_Status_t (*WriteI2CPassword)( const ST25DV_PASSWD );
+//  NFCTAG_Status_t (*ReadRFZxSS)( const ST25DV_PROTECTION_ZONE, ST25DV_RF_PROT_ZONE * const );
+//  NFCTAG_Status_t (*WriteRFZxSS)( const ST25DV_PROTECTION_ZONE, const ST25DV_RF_PROT_ZONE );
+//  NFCTAG_Status_t (*ReadEndZonex)( const ST25DV_END_ZONE, uint8_t * const );
+//  NFCTAG_Status_t (*WriteEndZonex)( const ST25DV_END_ZONE, const uint8_t );
+//  NFCTAG_Status_t (*InitEndZone)( void );
+//  NFCTAG_Status_t (*CreateUserZone)( uint16_t, uint16_t, uint16_t, uint16_t );
+  NFCTAG_Status_t (*ReadMemSize)( ST25DV_MEM_SIZE * const );
+  NFCTAG_Status_t (*ReadEHMode)( ST25DV_EH_MODE_STATUS * const );
+  NFCTAG_Status_t (*WriteEHMode)( const ST25DV_EH_MODE_STATUS );
+//  NFCTAG_Status_t (*ReadRFMngt)( ST25DV_RF_MNGT * const );
+  NFCTAG_Status_t (*WriteRFMngt)( const uint8_t );
+//  NFCTAG_Status_t (*GetRFDisable)( ST25DV_EN_STATUS * const );
+//  NFCTAG_Status_t (*SetRFDisable)( void );
+//  NFCTAG_Status_t (*ResetRFDisable)( void );
+//  NFCTAG_Status_t (*GetRFSleep)( ST25DV_EN_STATUS * const );
+//  NFCTAG_Status_t (*SetRFSleep)( void );
+//  NFCTAG_Status_t (*ResetRFSleep)( void );
+  NFCTAG_Status_t (*ReadMBMode)( ST25DV_EN_STATUS * const );
+  NFCTAG_Status_t (*WriteMBMode)( const ST25DV_EN_STATUS );
+//  NFCTAG_Status_t (*ReadMBWDG)( uint8_t * const );
+  NFCTAG_Status_t (*WriteMBWDG)( const uint8_t );
+  NFCTAG_Status_t (*ReadMailboxData)( uint8_t * const, const uint16_t, const uint16_t );
+  NFCTAG_Status_t (*WriteMailboxData)( const uint8_t * const, const uint16_t );
+//  NFCTAG_Status_t (*ReadMailboxRegister)( uint8_t * const, const uint16_t, const uint16_t );
+//  NFCTAG_Status_t (*WriteMailboxRegister)( const uint8_t * const, const uint16_t, const uint16_t );
+  NFCTAG_Status_t (*ReadI2CSecuritySession_Dyn)( ST25DV_I2CSSO_STATUS * const );
+  NFCTAG_Status_t (*ReadITSTStatus_Dyn)( uint8_t * const );
+//  NFCTAG_Status_t (*ReadGPO_Dyn)( uint8_t * );
+//  NFCTAG_Status_t (*GetGPO_en_Dyn)( ST25DV_EN_STATUS * const );
+//  NFCTAG_Status_t (*SetGPO_en_Dyn)( void );
+//  NFCTAG_Status_t (*ResetGPO_en_Dyn)( void );
+//  NFCTAG_Status_t (*ReadEHCtrl_Dyn)( ST25DV_EH_CTRL * const );
+//  NFCTAG_Status_t (*GetEHENMode_Dyn)( ST25DV_EN_STATUS * const );
+//  NFCTAG_Status_t (*SetEHENMode_Dyn)( void );
+  NFCTAG_Status_t (*ResetEHENMode_Dyn)( void );
+//  NFCTAG_Status_t (*GetEHON_Dyn)( ST25DV_EN_STATUS * const );
+//  NFCTAG_Status_t (*GetRFField_Dyn)( ST25DV_FIELD_STATUS * const );
+//  NFCTAG_Status_t (*GetVCC_Dyn)( ST25DV_VCC_STATUS * const );
+//  NFCTAG_Status_t (*ReadRFMngt_Dyn)( ST25DV_RF_MNGT * const );
+//  NFCTAG_Status_t (*WriteRFMngt_Dyn)( const uint8_t );
+//  NFCTAG_Status_t (*GetRFDisable_Dyn)( ST25DV_EN_STATUS * const );
+//  NFCTAG_Status_t (*SetRFDisable_Dyn)( void );
+//  NFCTAG_Status_t (*ResetRFDisable_Dyn)( void );
+//  NFCTAG_Status_t (*GetRFSleep_Dyn)( ST25DV_EN_STATUS * const );
+//  NFCTAG_Status_t (*SetRFSleep_Dyn)( void );
+//  NFCTAG_Status_t (*ResetRFSleep_Dyn)( void );
+  NFCTAG_Status_t (*ReadMBctrl_Dyn)( ST25DV_MB_CTRL_DYN_STATUS * const );
+//  NFCTAG_Status_t (*GetMBEN_Dyn)( ST25DV_EN_STATUS * const );
+  NFCTAG_Status_t (*SetMBEN_Dyn)( void );
+  NFCTAG_Status_t (*ResetMBEN_Dyn)( void );
+  NFCTAG_Status_t (*ReadMBLength_Dyn)( uint8_t * const );
+} NFCTAG_ExtDrv_t;
 #endif
 
 /* Exported constants --------------------------------------------------------*/
@@ -686,18 +686,18 @@ typedef struct
   
 /* External variables --------------------------------------------------------*/
 /* NFCTAG driver structure */
-extern NFCTAG_DrvTypeDef St25Dv_i2c_Drv;
-extern NFCTAG_ExtDrvTypeDef St25Dv_i2c_ExtDrv;
+extern NFCTAG_Drv_t St25Dv_i2c_Drv;
+extern NFCTAG_ExtDrv_t St25Dv_i2c_ExtDrv;
 
 /* Exported macro ------------------------------------------------------------*/
 /* Imported functions ------------------------------------------------------- */
-extern NFCTAG_StatusTypeDef ST25DV_IO_Init( void );
-extern NFCTAG_StatusTypeDef ST25DV_IO_MemWrite( const uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size );
-extern NFCTAG_StatusTypeDef ST25DV_IO_Write( const uint8_t * const pData, const uint8_t DevAddr, const uint16_t Size );
-extern NFCTAG_StatusTypeDef ST25DV_IO_MemRead( uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size );
-extern NFCTAG_StatusTypeDef ST25DV_IO_Read( uint8_t * const pData, const uint8_t DevAddr, const uint16_t Size );
+extern NFCTAG_Status_t ST25DV_IO_Init( void );
+extern NFCTAG_Status_t ST25DV_IO_MemWrite( const uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size );
+extern NFCTAG_Status_t ST25DV_IO_Write( const uint8_t * const pData, const uint8_t DevAddr, const uint16_t Size );
+extern NFCTAG_Status_t ST25DV_IO_MemRead( uint8_t * const pData, const uint8_t DevAddr, const uint16_t TarAddr, const uint16_t Size );
+extern NFCTAG_Status_t ST25DV_IO_Read( uint8_t * const pData, const uint8_t DevAddr, const uint16_t Size );
 extern uint8_t ST25DV_IO_IsNacked( void );
-extern NFCTAG_StatusTypeDef ST25DV_IO_IsDeviceReady( const uint8_t DevAddr, const uint32_t Trials );
+extern NFCTAG_Status_t ST25DV_IO_IsDeviceReady( const uint8_t DevAddr, const uint32_t Trials );
 
 /* Exported functions ------------------------------------------------------- */
 

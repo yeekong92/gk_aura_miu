@@ -17,8 +17,8 @@
 
 void LPTIM2_Init(void);
 uint64_t LPTIM2_GetTick(void);
-bool LPTIM2_IsAwake(MGT_TaskIDTypeDef _taskId);
-void LPTIM2_Sleep(MGT_TaskIDTypeDef _taskId, uint32_t _periodMs);
+bool LPTIM2_IsAwake(MGT_TaskID_t _taskId);
+void LPTIM2_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs);
 
 
 #endif /* INC_LPTIM2_H_ */

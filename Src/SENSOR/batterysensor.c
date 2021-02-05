@@ -168,7 +168,7 @@ void BATTSENSOR_Task(void)
 	MAX17260_Task();
 }
 
-bool BATTSENSOR_KeepAwake(void)
+uint8_t BATTSENSOR_TaskState(void)
 {
-	return MAX17260_KeepAwake();
+	return MAX17260_TaskState();
 }

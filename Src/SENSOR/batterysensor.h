@@ -25,6 +25,6 @@ float BATTSENSOR_GetTemperature(void);
 float BATTSENSOR_GetAvgTemperature(void);
 void BATTSENSOR_Init(void);
 void BATTSENSOR_Task(void);
-bool BATTSENSOR_KeepAwake(void);
+uint8_t BATTSENSOR_TaskState(void);
 
 #endif /* SENSOR_BATTERYSENSOR_H_ */

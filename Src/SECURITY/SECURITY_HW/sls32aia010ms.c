@@ -174,7 +174,7 @@ void SLS32AIA_Task(void)
 	I2C2_Task();
 }
 
-bool SLS32AIA_KeepAwake(void)
+uint8_t SLS32AIA_TaskState(void)
 {
 	return false;
 }

@@ -18,18 +18,18 @@ typedef enum
 	LOG_TYPE_RADIO,
 	LOG_TYPE_EVENT,
 	LOG_TYPE_MAX
-}LOGGER_LogType;
+}LOGGER_LogType_t;
 
 typedef enum
 {
 	TRANSACTION_TYPE_WRITE= 0,
 	TRANSACTION_TYPE_READ,
-}LOGGER_TransactionType;
+}LOGGER_TransactionType_t;
 
 typedef struct
 {
-	LOGGER_LogType logType;
-	LOGGER_TransactionType transactionType;
+	LOGGER_LogType_t logType;
+	LOGGER_TransactionType_t transactionType;
 	uint8_t *logBuffer;
 	uint32_t logIndex;
 	uint32_t logCount;
@@ -38,7 +38,7 @@ typedef struct
 	__IO bool transactionStatusOK;
 	__IO bool transactionCompleted;
 	void (*TransactionCompletedCb)(void);
-}LOGGER_TransactionTypeDef;
+}LOGGER_Transaction_t;
 
 void LOGGER_App_Meter_PeriodicLog(void);
 void LOGGER_App_Meter_TamperedLog(void);
@@ -49,6 +49,6 @@ void LOGGER_RestoreContext(void);
 uint8_t LOGGER_Status(void);
 void LOGGER_Init(void);
 void LOGGER_Task(void);
-bool LOGGER_KeepAwake(void);
+uint8_t LOGGER_TaskState(void);
 
 #endif /* LOGGER_LOGGER_H_ */
