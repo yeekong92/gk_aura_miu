@@ -5,16 +5,17 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include <bc66link.h>
 #include "common.h"
 #include "mgt.h"
 #include "lptim2.h"
 #include "sensor.h"
-#include "bc66_link.h"
 #include "logger.h"
 #include "nfctag.h"
 #include "pulsecntr.h"
 #include "rtc.h"
 #include "rtcwkup.h"
+#include "msg.h"
 
 static void MGT_InitMCU(void);
 
@@ -80,7 +81,7 @@ void MGT_PreInit(void)
 
 void MGT_Init(void)
 {
-	RTC_WKUP_Init();
+	RTCWKUP_Init();
 }
 
 static void MGT_InitMCU(void)
@@ -108,7 +109,7 @@ void MGT_Task(void)
 	if(
 			(0== _extraCycle--)
 			&&(false== PULSECNTR_TaskState())
-			&&(false== BC66_LINK_TaskState())
+			&&(false== BC66LINK_TaskState())
 			&&(false== SENSOR_TaskState())
 			&&(false== LOGGER_TaskState())
 			&&(false== NFCTAG_TaskState())
@@ -134,23 +135,23 @@ uint32_t MGT_GetTick()
 
 bool MGT_IsAwake(MGT_TaskID_t _taskId)
 {
-	return RTC_WKUP_IsAwake(_taskId);
+	return RTCWKUP_IsAwake(_taskId);
 }
 
 void MGT_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs)
 {
 	//DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
-	RTC_WKUP_Sleep(_taskId, _periodMs);
+	RTCWKUP_Sleep(_taskId, _periodMs);
 }
 
 bool MGT_IsTimeout(MGT_TaskID_t _taskId)
 {
-	return RTC_WKUP_IsAwake(_taskId);
+	return RTCWKUP_IsAwake(_taskId);
 }
 
 void MGT_SetTimeout(MGT_TaskID_t _taskId, uint32_t _periodMs)
 {
-	RTC_WKUP_Sleep(_taskId, _periodMs);
+	RTCWKUP_Sleep(_taskId, _periodMs);
 }
 
 void MGT_Delay(uint32_t _periodMs)

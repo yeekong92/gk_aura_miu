@@ -13,18 +13,18 @@ extern void (*fpAutoReloadMatchCallback)(void);
 extern void (*fpCounterChangedToUpCallback)(void);
 extern void (*fpCounterChangedToDownCallback)(void);
 
-static TRACSENS_Mode eMode= Normal;
+static TRACSENS_Mode_t eMode= Normal;
 __IO static int32_t lCntrErrorReading= 0;
 __IO static int32_t lCntrMultiplier= 0;
 __IO static int32_t lCntrBackwardFlowMarker= 0;
 __IO static bool bAutoReloadArmed= true;
 __IO static uint16_t uwCompareValue;
-__IO static TRACSENS_CounterDirection eCounterDirection= Unknown;
-__IO static TRACSENS_CounterDirection eExpectedDirection= Unknown;
+__IO static TRACSENS_CounterDirection_t eCounterDirection= Unknown;
+__IO static TRACSENS_CounterDirection_t eExpectedDirection= Unknown;
 
 static void TRACSENS_Power(bool _enable);
 
-void TRACSENS_Init(TRACSENS_Mode _mode)
+void TRACSENS_Init(TRACSENS_Mode_t _mode)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -100,7 +100,7 @@ void TRACSENS_StartCounting()
 	LL_LPTIM_SetEncoderMode(LPTIM1, LL_LPTIM_ENCODER_MODE_RISING_FALLING);
     LL_LPTIM_EnableEncoderMode(LPTIM1);
     LL_LPTIM_Enable(LPTIM1);
-	LL_LPTIM_SetAutoReload(LPTIM1, CFG_TRACSENS_AUTORELOAD_VALUE);
+	LL_LPTIM_SetAutoReload(LPTIM1, TRACSENS_CFG_AUTORELOAD_VALUE);
     LL_LPTIM_StartCounter(LPTIM1, LL_LPTIM_OPERATING_MODE_CONTINUOUS);
     //LPTIM_FeedExternalClock();/*needed when using external clock in counter mode*/
 
@@ -170,7 +170,7 @@ void TRACSENS_CounterChangedToDownCallback(void)
 
 	if(Invert== eMode)
 	{
-		_value= 0xFFFF& ((CFG_TRACSENS_AUTORELOAD_VALUE+ 1)- _value);
+		_value= 0xFFFF& ((TRACSENS_CFG_AUTORELOAD_VALUE+ 1)- _value);
 	}
 
 	lCntrBackwardFlowMarker= _value+ 1;/*+1 to count this pulse*/
@@ -195,10 +195,10 @@ uint32_t TRACSENS_GetValue(void)
 
 	if(Invert== eMode)
 	{
-		_value= 0xFFFF& ((CFG_TRACSENS_AUTORELOAD_VALUE+ 1)- _value);
+		_value= 0xFFFF& ((TRACSENS_CFG_AUTORELOAD_VALUE+ 1)- _value);
 	}
 
-	_value+= (lCntrMultiplier* (CFG_TRACSENS_AUTORELOAD_VALUE+ 1));
+	_value+= (lCntrMultiplier* (TRACSENS_CFG_AUTORELOAD_VALUE+ 1));
 
 	_value-= lCntrErrorReading;
 
@@ -219,10 +219,10 @@ uint32_t TRACSENS_GetBackflowValue(void)
 
 	if(Invert== eMode)
 	{
-		_value= 0xFFFF& ((CFG_TRACSENS_AUTORELOAD_VALUE+ 1)- _value);
+		_value= 0xFFFF& ((TRACSENS_CFG_AUTORELOAD_VALUE+ 1)- _value);
 	}
 
-    _value+= (lCntrMultiplier* (CFG_TRACSENS_AUTORELOAD_VALUE+ 1));
+    _value+= (lCntrMultiplier* (TRACSENS_CFG_AUTORELOAD_VALUE+ 1));
     _backwardValue= (lCntrBackwardFlowMarker- _value);
 
     return (uint32_t)((_backwardValue> 0)? _backwardValue: 0);

@@ -21,9 +21,9 @@ typedef enum
   ELSTER_PR7= 6,
   TRACSENSi= 7,/*TRACSENS but inverted*/
   PULSECNTR_MODE_UNSUPPORTED,
-} PULSECNTR_Mode;
+} PULSECNTR_Mode_t;
 
-void PULSECNTR_Init(PULSECNTR_Mode _mode);
+void PULSECNTR_Init(PULSECNTR_Mode_t _mode_t);
 void PULSECNTR_SaveContext(void);
 void PULSECNTR_Start(void);
 void PULSECNTR_Stop(void);

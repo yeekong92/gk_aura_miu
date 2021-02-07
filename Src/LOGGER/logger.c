@@ -21,7 +21,7 @@ LOGGER_Transaction_t		eNoTrx= {
 												.transactionStatusOK= false,
 												.TransactionCompletedCb= NULL,
 											};
-LOGGER_Transaction_t 		*eLoggerTrxQueue[CFG_LOGGER_MAX_TRX_QUEUE];
+LOGGER_Transaction_t 		*eLoggerTrxQueue[LOGGER_CFG_MAX_TRX_QUEUE];
 LOGGER_Transaction_t 		*eCurrentLoggerTrx= &eNoTrx;
 LOGGER_Transaction_t	 	eWriteLogTrx= {
 														.transactionType= TRANSACTION_TYPE_WRITE,
@@ -50,13 +50,13 @@ uint8_t LOGGER_QueueDepth(void)
 ErrorStatus LOGGER_Enqueue(LOGGER_Transaction_t *_trx)
 {
 	/*TODO: boundary check for logs - so far logs task has no error checking :(*/
-	if(CFG_LOGGER_MAX_TRX_QUEUE!= ucLoggerTrxQueueDepth)
+	if(LOGGER_CFG_MAX_TRX_QUEUE!= ucLoggerTrxQueueDepth)
 	{
 		_trx->transactionInQueue= true;
 		_trx->transactionInProgress= false;
 		_trx->transactionStatusOK= false;
 		_trx->transactionCompleted= false;
-		eLoggerTrxQueue[(ucLoggerTrxDequeueIndex+ ucLoggerTrxQueueDepth)% CFG_LOGGER_MAX_TRX_QUEUE]= _trx;
+		eLoggerTrxQueue[(ucLoggerTrxDequeueIndex+ ucLoggerTrxQueueDepth)% LOGGER_CFG_MAX_TRX_QUEUE]= _trx;
 		ucLoggerTrxQueueDepth++;
 		return SUCCESS;
 	}
@@ -72,7 +72,7 @@ LOGGER_Transaction_t *LOGGER_Dequeue(void)
 		_trx= eLoggerTrxQueue[ucLoggerTrxDequeueIndex];
 		_trx->transactionInQueue= false;
 		ucLoggerTrxQueueDepth--;
-		ucLoggerTrxDequeueIndex= (ucLoggerTrxDequeueIndex+ 1)% CFG_LOGGER_MAX_TRX_QUEUE;
+		ucLoggerTrxDequeueIndex= (ucLoggerTrxDequeueIndex+ 1)% LOGGER_CFG_MAX_TRX_QUEUE;
 	}
 	return _trx;
 }

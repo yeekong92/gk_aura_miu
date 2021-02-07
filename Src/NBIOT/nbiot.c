@@ -7,10 +7,11 @@
 
 #include "common.h"
 #include "nbiot.h"
+#include "bc66link.h"
 
 void NBIOT_Init(void)
 {
-
+	BC66LINK_Init();
 }
 
 void NBIOT_Task(coid)

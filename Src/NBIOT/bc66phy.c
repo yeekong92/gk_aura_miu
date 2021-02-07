@@ -5,20 +5,20 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include <bc66phy.h>
 #include "common.h"
-#include "bc66_phy.h"
 #include "lpuart1.h"
 #include "ioctrl.h"
 #include "batterysensor.h"
 
-static void BC66_PHY_SetTimeout(uint16_t _seconds);
-static bool BC66_PHY_IsTimeout(void);
+static void BC66PHY_SetTimeout(uint16_t _seconds);
+static bool BC66PHY_IsTimeout(void);
 
 __IO static bool bTxInProgress= false;
 __IO static uint32_t uwTimeoutValue= 0;
 
-__IO static char 		pcReplyMsg	[CFG_BC66_PHY_MAX_REPLY_MSG_ARRAY][CFG_BC66_PHY_MAX_REPLY_MSG_LEN];
-__IO static char 		pcURCMsg	[CFG_BC66_PHY_MAX_URC_MSG_ARRAY  ][CFG_BC66_PHY_MAX_URC_MSG_LEN  ];
+__IO static char 		pcReplyMsg	[BC66PHY_CFG_MAX_REPLY_MSG_ARRAY][BC66PHY_CFG_MAX_REPLY_MSG_LEN];
+__IO static char 		pcURCMsg	[BC66PHY_CFG_MAX_URC_MSG_ARRAY  ][BC66PHY_CFG_MAX_URC_MSG_LEN  ];
 __IO static uint8_t		ucCurrByte;
 __IO static uint8_t		ucPrevByte= 0;
 __IO static bool   		ubIsURCMsg= false;
@@ -29,9 +29,9 @@ __IO static uint16_t 	ubURCMsgIndex= 0;
 __IO static uint8_t 	ubURCArrayHead= 0;
 __IO static uint8_t 	ubURCArrayTail= 0;
 
-static BC66_PHY_Job_t eBC66Job = {
-		.status= BC66_PHY_STATUS_SUCCESS,
-		.state= BC66_PHY_STATE_IDLE,
+static BC66PHY_Job_t eBC66Job = {
+		.status= BC66PHY_STATUS_SUCCESS,
+		.state= BC66PHY_STATE_IDLE,
 		.txString= NULL,
 		.expectedRxCnt= 0,
 		.expectedRx= NULL,
@@ -40,7 +40,7 @@ static BC66_PHY_Job_t eBC66Job = {
 		.rxBuffer= NULL,
 };
 
-void BC66_PHY_Init(void)
+void BC66PHY_Init(void)
 {
 	IOCTRL_RadioPower_Init(false);
 	IOCTRL_RadioPowerBypass_Init(false);/*never set to 1 when RadioPower is off, cos the pin will suck current*/
@@ -51,31 +51,31 @@ void BC66_PHY_Init(void)
 	LPUART1_Init();
 }
 
-void BC66_PHY_InitBaudrate(uint32_t _baudrate)
+void BC66PHY_InitBaudrate(uint32_t _baudrate)
 {
 	LPUART1_ReInit(_baudrate);
 }
 
-void BC66_PHY_SetRxTxPinOD(bool _rxPin, bool _txPin)
+void BC66PHY_SetRxTxPinOD(bool _rxPin, bool _txPin)
 {
 	LPUART1_SetPinoutsOpenDrain(_rxPin, _txPin);
 }
 
-void BC66_PHY_PowerState(BC66_PHY_Power _state)
+void BC66PHY_PowerState(BC66PHY_Power _state)
 {
 	switch(_state)
 	{
-		case BC66_PHY_POWER_DISABLED:
+		case BC66PHY_POWER_DISABLED:
 			IOCTRL_RadioPower_Enable(false);
 			IOCTRL_RadioPowerBypass_Enable(false);/*never set to 1 when RadioPower is off, cos the pin will suck current*/
 			break;
 
-		case BC66_PHY_POWER_SLEEP:
+		case BC66PHY_POWER_SLEEP:
 			IOCTRL_RadioPower_Enable(true);
 			IOCTRL_RadioPowerBypass_Enable(true);
 			break;
 
-		case BC66_PHY_POWER_ACTIVE:
+		case BC66PHY_POWER_ACTIVE:
 			IOCTRL_RadioPower_Enable(true);
 			IOCTRL_RadioPowerBypass_Enable(false);
 			break;
@@ -86,7 +86,7 @@ void BC66_PHY_PowerState(BC66_PHY_Power _state)
 	}
 }
 
-void BC66_PHY_PowerSignalPin(uint8_t _state)
+void BC66PHY_PowerSignalPin(uint8_t _state)
 {
 	if(0== _state)
 	{
@@ -98,7 +98,7 @@ void BC66_PHY_PowerSignalPin(uint8_t _state)
 	}
 }
 
-void BC66_PHY_ResetPin(uint8_t _state)
+void BC66PHY_ResetPin(uint8_t _state)
 {
 	if(0== _state)
 	{
@@ -110,7 +110,7 @@ void BC66_PHY_ResetPin(uint8_t _state)
 	}
 }
 
-void BC66_PHY_PSMPin(uint8_t _state)
+void BC66PHY_PSMPin(uint8_t _state)
 {
 	if(0== _state)
 	{
@@ -122,47 +122,47 @@ void BC66_PHY_PSMPin(uint8_t _state)
 	}
 }
 
-void BC66_PHY_PowerUp(void)
+void BC66PHY_PowerUp(void)
 {
-	BC66_PHY_SetRxTxPinOD(false, false);
-	BC66_PHY_PowerState(BC66_PHY_POWER_SLEEP);
-	BC66_PHY_PowerSignalPin(1);
+	BC66PHY_SetRxTxPinOD(false, false);
+	BC66PHY_PowerState(BC66PHY_POWER_SLEEP);
+	BC66PHY_PowerSignalPin(1);
 	MGT_Delay(500);/*500ms atleast*/
-	BC66_PHY_PowerSignalPin(0);
+	BC66PHY_PowerSignalPin(0);
 }
 
-void BC66_PHY_Power_EnterPSM(void)
+void BC66PHY_Power_EnterPSM(void)
 {
-	BC66_PHY_PowerState(BC66_PHY_POWER_SLEEP);
+	BC66PHY_PowerState(BC66PHY_POWER_SLEEP);
 	DBG_Print("Sleep Mode: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
 }
 
-void BC66_PHY_Power_ExitPSM(void)
+void BC66PHY_Power_ExitPSM(void)
 {
-	BC66_PHY_PowerState(BC66_PHY_POWER_ACTIVE);
+	BC66PHY_PowerState(BC66PHY_POWER_ACTIVE);
 	DBG_Print("Active Mode: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
 }
 
-void BC66_PHY_Reset(void)
+void BC66PHY_Reset(void)
 {
-	BC66_PHY_ResetPin(1);
+	BC66PHY_ResetPin(1);
 	MGT_Delay(50);/*50ms atleast*/
-	BC66_PHY_ResetPin(0);
+	BC66PHY_ResetPin(0);
 }
 
-void BC66_PHY_ExitPSM(void)
+void BC66PHY_ExitPSM(void)
 {
-	BC66_PHY_PSMPin(1);
+	BC66PHY_PSMPin(1);
 	MGT_Delay(4);/*4ms atleast*/
-	BC66_PHY_PSMPin(0);
+	BC66PHY_PSMPin(0);
 }
 
-bool BC66_PHY_IsTxInProgress(void)
+bool BC66PHY_IsTxInProgress(void)
 {
 	return LPUART1_IsTransmitInProgress();
 }
 
-static void BC66_PHY_SetTimeout(uint16_t _seconds)
+static void BC66PHY_SetTimeout(uint16_t _seconds)
 {
 	if(0!= _seconds)
 	{
@@ -170,12 +170,12 @@ static void BC66_PHY_SetTimeout(uint16_t _seconds)
 	}
 }
 
-static bool BC66_PHY_IsTimeout(void)
+static bool BC66PHY_IsTimeout(void)
 {
 	return (true== MGT_IsAwake(BC66_Phy_TaskId));
 }
 
-ErrorStatus BC66_PHY_PrepareRx(void)
+ErrorStatus BC66PHY_PrepareRx(void)
 {
 	LPUART1_RequestReceiveDataFlush();
 
@@ -208,7 +208,7 @@ void LPUART1_ReceiveCallback(uint8_t _data8)
 			pcURCMsg[ubURCArrayHead][ubURCMsgIndex-1]= '\0'; /*replace \r with \0 - terminate string*/
 			/*change buffer for next message to arrive:*/
 			ubURCMsgIndex= 0;
-			ubURCArrayHead= (ubURCArrayHead+ 1)% CFG_BC66_PHY_MAX_URC_MSG_ARRAY;
+			ubURCArrayHead= (ubURCArrayHead+ 1)% BC66PHY_CFG_MAX_URC_MSG_ARRAY;
 
 			ubIsURCMsg= false;
 		}
@@ -217,7 +217,7 @@ void LPUART1_ReceiveCallback(uint8_t _data8)
 			pcReplyMsg[ubReplyArrayHead][ubReplyMsgIndex-1]= '\0';/*replace \r with \0 - terminate string*/
 			/*change buffer for next message to arrive:*/
 			ubReplyMsgIndex= 0;
-			ubReplyArrayHead= (ubReplyArrayHead+ 1)% CFG_BC66_PHY_MAX_REPLY_MSG_ARRAY;
+			ubReplyArrayHead= (ubReplyArrayHead+ 1)% BC66PHY_CFG_MAX_REPLY_MSG_ARRAY;
 		}
 		//TODO check overrun
 	}
@@ -234,14 +234,14 @@ void LPUART1_ReceiveCallback(uint8_t _data8)
 			{
 				/*do nothing as we don't want to store this*/
 			}
-			else if(ubURCMsgIndex< CFG_BC66_PHY_MAX_URC_MSG_LEN)/*truncate long messages.*/
+			else if(ubURCMsgIndex< BC66PHY_CFG_MAX_URC_MSG_LEN)/*truncate long messages.*/
 			{
 				pcURCMsg[ubURCArrayHead][ubURCMsgIndex++]= ucCurrByte;
 			}
 		}
 		else
 		{
-			if(ubReplyMsgIndex< CFG_BC66_PHY_MAX_REPLY_MSG_LEN)/*truncate long messages.*/
+			if(ubReplyMsgIndex< BC66PHY_CFG_MAX_REPLY_MSG_LEN)/*truncate long messages.*/
 			{
 				pcReplyMsg[ubReplyArrayHead][ubReplyMsgIndex++]= ucCurrByte;
 			}
@@ -251,7 +251,7 @@ void LPUART1_ReceiveCallback(uint8_t _data8)
 	ucPrevByte= ucCurrByte;
 }
 
-uint8_t BC66_PHY_ReplyMsg_Depth(void)
+uint8_t BC66PHY_ReplyMsg_Depth(void)
 {
 	if(ubReplyArrayTail< ubReplyArrayHead)
 	{
@@ -259,7 +259,7 @@ uint8_t BC66_PHY_ReplyMsg_Depth(void)
 	}
 	else if(ubReplyArrayTail> ubReplyArrayHead)
 	{
-		return (CFG_BC66_PHY_MAX_REPLY_MSG_ARRAY+ ubReplyArrayHead)- ubReplyArrayTail;
+		return (BC66PHY_CFG_MAX_REPLY_MSG_ARRAY+ ubReplyArrayHead)- ubReplyArrayTail;
 	}
 	else
 	{
@@ -267,19 +267,19 @@ uint8_t BC66_PHY_ReplyMsg_Depth(void)
 	}
 }
 
-char* BC66_PHY_ReplyMsg_Dequeue(void)
+char* BC66PHY_ReplyMsg_Dequeue(void)
 {
 	char* _msg= NULL;
 	if(ubReplyArrayTail!= ubReplyArrayHead)
 	{
 		_msg= (char *)pcReplyMsg[ubReplyArrayTail];
-		ubReplyArrayTail= (ubReplyArrayTail+ 1)% CFG_BC66_PHY_MAX_REPLY_MSG_ARRAY;
+		ubReplyArrayTail= (ubReplyArrayTail+ 1)% BC66PHY_CFG_MAX_REPLY_MSG_ARRAY;
 	}
 
 	return _msg;
 }
 
-char* BC66_PHY_ReplyMsg_Peek(void)
+char* BC66PHY_ReplyMsg_Peek(void)
 {
 	char* _msg= NULL;
 	if(ubReplyArrayTail!= ubReplyArrayHead)
@@ -290,7 +290,7 @@ char* BC66_PHY_ReplyMsg_Peek(void)
 	return _msg;
 }
 
-uint8_t BC66_PHY_URCMsg_Depth(void)
+uint8_t BC66PHY_URCMsg_Depth(void)
 {
 	if(ubURCArrayTail< ubURCArrayHead)
 	{
@@ -298,7 +298,7 @@ uint8_t BC66_PHY_URCMsg_Depth(void)
 	}
 	else if(ubURCArrayTail> ubURCArrayHead)
 	{
-		return (CFG_BC66_PHY_MAX_URC_MSG_ARRAY+ ubURCArrayHead)- ubURCArrayTail;
+		return (BC66PHY_CFG_MAX_URC_MSG_ARRAY+ ubURCArrayHead)- ubURCArrayTail;
 	}
 	else
 	{
@@ -306,19 +306,19 @@ uint8_t BC66_PHY_URCMsg_Depth(void)
 	}
 }
 
-char* BC66_PHY_URCMsg_Dequeue(void)
+char* BC66PHY_URCMsg_Dequeue(void)
 {
 	char* _msg= NULL;
 	if(ubURCArrayTail!= ubURCArrayHead)
 	{
 		_msg= (char *)pcURCMsg[ubURCArrayTail];
-		ubURCArrayTail= (ubURCArrayTail+ 1)% CFG_BC66_PHY_MAX_URC_MSG_ARRAY;
+		ubURCArrayTail= (ubURCArrayTail+ 1)% BC66PHY_CFG_MAX_URC_MSG_ARRAY;
 	}
 
 	return _msg;
 }
 
-char* BC66_PHY_URCMsg_Peek(void)
+char* BC66PHY_URCMsg_Peek(void)
 {
 	char* _msg= NULL;
 	if(ubURCArrayTail!= ubURCArrayHead)
@@ -329,92 +329,92 @@ char* BC66_PHY_URCMsg_Peek(void)
 	return _msg;
 }
 
-void BC66_PHY_Job(void)
+void BC66PHY_Job(void)
 {
 	switch(eBC66Job.state)
 	{
-		case BC66_PHY_STATE_IDLE:
-			while(BC66_PHY_ReplyMsg_Dequeue()){}//empty queue/*need to empty queue to go to sleep*/
+		case BC66PHY_STATE_IDLE:
+			while(BC66PHY_ReplyMsg_Dequeue()){}//empty queue/*need to empty queue to go to sleep*/
 			break;
 
-		case BC66_PHY_STATE_PREPARING:
-			eBC66Job.status= BC66_PHY_STATUS_BUSY;
-			BC66_PHY_SetTimeout(eBC66Job.timeout);
+		case BC66PHY_STATE_PREPARING:
+			eBC66Job.status= BC66PHY_STATUS_BUSY;
+			BC66PHY_SetTimeout(eBC66Job.timeout);
 			if(NULL!= eBC66Job.txString)
 			{
 				MGT_Delay(20);/*sara-n2 good practice at least 20ms before transmission*/
 				LPUART1_Transmit(eBC66Job.txString);
 			}
-			eBC66Job.state= BC66_PHY_STATE_TRANSMITTING;
+			eBC66Job.state= BC66PHY_STATE_TRANSMITTING;
 			break;
 
-		case BC66_PHY_STATE_TRANSMITTING:
+		case BC66PHY_STATE_TRANSMITTING:
 			if(false== LPUART1_IsTransmitInProgress())
 			{
 				MGT_Delay(20);/*sleep inhibition to avoid cmeerror*/
-				eBC66Job.state= BC66_PHY_STATE_RECEIVING;
+				eBC66Job.state= BC66PHY_STATE_RECEIVING;
 			}
-			else if(true== BC66_PHY_IsTimeout())
+			else if(true== BC66PHY_IsTimeout())
 			{
 				if(0!= eBC66Job.noOfRetry)
 				{
 					eBC66Job.noOfRetry--;
-					eBC66Job.state= BC66_PHY_STATE_PREPARING;
+					eBC66Job.state= BC66PHY_STATE_PREPARING;
 					break;
 				}
 				else
 				{
-					eBC66Job.status= BC66_PHY_STATUS_TX_TIMEOUT;
-					eBC66Job.state= BC66_PHY_STATE_IDLE;
+					eBC66Job.status= BC66PHY_STATUS_TX_TIMEOUT;
+					eBC66Job.state= BC66PHY_STATE_IDLE;
 				}
 			}
 			break;
 
-		case BC66_PHY_STATE_RECEIVING:
-			if(eBC66Job.expectedRxCnt<= BC66_PHY_ReplyMsg_Depth())
+		case BC66PHY_STATE_RECEIVING:
+			if(eBC66Job.expectedRxCnt<= BC66PHY_ReplyMsg_Depth())
 			{
 				for(int i= 0; i< eBC66Job.expectedRxCnt; i++)
 				{
-					if(BC66_PHY_STATUS_RESPONSE_ERROR!= eBC66Job.status)/*if previous reply is error, we just dequeue all remaining*/
+					if(BC66PHY_STATUS_RESPONSE_ERROR!= eBC66Job.status)/*if previous reply is error, we just dequeue all remaining*/
 					{
 						if(NULL!= eBC66Job.expectedRx[i])/*if no string to be compared we dont check the result*/
 						{
-							if(0== strstr(BC66_PHY_ReplyMsg_Peek(), eBC66Job.expectedRx[i]))
+							if(0== strstr(BC66PHY_ReplyMsg_Peek(), eBC66Job.expectedRx[i]))
 							{
-								eBC66Job.status= BC66_PHY_STATUS_RESPONSE_ERROR;
+								eBC66Job.status= BC66PHY_STATUS_RESPONSE_ERROR;
 							}
 						}
 						else if(NULL!= eBC66Job.rxBuffer)/*if rxbuffer provided we copy the result*/
 						{
-							char *_rxString=  BC66_PHY_ReplyMsg_Peek();
+							char *_rxString=  BC66PHY_ReplyMsg_Peek();
 							memcpy(eBC66Job.rxBuffer, _rxString, strlen(_rxString));
 						}
 					}
-					(void *)BC66_PHY_ReplyMsg_Dequeue();
+					(void *)BC66PHY_ReplyMsg_Dequeue();
 				}
 
-				if(BC66_PHY_STATUS_RESPONSE_ERROR!= eBC66Job.status)
+				if(BC66PHY_STATUS_RESPONSE_ERROR!= eBC66Job.status)
 				{
-					eBC66Job.status= BC66_PHY_STATUS_SUCCESS;
-					//DBG_Print("BC66_PHY_STATUS_SUCCESS.\r\n");
+					eBC66Job.status= BC66PHY_STATUS_SUCCESS;
+					//DBG_Print("BC66PHY_STATUS_SUCCESS.\r\n");
 				}
-				eBC66Job.state= BC66_PHY_STATE_IDLE;
+				eBC66Job.state= BC66PHY_STATE_IDLE;
 			}
-			else if((true== BC66_PHY_IsTimeout())
-					||((0!= BC66_PHY_URCMsg_Depth())&& (NULL!= strstr(BC66_PHY_URCMsg_Peek(), "+CMEERROR"))))/* CME ERROR might indicate unrecognizeable command, which could be noise*/
+			else if((true== BC66PHY_IsTimeout())
+					||((0!= BC66PHY_URCMsg_Depth())&& (NULL!= strstr(BC66PHY_URCMsg_Peek(), "+CMEERROR"))))/* CME ERROR might indicate unrecognizeable command, which could be noise*/
 			{
 				if(0!= eBC66Job.noOfRetry)
 				{
 					eBC66Job.noOfRetry--;
-					eBC66Job.state= BC66_PHY_STATE_PREPARING;
+					eBC66Job.state= BC66PHY_STATE_PREPARING;
 					//DBG_Print("noOfRetry: %d.\r\n", eBC66Job.noOfRetry);
 					break;
 				}
 				else
 				{
-					eBC66Job.status= BC66_PHY_STATUS_RESPONSE_TIMEOUT;
-					eBC66Job.state= BC66_PHY_STATE_IDLE;
-					//DBG_Print("BC66_PHY_STATUS_RESPONSE_TIMEOUT.\r\n");
+					eBC66Job.status= BC66PHY_STATUS_RESPONSE_TIMEOUT;
+					eBC66Job.state= BC66PHY_STATE_IDLE;
+					//DBG_Print("BC66PHY_STATUS_RESPONSE_TIMEOUT.\r\n");
 				}
 			}
 			break;
@@ -425,9 +425,9 @@ void BC66_PHY_Job(void)
 	}
 }
 
-void BC66_PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry)
+void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry)
 {
-	eBC66Job.state= BC66_PHY_STATE_PREPARING;
+	eBC66Job.state= BC66PHY_STATE_PREPARING;
 	eBC66Job.txString=  (char *)_txString;
 	eBC66Job.expectedRxCnt= _expectedRxCnt;
 	eBC66Job.expectedRx= _expectedRx;
@@ -436,9 +436,9 @@ void BC66_PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char 
 	eBC66Job.rxBuffer= NULL;
 }
 
-void BC66_PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer)
+void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer)
 {
-	eBC66Job.state= BC66_PHY_STATE_PREPARING;
+	eBC66Job.state= BC66PHY_STATE_PREPARING;
 	eBC66Job.txString=  (char *)_txString;
 	eBC66Job.expectedRxCnt= _expectedRxCnt;
 	eBC66Job.expectedRx= _expectedRx;
@@ -447,29 +447,29 @@ void BC66_PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char
 	eBC66Job.rxBuffer= _rxBuffer;
 }
 
-void BC66_PHY_ResetJob(void)
+void BC66PHY_ResetJob(void)
 {
-	eBC66Job.state= BC66_PHY_STATE_PREPARING;
-	eBC66Job.status= BC66_PHY_STATUS_RESPONSE_ERROR;/*BC66_PHY_STATUS_SUCCESS;*/
+	eBC66Job.state= BC66PHY_STATE_PREPARING;
+	eBC66Job.status= BC66PHY_STATUS_RESPONSE_ERROR;/*BC66PHY_STATUS_SUCCESS;*/
 }
 
-bool BC66_PHY_IsIdle(void)
+bool BC66PHY_IsIdle(void)
 {
-	return (BC66_PHY_STATE_IDLE== eBC66Job.state);
+	return (BC66PHY_STATE_IDLE== eBC66Job.state);
 }
 
-BC66_PHY_Job_Status BC66_PHY_GetJobStatus(void)
+BC66PHY_Job_Status BC66PHY_GetJobStatus(void)
 {
 	return eBC66Job.status;
 }
 
-uint8_t BC66_PHY_TaskState(void)
+uint8_t BC66PHY_TaskState(void)
 {
 	if(
-		(BC66_PHY_STATE_PREPARING== eBC66Job.state)
-		|| (true== BC66_PHY_IsTxInProgress())
-		|| (0!= BC66_PHY_ReplyMsg_Depth())
-		|| (0!= BC66_PHY_URCMsg_Depth())
+		(BC66PHY_STATE_PREPARING== eBC66Job.state)
+		|| (true== BC66PHY_IsTxInProgress())
+		|| (0!= BC66PHY_ReplyMsg_Depth())
+		|| (0!= BC66PHY_URCMsg_Depth())
 	  )
 	{
 		return true;

@@ -5,13 +5,14 @@
  *      Author: muhammad.ahmad@georgekenet.net
  */
 
-#ifndef NBIOT_BC66_LINK_H_
-#define NBIOT_BC66_LINK_H_
+#ifndef NBIOT_BC66LINK_H_
+#define NBIOT_BC66LINK_H_
 
 #include "main.h"
 
-#define CFG_BC66_LINK_BUF_SIZE 				5000
-#define CFG_BC66_LINK_MAX_TRX_QUEUE 		1
+#define BC66LINK_CFG_BUF_SIZE 			5000
+#define BC66LINK_CFG_MAX_TRX_QUEUE 		1
+#define BC66LINK_CFG_DFT_BAUDRATE		9600
 
 typedef enum
 {
@@ -20,7 +21,7 @@ typedef enum
 	Trx_Shutdown,
 	Trx_Coap,
 	Trx_Cdp,
-} BC66_LINK_TrxExchange_t;
+} BC66LINK_TrxExchange_t;
 
 typedef enum
 {
@@ -28,12 +29,12 @@ typedef enum
 	Coap_Post,
 	Coap_Delete,
 	Coap_Push,
-} BC66_LINK_CoapExchange_t;
+} BC66LINK_CoapExchange_t;
 
 typedef struct
 {
-	BC66_LINK_TrxExchange_t exchangeType;
-	BC66_LINK_CoapExchange_t coapExchangeType;
+	BC66LINK_TrxExchange_t exchangeType;
+	BC66LINK_CoapExchange_t coapExchangeType;
 	char *coapURI;
 	uint8_t *txBuffer;
 	uint16_t txLen;
@@ -45,7 +46,7 @@ typedef struct
 	bool rxReceived;
 	uint16_t 	timeout;
 	void (*TransactionCompletedCb)(void);
-}BC66_LINK_Transaction_t;
+}BC66LINK_Transaction_t;
 
 typedef enum
 {
@@ -57,8 +58,8 @@ typedef enum
   WAIT_FOR_REQUEST_STATE,
   PROCESS_REQUEST_STATE,
   UTEST_STATE,
-  BC66_LINK_STATE_MAX
-} BC66_LINK_STATE;
+  BC66LINK_STATE_MAX
+} BC66LINK_STATE;
 
 typedef enum
 {
@@ -68,7 +69,7 @@ typedef enum
 	Network_Registration_Denied= 3,
 	Network_Registration_Unknown= 4,
 	Network_Registered_Roaming= 5
-}BC66_LINK_NetworkRegType;
+}BC66LINK_NetworkRegType;
 
 typedef struct
 {
@@ -106,7 +107,7 @@ typedef struct
 
 		struct
 		{
-			BC66_LINK_NetworkRegType regStatus;
+			BC66LINK_NetworkRegType regStatus;
 			uint16_t trackingAreaCode;
 			uint32_t cellId;
 			uint8_t accessTechnology;
@@ -176,11 +177,11 @@ typedef struct
 	}data;
 
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
-}BC66_LINK_t;
+}BC66LINK_t;
 
 
-void BC66_LINK_Init(void);
-void BC66_LINK_Task(void);
-uint8_t BC66_LINK_TaskState(void);
+void BC66LINK_Init(void);
+void BC66LINK_Task(void);
+uint8_t BC66LINK_TaskState(void);
 
-#endif /* NBIOT_BC66_LINK_H_ */
+#endif /* NBIOT_BC66LINK_H_ */

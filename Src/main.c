@@ -5,13 +5,13 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include <bc66link.h>
 #include "common.h"
 #include "ioctrl.h"
 #include "pulsecntr.h"
 #include "logger.h"
 #include "sensor.h"
 #include "nfctag.h"
-#include "bc66_link.h"
 #include "security.h"
 #include "dbg.h"
 #include "msg.h"
@@ -41,7 +41,7 @@ int main(void)
 
 
 	LOGGER_Init();
-	BC66_LINK_Init();
+	BC66LINK_Init();
 
 	SLS32AIA_Init();
 
@@ -55,7 +55,7 @@ int main(void)
 		PULSECNTR_Task();
 		SENSOR_Task();
 		LOGGER_Task();
-		BC66_LINK_Task();
+		BC66LINK_Task();
 		MSG_Task();
 		MGT_Task();
 	}

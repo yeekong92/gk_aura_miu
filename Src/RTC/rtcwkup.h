@@ -10,14 +10,14 @@
 
 #include "main.h"
 
-#define RTC_WKUP_CFG_MIN_PERIOD				10
-#define RTC_WKUP_CFG_DEFAULT_NEXT_REQUEST	0x10000
+#define RTCWKUP_CFG_MIN_PERIOD				10
+#define RTCWKUP_CFG_DEFAULT_NEXT_REQUEST	0x10000
 
-void RTC_WKUP_Init(void);
-bool RTC_WKUP_IsAwake(MGT_TaskID_t _taskId);
-void RTC_WKUP_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs);
-void RTC_WKUP_EventCallback(void);
-void RTC_WKUP_Disable(void);
+void RTCWKUP_Init(void);
+bool RTCWKUP_IsAwake(MGT_TaskID_t _taskId);
+void RTCWKUP_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs);
+void RTCWKUP_EventCallback(void);
+void RTCWKUP_Disable(void);
 
 
 #endif /* RTC_RTCWKUP_H_ */

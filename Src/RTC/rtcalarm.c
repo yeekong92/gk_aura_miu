@@ -56,7 +56,7 @@ void RTC_AlarmA_Enable(RTC_TickType_t _tickType, RTC_AlarmStartMarker_t _alarmSt
 	/* RTC Alarm Interrupt Configuration: EXTI configuration */
 	LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_18);
 	LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_18);
-	NVIC_SetPriority(RTC_Alarm_IRQn, MGT_CFG_RTC_ALARM_PRIORITY);
+	NVIC_SetPriority(RTC_Alarm_IRQn, MGT_CFG_RTCALARM_PRIORITY);
 	NVIC_EnableIRQ(RTC_Alarm_IRQn);
 
 	LL_RTC_EnableWriteProtection(RTC);

@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-#define CFG_LOGGER_MAX_TRX_QUEUE 3
+#define LOGGER_CFG_MAX_TRX_QUEUE 3
 
 typedef enum
 {

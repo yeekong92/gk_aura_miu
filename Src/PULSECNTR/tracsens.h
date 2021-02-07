@@ -10,22 +10,22 @@
 
 #include "main.h"
 
-#define CFG_TRACSENS_AUTORELOAD_VALUE 0xFFFF
+#define TRACSENS_CFG_AUTORELOAD_VALUE 0xFFFF
 
 typedef enum
 {
 	Unknown,
 	Forward,
 	Backward,
-}TRACSENS_CounterDirection;
+}TRACSENS_CounterDirection_t;
 
 typedef enum
 {
 	Normal,
 	Invert,
-}TRACSENS_Mode;
+}TRACSENS_Mode_t;
 
-void TRACSENS_Init(TRACSENS_Mode _mode);
+void TRACSENS_Init(TRACSENS_Mode_t _mode);
 void TRACSENS_StartCounting(void);
 void TRACSENS_AutoReloadMatchCallback(void);
 void TRACSENS_CounterChangedToUpCallback(void);

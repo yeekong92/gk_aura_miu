@@ -184,15 +184,15 @@ void RTC_Alarm_IRQHandler(void)/*This function handles RTC_Alarm interrupt reque
 }
 
 
-void RTC_WKUP_EventCallback(void);
-void RTC_WKUP_IRQHandler(void)/*This function handles RTC_WKUP interrupt request.*/
+void RTCWKUP_EventCallback(void);
+void RTCWKUP_IRQHandler(void)/*This function handles RTC_WKUP interrupt request.*/
 {
   /* Check WUT flag */
   if(LL_RTC_IsActiveFlag_WUT(RTC) == 1)
   {
     LL_RTC_ClearFlag_WUT(RTC); /* Reset Wake up flag */
 
-    RTC_WKUP_EventCallback();
+    RTCWKUP_EventCallback();
   }
   LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_20);/* clear exti line 20 flag */
 }

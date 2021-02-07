@@ -11,7 +11,7 @@
 static void LPUART1_Start(uint32_t _baudrate);
 
 __IO static bool bTxInProgress= false;
-uint32_t ulLPUART1Baudrate= CFG_LPUART1_DFT_BAUDRATE;
+uint32_t ulLPUART1Baudrate= LPUART1_CFG_DFT_BAUDRATE;
 uint32_t ulLPUART1ClockSource= LL_RCC_LPUART1_CLKSOURCE_LSE;
 
 
@@ -57,7 +57,7 @@ void LPUART1_Init(void)
 													LL_DMA_PRIORITY_LOW/*DMA_InitStruct->Priority*/);
 	LL_DMA_EnableIT_TC(DMA2, LL_DMA_CHANNEL_6);
 
-	LPUART1_Start(CFG_LPUART1_DFT_BAUDRATE);
+	LPUART1_Start(LPUART1_CFG_DFT_BAUDRATE);
 }
 
 static void LPUART1_Start(uint32_t _baudrate)

@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-#define CFG_LPUART1_DFT_BAUDRATE	9600
+#define LPUART1_CFG_DFT_BAUDRATE	9600
 
 void LPUART1_Init(void);
 void LPUART1_ReInit(uint32_t _baudrate);

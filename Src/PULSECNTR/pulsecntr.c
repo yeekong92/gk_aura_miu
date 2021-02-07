@@ -9,9 +9,9 @@
 #include "pulsecntr.h"
 #include "tracsens.h"
 
-static PULSECNTR_Mode ePulsecntrMode= TRACSENS;
+static PULSECNTR_Mode_t ePulsecntrMode= TRACSENS;
 
-void PULSECNTR_Init(PULSECNTR_Mode _mode)
+void PULSECNTR_Init(PULSECNTR_Mode_t _mode)
 {
 	switch(_mode)
 	{

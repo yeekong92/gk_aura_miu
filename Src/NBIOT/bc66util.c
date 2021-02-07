@@ -5,10 +5,10 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include <bc66util.h>
 #include "common.h"
-#include "bc66_util.h"
 
-void BC66_UTIL_EncodeCPSMS(uint8_t pucNbiotBuffer[], RTC_TickType_t _tickType, uint32_t _transmissionTick, uint16_t _activeTime/*seconds*/)
+void BC66UTIL_EncodeCPSMS(uint8_t pucNbiotBuffer[], RTC_TickType_t _tickType, uint32_t _transmissionTick, uint16_t _activeTime/*seconds*/)
 {
 	uint8_t //_periodicRAU= 0,/*coded as GPRS Timer 3 value*/
 			//_GPRSReady= 0,/*coded as GPRS Timer 3 value*/
@@ -50,7 +50,7 @@ void BC66_UTIL_EncodeCPSMS(uint8_t pucNbiotBuffer[], RTC_TickType_t _tickType, u
 	tfp_sprintf((char *)pucNbiotBuffer, "AT+CPSMS=1,,,\""BYTE_TO_BINARY_PATTERN"\",\""BYTE_TO_BINARY_PATTERN"\"\r\n", BYTE_TO_BINARY(_periodicTAU), BYTE_TO_BINARY(_requestedActive));
 }
 
-uint8_t BC66_UTIL_SecondsToGPRSTimer2(uint32_t _value)
+uint8_t BC66UTIL_SecondsToGPRSTimer2(uint32_t _value)
 {
 	uint8_t _timerValue= 0;
 
@@ -74,7 +74,7 @@ uint8_t BC66_UTIL_SecondsToGPRSTimer2(uint32_t _value)
 	return _timerValue;
 }
 
-uint32_t BC66_UTIL_GPRSTimer2ToSeconds(uint8_t _value)
+uint32_t BC66UTIL_GPRSTimer2ToSeconds(uint8_t _value)
 {
 	uint8_t _unit=	(0b11100000&_value)>> 5;
 	uint8_t _binCodedValue= (0b00011111&_value);
@@ -95,7 +95,7 @@ uint32_t BC66_UTIL_GPRSTimer2ToSeconds(uint8_t _value)
 	return 0;
 }
 
-uint8_t BC66_UTIL_SecondsToGPRSTimer3(uint32_t _value)
+uint8_t BC66UTIL_SecondsToGPRSTimer3(uint32_t _value)
 {
 	uint8_t _timerValue= 0;
 
@@ -138,7 +138,7 @@ uint8_t BC66_UTIL_SecondsToGPRSTimer3(uint32_t _value)
 	return _timerValue;
 }
 
-uint32_t BC66_UTIL_GPRSTimer3ToSeconds(uint8_t _value)
+uint32_t BC66UTIL_GPRSTimer3ToSeconds(uint8_t _value)
 {
 	uint8_t _unit=	(0b11100000&_value)>> 5;
 	uint8_t _binCodedValue= (0b00011111&_value);
@@ -165,7 +165,7 @@ uint32_t BC66_UTIL_GPRSTimer3ToSeconds(uint8_t _value)
 	return 0;
 }
 
-uint8_t BC66_UTIL_MilisecondsToPagingTime(uint32_t _value)
+uint8_t BC66UTIL_MilisecondsToPagingTime(uint32_t _value)
 {
 	if(_value<= ((0b00001111+ 1)* 2560))
 	{
@@ -175,7 +175,7 @@ uint8_t BC66_UTIL_MilisecondsToPagingTime(uint32_t _value)
 	return 0;
 }
 
-uint32_t BC66_UTIL_PagingTimeToMiliseconds(uint8_t _value)
+uint32_t BC66UTIL_PagingTimeToMiliseconds(uint8_t _value)
 {
 	if(_value<= 0b00001111)
 	{
@@ -185,7 +185,7 @@ uint32_t BC66_UTIL_PagingTimeToMiliseconds(uint8_t _value)
 	return 0;
 }
 
-uint8_t BC66_UTIL_MilisecondsToEDrx(uint32_t _value)
+uint8_t BC66UTIL_MilisecondsToEDrx(uint32_t _value)
 {
 	if(_value<= 5120)
 	{
@@ -255,7 +255,7 @@ uint8_t BC66_UTIL_MilisecondsToEDrx(uint32_t _value)
 	return 0;
 }
 
-uint32_t BC66_UTIL_EDrxToMiliseconds(uint8_t _value)
+uint32_t BC66UTIL_EDrxToMiliseconds(uint8_t _value)
 {
 	switch(_value)
 	{
