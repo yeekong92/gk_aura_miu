@@ -169,14 +169,14 @@ void LPTIM2_IRQHandler(void)/*This function handles LPTIM2 interrupt request.*/
 }
 
 
-void RTC_AlarmA_Callback(void);
+void RTCALARM_A_Callback(void);
 void RTC_Alarm_IRQHandler(void)/*This function handles RTC_Alarm interrupt request.*/
 {
 	if(0!= LL_RTC_IsEnabledIT_ALRA(RTC))
 	{
 		if(0!= LL_RTC_IsActiveFlag_ALRA(RTC))
 		{
-			RTC_AlarmA_Callback();
+			RTCALARM_A_Callback();
 			LL_RTC_ClearFlag_ALRA(RTC);
 		}
 	}
@@ -185,7 +185,7 @@ void RTC_Alarm_IRQHandler(void)/*This function handles RTC_Alarm interrupt reque
 
 
 void RTCWKUP_EventCallback(void);
-void RTCWKUP_IRQHandler(void)/*This function handles RTC_WKUP interrupt request.*/
+void RTC_WKUP_IRQHandler(void)/*This function handles RTC_WKUP interrupt request.*/
 {
   /* Check WUT flag */
   if(LL_RTC_IsActiveFlag_WUT(RTC) == 1)
@@ -277,24 +277,23 @@ void EXTI2_IRQHandler(void)/*This function handles external lines 2 interrupt re
 }
 
 
-__IO extern ITStatus DIGISENSOR_Interrupt_RSTamper;
+__IO extern ITStatus DIGISENSOR_RSTamper_Interrupt;
 void EXTI3_IRQHandler(void)/*This function handles external lines 3 interrupt request.*/
 {
 	if(LL_EXTI_IsActiveFlag_0_31(RS_TAMPER_EXTI_Line)!= RESET)
 	{
 		LL_EXTI_ClearFlag_0_31(RS_TAMPER_EXTI_Line);
-		DIGISENSOR_Interrupt_RSTamper= SET;
+		DIGISENSOR_RSTamper_Interrupt= SET;
 	}
 }
 
-
-__IO extern ITStatus DIGISENSOR_Interrupt_TamperIn;
+__IO extern ITStatus DIGISENSOR_TamperIn_Interrupt;
 void EXTI9_5_IRQHandler(void)/*This function handles external lines 5 to 9 interrupt request.*/
 {
 	if(LL_EXTI_IsActiveFlag_0_31(TAMPER_IN_EXTI_Line)!= RESET)
 	{
 		LL_EXTI_ClearFlag_0_31(TAMPER_IN_EXTI_Line);
-		DIGISENSOR_Interrupt_TamperIn= SET;
+		DIGISENSOR_TamperIn_Interrupt= SET;
 	}
 }
 
@@ -304,6 +303,7 @@ void EXTI15_10_IRQHandler(void)/*This function handles external lines 10 to 15 i
 	DBG_Print("------------------------------EXTI15_10_IRQHandler---------------------------------------------- \r\n");
 	if(LL_EXTI_IsActiveFlag_0_31(FUEL_GAUGE_ALRT_EXTI_Line)!= RESET)
 	{
+		DBG_Print("------------------------------MAX17260_Interrupt_ALRT---------------------------------------------- \r\n");
 		LL_EXTI_ClearFlag_0_31(FUEL_GAUGE_ALRT_EXTI_Line);
 		MAX17260_Interrupt_ALRT= SET;
 	}

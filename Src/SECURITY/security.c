@@ -16,7 +16,20 @@ struct AES_ctx ctx;
 static uint8_t bSecureElemInitialized= 0;
 static uint8_t ucCurrKeyNo= 0;
 
-void SECURE_Init(uint8_t _keyNo)
+void SECURE_Init(void)
+{
+	SECURE_KeyChange(0, config.system.key0, 16);
+	SECURE_KeyChange(1, config.system.key1, 16);
+	SECURE_KeyChange(2, config.system.key2, 16);
+	SECURE_KeyChange(3, config.system.key3, 16);
+}
+
+void SECURE_KeyChange(uint8_t _keyNo, uint8_t* _newKey, uint16_t _newKeySize)
+{
+	memcpy(&(pucV[_keyNo]), _newKey, _newKeySize);
+}
+
+void SECURE_KeyInit(uint8_t _keyNo)
 {
 	if((ucCurrKeyNo!= _keyNo)|| (0== bSecureElemInitialized))
 	{
@@ -26,14 +39,9 @@ void SECURE_Init(uint8_t _keyNo)
 	}
 }
 
-void SECURE_InitKey(uint8_t _keyNo, uint8_t* _newKey, uint16_t _newKeySize)
-{
-	memcpy(&(pucV[_keyNo]), _newKey, _newKeySize);
-}
-
 void SECURE_ECB_Encrypt(uint8_t* _buffer, uint16_t _bufferLen)
 {
-	SECURE_Init(1);
+	SECURE_KeyInit(1);
 
     for(int i= 0; i< (_bufferLen/ 16); i++)
     {
@@ -43,7 +51,7 @@ void SECURE_ECB_Encrypt(uint8_t* _buffer, uint16_t _bufferLen)
 
 void SECURE_ECB_Decrypt(uint8_t *_buffer, uint32_t _bufferLen)
 {
-	SECURE_Init(1);
+	SECURE_KeyInit(1);
 
     for(int i= 0; i< (_bufferLen/ 16); i++)
     {
@@ -53,7 +61,7 @@ void SECURE_ECB_Decrypt(uint8_t *_buffer, uint32_t _bufferLen)
 
 void SECURE_CBC_Encrypt(uint8_t *_iv, uint8_t *_buffer, uint32_t _bufferLen)
 {
-	SECURE_Init(1);
+	SECURE_KeyInit(1);
 
 	AES_ctx_set_iv(&ctx, _iv);
 	AES_CBC_encrypt_buffer(&ctx, _buffer, _bufferLen);
@@ -61,7 +69,7 @@ void SECURE_CBC_Encrypt(uint8_t *_iv, uint8_t *_buffer, uint32_t _bufferLen)
 
 void SECURE_CBC_Decrypt(uint8_t *_iv, uint8_t *_buffer, uint32_t _bufferLen)
 {
-	SECURE_Init(1);
+	SECURE_KeyInit(1);
 
 	AES_ctx_set_iv(&ctx, _iv);
 	AES_CBC_decrypt_buffer(&ctx, _buffer, _bufferLen);
@@ -69,7 +77,7 @@ void SECURE_CBC_Decrypt(uint8_t *_iv, uint8_t *_buffer, uint32_t _bufferLen)
 
 void SECURE_CTR_Transcrypt(uint8_t _keyNo, uint8_t *_iv, uint8_t *_buffer, uint32_t _bufferLen)
 {
-	SECURE_Init(_keyNo);
+	SECURE_KeyInit(_keyNo);
 
 	AES_ctx_set_iv(&ctx, _iv);
 	AES_CTR_xcrypt_buffer(&ctx, _buffer, _bufferLen);

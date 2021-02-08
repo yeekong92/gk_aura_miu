@@ -10,9 +10,11 @@
 
 #include "main.h"
 
-void RTC_AlarmA_Enable(RTC_TickType_t _tickType, RTC_AlarmStartMarker_t _alarmStartMarker);
-void RTC_AlarmA_Callback(void);
-uint32_t RTC_AlarmA_GetTick(void);
-void RTC_AlarmA_Disable(void);
+void RTCALARM_A_Callback(void);
+uint32_t RTCALARM_A_GetTick(void);
+void RTCALARM_A_Disable(void);
+void RTCALARM_A_Enable(RTC_TickType_t _tickType, RTC_AlarmStartMarker_t _alarmStartMarker);
+void RTCALARM_Init(void);
+
 
 #endif /* RTC_RTCALARM_H_ */

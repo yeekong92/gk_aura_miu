@@ -28,8 +28,8 @@ void DBG_Init(void)
 	GPIO_InitStruct.Pin= USART1_TX_Pin;
 	GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
-	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
-	GPIO_InitStruct.Pull= LL_GPIO_PULL_NO;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;/*push pull would display a lot of rubbish*/
+	GPIO_InitStruct.Pull= LL_GPIO_PULL_UP;
 	GPIO_InitStruct.Alternate= LL_GPIO_AF_7;
 	LL_GPIO_Init(USART1_TX_GPIO_Port, &GPIO_InitStruct);
 
@@ -57,13 +57,13 @@ void DBG_Init(void)
 
 void DBG_Sleep(void)
 {
-	LL_GPIO_SetPinMode(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_MODE_ANALOG);
+	//LL_GPIO_SetPinMode(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_MODE_ANALOG);
 }
 
 void DBG_Awake(void)
 {
-	LL_GPIO_SetPinMode(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_MODE_ALTERNATE);
-	LL_GPIO_SetAFPin_8_15(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_AF_7);
+	//LL_GPIO_SetPinMode(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_MODE_ALTERNATE);
+	//LL_GPIO_SetAFPin_8_15(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_AF_7);
 }
 
 __INLINE void DBG_PrintByte(uint8_t byte)
@@ -87,21 +87,21 @@ void DBG_Task(void)
 	{
 		if(ucDbgHead!= ucDbgTail)
 		{
-//			if(false== _dbgIsAwake)
-//			{
-//				_dbgIsAwake= true;
-//				DBG_Awake();
-//			}
+			if(false== _dbgIsAwake)
+			{
+				_dbgIsAwake= true;
+				DBG_Awake();
+			}
 
 			LL_USART_TransmitData8(USART1, pucDbgBuf[ucDbgHead++% DBG_CFG_BUF_SIZE]);
 		}
 		else
 		{
-//			if(true== _dbgIsAwake)
-//			{
-//				_dbgIsAwake= false;
-//				DBG_Sleep();
-//			}
+			if(true== _dbgIsAwake)
+			{
+				_dbgIsAwake= false;
+				DBG_Sleep();
+			}
 
 //			if(true== MGT_IsAwake(Dbg_TaskId))
 //			{

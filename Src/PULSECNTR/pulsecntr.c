@@ -175,11 +175,9 @@ uint32_t PULSECNTR_Value(void)
 	return _pulseValue;
 }
 
-float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue)
+float PULSECNTR_ValueInLiter(void)
 {
-	int32_t _pulse= (int32_t)(_pulseValue);
-	float _readingInLiter = _pulse* config.pulseCntr.literPerPulse;
-	return _readingInLiter;
+	return PULSECNTR_ConvertToMeterReading(PULSECNTR_Value());
 }
 
 uint32_t PULSECNTR_BackflowValue(void)
@@ -211,6 +209,18 @@ uint32_t PULSECNTR_BackflowValue(void)
 	}
 
 	return _backflowValue;
+}
+
+float PULSECNTR_BackflowValueInLiter(void)
+{
+	return PULSECNTR_ConvertToMeterReading(PULSECNTR_BackflowValue);
+}
+
+float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue)
+{
+	int32_t _pulse= (int32_t)(_pulseValue);
+	float _readingInLiter = _pulse* config.pulseCntr.literPerPulse;
+	return _readingInLiter;
 }
 
 void PULSECNTR_Task(void)

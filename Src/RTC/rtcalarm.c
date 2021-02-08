@@ -10,11 +10,29 @@
 
 __IO static uint32_t ulAlarmATick= 0;
 
-void RTC_AlarmA_Enable(RTC_TickType_t _tickType, RTC_AlarmStartMarker_t _alarmStartMarker)
+void RTCALARM_A_Callback(void)
+{
+	++ulAlarmATick;
+}
+
+uint32_t RTCALARM_A_GetTick(void)
+{
+	return ulAlarmATick;
+}
+
+void RTCALARM_A_Disable(void)
+{
+	LL_RTC_DisableWriteProtection(RTC);
+	LL_RTC_DisableIT_ALRB(RTC);
+	LL_RTC_ALMA_Disable(RTC);
+	LL_RTC_EnableWriteProtection(RTC);
+}
+
+void RTCALARM_A_Enable(RTC_TickType_t _tickType, RTC_AlarmStartMarker_t _alarmStartMarker)
 {
 	LL_RTC_AlarmTypeDef RTC_AlarmStruct;
 
-	RTC_AlarmA_Disable();
+	RTCALARM_A_Disable();
 
 	LL_RTC_ALMA_StructInit(&RTC_AlarmStruct);/*default value*/
 	RTC_AlarmStruct.AlarmTime.Hours= _alarmStartMarker.hour;
@@ -62,20 +80,7 @@ void RTC_AlarmA_Enable(RTC_TickType_t _tickType, RTC_AlarmStartMarker_t _alarmSt
 	LL_RTC_EnableWriteProtection(RTC);
 }
 
-void RTC_AlarmA_Callback(void)
+void RTCALARM_Init(void)
 {
-	++ulAlarmATick;
-}
-
-uint32_t RTC_AlarmA_GetTick(void)
-{
-	return ulAlarmATick;
-}
-
-void RTC_AlarmA_Disable(void)
-{
-	LL_RTC_DisableWriteProtection(RTC);
-	LL_RTC_DisableIT_ALRB(RTC);
-	LL_RTC_ALMA_Disable(RTC);
-	LL_RTC_EnableWriteProtection(RTC);
+	RTC_Init();
 }

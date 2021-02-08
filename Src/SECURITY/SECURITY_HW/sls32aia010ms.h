@@ -15,4 +15,6 @@
 #define SLS32AIA_CFG_STARTUP_TIME_US	15000/*15ms*/
 #define SLS32AIA_CFG_RST_LOW_TIME_US	150/*min 10us, max 2.5ms*/
 
+void SLS32AIA_Init(void);
+
 #endif /* SECURITY_SLS32AIA010MS_H_ */

@@ -24,6 +24,14 @@ static void RTC_Disable(void)
 
 void RTC_Init(void)
 {
+	static bool _isInit= false;
+
+	if(true== _isInit)
+	{
+		return;
+	}
+	_isInit= true;
+
 	LL_RTC_InitTypeDef RTC_InitStruct;
 	LL_RTC_TimeTypeDef RTC_TimeStruct;
 	LL_RTC_DateTypeDef RTC_DateStruct;
@@ -141,20 +149,73 @@ void RTC_WaitSync(void)
 	}
 }
 
-void RTC_UpdateDateTime(uint8_t date, uint8_t month, uint8_t  year, uint8_t hour, uint8_t minute, uint8_t second)
+void RTC_DateTime_GetBCD(uint8_t *date, uint8_t *month, uint8_t  *year, uint8_t *hour, uint8_t *minute, uint8_t *second)
 {
-	LL_RTC_TimeTypeDef RTC_TimeStruct;
-	LL_RTC_DateTypeDef RTC_DateStruct;
+	RTC_WaitSync();
 
-	RTC_DateStruct.WeekDay  = 0x01;
-	RTC_DateStruct.Day      = date;
-	RTC_DateStruct.Month    = month;
-	RTC_DateStruct.Year     = year;
-	RTC_TimeStruct.Hours    = hour;
-	RTC_TimeStruct.Minutes  = minute;
-	RTC_TimeStruct.Seconds  = second;
+	if(NULL!= date)
+	{
+		*date= LL_RTC_DATE_GetDay(RTC);
+	}
 
-	LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct);
-	LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
+	if(NULL!= month)
+	{
+		*date= LL_RTC_DATE_GetMonth(RTC);
+	}
+
+	if(NULL!= year)
+	{
+		*date= LL_RTC_DATE_GetYear(RTC);
+	}
+
+	if(NULL!= hour)
+	{
+		*date= LL_RTC_TIME_GetHour(RTC);
+	}
+
+	if(NULL!= minute)
+	{
+		*date= LL_RTC_TIME_GetMinute(RTC);
+	}
+
+	if(NULL!= second)
+	{
+		*date= LL_RTC_TIME_GetSecond(RTC);
+	}
+}
+
+void RTC_DateTime_GetBin(uint8_t *date, uint8_t *month, uint8_t  *year, uint8_t *hour, uint8_t *minute, uint8_t *second)
+{
+	RTC_WaitSync();
+
+	if(NULL!= date)
+	{
+		*date= UTILI_BCDToBin( LL_RTC_DATE_GetDay(RTC));
+	}
+
+	if(NULL!= month)
+	{
+		*date= UTILI_BCDToBin( LL_RTC_DATE_GetMonth(RTC));
+	}
+
+	if(NULL!= year)
+	{
+		*date= UTILI_BCDToBin( LL_RTC_DATE_GetYear(RTC));
+	}
+
+	if(NULL!= hour)
+	{
+		*date= UTILI_BCDToBin( LL_RTC_TIME_GetHour(RTC));
+	}
+
+	if(NULL!= minute)
+	{
+		*date= UTILI_BCDToBin( LL_RTC_TIME_GetMinute(RTC));
+	}
+
+	if(NULL!= second)
+	{
+		*date= UTILI_BCDToBin( LL_RTC_TIME_GetSecond(RTC));
+	}
 }
 

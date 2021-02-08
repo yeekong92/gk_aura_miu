@@ -20,6 +20,8 @@ __IO static uint64_t ulNextRequest= 0x10000;
 
 void RTCWKUP_Init(void)
 {
+	RTC_Init();
+
 	/*WKUP RTC interrupt Init */
 	LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_20);
 	LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_20);

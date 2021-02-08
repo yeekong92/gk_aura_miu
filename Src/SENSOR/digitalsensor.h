@@ -10,14 +10,18 @@
 
 #include "main.h"
 
-uint32_t DIGISENSOR_GetCount_TamperIN(void);
-uint32_t DIGISENSOR_GetTotalCount_TamperIN(void);
-void DIGISENSOR_ClearCount_TamperIN(void);
-void  DIGISENSOR_ClearTotal_TamperIN(void);
-uint32_t DIGISENSOR_GetCount_RSTamper(void);
-uint32_t DIGISENSOR_GetTotalCount_RSTamper(void);
-void DIGISENSOR_ClearCount_RSTamper(void);
-void  DIGISENSOR_ClearTotal_RSTamper(void);
+uint32_t DIGISENSOR_TamperIN_GetCount(void);
+uint32_t DIGISENSOR_TamperIN_GetTotalCount(void);
+void DIGISENSOR_TamperIN_ClearCount(void);
+void DIGISENSOR_TamperIN_ClearTotal(void);
+bool DIGISENSOR_TamperIN_GetFlag(void);
+void DIGISENSOR_TamperIN_SetFlag(bool _flag);
+uint32_t DIGISENSOR_RSTamper_GetCount(void);
+uint32_t DIGISENSOR_RSTamper_GetTotalCount(void);
+void DIGISENSOR_RSTamper_ClearCount(void);
+void  DIGISENSOR_RSTamper_ClearTotal(void);
+bool DIGISENSOR_RSTamper_GetFlag(void);
+void DIGISENSOR_RSTamper_SetFlag(bool _flag);
 void DIGISENSOR_Init(void);
 void DIGISENSOR_Task(void);
 uint8_t DIGISENSOR_TaskState(void);

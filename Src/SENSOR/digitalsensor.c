@@ -8,17 +8,20 @@
 #include "common.h"
 #include "digitalsensor.h"
 
-static void DIGISENSOR_Init_TamperIn(void);
-static void DIGISENSOR_Init_RSTamper(void);
+static void DIGISENSOR_TamperIn_Init(void);
+static void DIGISENSOR_RSTamper_Init(void);
 
-__IO ITStatus DIGISENSOR_Interrupt_TamperIn= RESET;
-__IO ITStatus DIGISENSOR_Interrupt_RSTamper= RESET;
-uint32_t DIGISENSOR_Counter_TamperIn= 0;
-uint32_t DIGISENSOR_Counter_RSTamper= 0;
-uint32_t DIGISENSOR_TotalCounter_TamperIn= 0;
-uint32_t DIGISENSOR_TotalCounter_RSTamper= 0;
+__IO ITStatus DIGISENSOR_TamperIn_Interrupt= RESET;
+__IO ITStatus DIGISENSOR_RSTamper_Interrupt= RESET;
+static uint32_t DIGISENSOR_TamperIn_Counter= 0;
+static uint32_t DIGISENSOR_RSTamper_Counter= 0;
+static uint32_t DIGISENSOR_TamperIn_TotalCounter= 0;
+static uint32_t DIGISENSOR_RSTamper_TotalCounter= 0;
 
-static void DIGISENSOR_Init_TamperIn(void)
+static bool bTamperInFlag= false;/*this flag has to be manuallay cleared*/
+static bool bRSTamperFlag= false;/*this flag has to be manuallay cleared*/
+
+static void DIGISENSOR_TamperIn_Init(void)
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
@@ -40,7 +43,37 @@ static void DIGISENSOR_Init_TamperIn(void)
 	NVIC_EnableIRQ(TAMPER_IN_EXTI_IRQn);
 }
 
-static void DIGISENSOR_Init_RSTamper(void)
+uint32_t DIGISENSOR_TamperIN_GetCount(void)
+{
+	return DIGISENSOR_TamperIn_TotalCounter- DIGISENSOR_TamperIn_Counter;
+}
+
+uint32_t DIGISENSOR_TamperIN_GetTotalCount(void)
+{
+	return DIGISENSOR_TamperIn_TotalCounter;
+}
+
+void DIGISENSOR_TamperIN_ClearCount(void)
+{
+	DIGISENSOR_TamperIn_Counter= DIGISENSOR_TamperIn_TotalCounter;
+}
+
+void DIGISENSOR_TamperIN_ClearTotal(void)
+{
+	DIGISENSOR_RSTamper_TotalCounter= 0;
+}
+
+bool DIGISENSOR_TamperIN_GetFlag(void)
+{
+	return bTamperInFlag;
+}
+
+void DIGISENSOR_TamperIN_SetFlag(bool _flag)
+{
+	bTamperInFlag= _flag;
+}
+
+static void DIGISENSOR_RSTamper_Init(void)
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
@@ -62,64 +95,56 @@ static void DIGISENSOR_Init_RSTamper(void)
 	NVIC_EnableIRQ(RS_TAMPER_EXTI_IRQn);
 }
 
-uint32_t DIGISENSOR_GetCount_TamperIN(void)
+uint32_t DIGISENSOR_RSTamper_GetCount(void)
 {
-	return DIGISENSOR_TotalCounter_TamperIn- DIGISENSOR_Counter_TamperIn;
+	return DIGISENSOR_RSTamper_TotalCounter- DIGISENSOR_RSTamper_Counter;
 }
 
-uint32_t DIGISENSOR_GetTotalCount_TamperIN(void)
+uint32_t DIGISENSOR_RSTamper_GetTotalCount(void)
 {
-	return DIGISENSOR_TotalCounter_TamperIn;
+	return DIGISENSOR_RSTamper_TotalCounter;
 }
 
-void DIGISENSOR_ClearCount_TamperIN(void)
+void DIGISENSOR_RSTamper_ClearCount(void)
 {
-	DIGISENSOR_Counter_TamperIn= DIGISENSOR_TotalCounter_TamperIn;
+	DIGISENSOR_RSTamper_Counter= DIGISENSOR_RSTamper_TotalCounter;
 }
 
-void  DIGISENSOR_ClearTotal_TamperIN(void)
+void DIGISENSOR_RSTamper_ClearTotal(void)
 {
-	DIGISENSOR_TotalCounter_RSTamper= 0;
+	DIGISENSOR_RSTamper_TotalCounter= 0;
 }
 
-uint32_t DIGISENSOR_GetCount_RSTamper(void)
+bool DIGISENSOR_RSTamper_GetFlag(void)
 {
-	return DIGISENSOR_TotalCounter_RSTamper- DIGISENSOR_Counter_RSTamper;
+	return bRSTamperFlag;
 }
 
-uint32_t DIGISENSOR_GetTotalCount_RSTamper(void)
+void DIGISENSOR_RSTamper_SetFlag(bool _flag)
 {
-	return DIGISENSOR_TotalCounter_RSTamper;
-}
-
-void DIGISENSOR_ClearCount_RSTamper(void)
-{
-	DIGISENSOR_Counter_RSTamper= DIGISENSOR_TotalCounter_RSTamper;
-}
-
-void  DIGISENSOR_ClearTotal_RSTamper(void)
-{
-	DIGISENSOR_TotalCounter_RSTamper= 0;
+	bRSTamperFlag= _flag;
 }
 
 void DIGISENSOR_Init(void)
 {
-	DIGISENSOR_Init_TamperIn();
-	DIGISENSOR_Init_RSTamper();
+	DIGISENSOR_TamperIn_Init();
+	DIGISENSOR_RSTamper_Init();
 }
 
 void DIGISENSOR_Task(void)
 {
-	if(SET== DIGISENSOR_Interrupt_TamperIn)
+	if(SET== DIGISENSOR_TamperIn_Interrupt)
 	{
-		DIGISENSOR_Interrupt_TamperIn= RESET;
-		DIGISENSOR_TotalCounter_TamperIn++;
+		DIGISENSOR_TamperIn_Interrupt= RESET;
+		DIGISENSOR_TamperIn_TotalCounter++;
+		bTamperInFlag= true;
 	}
 
-	if(SET== DIGISENSOR_Interrupt_RSTamper)
+	if(SET== DIGISENSOR_RSTamper_Interrupt)
 	{
-		DIGISENSOR_Interrupt_RSTamper= RESET;
-		DIGISENSOR_TotalCounter_RSTamper++;
+		DIGISENSOR_RSTamper_Interrupt= RESET;
+		DIGISENSOR_RSTamper_TotalCounter++;
+		bRSTamperFlag= true;
 	}
 }
 

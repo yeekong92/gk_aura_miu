@@ -125,7 +125,7 @@ static ErrorStatus SLS32AIA_Register_Read(uint8_t _reg, uint8_t *_pBuffer, uint1
 		}
 	}
 
-	DBG_PrintLine("I2C2_Write read SUCCESS/r/n");
+	DBG_PrintLine("I2C2 Write-Read SUCCESS/r/n");
 	return SUCCESS;
 }
 

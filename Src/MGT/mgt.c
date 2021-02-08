@@ -17,8 +17,6 @@
 #include "rtcwkup.h"
 #include "msg.h"
 
-static void MGT_InitMCU(void);
-
 MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
 
 static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t programLength, uint32_t programChecksum)
@@ -75,27 +73,22 @@ void MGT_PreInit(void)
 		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
 	}
 
-	MGT_InitMCU();
-	PWRMGT_InitStopMode();
-}
-
-void MGT_Init(void)
-{
-	RTCWKUP_Init();
-}
-
-static void MGT_InitMCU(void)
-{
 	/* MCU Configuration--------------------------------------------------------*/
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
-	PWRMGT_InitGPIO();
-	PWRMGT_InitPower();
+	MGTPWR_InitGPIO();
+	MGTPWR_InitPower();
+	MGTPWR_InitStopMode();
 
 	/* Configure the system clock */
-	CLKMGT_InitSystemClock();
+	MGTCLK_InitSystemClock();
+}
+
+void MGT_Init(void)
+{
+	RTCWKUP_Init();
 }
 
 void MGT_Task(void)
@@ -119,7 +112,7 @@ void MGT_Task(void)
 	{
 		uint32_t _timestamp= MGT_GetTick();
 
-		PWRMGT_EnterStopMode2();
+		MGTPWR_EnterStopMode2();
 		_extraCycle= MGT_CFG_EXTRA_AWAKE_CYCLE;
 
 		uint32_t _timestamp2= MGT_GetTick();

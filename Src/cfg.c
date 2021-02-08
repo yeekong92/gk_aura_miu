@@ -87,11 +87,11 @@ Config_t config= {
 		//.log.logTickValue= LOG_TICKVALUE,//how many tick per log
 		.log.nextLogTick= 0x00,//start log from exact time
 
-		.log.meter.currIndex= 0,// 8192,
-		.log.meter.currentEEPROMAddress= 0,
-		.log.meter.logsInRamCount= 0,
-		.log.meter.logsInEEPROMFloorIndex= 0,
-		.log.meter.logsInEEPROMCeilingIndex= 0,
+		.log.device.currIndex= 0,// 8192,
+		.log.device.currentEEPROMAddress= 0,
+		.log.device.logsInRamCount= 0,
+		.log.device.logsInEEPROMFloorIndex= 0,
+		.log.device.logsInEEPROMCeilingIndex= 0,
 
 		.log.radio.currIndex= 0,// 8192,
 		.log.radio.currentEEPROMAddress= 0,
@@ -145,18 +145,6 @@ Config_t config= {
 		.pulseCntr.lastPulse= 0,
 		.pulseCntr.literPerPulse= 0.25,
 
-		.pulseCntr.rate= 0,
-		.pulseCntr.slowRate= 0,
-		.pulseCntr.rateSeconds= 5,
-		.pulseCntr.pipe.burstThreshold= 3500/3600.0,//(2200* 1000)/3600.0,/*2500 m3/hr*//*changed to 2200(mcu limit)*/
-		.pulseCntr.pipe.burstSamplingInterval= 604800,/*7 days*///600,/*10min*/
-		.pulseCntr.pipe.noConsumpSamplingInterval= 604800,/*7 days*/
-		.pulseCntr.pipe.leakageThreshold= 16/ 3600.0,/*100 l/hr*/
-		.pulseCntr.pipe.leakageSamplingInterval= 604800,/*7 days*///43200,/*12hours*/
-		.pulseCntr.pipe.backflowThreshold= 60,
-		.pulseCntr.maxRate= 0,
-		.pulseCntr.minRate= 0,
-		.pulseCntr.backwardPulse= 0,
 		.pulseCntr.contextSaved= false,
 
 #ifdef WMBUS
@@ -256,6 +244,21 @@ Config_t config= {
 		.sensors.accelero6DThreshold= 0x36,/*0x36 is 60 degree*/
 		.sensors.accelero6DThresClearance= 0x0C,/*about 500ms*/
 
+		.sensors.battery.RSense= 0.1,/*ohm*/
+		.sensors.battery.designCapacity= 19.0, /*mAH*/
+
+		.sensors.pipe.rate= 0,
+		.sensors.pipe.slowRate= 0,
+		.sensors.pipe.rateSeconds= 5,
+		.sensors.pipe.burstThreshold= 3500/3600.0,//(2200* 1000)/3600.0,/*2500 m3/hr*//*changed to 2200(mcu limit)*/
+		.sensors.pipe.burstSamplingInterval= 604800,/*7 days*///600,/*10min*/
+		.sensors.pipe.noConsumpSamplingInterval= 604800,/*7 days*/
+		.sensors.pipe.leakageThreshold= 16/ 3600.0,/*100 l/hr*/
+		.sensors.pipe.leakageSamplingInterval= 604800,/*7 days*///43200,/*12hours*/
+		.sensors.pipe.backflowThreshold= 60,
+		.sensors.pipe.maxRate= 0,
+		.sensors.pipe.minRate= 0,
+		.sensors.pipe.backwardPulse= 0,
 		//.interface
 };
 

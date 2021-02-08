@@ -8,9 +8,8 @@
 #include "common.h"
 #include "logger.h"
 #include "m95m01.h"
-#include "meterlog.h"
 #include "radiolog.h"
-#include "rtc.h"
+#include "devicelog.h"
 
 LOGGER_Transaction_t		eNoTrx= {
 												.transactionType= TRANSACTION_TYPE_READ,
@@ -30,17 +29,10 @@ LOGGER_Transaction_t	 	eWriteLogTrx= {
 uint8_t 						ucLoggerTrxQueueDepth= 0;
 uint8_t 						ucLoggerTrxDequeueIndex= 0;
 
-METERLOG_Log_t 			eMeterLog;
+DEVICELOG_Log_t 			eMeterLog;
 RADIOLOG_Log_t 			eRadioLog;
 
-static uint8_t ucPrevStatusCode= 0;
-static bool bIsTamperLog= false;
 static uint32_t ulStatusChangedLogCount= 0;
-static bool bWaitForStartTick;
-
-static bool bDoRadioLog= false;
-
-bool bLoggerIsFunctional= false;
 
 uint8_t LOGGER_QueueDepth(void)
 {
@@ -77,170 +69,26 @@ LOGGER_Transaction_t *LOGGER_Dequeue(void)
 	return _trx;
 }
 
-void LOGGER_ConfigureLogTickStart(bool _startNow, bool _contextSaved)
-{
-	if(true== _contextSaved)
-	{
-		/*typically case after reboot/bank switched(context is saved*/
-		RTC_AlarmA_Enable(config.log.tickType, config.log.tickMarker);
-		config.log.nextLogTick= RTC_AlarmA_GetTick()+ 0x01;/*start immediately*/
-		bWaitForStartTick= false;
-	}
-	else
-	{
-		if(
-			(true== _startNow)
-			||(
-				(0xFF== config.log.tickMarker.date)&& (0xFF== config.log.tickMarker.hour)
-				&&(0xFF== config.log.tickMarker.minute)&& (0xFF== config.log.tickMarker.second)
-			  )
-		  )
-		{
-			UTILI_WaitRTCSync();/*wait for sync*/
-			config.log.tickMarker.date= LL_RTC_DATE_GetDay(RTC);
-			config.log.tickMarker.hour= LL_RTC_TIME_GetHour(RTC);
-			config.log.tickMarker.minute= LL_RTC_TIME_GetMinute(RTC);
-			config.log.tickMarker.second= LL_RTC_TIME_GetSecond(RTC);
-
-			RTC_AlarmA_Enable(config.log.tickType, config.log.tickMarker);
-			config.log.nextLogTick= RTC_AlarmA_GetTick()+ 0x01;/*start immediately*/
-			bWaitForStartTick= false;
-		}
-		else
-		{
-			if((0xFF== config.log.tickMarker.minute)&& (0xFF== config.log.tickMarker.hour)&& (0xFF== config.log.tickMarker.date))
-			{
-				RTC_AlarmA_Enable(Minute, config.log.tickMarker);/*use Minute to wait for /ss start datetime.*/
-			}
-			else if((0xFF== config.log.tickMarker.hour)&& (0xFF== config.log.tickMarker.date))
-			{
-				RTC_AlarmA_Enable(Hour, config.log.tickMarker);/*use Hour to wait for mm/ss start datetime.*/
-			}
-			else if(0xFF== config.log.tickMarker.date)
-			{
-				RTC_AlarmA_Enable(Day, config.log.tickMarker);/*use Day to wait for hh/mm/ss start datetime.*/
-			}
-			else
-			{
-				RTC_AlarmA_Enable(Month, config.log.tickMarker);/*use Month to wait for dd hh/mm/ss start datetime.*/
-			}
-			config.log.nextLogTick= RTC_AlarmA_GetTick()+ 0x01;
-			bWaitForStartTick= true;
-		}
-	}
-
-	config.log.logIsConfigured= true;
-}
-
-bool LOGGER_LogIsConfigured(void)
-{
-	return config.log.logIsConfigured;
-}
-
-void LOGGER_RefactorSecondsTick(uint32_t _secondsTick)
-{
-	//TODO: month is not constant, how to support month?
-	if(0== (_secondsTick% (60* 60* 24)))/*day*/
-	{
-		config.log.tickType= Day;
-		config.log.logTickValue= (_secondsTick/ (60* 60* 24));
-	}
-	else if(0== (_secondsTick% (60* 60)))/*hour*/
-	{
-		config.log.tickType= Hour;
-		config.log.logTickValue= (_secondsTick/ (60* 60));
-	}
-	else if(0== (_secondsTick% (60)))/*minute*/
-	{
-		config.log.tickType= Minute;
-		config.log.logTickValue= (_secondsTick/ 60);
-	}
-	else
-	{
-		config.log.tickType= Second;
-		config.log.logTickValue= _secondsTick;/*not quantifiable but other units, use seconds*/
-	}
-}
-
-uint32_t LOGGER_TickInSeconds(RTC_TickType_t _tickType, uint32_t _tickValue)
-{
-	switch(_tickType)
-	{
-		case Second:
-			return _tickValue;
-		case Minute:
-			return 60* _tickValue;
-		case Hour:
-			return 60* 60* _tickValue;
-		case Day:
-			return 60* 60* 24* _tickValue;
-		case Month:
-			return 60* 60* 24* 30* _tickValue;
-	}
-
-	return 0;
-}
-
-RTC_TickType_t LOGGER_GetLogTickType(void)
-{
-	return config.log.tickType;
-}
-
-uint32_t LOGGER_GetLogTickValue(void)
-{
-	return config.log.logTickValue;
-}
-
-bool LOGGER_GetWaitForStartTickFlag(void)
-{
-	return bWaitForStartTick;
-}
-
-void LOGGER_SetWaitForStartTickFlag(bool _wait)
-{
-	bWaitForStartTick= true;
-}
-
-uint32_t LOGGER_GetStatusChangedLogCount(void)
-{
-	return ulStatusChangedLogCount;
-}
-
-void LOGGER_DoRadio(void)
-{
-	bDoRadioLog= true;
-}
-
 void LOGGER_App_Meter_PeriodicLog(void)
 {
 	/*APP 1.a: SCHEDULED LOG*/
-	if(RTC_AlarmA_GetTick()>= config.log.nextLogTick)
+	if(RTCALARM_A_GetTick()>= config.log.nextLogTick)
 	{
-		if(true== bWaitForStartTick)/*at this point start tick has already arrived*/
+		if(true== LOGGERUTIL_StartTickPending())/*at this point start tick has already arrived*/
 		{
-			RTC_AlarmA_Enable(config.log.tickType, config.log.tickMarker);
-			bWaitForStartTick= false;
+			RTCALARM_A_Enable(config.log.tickType, config.log.tickMarker);
+			LOGGERUTIL_SetStartTickPending(false);
 		}
 
 		if((false== eWriteLogTrx.transactionInQueue) && (false== eWriteLogTrx.transactionInProgress))
 		{
-			METERLOG_Construct(&eMeterLog);
+			DEVICELOG_Construct(&eMeterLog);
 			eWriteLogTrx.logType= LOG_TYPE_METER;
 			eWriteLogTrx.logBuffer= (uint8_t *)&eMeterLog;
 			if(SUCCESS== LOGGER_Enqueue(&eWriteLogTrx))/*successfully queued*/
 			{
-				config.log.meter.currIndex++;
+				config.log.device.currIndex++;
 				config.log.nextLogTick+= config.log.logTickValue;
-#if ENABLE_ACCELERATED_TEST == 1
-				/*every log is an hour*/
-				RTC_UpdateTime(
-						LL_RTC_DATE_GetDay(RTC),
-						LL_RTC_DATE_GetMonth(RTC),
-						LL_RTC_DATE_GetYear(RTC),
-						LL_RTC_TIME_GetHour(RTC),
-						UTILI_BinToBCD(59),
-						UTILI_BinToBCD(59));
-#endif
 			}
 		}
 	}
@@ -250,26 +98,18 @@ void LOGGER_App_Meter_TamperedLog(void)
 {
 	/*APP 1.b: TAMPERED CAUSED LOG*/
 	uint8_t _currStatusCode= 0;//SENSORS_GetStatusCode();
-	if((false== bWaitForStartTick)&& (_currStatusCode!= ucPrevStatusCode))/*in case of tampering*/
+	if((false== LOGGERUTIL_StartTickPending())&& (true== LOGGERUTIL_DeviceStatusChanged()))/*in case of tampering*/
 	{
 		if((false== eWriteLogTrx.transactionInQueue) && (false== eWriteLogTrx.transactionInProgress))
 		{
-			if(_currStatusCode> ucPrevStatusCode)/*only care for new flag set, not cleared*/
+			DEVICELOG_Construct(&eMeterLog);
+			eWriteLogTrx.logType= LOG_TYPE_METER;
+			eWriteLogTrx.logBuffer= (uint8_t *)&eMeterLog;
+			if(SUCCESS== LOGGER_Enqueue(&eWriteLogTrx))/*successfully queued*/
 			{
-				METERLOG_Construct(&eMeterLog);
-				eWriteLogTrx.logType= LOG_TYPE_METER;
-				eWriteLogTrx.logBuffer= (uint8_t *)&eMeterLog;
-				if(SUCCESS== LOGGER_Enqueue(&eWriteLogTrx))/*successfully queued*/
-				{
-					bIsTamperLog= true;
-					ucPrevStatusCode= _currStatusCode;
-					config.log.meter.currIndex++;
-					ulStatusChangedLogCount++;
-				}
-			}
-			else
-			{
-				ucPrevStatusCode= _currStatusCode;
+				config.log.device.currIndex++;
+				LOGGERUTIL_IncrementDeviceStatusChangedLogCount();
+				LOGGERUTIL_ClearDeviceStatusChanged();
 			}
 		}
 	}
@@ -277,50 +117,48 @@ void LOGGER_App_Meter_TamperedLog(void)
 
 void LOGGER_App_Radio(void)
 {
-#ifdef NBIOT
-	static bool _bInPowerSavingMode= false;//nbiot.status.inPowerSavingMode;
-	static NBIOT_NetworkRegType _eRegStatus= 0xFF;//nbiot.status.cereg.regStatus;
-
-	if(nbiot.status.inPowerSavingMode!= _bInPowerSavingMode)
-	{
-		_bInPowerSavingMode= nbiot.status.inPowerSavingMode;
-		bDoRadioLog= true;
-	}
-
-	if(nbiot.status.cereg.regStatus!= _eRegStatus)
-	{
-		_eRegStatus= nbiot.status.cereg.regStatus;
-		bDoRadioLog= true;
-	}
-
-	/*APP 2: RADIO LOG*/
-	if(true== bDoRadioLog)
-	{
-		if((false== eWriteLogTrx.transactionInQueue) && (false== eWriteLogTrx.transactionInProgress))
-		{
-			RADIO_LOG_Construct(&eRadioLog);
-			eWriteLogTrx.logType= LOG_TYPE_RADIO;
-			eWriteLogTrx.logBuffer= (uint8_t *)&eRadioLog;
-			if(SUCCESS== LOGGER_Enqueue(&eWriteLogTrx))/*successfully queued*/
-			{
-				bDoRadioLog= false;
-				config.log.radio.currIndex++;
-			}
-		}
-	}
-#endif
+//	static bool _bInPowerSavingMode= false;//nbiot.status.inPowerSavingMode;
+//	static NBIOT_NetworkRegType _eRegStatus= 0xFF;//nbiot.status.cereg.regStatus;
+//
+//	if(nbiot.status.inPowerSavingMode!= _bInPowerSavingMode)
+//	{
+//		_bInPowerSavingMode= nbiot.status.inPowerSavingMode;
+//		bDoRadioLog= true;
+//	}
+//
+//	if(nbiot.status.cereg.regStatus!= _eRegStatus)
+//	{
+//		_eRegStatus= nbiot.status.cereg.regStatus;
+//		bDoRadioLog= true;
+//	}
+//
+//	/*APP 2: RADIO LOG*/
+//	if(true== bDoRadioLog)
+//	{
+//		if((false== eWriteLogTrx.transactionInQueue) && (false== eWriteLogTrx.transactionInProgress))
+//		{
+//			RADIO_LOG_Construct(&eRadioLog);
+//			eWriteLogTrx.logType= LOG_TYPE_RADIO;
+//			eWriteLogTrx.logBuffer= (uint8_t *)&eRadioLog;
+//			if(SUCCESS== LOGGER_Enqueue(&eWriteLogTrx))/*successfully queued*/
+//			{
+//				bDoRadioLog= false;
+//				config.log.radio.currIndex++;
+//			}
+//		}
+//	}
 }
 
 ErrorStatus LOGGER_Test(void)
 {
 	/*call this only once before program start to check eeprom*/
 	LOGGER_Transaction_t _trx;
-	uint8_t _logBufferDefault[sizeof(METERLOG_Log_t)];
-	uint8_t _logBufferWrite[sizeof(METERLOG_Log_t)];
-	uint8_t _logBufferRead[sizeof(METERLOG_Log_t)];
-	uint32_t _logsInEEPROMCeilingIndex= config.log.meter.logsInEEPROMCeilingIndex;
+	uint8_t _logBufferDefault[sizeof(DEVICELOG_Log_t)];
+	uint8_t _logBufferWrite[sizeof(DEVICELOG_Log_t)];
+	uint8_t _logBufferRead[sizeof(DEVICELOG_Log_t)];
+	uint32_t _logsInEEPROMCeilingIndex= config.log.device.logsInEEPROMCeilingIndex;
 
-	config.log.meter.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
+	config.log.device.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
 
 	/*1. read default data*/
 	_trx.logIndex= 0;
@@ -336,9 +174,7 @@ ErrorStatus LOGGER_Test(void)
 	}
 
 	/*2. set and write sample data*/
-	//memset(_logBufferWrite, 0xBB, sizeof(_logBufferWrite));/*sample data*/
-	static int _multi= 0;
-	for(int i=0; i< sizeof(_logBufferWrite); i++){ _logBufferWrite[i]= ++_multi* i; }
+	int _multi= 0; for(int i=0; i< sizeof(_logBufferWrite); i++){ _logBufferWrite[i]= ++_multi* i; }
 	_trx.transactionType= 	TRANSACTION_TYPE_WRITE;
 	_trx.logBuffer= 			_logBufferWrite;
 	LOGGER_Enqueue(&_trx);
@@ -359,12 +195,11 @@ ErrorStatus LOGGER_Test(void)
 	{
 		if(_logBufferRead[i]!= _logBufferWrite[i])
 		{
-			config.log.meter.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+			config.log.device.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 			DBG_Print("LOGGER_Test_ERROR. \r\n");
 			return ERROR;
 		}
 	}
-	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 
 	/*4. write back default data*/
 	_trx.transactionType= 	TRANSACTION_TYPE_WRITE;
@@ -375,42 +210,36 @@ ErrorStatus LOGGER_Test(void)
 		LOGGER_Task();/*sue me for doing this here :p*/
 	}
 
-	config.log.meter.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+	config.log.device.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+
+	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 	return SUCCESS;
 }
 
 void LOGGER_SaveContext(void)
 {
-	METERLOG_SaveContext();
-#ifdef NBIOT
-	RADIO_LOG_SaveContext();
-#endif
+	DEVICELOG_SaveContext();
+	//RADIOLOG_SaveContext();
 }
 
 void LOGGER_RestoreContext(void)
 {
-	METERLOG_RestoreContext();
-#ifdef NBIOT
-	RADIO_LOG_RestoreContext();
-#endif
-}
-
-uint8_t LOGGER_Status(void)
-{
-	return (true== bLoggerIsFunctional)? 1: 0;
+	DEVICELOG_RestoreContext();
+	//RADIOLOG_RestoreContext();
 }
 
 void LOGGER_Init(void)
 {
 	M95M01_Init();
+	LOGGERUTIL_Init();
 	LOGGER_Test();
-	//LOGGER_ConfigureLogTickStart(true, true);
+	LOGGERUTIL_ConfigureLogTickStart(true, true);
 }
 
 void LOGGER_Task(void)
 {
 	/*THIS PART IS THE TASK IT SELF*/
-	//METERLOG_Test();
+	//DEVICELOG_Test();
 	M95M01_Task();
 	M95M01_Task_Status _M95M01TaskStatus= M95M01_GetTaskStatus();
     if(M95M01_STATUS_BUSY== _M95M01TaskStatus)
@@ -452,26 +281,24 @@ void LOGGER_Task(void)
     		case LOG_TYPE_METER:
     	    	if(TRANSACTION_TYPE_WRITE== eCurrentLoggerTrx->transactionType)
     	    	{
-    	    		METERLOG_Write(*((METERLOG_Log_t *)(eCurrentLoggerTrx->logBuffer)));
+    	    		DEVICELOG_Write(*((DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer)));
     	    	}
     	    	else
     	    	{
-    	    		METERLOG_ReadLog(eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (METERLOG_Log_t *)(eCurrentLoggerTrx->logBuffer));
+    	    		DEVICELOG_ReadLog(eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer));
     	    	}
     			break;
 
-#ifdef NBIOT
     		case LOG_TYPE_RADIO:
-    	    	if(true== eCurrentLoggerTrx->isWriteTransaction)
-    	    	{
-    	    		RADIO_LOG_Write((*(RADIO_LOG_Log_t *)(eCurrentLoggerTrx->logBuffer)));
-    	    	}
-    	    	else
-    	    	{
-    	    		RADIO_LOG_ReadLog(eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (RADIO_LOG_Log_t *)(eCurrentLoggerTrx->logBuffer));
-    	    	}
+//    	    	if(true== eCurrentLoggerTrx->isWriteTransaction)
+//    	    	{
+//    	    		RADIOLOG_Write((*(RADIO_LOG_Log_t *)(eCurrentLoggerTrx->logBuffer)));
+//    	    	}
+//    	    	else
+//    	    	{
+//    	    		RADIOLOG_ReadLog(eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (RADIO_LOG_Log_t *)(eCurrentLoggerTrx->logBuffer));
+//    	    	}
     			break;
-#endif
 
     		default:
     			MGT_FailureHandler();

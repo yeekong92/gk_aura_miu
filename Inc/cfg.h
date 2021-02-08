@@ -9,6 +9,7 @@
 #define INC_CONFIGURATION_H_
 
 #include "main.h"
+#include "pulsecntr.h"
 
 #define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_CONFIG_SECTOR_SIZE			(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -132,19 +133,11 @@ typedef struct __attribute__((aligned(8)))
 	int8_t temperatureOffset;
 	uint8_t accelero6DThreshold;/*region of which 6D interrupt is generated*/
 	uint8_t accelero6DThresClearance;/*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
-	uint8_t reserve[20];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Sensors_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-	//PULSE_CNTR_Mode mode;
-	int32_t offsetPulse;
-	int32_t lastPulse;
-	float literPerPulse;
-	float rate;
-	float slowRate;
-	uint32_t rateSeconds;
+	struct
+	{
+		float RSense;/*in ohm*/
+		float designCapacity;/*in Ah*/
+	}battery;
 	struct
 	{
 		float burstThreshold;/*in m3*/
@@ -153,10 +146,23 @@ typedef struct __attribute__((aligned(8)))
 		float leakageThreshold;/*in m3*/
 		uint32_t leakageSamplingInterval;/*in seconds*/
 		uint32_t backflowThreshold;
+		float rate;
+		float slowRate;
+		uint32_t rateSeconds;
+		float minRate;
+		float maxRate;
+		int32_t backwardPulse;
 	}pipe;
-	float minRate;
-	float maxRate;
-	int32_t backwardPulse;
+	uint8_t reserve[20];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Sensors_t;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+	PULSECNTR_Mode_t mode;
+	int32_t offsetPulse;
+	int32_t lastPulse;
+	float literPerPulse;
 	bool contextSaved;
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
@@ -176,7 +182,7 @@ typedef struct __attribute__((aligned(8)))
 		uint16_t logsInRamCount;
 		uint32_t logsInEEPROMFloorIndex;
 		uint32_t logsInEEPROMCeilingIndex;
-	}meter;
+	}device;
 	struct
 	{
 		uint32_t currIndex;

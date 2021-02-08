@@ -9,7 +9,13 @@
 #include "positionsensor.h"
 #include "lis2dh12.h"
 
-void POSSENSOR_Position_Read(uint16_t *_x, uint16_t *_y, uint16_t *_z)
+__IO ITStatus POSSENSOR_Tilt_Interrupt= RESET;
+static uint32_t POSSENSOR_Tilt_Counter= 0;
+static uint32_t POSSENSOR_Tilt_TotalCounter= 0;
+
+static bool bTiltFlag= false;/*this flag has to be manuallay cleared*/
+
+void POSSENSOR_XYZ_Get(uint16_t *_x, uint16_t *_y, uint16_t *_z)
 {
 	uint8_t _regValues[6];
 
@@ -21,6 +27,42 @@ void POSSENSOR_Position_Read(uint16_t *_x, uint16_t *_y, uint16_t *_z)
 	_x[0]= (_regValues[0]<< 8)| _regValues[1];
 	_y[0]= (_regValues[2]<< 8)| _regValues[3];
 	_z[0]= (_regValues[4]<< 8)| _regValues[5];
+}
+
+uint16_t POSSENSOR_X_Get(void)
+{
+	uint8_t _regValues[2];
+
+	for(int i= 0; i< 2; i++)
+	{
+		LIS2DH12_Register_ReadSingle(0x28+ i, _regValues+ i);
+	}
+
+	return ((_regValues[0]<< 8)| _regValues[1]);
+}
+
+uint16_t POSSENSOR_Y_Get(void)
+{
+	uint8_t _regValues[2];
+
+	for(int i= 0; i< 2; i++)
+	{
+		LIS2DH12_Register_ReadSingle(0x28+ 2+ i, _regValues+ i);
+	}
+
+	return ((_regValues[0]<< 8)| _regValues[1]);
+}
+
+uint16_t POSSENSOR_Z_Get(void)
+{
+	uint8_t _regValues[2];
+
+	for(int i= 0; i< 2; i++)
+	{
+		LIS2DH12_Register_ReadSingle(0x28+ 2+ 2+ i, _regValues+ i);
+	}
+
+	return ((_regValues[0]<< 8)| _regValues[1]);
 }
 
 ErrorStatus POSSENSOR_6DExtended_Setup(void)
@@ -97,6 +139,8 @@ void POSSENSOR_Callback_INT1(void)
 		default:
 			break;
 	}
+
+	POSSENSOR_Tilt_Interrupt= SET;
 }
 
 void POSSENSOR_Callback_INT2(void)
@@ -112,6 +156,36 @@ void POSSENSOR_Callback_INT2(void)
 	}
 }
 
+uint32_t POSSENSOR_Tilt_GetCount(void)
+{
+	return POSSENSOR_Tilt_TotalCounter- POSSENSOR_Tilt_Counter;
+}
+
+uint32_t POSSENSOR_Tilt_GetTotalCount(void)
+{
+	return POSSENSOR_Tilt_TotalCounter;
+}
+
+void POSSENSOR_Tilt_ClearCount(void)
+{
+	POSSENSOR_Tilt_Counter= POSSENSOR_Tilt_TotalCounter;
+}
+
+void  POSSENSOR_Tilt_ClearTotal(void)
+{
+	POSSENSOR_Tilt_TotalCounter= 0;
+}
+
+bool POSSENSOR_Tilt_GetFlag(void)
+{
+	return bTiltFlag;
+}
+
+void POSSENSOR_Tilt_SetFlag(bool _flag)
+{
+	bTiltFlag= _flag;
+}
+
 void POSSENSOR_Init(void)
 {
 	LIS2DH12_Init();
@@ -124,6 +198,12 @@ void POSSENSOR_Init(void)
 void POSSENSOR_Task(void)
 {
 	LIS2DH12_Task();
+	if(SET== POSSENSOR_Tilt_Interrupt)
+	{
+		POSSENSOR_Tilt_Interrupt= RESET;
+		POSSENSOR_Tilt_TotalCounter++;
+		bTiltFlag= true;
+	}
 }
 
 uint8_t POSSENSOR_TaskState(void)

@@ -5,10 +5,10 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#include "clockmgt.h"
+#include "common.h"
+#include "mgtclock.h"
 
-
-void CLKMGT_InitSystemClock(void)
+void MGTCLK_InitSystemClock2(void)
 {
   /* MSI configuration and activation */
   LL_FLASH_SetLatency(LL_FLASH_LATENCY_4);
@@ -46,7 +46,7 @@ void CLKMGT_InitSystemClock(void)
   LL_SetSystemCoreClock(80000000);
 }
 
-void MGT_ConfigSystemClock2(void)
+void MGTCLK_InitSystemClock(void)
 {
   LL_FLASH_SetLatency(LL_FLASH_LATENCY_0);
   while(LL_FLASH_GetLatency()!= LL_FLASH_LATENCY_0)
@@ -62,7 +62,7 @@ void MGT_ConfigSystemClock2(void)
   }
   LL_RCC_MSI_EnablePLLMode();
   LL_RCC_MSI_EnableRangeSelection();
-  LL_RCC_MSI_SetRange(LL_RCC_MSIRANGE_6);
+  LL_RCC_MSI_SetRange(LL_RCC_MSIRANGE_6/*LL_RCC_MSIRANGE_6*/);
   LL_RCC_MSI_SetCalibTrimming(16);
   LL_PWR_EnableBkUpAccess();
 

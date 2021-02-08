@@ -10,8 +10,8 @@
 
 #include "main.h"
 
-#define BATTSENSOR_CFG_DESIGN_CAPACITY 	19.0/*19AH*/
-#define BATTSENSOR_CFG_RSENSE_VALUE 	0.1/*0.1Ohm*/
+#define BATTSENSOR_CFG_DESIGN_CAPACITY 	(config.sensors.battery.designCapacity)//19.0/*19AH*/
+#define BATTSENSOR_CFG_RSENSE_VALUE 	(config.sensors.battery.RSense)//0.1/*0.1Ohm*/
 
 uint32_t BATTSENSOR_GetQH(void);
 uint16_t BATTSENSOR_GetRepCap(void);
@@ -21,6 +21,7 @@ float BATTSENSOR_GetAvgVCell(void);
 float BATTSENSOR_GetCurrent(void);
 float BATTSENSOR_GetAvgCurrent(void);
 float BATTSENSOR_GetCurrentUsed(void);
+float BATTSENSOR_GetCapacity(void);
 float BATTSENSOR_GetTemperature(void);
 float BATTSENSOR_GetAvgTemperature(void);
 void BATTSENSOR_Init(void);

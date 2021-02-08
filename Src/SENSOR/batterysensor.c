@@ -125,6 +125,14 @@ float BATTSENSOR_GetCurrentUsed(void)
 	return (_counter* _oneUnit);
 }
 
+float BATTSENSOR_GetCapacity(void)
+{
+	float _counter= BATTSENSOR_GetQH()/ 1.0;
+	float _oneUnit= (0.000005/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
+
+	return (BATTSENSOR_CFG_DESIGN_CAPACITY- BATTSENSOR_GetCurrentUsed());
+}
+
 float BATTSENSOR_GetTemperature(void)
 {
 	int16_t _value;
@@ -150,18 +158,6 @@ void BATTSENSOR_Init(void)
 	MAX17260_Init();
 	BATTSENSOR_SetCoulombCounter();
 }
-
-/*
-Sorry for the delay.
-I think the method you said is okay. You could use the 0.2ohm Rsense and overflow the capacity 12 or more times.
-
-The MAX17260 has SOC Alert function. You could use SOC Alert to remind the MCU the overflow of the QH register. The Smn bit of Status (00h) register will be set to 1 when the SOC is belows the SAlrtTh thresholds.
-
-You could find the LearnCfg (28h) register from the User Guide of MAX17260. The LS(Learn Stage) value controls the influence of the voltage fuel gauge on the mixing algorithm. Learn Stage defaults to 0h, making the voltage fuel gauge dominate. Learn Stage then advances to 7h over the course of two full cell cycles to make the coulomb counter dominate. Host software can write the Learn Stage value to 7h to advance to the final stage at any time.
-
-For the lisocl2 19Ah primary battery application, you could write the Learn Stage value to 7h, write the DesignCap value to 1.6Ah. As the coulomb counter dominates the RepSoc it's okay to use the RepSoc as the SOC alert.
-*/
-
 
 void BATTSENSOR_Task(void)
 {

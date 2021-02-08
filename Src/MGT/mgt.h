@@ -8,9 +8,9 @@
 #ifndef INC_MGT_H_
 #define INC_MGT_H_
 
+#include <mgtclock.h>
+#include <mgtpower.h>
 #include "main.h"
-#include "clockmgt.h"
-#include "powermgt.h"
 
 typedef enum
 {
@@ -30,6 +30,7 @@ typedef enum
 	Dbg_TaskId,
 	Sensor_TaskId,
 	McuAdc_TaskId,
+	PipeSensor_TaskId,
 	MAX_TASKID
 }MGT_TaskID_t;
 

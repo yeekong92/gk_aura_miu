@@ -5,11 +5,11 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#ifndef MGT_CLOCKMGT_H_
-#define MGT_CLOCKMGT_H_
+#ifndef MGT_MGTCLOCK_H_
+#define MGT_MGTCLOCK_H_
 
 #include "main.h"
 
-void CLKMGT_InitSystemClock(void);
+void MGTCLK_InitSystemClock(void);
 
-#endif /* MGT_CLOCKMGT_H_ */
+#endif /* MGT_MGTCLOCK_H_ */

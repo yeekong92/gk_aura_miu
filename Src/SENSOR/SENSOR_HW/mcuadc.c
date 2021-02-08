@@ -8,7 +8,7 @@
 #include "common.h"
 #include "mcuadc.h"
 
-static bool  bKeepAwake= false;
+static MGT_TaskState_t  _taskState= TaskStateSleep;
 static uint8_t ucState;
 
 #define ADC_CONVERTED_DATA_BUFFER_SIZE   ((uint32_t)   2)/*for now just internal vref and temp sensor*/
@@ -171,7 +171,7 @@ void MCUADC_Task(void)
 			ucState= WAIT_VREFINTRDY;
 
 		case WAIT_VREFINTRDY:
-			bKeepAwake= true;
+			_taskState= TaskStateRun;
 			ucState= START_CONVERSION;
 
 		case START_CONVERSION:
@@ -198,7 +198,7 @@ void MCUADC_Task(void)
 			lTemperature= (uint8_t)( __LL_ADC_CALC_TEMPERATURE( MCUADC_VRef_GetValue(), aADC1ConvertedData[1], LL_ADC_RESOLUTION_12B));
 
 			ucState= BACK_OFF;
-			bKeepAwake= false;
+			_taskState= TaskStateSleep;
 			break;
 
 		case BACK_OFF:
@@ -210,7 +210,7 @@ void MCUADC_Task(void)
 			if(MGT_IsAwake(McuAdc_TaskId))
 			{
 				ucState= INIT_COUNTER;
-				bKeepAwake= true;
+				_taskState= TaskStateRun;
 			}
 			break;
 	}
@@ -218,5 +218,5 @@ void MCUADC_Task(void)
 
 uint8_t MCUADC_TaskState(void)
 {
-	return bKeepAwake;
+	return _taskState;
 }

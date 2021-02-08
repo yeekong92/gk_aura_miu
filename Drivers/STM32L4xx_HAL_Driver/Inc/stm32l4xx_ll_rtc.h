@@ -1954,7 +1954,7 @@ __STATIC_INLINE void LL_RTC_DATE_SetDay(RTC_TypeDef *RTCx, uint32_t Day)
   * @note helper macro __LL_RTC_CONVERT_BCD2BIN is available to convert Day from BCD to Binary format
   * @rmtoll RTC_DR           DT            LL_RTC_DATE_GetDay\n
   *         RTC_DR           DU            LL_RTC_DATE_GetDay
-  * @param  RTCx RTC Instance
+  * @param  RTCx RTC Instancen
   * @retval Value between Min_Data=0x01 and Max_Data=0x31
   */
 __STATIC_INLINE uint32_t LL_RTC_DATE_GetDay(RTC_TypeDef *RTCx)
