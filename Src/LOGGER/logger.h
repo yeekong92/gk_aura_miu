@@ -20,7 +20,8 @@ typedef enum
 
 typedef enum
 {
-	TRANSACTION_TYPE_READ_DEVICE_LOG= 0,
+	TRANSACTION_TYPE_DEVICELOG_WRITE= 0,
+	TRANSACTION_TYPE_DEVICELOG_READ,
 }LOGGER_TransactionType_t;
 
 typedef struct

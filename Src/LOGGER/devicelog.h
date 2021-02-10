@@ -56,6 +56,7 @@ typedef struct __attribute__((aligned(4)))
 #define DEVICELOG_CFG_MAX_LOGS_IN_EEPROM	(M95M01_CFG_PARTITION_1_SIZE/ sizeof(DEVICELOG_Log_t))
 
 void DEVICELOG_Write_Callback(void);
+ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log);
 ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf);
 void DEVICELOG_EnablePeriodicLog(bool _enable);
 void DEVICELOG_EnableTamperLog(bool _enable);

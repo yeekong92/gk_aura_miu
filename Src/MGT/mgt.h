@@ -36,6 +36,7 @@ typedef enum
 
 typedef enum
 {
+	/*make sure the state can be OR-ed to indicate higher priority state to not sleep*/
 	TaskStateSleep= 0b0,
 	TaskStateBackgroundRun= 0b1,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
 	TaskStateRun= 0b11,

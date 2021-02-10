@@ -13,7 +13,7 @@
 
 static void LOGGER_EndTransaction(bool _transactionStatusOK);
 
-static LOGGER_Transaction_t	eNoTrx= {			.transactionType= TRANSACTION_TYPE_READ_DEVICE_LOG,
+static LOGGER_Transaction_t	eNoTrx= {			.transactionType= TRANSACTION_TYPE_DEVICELOG_READ,
 												.logBuffer= NULL,
 												.logIndex= 0,
 												.logCount= 0,
@@ -161,68 +161,67 @@ void LOGGER_App_Radio(void)
 
 ErrorStatus LOGGER_Test(void)
 {
-//	/*call this only once before program start to check eeprom*/
-//	LOGGER_Transaction_t _trx;
-//	uint8_t _logBufferDefault[sizeof(DEVICELOG_Log_t)];
-//	uint8_t _logBufferWrite[sizeof(DEVICELOG_Log_t)];
-//	uint8_t _logBufferRead[sizeof(DEVICELOG_Log_t)];
-//	uint32_t _logsInEEPROMCeilingIndex= config.log.device.logsInEEPROMCeilingIndex;
-//
-//	config.log.device.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
-//
-//	/*1. read default data*/
-//	_trx.logIndex= 0;
-//	_trx.logCount= 1;
-//	_trx.logType= LOG_TYPE_DEVICE;
-//	_trx.transactionType= 	TRANSACTION_TYPE_READ;
-//	_trx.logBuffer= 			_logBufferDefault;
-//	_trx.TransactionCompletedCb= NULL;
-//	LOGGER_Enqueue(&_trx);
-//	while(false== _trx.transactionCompleted)
-//	{
-//		LOGGER_Task();/*sue me for doing this here :p*/
-//	}
-//
-//	/*2. set and write sample data*/
-//	int _multi= 0; for(int i=0; i< sizeof(_logBufferWrite); i++){ _logBufferWrite[i]= ++_multi* i; }
-//	_trx.transactionType= 	TRANSACTION_TYPE_WRITE;
-//	_trx.logBuffer= 			_logBufferWrite;
-//	LOGGER_Enqueue(&_trx);
-//	while(false== _trx.transactionCompleted)
-//	{
-//		LOGGER_Task();/*sue me for doing this here :p*/
-//	}
-//
-//	/*3. read back and compare*/
-//	_trx.transactionType= 	TRANSACTION_TYPE_READ;
-//	_trx.logBuffer= 			_logBufferRead;
-//	LOGGER_Enqueue(&_trx);
-//	while(false== _trx.transactionCompleted)
-//	{
-//		LOGGER_Task();/*sue me for doing this here :p*/
-//	}
-//	for(int i= 0; i<sizeof(_logBufferWrite); i++)
-//	{
-//		if(_logBufferRead[i]!= _logBufferWrite[i])
-//		{
-//			config.log.device.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
-//			DBG_Print("LOGGER_Test_ERROR. \r\n");
-//			return ERROR;
-//		}
-//	}
-//
-//	/*4. write back default data*/
-//	_trx.transactionType= 	TRANSACTION_TYPE_WRITE;
-//	_trx.logBuffer= 			_logBufferDefault;
-//	LOGGER_Enqueue(&_trx);
-//	while(false== _trx.transactionCompleted)
-//	{
-//		LOGGER_Task();/*sue me for doing this here :p*/
-//	}
-//
-//	config.log.device.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
-//
-//	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
+	/*call this only once before program start to check eeprom*/
+	LOGGER_Transaction_t _trx;
+	uint8_t _logBufferDefault[sizeof(DEVICELOG_Log_t)];
+	uint8_t _logBufferWrite[sizeof(DEVICELOG_Log_t)];
+	uint8_t _logBufferRead[sizeof(DEVICELOG_Log_t)];
+	uint32_t _logsInEEPROMCeilingIndex= config.log.device.logsInEEPROMCeilingIndex;
+
+	config.log.device.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
+
+	/*1. read default data*/
+	_trx.logIndex= 0;
+	_trx.logCount= 1;
+	_trx.transactionType= 	TRANSACTION_TYPE_DEVICELOG_READ;
+	_trx.logBuffer= 			_logBufferDefault;
+	_trx.TransactionCompletedCb= NULL;
+	LOGGER_Enqueue(&_trx);
+	while(false== _trx.transactionCompleted)
+	{
+		LOGGER_Task();/*sue me for doing this here :p*/
+	}
+
+	/*2. set and write sample data*/
+	int _multi= 0; for(int i=0; i< sizeof(_logBufferWrite); i++){ _logBufferWrite[i]= ++_multi* i; }
+	_trx.transactionType= 	TRANSACTION_TYPE_DEVICELOG_WRITE;
+	_trx.logBuffer= 			_logBufferWrite;
+	LOGGER_Enqueue(&_trx);
+	while(false== _trx.transactionCompleted)
+	{
+		LOGGER_Task();/*sue me for doing this here :p*/
+	}
+
+	/*3. read back and compare*/
+	_trx.transactionType= 	TRANSACTION_TYPE_DEVICELOG_READ;
+	_trx.logBuffer= 			_logBufferRead;
+	LOGGER_Enqueue(&_trx);
+	while(false== _trx.transactionCompleted)
+	{
+		LOGGER_Task();/*sue me for doing this here :p*/
+	}
+	for(int i= 0; i<sizeof(_logBufferWrite); i++)
+	{
+		if(_logBufferRead[i]!= _logBufferWrite[i])
+		{
+			config.log.device.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+			DBG_Print("LOGGER_Test_ERROR. \r\n");
+			return ERROR;
+		}
+	}
+
+	/*4. write back default data*/
+	_trx.transactionType= 	TRANSACTION_TYPE_DEVICELOG_WRITE;
+	_trx.logBuffer= 			_logBufferDefault;
+	LOGGER_Enqueue(&_trx);
+	while(false== _trx.transactionCompleted)
+	{
+		LOGGER_Task();/*sue me for doing this here :p*/
+	}
+
+	config.log.device.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+
+	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 	return SUCCESS;
 }
 
@@ -237,6 +236,8 @@ void LOGGER_RestoreContext(void)
 void LOGGER_Init(void)
 {
 	DEVICELOG_Init();
+	LOGGER_Test();
+
 	DEVICELOG_EnablePeriodicLog(true);
 	DEVICELOG_EnableTamperLog(true);
 	//DEVICELOG_StartLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime);
@@ -265,16 +266,23 @@ void LOGGER_Task(void)
     	eCurrentLoggerTrx= LOGGER_Dequeue();
     	switch(eCurrentLoggerTrx->transactionType)
     	{
-    		case TRANSACTION_TYPE_READ_DEVICE_LOG:
-	    		if(ERROR== DEVICELOG_ReadLog(&eM95M01Trx, eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer)))
-	    		{
-	    			LOGGER_EndTransaction(false);
-	    		}
-	    		else
-	    		{
-	    	    	eCurrentLoggerTrx->transactionInProgress= true;
-	    		}
-    			break;
+			case TRANSACTION_TYPE_DEVICELOG_WRITE:
+				if(ERROR== DEVICELOG_WriteLog(&eM95M01Trx, *((DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer))))
+				{
+					LOGGER_EndTransaction(false);
+					break;
+				}
+				eCurrentLoggerTrx->transactionInProgress= true;
+				break;
+
+			case TRANSACTION_TYPE_DEVICELOG_READ:
+				if(ERROR== DEVICELOG_ReadLog(&eM95M01Trx, eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer)))
+				{
+					LOGGER_EndTransaction(false);
+					break;
+				}
+				eCurrentLoggerTrx->transactionInProgress= true;
+				break;
 
     		default:
     			MGT_FailureHandler();

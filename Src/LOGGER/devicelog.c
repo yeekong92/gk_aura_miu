@@ -40,17 +40,29 @@ static uint32_t ulCurrentEEPROMAddress= 0;
 static uint32_t ulLogsInRamCount= 0;
 
 DEVICELOG_Log_t	 		eDeviceLog;
-M95M01_Transaction_t 	eM95M01WriteTrx= { 		.type= M95M01_TYPE_WRITE,
-												.partition= M95M01_PARTITION_DEVICELOG,
-												.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
+
+
+static M95M01_Transaction_t		eNoTrx= {
+								.type=  M95M01_TYPE_WRITE,
+								.state.write= M95M01_WRITE_STATE_IDLE,
+								.partition= M95M01_PARTITION_NONE,
+								.dataPtr= NULL,
+								.dataLen= 0,
+								.dataAddress= 0,
+								.timeout= 0,
+								.retryCounter= 0,
+								.status= M95M01_STATUS_SUCCESS,
+								.transactionInQueue= false,
+								.transactionInProgress= false,
+								.transactionCompleted= false,
+								.TransactionCompletedCb= NULL,
+							};
+/*eM95M01AppTrx is use to perform Periodic and Tamper log transaction(DeviceLog Application)*/
+M95M01_Transaction_t 	eM95M01AppTrx= {   		.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
 												.retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT,
 												.TransactionCompletedCb= DEVICELOG_Write_Callback};
-M95M01_Transaction_t 	*eM95M01ReadTrx;
-//M95M01_Transaction_t 	eM95M01ReadTrx= { 		.type= M95M01_TYPE_READ,
-//												.partition= M95M01_PARTITION_DEVICELOG,
-//												.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
-//												.retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT,
-//												.TransactionCompletedCb= NULL};
+M95M01_Transaction_t 	*pM95M01WriteTrx;
+M95M01_Transaction_t 	*pM95M01ReadTrx;
 
 static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
@@ -82,37 +94,48 @@ void DEVICELOG_Write_Callback(void)
     ulCurrentEEPROMAddress= (ulCurrentEEPROMAddress+ DEVICELOG_CFG_MAX_LOGS_IN_RAM_SIZE); /*overflow is automatically rollover in eeprom job*/
 }
 
-static ErrorStatus DEVICELOG_Write(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log)
+ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log)
 {
+	if(true== pM95M01WriteTrx->transactionInProgress)
+	{
+		return ERROR;
+	}
+
+	pM95M01WriteTrx= _trx;
+	pM95M01WriteTrx->type= M95M01_TYPE_READ;
+	pM95M01WriteTrx->partition= M95M01_PARTITION_DEVICELOG;
+
 	ulLogsInRAM[ulLogsInRamCount++]= _log;
 	if(DEVICELOG_CFG_MAX_LOGS_IN_RAM== ulLogsInRamCount)
 	{
 		/* flush the logs into eeprom*/
-		_trx->dataPtr= (uint8_t*)pucEEPROMBuf;
-		_trx->dataLen= (uint16_t)DEVICELOG_CFG_MAX_LOGS_IN_RAM_SIZE;
-		_trx->dataAddress= ulCurrentEEPROMAddress;
+		pM95M01WriteTrx->dataPtr= (uint8_t*)pucEEPROMBuf;
+		pM95M01WriteTrx->dataLen= (uint16_t)DEVICELOG_CFG_MAX_LOGS_IN_RAM_SIZE;
+		pM95M01WriteTrx->dataAddress= ulCurrentEEPROMAddress;
 	    ulLogsInRamCount= 0;/*clear*/
 
-	    return M95M01_Enqueue(_trx );
+	    return M95M01_Enqueue(pM95M01WriteTrx );
 	}
 	else
 	{
-		_trx->status= M95M01_STATUS_SUCCESS;
-		_trx->transactionInProgress= false;
-		_trx->transactionCompleted= true;
-		if(NULL!= _trx->TransactionCompletedCb)
-		{
-			_trx->TransactionCompletedCb();
-		}
+		pM95M01WriteTrx->status= M95M01_STATUS_SUCCESS;
+		pM95M01WriteTrx->transactionInProgress= false;
+		pM95M01WriteTrx->transactionCompleted= true;
+
 		return SUCCESS;
 	}
 }
 
 ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf)
 {
-	eM95M01ReadTrx= _trx;
-	eM95M01ReadTrx->type= M95M01_TYPE_READ;
-	eM95M01ReadTrx->partition= M95M01_PARTITION_DEVICELOG;
+	if(true== pM95M01ReadTrx->transactionInProgress)
+	{
+		return ERROR;
+	}
+
+	pM95M01ReadTrx= _trx;
+	pM95M01ReadTrx->type= M95M01_TYPE_READ;
+	pM95M01ReadTrx->partition= M95M01_PARTITION_DEVICELOG;
 
 	if(_logIndex< ulLogsInEEPROMCeilingIndex) /* some logs already in EEPROM */
 	{
@@ -129,9 +152,9 @@ ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, ui
 		}
 
 		/* fetch the logs from eeprom*/
-		eM95M01ReadTrx->dataPtr= (uint8_t *) _logBuf;
-		eM95M01ReadTrx->dataLen= (uint16_t)(_logCount- _noOfLogsInRAM)* sizeof(DEVICELOG_Log_t);
-		eM95M01ReadTrx->dataAddress= (_logIndex* sizeof(DEVICELOG_Log_t));
+		pM95M01ReadTrx->dataPtr= (uint8_t *) _logBuf;
+		pM95M01ReadTrx->dataLen= (uint16_t)(_logCount- _noOfLogsInRAM)* sizeof(DEVICELOG_Log_t);
+		pM95M01ReadTrx->dataAddress= (_logIndex* sizeof(DEVICELOG_Log_t));
 
 	    return M95M01_Enqueue(_trx );
 	}
@@ -142,13 +165,9 @@ ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, ui
 			_logBuf[i]= ulLogsInRAM[(_logIndex- ulLogsInEEPROMCeilingIndex)+ i];
 		}
 
-		eM95M01ReadTrx->status= M95M01_STATUS_SUCCESS;
-		eM95M01ReadTrx->transactionInProgress= false;
-		eM95M01ReadTrx->transactionCompleted= true;
-		if(NULL!= eM95M01ReadTrx->TransactionCompletedCb)
-		{
-			eM95M01ReadTrx->TransactionCompletedCb();
-		}
+		pM95M01ReadTrx->status= M95M01_STATUS_SUCCESS;
+		pM95M01ReadTrx->transactionInProgress= false;
+		pM95M01ReadTrx->transactionCompleted= true;
 
 		return SUCCESS;
 	}
@@ -230,11 +249,10 @@ static void DEVICELOG_PeriodicLogTask(void)
 	}
 
 	/*at this point we received new tick */
-	if((false== eM95M01WriteTrx.transactionInQueue)&& (false== eM95M01WriteTrx.transactionInProgress))
+	if((false== eM95M01AppTrx.transactionInQueue)&& (false== eM95M01AppTrx.transactionInProgress))
 	{
 		DEVICELOG_Construct(&eDeviceLog);
-		DEVICELOG_Write(&eM95M01WriteTrx, eDeviceLog);
-		if(SUCCESS== DEVICELOG_Write(&eM95M01WriteTrx, eDeviceLog))/*successfully queued*/
+		if(SUCCESS== DEVICELOG_WriteLog(&eM95M01AppTrx, eDeviceLog))/*successfully queued*/
 		{
 			ulLogCount+= 1;
 			ulPeriodicLogCount+= 1;
@@ -249,11 +267,10 @@ static void DEVICELOG_TamperLogTask(void)
 	uint8_t _currStatusCode= SENSORS_GetStatusCode();
 	if(_currStatusCode> ucPrevStatusCode)/*only care for new flag set, not cleared*/
 	{
-		if((false== eM95M01WriteTrx.transactionInQueue)&& (false== eM95M01WriteTrx.transactionInProgress))
+		if((false== eM95M01AppTrx.transactionInQueue)&& (false== eM95M01AppTrx.transactionInProgress))
 		{
 			DEVICELOG_Construct(&eDeviceLog);
-			DEVICELOG_Write(&eM95M01WriteTrx, eDeviceLog);
-			if(SUCCESS== DEVICELOG_Write(&eM95M01WriteTrx, eDeviceLog))/*successfully queued*/
+			if(SUCCESS== DEVICELOG_WriteLog(&eM95M01AppTrx, eDeviceLog))/*successfully queued*/
 			{
 				ulLogCount+= 1;
 				ulTamperLogCount+= 1;
@@ -282,17 +299,33 @@ void DEVICELOG_Task(void)
 		DEVICELOG_TamperLogTask();
 	}
 
-	if((true== eM95M01WriteTrx.transactionInProgress)
-			||(true== eM95M01ReadTrx->transactionInProgress))
+	if(
+		(true== pM95M01WriteTrx->transactionInProgress)
+		||(true== pM95M01ReadTrx->transactionInProgress)
+		)
 	{
 		M95M01_Transaction();
+
+		if((true== pM95M01WriteTrx->transactionCompleted)&& (NULL!= pM95M01WriteTrx->TransactionCompletedCb))
+		{
+			pM95M01WriteTrx->TransactionCompletedCb();
+			pM95M01WriteTrx= &eNoTrx;
+		}
+
+		if((true== pM95M01ReadTrx->transactionCompleted)&& (NULL!= pM95M01ReadTrx->TransactionCompletedCb))
+		{
+			pM95M01ReadTrx->TransactionCompletedCb();
+			pM95M01WriteTrx= &eNoTrx;
+		}
 	}
 }
 
 uint8_t DEVICELOG_TaskState(void)
 {
-	if((true== eM95M01WriteTrx.transactionInProgress)
-			||(true== eM95M01ReadTrx->transactionInProgress))
+	if(
+		(true== pM95M01WriteTrx->transactionInProgress)
+		||(true== pM95M01ReadTrx->transactionInProgress)
+		)
 	{
 		return M95M01_TransactionState();
 	}
