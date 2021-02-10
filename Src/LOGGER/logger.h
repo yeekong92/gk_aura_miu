@@ -10,11 +10,9 @@
 
 #include "main.h"
 
-#define LOGGER_CFG_MAX_TRX_QUEUE 3
-
 typedef enum
 {
-	LOG_TYPE_METER= 0,
+	LOG_TYPE_DEVICE= 0,
 	LOG_TYPE_RADIO,
 	LOG_TYPE_EVENT,
 	LOG_TYPE_MAX
@@ -22,13 +20,11 @@ typedef enum
 
 typedef enum
 {
-	TRANSACTION_TYPE_WRITE= 0,
-	TRANSACTION_TYPE_READ,
+	TRANSACTION_TYPE_READ_DEVICE_LOG= 0,
 }LOGGER_TransactionType_t;
 
 typedef struct
 {
-	LOGGER_LogType_t logType;
 	LOGGER_TransactionType_t transactionType;
 	uint8_t *logBuffer;
 	uint32_t logIndex;
@@ -40,13 +36,19 @@ typedef struct
 	void (*TransactionCompletedCb)(void);
 }LOGGER_Transaction_t;
 
+#define LOGGER_CFG_MAX_TRX_QUEUE 	3
+#define LOGGER_CFG_EEPROM_TIMEOUT	1000
+#define LOGGER_CFG_MAX_RETRY_COUNT	2
+
+uint8_t LOGGER_QueueDepth(void);
+ErrorStatus LOGGER_Enqueue(LOGGER_Transaction_t *_trx);
+LOGGER_Transaction_t *LOGGER_Dequeue(void);
 void LOGGER_App_Meter_PeriodicLog(void);
 void LOGGER_App_Meter_TamperedLog(void);
 void LOGGER_App_Radio(void);
 ErrorStatus LOGGER_Test(void);
 void LOGGER_SaveContext(void);
 void LOGGER_RestoreContext(void);
-uint8_t LOGGER_Status(void);
 void LOGGER_Init(void);
 void LOGGER_Task(void);
 uint8_t LOGGER_TaskState(void);

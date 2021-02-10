@@ -43,12 +43,13 @@
 #define M95M01_STATUS_WIP     	0x01    /* Write in Progress*/
 
 #define M95M01_CFG_READ_OFFSET		5/*before 5th byte are rubbish*/
-#define M95M01_CFG_MAX_RETRY_COUNT	0x02 /*try 3 times*/
+
+#define M95M01_CFG_MAX_TRX_QUEUE 2
 
 typedef enum
 {
 	M95M01_PARTITION_NONE= 0,
-	M95M01_PARTITION_METERLOG= 1,
+	M95M01_PARTITION_DEVICELOG= 1,
 	M95M01_PARTITION_RADIOLOG= 2,
 	M95M01_PARTITION_MAX
 }M95M01_Partition;
@@ -57,7 +58,7 @@ typedef enum
 {
     M95M01_TYPE_WRITE= 0,
     M95M01_TYPE_READ,
-} M95M01_Task_Types;
+} M95M01_Transaction_Types;
 
 typedef enum
 {
@@ -66,11 +67,12 @@ typedef enum
     M95M01_STATUS_TXRX_TIMEOUT,
     M95M01_STATUS_VALIDATE_ERROR,
     M95M01_STATUS_UNSUPPORTED_JOB
-}M95M01_Task_Status;
+}M95M01_Transaction_Status;
 
 typedef enum
 {
     M95M01_WRITE_STATE_IDLE= 0,
+    M95M01_WRITE,
     M95M01_WRITE_STATE_READ_RDSR_REGISTER,
     M95M01_WRITE_STATE_CHECK_WRITE_BUSY,
     M95M01_WRITE_STATE_SET_WRITE_ENABLE,
@@ -81,7 +83,7 @@ typedef enum
     M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2,
     M95M01_WRITE_STATE_VALIDATE_DATA_1,
     M95M01_WRITE_STATE_VALIDATE_DATA_2,
-} M95M01_Task_Write_States;
+} M95M01_Transaction_Write_States;
 
 typedef enum
 {
@@ -90,32 +92,37 @@ typedef enum
     M95M01_READ_STATE_READ_DATA_2,
     M95M01_READ_STATE_READ_DATA_3,
     M95M01_READ_STATE_READ_DATA_4
-} M95M01_Task_Read_States;
+} M95M01_Transaction_Read_States;
 
 typedef union
 {
-	M95M01_Task_Write_States write;
-	M95M01_Task_Read_States read;
-}M95M01_Task_States;
+	M95M01_Transaction_Write_States write;
+	M95M01_Transaction_Read_States read;
+}M95M01_Transaction_States;
 
 typedef struct
 {
-	M95M01_Task_Types type;
-	M95M01_Task_States state;
+	M95M01_Transaction_Types type;
+	M95M01_Transaction_States state;
 	M95M01_Partition partition;
     uint8_t *dataPtr;
     uint16_t dataLen;
     uint32_t dataAddress;
-    M95M01_Task_Status status;
     uint32_t timeout;
     uint8_t retryCounter;
-}M95M01_Task_t;
+    M95M01_Transaction_Status status;
+	__IO bool transactionInQueue;
+	__IO bool transactionInProgress;
+	__IO bool transactionCompleted;
+	void (*TransactionCompletedCb)(void);
+}M95M01_Transaction_t;
 
+uint8_t M95M01_QueueDepth(void);
+ErrorStatus M95M01_Enqueue(M95M01_Transaction_t *_task);
+M95M01_Transaction_t *M95M01_Dequeue(void);
 void M95M01_Init(void);
-void M95M01_Task(void);
-void M95M01_WriteTask(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
-void M95M01_ReadTask(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout);
-M95M01_Task_Status M95M01_GetTaskStatus(void);
-uint8_t M95M01_TaskState(void);
+void M95M01_Transaction(void);
+M95M01_Transaction_Status M95M01_GetTrxStatus(void);
+uint8_t M95M01_TransactionState(void);
 
 #endif /* METER_LOG_M95M01_H_ */

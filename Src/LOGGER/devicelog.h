@@ -48,14 +48,20 @@ typedef struct __attribute__((aligned(4)))
 //	uint8_t adcVoltage[4];
 } DEVICELOG_Log_t;
 
-#define DEVICELOG_CFG_EEPROM_TIMEOUT 1000
+#define DEVICELOG_CFG_EEPROM_TIMEOUT 		1000
 
+#define DEVICELOG_CFG_MAX_RETRY_COUNT		0x02 /*try 3 times*/
 #define DEVICELOG_CFG_MAX_LOGS_IN_RAM  		1//(M95M01_CFG_PAGE_SIZE/ sizeof(DEVICELOG_Log_t)) /*for now calculate in such away that total bytes not exceed 256*/
 #define DEVICELOG_CFG_MAX_LOGS_IN_RAM_SIZE	(DEVICELOG_CFG_MAX_LOGS_IN_RAM* sizeof(DEVICELOG_Log_t))
-#define DEVICELOG_CFG_MAX_LOGS_IN_EEPROM		(M95M01_CFG_PARTITION_1_SIZE/ sizeof(DEVICELOG_Log_t))
+#define DEVICELOG_CFG_MAX_LOGS_IN_EEPROM	(M95M01_CFG_PARTITION_1_SIZE/ sizeof(DEVICELOG_Log_t))
 
-void DEVICELOG_Construct(DEVICELOG_Log_t *_log);
-void DEVICELOG_Write(DEVICELOG_Log_t _log);
-void DEVICELOG_ReadLog(uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf);
+void DEVICELOG_Write_Callback(void);
+ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf);
+void DEVICELOG_EnablePeriodicLog(bool _enable);
+void DEVICELOG_EnableTamperLog(bool _enable);
+void DEVICELOG_StartLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime);
+void DEVICELOG_Init(void);
+void DEVICELOG_Task(void);
+uint8_t DEVICELOG_TaskState(void);
 
 #endif /* LOGGER_DEVICELOG_H_ */

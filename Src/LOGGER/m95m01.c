@@ -9,10 +9,15 @@
 #include "m95m01.h"
 #include "spi1.h"
 
+static void M95M01_CSPin(uint8_t _level);
 static void M95M01_SetTimeout(uint32_t _ms);
 static bool M95M01_IsTimeout(void);
-static void M95M01_Task_Read(void);
-static void M95M01_Task_Write(void);
+static ErrorStatus M95M01_TxCmd(uint8_t _cmd, uint16_t _timeout);
+static ErrorStatus M95M01_TxRxCmd(uint8_t _cmd, uint16_t _timeout);
+static ErrorStatus M95M01_WriteData(uint32_t _address, const uint8_t *_data, uint16_t _len, uint16_t _timeout);
+static ErrorStatus M95M01_ReadData(uint32_t _address, uint16_t _len, uint16_t _timeout);
+static void M95M01_Transaction_Write(void);
+static void M95M01_Transaction_Read(void);
 
 uint32_t ulEepromStartAddress[]= 	{M95M01_CFG_PARTITION_NONE_START_ADDR, 	M95M01_CFG_PARTITION_1_START_ADDR, 	M95M01_CFG_PARTITION_2_START_ADDR};
 uint32_t ulEepromLastAddress[]= 	{M95M01_CFG_PARTITION_NONE_LAST_ADDR, 	M95M01_CFG_PARTITION_1_LAST_ADDR, 	M95M01_CFG_PARTITION_2_LAST_ADDR};
@@ -24,21 +29,72 @@ __IO uint8_t *pucWriteData= &pucTxBytes[4];//pucTxBytes[0]: cmd, pucTxBytes[1-3]
 __IO uint8_t *pucCmdReply= &pucRxBytes[1];//pucRxBytes[0] is rubbish data from spi clock
 __IO uint8_t *pucReadData= &pucRxBytes[M95M01_CFG_READ_OFFSET];//pucRxBytes[0-4] are rubbish data from spi clock
 
-M95M01_Task_t eM95m01Task = {
-		.type=  M95M01_TYPE_WRITE,
-	    .state.write= M95M01_WRITE_STATE_IDLE,
-		.partition= M95M01_PARTITION_NONE,
-	    .dataPtr= NULL,
-	    .dataLen= 0,
-	    .dataAddress= 0,
-	    .status= M95M01_STATUS_SUCCESS,
-	    .timeout= 0,
-		.retryCounter= 0
-};
-
 SPI1_Transaction_t eEepromSpiTrx;
 
-void M95M01_CSPin(uint8_t _level)
+static M95M01_Transaction_t		eNoTrx= {
+								.type=  M95M01_TYPE_WRITE,
+								.state.write= M95M01_WRITE_STATE_IDLE,
+								.partition= M95M01_PARTITION_NONE,
+								.dataPtr= NULL,
+								.dataLen= 0,
+								.dataAddress= 0,
+								.timeout= 0,
+								.retryCounter= 0,
+								.status= M95M01_STATUS_SUCCESS,
+								.transactionInQueue= false,
+								.transactionInProgress= false,
+								.transactionCompleted= false,
+								.TransactionCompletedCb= NULL,
+							};
+M95M01_Transaction_t 		*eM95m01TrxQueue[M95M01_CFG_MAX_TRX_QUEUE];
+M95M01_Transaction_t 		*eCurrentM95m01Trx= &eNoTrx;
+uint8_t 			ucM95m01TrxQueueDepth= 0;
+uint8_t 			ucM95m01TrxDequeueIndex= 0;
+
+uint8_t M95M01_QueueDepth(void)
+{
+	return ucM95m01TrxQueueDepth;
+}
+
+ErrorStatus M95M01_Enqueue(M95M01_Transaction_t *_task)
+{
+	/*TODO: boundary check for logs - so far logs task has no error checking :(*/
+	if(M95M01_CFG_MAX_TRX_QUEUE!= ucM95m01TrxQueueDepth)
+	{
+		_task->transactionInQueue= true;
+		_task->transactionInProgress= false;
+		_task->transactionCompleted= false;
+    	if(M95M01_TYPE_WRITE== eCurrentM95m01Trx->type)
+    	{
+			eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+    	}
+    	else
+    	{
+    		eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_1;
+    	}
+
+		eM95m01TrxQueue[(ucM95m01TrxDequeueIndex+ ucM95m01TrxQueueDepth)% M95M01_CFG_MAX_TRX_QUEUE]= _task;
+		ucM95m01TrxQueueDepth++;
+		return SUCCESS;
+	}
+
+	return ERROR;
+}
+
+M95M01_Transaction_t *M95M01_Dequeue(void)
+{
+	M95M01_Transaction_t *_task= NULL;
+	if(0!= ucM95m01TrxQueueDepth)
+	{
+		_task= eM95m01TrxQueue[ucM95m01TrxDequeueIndex];
+		_task->transactionInQueue= false;
+		ucM95m01TrxQueueDepth--;
+		ucM95m01TrxDequeueIndex= (ucM95m01TrxDequeueIndex+ 1)% M95M01_CFG_MAX_TRX_QUEUE;
+	}
+	return _task;
+}
+
+static void M95M01_CSPin(uint8_t _level)
 {
 	if(0== _level)
 	{
@@ -52,6 +108,14 @@ void M95M01_CSPin(uint8_t _level)
 
 void M95M01_Init(void)
 {
+	static bool _isInitialized= false;
+
+	if(true== _isInitialized)
+	{
+		return;
+	}
+	_isInitialized= true;
+
 	/* CS pin */
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -87,7 +151,7 @@ static bool M95M01_IsTimeout(void)
 	return false;
 }
 
-ErrorStatus M95M01_TxCmd(uint8_t _cmd, uint16_t _timeout)
+static ErrorStatus M95M01_TxCmd(uint8_t _cmd, uint16_t _timeout)
 {
     pucTxBytes[0]= _cmd;
 
@@ -103,7 +167,7 @@ ErrorStatus M95M01_TxCmd(uint8_t _cmd, uint16_t _timeout)
 	return ERROR;
 }
 
-ErrorStatus M95M01_TxRxCmd(uint8_t _cmd, uint16_t _timeout)
+static ErrorStatus M95M01_TxRxCmd(uint8_t _cmd, uint16_t _timeout)
 {
 	pucTxBytes[0]= _cmd;//1st byte as cmd
     pucTxBytes[1]= 0xFF;//2nd byte to fetch reply
@@ -120,7 +184,7 @@ ErrorStatus M95M01_TxRxCmd(uint8_t _cmd, uint16_t _timeout)
 	return ERROR;
 }
 
-ErrorStatus M95M01_WriteData(uint32_t _address, const uint8_t *_data, uint16_t _len, uint16_t _timeout)
+static ErrorStatus M95M01_WriteData(uint32_t _address, const uint8_t *_data, uint16_t _len, uint16_t _timeout)
 {
 	pucTxBytes[0]= M95M01_CMD_WRITE;
     pucTxBytes[1]= (uint8_t)(_address>> 16);
@@ -140,7 +204,7 @@ ErrorStatus M95M01_WriteData(uint32_t _address, const uint8_t *_data, uint16_t _
 	return ERROR;
 }
 
-ErrorStatus M95M01_ReadData(uint32_t _address, uint16_t _len, uint16_t _timeout)
+static ErrorStatus M95M01_ReadData(uint32_t _address, uint16_t _len, uint16_t _timeout)
 {
 	pucTxBytes[0]= M95M01_CMD_READ;
     pucTxBytes[1]= (uint8_t)(_address>> 16);
@@ -159,41 +223,64 @@ ErrorStatus M95M01_ReadData(uint32_t _address, uint16_t _len, uint16_t _timeout)
 	return ERROR;
 }
 
-void M95M01_Task(void)
+void M95M01_Transaction(void)
 {
-	switch(eM95m01Task.type)
+	if(true== eCurrentM95m01Trx->transactionInProgress)
 	{
-		case M95M01_TYPE_WRITE:
-			M95M01_Task_Write();
-			break;
-		case M95M01_TYPE_READ:
-			M95M01_Task_Read();
-			break;
-		default:
-            eM95m01Task.status= M95M01_STATUS_UNSUPPORTED_JOB;
-            eM95m01Task.state.write = M95M01_WRITE_STATE_IDLE;
-			break;
+		switch(eCurrentM95m01Trx->type)
+		{
+			case M95M01_TYPE_WRITE:
+				M95M01_Transaction_Write();
+				break;
+
+			case M95M01_TYPE_READ:
+				M95M01_Transaction_Read();
+				break;
+
+			default:
+				MGT_FailureHandler();
+				break;
+		}
+
+		return;
+	}
+
+	if(true== eCurrentM95m01Trx->transactionCompleted)
+	{
+		if(NULL!= eCurrentM95m01Trx->TransactionCompletedCb)
+		{
+			eCurrentM95m01Trx->TransactionCompletedCb();
+		}
+		eCurrentM95m01Trx= &eNoTrx;
+	}
+
+	if((0!= M95M01_QueueDepth())
+	    	&&(false== eCurrentM95m01Trx->transactionInProgress))
+	{
+		eCurrentM95m01Trx= M95M01_Dequeue();
 	}
 }
 
-static void M95M01_Task_Write(void)
+static void M95M01_Transaction_Write(void)
 {
 	static uint32_t ulDataAddress;
 	static uint16_t uwDataLen;
 	static uint16_t uwDataLenToWrite;
 	static uint8_t *pucDataPtr;
 
-    switch(eM95m01Task.state.write)
+    switch(eCurrentM95m01Trx->state.write)
     {
         case M95M01_WRITE_STATE_IDLE:
             break;
 
         case M95M01_WRITE_STATE_READ_RDSR_REGISTER:
-        	eM95m01Task.status= M95M01_STATUS_BUSY;
+        	eCurrentM95m01Trx->status= M95M01_STATUS_BUSY;
+        	eCurrentM95m01Trx->transactionInProgress= true;
+        	eCurrentM95m01Trx->transactionCompleted= false;
 
-            if(SUCCESS== M95M01_TxRxCmd(M95M01_CMD_RDSR, eM95m01Task.timeout))
+            if(SUCCESS== M95M01_TxRxCmd(M95M01_CMD_RDSR, eCurrentM95m01Trx->timeout))
             {
-            	eM95m01Task.state.write= M95M01_WRITE_STATE_CHECK_WRITE_BUSY;
+            	eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_CHECK_WRITE_BUSY;
             }
             break;
 
@@ -204,26 +291,28 @@ static void M95M01_Task_Write(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_TXRX_TIMEOUT;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
                 }
                 break;
             }
 
             if(1== (pucCmdReply[0]& M95M01_STATUS_WIP))//write busy
             {
-                eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
             }
             else
             {
-                eM95m01Task.state.write= M95M01_WRITE_STATE_SET_WRITE_ENABLE;
+                eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_SET_WRITE_ENABLE;
             }
             break;
 
@@ -234,22 +323,24 @@ static void M95M01_Task_Write(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_TXRX_TIMEOUT;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
                 }
                 break;
             }
 
-            if(SUCCESS== M95M01_TxCmd(M95M01_CMD_WREN, eM95m01Task.timeout))
+            if(SUCCESS== M95M01_TxCmd(M95M01_CMD_WREN, eCurrentM95m01Trx->timeout))
             {
-            	eM95m01Task.state.write= M95M01_WRITE_STATE_WRITE_DATA_1;
+            	eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_WRITE_DATA_1;
             }
             break;
 
@@ -260,32 +351,34 @@ static void M95M01_Task_Write(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_TXRX_TIMEOUT;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
                 }
                 break;
             }
 
-    		pucDataPtr= eM95m01Task.dataPtr;/*this will be incremented if there is iteration*/
-    		ulDataAddress= eM95m01Task.dataAddress;
-    		uwDataLen= eM95m01Task.dataLen;
-    		ulDataAddress+= ulEepromStartAddress[eM95m01Task.partition];/*plus address offset*/
+    		pucDataPtr= eCurrentM95m01Trx->dataPtr;/*this will be incremented if there is iteration*/
+    		ulDataAddress= eCurrentM95m01Trx->dataAddress;
+    		uwDataLen= eCurrentM95m01Trx->dataLen;
+    		ulDataAddress+= ulEepromStartAddress[eCurrentM95m01Trx->partition];/*plus address offset*/
 
         case M95M01_WRITE_STATE_WRITE_DATA_2:
         	/*if address not in range we roll over*/
-        	while(ulDataAddress> ulEepromLastAddress[eM95m01Task.partition])
+        	while(ulDataAddress> ulEepromLastAddress[eCurrentM95m01Trx->partition])
         	{
-        		ulDataAddress-= ulEepromSize[eM95m01Task.partition];
+        		ulDataAddress-= ulEepromSize[eCurrentM95m01Trx->partition];
         	}
 
-        	if((ulDataAddress+ uwDataLen)<= (ulEepromLastAddress[eM95m01Task.partition]+ 1))
+        	if((ulDataAddress+ uwDataLen)<= (ulEepromLastAddress[eCurrentM95m01Trx->partition]+ 1))
         	{
         		/*data to write is within start and last address*/
         		uwDataLenToWrite= uwDataLen;
@@ -293,14 +386,14 @@ static void M95M01_Task_Write(void)
         	else
         	{
         		/*data to write exceeds start and last address, so we fetch in-range first*/
-        		uwDataLenToWrite= (ulEepromLastAddress[eM95m01Task.partition]- ulDataAddress)+ 1;
+        		uwDataLenToWrite= (ulEepromLastAddress[eCurrentM95m01Trx->partition]- ulDataAddress)+ 1;
         	}
-        	eM95m01Task.state.write= M95M01_WRITE_STATE_WRITE_DATA_3;
+        	eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_WRITE_DATA_3;
 
         case M95M01_WRITE_STATE_WRITE_DATA_3:
-            if(SUCCESS== M95M01_WriteData(ulDataAddress, pucDataPtr, uwDataLenToWrite, eM95m01Task.timeout))
+            if(SUCCESS== M95M01_WriteData(ulDataAddress, pucDataPtr, uwDataLenToWrite, eCurrentM95m01Trx->timeout))
             {
-            	eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER_2;
+            	eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER_2;
             }
             break;
 
@@ -311,22 +404,24 @@ static void M95M01_Task_Write(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_TXRX_TIMEOUT;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
                 }
                 break;
             }
 
-            if(SUCCESS== M95M01_TxRxCmd(M95M01_CMD_RDSR, eM95m01Task.timeout))
+            if(SUCCESS== M95M01_TxRxCmd(M95M01_CMD_RDSR, eCurrentM95m01Trx->timeout))
             {
-            	eM95m01Task.state.write= M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2;
+            	eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2;
             }
             break;
 
@@ -337,26 +432,28 @@ static void M95M01_Task_Write(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_TXRX_TIMEOUT;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
                 }
                 break;
             }
 
             if(1== (pucCmdReply[0]& M95M01_STATUS_WIP))//write busy
             {
-                eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER_2;
+                eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER_2;
             }
             else
             {
-                eM95m01Task.state.write= M95M01_WRITE_STATE_VALIDATE_DATA_1;
+                eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_VALIDATE_DATA_1;
             }
 
             break;
@@ -368,22 +465,24 @@ static void M95M01_Task_Write(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_TXRX_TIMEOUT;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
                 }
                 break;
             }
 
-            if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToWrite, eM95m01Task.timeout))
+            if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToWrite, eCurrentM95m01Trx->timeout))
             {
-            	eM95m01Task.state.write= M95M01_WRITE_STATE_VALIDATE_DATA_2;
+            	eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_VALIDATE_DATA_2;
             }
             break;
 
@@ -394,29 +493,33 @@ static void M95M01_Task_Write(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_TXRX_TIMEOUT;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
                 }
                 break;
             }
             if(0!= memcmp((uint8_t *)pucReadData, pucDataPtr, uwDataLenToWrite))
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_VALIDATE_ERROR;
-                    eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_VALIDATE_ERROR;
+                    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
 
                     DBG_Print("M95M01_WRITE_VALIDATE_ERROR.\r\n");
                 }
@@ -430,14 +533,15 @@ static void M95M01_Task_Write(void)
         	/*we decrement len every iteration, if len is 0 meaning all data fetched.*/
         	if(0== uwDataLen)
         	{
-                eM95m01Task.status= M95M01_STATUS_SUCCESS;
-                eM95m01Task.state.write= M95M01_WRITE_STATE_IDLE;
+                eCurrentM95m01Trx->status= M95M01_STATUS_SUCCESS;
+            	eCurrentM95m01Trx->transactionInProgress= false;
+            	eCurrentM95m01Trx->transactionCompleted= true;
 
                 DBG_Print("M95M01_WRITE_SUCCESS. \r\n");
         	}
         	else
         	{
-                eM95m01Task.state.write= M95M01_WRITE_STATE_WRITE_DATA_2;/*next iteration*/
+                eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_WRITE_DATA_2;/*next iteration*/
         	}
             break;
 
@@ -447,34 +551,36 @@ static void M95M01_Task_Write(void)
     }
 }
 
-static void M95M01_Task_Read(void)
+static void M95M01_Transaction_Read(void)
 {
 	static uint32_t ulDataAddress;
 	static uint16_t uwDataLen;
 	static uint16_t uwDataLenToFetch;
 	static uint8_t *pucDataPtr;
 
-    switch(eM95m01Task.state.read)
+    switch(eCurrentM95m01Trx->state.read)
     {
         case M95M01_READ_STATE_IDLE:
             break;
 
         case M95M01_READ_STATE_READ_DATA_1:
-        	eM95m01Task.status= M95M01_STATUS_BUSY;
+        	eCurrentM95m01Trx->status= M95M01_STATUS_BUSY;
+        	eCurrentM95m01Trx->transactionInProgress= true;
+        	eCurrentM95m01Trx->transactionCompleted= false;
 
-    		pucDataPtr= eM95m01Task.dataPtr;/*this will be incremented if there is iteration*/
-    		ulDataAddress= eM95m01Task.dataAddress;
-    		uwDataLen= eM95m01Task.dataLen;
-    		ulDataAddress+= ulEepromStartAddress[eM95m01Task.partition];/*plus address offset*/
+    		pucDataPtr= eCurrentM95m01Trx->dataPtr;/*this will be incremented if there is iteration*/
+    		ulDataAddress= eCurrentM95m01Trx->dataAddress;
+    		uwDataLen= eCurrentM95m01Trx->dataLen;
+    		ulDataAddress+= ulEepromStartAddress[eCurrentM95m01Trx->partition];/*plus address offset*/
 
         case M95M01_READ_STATE_READ_DATA_2:
         	/*if address not in range we roll over*/
-        	while(ulDataAddress> ulEepromLastAddress[eM95m01Task.partition])
+        	while(ulDataAddress> ulEepromLastAddress[eCurrentM95m01Trx->partition])
         	{
-        		ulDataAddress-= ulEepromSize[eM95m01Task.partition];
+        		ulDataAddress-= ulEepromSize[eCurrentM95m01Trx->partition];
         	}
 
-        	if((ulDataAddress+ uwDataLen)<= (ulEepromLastAddress[eM95m01Task.partition]+ 1))
+        	if((ulDataAddress+ uwDataLen)<= (ulEepromLastAddress[eCurrentM95m01Trx->partition]+ 1))
         	{
         		/*data to fetch is within start and last address*/
         		uwDataLenToFetch= uwDataLen;
@@ -482,14 +588,14 @@ static void M95M01_Task_Read(void)
         	else
         	{
         		/*data to fetch exceeds start and last address, so we fetch in-range first*/
-        		uwDataLenToFetch= (ulEepromLastAddress[eM95m01Task.partition]- ulDataAddress)+ 1;
+        		uwDataLenToFetch= (ulEepromLastAddress[eCurrentM95m01Trx->partition]- ulDataAddress)+ 1;
         	}
-        	eM95m01Task.state.read= M95M01_READ_STATE_READ_DATA_3;
+        	eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_3;
 
         case M95M01_READ_STATE_READ_DATA_3:
-            if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToFetch, eM95m01Task.timeout))
+            if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToFetch, eCurrentM95m01Trx->timeout))
             {
-            	eM95m01Task.state.read= M95M01_READ_STATE_READ_DATA_4;
+            	eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_4;
             }
             break;
 
@@ -500,15 +606,17 @@ static void M95M01_Task_Read(void)
             }
             else if(true== M95M01_IsTimeout())
             {
-                if(M95M01_CFG_MAX_RETRY_COUNT>= eM95m01Task.retryCounter)
+                if(0!= eCurrentM95m01Trx->retryCounter)
                 {
-                	eM95m01Task.retryCounter++;
-                    eM95m01Task.state.read= M95M01_READ_STATE_READ_DATA_1;
+                	eCurrentM95m01Trx->retryCounter--;
+                    eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_1;
                 }
                 else
                 {
-                    eM95m01Task.status= M95M01_STATUS_TXRX_TIMEOUT;
-                    eM95m01Task.state.read= M95M01_READ_STATE_IDLE;
+                    eCurrentM95m01Trx->status= M95M01_STATUS_TXRX_TIMEOUT;
+                    eCurrentM95m01Trx->state.read= M95M01_READ_STATE_IDLE;
+                	eCurrentM95m01Trx->transactionInProgress= false;
+                	eCurrentM95m01Trx->transactionCompleted= true;
                 }
                 break;
             }
@@ -522,14 +630,15 @@ static void M95M01_Task_Read(void)
         	/*we decrement len every iteration, if len is 0 meaning all data fetched.*/
         	if(0== uwDataLen)
         	{
-                eM95m01Task.status= M95M01_STATUS_SUCCESS;
-                eM95m01Task.state.read= M95M01_READ_STATE_IDLE;
+                eCurrentM95m01Trx->status= M95M01_STATUS_SUCCESS;
+            	eCurrentM95m01Trx->transactionInProgress= false;
+            	eCurrentM95m01Trx->transactionCompleted= true;
 
                 DBG_Print("M95M01_READ_SUCCESS. \r\n");
         	}
         	else
         	{
-                eM95m01Task.state.read= M95M01_READ_STATE_READ_DATA_2;/*next iteration*/
+                eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_2;/*next iteration*/
         	}
             break;
 
@@ -539,54 +648,54 @@ static void M95M01_Task_Read(void)
     }
 }
 
-void M95M01_WriteTask(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
+void M95M01_WriteTrx(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
 {
-	eM95m01Task.type= M95M01_TYPE_WRITE;
-    eM95m01Task.state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
-    eM95m01Task.partition= _partition;
-    eM95m01Task.dataPtr= _dataPtr;
-    eM95m01Task.dataLen= _dataLen;
-    eM95m01Task.dataAddress= _dataAddress;
-    eM95m01Task.timeout= _timeout;
-    eM95m01Task.retryCounter= 0;
+	eCurrentM95m01Trx->type= M95M01_TYPE_WRITE;
+    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+    eCurrentM95m01Trx->partition= _partition;
+    eCurrentM95m01Trx->dataPtr= _dataPtr;
+    eCurrentM95m01Trx->dataLen= _dataLen;
+    eCurrentM95m01Trx->dataAddress= _dataAddress;
+    eCurrentM95m01Trx->timeout= _timeout;
+    eCurrentM95m01Trx->retryCounter= 0;
 }
 
-void M95M01_ReadTask(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
+void M95M01_ReadTrx(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
 {
-	eM95m01Task.type= M95M01_TYPE_READ;
-    eM95m01Task.state.read= M95M01_READ_STATE_READ_DATA_1;
-    eM95m01Task.partition= _partition;
-    eM95m01Task.dataPtr= _dataPtr;
-    eM95m01Task.dataLen= _dataLen;
-    eM95m01Task.dataAddress= _dataAddress;
-    eM95m01Task.timeout= _timeout;
-    eM95m01Task.retryCounter= 0;
+	eCurrentM95m01Trx->type= M95M01_TYPE_READ;
+    eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_1;
+    eCurrentM95m01Trx->partition= _partition;
+    eCurrentM95m01Trx->dataPtr= _dataPtr;
+    eCurrentM95m01Trx->dataLen= _dataLen;
+    eCurrentM95m01Trx->dataAddress= _dataAddress;
+    eCurrentM95m01Trx->timeout= _timeout;
+    eCurrentM95m01Trx->retryCounter= 0;
 }
 
-M95M01_Task_Status M95M01_GetTaskStatus(void)
+M95M01_Transaction_Status M95M01_GetTrxStatus(void)
 {
-    return eM95m01Task.status;
+    return eCurrentM95m01Trx->status;
 }
 
-uint8_t M95M01_TaskState(void)
+uint8_t M95M01_TransactionState(void)
 {
-	switch(eM95m01Task.type)
+	switch(eCurrentM95m01Trx->type)
 	{
 		case M95M01_TYPE_WRITE:
-			if(M95M01_WRITE_STATE_IDLE== eM95m01Task.state.write)
+			if(M95M01_WRITE_STATE_IDLE== eCurrentM95m01Trx->state.write)
 		    {
-		    	return false;
+		    	return TaskStateSleep;
 		    }
 			break;
 
 		case M95M01_TYPE_READ:
-			if(M95M01_READ_STATE_IDLE== eM95m01Task.state.read)
+			if(M95M01_READ_STATE_IDLE== eCurrentM95m01Trx->state.read)
 		    {
-		    	return false;
+		    	return TaskStateSleep;
 		    }
 			break;
 	}
 
-    return true;
+    return TaskStateRun;
 }
 
