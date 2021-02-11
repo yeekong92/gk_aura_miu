@@ -17,8 +17,7 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log);
 static void DEVICELOG_PeriodicLogTask(void);
 static void DEVICELOG_TamperLogTask(void);
 
-static __IO uint8_t 			pucEEPROMBuf[DEVICELOG_CFG_MAX_LOGS_IN_RAM_SIZE];/*Logs are stored in RAM for faster access. When overflowed logs are pushed to EEPROM*/
-static __IO DEVICELOG_Log_t 	*ulLogsInRAM= (DEVICELOG_Log_t*)pucEEPROMBuf;
+static uint8_t pucWriteBuf[DEVICELOG_CFG_WRITE_BUFF_SIZE];/*Logs are stored in RAM for faster access. When overflowed logs are pushed to EEPROM*/
 
 static bool bPeriodicLogEnabled= false;
 static bool bTamperLogEnabled= false;
@@ -37,7 +36,6 @@ static uint32_t ulTamperLogCount= 0;
 static uint32_t ulLogsInEEPROMCeilingIndex= 0;
 static uint32_t ulLogsInEEPROMFloorIndex= 0;
 static uint32_t ulCurrentEEPROMAddress= 0;
-static uint32_t ulLogsInRamCount= 0;
 
 DEVICELOG_Log_t	 		eDeviceLog;
 
@@ -60,7 +58,7 @@ static M95M01_Transaction_t		eNoTrx= {
 /*eM95M01AppTrx is use to perform Periodic and Tamper log transaction(DeviceLog Application)*/
 M95M01_Transaction_t 	eM95M01AppTrx= {   		.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
 												.retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT,
-												.TransactionCompletedCb= DEVICELOG_Write_Callback};
+												.TransactionCompletedCb= DEVICELOG_AppWrite_Callback};
 M95M01_Transaction_t 	*pM95M01WriteTrx= &eNoTrx;
 M95M01_Transaction_t 	*pM95M01ReadTrx= &eNoTrx;
 
@@ -87,16 +85,20 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 	_log->positionZ= SENSOR_GetValue(PositionZ);
 }
 
-void DEVICELOG_Write_Callback(void)
+void DEVICELOG_AppWrite_Callback(void)
 {
-    ulLogsInEEPROMCeilingIndex+= DEVICELOG_CFG_MAX_LOGS_IN_RAM;//(EEPROM_PAGE_SIZE/ sizeof(METER_LOG_Log_t));
+    ulLogsInEEPROMCeilingIndex+= 1;
     ulLogsInEEPROMFloorIndex= ((ulLogsInEEPROMCeilingIndex> DEVICELOG_CFG_MAX_LOGS_IN_EEPROM)? ulLogsInEEPROMCeilingIndex- DEVICELOG_CFG_MAX_LOGS_IN_EEPROM: 0);
-    ulCurrentEEPROMAddress= (ulCurrentEEPROMAddress+ DEVICELOG_CFG_MAX_LOGS_IN_RAM_SIZE); /*overflow is automatically rollover in eeprom job*/
+    ulCurrentEEPROMAddress= (ulCurrentEEPROMAddress+ sizeof(DEVICELOG_Log_t)); /*overflow is automatically rollover in eeprom job*/
 }
 
 ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log)
 {
+	return DEVICELOG_WriteLogs(_trx, &_log, 1);
+}
 
+ErrorStatus DEVICELOG_WriteLogs(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log[], uint16_t _logCount)
+{
 	if(
 		(true== pM95M01WriteTrx->transactionInProgress)
 		||(true== pM95M01WriteTrx->transactionInQueue)
@@ -105,32 +107,27 @@ ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log)
 		return ERROR;
 	}
 
-	pM95M01WriteTrx= _trx;
-	pM95M01WriteTrx->type= M95M01_TYPE_WRITE;
-	pM95M01WriteTrx->partition= M95M01_PARTITION_DEVICELOG;
-
-	ulLogsInRAM[ulLogsInRamCount++]= _log;
-	if(DEVICELOG_CFG_MAX_LOGS_IN_RAM== ulLogsInRamCount)
+	uint16_t _len= (_logCount* sizeof(DEVICELOG_Log_t));
+	if(_len> sizeof(pucWriteBuf))
 	{
-		/* flush the logs into eeprom*/
-		pM95M01WriteTrx->dataPtr= (uint8_t*)pucEEPROMBuf;
-		pM95M01WriteTrx->dataLen= (uint16_t)DEVICELOG_CFG_MAX_LOGS_IN_RAM_SIZE;
-		pM95M01WriteTrx->dataAddress= ulCurrentEEPROMAddress;
-	    ulLogsInRamCount= 0;/*clear*/
-
-	    return M95M01_Enqueue(pM95M01WriteTrx );
+		return ERROR;
 	}
 	else
 	{
-		pM95M01WriteTrx->status= M95M01_STATUS_SUCCESS;
-		pM95M01WriteTrx->transactionInProgress= false;
-		pM95M01WriteTrx->transactionCompleted= true;
-
-		return SUCCESS;
+		memcpy(pucWriteBuf, _log, _len);
 	}
+
+	pM95M01WriteTrx= _trx;
+	pM95M01WriteTrx->type= M95M01_TYPE_WRITE;
+	pM95M01WriteTrx->partition= M95M01_PARTITION_DEVICELOG;
+	pM95M01WriteTrx->dataPtr= (uint8_t*)pucWriteBuf;
+	pM95M01WriteTrx->dataLen= _len;
+	pM95M01WriteTrx->dataAddress= ulCurrentEEPROMAddress;
+
+    return M95M01_Enqueue(pM95M01WriteTrx );
 }
 
-ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf)
+ErrorStatus DEVICELOG_ReadLogs(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf)
 {
 	if(
 		(true== pM95M01ReadTrx->transactionInProgress)
@@ -143,41 +140,11 @@ ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, ui
 	pM95M01ReadTrx= _trx;
 	pM95M01ReadTrx->type= M95M01_TYPE_READ;
 	pM95M01ReadTrx->partition= M95M01_PARTITION_DEVICELOG;
+	pM95M01ReadTrx->dataPtr= (uint8_t *) _logBuf;
+	pM95M01ReadTrx->dataLen= (uint16_t)(_logCount* sizeof(DEVICELOG_Log_t));
+	pM95M01ReadTrx->dataAddress= (_logIndex* sizeof(DEVICELOG_Log_t));
 
-	if(_logIndex< ulLogsInEEPROMCeilingIndex) /* some logs already in EEPROM */
-	{
-		uint32_t _noOfLogsInRAM= 0;
-		uint32_t _index= 0;
-		if((_logIndex+ _logCount)> ulLogsInEEPROMCeilingIndex)/* this logs portion is still in RAM */
-		{
-			_noOfLogsInRAM= ((_logIndex+ _logCount)- ulLogsInEEPROMCeilingIndex);
-			_index= _logCount- _noOfLogsInRAM;
-			for(int i= 0; i< _noOfLogsInRAM; i++)
-			{
-				_logBuf[i+ _index]= ulLogsInRAM[i];
-			}
-		}
-
-		/* fetch the logs from eeprom*/
-		pM95M01ReadTrx->dataPtr= (uint8_t *) _logBuf;
-		pM95M01ReadTrx->dataLen= (uint16_t)(_logCount- _noOfLogsInRAM)* sizeof(DEVICELOG_Log_t);
-		pM95M01ReadTrx->dataAddress= (_logIndex* sizeof(DEVICELOG_Log_t));
-
-	    return M95M01_Enqueue(_trx );
-	}
-	else/* all logs still in RAM */
-	{
-		for(int i= 0; i< _logCount; i++)
-		{
-			_logBuf[i]= ulLogsInRAM[(_logIndex- ulLogsInEEPROMCeilingIndex)+ i];
-		}
-
-		pM95M01ReadTrx->status= M95M01_STATUS_SUCCESS;
-		pM95M01ReadTrx->transactionInProgress= false;
-		pM95M01ReadTrx->transactionCompleted= true;
-
-		return SUCCESS;
-	}
+    return M95M01_Enqueue(_trx );
 }
 
 void DEVICELOG_EnablePeriodicLog(bool _enable)
@@ -243,10 +210,12 @@ void DEVICELOG_StartLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmS
 
 static void DEVICELOG_PeriodicLogTask(void)
 {
-	if(RTCALARM_A_GetTick()>= ulNextTick)
+	if(RTCALARM_A_GetTick()< ulNextTick)
 	{
 		return;
 	}
+
+	DBG_Print("DEVICELOG_PeriodicLog.\r\n");
 
 	if(true== bWaitForStartTick)
 	{

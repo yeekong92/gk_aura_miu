@@ -50,14 +50,14 @@ typedef struct __attribute__((aligned(4)))
 
 #define DEVICELOG_CFG_EEPROM_TIMEOUT 		1000
 
-#define DEVICELOG_CFG_MAX_RETRY_COUNT		0x02 /*try 3 times*/
-#define DEVICELOG_CFG_MAX_LOGS_IN_RAM  		1//(M95M01_CFG_PAGE_SIZE/ sizeof(DEVICELOG_Log_t)) /*for now calculate in such away that total bytes not exceed 256*/
-#define DEVICELOG_CFG_MAX_LOGS_IN_RAM_SIZE	(DEVICELOG_CFG_MAX_LOGS_IN_RAM* sizeof(DEVICELOG_Log_t))
+#define DEVICELOG_CFG_MAX_RETRY_COUNT		0x03 /*try 3 times*/
+#define DEVICELOG_CFG_WRITE_BUFF_SIZE		(1* sizeof(DEVICELOG_Log_t))
 #define DEVICELOG_CFG_MAX_LOGS_IN_EEPROM	(M95M01_CFG_PARTITION_1_SIZE/ sizeof(DEVICELOG_Log_t))
 
-void DEVICELOG_Write_Callback(void);
+void DEVICELOG_AppWrite_Callback(void);
 ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log);
-ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf);
+ErrorStatus DEVICELOG_WriteLogs(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log[], uint16_t _logCount);
+ErrorStatus DEVICELOG_ReadLogs(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf);
 void DEVICELOG_EnablePeriodicLog(bool _enable);
 void DEVICELOG_EnableTamperLog(bool _enable);
 void DEVICELOG_StartLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime);

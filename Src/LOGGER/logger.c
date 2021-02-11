@@ -163,16 +163,16 @@ ErrorStatus LOGGER_Test(void)
 {
 	/*call this only once before program start to check eeprom*/
 	LOGGER_Transaction_t _trx;
-	uint8_t _logBufferDefault[sizeof(DEVICELOG_Log_t)];
-	uint8_t _logBufferWrite[sizeof(DEVICELOG_Log_t)];
-	uint8_t _logBufferRead[sizeof(DEVICELOG_Log_t)];
+	uint8_t _logBufferDefault[1* sizeof(DEVICELOG_Log_t)];
+	uint8_t _logBufferWrite[1* sizeof(DEVICELOG_Log_t)];
+	uint8_t _logBufferRead[1* sizeof(DEVICELOG_Log_t)];
 	uint32_t _logsInEEPROMCeilingIndex= config.log.device.logsInEEPROMCeilingIndex;
 
 	config.log.device.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
 
 	/*1. read default data*/
 	_trx.logIndex= 0;
-	_trx.logCount= 1;
+	_trx.logCount= sizeof(_logBufferDefault)/ sizeof(DEVICELOG_Log_t);
 	_trx.transactionType= 	TRANSACTION_TYPE_DEVICELOG_READ;
 	_trx.logBuffer= 			_logBufferDefault;
 	_trx.TransactionCompletedCb= NULL;
@@ -240,19 +240,16 @@ void LOGGER_Init(void)
 
 	DEVICELOG_EnablePeriodicLog(true);
 	DEVICELOG_EnableTamperLog(true);
-	//DEVICELOG_StartLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime);
+
+	RTC_AlarmStartMarker_t _startTime= {.second= 0, .minute= 0, .hour= 0x12, .date= 0x11};
+	DEVICELOG_StartLog(Second, 30, _startTime);
 }
 
 void LOGGER_Task(void)
 {
 	DEVICELOG_Task();
 
-//	if(true== eM95M01Trx.transactionInProgress)
-//	{
-//		M95M01_Transaction();
-//	}
-//	else
-		if(true== eM95M01Trx.transactionCompleted)
+	if(true== eM95M01Trx.transactionCompleted)
 	{
 		if(true== eCurrentLoggerTrx->transactionInProgress)
 		{
@@ -269,7 +266,7 @@ void LOGGER_Task(void)
     	switch(eCurrentLoggerTrx->transactionType)
     	{
 			case TRANSACTION_TYPE_DEVICELOG_WRITE:
-				if(ERROR== DEVICELOG_WriteLog(&eM95M01Trx, *((DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer))))
+				if(ERROR== DEVICELOG_WriteLogs(&eM95M01Trx, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer) , eCurrentLoggerTrx->logCount))
 				{
 					LOGGER_EndTransaction(false);
 					break;
@@ -278,7 +275,7 @@ void LOGGER_Task(void)
 				break;
 
 			case TRANSACTION_TYPE_DEVICELOG_READ:
-				if(ERROR== DEVICELOG_ReadLog(&eM95M01Trx, eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer)))
+				if(ERROR== DEVICELOG_ReadLogs(&eM95M01Trx, eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer)))
 				{
 					LOGGER_EndTransaction(false);
 					break;
