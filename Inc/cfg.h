@@ -10,6 +10,8 @@
 
 #include "main.h"
 #include "pulsecntr.h"
+#include "devicelog.h"
+#include "radiolog.h"
 
 #define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_CONFIG_SECTOR_SIZE			(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -171,29 +173,32 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
-	RTC_TickType_t tickType;
-	RTC_AlarmStartMarker_t tickMarker;
-	uint32_t logTickValue;
-	uint32_t nextLogTick;
+
 	struct
 	{
-		uint32_t currIndex;
-		uint32_t currentEEPROMAddress;
-		uint16_t logsInRamCount;
-		uint32_t logsInEEPROMFloorIndex;
-		uint32_t logsInEEPROMCeilingIndex;
+		bool contextSaved;
+		bool logConfigured;
+		bool deviceLogEnabled;
+		bool tamperLogEnabled;
+		RTC_TickType_t tickType;
+		RTC_AlarmStartMarker_t tickMarker;
+		uint32_t tickSize;
+		DEVICELOG_Rte_t rte;
 	}device;
+
 	struct
 	{
-		uint32_t currIndex;
-		uint32_t currentEEPROMAddress;
-		uint16_t logsInRamCount;
-		uint32_t logsInEEPROMFloorIndex;
-		uint32_t logsInEEPROMCeilingIndex;
+		bool contextSaved;
+		bool logEnabled;
+		struct
+		{
+			uint32_t currentEEPROMAddress;
+			uint32_t logsInEEPROMFloorIndex;
+			uint32_t logsInEEPROMCeilingIndex;
+			uint32_t logCount;
+		}rte;
 	}radio;
-	bool logIsConfigured;
-	bool contextSaved;
-	bool enableAdHocMeterAlarm;/*immedietly log when alarm detected*/
+
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Log_t;

@@ -15,6 +15,18 @@
 /*NOTE: Bare in mind our strategy of implementing eeprom is to write page by page basis, cos page write(256 bytes) is equal to byte write which is 5ms.
  * Thus, before writing to eeprom, the logger(both Meter/Radio logs) has to accumulate 256 bytes in RAM first.
  * As a result, log size has to be divisible by 256(1, 2, 4, 8, 16, 32, 64, 128, 256)*/
+
+typedef struct
+{
+	uint32_t nextTick;
+	uint32_t currentEEPROMAddress;
+	uint32_t logsInEEPROMFloorIndex;
+	uint32_t logsInEEPROMCeilingIndex;
+	uint32_t logCount;
+	uint32_t periodicLogCount;
+	uint32_t tamperLogCount;
+}DEVICELOG_Rte_t;
+
 typedef struct __attribute__((aligned(4)))
 {
 	uint8_t hours;

@@ -25,10 +25,10 @@ static bool bTamperLogEnabled= false;
 static uint8_t ucPrevStatusCode;
 static bool bWaitForStartTick= true;
 
-static uint32_t ulNextTick= 1;
-static uint32_t ulTickSize= 1;
 static RTC_TickType_t eTickType= Hour;
 static RTC_AlarmStartMarker_t eStartTime;
+static uint32_t ulTickSize= 1;
+static uint32_t ulNextTick= 1;
 static uint32_t ulLogCount= 0;
 static uint32_t ulPeriodicLogCount= 0;
 static uint32_t ulTamperLogCount= 0;
@@ -37,7 +37,8 @@ static uint32_t ulLogsInEEPROMCeilingIndex= 0;
 static uint32_t ulLogsInEEPROMFloorIndex= 0;
 static uint32_t ulCurrentEEPROMAddress= 0;
 
-DEVICELOG_Log_t	 		eDeviceLog;
+DEVICELOG_Log_t	eDeviceLog;
+static DEVICELOG_Rte_t *pRte;
 
 
 static M95M01_Transaction_t		eNoTrx= {
@@ -259,6 +260,7 @@ static void DEVICELOG_TamperLogTask(void)
 
 void DEVICELOG_Init(void)
 {
+	pRte= &config.log.device.rte;
 	M95M01_Init();
 	RTCALARM_Init();
 }

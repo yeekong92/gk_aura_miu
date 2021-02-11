@@ -22,27 +22,27 @@ bool bLoggerIsFunctional= false;
 
 void LOGGERUTIL_RefactorSecondsTick(uint32_t _secondsTick)
 {
-	//TODO: month is not constant, how to support month?
-	if(0== (_secondsTick% (60* 60* 24)))/*day*/
-	{
-		config.log.tickType= Day;
-		config.log.logTickValue= (_secondsTick/ (60* 60* 24));
-	}
-	else if(0== (_secondsTick% (60* 60)))/*hour*/
-	{
-		config.log.tickType= Hour;
-		config.log.logTickValue= (_secondsTick/ (60* 60));
-	}
-	else if(0== (_secondsTick% (60)))/*minute*/
-	{
-		config.log.tickType= Minute;
-		config.log.logTickValue= (_secondsTick/ 60);
-	}
-	else
-	{
-		config.log.tickType= Second;
-		config.log.logTickValue= _secondsTick;/*not quantifiable but other units, use seconds*/
-	}
+//	//TODO: month is not constant, how to support month?
+//	if(0== (_secondsTick% (60* 60* 24)))/*day*/
+//	{
+//		config.log.tickType= Day;
+//		config.log.logTickValue= (_secondsTick/ (60* 60* 24));
+//	}
+//	else if(0== (_secondsTick% (60* 60)))/*hour*/
+//	{
+//		config.log.tickType= Hour;
+//		config.log.logTickValue= (_secondsTick/ (60* 60));
+//	}
+//	else if(0== (_secondsTick% (60)))/*minute*/
+//	{
+//		config.log.tickType= Minute;
+//		config.log.logTickValue= (_secondsTick/ 60);
+//	}
+//	else
+//	{
+//		config.log.tickType= Second;
+//		config.log.logTickValue= _secondsTick;/*not quantifiable but other units, use seconds*/
+//	}
 }
 
 uint32_t LOGGERUTIL_TickInSeconds(RTC_TickType_t _tickType, uint32_t _tickValue)
@@ -66,75 +66,75 @@ uint32_t LOGGERUTIL_TickInSeconds(RTC_TickType_t _tickType, uint32_t _tickValue)
 
 void LOGGERUTIL_ConfigureLogTickStart(bool _startNow, bool _contextSaved)
 {
-	if(true== _contextSaved)
-	{
-		/*typically case after reboot/bank switched(context is saved*/
-		RTCALARM_A_Enable(config.log.tickType, config.log.tickMarker);
-		config.log.nextLogTick= RTCALARM_A_GetTick()+ 0x01;/*start immediately*/
-		bWaitForStartTick= false;
-	}
-	else
-	{
-		if(
-			(true== _startNow)
-			||(
-				(0xFF== config.log.tickMarker.date)&& (0xFF== config.log.tickMarker.hour)
-				&&(0xFF== config.log.tickMarker.minute)&& (0xFF== config.log.tickMarker.second)
-			  )
-		  )
-		{
-			RTC_DateTime_GetBCD(
-					&(config.log.tickMarker.date),
-					NULL,
-					NULL,
-					&(config.log.tickMarker.hour),
-					&(config.log.tickMarker.minute),
-					&(config.log.tickMarker.second)
-					);
-			RTCALARM_A_Enable(config.log.tickType, config.log.tickMarker);
-
-			config.log.nextLogTick= RTCALARM_A_GetTick()+ 0x01;/*start immediately*/
-			bWaitForStartTick= false;
-		}
-		else
-		{
-			if((0xFF== config.log.tickMarker.minute)&& (0xFF== config.log.tickMarker.hour)&& (0xFF== config.log.tickMarker.date))
-			{
-				RTCALARM_A_Enable(Minute, config.log.tickMarker);/*use Minute to wait for /ss start datetime.*/
-			}
-			else if((0xFF== config.log.tickMarker.hour)&& (0xFF== config.log.tickMarker.date))
-			{
-				RTCALARM_A_Enable(Hour, config.log.tickMarker);/*use Hour to wait for mm/ss start datetime.*/
-			}
-			else if(0xFF== config.log.tickMarker.date)
-			{
-				RTCALARM_A_Enable(Day, config.log.tickMarker);/*use Day to wait for hh/mm/ss start datetime.*/
-			}
-			else
-			{
-				RTCALARM_A_Enable(Month, config.log.tickMarker);/*use Month to wait for dd hh/mm/ss start datetime.*/
-			}
-			config.log.nextLogTick= RTCALARM_A_GetTick()+ 0x01;
-			bWaitForStartTick= true;
-		}
-	}
-
-	config.log.logIsConfigured= true;
+//	if(true== _contextSaved)
+//	{
+//		/*typically case after reboot/bank switched(context is saved*/
+//		RTCALARM_A_Enable(config.log.tickType, config.log.tickMarker);
+//		config.log.nextLogTick= RTCALARM_A_GetTick()+ 0x01;/*start immediately*/
+//		bWaitForStartTick= false;
+//	}
+//	else
+//	{
+//		if(
+//			(true== _startNow)
+//			||(
+//				(0xFF== config.log.tickMarker.date)&& (0xFF== config.log.tickMarker.hour)
+//				&&(0xFF== config.log.tickMarker.minute)&& (0xFF== config.log.tickMarker.second)
+//			  )
+//		  )
+//		{
+//			RTC_DateTime_GetBCD(
+//					&(config.log.tickMarker.date),
+//					NULL,
+//					NULL,
+//					&(config.log.tickMarker.hour),
+//					&(config.log.tickMarker.minute),
+//					&(config.log.tickMarker.second)
+//					);
+//			RTCALARM_A_Enable(config.log.tickType, config.log.tickMarker);
+//
+//			config.log.nextLogTick= RTCALARM_A_GetTick()+ 0x01;/*start immediately*/
+//			bWaitForStartTick= false;
+//		}
+//		else
+//		{
+//			if((0xFF== config.log.tickMarker.minute)&& (0xFF== config.log.tickMarker.hour)&& (0xFF== config.log.tickMarker.date))
+//			{
+//				RTCALARM_A_Enable(Minute, config.log.tickMarker);/*use Minute to wait for /ss start datetime.*/
+//			}
+//			else if((0xFF== config.log.tickMarker.hour)&& (0xFF== config.log.tickMarker.date))
+//			{
+//				RTCALARM_A_Enable(Hour, config.log.tickMarker);/*use Hour to wait for mm/ss start datetime.*/
+//			}
+//			else if(0xFF== config.log.tickMarker.date)
+//			{
+//				RTCALARM_A_Enable(Day, config.log.tickMarker);/*use Day to wait for hh/mm/ss start datetime.*/
+//			}
+//			else
+//			{
+//				RTCALARM_A_Enable(Month, config.log.tickMarker);/*use Month to wait for dd hh/mm/ss start datetime.*/
+//			}
+//			config.log.nextLogTick= RTCALARM_A_GetTick()+ 0x01;
+//			bWaitForStartTick= true;
+//		}
+//	}
+//
+//	config.log.logIsConfigured= true;
 }
 
 bool LOGGERUTIL_LogIsConfigured(void)
 {
-	return config.log.logIsConfigured;
+	return 1;//config.log.logIsConfigured;
 }
 
 RTC_TickType_t LOGGERUTIL_GetLogTickType(void)
 {
-	return config.log.tickType;
+	return 1;//config.log.tickType;
 }
 
 uint32_t LOGGERUTIL_GetLogTickValue(void)
 {
-	return config.log.logTickValue;
+	return 1;//config.log.logTickValue;
 }
 
 bool LOGGERUTIL_GetWaitForStartTickFlag(void)

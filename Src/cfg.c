@@ -85,23 +85,23 @@ Config_t config= {
 		//.log.tickMarker.hour= 0x01,//format is BCD !
 		//.log.tickMarker.date= 0x01,//format is BCD !
 		//.log.logTickValue= LOG_TICKVALUE,//how many tick per log
-		.log.nextLogTick= 0x00,//start log from exact time
+		//.log.nextLogTick= 0x00,//start log from exact time
 
-		.log.device.currIndex= 0,// 8192,
-		.log.device.currentEEPROMAddress= 0,
-		.log.device.logsInRamCount= 0,
-		.log.device.logsInEEPROMFloorIndex= 0,
-		.log.device.logsInEEPROMCeilingIndex= 0,
+		//.log.device.currIndex= 0,// 8192,
+		//.log.device.currentEEPROMAddress= 0,
+		//.log.device.logsInRamCount= 0,
+		//.log.device.logsInEEPROMFloorIndex= 0,
+		//.log.device.logsInEEPROMCeilingIndex= 0,
 
-		.log.radio.currIndex= 0,// 8192,
-		.log.radio.currentEEPROMAddress= 0,
-		.log.radio.logsInRamCount= 0,
-		.log.radio.logsInEEPROMFloorIndex= 0,
-		.log.radio.logsInEEPROMCeilingIndex= 0,
+		//.log.radio.currIndex= 0,// 8192,
+		//.log.radio.currentEEPROMAddress= 0,
+		//.log.radio.logsInRamCount= 0,
+		//.log.radio.logsInEEPROMFloorIndex= 0,
+		//.log.radio.logsInEEPROMCeilingIndex= 0,
 
-		.log.logIsConfigured= false,
-		.log.contextSaved= false,
-		.log.enableAdHocMeterAlarm= false,
+		//.log.logIsConfigured= false,
+		//.log.contextSaved= false,
+		//.log.enableAdHocMeterAlarm= false,
 
 		//.nbiot.exchangeType = 1,//DEFAULT_TRANSACTION_TYPE,
 		.nbiot.transmissionTickValue= 8192,//DEFAULT_TRANSMISSION_TICK,//8192,

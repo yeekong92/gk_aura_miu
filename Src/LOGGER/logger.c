@@ -166,9 +166,9 @@ ErrorStatus LOGGER_Test(void)
 	uint8_t _logBufferDefault[1* sizeof(DEVICELOG_Log_t)];
 	uint8_t _logBufferWrite[1* sizeof(DEVICELOG_Log_t)];
 	uint8_t _logBufferRead[1* sizeof(DEVICELOG_Log_t)];
-	uint32_t _logsInEEPROMCeilingIndex= config.log.device.logsInEEPROMCeilingIndex;
+	uint32_t _logsInEEPROMCeilingIndex= config.log.device.rte.logsInEEPROMCeilingIndex;
 
-	config.log.device.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
+	config.log.device.rte.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
 
 	/*1. read default data*/
 	_trx.logIndex= 0;
@@ -204,7 +204,7 @@ ErrorStatus LOGGER_Test(void)
 	{
 		if(_logBufferRead[i]!= _logBufferWrite[i])
 		{
-			config.log.device.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+			config.log.device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 			DBG_Print("LOGGER_Test_ERROR. \r\n");
 			return ERROR;
 		}
@@ -219,7 +219,7 @@ ErrorStatus LOGGER_Test(void)
 		LOGGER_Task();/*sue me for doing this here :p*/
 	}
 
-	config.log.device.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+	config.log.device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 
 	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 	return SUCCESS;

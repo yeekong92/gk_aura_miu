@@ -159,8 +159,8 @@ void UTILI_HexStringToBytes(uint8_t *_bytes, char *_hexStr, uint16_t _len)
 
 void UTILI_usDelay(uint32_t _value)
 {
-	uint32_t _multiplier= SystemCoreClock/ (1000000);/*assuming clock in Mhz range*/
-	uint32_t _waitLoop= _value* _multiplier;
+	__IO uint32_t _multiplier= SystemCoreClock/ (1000000);/*assuming clock in Mhz range*/
+	__IO uint32_t _waitLoop= _value* _multiplier;
 
 	while(_waitLoop!= 0)
 	{
