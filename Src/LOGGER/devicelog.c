@@ -61,8 +61,8 @@ static M95M01_Transaction_t		eNoTrx= {
 M95M01_Transaction_t 	eM95M01AppTrx= {   		.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
 												.retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT,
 												.TransactionCompletedCb= DEVICELOG_Write_Callback};
-M95M01_Transaction_t 	*pM95M01WriteTrx;
-M95M01_Transaction_t 	*pM95M01ReadTrx;
+M95M01_Transaction_t 	*pM95M01WriteTrx= &eNoTrx;
+M95M01_Transaction_t 	*pM95M01ReadTrx= &eNoTrx;
 
 static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
@@ -96,13 +96,17 @@ void DEVICELOG_Write_Callback(void)
 
 ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log)
 {
-	if(true== pM95M01WriteTrx->transactionInProgress)
+
+	if(
+		(true== pM95M01WriteTrx->transactionInProgress)
+		||(true== pM95M01WriteTrx->transactionInQueue)
+	)
 	{
 		return ERROR;
 	}
 
 	pM95M01WriteTrx= _trx;
-	pM95M01WriteTrx->type= M95M01_TYPE_READ;
+	pM95M01WriteTrx->type= M95M01_TYPE_WRITE;
 	pM95M01WriteTrx->partition= M95M01_PARTITION_DEVICELOG;
 
 	ulLogsInRAM[ulLogsInRamCount++]= _log;
@@ -128,7 +132,10 @@ ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log)
 
 ErrorStatus DEVICELOG_ReadLog(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf)
 {
-	if(true== pM95M01ReadTrx->transactionInProgress)
+	if(
+		(true== pM95M01ReadTrx->transactionInProgress)
+		||(true== pM95M01ReadTrx->transactionInQueue)
+	)
 	{
 		return ERROR;
 	}
@@ -301,8 +308,10 @@ void DEVICELOG_Task(void)
 
 	if(
 		(true== pM95M01WriteTrx->transactionInProgress)
+		||(true== pM95M01WriteTrx->transactionInQueue)
 		||(true== pM95M01ReadTrx->transactionInProgress)
-		)
+		||(true== pM95M01ReadTrx->transactionInQueue)
+	)
 	{
 		M95M01_Transaction();
 
@@ -324,8 +333,10 @@ uint8_t DEVICELOG_TaskState(void)
 {
 	if(
 		(true== pM95M01WriteTrx->transactionInProgress)
+		||(true== pM95M01WriteTrx->transactionInQueue)
 		||(true== pM95M01ReadTrx->transactionInProgress)
-		)
+		||(true== pM95M01ReadTrx->transactionInQueue)
+	)
 	{
 		return M95M01_TransactionState();
 	}

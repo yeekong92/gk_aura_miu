@@ -66,11 +66,11 @@ ErrorStatus M95M01_Enqueue(M95M01_Transaction_t *_task)
 		_task->transactionCompleted= false;
     	if(M95M01_TYPE_WRITE== eCurrentM95m01Trx->type)
     	{
-			eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+    		_task->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
     	}
     	else
     	{
-    		eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_1;
+    		_task->state.read= M95M01_READ_STATE_READ_DATA_1;
     	}
 
 		eM95m01TrxQueue[(ucM95m01TrxDequeueIndex+ ucM95m01TrxQueueDepth)% M95M01_CFG_MAX_TRX_QUEUE]= _task;
@@ -88,6 +88,8 @@ M95M01_Transaction_t *M95M01_Dequeue(void)
 	{
 		_task= eM95m01TrxQueue[ucM95m01TrxDequeueIndex];
 		_task->transactionInQueue= false;
+		_task->transactionInProgress= true;
+		_task->transactionCompleted= false;
 		ucM95m01TrxQueueDepth--;
 		ucM95m01TrxDequeueIndex= (ucM95m01TrxDequeueIndex+ 1)% M95M01_CFG_MAX_TRX_QUEUE;
 	}
@@ -275,8 +277,6 @@ static void M95M01_Transaction_Write(void)
 
         case M95M01_WRITE_STATE_READ_RDSR_REGISTER:
         	eCurrentM95m01Trx->status= M95M01_STATUS_BUSY;
-        	eCurrentM95m01Trx->transactionInProgress= true;
-        	eCurrentM95m01Trx->transactionCompleted= false;
 
             if(SUCCESS== M95M01_TxRxCmd(M95M01_CMD_RDSR, eCurrentM95m01Trx->timeout))
             {
@@ -534,6 +534,7 @@ static void M95M01_Transaction_Write(void)
         	if(0== uwDataLen)
         	{
                 eCurrentM95m01Trx->status= M95M01_STATUS_SUCCESS;
+                eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
             	eCurrentM95m01Trx->transactionInProgress= false;
             	eCurrentM95m01Trx->transactionCompleted= true;
 
@@ -565,8 +566,6 @@ static void M95M01_Transaction_Read(void)
 
         case M95M01_READ_STATE_READ_DATA_1:
         	eCurrentM95m01Trx->status= M95M01_STATUS_BUSY;
-        	eCurrentM95m01Trx->transactionInProgress= true;
-        	eCurrentM95m01Trx->transactionCompleted= false;
 
     		pucDataPtr= eCurrentM95m01Trx->dataPtr;/*this will be incremented if there is iteration*/
     		ulDataAddress= eCurrentM95m01Trx->dataAddress;
@@ -631,6 +630,7 @@ static void M95M01_Transaction_Read(void)
         	if(0== uwDataLen)
         	{
                 eCurrentM95m01Trx->status= M95M01_STATUS_SUCCESS;
+                eCurrentM95m01Trx->state.read= M95M01_READ_STATE_IDLE;
             	eCurrentM95m01Trx->transactionInProgress= false;
             	eCurrentM95m01Trx->transactionCompleted= true;
 

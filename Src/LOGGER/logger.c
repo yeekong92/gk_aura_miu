@@ -247,14 +247,16 @@ void LOGGER_Task(void)
 {
 	DEVICELOG_Task();
 
-	if(true== eM95M01Trx.transactionInProgress)
-	{
-		M95M01_Transaction();
-	}
-	else if(true== eM95M01Trx.transactionCompleted)
+//	if(true== eM95M01Trx.transactionInProgress)
+//	{
+//		M95M01_Transaction();
+//	}
+//	else
+		if(true== eM95M01Trx.transactionCompleted)
 	{
 		if(true== eCurrentLoggerTrx->transactionInProgress)
 		{
+			eM95M01Trx.transactionCompleted= false;
 			LOGGER_EndTransaction((eM95M01Trx.status== M95M01_STATUS_SUCCESS)? true: false);
 		}
 	}
