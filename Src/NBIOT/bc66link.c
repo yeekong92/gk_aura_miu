@@ -5,9 +5,9 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#include <bc66link.h>
-#include <bc66phy.h>
 #include "common.h"
+#include "bc66link.h"
+#include "bc66phy.h"
 #include "batterysensor.h"
 
 static void BC66LINK_SetTimeout(uint16_t _seconds);

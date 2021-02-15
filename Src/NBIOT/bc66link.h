@@ -179,6 +179,19 @@ typedef struct
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
 
+extern const char *rx_reset[];
+extern const char *rx_resetFull[];
+extern const char *rx_reboot_part0[];
+extern const char *rx_reboot_part1[];
+extern const char *rx_reboot_part2[];
+extern const char *rx_EchoATE0[];
+extern const char *rx_ATI[];
+extern const char *rx_EchoOK[];
+extern const char *rx_OK[];
+extern const char *socket_OK[];
+extern const char *socketRx_OK[];
+extern const char *rx_CIMI[];
+extern const char *rx_CGMR[];
 
 void BC66LINK_Init(void);
 void BC66LINK_Task(void);

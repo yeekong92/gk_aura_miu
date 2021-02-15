@@ -5,8 +5,8 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#include <bc66link.h>
 #include "common.h"
+#include "bc66link.h"
 #include "ioctrl.h"
 #include "pulsecntr.h"
 #include "logger.h"
