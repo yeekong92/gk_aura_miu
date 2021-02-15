@@ -25,7 +25,7 @@ static BC66LINK_Transaction_t *eCurrentTrx= &eNoTrx;
 static uint8_t 						ucTrxQueueDepth= 0;
 static uint8_t 						ucTrxDequeueIndex= 0;
 __IO char pucBuffer[BC66LINK_CFG_BUF_SIZE];
-BC66LINK_t sBC66Link={
+BCc66LINK_t sBC66Link={
 							.enable= true,
 						};
 

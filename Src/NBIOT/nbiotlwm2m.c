@@ -27,8 +27,9 @@ void NBLWM2M_Init(void)
 	BC66LINK_Init();
 }
 
-void NBLWM2M_LowLevelTask(void)
+void NBLWM2M_Task(void)
 {
+	sBC66Link.state;
 	switch(eJob.state)
 	{
 		case 30:/*config LwM2M*/
@@ -84,11 +85,6 @@ void NBLWM2M_LowLevelTask(void)
 			MGT_FailureHandler();
 			break;
 	}
-}
-
-void NBLWM2M_Task(void)
-{
-
 }
 
 uint8_t NBLWM2M_TaskState(void)

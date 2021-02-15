@@ -179,6 +179,8 @@ typedef struct
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
 
+extern BC66LINK_t sBC66Link;
+
 extern const char *rx_reset[];
 extern const char *rx_resetFull[];
 extern const char *rx_reboot_part0[];
