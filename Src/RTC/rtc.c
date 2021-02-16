@@ -24,13 +24,13 @@ static void RTC_Disable(void)
 
 void RTC_Init(void)
 {
-	static bool _isInit= false;
+	static bool _isInitialized= false;
 
-	if(true== _isInit)
+	if(true== _isInitialized)
 	{
 		return;
 	}
-	_isInit= true;
+	_isInitialized= true;
 
 	LL_RTC_InitTypeDef RTC_InitStruct;
 	LL_RTC_TimeTypeDef RTC_TimeStruct;

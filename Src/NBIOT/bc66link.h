@@ -179,6 +179,50 @@ typedef struct
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
 
+typedef struct
+{
+	bool enable;
+	uint16_t state;
+	const char* coapIPURL;
+	const char* coapPort;
+	const char* urn;
+	bool useCOAPS;
+	const char* COAPSKey;
+}BC66LINK_COAP_Transaction_t;
+
+typedef struct
+{
+	bool useCOAPS;
+	const char* COAPSKey;
+}BC66LINK_LWM2M_Register;
+
+
+typedef struct
+{
+
+
+}BC66LINK_LWM2M_Reporting;
+
+typedef struct
+{
+	bool enable;
+	uint16_t state;
+	const char* coapIPURL;
+	const char* coapPort;
+	const char* urn;
+	union
+	{
+		BC66LINK_LWM2M_Register coap;
+		BC66LINK_LWM2M_Reporting lwm2m;
+	};
+}BC66LINK_LWM2M_Transaction_t;
+
+typedef union
+{
+	BC66LINK_COAP_Transaction_t coap;
+	BC66LINK_LWM2M_Transaction_t lwm2m;
+}BC66LINK_Transaction_States;
+
 extern BC66LINK_t sBC66Link;
 
 extern const char *rx_reset[];
