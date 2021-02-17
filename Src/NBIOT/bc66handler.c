@@ -92,7 +92,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			{
 				char* _paramString = _URCMsg+ strlen("+CEREG:");
 				char* _marker;
-				_sBC66Link->status.cereg.regStatus= (BC66LINK_NetworkRegType)strtol(_paramString, &_marker, 10);
+				_sBC66Link->status.cereg.regStatus= (BC66LINK_Network_t)strtol(_paramString, &_marker, 10);
 				_sBC66Link->status.cereg.trackingAreaCode= strtol(_marker+ 1, &_marker, 16);
 				_sBC66Link->status.cereg.cellId= strtol(_marker+ 1, &_marker, 16);
 				_sBC66Link->status.cereg.accessTechnology= strtol(_marker+ 1, &_marker, 10);
@@ -435,7 +435,7 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 
 		}
 		BC66LINK_SaveContext();/*save previous tx/rx time*/
-		_sBC66Link->state= RESET_STATE;
+		_sBC66Link->state= BC66LINK_STATE_RESET;
 		BC66PHY_ResetJob();
 	}
 }

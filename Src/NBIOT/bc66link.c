@@ -14,6 +14,9 @@
 static void BC66LINK_SetTimeout(uint16_t _seconds);
 static bool BC66LINK_IsTimeout(void);
 
+void BC66LINK_ProcessRequest(void);
+void BC66LINK_LWM2M_Register(void *_param);
+
 static BC66LINK_Transaction_t	eNoTrx= {
 											.txBuffer= NULL,
 											.rxBuffer= NULL,
@@ -94,7 +97,7 @@ BC66LINK_Transaction_t *BC66LINK_Dequeue(void)
 void BC66LINK_StatusInit(void)
 {
 	/*enable is init one time only when declared.*///sBC66Link.enable= false;
-	sBC66Link.state= RESET_STATE;
+	sBC66Link.state= BC66LINK_STATE_RESET;
 	sBC66Link.status.ufotas01Received= false;
 	sBC66Link.status.isWaitingForUfotas01= false;
 	sBC66Link.status.cgpaddrCnt= 0;
@@ -116,7 +119,7 @@ void BC66LINK_StatusInit(void)
 	sBC66Link.status.eDrx.provided= 0;
 	sBC66Link.status.eDrx.pagingTime= 0;
 
-	sBC66Link.status.cereg.regStatus= Network_Not_Registered;
+	sBC66Link.status.cereg.regStatus= BC66LINK_NETWORK_UNREGISTERED;
 	sBC66Link.status.cereg.trackingAreaCode= 0;
 	sBC66Link.status.cereg.cellId= 0;
 	sBC66Link.status.cereg.accessTechnology= 0;
@@ -184,8 +187,8 @@ bool BC66LINK_NetworkIsRegistered(void)
 {
 	return (
 			(
-				(Network_Registered_Home== sBC66Link.status.cereg.regStatus)
-				|| (Network_Registered_Roaming== sBC66Link.status.cereg.regStatus)
+				(BC66LINK_NETWORK_REGISTERED_AS_HOME== sBC66Link.status.cereg.regStatus)
+				|| (BC66LINK_NETWORK_REGISTERED_AS_ROAMING== sBC66Link.status.cereg.regStatus)
 			)
 			&&(true== BC66LINK_NetworkIsAvailable())
 			)? true: false;
@@ -194,7 +197,7 @@ bool BC66LINK_NetworkIsRegistered(void)
 bool BC66LINK_TransmissionIsReady(void)
 {
 	return (
-			(WAIT_FOR_REQUEST_STATE== sBC66Link.state)
+			(BC66LINK_STATE_WAIT_FOR_REQUEST== sBC66Link.state)
 			&&(true== BC66LINK_NetworkIsRegistered())
 			)? true: false;
 }
@@ -226,7 +229,7 @@ void BC66LINK_Task(void)
 
 	switch(sBC66Link.state)
 	{
-		case RESET_STATE:
+		case BC66LINK_STATE_RESET:
 			BC66LINK_StatusInit();
 			BC66PHY_PrepareRx();//receive interrupt
 			BC66PHY_PowerUp();
@@ -237,7 +240,7 @@ void BC66LINK_Task(void)
 			sBC66Link.state= 0;
 			break;
 
-		case 0:
+		case BC66LINK_STATE_SET_BAUDRATE:
 			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			if(9600== _baudrateToSet)
 			{
@@ -247,10 +250,10 @@ void BC66LINK_Task(void)
 			{
 				BC66PHY_TxRxJob("AT+IPR=115200\r\n", 1, rx_EchoOK, 2, 1);
 			}
-			sBC66Link.state= 1;
+			sBC66Link.state= BC66LINK_STATE_DISABLE_ECHO;
 			break;
 
-		case 1:
+		case BC66LINK_STATE_DISABLE_ECHO:
 			if(BC66PHY_STATUS_SUCCESS!= BC66PHY_GetJobStatus())
 			{
 				if(9600== LPUART1_GetBaudrate())
@@ -261,7 +264,7 @@ void BC66LINK_Task(void)
 				{
 					BC66PHY_InitBaudrate(9600);
 				}
-				sBC66Link.state= RESET_STATE;
+				sBC66Link.state= BC66LINK_STATE_RESET;
 			}
 			else
 			{
@@ -271,89 +274,89 @@ void BC66LINK_Task(void)
 				}
 				MGT_Delay(300);/*need some delay for baud change i guess*/
 				BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
-				sBC66Link.state= 0xFF01;
+				sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;
 			}
 			break;
 
-		case 0xFF01:
+		case BC66LINK_STATE_ENABLE_ERROR_REPORTING:
 			BC66PHY_TxRxJob("AT+CMEE=2\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
-			sBC66Link.state= 2;
+			sBC66Link.state= BC66LINK_STATE_GET_PRODUCT_INFO;
 			break;
 
-		case 2:
+		case BC66LINK_STATE_GET_PRODUCT_INFO:
 			BC66PHY_TxRxJob2("ATI\r\n", 4, rx_ATI, 5, 2, (char *)sBC66Link.BC66Info);/*Display Product Identification Information*/
-			sBC66Link.state= 3;
+			sBC66Link.state= BC66LINK_STATE_GET_PRODUCT_SNO;
 			break;
 
-		case 3:
+		case BC66LINK_STATE_GET_PRODUCT_SNO:
 			BC66PHY_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
-			sBC66Link.state= 4;
+			sBC66Link.state= BC66LINK_STATE_SET_MIN_FUNCT;
 			break;
 
-		case 4:
+		case BC66LINK_STATE_SET_MIN_FUNCT:
 			BC66PHY_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
 			BC66PHY_Power_EnterPSM();
-			sBC66Link.state= 5;
+			sBC66Link.state= BC66LINK_STATE_SET_APN;
 			break;
 
-		case 5:
+		case BC66LINK_STATE_SET_APN:
 			tfp_sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
-			sBC66Link.state= 0xFF05;
+			sBC66Link.state= BC66LINK_STATE_SET_BAND_LIST;
 
-		case 0xFF05:
+		case BC66LINK_STATE_SET_BAND_LIST:
 			BC66PHY_TxRxJob("AT+QBANDSL=1,3,8,5,20\r\n", 1, rx_OK, 5, 2);/*Set B8,B5 and B20 as the preferred bands to be searched.*/
 			//BC66PHY_TxRxJob("AT+QBANDSL=1,1,8\r\n", 1, rx_OK, 5, 2);/*Set B8bas the preferred band to be searched.*/
-			sBC66Link.state= 6;
+			sBC66Link.state= BC66LINK_STATE_SOFT_RESET;
 			break;
 
-		case 6:
+		case BC66LINK_STATE_SOFT_RESET:
 			BC66PHY_TxRxJob("AT+QRST=1\r\n", 1, rx_reset, 5, 2);/*reset*/
-			sBC66Link.state= 7;
+			sBC66Link.state= BC66LINK_STATE_WAIT_SOFT_RESET;
 			break;
 
-		case 7:
+		case BC66LINK_STATE_WAIT_SOFT_RESET:
 			BC66PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay after reset*/
-			sBC66Link.state= 8;
+			sBC66Link.state= BC66LINK_STATE_DISABLE_ECHO_2;
 			break;
 
-		case 8:
+		case BC66LINK_STATE_DISABLE_ECHO_2:
 			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
-			sBC66Link.state= 0xFF08;
+			sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING_2;
 			break;
 
-		case 0xFF08:
+		case BC66LINK_STATE_ENABLE_ERROR_REPORTING_2:
 			BC66PHY_TxRxJob("AT+CMEE=2\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
-			sBC66Link.state= 9;
+			sBC66Link.state= BC66LINK_STATE_SET_NETWORK_LED;
 			break;
 
-		case 9:
+		case BC66LINK_STATE_SET_NETWORK_LED:
 			BC66PHY_TxRxJob("AT+QLEDMODE=1\r\n", 1, rx_OK, 5, 2);/*Configure the Network LED Patterns*/
-			sBC66Link.state= 10;
+			sBC66Link.state= BC66LINK_STATE_ENABLE_PSM_URC;
 			break;
 
-		case 10:
+		case BC66LINK_STATE_ENABLE_PSM_URC:
 			BC66PHY_TxRxJob("AT+QNBIOTEVENT=1,1\r\n", 1, rx_OK, 5, 2);/*Enable the indication of PSM event*/
-			sBC66Link.state= 11;
+			sBC66Link.state= BC66LINK_STATE_ENABLE_PDP_ADDRESS_URC;
 			break;
 
-		case 11:
+		case BC66LINK_STATE_ENABLE_PDP_ADDRESS_URC:
 			BC66PHY_TxRxJob("AT+CGPADDR=1\r\n", 1, rx_OK, 5, 2);/*show pdp address*/
-			sBC66Link.state= 12;
+			sBC66Link.state= BC66LINK_STATE_ENABLE_CEREG_URC;
 			break;
 
-		case 12:
+		case BC66LINK_STATE_ENABLE_CEREG_URC:
 			BC66PHY_TxRxJob("AT+CEREG=5\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
-			sBC66Link.state= 13;
+			sBC66Link.state= BC66LINK_STATE_ENABLE_CONNECTION_URC;
 			break;
 
-		case 13:
-			BC66PHY_TxRxJob("AT+CSCON=1\r\n", 1, rx_OK, 5, 2);/*enable cereg urc*/
-			sBC66Link.state= 14;
+		case BC66LINK_STATE_ENABLE_CONNECTION_URC:
+			BC66PHY_TxRxJob("AT+CSCON=1\r\n", 1, rx_OK, 5, 2);/*enable connection status signalling*/
+			sBC66Link.state= BC66LINK_STATE_SET_TAU_ACTIVETIME;
 			break;
 
-		case 14:
+		case BC66LINK_STATE_SET_TAU_ACTIVETIME:
 			if(0== config.nbiot.periodicTau)
 			{
 				/*invalid value, skip*/
@@ -367,10 +370,10 @@ void BC66LINK_Task(void)
 
 				BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			}
-			sBC66Link.state= 15;
+			sBC66Link.state= BC66LINK_STATE_SET_PAGING_EDRX;
 			break;
 
-		case 15:
+		case BC66LINK_STATE_SET_PAGING_EDRX:
 			if((0== config.nbiot.pagingTime)|| (0== config.nbiot.edrx))
 			{
 				/*invalid value, skip*/
@@ -384,47 +387,47 @@ void BC66LINK_Task(void)
 
 				BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			}
-			sBC66Link.state= 16;
+			sBC66Link.state= BC66LINK_STATE_SET_FULL_FUNCT;
 			break;
 
-		case 16:
+		case BC66LINK_STATE_SET_FULL_FUNCT:
 			BC66PHY_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 5, 2);
 			BC66PHY_Power_ExitPSM();
-			sBC66Link.state= 17;
+			sBC66Link.state= BC66LINK_STATE_WAIT_FULL_FUNCT;
 			break;
 
-		case 17:
+		case BC66LINK_STATE_WAIT_FULL_FUNCT:
 			if((true== sBC66Link.status.cmeErrorReceived)&& (4== sBC66Link.status.cmeErrorType))/*cfun=1 cannot execute could be cos of sim card not available*/
 			{
 				/*disable nbiot*/
 				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
-				sBC66Link.state= DISABLE_NBIOT;
+				sBC66Link.state= BC66LINK_STATE_DISABLE;
 			}
 			else
 			{
 				BC66PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay*///for CFUN to power up
-				sBC66Link.state= 0xFF17;
+				sBC66Link.state= BC66LINK_STATE_CHECK_SIM_READY;
 			}
 			break;
 
-		case 0xFF17:
-			BC66PHY_TxRxJob("AT+CPIN?\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
-			sBC66Link.state= 0xFF18;
+		case BC66LINK_STATE_CHECK_SIM_READY:
+			BC66PHY_TxRxJob("AT+CPIN?\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.state= BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING;
 			break;
 
-		case 0xFF18:
+		case BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING:
 			BC66PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
-			sBC66Link.state= 18;
+			sBC66Link.state= BC66LINK_STATE_GET_CCID;
 			break;
 
-		case 18:
+		case BC66LINK_STATE_GET_CCID:
 			BC66PHY_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
-			sBC66Link.state= 19;
+			sBC66Link.state= BC66LINK_STATE_GET_IMSI;
 			break;
 
-		case 19:
+		case BC66LINK_STATE_GET_IMSI:
 			BC66PHY_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.info.imsi);
-			sBC66Link.state= 20;
+			sBC66Link.state= BC66LINK_STATE_CHECK_SIGNAL_STRENGTH;
 			sBC66Link.enable= true;/*TODO: remove this*/
 			break;
 
@@ -444,30 +447,30 @@ void BC66LINK_Task(void)
 //			}
 //			break;
 
-		case 21:/*check signal strength*/
+		case BC66LINK_STATE_CHECK_SIGNAL_STRENGTH:/*check signal strength*/
 			sBC66Link.status.rssi = 99;
 			BC66PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.status.csqAttemptCount++;
-			sBC66Link.state= 22;
+			sBC66Link.state= BC66LINK_STATE_WAIT_DEVICE_ATTACHMENT;
 			break;
 
-		case 22:/*wait for automatic network registration*/
+		case BC66LINK_STATE_WAIT_DEVICE_ATTACHMENT:/*wait for automatic network registration*/
 			BC66PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
 			sBC66Link.state= 23;
 			break;
 
-		case 23:/*delibrate if we're connected or not*/
+		case BC66LINK_STATE_CHECK_DEVICE_ATTACHMENT:/*delibrate if we're connected or not*/
 			if(false== BC66LINK_NetworkIsRegistered())
 			{
 				if((0!= config.nbiot.maximumCSQRetry)/*if 0, we never turn off sara module*/
 					&&(
 							(config.nbiot.maximumCSQRetry< sBC66Link.status.csqAttemptCount)/*we going to stop trying*/
-							||(Network_Registration_Unknown== sBC66Link.status.cereg.regStatus)/*sara it self has stopped trying (it will auto retry later though)*/
+							||(BC66LINK_NETWORK_REGISTRATION_UNKWON== sBC66Link.status.cereg.regStatus)/*sara it self has stopped trying (it will auto retry later though)*/
 						)
 					)
 				{
 					/*disable nbiot*/
-					sBC66Link.state= DISABLE_NBIOT;
+					sBC66Link.state= BC66LINK_STATE_DISABLE;
 				}
 				else/*wait and check signal/network*/
 				{
@@ -480,87 +483,44 @@ void BC66LINK_Task(void)
 				{
 					sBC66Link.status.csqAttemptCount= 0;
 				}
-				sBC66Link.state= 35;
+				sBC66Link.state= BC66LINK_STATE_WAIT_FOR_REQUEST;
 			}
 			BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			break;
 
-		case 30:/*config LwM2M*/
-			tfp_sprintf((char *)pucBuffer, "AT"
-					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
-					",\"GKM_TEST_urn:imei:867997030045602\",20,3"
-					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
-					"\r\n", sBC66Link.coapIP, sBC66Link.coapPort);
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
-//			BC66PHY_TxRxJob("AT+QLWCONFIG=0"
-//					",\"223.25.247.73\""
-//					",5603"
-//					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
-//					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
-//					"\r\n", 1, rx_OK, 5, 2);
-//			BC66PHY_TxRxJob("AT+QLWCONFIG=0"
-//					",\"leshan.eclipseprojects.io\""
-//					",5684"
-//					",\"GKM_TEST_urn:imei:867997030045602\",900,0"
-//					",\"GKM_TEST_urn:imei:867997030045602\",\"30313233343536373839\" "
-//					"\r\n", 1, rx_OK, 5, 2);
-//			BC66PHY_TxRxJob("AT+QLWCONFIG=1"
-//					",\"leshan.eclipseprojects.io\""
-//					",\"5783\""
-//					",\"mud_urn:imei:867997030045602\",900,0"
-//					",\"mud_urn:imei:867997030045602\",\"30313233343536373839\" "
-//					"\r\n", 1, rx_OK, 5, 2);
-			sBC66Link.state= 31;
+		case BC66LINK_STATE_WAIT_FOR_REQUEST:
+			switch(sBC66Link.status.cereg.regStatus)/*we check network*/
+			{
+				case BC66LINK_NETWORK_REGISTERED_AS_HOME:
+				case BC66LINK_NETWORK_REGISTERED_AS_ROAMING:
+					/*network is still ok, no need to do anything, just wait for request*/
+				    if(0!= BC66LINK_QueueDepth())/*transaction queued by other task*/
+				    {
+				    	BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				    	sBC66Link.state= BC66LINK_STATE_PROCESS_REQUEST;
+				    }
+					break;
+				case BC66LINK_NETWORK_REGISTERING:/*network searching for network*/
+				case BC66LINK_NETWORK_REGISTRATION_UNKWON:/*when out of coverage, this will happen*/
+				case BC66LINK_NETWORK_UNREGISTERED:/*when sim card is lifted after connect, this will happen*/
+				case BC66LINK_NETWORK_REGISTRATION_DENIED:/*not sure what will cause this*/
+				default:
+					/*when network remove our profile this case could happen, so we simply reset sara*/
+					BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+					sBC66Link.state= BC66LINK_STATE_DISABLE;
+					//bDoBackoff= false;/*but dont back off, restart immediately*/
+					break;
+			}
 			break;
 
-		case 31:/*Execute register*/
-			BC66PHY_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
-			sBC66Link.state= 32;
+		case BC66LINK_STATE_PROCESS_REQUEST:
+			BC66LINK_ProcessRequest();
 			break;
 
-		case 32:
-//			BC66PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
-//			sBC66Link.state= 33;
-//			break;
-
-		case 33:
-//			BC66PHY_TxRxJob("AT+QPING=1,\"8.8.8.8\"\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
-//			sBC66Link.state= 34;
-//			break;
-
-		case 34:/*wait for automatic network registration*/
-			BC66PHY_TxRxJob(NULL, 5, rx_OK, 8, 0);/*emulate delay*///TODO: determine delay
-			sBC66Link.state= DISABLE_NBIOT;
-			break;
-
-		case 35:/*wait to Enter PSM*/
-			BC66PHY_TxRxJob(NULL, 5, rx_OK, 60, 0);/*emulate delay*///TODO: determine delay
-			sBC66Link.state= 36;
-			DBG_Print(">>>>>Wait to Enter PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-			//BC66PHY_SetRxTxPinOD(true, true);
-			break;
-
-		case 36:/*Exit PSM*/
-			//BC66PHY_SetRxTxPinOD(false, false);
-			BC66PHY_ExitPSM();
-			sBC66Link.state= 37;
-			DBG_Print(">>>>>Exiting PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-			break;
-
-		case 37:/*wait to Exit PSM*/
-			BC66PHY_TxRxJob(NULL, 5, rx_OK, 60, 0);/*emulate delay*///TODO: determine delay
-			sBC66Link.state= DISABLE_NBIOT;
-			DBG_Print(">>>>>Wait to Exit PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-			break;
-
-		case DISABLE_NBIOT:
-			//BC66LINK_Init();
+		case BC66LINK_STATE_DISABLE:
 			BC66PHY_SetRxTxPinOD(true, true);
 			sBC66Link.state= 0xFFFF;
 			DBG_Print(">>>>>Nbiot Disabled: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-			break;
-
-		case 0xFFFF:
 			break;
 
 		default:
@@ -569,9 +529,126 @@ void BC66LINK_Task(void)
 	}
 }
 
+void BC66LINK_ProcessRequest(void)
+{
+    if((0!= BC66LINK_QueueDepth())&& (false== eCurrentTrx->transactionInProgress)&& (eCurrentTrx->TransactionProcess== NULL))
+    {
+    	eCurrentTrx= BC66LINK_Dequeue();
+    	switch(eCurrentTrx->type)
+    	{
+    		case BC66LINK_TRANSACTION_TYPE_COAP:
+    			break;
+
+    		case BC66LINK_TRANSACTION_TYPE_LWM2M:
+    			switch(eCurrentTrx->lwm2mType)
+    			{
+    				case BC66LINK_LWM2M_REGISTER:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_Register;
+    					eCurrentTrx->state=0 ;
+    					break;
+
+    				case BC66LINK_LWM2M_REPORTING:
+    					break;
+    			}
+    			break;
+
+    		default:
+    			MGT_FailureHandler();
+    			break;
+    	}
+    }
+
+    if((true== eCurrentTrx->transactionInProgress)&& (eCurrentTrx->TransactionProcess!= NULL))
+    {
+    	eCurrentTrx->TransactionProcess((void *)eCurrentTrx);
+    }
+
+    if(true== eCurrentTrx->transactionCompleted)/*transaction completed*/
+	{
+		if(NULL!= eCurrentTrx->TransactionCompletedCb)
+		{
+			eCurrentTrx->TransactionCompletedCb();
+		}
+		eCurrentTrx= &eNoTrx;
+	}
+}
+
+void BC66LINK_LWM2M_Register(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+			_trx->transactionInProgress= true;
+			_trx->txSent= _trx->rxReceived= false;
+			_trx->state= 1;
+
+		case 1:
+			tfp_sprintf((char *)pucBuffer, "AT"
+					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
+					",\"GKM_TEST_urn:imei:867997030045602\",20,3"
+					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
+					"\r\n", sBC66Link.coapIP, sBC66Link.coapPort);
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+	//			BC66PHY_TxRxJob("AT+QLWCONFIG=0"
+	//					",\"223.25.247.73\""
+	//					",5603"
+	//					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
+	//					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
+	//					"\r\n", 1, rx_OK, 5, 2);
+	//			BC66PHY_TxRxJob("AT+QLWCONFIG=0"
+	//					",\"leshan.eclipseprojects.io\""
+	//					",5684"
+	//					",\"GKM_TEST_urn:imei:867997030045602\",900,0"
+	//					",\"GKM_TEST_urn:imei:867997030045602\",\"30313233343536373839\" "
+	//					"\r\n", 1, rx_OK, 5, 2);
+	//			BC66PHY_TxRxJob("AT+QLWCONFIG=1"
+	//					",\"leshan.eclipseprojects.io\""
+	//					",\"5783\""
+	//					",\"mud_urn:imei:867997030045602\",900,0"
+	//					",\"mud_urn:imei:867997030045602\",\"30313233343536373839\" "
+	//					"\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+	case 2:
+		sBC66Link.urc.QLWREG= 0xFF;/*indication of registration*/
+		BC66PHY_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
+		_trx->state= 3;
+		break;
+
+	case 3:
+		if(0== sBC66Link.urc.QLWREG)/*lwm2m successfully registered*/
+		{
+			_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+			_trx->txSent= true;
+			_trx->rxReceived= true;
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+		}
+		else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+    	{
+			_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+			_trx->txSent= true;
+			_trx->rxReceived= true;
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+			//config.nbiot.transmitFailed++;
+    	}
+		_trx->state= 4;
+    	break;
+
+	case 4:
+		break;
+
+	}
+}
+
 uint8_t BC66LINK_SyncRssi(void)
 {
-	if(WAIT_FOR_REQUEST_STATE==	sBC66Link.state)
+	if(BC66LINK_STATE_WAIT_FOR_REQUEST== sBC66Link.state)
 	{
 		sBC66Link.status.rssiQueryReceived= true;
 		sBC66Link.status.rssi= 99;

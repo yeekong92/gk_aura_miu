@@ -16,25 +16,41 @@
 
 typedef enum
 {
-	Trx_Rssi,
-	Trx_Nuestats,
-	Trx_Shutdown,
-	Trx_Coap,
-	Trx_Cdp,
-} BC66LINK_TrxExchange_t;
+	BC66LINK_TRANSACTION_TYPE_COAP= 0,
+	BC66LINK_TRANSACTION_TYPE_LWM2M,
+} BC66LINK_Transaction_Type_t;
 
 typedef enum
 {
-	Coap_Get= 0,
-	Coap_Post,
-	Coap_Delete,
-	Coap_Push,
-} BC66LINK_CoapExchange_t;
+	BC66LINK_COAP_GET= 0,
+	BC66LINK_COAP_POST,
+	BC66LINK_COAP_DELETE,
+	BC66LINK_COAP_PUSH,
+} BC66LINK_Coap_t;
+
+typedef enum
+{
+	BC66LINK_LWM2M_REGISTER= 0,
+	BC66LINK_LWM2M_REPORTING,
+} BC66LINK_Lwm2m_t;
+
+typedef enum
+{
+	BC66LINK_TRANSACTION_STATUS_SUCCESS= 0,
+	BC66LINK_TRANSACTION_STATUS_ERROR,
+	BC66LINK_TRANSACTION_STATUS_TIMEOUT,
+} BC66LINK_Transaction_Status;
 
 typedef struct
 {
-	BC66LINK_TrxExchange_t exchangeType;
-	BC66LINK_CoapExchange_t coapExchangeType;
+	BC66LINK_Transaction_Type_t type;
+	union
+	{
+		BC66LINK_Coap_t coapType;
+		BC66LINK_Lwm2m_t lwm2mType;
+	};
+
+	uint8_t state;
 	char *coapURI;
 	uint8_t *txBuffer;
 	uint16_t txLen;
@@ -45,36 +61,63 @@ typedef struct
 	bool txSent;
 	bool rxReceived;
 	uint16_t 	timeout;
+	BC66LINK_Transaction_Status status;
+	void (*TransactionProcess)(void *);
 	void (*TransactionCompletedCb)(void);
 }BC66LINK_Transaction_t;
 
 typedef enum
 {
-  RESET_STATE = 100,
-  CONTROL_CONFIG_STATE,
-  NETWORK_SERVICE_CONFIG_STATE,
-  DISABLE_NBIOT,
-  WAIT_FOR_ENABLE_STATE,
-  WAIT_FOR_REQUEST_STATE,
-  PROCESS_REQUEST_STATE,
-  UTEST_STATE,
-  BC66LINK_STATE_MAX
-} BC66LINK_STATE;
+	BC66LINK_STATE_RESET= 100,
+	BC66LINK_STATE_SET_BAUDRATE,
+	BC66LINK_STATE_DISABLE_ECHO,
+	BC66LINK_STATE_ENABLE_ERROR_REPORTING,
+	BC66LINK_STATE_GET_PRODUCT_INFO,
+	BC66LINK_STATE_GET_PRODUCT_SNO,
+	BC66LINK_STATE_SET_MIN_FUNCT,
+	BC66LINK_STATE_SET_APN,
+	BC66LINK_STATE_SET_BAND_LIST,
+	BC66LINK_STATE_SOFT_RESET,
+	BC66LINK_STATE_WAIT_SOFT_RESET,
+	BC66LINK_STATE_DISABLE_ECHO_2,
+	BC66LINK_STATE_ENABLE_ERROR_REPORTING_2,
+	BC66LINK_STATE_SET_NETWORK_LED,
+	BC66LINK_STATE_ENABLE_PSM_URC,
+	BC66LINK_STATE_ENABLE_PDP_ADDRESS_URC,
+	BC66LINK_STATE_ENABLE_CEREG_URC,
+	BC66LINK_STATE_ENABLE_CONNECTION_URC,
+	BC66LINK_STATE_SET_TAU_ACTIVETIME,
+	BC66LINK_STATE_SET_PAGING_EDRX,
+	BC66LINK_STATE_SET_FULL_FUNCT,
+	BC66LINK_STATE_WAIT_FULL_FUNCT,
+	BC66LINK_STATE_CHECK_SIM_READY,
+	BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING,
+	BC66LINK_STATE_GET_CCID,
+	BC66LINK_STATE_GET_IMSI,
+	BC66LINK_STATE_CHECK_SIGNAL_STRENGTH,
+	BC66LINK_STATE_WAIT_DEVICE_ATTACHMENT,
+	BC66LINK_STATE_CHECK_DEVICE_ATTACHMENT,
+	BC66LINK_STATE_WAIT_FOR_ENABLE,
+	BC66LINK_STATE_WAIT_FOR_REQUEST,
+	BC66LINK_STATE_PROCESS_REQUEST,
+	BC66LINK_STATE_DISABLE,
+	BC66LINK_STATE_MAX
+} BC66LINK_State_t;
 
 typedef enum
 {
-	Network_Not_Registered= 0,
-	Network_Registered_Home= 1,
-	Network_Trying_To_Register= 2,
-	Network_Registration_Denied= 3,
-	Network_Registration_Unknown= 4,
-	Network_Registered_Roaming= 5
-}BC66LINK_NetworkRegType;
+	BC66LINK_NETWORK_UNREGISTERED= 0,
+	BC66LINK_NETWORK_REGISTERED_AS_HOME= 1,
+	BC66LINK_NETWORK_REGISTERING= 2,
+	BC66LINK_NETWORK_REGISTRATION_DENIED= 3,
+	BC66LINK_NETWORK_REGISTRATION_UNKWON= 4,
+	BC66LINK_NETWORK_REGISTERED_AS_ROAMING= 5
+}BC66LINK_Network_t;
 
 typedef struct
 {
 	bool enable;
-	uint16_t state;
+	BC66LINK_State_t state;
 	char* coapIP;
 	char* coapPort;
 
@@ -107,7 +150,7 @@ typedef struct
 
 		struct
 		{
-			BC66LINK_NetworkRegType regStatus;
+			BC66LINK_Network_t regStatus;
 			uint16_t trackingAreaCode;
 			uint32_t cellId;
 			uint8_t accessTechnology;
@@ -176,6 +219,11 @@ typedef struct
 		bool isReceived;
 	}data;
 
+	struct
+	{
+		uint8_t QLWREG;
+	}urc;
+
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
 
@@ -194,14 +242,14 @@ typedef struct
 {
 	bool useCOAPS;
 	const char* COAPSKey;
-}BC66LINK_LWM2M_Register;
+}BC66LINK_LWM2M_Register_t;
 
 
 typedef struct
 {
 
 
-}BC66LINK_LWM2M_Reporting;
+}BC66LINK_LWM2M_Reporting_t;
 
 typedef struct
 {
@@ -212,8 +260,8 @@ typedef struct
 	const char* urn;
 	union
 	{
-		BC66LINK_LWM2M_Register coap;
-		BC66LINK_LWM2M_Reporting lwm2m;
+		BC66LINK_LWM2M_Register_t coap;
+		BC66LINK_LWM2M_Reporting_t lwm2m;
 	};
 }BC66LINK_LWM2M_Transaction_t;
 
