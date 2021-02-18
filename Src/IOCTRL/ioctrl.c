@@ -286,6 +286,29 @@ void IOCTRL_SEReset_Enable(bool _enable)
 	}
 }
 
+void IOCTRL_SIM_Init(void)
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct;
+
+	MGT_EnablePortClock(SIM_DT_GPIO_Port);
+	GPIO_InitStruct.Pin = SIM_DT_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LL_GPIO_Init(SIM_DT_GPIO_Port, &GPIO_InitStruct);
+}
+
+bool IOCTRL_SIM_Detected(void)
+{
+	LL_GPIO_SetPinPull(SIM_DT_GPIO_Port, SIM_DT_Pin, LL_GPIO_PULL_UP);
+
+	bool _simDetected= (false== LL_GPIO_IsInputPinSet(SIM_DT_GPIO_Port, SIM_DT_Pin));
+
+	LL_GPIO_SetPinPull(SIM_DT_GPIO_Port, SIM_DT_Pin, LL_GPIO_PULL_NO);/*to save current*/
+
+	return _simDetected;
+}
+
 void IOCTRL_Init(void)
 {
 

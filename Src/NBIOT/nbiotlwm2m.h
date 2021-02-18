@@ -10,4 +10,8 @@
 
 #include "main.h"
 
+void NBLWM2M_Init(void);
+void NBLWM2M_Task(void);
+uint8_t NBLWM2M_TaskState(void);
+
 #endif /* NBIOT_NBIOTLWM2M_H_ */

@@ -406,6 +406,15 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					BC66PHY_Power_ExitPSM();
 				}
 			}
+			else if(NULL!= strstr(_URCMsg, "+QLWREG:"))
+			{
+				_sBC66Link->urc.QLWREG= (uint8_t)atoi(_URCMsg+ strlen("+QLWREG:"));
+			}
+			else if(NULL!= strstr(_URCMsg, "+QLWADDOBJ:"))
+			{
+				char *_token= strtok(_URCMsg+ strlen("+QLWADDOBJ:"), ",");
+				_sBC66Link->urc.QLWADDOBJ= atoi(_token);
+			}
 
 			BC66PHY_URCMsg_Dequeue();
 		}

@@ -35,6 +35,8 @@ void IOCTRL_SEOnOff_Init(bool _enable);
 void IOCTRL_SEOnOff_Enable(bool _enable);
 void IOCTRL_SEReset_Init(bool _enable);
 void IOCTRL_SEReset_Enable(bool _enable);
+void IOCTRL_SIM_Init(void);
+bool IOCTRL_SIM_Detected(void);
 void IOCTRL_Init(void);
 void IOCTRL_Task(void);
 uint8_t IOCTRL_TaskState(void);

@@ -102,6 +102,7 @@ typedef struct
 
 void BC66PHY_Init(void);
 void BC66PHY_InitBaudrate(uint32_t _baudrate);
+uint32_t BC66PHY_GetBaudrate(void);
 void BC66PHY_SetRxTxPinOD(bool _rxPin, bool _txPin);
 void BC66PHY_PowerState(BC66PHY_Power _state);
 void BC66PHY_PowerSignalPin(uint8_t _state);

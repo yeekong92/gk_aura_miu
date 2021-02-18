@@ -12,6 +12,7 @@
 #include "pulsecntr.h"
 #include "devicelog.h"
 #include "radiolog.h"
+#include "bc66link.h"
 
 #define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_CONFIG_SECTOR_SIZE			(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -244,6 +245,19 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t delayBetweenCSQ;
 	uint16_t rrcDroppedDelay;
 	/*reserve*/
+
+	struct
+	{
+		bool enableBootstrap;
+		uint8_t serverIP[150];/*max 150 bytes*/
+		uint16_t port;
+		uint8_t endpointName[150];/*max 150 bytes*/
+		uint16_t lifetime;
+		BC66LINK_LWM2M_Security_Mode_t securityMode;
+		uint8_t pskId[150];/*max 150 bytes*/
+		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
+	}lwm2m;
+
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Nbiot_t;
 

@@ -47,6 +47,7 @@ void BC66PHY_Init(void)
 	IOCTRL_RadioPowerSignal_Init(false);
 	IOCTRL_RadioReset_Init(false);
 	IOCTRL_RadioPSM_Init(false, IOCTRL_RadioPSMPin_NBIOT);
+	IOCTRL_SIM_Init();
 
 	LPUART1_Init();
 }
@@ -54,6 +55,11 @@ void BC66PHY_Init(void)
 void BC66PHY_InitBaudrate(uint32_t _baudrate)
 {
 	LPUART1_ReInit(_baudrate);
+}
+
+uint32_t BC66PHY_GetBaudrate(void)
+{
+	return LPUART1_GetBaudrate();
 }
 
 void BC66PHY_SetRxTxPinOD(bool _rxPin, bool _txPin)
@@ -120,6 +126,11 @@ void BC66PHY_PSMPin(uint8_t _state)
 	{
 		IOCTRL_RadioPSM_Enable(true, IOCTRL_RadioPSMPin_NBIOT);
 	}
+}
+
+bool BC66PHY_SIMDetected(void)
+{
+	return IOCTRL_SIM_Detected();
 }
 
 void BC66PHY_PowerUp(void)

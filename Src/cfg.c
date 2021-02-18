@@ -138,8 +138,17 @@ Config_t config= {
 		.nbiot.waitCereg4= false, /*don't wait fro network search*/
 		.nbiot.lateReplyTimeout= 0,
 		.nbiot.maximumCSQRetry= 15,//15,
-		.nbiot.delayBetweenCSQ= 15,
+		.nbiot.delayBetweenCSQ= 2,
 		.nbiot.rrcDroppedDelay= 4,
+
+		.nbiot.lwm2m.enableBootstrap= false,
+		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io",
+		.nbiot.lwm2m.port= 5683,
+		.nbiot.lwm2m.endpointName= "mud_urn:imei:867997030045602",
+		.nbiot.lwm2m.lifetime= 900,
+		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE,
+		.nbiot.lwm2m.pskId= "mud_urn:imei:867997030045602",
+		.nbiot.lwm2m.psk= "30313233343536373839",
 
 		.pulseCntr.offsetPulse= 0,
 		.pulseCntr.lastPulse= 0,

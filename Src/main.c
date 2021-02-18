@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "bc66link.h"
+#include "nbiotlwm2m.h"
 #include "ioctrl.h"
 #include "pulsecntr.h"
 #include "logger.h"
@@ -38,7 +39,7 @@ int main(void)
 	SENSOR_Init();
 
 	LOGGER_Init();
-	BC66LINK_Init();
+	NBLWM2M_Init();//BC66LINK_Init();
 
 	SLS32AIA_Init();
 
@@ -48,11 +49,11 @@ int main(void)
 		DBG_Task();
 		NFCTAG_Task();
 		PULSECNTR_Task();
-		SENSOR_Task();
+		//SENSOR_Task();
 		LOGGER_Task();
-		BC66LINK_Task();
+		NBLWM2M_Task();//BC66LINK_Task();
 		MSG_Task();
-		MGT_Task();
+		//MGT_Task();
 	}
 }
 

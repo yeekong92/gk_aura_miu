@@ -16,58 +16,6 @@
 
 typedef enum
 {
-	BC66LINK_TRANSACTION_TYPE_COAP= 0,
-	BC66LINK_TRANSACTION_TYPE_LWM2M,
-} BC66LINK_Transaction_Type_t;
-
-typedef enum
-{
-	BC66LINK_COAP_GET= 0,
-	BC66LINK_COAP_POST,
-	BC66LINK_COAP_DELETE,
-	BC66LINK_COAP_PUSH,
-} BC66LINK_Coap_t;
-
-typedef enum
-{
-	BC66LINK_LWM2M_REGISTER= 0,
-	BC66LINK_LWM2M_REPORTING,
-} BC66LINK_Lwm2m_t;
-
-typedef enum
-{
-	BC66LINK_TRANSACTION_STATUS_SUCCESS= 0,
-	BC66LINK_TRANSACTION_STATUS_ERROR,
-	BC66LINK_TRANSACTION_STATUS_TIMEOUT,
-} BC66LINK_Transaction_Status;
-
-typedef struct
-{
-	BC66LINK_Transaction_Type_t type;
-	union
-	{
-		BC66LINK_Coap_t coapType;
-		BC66LINK_Lwm2m_t lwm2mType;
-	};
-
-	uint8_t state;
-	char *coapURI;
-	uint8_t *txBuffer;
-	uint16_t txLen;
-	uint8_t *rxBuffer;
-	uint16_t rxLen;
-	bool transactionInProgress;
-	bool transactionCompleted;
-	bool txSent;
-	bool rxReceived;
-	uint16_t 	timeout;
-	BC66LINK_Transaction_Status status;
-	void (*TransactionProcess)(void *);
-	void (*TransactionCompletedCb)(void);
-}BC66LINK_Transaction_t;
-
-typedef enum
-{
 	BC66LINK_STATE_RESET= 100,
 	BC66LINK_STATE_SET_BAUDRATE,
 	BC66LINK_STATE_DISABLE_ECHO,
@@ -222,10 +170,50 @@ typedef struct
 	struct
 	{
 		uint8_t QLWREG;
+		uint32_t QLWADDOBJ;
+		uint8_t CSCON;
+		uint8_t IP[45];
 	}urc;
 
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
+
+typedef enum
+{
+	BC66LINK_TRANSACTION_TYPE_COAP= 0,
+	BC66LINK_TRANSACTION_TYPE_LWM2M,
+} BC66LINK_Transaction_Type_t;
+
+typedef enum
+{
+	BC66LINK_COAP_GET= 0,
+	BC66LINK_COAP_POST,
+	BC66LINK_COAP_DELETE,
+	BC66LINK_COAP_PUSH,
+} BC66LINK_Coap_t;
+
+typedef enum
+{
+	BC66LINK_LWM2M_REGISTER= 0,
+	BC66LINK_LWM2M_UPDATE,
+	BC66LINK_LWM2M_DEREGISTER,
+	BC66LINK_LWM2M_ADD_OBJECT,
+	BC66LINK_LWM2M_DELETE_OBJECT,
+	BC66LINK_LWM2M_RESPONSE_READ,
+	BC66LINK_LWM2M_RESPONSE_WRITE,
+	BC66LINK_LWM2M_RESPONSE_EXECUTE,
+	BC66LINK_LWM2M_RESPONSE_OBSERVE,
+	BC66LINK_LWM2M_NOTIFY,
+	BC66LINK_LWM2M_READ_DATA,
+	BC66LINK_LWM2M_STATUS,
+} BC66LINK_Lwm2m_t;
+
+typedef enum
+{
+	BC66LINK_TRANSACTION_STATUS_SUCCESS= 0,
+	BC66LINK_TRANSACTION_STATUS_ERROR,
+	BC66LINK_TRANSACTION_STATUS_TIMEOUT,
+} BC66LINK_Transaction_Status;
 
 typedef struct
 {
@@ -238,38 +226,79 @@ typedef struct
 	const char* COAPSKey;
 }BC66LINK_COAP_Transaction_t;
 
+typedef enum
+{
+	BC66LINK_LWM2M_SECURITY_MODE_PSK= 0,
+	BC66LINK_LWM2M_SECURITY_MODE_NONE= 3,
+}BC66LINK_LWM2M_Security_Mode_t;
+
 typedef struct
 {
-	bool useCOAPS;
-	const char* COAPSKey;
+	bool enableBootstrap;
+	uint8_t *serverIP;/*max 150 bytes*/
+	uint16_t port;
+	uint8_t *endpointName;/*max 150 bytes*/
+	uint16_t lifetime;
+	BC66LINK_LWM2M_Security_Mode_t securityMode;
+	uint8_t *pskId;/*max 150 bytes*/
+	uint8_t *psk;/*max 256bytes, must be even and hex string*/
 }BC66LINK_LWM2M_Register_t;
 
-
 typedef struct
 {
 
 
-}BC66LINK_LWM2M_Reporting_t;
+}BC66LINK_LWM2M_Update_t;
 
 typedef struct
 {
-	bool enable;
-	uint16_t state;
-	const char* coapIPURL;
-	const char* coapPort;
-	const char* urn;
+	uint32_t objectId;/*max 15 objects*/
+	uint32_t instanceId;/*of which max 4 instances*/
+	uint32_t noOfResource;/*of which max 14 resources*/
+	uint32_t resourceId[14];
+}BC66LINK_LWM2M_Add_Object_t;
+
+typedef struct
+{
 	union
 	{
-		BC66LINK_LWM2M_Register_t coap;
-		BC66LINK_LWM2M_Reporting_t lwm2m;
+		BC66LINK_LWM2M_Register_t Register;
+		BC66LINK_LWM2M_Update_t Update;
+		BC66LINK_LWM2M_Add_Object_t AddObject;
 	};
 }BC66LINK_LWM2M_Transaction_t;
 
-typedef union
+typedef struct
 {
-	BC66LINK_COAP_Transaction_t coap;
-	BC66LINK_LWM2M_Transaction_t lwm2m;
-}BC66LINK_Transaction_States;
+	BC66LINK_Transaction_Type_t type;
+	union
+	{
+		BC66LINK_Coap_t coapType;
+		BC66LINK_Lwm2m_t lwm2mType;
+	};
+
+	union
+	{
+		BC66LINK_COAP_Transaction_t coap;
+		BC66LINK_LWM2M_Transaction_t lwm2m;
+	};
+
+	uint8_t state;
+	char *coapURI;
+	uint8_t *txBuffer;
+	uint16_t txLen;
+	uint8_t *rxBuffer;
+	uint16_t rxLen;
+	bool transactionInQueue;
+	bool transactionInProgress;
+	bool transactionCompleted;
+	bool txSent;
+	bool rxReceived;
+	uint16_t 	timeout;
+	BC66LINK_Transaction_Status status;
+	void (*TransactionProcess)(void *);
+	void (*TransactionCompletedCb)(void);
+}BC66LINK_Transaction_t;
 
 extern BC66LINK_t sBC66Link;
 
@@ -287,8 +316,26 @@ extern const char *socketRx_OK[];
 extern const char *rx_CIMI[];
 extern const char *rx_CGMR[];
 
+uint8_t BC66LINK_QueueDepth(void);
+ErrorStatus BC66LINK_Enqueue(BC66LINK_Transaction_t *_trx);
+BC66LINK_Transaction_t *BC66LINK_Dequeue(void);
+void BC66LINK_StatusInit(void);
 void BC66LINK_Init(void);
+void BC66LINK_Enable(bool _enable);
+bool BC66LINK_IsEnable(void);
+bool BC66LINK_NetworkIsAvailable(void);
+bool BC66LINK_NetworkIsRegistered(void);
+bool BC66LINK_TransmissionIsReady(void);
+bool BC66LINK_IsInBackOff(void);
+void BC66LINK_SaveContext(void);
 void BC66LINK_Task(void);
+void BC66LINK_ProcessRequest(void);
+void BC66LINK_LWM2M_Register(void *_param);
+uint8_t BC66LINK_SyncRssi(void);
+uint8_t BC66LINK_GetRssi(void);
+void BC66LINK_TurnOff(void);
+void BC66LINK_TurnOn(void);
+void BC66LINK_HardReset(void);
 uint8_t BC66LINK_TaskState(void);
 
 #endif /* NBIOT_BC66LINK_H_ */
