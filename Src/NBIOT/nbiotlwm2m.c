@@ -9,6 +9,8 @@
 #include "nbiotlwm2m.h"
 #include "bc66link.h"
 #include "logger.h"
+#include "printf.h"
+#include "sensor.h"
 
 BC66LINK_Transaction_t eBc66Trx= {
 		.type= BC66LINK_TRANSACTION_TYPE_LWM2M,
@@ -16,10 +18,120 @@ BC66LINK_Transaction_t eBc66Trx= {
 		.TransactionCompletedCb= NULL,
 };
 LOGGER_Transaction_t eLoggerTrx;
+__IO char pucValueBuffer[512];
+NBLWM2M_LWM2M_Request_t eReadRequest;
+
+void NBLWM2M_ReadRequest(void *_param)
+{
+	if(eReadRequest.resourceIndex!= eReadRequest.resourceCount)/*still have unfinished business, ignore*/
+	{
+		return;
+	}
+
+	BC66LINK_LWM2M_Request_t *_request= (BC66LINK_LWM2M_Request_t *)_param;
+	eReadRequest.lwm2mType= BC66LINK_LWM2M_READ_RESPONSE;
+	eReadRequest.messageId= _request->messageId;
+	eReadRequest.objectId= _request->objectId;
+	eReadRequest.instanceId= _request->instanceId;
+	eReadRequest.resourceIndex= 0;
+	eReadRequest.resourceCount= 1;
+	eReadRequest.resourceIds[eReadRequest.resourceIndex]= _request->resourceId;
+}
+
+void NBLWM2M_ObserveRequest(void *_param)
+{
+	if(eReadRequest.resourceIndex!= eReadRequest.resourceCount)/*still have unfinished business, ignore*/
+	{
+		return;
+	}
+
+	BC66LINK_LWM2M_Request_t *_request= (BC66LINK_LWM2M_Request_t *)_param;
+	if(BC66LINK_LWM2M_OBSERVE_OBSERVE== _request->flag)
+	{
+		eReadRequest.lwm2mType= BC66LINK_LWM2M_OBSERVE_RESPONSE;
+		eReadRequest.messageId= _request->messageId;
+		eReadRequest.objectId= _request->objectId;
+		eReadRequest.instanceId= _request->instanceId;
+		eReadRequest.resourceIndex= 0;
+		eReadRequest.resourceCount= 1;
+		eReadRequest.resourceIds[eReadRequest.resourceIndex]= _request->resourceId;
+	}
+}
+
+void NBLWM2M_ProcessReadRequest(void)
+{
+process_read_request_restart:
+	eBc66Trx.lwm2m.ReadResponse.messageId= eReadRequest.messageId;
+	eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CONTENT;
+	eBc66Trx.lwm2m.ReadResponse.objectId= eReadRequest.objectId;
+	eBc66Trx.lwm2m.ReadResponse.instanceId= eReadRequest.instanceId;
+	eBc66Trx.lwm2m.ReadResponse.resourceId= eReadRequest.resourceIds[eReadRequest.resourceIndex];
+	eBc66Trx.lwm2m.ReadResponse.value= (char *)pucValueBuffer;
+	eBc66Trx.lwm2m.ReadResponse.index= (eReadRequest.resourceCount- eReadRequest.resourceIndex)- 1;
+
+	switch(eReadRequest.objectId)
+	{
+		case 3303:
+			switch(eReadRequest.resourceIds[eReadRequest.resourceIndex])
+			{
+				case -1:
+					eReadRequest.resourceCount= 0;
+					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5700;
+					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5601;
+					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5602;
+					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5603;
+					goto process_read_request_restart;
+
+				case 5700:
+					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(IntTemperature));
+					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
+					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+					break;
+
+				case 5601:
+					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(IntTemperatureMin));
+					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
+					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+					break;
+
+				case 5602:
+					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(IntTemperatureMax));
+					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
+					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+					break;
+
+				default:
+					eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+					break;
+			}
+			break;
+
+		case 10266:
+			switch(eReadRequest.resourceIds[eReadRequest.resourceIndex])
+			{
+				default:
+					eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+					break;
+			}
+			break;
+
+		default:
+			eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+			break;
+	}
+
+	eBc66Trx.lwm2mType= eReadRequest.lwm2mType;
+	if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+	{
+		eReadRequest.resourceIndex++;
+	}
+}
 
 void NBLWM2M_Init(void)
 {
 	BC66LINK_Init();
+	BC66LINK_LWM2M_SetReadRequestCallback(NBLWM2M_ReadRequest);
+	BC66LINK_LWM2M_SetObserveRequestCallback(NBLWM2M_ObserveRequest);
 
 	eBc66Trx.lwm2m.Register.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;
 	eBc66Trx.lwm2m.Register.serverIP= config.nbiot.lwm2m.serverIP;
@@ -86,10 +198,14 @@ void NBLWM2M_Task(void)
 		eBc66Trx.lwm2m.AddObject.objectId= 3303;
 		eBc66Trx.lwm2m.AddObject.instanceId= 0;
 		eBc66Trx.lwm2m.AddObject.noOfResource= 3;
-		eBc66Trx.lwm2m.AddObject.resourceId[0]= 5601;
-		eBc66Trx.lwm2m.AddObject.resourceId[1]= 5602;
-		eBc66Trx.lwm2m.AddObject.resourceId[2]= 5603;
+		eBc66Trx.lwm2m.AddObject.resourceId[0]= 5700;
+		eBc66Trx.lwm2m.AddObject.resourceId[1]= 5601;
+		eBc66Trx.lwm2m.AddObject.resourceId[2]= 5602;
 		BC66LINK_Enqueue(&eBc66Trx);
+	}
+	else if(eReadRequest.resourceIndex!= eReadRequest.resourceCount)/*still have unfinished business, ignore*/
+	{
+		NBLWM2M_ProcessReadRequest();
 	}
 
 

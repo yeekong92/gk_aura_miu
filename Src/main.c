@@ -49,7 +49,7 @@ int main(void)
 		DBG_Task();
 		NFCTAG_Task();
 		PULSECNTR_Task();
-		//SENSOR_Task();
+		SENSOR_Task();
 		LOGGER_Task();
 		NBLWM2M_Task();//BC66LINK_Task();
 		MSG_Task();

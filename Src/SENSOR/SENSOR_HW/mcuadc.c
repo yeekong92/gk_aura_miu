@@ -14,7 +14,11 @@ static uint8_t ucState;
 #define ADC_CONVERTED_DATA_BUFFER_SIZE   ((uint32_t)   2)/*for now just internal vref and temp sensor*/
 __IO uint16_t aADC1ConvertedData[ADC_CONVERTED_DATA_BUFFER_SIZE];
 uint32_t ulVRefInt= 3600;
+uint32_t ulVRefIntMin= 0xFFFFFFFF;
+uint32_t ulVRefIntMax= 0;
 int32_t lTemperature= 28;
+int32_t lTemperatureMin= 0x7FFFFFFF;
+int32_t lTemperatureMax= 0xFFFFFFFF;
 bool bVRefIsLow= false;
 uint16_t uwVRefLowDebounceCounter= 0;
 
@@ -151,6 +155,16 @@ uint32_t MCUADC_VRef_GetValue(void)
 	return ulVRefInt;
 }
 
+uint32_t MCUADC_VRef_GetValueMin(void)
+{
+	return ulVRefIntMin;
+}
+
+uint32_t MCUADC_VRef_GetValueMax(void)
+{
+	return ulVRefIntMax;
+}
+
 bool MCUADC_VRef_IsLow(void)
 {
 	return bVRefIsLow;
@@ -159,6 +173,16 @@ bool MCUADC_VRef_IsLow(void)
 int32_t MCUADC_Temperature_GetValue(void)
 {
 	return lTemperature;
+}
+
+int32_t MCUADC_Temperature_GetValueMin(void)
+{
+	return lTemperatureMin;
+}
+
+int32_t MCUADC_Temperature_GetValueMax(void)
+{
+	return lTemperatureMax;
 }
 
 void MCUADC_Task(void)
@@ -196,6 +220,26 @@ void MCUADC_Task(void)
 			LL_ADC_ClearFlag_EOS(ADC1);
 			ulVRefInt= (__LL_ADC_CALC_VREFANALOG_VOLTAGE(aADC1ConvertedData[0], LL_ADC_RESOLUTION_12B));
 			lTemperature= (uint8_t)( __LL_ADC_CALC_TEMPERATURE( MCUADC_VRef_GetValue(), aADC1ConvertedData[1], LL_ADC_RESOLUTION_12B));
+
+			if(ulVRefIntMin> ulVRefInt)
+			{
+				ulVRefIntMin= ulVRefInt;
+			}
+
+			if(ulVRefIntMax< ulVRefInt)
+			{
+				ulVRefIntMax= ulVRefInt;
+			}
+
+			if(lTemperatureMin> lTemperature)
+			{
+				lTemperatureMin= lTemperature;
+			}
+
+			if(lTemperatureMax< lTemperature)
+			{
+				lTemperatureMax= lTemperature;
+			}
 
 			ucState= BACK_OFF;
 			_taskState= TaskStateSleep;

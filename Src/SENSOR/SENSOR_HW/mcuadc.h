@@ -40,8 +40,12 @@ typedef enum
 void MCUADC_ErrorHandler(MCUADC_Error_t _type);
 void MCUADC_Init(void);
 uint32_t MCUADC_VRef_GetValue(void);
+uint32_t MCUADC_VRef_GetValueMin(void);
+uint32_t MCUADC_VRef_GetValueMax(void);
 bool MCUADC_VRef_IsLow(void);
 int32_t MCUADC_Temperature_GetValue(void);
+int32_t MCUADC_Temperature_GetValueMin(void);
+int32_t MCUADC_Temperature_GetValueMax(void);
 void MCUADC_Task(void);
 uint8_t MCUADC_TaskState(void);
 

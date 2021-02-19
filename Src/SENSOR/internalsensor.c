@@ -21,9 +21,29 @@ int8_t INTSENSOR_Temperature_Get(void)
 	return MCUADC_Temperature_GetValue();
 }
 
+int8_t INTSENSOR_Temperature_GetMin(void)
+{
+	return MCUADC_Temperature_GetValueMin();
+}
+
+int8_t INTSENSOR_Temperature_GetMax(void)
+{
+	return MCUADC_Temperature_GetValueMax();
+}
+
 uint32_t INTSENSOR_Voltage_Get(void)
 {
 	return MCUADC_VRef_GetValue();
+}
+
+uint32_t INTSENSOR_Voltage_GetMin(void)
+{
+	return MCUADC_VRef_GetValueMin();
+}
+
+uint32_t INTSENSOR_Voltage_GetMax(void)
+{
+	return MCUADC_VRef_GetValueMax();
 }
 
 bool INTSENSOR_Temperature_GetFlag(void)

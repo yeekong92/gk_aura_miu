@@ -38,7 +38,7 @@ void st25_error(NFCTAG_Status_t status)
 	  NFCTAG_OpenSecuritySession(((uint32_t *)UID_BASE)[1], ((uint32_t *)UID_BASE)[2]);
   }
 }
-
+#define NFC_EH_ACTIVE_AFTER_BOOT
 ErrorStatus NFCTAG_Init(void)
 {
 	ErrorStatus _initStatus= SUCCESS;

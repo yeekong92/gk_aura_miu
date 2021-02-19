@@ -66,8 +66,6 @@ typedef struct
 {
 	bool enable;
 	BC66LINK_State_t state;
-	char* coapIP;
-	char* coapPort;
 
 	struct
 	{
@@ -110,70 +108,43 @@ typedef struct
 			uint32_t periodicTau;
 		}cereg;
 
-		struct
-		{
-			int16_t signalPower;
-			int16_t totalPower;
-			int16_t txPower;
-			uint32_t txTime;
-			uint32_t rxTime;
-			uint32_t cellID;
-			uint8_t ecl;
-			int16_t snr;
-			uint16_t earfcn;
-			uint16_t pci;
-			int16_t rsrq;
-		}radio;
-
-		struct
-		{
-			uint16_t rlcUlBler;
-			uint16_t rlcDlBler;
-			uint16_t macUlBler;
-			uint16_t macDlBler;
-			uint32_t totalTxBytes;
-			uint32_t totalRxBytes;
-			uint32_t totalTxBlocks;
-			uint32_t totalRxBlocks;
-			uint32_t totalRtxBlocks;
-			uint32_t totalAckNackRx;
-		}bler;
-
-		struct
-		{
-			uint16_t rlcUl;
-			uint16_t rlcDl;
-			uint16_t macUl;
-			uint16_t macDl;
-		}thp;
-
-		struct
-		{
-			uint8_t autoconnect;
-			uint8_t cr03540338Scrambling;
-			uint8_t cr0859CiAvoid;
-			uint8_t combineAttach;
-			uint8_t cellReselection;
-			uint8_t enableBip;
-			uint8_t NASSimPowerSavingEnable;
-			uint8_t rlfUpdate;
-		}nconfig;
-
 	}status;
 
 	struct
 	{
-		bool isSent;
-		bool isReceived;
-	}data;
+		uint8_t QLWREG;
+		uint32_t QLWADDOBJ[15];/*max 15 objects*/
+		uint8_t QLWADDOBJCount;
+		uint8_t CSCON;
+		uint8_t IP[45];
+		uint32_t QLWRDRSP;
+		uint32_t QLWOBSRSP;
+		struct
+		{
+			uint8_t ping;
+			uint8_t buffer;
+			bool write;
+			bool read;
+			bool execute;
+			bool observe;
+			uint8_t bs_finished;
+			uint8_t report;
+			uint8_t report_ack;
+			uint8_t lwstatus;
+			uint8_t lifetime_changed;
+			uint8_t binding_changed;
+			uint8_t min_period_changed;
+			uint8_t max_period_changed;
+		}QLWURC;
+	}urc;
 
 	struct
 	{
-		uint8_t QLWREG;
-		uint32_t QLWADDOBJ;
-		uint8_t CSCON;
-		uint8_t IP[45];
-	}urc;
+		void (*WriteRequest)(void *);
+		void (*ReadRequest)(void *);
+		void (*ExecuteRequest)(void *);
+		void (*ObserveRequest)(void *);
+	}lwm2mCallback;
 
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
@@ -199,10 +170,10 @@ typedef enum
 	BC66LINK_LWM2M_DEREGISTER,
 	BC66LINK_LWM2M_ADD_OBJECT,
 	BC66LINK_LWM2M_DELETE_OBJECT,
-	BC66LINK_LWM2M_RESPONSE_READ,
-	BC66LINK_LWM2M_RESPONSE_WRITE,
-	BC66LINK_LWM2M_RESPONSE_EXECUTE,
-	BC66LINK_LWM2M_RESPONSE_OBSERVE,
+	BC66LINK_LWM2M_WRITE_RESPONSE,
+	BC66LINK_LWM2M_READ_RESPONSE,
+	BC66LINK_LWM2M_EXECUTE_RESPONSE,
+	BC66LINK_LWM2M_OBSERVE_RESPONSE,
 	BC66LINK_LWM2M_NOTIFY,
 	BC66LINK_LWM2M_READ_DATA,
 	BC66LINK_LWM2M_STATUS,
@@ -232,6 +203,31 @@ typedef enum
 	BC66LINK_LWM2M_SECURITY_MODE_NONE= 3,
 }BC66LINK_LWM2M_Security_Mode_t;
 
+typedef enum
+{
+	BC66LINK_LWM2M_REQUEST_RESULT_CONTENT= 1,/*correct result*/
+	BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST= 11,
+	BC66LINK_LWM2M_REQUEST_RESULT_UNAUTHORIZED= 12,
+	BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND= 13,
+	BC66LINK_LWM2M_REQUEST_RESULT_METHODNOTALLOWED= 14,
+	BC66LINK_LWM2M_REQUEST_RESULT_NOTACCEPTABLE= 15,
+}BC66LINK_LWM2M_Request_Result_t;
+
+typedef enum
+{
+	BC66LINK_LWM2M_VALUE_TYPE_STRING= 1,
+	BC66LINK_LWM2M_VALUE_TYPE_OPAQUE= 2,
+	BC66LINK_LWM2M_VALUE_TYPE_INTEGER= 3,
+	BC66LINK_LWM2M_VALUE_TYPE_FLOAT= 4,
+	BC66LINK_LWM2M_VALUE_TYPE_BOOLEAN= 5,
+}BC66LINK_LWM2M_Value_Type_t;
+
+typedef enum
+{
+	BC66LINK_LWM2M_OBSERVE_OBSERVE= 0,
+	BC66LINK_LWM2M_OBSERVE_CANCEL= 1,
+}BC66LINK_LWM2M_Observe_Type_t;
+
 typedef struct
 {
 	bool enableBootstrap;
@@ -260,11 +256,38 @@ typedef struct
 
 typedef struct
 {
+	uint32_t messageId;
+	BC66LINK_LWM2M_Request_Result_t	result;
+	uint32_t objectId;
+	uint32_t instanceId;
+	uint32_t resourceId;
+	BC66LINK_LWM2M_Value_Type_t valueType;
+	uint16_t len;
+	char *value;/*string*/
+	uint16_t index;
+}BC66LINK_LWM2M_Read_Response_t;
+
+typedef struct
+{
+	uint32_t messageId;
+	BC66LINK_LWM2M_Request_Result_t	result;
+	uint32_t objectId;
+	uint32_t instanceId;
+	uint32_t resourceId;
+	BC66LINK_LWM2M_Value_Type_t valueType;
+	uint16_t len;
+	char *value;/*string*/
+	uint16_t index;
+}BC66LINK_LWM2M_Observe_Response_t;
+
+typedef struct
+{
 	union
 	{
 		BC66LINK_LWM2M_Register_t Register;
 		BC66LINK_LWM2M_Update_t Update;
 		BC66LINK_LWM2M_Add_Object_t AddObject;
+		BC66LINK_LWM2M_Read_Response_t ReadResponse;
 	};
 }BC66LINK_LWM2M_Transaction_t;
 
@@ -300,6 +323,19 @@ typedef struct
 	void (*TransactionCompletedCb)(void);
 }BC66LINK_Transaction_t;
 
+typedef struct
+{
+	uint32_t messageId;
+	uint32_t objectId;
+	uint32_t instanceId;
+	uint32_t resourceId;
+	uint32_t valueType;
+	uint32_t len;
+	uint32_t value;
+	uint32_t index;
+	uint8_t flag;
+}BC66LINK_LWM2M_Request_t;
+
 extern BC66LINK_t sBC66Link;
 
 extern const char *rx_reset[];
@@ -319,6 +355,10 @@ extern const char *rx_CGMR[];
 uint8_t BC66LINK_QueueDepth(void);
 ErrorStatus BC66LINK_Enqueue(BC66LINK_Transaction_t *_trx);
 BC66LINK_Transaction_t *BC66LINK_Dequeue(void);
+void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *));
+void BC66LINK_LWM2M_SetReadRequestCallback(void (*ReadRequest)(void *));
+void BC66LINK_LWM2M_SetExecuteRequestCallback(void (ExecuteRequest)(void *));
+void BC66LINK_LWM2M_SetObserveRequestCallback(void (*ObserveRequest)(void *));
 void BC66LINK_StatusInit(void);
 void BC66LINK_Init(void);
 void BC66LINK_Enable(bool _enable);

@@ -10,6 +10,22 @@
 
 #include "main.h"
 
+typedef struct
+{
+	BC66LINK_Lwm2m_t lwm2mType;
+	uint32_t messageId;
+	uint32_t objectId;
+	uint32_t instanceId;
+	uint8_t resourceIndex;
+	uint8_t resourceCount;
+	uint32_t resourceIds[14];
+	uint32_t valueType;
+	uint32_t len;
+	uint32_t value;
+	uint32_t index;
+	uint8_t flag;
+}NBLWM2M_LWM2M_Request_t;
+
 void NBLWM2M_Init(void);
 void NBLWM2M_Task(void);
 uint8_t NBLWM2M_TaskState(void);

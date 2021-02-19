@@ -17,7 +17,17 @@ static bool BC66LINK_IsTimeout(void);
 
 void BC66LINK_ProcessRequest(void);
 void BC66LINK_LWM2M_Register(void *_param);
+void BC66LINK_LWM2M_Update(void *_param);
+void BC66LINK_LWM2M_Deregister(void *_param);
 void BC66LINK_LWM2M_AddObject(void *_param);
+void BC66LINK_LWM2M_DeleteObject(void *_param);
+void BC66LINK_LWM2M_WriteResponse(void *_param);
+void BC66LINK_LWM2M_ReadResponse(void *_param);
+void BC66LINK_LWM2M_ExecuteResponse(void *_param);
+void BC66LINK_LWM2M_ObserveResponse(void *_param);
+void BC66LINK_LWM2M_Notify(void *_param);
+void BC66LINK_LWM2M_ReadData(void *_param);
+void BC66LINK_LWM2M_Status(void *_param);
 
 static BC66LINK_Transaction_t	eNoTrx= {
 											.txBuffer= NULL,
@@ -100,53 +110,73 @@ BC66LINK_Transaction_t *BC66LINK_Dequeue(void)
 	return _trx;
 }
 
+void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *))
+{
+	sBC66Link.lwm2mCallback.WriteRequest= WriteRequest;
+}
+
+void BC66LINK_LWM2M_SetReadRequestCallback(void (*ReadRequest)(void *))
+{
+	sBC66Link.lwm2mCallback.ReadRequest= ReadRequest;
+}
+
+void BC66LINK_LWM2M_SetExecuteRequestCallback(void (ExecuteRequest)(void *))
+{
+	sBC66Link.lwm2mCallback.ExecuteRequest= ExecuteRequest;
+}
+
+void BC66LINK_LWM2M_SetObserveRequestCallback(void (*ObserveRequest)(void *))
+{
+	sBC66Link.lwm2mCallback.ObserveRequest= ObserveRequest;
+}
+
 void BC66LINK_StatusInit(void)
 {
 	/*enable is init one time only when declared.*///sBC66Link.enable= false;
 	sBC66Link.state= BC66LINK_STATE_RESET;
-	sBC66Link.status.ufotas01Received= false;
-	sBC66Link.status.isWaitingForUfotas01= false;
-	sBC66Link.status.cgpaddrCnt= 0;
-	sBC66Link.status.cgpaddrRetried= 0;
-	sBC66Link.status.cmeErrorReceived= false;
-	sBC66Link.status.cmeErrorType= 0;
-	sBC66Link.status.inPowerSavingMode= false;
-	sBC66Link.status.cpsmsIsEnabled= false;
-	sBC66Link.status.cpsmsTauValue= 0;
-	sBC66Link.status.cpsmsActiveTimeValue= 0;
-	sBC66Link.status.rssi= 99;
-	sBC66Link.status.rssiQueryReceived= false;
-	sBC66Link.status.csqAttemptCount= 0;
-	sBC66Link.status.ceregAttemptCount= 0;
-	sBC66Link.status.isAttached= false;
-
-	sBC66Link.status.eDrx.actType= 0;
-	sBC66Link.status.eDrx.requested= 0;
-	sBC66Link.status.eDrx.provided= 0;
-	sBC66Link.status.eDrx.pagingTime= 0;
-
-	sBC66Link.status.cereg.regStatus= BC66LINK_NETWORK_UNREGISTERED;
-	sBC66Link.status.cereg.trackingAreaCode= 0;
-	sBC66Link.status.cereg.cellId= 0;
-	sBC66Link.status.cereg.accessTechnology= 0;
-	sBC66Link.status.cereg.rejectType= 0;
-	sBC66Link.status.cereg.rejectCause= 0;
-	sBC66Link.status.cereg.activeTime= 0;
-	sBC66Link.status.cereg.periodicTau= 0;
-
-	sBC66Link.data.isSent= false;
-	sBC66Link.data.isReceived= false;
-
-	if(1== config.nbiot.activeIPPortSet)
-	{
-		sBC66Link.coapIP= config.info.coapIP;
-		sBC66Link.coapPort= config.info.coapPort;
-	}
-	else
-	{
-		sBC66Link.coapIP= config.info.coapIP2;
-		sBC66Link.coapPort= config.info.coapPort2;
-	}
+//	sBC66Link.status.ufotas01Received= false;
+//	sBC66Link.status.isWaitingForUfotas01= false;
+//	sBC66Link.status.cgpaddrCnt= 0;
+//	sBC66Link.status.cgpaddrRetried= 0;
+//	sBC66Link.status.cmeErrorReceived= false;
+//	sBC66Link.status.cmeErrorType= 0;
+//	sBC66Link.status.inPowerSavingMode= false;
+//	sBC66Link.status.cpsmsIsEnabled= false;
+//	sBC66Link.status.cpsmsTauValue= 0;
+//	sBC66Link.status.cpsmsActiveTimeValue= 0;
+//	sBC66Link.status.rssi= 99;
+//	sBC66Link.status.rssiQueryReceived= false;
+//	sBC66Link.status.csqAttemptCount= 0;
+//	sBC66Link.status.ceregAttemptCount= 0;
+//	sBC66Link.status.isAttached= false;
+//
+//	sBC66Link.status.eDrx.actType= 0;
+//	sBC66Link.status.eDrx.requested= 0;
+//	sBC66Link.status.eDrx.provided= 0;
+//	sBC66Link.status.eDrx.pagingTime= 0;
+//
+//	sBC66Link.status.cereg.regStatus= BC66LINK_NETWORK_UNREGISTERED;
+//	sBC66Link.status.cereg.trackingAreaCode= 0;
+//	sBC66Link.status.cereg.cellId= 0;
+//	sBC66Link.status.cereg.accessTechnology= 0;
+//	sBC66Link.status.cereg.rejectType= 0;
+//	sBC66Link.status.cereg.rejectCause= 0;
+//	sBC66Link.status.cereg.activeTime= 0;
+//	sBC66Link.status.cereg.periodicTau= 0;
+//
+//	sBC66Link.data.isSent= false;
+//	sBC66Link.data.isReceived= false;
+//
+//	if(1== config.nbiot.activeIPPortSet)
+//	{
+//		sBC66Link.coapIP= config.info.coapIP;
+//		sBC66Link.coapPort= config.info.coapPort;
+//	}
+//	else
+//	{
+//		sBC66Link.coapIP= config.info.coapIP2;
+//		sBC66Link.coapPort= config.info.coapPort2;
+//	}
 
 	if(true== eCurrentTrx->transactionInProgress)/*sometime sara reset while transaction is still happening*/
 	{
@@ -536,10 +566,47 @@ void BC66LINK_ProcessRequest(void)
     					break;
 
     				case BC66LINK_LWM2M_UPDATE:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_Update;
+    					break;
+
+    				case BC66LINK_LWM2M_DEREGISTER:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_Deregister;
     					break;
 
     				case BC66LINK_LWM2M_ADD_OBJECT:
     					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_AddObject;
+    					break;
+
+    				case BC66LINK_LWM2M_DELETE_OBJECT:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_DeleteObject;
+    					break;
+
+    				case BC66LINK_LWM2M_WRITE_RESPONSE:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_WriteResponse;
+    					break;
+
+    				case BC66LINK_LWM2M_READ_RESPONSE:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_ReadResponse;
+    					break;
+
+    				case BC66LINK_LWM2M_EXECUTE_RESPONSE:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_ExecuteResponse;
+    					break;
+
+    				case BC66LINK_LWM2M_OBSERVE_RESPONSE:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_ObserveResponse;
+    					break;
+
+    				case BC66LINK_LWM2M_NOTIFY:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_Notify;
+    					break;
+
+    				case BC66LINK_LWM2M_READ_DATA:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_ReadData;
+    					break;
+
+    				case BC66LINK_LWM2M_STATUS:
+    					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_Status;
     					break;
 
     	    		default:
@@ -655,6 +722,26 @@ void BC66LINK_LWM2M_Register(void *_param)
 	}
 }
 
+void BC66LINK_LWM2M_Update(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_LWM2M_Deregister(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
 void BC66LINK_LWM2M_AddObject(void *_param)
 {
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
@@ -686,13 +773,127 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 		break;
 
 		case 2:
-			sBC66Link.urc.QLWADDOBJ= 0xFF;/*unset the indication*/
+			sBC66Link.urc.QLWADDOBJCount= 0;
 			BC66PHY_TxRxJob("AT+QLWADDOBJ?\r\n", 1, rx_OK, 5, 2);
 			_trx->state= 3;
 			break;
 
 		case 3:
-			if(_trx->lwm2m.AddObject.objectId== sBC66Link.urc.QLWADDOBJ)/*lwm2m successfully registered*/
+			for(int i= 0; i< sBC66Link.urc.QLWADDOBJCount; i++)
+			{
+				if(_trx->lwm2m.AddObject.objectId== sBC66Link.urc.QLWADDOBJ[i])/*successfully added*/
+				{
+					_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+					_trx->txSent= true;
+					_trx->rxReceived= true;
+					_trx->transactionInProgress= false;
+					_trx->transactionCompleted= true;
+					_trx->state= 4;
+					break;
+				}
+			}
+
+			if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
+}
+
+void BC66LINK_LWM2M_DeleteObject(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_LWM2M_WriteResponse(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_LWM2M_ReadResponse(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	char *_AT;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			if(BC66LINK_LWM2M_READ_RESPONSE== _trx->lwm2mType)
+			{
+				_AT= "+QLWRDRSP=";
+			}
+			else
+			{
+				_AT= "+QLWOBSRSP=";
+			}
+
+			tfp_sprintf((char *)pucBuffer, "AT"
+					"%s"
+					"%d,"/*messageId*/
+					"%d,"			/*result*/
+					"%d,"			/*objectId*/
+					"%d,"			/*instanceId*/
+					"%d,"			/*resourceId*/
+					"%d,"			/*valueType*/
+					"%d,"			/*len*/
+					"%s,"			/*value*/
+					"%d"			/*len*/
+					"\r\n",
+					_AT,
+					_trx->lwm2m.ReadResponse.messageId,
+					(uint8_t)_trx->lwm2m.ReadResponse.result,
+					_trx->lwm2m.ReadResponse.objectId,
+					_trx->lwm2m.ReadResponse.instanceId,
+					_trx->lwm2m.ReadResponse.resourceId,
+					_trx->lwm2m.ReadResponse.valueType,
+					_trx->lwm2m.ReadResponse.len,
+					_trx->lwm2m.ReadResponse.value,
+					_trx->lwm2m.ReadResponse.index
+					);
+
+			sBC66Link.urc.QLWRDRSP= 0xFF;
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(0!= _trx->lwm2m.ReadResponse.index)/*not the last transaction, thus cannot expect QLWRDRSP urc.*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if(((BC66LINK_LWM2M_READ_RESPONSE== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWRDRSP))
+				||((BC66LINK_LWM2M_OBSERVE_RESPONSE== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWOBSRSP)))
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 				_trx->txSent= true;
@@ -717,6 +918,51 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 			break;
 
 	}
+}
+
+void BC66LINK_LWM2M_ExecuteResponse(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_LWM2M_ObserveResponse(void *_param)
+{
+	BC66LINK_LWM2M_ReadResponse(_param);
+}
+
+void BC66LINK_LWM2M_Notify(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_LWM2M_ReadData(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_LWM2M_Status(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
 }
 
 uint8_t BC66LINK_TaskState(void)

@@ -36,8 +36,20 @@ uint32_t SENSOR_GetValue(SENSOR_t _sensorType)
 		case IntVoltage:
 			_value= INTSENSOR_Voltage_Get();
 			break;
+		case IntVoltageMin:
+			_value= INTSENSOR_Voltage_GetMin();
+			break;
+		case IntVoltageMax:
+			_value= INTSENSOR_Voltage_GetMax();
+			break;
 		case IntTemperature:
 			_value= INTSENSOR_Temperature_Get();
+			break;
+		case IntTemperatureMin:
+			_value= INTSENSOR_Temperature_GetMin();
+			break;
+		case IntTemperatureMax:
+			_value= INTSENSOR_Temperature_GetMax();
 			break;
 		case CellCapacity:
 			BATTSENSOR_GetCapacity();
