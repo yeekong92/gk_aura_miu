@@ -62,8 +62,8 @@ void PendSV_Handler(void)/*This function handles Pendable request for system ser
 
 void SysTick_Handler(void)/*This function handles System tick timer.*/
 {
-	  HAL_IncTick();
-	  HAL_SYSTICK_IRQHandler();
+	HAL_IncTick();
+	HAL_SYSTICK_IRQHandler();
 }
 
 

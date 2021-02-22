@@ -21,7 +21,7 @@ MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
 
 static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t programLength, uint32_t programChecksum)
 {
-	uint32_t calculatedCRC;
+	uint32_t _calculatedChecksum;
 
 	if((((uint32_t)&main)>= programStartAddress)&& (((uint32_t)&main)< (programStartAddress+ programLength)))
 	{
@@ -29,39 +29,34 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	}
 	else
 	{
-		/*check if the CRC is valid*/
-		LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_CRC);
-		int i= programStartAddress;
-		for(; i< (programLength/ 4); i+= 4)
-		{
-			LL_CRC_FeedData32(CRC, ((uint32_t*)i)[0]);
-		}
-
-		/* Last bytes specific handling */
-		if(0!= (programLength% 4))
-		{
-			if(1== (programLength% 4))
-			{
-				LL_CRC_FeedData8(CRC, ((uint8_t*)i)[0]);
-			}
-			else if(2== (programLength% 4))
-			{
-				LL_CRC_FeedData16(CRC, ((uint16_t*)i)[0]);
-			}
-			else if(3== (programLength% 4))
-			{
-				LL_CRC_FeedData16(CRC, ((uint16_t*)i)[0]); i+= 2;
-				LL_CRC_FeedData8(CRC,  ((uint8_t*)i)[0]);
-			}
-		}
-		calculatedCRC= LL_CRC_ReadData32(CRC);
-	    LL_AHB1_GRP1_DisableClock(LL_AHB1_GRP1_PERIPH_CRC);
+		_calculatedChecksum=  CFG_GetChecksum((uint8_t *)programStartAddress, programLength);
 
 	    /*jump if the CRC is valid*/
-	    if(calculatedCRC== programChecksum)
+	    if(_calculatedChecksum== programChecksum)
 	    {
-	    	void *ptr = (void *)programStartAddress;
-	    	goto *ptr;
+	        uint32_t _msp = *(__IO uint32_t *)programStartAddress;/*first 4 bytes of the image will contain the new stack pointer.*/
+	        uint32_t _resetHandlerAddress= *(__IO uint32_t *)(programStartAddress + 4);/*offset by four to get past the stack pointer.*/
+	    	void (*Jump)(void)= (void*)_resetHandlerAddress;
+
+	        //SysTick->CTRL = 0;
+	        //SysTick->LOAD = 0;
+	        //SysTick->VAL = 0;
+
+	        //disable interupts
+	        //__set_PRIMASK(1);
+	        //__disable_irq();
+
+	    	/*1. Change ISR vector table location*/
+	    	__disable_irq();
+	         SCB->VTOR= programStartAddress;
+	    	__DSB();/*data synchronization barrier*/
+	    	__enable_irq();
+
+	    	/*2. Set the location of main stack pointer*/
+	        __set_MSP(_msp);
+
+	        /*3. Do the jump*/
+	        Jump();
 	    }
 	}
 }
@@ -84,6 +79,7 @@ void MGT_PreInit(void)
 
 	/* Configure the system clock */
 	MGTCLK_InitSystemClock();
+	//HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
 }
 
 void MGT_Init(void)

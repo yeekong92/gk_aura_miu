@@ -295,7 +295,10 @@ typedef struct
 
 extern Config_t config;
 
-ErrorStatus CFG_Erase(void);
+uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
+ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t _length);
+ErrorStatus CFG_EraseConfigSector(void);
+ErrorStatus CFG_EraseProgramSector(uint8_t _sectorNo);
 ErrorStatus CFG_Store(Config_t *_cfg);
 ErrorStatus CFG_Load(Config_t *_cfg);
 ErrorStatus CFG_LoadSystem(Config_t *_cfg);

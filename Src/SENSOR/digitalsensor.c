@@ -36,7 +36,7 @@ static void DIGISENSOR_TamperIn_Init(void)
 	EXTI_InitStruct.Line_0_31= TAMPER_IN_EXTI_Line;
 	EXTI_InitStruct.LineCommand= ENABLE;
 	EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
-	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_FALLING;
+	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
 	NVIC_SetPriority(TAMPER_IN_EXTI_IRQn, MGT_CFG_EXTI_PRIORITY);

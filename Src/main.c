@@ -43,7 +43,7 @@ int main(void)
 
 	SLS32AIA_Init();
 
-	DBG_Print("Main: while loop.\r\n");
+	DBG_Print("Main in bank %d: while loop.\r\n", BANK_NUMBER);
 	while( 3)
 	{
 		DBG_Task();
@@ -53,7 +53,7 @@ int main(void)
 		LOGGER_Task();
 		NBLWM2M_Task();//BC66LINK_Task();
 		MSG_Task();
-		//MGT_Task();
+		MGT_Task();
 	}
 }
 

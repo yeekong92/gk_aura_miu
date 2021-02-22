@@ -38,7 +38,7 @@ void st25_error(NFCTAG_Status_t status)
 	  NFCTAG_OpenSecuritySession(((uint32_t *)UID_BASE)[1], ((uint32_t *)UID_BASE)[2]);
   }
 }
-#define NFC_EH_ACTIVE_AFTER_BOOT
+
 ErrorStatus NFCTAG_Init(void)
 {
 	ErrorStatus _initStatus= SUCCESS;
@@ -85,20 +85,12 @@ ErrorStatus NFCTAG_Init(void)
 		{
 			if(	NFCTAG_OK==	St25Dv_i2c_Drv.ConfigIT(ST25DV_GPO_ENABLE_MASK| ST25DV_GPO_FIELDCHANGE_MASK| ST25DV_GPO_RFINTERRUPT_MASK| ST25DV_GPO_RFPUTMSG_MASK| ST25DV_GPO_RFGETMSG_MASK)
 				&&NFCTAG_OK== St25Dv_i2c_ExtDrv.WriteRFMngt(0)//rf disable=1, enable=0
-#ifdef NFC_EH_ACTIVE_AFTER_BOOT
 				&&NFCTAG_OK== St25Dv_i2c_ExtDrv.WriteEHMode(ST25DV_EH_ACTIVE_AFTER_BOOT)
-#else
-				&&NFCTAG_OK== St25Dv_i2c_ExtDrv.WriteEHMode(ST25DV_EH_ON_DEMAND)
-#endif
 				/*TODO: who set these mail box init, pc or us?*/
 				)
 			{
 				St25Dv_i2c_ExtDrv.ReadEHMode(&_EHMode);
-#ifdef NFC_EH_ACTIVE_AFTER_BOOT
 				if(_EHMode== ST25DV_EH_ACTIVE_AFTER_BOOT)
-#else
-				if(_EHMode== ST25DV_EH_ON_DEMAND)
-#endif
 				{
 					_initStatus= SUCCESS;
 				}

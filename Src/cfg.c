@@ -9,7 +9,6 @@
 #include "cfg.h"
 #include "dbg.h"
 
-static uint32_t 	CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
 static uint16_t 	CFG_GetConfigVersion(uint32_t _eepromAddress);
 static ErrorStatus 	CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
 static void 		CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress);
@@ -17,7 +16,7 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 
 Config_t config= {
 		.system.checksum= 0x09abcdef,
-		.system.programStartAddress= FLASH_BASE,
+		.system.programStartAddress= 0x801F800,
 		.system.programLength= 0x1F800,
 		.system.programChecksum= 0x00000000,
 		.system.inhibitStopMode= false,
@@ -271,7 +270,7 @@ Config_t config= {
 		//.interface
 };
 
-static uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)
+uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)
 {
 	uint32_t _crc32;
 
@@ -328,13 +327,13 @@ static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 {
 	/*CFG_ReadStruct won't overwrite buffer if checksum failed, thus if failed, default valuye is loaded.*/
 	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	_eepromAddress); _eepromAddress+= sizeof(System_t);
-	DBG_Print("Info_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_t), 		_eepromAddress); _eepromAddress+= sizeof(Info_t);
+	DBG_Print("Info_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_t), 		_eepromAddress); _eepromAddress+= sizeof(Info_t);
 	DBG_Print("Log_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_t), 		_eepromAddress); _eepromAddress+= sizeof(Log_t);
-	DBG_Print("Nbiot_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
-	DBG_Print("PulseCntr_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulseCntr), sizeof(PulseCntr_t), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_t);
+	DBG_Print("Nbiot_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
+	DBG_Print("PulseCntr_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulseCntr), sizeof(PulseCntr_t), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_t);
 	DBG_Print("Sensors_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(Sensors_t), 	_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
 	DBG_Print("Diagnostic_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_t), _eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
-	DBG_Print("Failsafe_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
+	DBG_Print("Failsafe_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
 }
 
 static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
@@ -365,7 +364,41 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 	return SUCCESS;
 }
 
-ErrorStatus CFG_Erase(void)
+ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t _length)
+{
+	HAL_StatusTypeDef _status;
+
+	HAL_FLASH_Unlock();
+	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
+
+	/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
+	if(0!= (_length% 8))
+	{
+		return ERROR;
+	}
+
+	_length/= 8;
+
+	for(int i= 0; i< _length; i++)
+	{
+		_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, *(__IO uint64_t*)_writeBuffer);
+		_address+= 8;
+		_writeBuffer+= 8;
+		if(HAL_OK!= _status)
+		{
+			break;
+		}
+	}
+
+	HAL_FLASH_Lock();
+	if(HAL_OK!= _status)
+	{
+		return ERROR;
+	}
+	return SUCCESS;
+}
+
+ErrorStatus CFG_EraseConfigSector(void)
 {
 	FLASH_EraseInitTypeDef _eraseInitStruct;
 	uint32_t _pageError= 0;
@@ -387,6 +420,31 @@ ErrorStatus CFG_Erase(void)
 	return SUCCESS;
 }
 
+ErrorStatus CFG_EraseProgramSector(uint8_t _sectorNo)
+{
+	FLASH_EraseInitTypeDef _eraseInitStruct;
+	uint32_t _pageError= 0;
+	uint32_t _sectorAddress;
+
+	_sectorAddress= (1== _sectorNo)? CFG_PROGRAM_SECTOR_1_ADDR: CFG_PROGRAM_SECTOR_2_ADDR;
+
+	HAL_FLASH_Unlock();
+	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
+	_eraseInitStruct.TypeErase= FLASH_TYPEERASE_PAGES;
+	_eraseInitStruct.Banks= FLASH_BANK_1;/*only have one bank for stm32l431/433*/
+	_eraseInitStruct.Page= (_sectorAddress- FLASH_BASE)/ FLASH_PAGE_SIZE;
+	_eraseInitStruct.NbPages= CFG_PROGRAM_SECTOR_SIZE/ FLASH_PAGE_SIZE;
+
+	if(HAL_OK!= HAL_FLASHEx_Erase(&_eraseInitStruct, &_pageError))
+	{
+		HAL_FLASH_Lock();
+		return ERROR;
+	}
+
+	HAL_FLASH_Lock();
+	return SUCCESS;
+}
+
 ErrorStatus CFG_Store(Config_t *_cfg)
 {
 	ErrorStatus _status;
@@ -395,7 +453,7 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 	//IOCTRL_MainPower_Enable(true);/*IO_PINS_Power_Enable(true)*/;/*when writing to flash it's crucial to have the power on all the time*/
 	//LL_mDelay(5);/*untested delay supposedly for power stabilization. this delay is minor compared to writing to eeprom itself*/
 
-	_status= CFG_Erase();
+	_status= CFG_EraseConfigSector();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_t), 	_eepromAddress); _eepromAddress+= sizeof(System_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_t), 		_eepromAddress); _eepromAddress+= sizeof(Info_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_t), 		_eepromAddress); _eepromAddress+= sizeof(Log_t);
@@ -503,7 +561,6 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 ErrorStatus CFG_LoadSystem(Config_t *_cfg)
 {
-	uint32_t _address= CFG_CONFIG_SECTOR_ADDR;
 	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	CFG_CONFIG_SECTOR_ADDR);
 }
 

@@ -166,7 +166,7 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 
 	static 	bool 							_ucFlashInitialized= false;
 	static 	bool 							_ucFlashErased= false;
-	__IO 	uint32_t 						_pulFlashBuffer[64];
+	__IO 	uint8_t 						_pulFlashBuffer[128];
 
 	while(_tlvsIndex< _TLVsBufferLen)
 	{
@@ -180,119 +180,97 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 		switch(_tlv.tag)
 		{
 			case FLASH_INIT_TAG:
-//				{
-//					FLASH_AdvOBProgramInitTypeDef 	_advConfig;
-//					HAL_FLASHEx_AdvOBGetConfig(&_advConfig);
-//					FLASH_If_Init();
-//					_ucFlashInitialized= true;
-//					uint32_t _addr= CFG_FLASH_BANK2_ADDRESS;
-//					memcpy(_respTlv.value, (uint8_t *)&(_addr), 4);
-//					_respTlv.value[4]= _advConfig.BootConfig;
-//					_respTlv.len= 5;
-//
-//					if(2== _tlv.len)
-//					{
-//						uint16_t _NoOfPageToErase;
-//						memcpy(&_NoOfPageToErase, &_tlv.value[0], 2);
-//						if(FLASHIF_OK== FLASH_If_ErasePage(CONFIG_FLASH_BANK2_ADDRESS, _NoOfPageToErase))
-//						{
-//							_ucFlashErased= true;
-//						}
-//						else
-//						{
-//							_status= ERROR;
-//						}
-//					}
-//				}
+				{
+					if(SUCCESS== CFG_EraseProgramSector(2))
+					{
+						_ucFlashInitialized= true;
+						_ucFlashErased= true;
+						//memcpy(_respTlv.value, CFG_PROGRAM_SECTOR_2_ADDR, 4);
+						_respTlv.value[4]= 0;
+						_respTlv.len= 5;
+					}
+					else
+					{
+						_status= ERROR;
+					}
+				}
 				break;
 			case FLASH_WRITE_TAG:
-//				if(false== _ucFlashInitialized)
-//				{
-//					_status= ERROR;
-//				}
-//				else if(((4+ 128+ 2)!= _tlv.len)&& ((4+ 256+ 2)!= _tlv.len))
-//				{
-//					_status= ERROR;
-//				}
-//				else
-//				{
-//					uint32_t _noOfBytesToProgram= _tlv.len- (4+ 2);
-//					uint32_t _result;
-//					uint32_t _location;
-//					memcpy(&_location, _tlv.value, 4);
-//					if((_location+ _noOfBytesToProgram)> CFG_FLASH_BANK_CODE_SIZE)/*check for address overflow*/
-//					{
-//						_status= ERROR;
-//					}
-//					else
-//					{
-//						_location+= CFG_FLASH_BANK2_ADDRESS;
-//
-//						if(true== _ucFlashErased)
-//						{
-//							_result= FLASHIF_OK;
-//						}
-//						else
-//						{
-//							_result= FLASH_If_ErasePage(_location, _noOfBytesToProgram/ 128);
-//						}
-//						if(FLASHIF_OK== _result)
-//						{
-//							memcpy((uint8_t *)_pulFlashBuffer, _tlv.value+  4, _noOfBytesToProgram);
-//							_result= FLASH_If_WritePage(_location , _pulFlashBuffer, _noOfBytesToProgram/ 128);
-//						}
-//						if(FLASHIF_OK!= _result)
-//						{
-//							_status= ERROR;
-//						}
-//						else
-//						{
-//							_respTlv.value[0]= _location>> 24;
-//							_respTlv.value[1]= _location>> 16;
-//							_respTlv.value[2]= _location>> 8;
-//							_respTlv.value[3]= _location>> 0;
-//							_respTlv.len= 4;
-//						}
-//					}
-//				}
+				if(false== _ucFlashInitialized)
+				{
+					_status= ERROR;
+				}
+				else if(((4+ 128+ 2)!= _tlv.len)&& ((4+ 256+ 2)!= _tlv.len))
+				{
+					_status= ERROR;
+				}
+				else
+				{
+					uint32_t _noOfBytesToProgram= _tlv.len- (4+ 2);
+					uint32_t _result;
+					uint32_t _location;
+					memcpy(&_location, _tlv.value, 4);
+					if((_location+ _noOfBytesToProgram)> CFG_PROGRAM_SECTOR_SIZE)/*check for address overflow*/
+					{
+						_status= ERROR;
+					}
+					else
+					{
+						_location+= CFG_PROGRAM_SECTOR_2_ADDR;
+
+						memcpy((uint8_t *)_pulFlashBuffer, _tlv.value+  4, _noOfBytesToProgram);
+						_result= CFG_WriteProgram(_location, _pulFlashBuffer, _noOfBytesToProgram);
+
+						if(SUCCESS!= _result)
+						{
+							_status= ERROR;
+						}
+						else
+						{
+							_respTlv.value[0]= _location>> 24;
+							_respTlv.value[1]= _location>> 16;
+							_respTlv.value[2]= _location>> 8;
+							_respTlv.value[3]= _location>> 0;
+							_respTlv.len= 4;
+						}
+					}
+				}
 				break;
 			case FLASH_READ_TAG:
 				break;
 			case FLASH_SWITCH_TAG:
-//				if(6!= _tlv.len)/*4 bytes length, 2 bytes checksum*/
-//				{
-//					_status= ERROR;
-//				}
-//				else
-//				{
-//					uint32_t _fwLength;
-//					uint16_t _fwChecksum;
-//
-//					memcpy(&_fwLength, _tlv.value, 4);
-//					memcpy(&_fwChecksum, _tlv.value+ 4, 2);
-//					if((0== _fwLength)||
-//						(0!= (_fwChecksum^ UTILI_GetChecksum(0x0000,  (uint8_t *)CONFIG_FLASH_BANK2_ADDRESS, _fwLength))))
-//					{
-//						_status= ERROR;
-//					}
-//					else
-//					{
-//						FLASH_AdvOBProgramInitTypeDef 	_advConfig;
-//						HAL_FLASHEx_AdvOBGetConfig(&_advConfig );
-//						if(OB_BOOT_BANK1== _advConfig.BootConfig)
-//						{
-//							_advConfig.BootConfig= OB_BOOT_BANK2;
-//						}
-//						else
-//						{
-//							_advConfig.BootConfig= OB_BOOT_BANK1;
-//						}
-//						MGT_RequestReboot(true);/*switch bank and reboot*/
-//
-//						_respTlv.value[0]= _advConfig.BootConfig;
-//						_respTlv.len= 1;
-//					}
-//				}
+				if(6!= _tlv.len)/*4 bytes length, 4 bytes checksum*/
+				{
+					_status= ERROR;
+				}
+				else
+				{
+					uint32_t _fwLength;
+					uint16_t _fwChecksum;
+					uint32_t _calculatedChecksum;
+
+					memcpy(&_fwLength, _tlv.value, 4);
+					memcpy(&_fwChecksum, _tlv.value+ 4, 2);
+					_calculatedChecksum=  CFG_GetChecksum((uint8_t *)CFG_PROGRAM_SECTOR_2_ADDR, _fwLength);
+					//_calculatedChecksum=  CFG_GetChecksum((uint8_t *)CFG_PROGRAM_SECTOR_1_ADDR, _fwLength);
+					if((0== _fwLength)
+					//	|| (0!= (_fwChecksum^ CFG_GetChecksum((uint8_t *)CFG_PROGRAM_SECTOR_2_ADDR, _fwLength)))
+							)
+					{
+						_status= ERROR;
+					}
+					else
+					{
+						config.system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
+						//config.system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
+						config.system.programLength= _fwLength;
+						config.system.programChecksum= _calculatedChecksum;
+						CFG_Store(&config);
+
+						_respTlv.value[0]= 0;
+						_respTlv.len= 1;
+					}
+				}
 				break;
 			case FLASH_EEPROM_SAVE_TAG:
 				if(SUCCESS!= CFG_Store(&config))
