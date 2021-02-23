@@ -8,6 +8,6 @@
 #ifndef NBIOT_NBIOTCOAP_H_
 #define NBIOT_NBIOTCOAP_H_
 
-
+#include "main.h"
 
 #endif /* NBIOT_NBIOTCOAP_H_ */

@@ -28,6 +28,15 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param);
 void BC66LINK_LWM2M_Notify(void *_param);
 void BC66LINK_LWM2M_ReadData(void *_param);
 void BC66LINK_LWM2M_Status(void *_param);
+void BC66LINK_COAP_Create(void *_param);
+void BC66LINK_COAP_Delete(void *_param);
+void BC66LINK_COAP_AddResource(void *_param);
+void BC66LINK_COAP_ConfigHead(void *_param);
+void BC66LINK_COAP_ConfigOption(void *_param);
+void BC66LINK_COAP_Send(void *_param);
+void BC66LINK_COAP_SendStatus(void *_param);
+void BC66LINK_COAP_ConfigCommand(void *_param);
+void BC66LINK_COAP_AliSign(void *_param);
 
 static BC66LINK_Transaction_t	eNoTrx= {
 											.txBuffer= NULL,
@@ -108,6 +117,16 @@ BC66LINK_Transaction_t *BC66LINK_Dequeue(void)
 		ucTrxDequeueIndex= (ucTrxDequeueIndex+ 1)% BC66LINK_CFG_MAX_TRX_QUEUE;
 	}
 	return _trx;
+}
+
+void BC66LINK_COAP_SetResponseCallback(void (*Response)(void *))
+{
+	sBC66Link.coapCallback.Response= Response;
+}
+
+void BC66LINK_COAP_SetRequestCallback(void (*Request)(void *))
+{
+	sBC66Link.coapCallback.Request= Request;
 }
 
 void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *))
@@ -556,6 +575,48 @@ void BC66LINK_ProcessRequest(void)
     	switch(eCurrentTrx->type)
     	{
     		case BC66LINK_TRANSACTION_TYPE_COAP:
+    			switch(eCurrentTrx->coapType)
+    			{
+					case BC66LINK_COAP_CREATE:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Create;
+						break;
+
+					case BC66LINK_COAP_DELETE:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Delete;
+						break;
+
+					case BC66LINK_COAP_ADD_RESOURCE:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_AddResource;
+						break;
+
+					case BC66LINK_COAP_CONFIG_HEAD:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigHead;
+						break;
+
+					case BC66LINK_COAP_CONFIG_OPTION:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigOption;
+						break;
+
+					case BC66LINK_COAP_SEND:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Send;
+						break;
+
+					case BC66LINK_COAP_SEND_STATUS:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_SendStatus;
+						break;
+
+					case BC66LINK_COAP_CONFIG_COMMAND:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigCommand;
+						break;
+
+					case BC66LINK_COAP_ALI_SIGN:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_AliSign;
+						break;
+
+					default:
+						MGT_FailureHandler();
+						break;
+    			}
     			break;
 
     		case BC66LINK_TRANSACTION_TYPE_LWM2M:
@@ -956,6 +1017,411 @@ void BC66LINK_LWM2M_ReadData(void *_param)
 }
 
 void BC66LINK_LWM2M_Status(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_COAP_Create(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			if(BC66LINK_COAP_ENCRYPTION_PSK== _trx->coap.Create.mode)
+			{
+				tfp_sprintf((char *)pucBuffer, "AT"
+						"+QCOAPCREATE="
+						"%d,"/*localport*/
+						"%d,"/*mode*/
+						"%s,"/*pskId*/
+						"%s"/*psk*/
+						"\r\n",
+						_trx->coap.Create.port,
+						_trx->coap.Create.mode,
+						_trx->coap.Create.pskId,
+						_trx->coap.Create.psk
+						);
+			}
+			else
+			{
+				tfp_sprintf((char *)pucBuffer, "AT"
+						"+QCOAPCREATE="
+						"%d,"/*localport*/
+						"%d,"/*mode*/
+						"\r\n",
+						_trx->coap.Create.port,
+						_trx->coap.Create.mode
+						);
+			}
+
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else
+			{
+				_trx->status= (BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())? BC66LINK_TRANSACTION_STATUS_SUCCESS: BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
+}
+
+void BC66LINK_COAP_Delete(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			tfp_sprintf((char *)pucBuffer, "AT"
+					"+QCOAPDEL"
+					"\r\n"
+					);
+
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else
+			{
+				_trx->status= (BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())? BC66LINK_TRANSACTION_STATUS_SUCCESS: BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
+}
+
+void BC66LINK_COAP_AddResource(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			tfp_sprintf((char *)pucBuffer, "AT"
+					"+QCOAPADDRES="
+					"%d,"/*length*/
+					"%s,"/*resource*/
+					"\r\n",
+					_trx->coap.AddResource.length,
+					_trx->coap.AddResource.resourceName
+					);
+
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else
+			{
+				_trx->status= (BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())? BC66LINK_TRANSACTION_STATUS_SUCCESS: BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
+}
+
+void BC66LINK_COAP_ConfigHead(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			if((2== _trx->coap.ConfigHead.mode)|| (5== _trx->coap.ConfigHead.mode))
+			{
+				tfp_sprintf((char *)pucBuffer, "AT"
+						"+QCOAPHEAD=="
+						"%d,"/*mode*/
+						"%d,"/*msgid*/
+						"%d,"/*tkl*/
+						"%s"/*token*/
+						"\r\n",
+						_trx->coap.ConfigHead.mode,
+						_trx->coap.ConfigHead.msgid,
+						_trx->coap.ConfigHead.tokenLength,
+						_trx->coap.ConfigHead.token
+						);
+			}
+			else
+			{
+				tfp_sprintf((char *)pucBuffer, "AT"
+						"+QCOAPHEAD=="
+						"%d,"/*mode*/
+						"%d,"/*msgid*/
+						"%s"/*token*/
+						"\r\n",
+						_trx->coap.ConfigHead.mode,
+						_trx->coap.ConfigHead.msgid,
+						_trx->coap.ConfigHead.token
+						);
+			}
+
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else
+			{
+				_trx->status= (BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())? BC66LINK_TRANSACTION_STATUS_SUCCESS: BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
+}
+
+void BC66LINK_COAP_ConfigOption(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			tfp_sprintf((char *)pucBuffer, "AT"
+					"+QCOAPOPTION="
+					"%d",
+					_trx->coap.ConfigOption.optCount
+					);
+			uint32_t _strLen= strlen((char *)pucBuffer);
+			for(int i= 0; i< _trx->coap.ConfigOption.optCount; i++)
+			{
+				tfp_sprintf((char *)(pucBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
+				_strLen= strlen((char *)pucBuffer);
+			}
+			tfp_sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else
+			{
+				_trx->status= (BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())? BC66LINK_TRANSACTION_STATUS_SUCCESS: BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
+}
+
+void BC66LINK_COAP_Send(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			tfp_sprintf((char *)pucBuffer, "AT"
+					"+QCOAPSEND="
+					"%d,"/*type*/
+					"%d,"/*method/rspCode*/
+					"%s,"/*ipAddr*/
+					"%d,"/*port*/
+					"%d,",/*length*/
+					_trx->coap.Send.type,
+					_trx->coap.Send.methodRspcode,
+					_trx->coap.Send.ipAddr,
+					_trx->coap.Send.port,
+					_trx->coap.Send.length
+					);
+			uint32_t _strLen= strlen((char *)pucBuffer);
+			if(0== _trx->coap.Send.length)
+			{
+				_strLen--;/*remove the last ','*/
+			}
+			else
+			{
+				for(int i= 0; i< _trx->coap.Send.length; i++)
+				{
+					tfp_sprintf((char *)(pucBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
+					_strLen= strlen((char *)pucBuffer);
+				}
+
+				for(int i= 0; i< eCurrentNbiotTrx->txLen; i++, j+=2)
+				{
+					tfp_sprintf((char *)(pucNbiotBuffer+ j), "%02X", eCurrentNbiotTrx->txBuffer[i]);
+				}
+				_strLen+= (eCurrentNbiotTrx->txLen* 2);
+			}
+			tfp_sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else
+			{
+				_trx->status= (BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())? BC66LINK_TRANSACTION_STATUS_SUCCESS: BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
+}
+
+void BC66LINK_COAP_SendStatus(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_COAP_ConfigCommand(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+	_trx->txSent= true;
+	_trx->rxReceived= true;
+	_trx->transactionInProgress= false;
+	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_COAP_AliSign(void *_param)
 {
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
 	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;

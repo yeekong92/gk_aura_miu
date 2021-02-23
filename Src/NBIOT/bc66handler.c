@@ -232,6 +232,25 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					}
 				}
 			}
+			else if(NULL!= strstr(_URCMsg, "+QCOAPURC:"))/*special handling for non urc message*//*p/s: " and spaced remove*/
+			{
+				char *_token= strtok(_URCMsg+ strlen("+QCOAPURC:"), ",");
+				if(0== strcmp(_token, "rsp"))
+				{
+					BC66LINK_COAP_Response_t _response;
+
+					_response.type= atoi(strtok(NULL, ","));
+					_response.rspCode= strtok(NULL, ",");
+					_response.messageId= atoi(strtok(NULL, ","));
+					_response.len= atoi(strtok(NULL, ","));
+					_response.data= strtok(NULL, ",");
+
+					if(NULL!= _sBC66Link->coapCallback.Response)
+					{
+						_sBC66Link->coapCallback.Response((void *) (&_response));
+					}
+				}
+			}
 
 			BC66PHY_URCMsg_Dequeue();
 		}

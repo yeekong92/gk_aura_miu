@@ -136,6 +136,12 @@ typedef struct
 			uint8_t min_period_changed;
 			uint8_t max_period_changed;
 		}QLWURC;
+
+		struct
+		{
+			bool response;
+			bool request;
+		}QCOAPURC;
 	}urc;
 
 	struct
@@ -145,6 +151,12 @@ typedef struct
 		void (*ExecuteRequest)(void *);
 		void (*ObserveRequest)(void *);
 	}lwm2mCallback;
+
+	struct
+	{
+		void (*Response)(void *);
+		void (*Request)(void *);
+	}coapCallback;
 
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
@@ -157,10 +169,15 @@ typedef enum
 
 typedef enum
 {
-	BC66LINK_COAP_GET= 0,
-	BC66LINK_COAP_POST,
+	BC66LINK_COAP_CREATE= 0,
 	BC66LINK_COAP_DELETE,
-	BC66LINK_COAP_PUSH,
+	BC66LINK_COAP_ADD_RESOURCE,
+	BC66LINK_COAP_CONFIG_HEAD,
+	BC66LINK_COAP_CONFIG_OPTION,
+	BC66LINK_COAP_SEND,
+	BC66LINK_COAP_SEND_STATUS,
+	BC66LINK_COAP_CONFIG_COMMAND,
+	BC66LINK_COAP_ALI_SIGN,
 } BC66LINK_Coap_t;
 
 typedef enum
@@ -186,16 +203,98 @@ typedef enum
 	BC66LINK_TRANSACTION_STATUS_TIMEOUT,
 } BC66LINK_Transaction_Status;
 
+
+typedef enum
+{
+	BC66LINK_COAP_ENCRYPTION_NONE= 0,
+	BC66LINK_COAP_ENCRYPTION_PSK= 1,
+}BC66LINK_COAP_Encryption_Mode_t;
+
 typedef struct
 {
-	bool enable;
-	uint16_t state;
-	const char* coapIPURL;
-	const char* coapPort;
-	const char* urn;
-	bool useCOAPS;
-	const char* COAPSKey;
+	uint16_t port;
+	BC66LINK_COAP_Encryption_Mode_t mode;
+	uint8_t *pskId;/*max 150 bytes*/
+	uint8_t *psk;/*max 256 bytes, must be even and hex string*/
+}BC66LINK_COAP_Create_t;
+
+typedef struct
+{
+}BC66LINK_COAP_Delete_t;
+
+typedef struct
+{
+	uint16_t length;
+	char * resourceName;
+}BC66LINK_COAP_AddResource_t;
+
+typedef struct
+{
+	uint8_t mode;
+	uint16_t msgid;
+	uint8_t tokenLength;
+	char *token;
+}BC66LINK_COAP_ConfigHead_t;
+
+typedef struct
+{
+	uint8_t optCount;/*1-12*/
+	uint8_t optName[12];
+	char* optValue[12];
+}BC66LINK_COAP_ConfigOption_t;
+
+typedef struct
+{
+	uint8_t type;
+	uint16_t methodRspcode;
+	char *ipAddr;
+	uint16_t port;
+	uint16_t length;
+	char *data;
+}BC66LINK_COAP_Send_t;
+
+typedef struct
+{
+}BC66LINK_COAP_SendStatus_t;
+
+typedef struct
+{
+	uint8_t showra;
+	uint8_t showrspopt;
+}BC66LINK_COAP_ConfigCommand_t;
+
+typedef struct
+{
+	char *deviceId;
+	char *deviceName;
+	char *deviceSecretKey;
+	char *productKey;
+}BC66LINK_COAP_AliSign_t;
+
+typedef struct
+{
+	union
+	{
+		BC66LINK_COAP_Create_t Create;
+		BC66LINK_COAP_Delete_t Delete;
+		BC66LINK_COAP_AddResource_t AddResource;
+		BC66LINK_COAP_ConfigHead_t ConfigHead;
+		BC66LINK_COAP_ConfigOption_t ConfigOption;
+		BC66LINK_COAP_Send_t Send;
+		BC66LINK_COAP_SendStatus_t SendStatus;
+		BC66LINK_COAP_ConfigCommand_t ConfigCommand;
+		BC66LINK_COAP_AliSign_t AliSign;
+	};
 }BC66LINK_COAP_Transaction_t;
+
+typedef struct
+{
+	uint8_t type;
+	char* rspCode;
+	uint32_t messageId;
+	uint32_t len;/*max is 1400*/
+	char *data;/*hex string*/
+}BC66LINK_COAP_Response_t;
 
 typedef enum
 {
@@ -355,9 +454,11 @@ extern const char *rx_CGMR[];
 uint8_t BC66LINK_QueueDepth(void);
 ErrorStatus BC66LINK_Enqueue(BC66LINK_Transaction_t *_trx);
 BC66LINK_Transaction_t *BC66LINK_Dequeue(void);
+void BC66LINK_COAP_SetResponseCallback(void (*Response)(void *));
+void BC66LINK_COAP_SetRequestCallback(void (*Request)(void *));
 void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *));
 void BC66LINK_LWM2M_SetReadRequestCallback(void (*ReadRequest)(void *));
-void BC66LINK_LWM2M_SetExecuteRequestCallback(void (ExecuteRequest)(void *));
+void BC66LINK_LWM2M_SetExecuteRequestCallback(void (*ExecuteRequest)(void *));
 void BC66LINK_LWM2M_SetObserveRequestCallback(void (*ObserveRequest)(void *));
 void BC66LINK_StatusInit(void);
 void BC66LINK_Init(void);

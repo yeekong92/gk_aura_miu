@@ -12,14 +12,14 @@
 #include "printf.h"
 #include "sensor.h"
 
-BC66LINK_Transaction_t eBc66Trx= {
+__IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= BC66LINK_TRANSACTION_TYPE_LWM2M,
 		.timeout= 20000,
 		.TransactionCompletedCb= NULL,
 };
-LOGGER_Transaction_t eLoggerTrx;
-__IO char pucValueBuffer[512];
-NBLWM2M_LWM2M_Request_t eReadRequest;
+__IO static LOGGER_Transaction_t eLoggerTrx;
+__IO static char pucValueBuffer[512];
+__IO static NBLWM2M_LWM2M_Request_t eReadRequest;
 
 void NBLWM2M_ReadRequest(void *_param)
 {

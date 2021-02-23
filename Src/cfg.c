@@ -12,7 +12,7 @@
 static uint16_t 	CFG_GetConfigVersion(uint32_t _eepromAddress);
 static ErrorStatus 	CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
 static void 		CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress);
-static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
+static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
 
 Config_t config= {
 		.system.checksum= 0x09abcdef,
