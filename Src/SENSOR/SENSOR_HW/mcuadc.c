@@ -251,7 +251,7 @@ void MCUADC_Task(void)
 			break;
 
 		case WAIT_BACK_OFF:
-			if(MGT_IsAwake(McuAdc_TaskId))
+			if(true== MGT_IsAwake(McuAdc_TaskId))
 			{
 				ucState= INIT_COUNTER;
 				_taskState= TaskStateRun;

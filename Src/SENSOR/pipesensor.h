@@ -10,6 +10,16 @@
 
 #include "main.h"
 
+typedef struct
+{
+	bool enabled;
+	uint32_t samplingPeriod;
+	float flowrate;
+	float flowrateMin;
+	float flowrateMax;
+	float flowrateSlow;
+}PIPESENSE_t;
+
 uint32_t PIPESENSE_BackFlow_GetCurrentValue(void);
 bool PIPESENSE_BackFlow_GetFlag(void);
 void PIPESENSE_BackFlow_SetFlag(bool _flag);

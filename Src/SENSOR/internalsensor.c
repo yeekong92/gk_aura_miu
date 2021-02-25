@@ -58,19 +58,19 @@ void INTSENSOR_Temperature_SetFlag(bool _flag)
 
 static void INTSENSOR_Voltage_Detect(void)
 {
-	uint32_t _uwVRef= MCUADC_Voltage_GetValue();
-
-	/*deliberate low voltage*/
-	if((_uwVRef/ 1000.0)< config.sensors.lowVBattThreshold)
-	{
-		config.diagnostic.vRefDippedCount++;
-		uwVRefLowDebounceCounter++;
-		if(config.sensors.lowVBattDebounceValue<= uwVRefLowDebounceCounter)
-		{
-			uwVRefLowDebounceCounter= 0;
-			bVoltageFlag= true;
-		}
-	}
+//	uint32_t _uwVRef= INTSENSOR_Voltage_Get();
+//
+//	/*deliberate low voltage*/
+//	if((_uwVRef/ 1000.0)< config.sensors.lowVBattThreshold)
+//	{
+//		config.diagnostic.vRefDippedCount++;
+//		uwVRefLowDebounceCounter++;
+//		if(config.sensors.lowVBattDebounceValue<= uwVRefLowDebounceCounter)
+//		{
+//			uwVRefLowDebounceCounter= 0;
+//			bVoltageFlag= true;
+//		}
+//	}
 }
 
 bool INTSENSOR_Voltage_GetFlag(void)

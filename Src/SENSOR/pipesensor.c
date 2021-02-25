@@ -14,6 +14,8 @@ static void PIPESENSE_Burst_Detect(void);
 static void PIPESENSE_NoConsumption_Detect(void);
 static void PIPESENSE_Leakage_Detect(void);
 
+static PIPESENSE_t ePipesense= {.enabled= false};
+
 static uint32_t ulSamplingTimeMultiplier= 1;/*default is 1*/
 static int32_t ulPreviousPulse= 0;
 static uint32_t ulPreviousBackflowValue;
@@ -182,12 +184,19 @@ void PIPESENSE_Init(void)
 	bNoConsumptionFlag= 0;
 	bLeakageFlag= 0;
 
+	ePipesense.enabled= true;
+	ePipesense.samplingPeriod= config.sensors.pipe.rateSeconds;
+	ePipesense.flowrate= 0;
+	ePipesense.flowrateMin= 0;
+	ePipesense.flowrateMax= 0;
+	ePipesense.flowrateSlow= 0;
+
 	MGT_SetTimeout(PipeSensor_TaskId, config.sensors.pipe.rateSeconds);
 }
 
 void PIPESENSOR_Task(void)
 {
-	if(0== config.sensors.pipe.rateSeconds)
+	if(false== ePipesense.enabled)
 	{
 		return;
 	}
@@ -196,25 +205,25 @@ void PIPESENSOR_Task(void)
 
 	if(true== MGT_IsTimeout(PipeSensor_TaskId))
 	{
-		MGT_SetTimeout(PipeSensor_TaskId, config.sensors.pipe.rateSeconds);
+		MGT_SetTimeout(PipeSensor_TaskId, ePipesense.samplingPeriod);
 
 		int32_t _currentPulse= PULSECNTR_Value();
 
-		config.sensors.pipe.rate=	(_currentPulse- ulPreviousPulse)/ (config.sensors.pipe.rateSeconds/ 1.0);
+		ePipesense.flowrate= (_currentPulse- ulPreviousPulse)/ (ePipesense.samplingPeriod/ 1.0);
 
 		if(ulPreviousPulse!= _currentPulse)
 		{
-			config.sensors.pipe.slowRate=
+			ePipesense.flowrateSlow=
 					(_currentPulse- ulPreviousPulse)
-					/ ((config.sensors.pipe.rateSeconds* ulSamplingTimeMultiplier)/ 1.0);
+					/ ((ePipesense.samplingPeriod* ulSamplingTimeMultiplier)/ 1.0);
 			ulSamplingTimeMultiplier= 1;
 		}
 		else
 		{
-			if(3600 <(config.sensors.pipe.rateSeconds* ulSamplingTimeMultiplier))
+			if(3600 <(ePipesense.samplingPeriod* ulSamplingTimeMultiplier))
 			{
 				/*if more than one hour no pulse we reset slow rate*/
-				config.sensors.pipe.slowRate= 0;
+				ePipesense.flowrateSlow= 0;
 				ulSamplingTimeMultiplier= 1;
 			}
 			else
@@ -225,17 +234,17 @@ void PIPESENSOR_Task(void)
 		}
 		ulPreviousPulse= _currentPulse;
 
-		if(config.sensors.pipe.rate> config.sensors.pipe.maxRate)
+		if(ePipesense.flowrate> ePipesense.flowrateMax)
 		{
-			config.sensors.pipe.maxRate= config.sensors.pipe.rate;
+			ePipesense.flowrateMax= ePipesense.flowrate;
 		}
 
 		if(
-				(0!= config.sensors.pipe.rate)&&
-				((config.sensors.pipe.rate< config.sensors.pipe.minRate)|| (0== config.sensors.pipe.minRate))/*we also don't want minRate to be zero*/
+				(0!= ePipesense.flowrate)&&
+				((ePipesense.flowrate< ePipesense.flowrateMin)|| (0== ePipesense.flowrateMin))/*we also don't want minRate to be zero*/
 		  )
 		{
-			config.sensors.pipe.minRate= config.sensors.pipe.rate;
+			ePipesense.flowrateMin= ePipesense.flowrate;
 		}
 
 		PIPESENSE_Burst_Detect();

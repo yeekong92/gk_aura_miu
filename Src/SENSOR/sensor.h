@@ -25,6 +25,10 @@ typedef enum
 	PositionX,
 	PositionY,
 	PositionZ,
+	PipeFlowrate,
+	PipeMinFlowrate,
+	PipeMaxFlowrate,
+	PipeSlowFlowrate,
 	PipeBurst,
 	PipeEmpty,
 	PipeLeak,
@@ -34,7 +38,9 @@ typedef enum
 typedef enum
 {
 	SENSOR_ALARM_THRESHOLD_ABOVE= 0,
+	SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
 	SENSOR_ALARM_THRESHOLD_UNDER,
+	SENSOR_ALARM_THRESHOLD_UNDER_AND_EQUAL,
 }SENSOR_Alarm_Threshold_t;
 
 typedef struct
