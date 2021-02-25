@@ -13,6 +13,7 @@
 #include "devicelog.h"
 #include "radiolog.h"
 #include "bc66link.h"
+#include "sensor.h"
 
 #define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_CONFIG_SECTOR_SIZE			(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -48,19 +49,12 @@ typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 	uint16_t configVersion;
+
 	/*operational parameters*/
 	uint32_t programStartAddress;/*indicate which sector should we run the mcu program from*/
 	uint32_t programLength;
 	uint32_t programChecksum;
-	bool inhibitStopMode;
-	bool isReboot;
-	bool powerEnabled;
-	bool isNFCEHMode;
-	/*encryption keys*/
-	uint8_t key0[16];
-	uint8_t key1[16];/*key 0 is master key to read other key*/
-	uint8_t key2[16];
-	uint8_t key3[16];
+
 	/*default date and time*/
 	uint8_t hours;
 	uint8_t minutes;
@@ -68,49 +62,58 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t day;
 	uint8_t month;
 	uint8_t year;
+
+	/*encryption keys*/
+	uint8_t key0[16];
+	uint8_t key1[16];/*key 0 is master key to read other key*/
+	uint8_t key2[16];
+	uint8_t key3[16];
+
+	struct
+	{
+		bool inhibitStopMode;
+		bool isRebooting;
+		bool powerEnabled;
+		bool isNFCEHMode;
+		uint8_t reserve[64];
+	}rte;
+
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }System_t;
 
 typedef struct __attribute__((aligned(8)))
 {
-	/*+1 byte null terminator fro string*/
 	uint32_t checksum;
-	/*pcb/electronics info*/
+
+	/*pcb/electronics/meter info*/
 	char fwVersion[CFG_FW_VERSION_LEN+ 1];
 	char hwVersion[CFG_HW_VERSION_LEN+ 1];
 	char mfcDate[CFG_MFC_DATE_LEN+ 1];
 	char serialNo[CFG_SERIAL_NO_LEN+ 1];
 	char name[CFG_NAME_LEN+ 1];
 	char address[CFG_ADDRESS_LEN+ 1];
-	char ndefUrl[CFG_NDEF_URL_LEN+ 1];
 	char note[CFG_NOTE_LEN+ 1];
-	/*mechanical meter info*/
 	char meterSerialNo[CFG_SERIAL_NO_LEN+ 1];
+	uint32_t meterModel;
+	float initialMeterReading;
+	uint32_t initialPulseReading;
+	float latitude;
+	float longitude;
+
 	/*nbiot info*/
 	char imei[CFG_NBIOT_IMEI_LEN+ 1];
 	char imsi[CFG_NBIOT_IMSI_LEN+ 1];
 	char iccid[CFG_NBIOT_ICCID_LEN+ 1];
 	char pdpAddress[CFG_NBIOT_PDP_ADDR_LEN+ 1];
-	char cdpIP[CFG_NBIOT_IP_LEN+ 1];
+	char apn[CFG_NBIOT_APN_LEN+ 1];
 	char coapIP[CFG_NBIOT_IP_LEN+ 1];
 	char coapPort[CFG_NBIOT_PORT_LEN+ 1];
-	char coapRegisterURI[CFG_NBIOT_URI_LEN+ 1];
-	char coapReportingURI[CFG_NBIOT_URI_LEN+ 1];
-	char coapFOTAURI[CFG_NBIOT_URI_LEN+ 1];
-	char apn[CFG_NBIOT_APN_LEN+ 1];
 	char coapIP2[CFG_NBIOT_IP_LEN+ 1];
 	char coapPort2[CFG_NBIOT_PORT_LEN+ 1];
-	char coapKeyExchangeURI[CFG_NBIOT_URI_LEN+ 1];
-	char coapMsgReplyURI[CFG_NBIOT_URI_LEN+ 1];
-	/*wmbus*/
+	char coapURI[CFG_NBIOT_URI_LEN+ 1];
 	char uid[CFG_RF_UID_LEN+ 1];
-	/*other info*/
-	float latitude;
-	float longitude;
-	uint32_t meterModel;
-	float initialMeterReading;
-	uint32_t initialPulseReading;
+
 	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Info_t;
@@ -118,29 +121,41 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
-	float lowVBattThreshold;
-	uint8_t statusEnabledMask;
+
 	uint32_t minADCSensorsBackOffPeriod;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
-	uint16_t lowVBattDebounceValue;/*basically times minADCSensorsBackOffPeriod*/
 	uint8_t acceleroRWRegisters[23];
-	uint16_t tiltAutoClearBackOffPeriod;/*in 15 min interval*/
-	uint16_t magnetAutoClearBackOffPeriod;/*in 15 min interval*/
-	uint16_t backFlowAutoClearBackOffPeriod;/*in 15 min interval*/
-	uint16_t lowBattAutoClearBackOffPeriod;/*in 15 min interval*/
-	uint16_t tamperAutoClearBackOffPeriod;/*in 15 min interval*/
-	uint16_t burstAutoClearBackOffPeriod;/*in 15 min interval*/
-	uint16_t noConsumptionAutoClearBackOffPeriod;/*in 15 min interval*/
-	uint16_t leakageAutoClearBackOffPeriod;/*in 15 min interval*/
 	uint8_t acceleroMode;
 	bool useAcceleroTempSensor;
 	int8_t temperatureOffset;
 	uint8_t accelero6DThreshold;/*region of which 6D interrupt is generated*/
 	uint8_t accelero6DThresClearance;/*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
+
+	/*
+	SENSOR_Alarm_Config_t tamper;
+	SENSOR_Alarm_Config_t magnetTamper;
+	SENSOR_Alarm_Config_t voltage;
+	SENSOR_Alarm_Config_t temperature;
+	SENSOR_Alarm_Config_t current;
+	SENSOR_Alarm_Config_t cellCapacity;
+	SENSOR_Alarm_Config_t aveCurrent;
+	SENSOR_Alarm_Config_t positionX;
+	SENSOR_Alarm_Config_t positionY;
+	SENSOR_Alarm_Config_t positionZ;
+	SENSOR_Alarm_Config_t pipeBurst;
+	SENSOR_Alarm_Config_t pipeEmpty;
+	SENSOR_Alarm_Config_t pipeLeak;
+	SENSOR_Alarm_Config_t pipeBackFlow;
+	*/
+	SENSOR_Alarm_Config_t alarm[20];
+
 	struct
 	{
 		float RSense;/*in ohm*/
 		float designCapacity;/*in Ah*/
+		float lowThreshold;
+		float lowDebounce;
 	}battery;
+
 	struct
 	{
 		float burstThreshold;/*in m3*/
@@ -156,6 +171,7 @@ typedef struct __attribute__((aligned(8)))
 		float maxRate;
 		int32_t backwardPulse;
 	}pipe;
+
 	uint8_t reserve[20];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Sensors_t;
 
@@ -246,6 +262,14 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t rrcDroppedDelay;
 	/*reserve*/
 
+	bool lwm2mEnabled;
+	bool coapEnabled;
+
+	struct
+	{
+
+	}coap;
+
 	struct
 	{
 		bool enableBootstrap;
@@ -256,6 +280,10 @@ typedef struct __attribute__((aligned(8)))
 		BC66LINK_LWM2M_Security_Mode_t securityMode;
 		uint8_t pskId[150];/*max 150 bytes*/
 		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
+		struct
+		{
+
+		}rte;
 	}lwm2m;
 
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/

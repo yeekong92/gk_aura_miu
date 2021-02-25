@@ -25,7 +25,27 @@ typedef enum
 	PositionX,
 	PositionY,
 	PositionZ,
+	PipeBurst,
+	PipeEmpty,
+	PipeLeak,
+	PipeBackflow,
 }SENSOR_t;
+
+typedef enum
+{
+	SENSOR_ALARM_THRESHOLD_ABOVE= 0,
+	SENSOR_ALARM_THRESHOLD_UNDER,
+}SENSOR_Alarm_Threshold_t;
+
+typedef struct
+{
+	bool enabled;
+	bool isActive;
+	uint32_t period;
+	SENSOR_Alarm_Threshold_t thresholdType;
+	float threshold;
+	uint32_t samplingPeriod;
+}SENSOR_Alarm_Config_t;
 
 void SENSOR_Init(void);
 uint32_t SENSOR_GetValue(SENSOR_t _sensorType);

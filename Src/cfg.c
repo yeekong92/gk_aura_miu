@@ -16,15 +16,17 @@ static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t
 
 Config_t config= {
 		.system.checksum= 0x09abcdef,
-		.system.programStartAddress= 0x801F800,
+		.system.programStartAddress= 0x8000000,
 		.system.programLength= 0x1F800,
 		.system.programChecksum= 0x00000000,
-		.system.inhibitStopMode= false,
-		.system.isReboot= false,
-		.system.powerEnabled= false,
-		.system.isNFCEHMode= false,
+		.system.hours= 0x00,
+		.system.minutes= 0x00,
+		.system.seconds= 0x00,
+		.system.day= 0x01,
+		.system.month= LL_RTC_MONTH_JANUARY,
+		.system.year= 0x21,
 		.system.key0=
-		{	//266DEBF48442A7712B45A46E26FC8634
+		{
 			0x26, 0x6D, 0xEB, 0xF4, 0x84, 0x42, 0xA7, 0x71,
 			0x2B, 0x45, 0xA4, 0x6E, 0x26, 0xFC, 0x86, 0x34
 		},
@@ -43,12 +45,11 @@ Config_t config= {
 			0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c,
 			0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96
 		},
-		.system.hours= 0x00,
-		.system.minutes= 0x00,
-		.system.seconds= 0x00,
-		.system.day= 0x01,
-		.system.month= LL_RTC_MONTH_JANUARY,
-		.system.year= 0x19,
+
+		.system.rte.inhibitStopMode= false,
+		.system.rte.isReboot= false,
+		.system.rte.powerEnabled= false,
+		.system.rte.isNFCEHMode= false,
 
 		//.info.fwVersion= FW_VERSION_STRING,
 		//.info.hwVersion= HW_VERSION_STRING,
@@ -238,14 +239,14 @@ Config_t config= {
 		.sensors.acceleroRWRegisters[20]= 0x00,
 		.sensors.acceleroRWRegisters[21]= 0x00,
 		.sensors.acceleroRWRegisters[22]= 0x00,
-		.sensors.tiltAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-		.sensors.magnetAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-		.sensors.backFlowAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-		.sensors.lowBattAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-		.sensors.tamperAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-		.sensors.burstAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-		.sensors.noConsumptionAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-		.sensors.leakageAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+//		.sensors.tiltAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+//		.sensors.magnetAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+//		.sensors.backFlowAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+//		.sensors.lowBattAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+//		.sensors.tamperAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+//		.sensors.burstAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+//		.sensors.noConsumptionAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
+//		.sensors.leakageAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
 		//.sensors.acceleroMode= ACCELERO_MODE_6D_EXTENDED,
 		.sensors.useAcceleroTempSensor= false,
 		.sensors.temperatureOffset= 0,

@@ -1360,11 +1360,11 @@ void BC66LINK_COAP_Send(void *_param)
 					_strLen= strlen((char *)pucBuffer);
 				}
 
-				for(int i= 0; i< eCurrentNbiotTrx->txLen; i++, j+=2)
-				{
-					tfp_sprintf((char *)(pucNbiotBuffer+ j), "%02X", eCurrentNbiotTrx->txBuffer[i]);
-				}
-				_strLen+= (eCurrentNbiotTrx->txLen* 2);
+//				for(int i= 0; i< eCurrentNbiotTrx->txLen; i++, j+=2)
+//				{
+//					tfp_sprintf((char *)(pucNbiotBuffer+ j), "%02X", eCurrentNbiotTrx->txBuffer[i]);
+//				}
+//				_strLen+= (eCurrentNbiotTrx->txLen* 2);
 			}
 			tfp_sprintf((char *)(pucBuffer+ _strLen), "\r\n");
 
