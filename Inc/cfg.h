@@ -131,7 +131,7 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t accelero6DThresClearance;/*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 
 
-	SENSOR_Object_t object[SENSOR_MAX];
+	SENSOR_Object_t obj[SENSOR_OBJ_MAX];
 	SENSOR_Alarm_Object_t alarm[SENSOR_ALARM_MAX];
 
 	struct
