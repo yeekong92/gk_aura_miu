@@ -46,38 +46,38 @@ Config_t config= {
 			0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96
 		},
 
-		.system.rte.inhibitStopMode= false,
-		.system.rte.isReboot= false,
-		.system.rte.powerEnabled= false,
-		.system.rte.isNFCEHMode= false,
-
-		//.info.fwVersion= FW_VERSION_STRING,
-		//.info.hwVersion= HW_VERSION_STRING,
-		.info.mfcDate= EMPTY_STRING,
-		//.info.serialNo= SERIAL_NUMBER,//"MRP433V00000003",
-		//.info.name= NAME_STRING,//"MB-GKMV Pulser (MRP-433V)",
-		//.info.address= ADDRESS_STRING,//"1115, Jalan Puchong, Taman Meranti Jaya, 47120 Puchong, Selangor, Malaysia",
-		.info.ndefUrl= "nbiotnfc.gkmetering.com/mica/nfc_reader.html",
-		.info.note= EMPTY_STRING,//"George Kent",
-
-		.info.meterSerialNo= EMPTY_STRING,//"PBA0180700003",
-
-		.info.imei= UNINIT_STRING,
-		.info.imsi= UNINIT_STRING,
-		.info.iccid= UNINIT_STRING,
-		.info.pdpAddress= UNINIT_STRING,
-		.info.apn= "nbiot",
-		.info.cdpIP= "172.16.8.3",
-		.info.coapIP= "leshan.eclipseprojects.io",//"23.97.187.154",//,
-		.info.coapPort= "5683",
-		.info.coapRegisterURI= "/device-register",
-		.info.coapReportingURI= "/device-data-changed",
-		.info.coapFOTAURI= "/FOTA",
-		.info.coapIP2= "23.97.187.154",
-		.info.coapPort2= "5683",
-		.info.coapKeyExchangeURI= "/device-key-exchange",
-		.info.coapMsgReplyURI= "/device-msg-reply",
-		.info.uid= "00000001",
+//		.system.rte.inhibitStopMode= false,
+//		.system.rte.isReboot= false,
+//		.system.rte.powerEnabled= false,
+//		.system.rte.isNFCEHMode= false,
+//
+//		//.info.fwVersion= FW_VERSION_STRING,
+//		//.info.hwVersion= HW_VERSION_STRING,
+//		.info.mfcDate= EMPTY_STRING,
+//		//.info.serialNo= SERIAL_NUMBER,//"MRP433V00000003",
+//		//.info.name= NAME_STRING,//"MB-GKMV Pulser (MRP-433V)",
+//		//.info.address= ADDRESS_STRING,//"1115, Jalan Puchong, Taman Meranti Jaya, 47120 Puchong, Selangor, Malaysia",
+//		.info.ndefUrl= "nbiotnfc.gkmetering.com/mica/nfc_reader.html",
+//		.info.note= EMPTY_STRING,//"George Kent",
+//
+//		.info.meterSerialNo= EMPTY_STRING,//"PBA0180700003",
+//
+//		.info.imei= UNINIT_STRING,
+//		.info.imsi= UNINIT_STRING,
+//		.info.iccid= UNINIT_STRING,
+//		.info.pdpAddress= UNINIT_STRING,
+//		.info.apn= "nbiot",
+//		.info.cdpIP= "172.16.8.3",
+//		.info.coapIP= "leshan.eclipseprojects.io",//"23.97.187.154",//,
+//		.info.coapPort= "5683",
+//		.info.coapRegisterURI= "/device-register",
+//		.info.coapReportingURI= "/device-data-changed",
+//		.info.coapFOTAURI= "/FOTA",
+//		.info.coapIP2= "23.97.187.154",
+//		.info.coapPort2= "5683",
+//		.info.coapKeyExchangeURI= "/device-key-exchange",
+//		.info.coapMsgReplyURI= "/device-msg-reply",
+//		.info.uid= "00000001",
 
 		//.log.tickType= 0,
 		//.log.tickMarker.second= 0x01,//format is BCD !
@@ -210,65 +210,35 @@ Config_t config= {
 		.wmbus.receiveWindowFrequency= 	1,
 #endif
 
-		//.ioctrl
+		.sensors.object[SENSOR_OBJ_TEMPERATURE]= {
+				.objectId= 3303,
+				.value.id= 5700,
+				.value.value= 0,
+				.minValue.id= 5601,
+				.minValue.value= 0,
+				.maxValue.id= 5602,
+				.maxValue.value= 0,
+				.rangeMin.id= 5603,
+				.rangeMin.value= 0,
+				.rangeMax.id= 5604,
+				.rangeMax.value= 100,
+				.units.id= 5701,
+				.units.value= "C",
+		},
 
-		//.sensors.lowVBattThreshold= LOW_VBATT_THRESHOLD,
-		.sensors.statusEnabledMask= 0b11111111,
-		.sensors.minADCSensorsBackOffPeriod= (3000),
-		.sensors.lowVBattDebounceValue= 10,
-		.sensors.acceleroRWRegisters[0]= 0x10,
-		.sensors.acceleroRWRegisters[1]= 0x00,
-		.sensors.acceleroRWRegisters[2]= 0x3F,
-		.sensors.acceleroRWRegisters[3]= 0x0C,
-		.sensors.acceleroRWRegisters[4]= 0x40,
-		.sensors.acceleroRWRegisters[5]= 0x00,
-		.sensors.acceleroRWRegisters[6]= 0x00,
-		.sensors.acceleroRWRegisters[7]= 0x20,
-		.sensors.acceleroRWRegisters[8]= 0x00,
-		.sensors.acceleroRWRegisters[9]= 0x00,
-		.sensors.acceleroRWRegisters[10]= 0xD0,
-		.sensors.acceleroRWRegisters[11]= 0x3E,
-		.sensors.acceleroRWRegisters[12]= 0x03,
-		.sensors.acceleroRWRegisters[13]= 0x95,
-		.sensors.acceleroRWRegisters[14]= 0x0A,
-		.sensors.acceleroRWRegisters[15]= 0x10,
-		.sensors.acceleroRWRegisters[16]= 0x00,
-		.sensors.acceleroRWRegisters[17]= 0x00,
-		.sensors.acceleroRWRegisters[18]= 0x00,
-		.sensors.acceleroRWRegisters[19]= 0x00,
-		.sensors.acceleroRWRegisters[20]= 0x00,
-		.sensors.acceleroRWRegisters[21]= 0x00,
-		.sensors.acceleroRWRegisters[22]= 0x00,
-//		.sensors.tiltAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-//		.sensors.magnetAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-//		.sensors.backFlowAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-//		.sensors.lowBattAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-//		.sensors.tamperAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-//		.sensors.burstAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-//		.sensors.noConsumptionAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-//		.sensors.leakageAutoClearBackOffPeriod= 0xFFFF,/*0xFFFF means of, otherwise in 15 min interval*/
-		//.sensors.acceleroMode= ACCELERO_MODE_6D_EXTENDED,
-		.sensors.useAcceleroTempSensor= false,
-		.sensors.temperatureOffset= 0,
-		.sensors.accelero6DThreshold= 0x36,/*0x36 is 60 degree*/
-		.sensors.accelero6DThresClearance= 0x0C,/*about 500ms*/
-
-		.sensors.battery.RSense= 0.1,/*ohm*/
-		.sensors.battery.designCapacity= 19.0, /*mAH*/
-
-		.sensors.pipe.rate= 0,
-		.sensors.pipe.slowRate= 0,
-		.sensors.pipe.rateSeconds= 5,
-		.sensors.pipe.burstThreshold= 3500/3600.0,//(2200* 1000)/3600.0,/*2500 m3/hr*//*changed to 2200(mcu limit)*/
-		.sensors.pipe.burstSamplingInterval= 604800,/*7 days*///600,/*10min*/
-		.sensors.pipe.noConsumpSamplingInterval= 604800,/*7 days*/
-		.sensors.pipe.leakageThreshold= 16/ 3600.0,/*100 l/hr*/
-		.sensors.pipe.leakageSamplingInterval= 604800,/*7 days*///43200,/*12hours*/
-		.sensors.pipe.backflowThreshold= 60,
-		.sensors.pipe.maxRate= 0,
-		.sensors.pipe.minRate= 0,
-		.sensors.pipe.backwardPulse= 0,
-		//.interface
+		.sensors.alarm[SENSOR_ALARM_TAMPERCOUNT].sensor= SENSOR_TAMPERCOUNT,
+		.sensors.alarm[SENSOR_ALARM_MAGNETTAMPERCOUNT].sensor= SENSOR_MAGNETTAMPERCOUNT,
+		.sensors.alarm[SENSOR_ALARM_VOLTAGE].sensor= SENSOR_INTERNAL_VOLTAGE,
+		.sensors.alarm[SENSOR_ALARM_TEMPERATURE].sensor= SENSOR_INTERNAL_TEMPERATURE,
+		.sensors.alarm[SENSOR_ALARM_CELLCAPACITY].sensor= SENSOR_CELLCAPACITY,
+		.sensors.alarm[SENSOR_ALARM_AVECURRENT].sensor= SENSOR_AVECURRENT,
+		.sensors.alarm[SENSOR_ALARM_POSITION_X].sensor= SENSOR_POSITION_X,
+		.sensors.alarm[SENSOR_ALARM_POSITION_Y].sensor= SENSOR_POSITION_Y,
+		.sensors.alarm[SENSOR_ALARM_POSITION_Z].sensor= SENSOR_POSITION_Z,
+		.sensors.alarm[SENSOR_ALARM_PIPE_BURST].sensor= SENSOR_PIPE_FLOWRATE,
+		.sensors.alarm[SENSOR_ALARM_PIPE_EMPTY].sensor= SENSOR_PIPE_FLOWRATE,
+		.sensors.alarm[SENSOR_ALARM_PIPE_LEAK].sensor= SENSOR_PIPE_SLOWFLOWRATE,
+		.sensors.alarm[SENSOR_ALARM_PIPE_BACKFLOW].sensor= SENSOR_PIPE_BACKFLOW,
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)

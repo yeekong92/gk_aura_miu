@@ -83,19 +83,19 @@ process_read_request_restart:
 					goto process_read_request_restart;
 
 				case 5700:
-					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(IntTemperature));
+					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_TEMPERATURE));
 					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
 					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
 					break;
 
 				case 5601:
-					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(IntTemperatureMin));
+					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_MINTEMPERATURE));
 					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
 					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
 					break;
 
 				case 5602:
-					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(IntTemperatureMax));
+					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_MAXTEMPERATURE));
 					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
 					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
 					break;

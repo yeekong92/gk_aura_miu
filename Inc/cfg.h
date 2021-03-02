@@ -130,23 +130,9 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t accelero6DThreshold;/*region of which 6D interrupt is generated*/
 	uint8_t accelero6DThresClearance;/*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 
-	/*
-	SENSOR_Alarm_Config_t tamper;
-	SENSOR_Alarm_Config_t magnetTamper;
-	SENSOR_Alarm_Config_t voltage;
-	SENSOR_Alarm_Config_t temperature;
-	SENSOR_Alarm_Config_t current;
-	SENSOR_Alarm_Config_t cellCapacity;
-	SENSOR_Alarm_Config_t aveCurrent;
-	SENSOR_Alarm_Config_t positionX;
-	SENSOR_Alarm_Config_t positionY;
-	SENSOR_Alarm_Config_t positionZ;
-	SENSOR_Alarm_Config_t pipeBurst;
-	SENSOR_Alarm_Config_t pipeEmpty;
-	SENSOR_Alarm_Config_t pipeLeak;
-	SENSOR_Alarm_Config_t pipeBackFlow;
-	*/
-	SENSOR_Alarm_Config_t alarm[20];
+
+	SENSOR_Object_t object[SENSOR_MAX];
+	SENSOR_Alarm_Object_t alarm[SENSOR_ALARM_MAX];
 
 	struct
 	{

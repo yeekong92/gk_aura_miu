@@ -75,15 +75,15 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 			);
 	_log->meterReading= PULSECNTR_ValueInLiter();
 	_log->backflowReading= PULSECNTR_BackflowValueInLiter();
-	_log->tamperCount= (SENSOR_GetValue(TamperCount)> 0xFF? 0xFF: SENSOR_GetValue(TamperCount));
-	_log->magnetTamperCount= (SENSOR_GetValue(MagnetTamperCount)> 0xFF? 0xFF: SENSOR_GetValue(MagnetTamperCount));
-	_log->IntVoltage= SENSOR_GetValue(IntVoltage);
-	_log->IntTemperature= SENSOR_GetValue(IntTemperature);
-	_log->cellCapacity= SENSOR_GetValue(CellCapacity);
-	_log->aveCurrent= SENSOR_GetValue(AveCurrent);
-	_log->positionX= SENSOR_GetValue(PositionX);
-	_log->positionY= SENSOR_GetValue(PositionY);
-	_log->positionZ= SENSOR_GetValue(PositionZ);
+	_log->tamperCount= (SENSOR_GetValue(SENSOR_TAMPERCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_TAMPERCOUNT));
+	_log->magnetTamperCount= (SENSOR_GetValue(SENSOR_MAGNETTAMPERCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_MAGNETTAMPERCOUNT));
+	_log->IntVoltage= SENSOR_GetValue(SENSOR_INTERNAL_VOLTAGE);
+	_log->IntTemperature= SENSOR_GetValue(SENSOR_INTERNAL_TEMPERATURE);
+	_log->cellCapacity= SENSOR_GetValue(SENSOR_CELLCAPACITY);
+	_log->aveCurrent= SENSOR_GetValue(SENSOR_AVECURRENT);
+	_log->positionX= SENSOR_GetValue(SENSOR_POSITION_X);
+	_log->positionY= SENSOR_GetValue(SENSOR_POSITION_Y);
+	_log->positionZ= SENSOR_GetValue(SENSOR_POSITION_Z);
 }
 
 void DEVICELOG_AppWrite_Callback(void)

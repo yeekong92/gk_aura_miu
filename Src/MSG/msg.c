@@ -353,9 +353,6 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 			case INFO_ADDRESS_TAG:
 				_stringLoc= config.info.address;
 				break;
-			case INFO_NDEF_URL_TAG:
-				_stringLoc= config.info.ndefUrl;
-				break;
 			case INFO_NOTE_TAG:
 				_stringLoc= config.info.note;
 				break;
@@ -477,10 +474,6 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 			case INFO_ADDRESS_TAG:
 				_stringLoc= config.info.address;
 				_stringLen= CFG_ADDRESS_LEN;
-				break;
-			case INFO_NDEF_URL_TAG:
-				_stringLoc= config.info.ndefUrl;
-				_stringLen= CFG_NDEF_URL_LEN;
 				break;
 			case INFO_NOTE_TAG:
 				_stringLoc= config.info.note;

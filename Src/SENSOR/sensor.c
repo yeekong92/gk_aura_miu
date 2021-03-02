@@ -11,57 +11,72 @@
 #include "positionsensor.h"
 #include "digitalsensor.h"
 #include "batterysensor.h"
-#include "pipesensor.h"
+#include "flowsensor.h"
 
-void SENSOR_Init(void)
-{
-	POSSENSOR_Init();
-	DIGISENSOR_Init();
-	INTSENSOR_Init();
-	BATTSENSOR_Init();
-}
+static SENSOR_Alarm_Object_t *pAlarm;
 
-uint32_t SENSOR_GetValue(SENSOR_t _sensorType)
+float SENSOR_GetValue(SENSOR_t _sensorType)
 {
-	uint32_t _value= 0;
+	float _value= -1;
 
 	switch(_sensorType)
 	{
-		case TamperCount:
+		case SENSOR_TAMPERCOUNT:
 			_value= DIGISENSOR_TamperIN_GetCount();
 			break;
-		case MagnetTamperCount:
+		case SENSOR_MAGNETTAMPERCOUNT:
 			_value= DIGISENSOR_RSTamper_GetCount();
 			break;
-		case IntVoltage:
+		case SENSOR_INTERNAL_VOLTAGE:
 			_value= INTSENSOR_Voltage_Get();
 			break;
-		case IntVoltageMin:
+		case SENSOR_INTERNAL_MINVOLTAGE:
 			_value= INTSENSOR_Voltage_GetMin();
 			break;
-		case IntVoltageMax:
+		case SENSOR_INTERNAL_MAXVOLTAGE:
 			_value= INTSENSOR_Voltage_GetMax();
 			break;
-		case IntTemperature:
+		case SENSOR_INTERNAL_TEMPERATURE:
 			_value= INTSENSOR_Temperature_Get();
 			break;
-		case IntTemperatureMin:
+		case SENSOR_INTERNAL_MINTEMPERATURE:
 			_value= INTSENSOR_Temperature_GetMin();
 			break;
-		case IntTemperatureMax:
+		case SENSOR_INTERNAL_MAXTEMPERATURE:
 			_value= INTSENSOR_Temperature_GetMax();
 			break;
-		case CellCapacity:
-			BATTSENSOR_GetCapacity();
+		case SENSOR_CELLCAPACITY:
+			_value= BATTSENSOR_GetCapacity();
 			break;
-		case PositionX:
+		case SENSOR_AVECURRENT:
+			_value= BATTSENSOR_GetAvgCurrent();
+			break;
+		case SENSOR_POSITION_X:
 			_value= POSSENSOR_X_Get();
 			break;
-		case PositionY:
+		case SENSOR_POSITION_Y:
 			_value= POSSENSOR_Y_Get();
 			break;
-		case PositionZ:
+		case SENSOR_POSITION_Z:
 			_value= POSSENSOR_Z_Get();
+			break;
+		case SENSOR_PIPE_FLOWRATE:
+			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATE);
+			break;
+		case SENSOR_PIPE_MINFLOWRATE:
+			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATEMIN);
+			break;
+		case SENSOR_PIPE_MAXFLOWRATE:
+			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATEMAX);
+			break;
+		case SENSOR_PIPE_SLOWFLOWRATE:
+			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATESLOW);
+			break;
+		case SENSOR_PIPE_BACKFLOW:
+			_value= FLOWSENSOR_Get(FLOWSENSOR_BACKFLOW);
+			break;
+		case SENSOR_PIPE_MAXBACKFLOW:
+			_value= FLOWSENSOR_Get(FLOWSENSOR_BACKFLOWMAX);
 			break;
 		default:
 			break;
@@ -74,23 +89,11 @@ void SENSOR_ClearValue(SENSOR_t _sensorType)
 {
 	switch(_sensorType)
 	{
-		case TamperCount:
+		case SENSOR_TAMPERCOUNT:
 			DIGISENSOR_TamperIN_ClearCount();
 			break;
-		case MagnetTamperCount:
+		case SENSOR_MAGNETTAMPERCOUNT:
 			DIGISENSOR_RSTamper_ClearCount();
-			break;
-		case IntVoltage:
-			break;
-		case IntTemperature:
-			break;
-		case CellCapacity:
-			break;
-		case PositionX:
-			break;
-		case PositionY:
-			break;
-		case PositionZ:
 			break;
 		default:
 			break;
@@ -112,26 +115,54 @@ uint8_t SENSORS_GetStatusCode(void)
 
 	_statusCode|= (true== POSSENSOR_Tilt_GetFlag())? 1<< 0: 0;
 	_statusCode|= (true== DIGISENSOR_RSTamper_GetFlag())? 1<< 1: 0;
-	_statusCode|= (true== PIPESENSE_BackFlow_GetFlag())? 1<< 2: 0;
+	//_statusCode|= (true== FLOWSENSOR_BackFlow_GetFlag())? 1<< 2: 0;
 	_statusCode|= (true== INTSENSOR_Voltage_GetFlag())? 1<< 3: 0;
 	_statusCode|= (true== DIGISENSOR_TamperIN_GetFlag())? 1<< 4: 0;
-	_statusCode|= (true== PIPESENSE_Burst_GetFlag())? 1<< 5: 0;
-	_statusCode|= (true== PIPESENSE_NoConsumption_GetFlag())? 1<< 6: 0;
-	_statusCode|= (true== PIPESENSE_Leakage_GetFlag())? 1<< 7: 0;
+	//_statusCode|= (true== FLOWSENSOR_Burst_GetFlag())? 1<< 5: 0;
+	//_statusCode|= (true== FLOWSENSOR_NoConsumption_GetFlag())? 1<< 6: 0;
+	//_statusCode|= (true== FLOWSENSOR_Leakage_GetFlag())? 1<< 7: 0;
 
-	return (_statusCode& config.sensors.statusEnabledMask);
+	return 0;//(_statusCode& config.sensors.statusEnabledMask);
 }
 
 void SENSORS_SetStatusCode(uint8_t _value)
 {
 	POSSENSOR_Tilt_SetFlag((0b00000001& _value)? true: false);
 	DIGISENSOR_RSTamper_SetFlag((0b00000010& _value)? true: false);
-	PIPESENSE_BackFlow_SetFlag((0b00000100& _value)? true: false);
+	//FLOWSENSOR_BackFlow_SetFlag((0b00000100& _value)? true: false);
 	INTSENSOR_Voltage_SetFlag((0b00001000& _value)? true: false);
 	DIGISENSOR_TamperIN_SetFlag((0b00010000& _value)? true: false);
-	PIPESENSE_Burst_SetFlag((0b00100000& _value)? true: false);
-	PIPESENSE_NoConsumption_SetFlag((0b01000000& _value)? true: false);
-	PIPESENSE_Leakage_SetFlag((0b10000000& _value)? true: false);
+	//FLOWSENSOR_Burst_SetFlag((0b00100000& _value)? true: false);
+	//FLOWSENSOR_NoConsumption_SetFlag((0b01000000& _value)? true: false);
+	//FLOWSENSOR_Leakage_SetFlag((0b10000000& _value)? true: false);
+}
+
+uint32_t SENSORS_GetAlarmFlags(void)
+{
+	uint32_t _flags= 0;
+
+	for(int i= 0; i< SENSOR_ALARM_MAX; i++)
+	{
+		_flags|= (true== pAlarm[i].isActive)? (1<< i): 0;
+	}
+
+	return _flags;
+}
+
+SENSOR_Alarm_Object_t SENSORS_GetAlarmStruct(SENSOR_Alarm_t _alarm)
+{
+	return pAlarm[_alarm];
+}
+
+void SENSOR_Init(void)
+{
+	POSSENSOR_Init();
+	DIGISENSOR_Init();
+	INTSENSOR_Init();
+	BATTSENSOR_Init();
+	FLOWSENSOR_Init();
+
+	pAlarm= config.sensors.alarm;
 }
 
 void SENSOR_Task(void)
@@ -140,6 +171,70 @@ void SENSOR_Task(void)
 	DIGISENSOR_Task();
 	INTSENSOR_Task();
 	BATTSENSOR_Task();
+	FLOWSENSOR_Task();
+
+	for(int i= 0; i< SENSOR_ALARM_MAX; i++)
+	{
+		if(true== pAlarm[i].enabled)
+		{
+			if(true== pAlarm[i].isActive)
+			{
+				if((MGT_GetTick()- pAlarm[i].autoClearTimestamp)>= pAlarm[i].autoClearPeriod)
+				{
+					SENSOR_ClearValue(i);
+					pAlarm[i].isActive= false;/*auto clear*/
+					pAlarm[i].autoClearTimestamp= 0;
+				}
+			}
+
+			switch(pAlarm[i].thresholdType)
+			{
+				case SENSOR_ALARM_THRESHOLD_ABOVE:
+					pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)> pAlarm[i].threshold)? true: false;
+					break;
+
+				case SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL:
+					pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)>= pAlarm[i].threshold)? true: false;
+					break;
+
+				case SENSOR_ALARM_THRESHOLD_UNDER:
+					pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)< pAlarm[i].threshold)? true: false;
+					break;
+
+				case SENSOR_ALARM_THRESHOLD_UNDER_AND_EQUAL:
+					pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)<= pAlarm[i].threshold)? true: false;
+					break;
+
+				default:
+					break;
+			}
+
+			if(true== pAlarm[i].isArmed)
+			{
+				if(0== pAlarm[i].samplingTimestamp)/*sensor alarm had just armed*/
+				{
+					pAlarm[i].samplingTimestamp= MGT_GetTick();/*start sampling*/
+				}
+
+				if((MGT_GetTick()- pAlarm[i].samplingTimestamp)>= pAlarm[i].samplingPeriod)
+				{
+					pAlarm[i].isActive= true;
+					pAlarm[i].samplingTimestamp= 0;
+				}
+			}
+
+			if(false== pAlarm[i].isArmed)
+			{
+				pAlarm[i].samplingTimestamp= 0;
+			}
+
+			if((true== pAlarm[i].isActive)&& (0== pAlarm[i].autoClearTimestamp))/*Alarm had just being raised after sampling time elapsed*/
+			{
+				pAlarm[i].autoClearTimestamp= MGT_GetTick();/*start auto clear mechanism*/
+			}
+		}
+	}
+
 
 	if(true== MGT_IsAwake(Sensor_TaskId))
 	{
