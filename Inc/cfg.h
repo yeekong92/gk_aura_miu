@@ -14,6 +14,7 @@
 #include "radiolog.h"
 #include "bc66link.h"
 #include "sensor.h"
+#include "nbiotlwm2mobject.h"
 
 #define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_CONFIG_SECTOR_SIZE			(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -131,7 +132,7 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t accelero6DThresClearance;/*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 
 
-	SENSOR_Object_t obj[SENSOR_OBJ_MAX];
+	//SENSOR_Object_t obj[SENSOR_OBJ_MAX];
 	SENSOR_Alarm_Object_t alarm[SENSOR_ALARM_MAX];
 
 	struct
@@ -266,6 +267,9 @@ typedef struct __attribute__((aligned(8)))
 		BC66LINK_LWM2M_Security_Mode_t securityMode;
 		uint8_t pskId[150];/*max 150 bytes*/
 		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
+
+		NBLWOBJ_Object_t obj[NBLWOBJ_TYPE_MAX];
+
 		struct
 		{
 

@@ -162,7 +162,7 @@ void SENSOR_Init(void)
 	BATTSENSOR_Init();
 	FLOWSENSOR_Init();
 
-	pAlarm= config.sensors.alarm;
+	//pAlarm= config.sensors.alarm;
 }
 
 void SENSOR_Task(void)
@@ -249,7 +249,7 @@ void SENSOR_Task(void)
 		DBG_Print("-------------- IntTemp: %d C.\r\n", (int32_t)INTSENSOR_Temperature_Get());
 		DBG_Print("-------------- X: %u , Y: %u , Z: %u .\r\n", _x, _y, _z);
 		DBG_Print("------------------------------------\r\n");
-		MGT_Sleep(Sensor_TaskId, 20000);
+		MGT_Sleep(Sensor_TaskId, 120000);
 	}
 }
 

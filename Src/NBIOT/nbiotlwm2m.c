@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "nbiotlwm2m.h"
+#include "nbiotlwm2mobject.h"
 #include "bc66link.h"
 #include "logger.h"
 #include "printf.h"
@@ -69,56 +70,112 @@ process_read_request_restart:
 	eBc66Trx.lwm2m.ReadResponse.value= (char *)pucValueBuffer;
 	eBc66Trx.lwm2m.ReadResponse.index= (eReadRequest.resourceCount- eReadRequest.resourceIndex)- 1;
 
-	switch(eReadRequest.objectId)
+	for(int i= 0; i< NBLWOBJ_TYPE_MAX; i++)
 	{
-		case 3303:
-			switch(eReadRequest.resourceIds[eReadRequest.resourceIndex])
+		if(eReadRequest.objectId== config.nbiot.lwm2m.obj[i].id)
+		{
+			if(-1== eReadRequest.resourceIds[eReadRequest.resourceIndex])/*read all resource*/
 			{
-				case -1:
-					eReadRequest.resourceCount= 0;
-					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5700;
-					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5601;
-					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5602;
-					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5603;
-					goto process_read_request_restart;
-
-				case 5700:
-					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_TEMPERATURE));
-					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
-					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
-					break;
-
-				case 5601:
-					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_MINTEMPERATURE));
-					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
-					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
-					break;
-
-				case 5602:
-					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_MAXTEMPERATURE));
-					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
-					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
-					break;
-
-				default:
-					eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
-					break;
+				eReadRequest.resourceCount= 0;
+				for(int j= 0; j< config.nbiot.lwm2m.obj[i].resourceCount; j++)
+				{
+					if((NBLWOBJ_RESOURCE_OPERATION_READ== config.nbiot.lwm2m.obj[i].resource[j].operation)|| (NBLWOBJ_RESOURCE_OPERATION_READWRITE== config.nbiot.lwm2m.obj[i].resource[j].operation))
+					eReadRequest.resourceIds[eReadRequest.resourceCount++]= config.nbiot.lwm2m.obj[i].resource[j].id;
+				}
+				goto process_read_request_restart;
 			}
-			break;
-
-		case 10266:
-			switch(eReadRequest.resourceIds[eReadRequest.resourceIndex])
+			else
 			{
-				default:
-					eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
-					break;
-			}
-			break;
+				for(int j= 0; j< config.nbiot.lwm2m.obj[i].resourceCount; j++)
+				{
+					if(eReadRequest.resourceIds[eReadRequest.resourceIndex]== config.nbiot.lwm2m.obj[i].resource[j].id)
+					{
+						switch(config.nbiot.lwm2m.obj[i].resource[j].dataType)
+						{
+							case NBLWOBJ_RESOURCE_DATATYPE_STRING:
+								tfp_sprintf((char *)pucValueBuffer, "%s", config.nbiot.lwm2m.obj[i].resource[j].valueS);
+								eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_STRING;
+								eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+								break;
+							case NBLWOBJ_RESOURCE_DATATYPE_OPAQUE:
+								break;
+							case NBLWOBJ_RESOURCE_DATATYPE_INTEGER:
+								tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)NBLWOBJ_GetResource(config.nbiot.lwm2m.obj[i].resource[j].type));
+								eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_INTEGER;
+								eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+								break;
+							case NBLWOBJ_RESOURCE_DATATYPE_FLOAT:
+								tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)NBLWOBJ_GetResource(config.nbiot.lwm2m.obj[i].resource[j].type));
+								eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
+								eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+								break;
+							case NBLWOBJ_RESOURCE_DATATYPE_BOOLEAN:
+								tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)NBLWOBJ_GetResource(config.nbiot.lwm2m.obj[i].resource[j].type));
+								eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_BOOLEAN;
+								eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+								break;
+							case NBLWOBJ_RESOURCE_DATATYPE_EXECUTABLE:
+								break;
+						}
 
-		default:
-			eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+						break;
+					}
+				}
+			}
+
 			break;
+		}
 	}
+//	switch(eReadRequest.objectId)
+//	{
+//		case 3303:
+//			switch(eReadRequest.resourceIds[eReadRequest.resourceIndex])
+//			{
+//				case -1:
+//					eReadRequest.resourceCount= 0;
+//					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5700;
+//					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5601;
+//					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5602;
+//					eReadRequest.resourceIds[eReadRequest.resourceCount++]= 5603;
+//					goto process_read_request_restart;
+//
+//				case 5700:
+//					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_TEMPERATURE));
+//					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
+//					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+//					break;
+//
+//				case 5601:
+//					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_MINTEMPERATURE));
+//					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
+//					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+//					break;
+//
+//				case 5602:
+//					tfp_sprintf((char *)pucValueBuffer, "%d", (int32_t)SENSOR_GetValue(SENSOR_INTERNAL_MAXTEMPERATURE));
+//					eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_FLOAT;
+//					eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
+//					break;
+//
+//				default:
+//					eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+//					break;
+//			}
+//			break;
+//
+//		case 10266:
+//			switch(eReadRequest.resourceIds[eReadRequest.resourceIndex])
+//			{
+//				default:
+//					eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+//					break;
+//			}
+//			break;
+//
+//		default:
+//			eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+//			break;
+//	}
 
 	eBc66Trx.lwm2mType= eReadRequest.lwm2mType;
 	if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
@@ -146,7 +203,7 @@ void NBLWM2M_Init(void)
 void NBLWM2M_Task(void)
 {
 	static bool _isRegistered= false;
-	static bool _objectAdded= false;
+	static bool _objectAddedCount= 0;
 
 	BC66LINK_Task();
 
@@ -164,7 +221,7 @@ void NBLWM2M_Task(void)
 		}
 		else if((BC66LINK_LWM2M_ADD_OBJECT== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
 		{
-			_objectAdded= true;
+			_objectAddedCount++;
 		}
 	}
 
@@ -183,24 +240,17 @@ void NBLWM2M_Task(void)
 		eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
-	else if(false== _objectAdded)
+	else if(NBLWOBJ_TYPE_MAX> _objectAddedCount)
 	{
 		eBc66Trx.lwm2mType= BC66LINK_LWM2M_ADD_OBJECT;
-//		eBc66Trx.lwm2m.AddObject.objectId= 10266;
-//		eBc66Trx.lwm2m.AddObject.instanceId= 0;
-//		eBc66Trx.lwm2m.AddObject.noOfResource= 6;
-//		eBc66Trx.lwm2m.AddObject.resourceId[0]= 6000;
-//		eBc66Trx.lwm2m.AddObject.resourceId[1]= 6003;
-//		eBc66Trx.lwm2m.AddObject.resourceId[2]= 6004;
-//		eBc66Trx.lwm2m.AddObject.resourceId[3]= 6006;
-//		eBc66Trx.lwm2m.AddObject.resourceId[4]= 6007;
-//		eBc66Trx.lwm2m.AddObject.resourceId[5]= 6029;
-		eBc66Trx.lwm2m.AddObject.objectId= 3303;
-		eBc66Trx.lwm2m.AddObject.instanceId= 0;
-		eBc66Trx.lwm2m.AddObject.noOfResource= 3;
-		eBc66Trx.lwm2m.AddObject.resourceId[0]= 5700;
-		eBc66Trx.lwm2m.AddObject.resourceId[1]= 5601;
-		eBc66Trx.lwm2m.AddObject.resourceId[2]= 5602;
+		eBc66Trx.lwm2m.AddObject.objectId= config.nbiot.lwm2m.obj[_objectAddedCount].id;
+		eBc66Trx.lwm2m.AddObject.instanceId= config.nbiot.lwm2m.obj[_objectAddedCount].instance;
+		eBc66Trx.lwm2m.AddObject.noOfResource= config.nbiot.lwm2m.obj[_objectAddedCount].resourceCount;
+		for(int i= 0; i< config.nbiot.lwm2m.obj[_objectAddedCount].resourceCount; i++)
+		{
+			eBc66Trx.lwm2m.AddObject.resourceId[i]= config.nbiot.lwm2m.obj[_objectAddedCount].resource[i].id;
+		}
+
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
 	else if(eReadRequest.resourceIndex!= eReadRequest.resourceCount)/*still have unfinished business, ignore*/
@@ -219,85 +269,3 @@ uint8_t NBLWM2M_TaskState(void)
 {
 	return BC66LINK_TaskState();
 }
-
-
-
-
-
-
-
-
-//		case 30:/*config LwM2M*/
-//			tfp_sprintf((char *)pucBuffer, "AT"
-//					"+QLWCONFIG=0,\"%s\",\"%s\""/*server ip:port*/
-//					",\"GKM_TEST_urn:imei:867997030045602\",20,3"
-//					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
-//					"\r\n", sBC66Link.coapIP, sBC66Link.coapPort);
-//			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
-////			BC66PHY_TxRxJob("AT+QLWCONFIG=0"
-////					",\"223.25.247.73\""
-////					",5603"
-////					",\"GKM_TEST_urn:imei:867997030045487\",900,3"
-////					//",\"urn:imei:867997030045487\",\"30313233343536373839\" "
-////					"\r\n", 1, rx_OK, 5, 2);
-////			BC66PHY_TxRxJob("AT+QLWCONFIG=0"
-////					",\"leshan.eclipseprojects.io\""
-////					",5684"
-////					",\"GKM_TEST_urn:imei:867997030045602\",900,0"
-////					",\"GKM_TEST_urn:imei:867997030045602\",\"30313233343536373839\" "
-////					"\r\n", 1, rx_OK, 5, 2);
-////			BC66PHY_TxRxJob("AT+QLWCONFIG=1"
-////					",\"leshan.eclipseprojects.io\""
-////					",\"5783\""
-////					",\"mud_urn:imei:867997030045602\",900,0"
-////					",\"mud_urn:imei:867997030045602\",\"30313233343536373839\" "
-////					"\r\n", 1, rx_OK, 5, 2);
-//			sBC66Link.state= 31;
-//			break;
-//
-//		case 31:/*Execute register*/
-//			BC66PHY_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
-//			sBC66Link.state= 32;
-//			break;
-//
-//		case 32:
-////			BC66PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
-////			sBC66Link.state= 33;
-////			break;
-//
-//		case 33:
-////			BC66PHY_TxRxJob("AT+QPING=1,\"8.8.8.8\"\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*/
-////			sBC66Link.state= 34;
-////			break;
-//
-//		case 34:/*wait for automatic network registration*/
-//			BC66PHY_TxRxJob(NULL, 5, rx_OK, 8, 0);/*emulate delay*///TODO: determine delay
-//			sBC66Link.state= BC66LINK_STATE_DISABLE;
-//			break;
-//
-//		case 35:/*wait to Enter PSM*/
-//			BC66PHY_TxRxJob(NULL, 5, rx_OK, 60, 0);/*emulate delay*///TODO: determine delay
-//			sBC66Link.state= 36;
-//			DBG_Print(">>>>>Wait to Enter PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-//			//BC66PHY_SetRxTxPinOD(true, true);
-//			break;
-//
-//		case 36:/*Exit PSM*/
-//			//BC66PHY_SetRxTxPinOD(false, false);
-//			BC66PHY_ExitPSM();
-//			sBC66Link.state= 37;
-//			DBG_Print(">>>>>Exiting PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-//			break;
-//
-//		case 37:/*wait to Exit PSM*/
-//			BC66PHY_TxRxJob(NULL, 5, rx_OK, 60, 0);/*emulate delay*///TODO: determine delay
-//			sBC66Link.state= BC66LINK_STATE_DISABLE;
-//			DBG_Print(">>>>>Wait to Exit PSM: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-//			break;
-//
-//		case BC66LINK_STATE_DISABLE:
-//			//BC66LINK_Init();
-//			BC66PHY_SetRxTxPinOD(true, true);
-//			sBC66Link.state= 0xFFFF;
-//			DBG_Print(">>>>>Nbiot Disabled: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-//			break;

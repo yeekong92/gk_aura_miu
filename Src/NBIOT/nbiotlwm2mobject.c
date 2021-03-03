@@ -71,8 +71,27 @@ float NBLWOBJ_GetResource(NBLWOBJ_Resource_Type_t _type)
 		case NBLWOBJ_RESOURCE_TYPE_MAXBACKFLOW:
 			_value= SENSOR_GetValue(SENSOR_PIPE_MAXBACKFLOW);
 			break;
+		case NBLWOBJ_RESOURCE_TYPE_TIMESTAMP:
+			_value= 120000;
+			break;
+		case NBLWOBJ_RESOURCE_TYPE_FRACTIMESTAMP:
+			_value= 0.23;
+			break;
+		case NBLWOBJ_RESOURCE_TYPE_QUALITYINDICATOR:
+			_value= 5;
+			break;
+		case NBLWOBJ_RESOURCE_TYPE_QUALITYLEVEL:
+			_value= 100;
+			break;
+		default:
+			break;
 	}
 	return _value;
+}
+
+void NBLWOBJ_ResetMinMax(void *_param)
+{
+
 }
 
 void NBLWOBJ_Init(void)

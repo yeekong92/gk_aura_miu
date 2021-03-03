@@ -755,6 +755,16 @@ void BC66LINK_LWM2M_Register(void *_param)
 			_trx->state= 3;
 			break;
 
+//		case 3:
+//			BC66PHY_TxRxJob("AT+QLWDELOBJ=10266\r\n", 1, rx_OK, 5, 2);
+//			_trx->state= 4;
+//			break;
+//
+//		case 4:
+//			BC66PHY_TxRxJob("AT+QLWDELOBJ=3303\r\n", 1, rx_OK, 5, 2);
+//			_trx->state= 5;
+//			break;
+
 		case 3:
 			if(0== sBC66Link.urc.QLWREG)/*lwm2m successfully registered*/
 			{
