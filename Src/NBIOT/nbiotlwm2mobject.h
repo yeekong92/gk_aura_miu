@@ -60,7 +60,6 @@ typedef enum
 	NBLWOBJ_RESOURCE_DATATYPE_INTEGER= 3,
 	NBLWOBJ_RESOURCE_DATATYPE_FLOAT= 4,
 	NBLWOBJ_RESOURCE_DATATYPE_BOOLEAN= 5,
-	NBLWOBJ_RESOURCE_DATATYPE_EXECUTABLE= 6
 }NBLWOBJ_Resource_DataType_t;
 
 typedef enum
@@ -76,15 +75,14 @@ typedef struct
 	uint16_t id;
 	NBLWOBJ_Resource_Type_t type;
 	NBLWOBJ_Resource_Operation_t operation;
+	bool observe;
 	NBLWOBJ_Resource_DataType_t dataType;
 	union
 	{
 		const char *valueS;
 		char *valueO;
-		uint32_t valueI;
 		float valueF;
-		uint8_t valueB;
-		void (*valueE)(void *);
+		void (*valueE)(void);
 	};
 }NBLWOBJ_Resource_t;
 

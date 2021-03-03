@@ -117,8 +117,10 @@ typedef struct
 		uint8_t QLWADDOBJCount;
 		uint8_t CSCON;
 		uint8_t IP[45];
-		uint32_t QLWRDRSP;
-		uint32_t QLWOBSRSP;
+		uint8_t QLWRDRSP;
+		uint8_t QLWOBSRSP;
+		uint8_t QLWEXERSP;
+		uint8_t QLWNOTIFY;
 		struct
 		{
 			uint8_t ping;
@@ -305,6 +307,7 @@ typedef enum
 typedef enum
 {
 	BC66LINK_LWM2M_REQUEST_RESULT_CONTENT= 1,/*correct result*/
+	BC66LINK_LWM2M_REQUEST_RESULT_CHANGED= 2,/*indicate correct result for execute request*/
 	BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST= 11,
 	BC66LINK_LWM2M_REQUEST_RESULT_UNAUTHORIZED= 12,
 	BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND= 13,
@@ -377,7 +380,27 @@ typedef struct
 	uint16_t len;
 	char *value;/*string*/
 	uint16_t index;
+	bool observe;
 }BC66LINK_LWM2M_Observe_Response_t;
+
+typedef struct
+{
+	uint32_t messageId;
+	BC66LINK_LWM2M_Request_Result_t	result;
+}BC66LINK_LWM2M_Execute_Response_t;
+
+typedef struct
+{
+	uint32_t objectId;
+	uint32_t instanceId;
+	uint32_t resourceId;
+	BC66LINK_LWM2M_Value_Type_t valueType;
+	uint16_t len;
+	char *value;/*string*/
+	uint16_t index;
+	uint8_t ack;
+	uint8_t raiFlag;
+}BC66LINK_LWM2M_Notify_t;
 
 typedef struct
 {
@@ -387,6 +410,9 @@ typedef struct
 		BC66LINK_LWM2M_Update_t Update;
 		BC66LINK_LWM2M_Add_Object_t AddObject;
 		BC66LINK_LWM2M_Read_Response_t ReadResponse;
+		BC66LINK_LWM2M_Observe_Response_t ObserveResponse;
+		BC66LINK_LWM2M_Execute_Response_t ExecuteResponse;
+		BC66LINK_LWM2M_Notify_t Notify;
 	};
 }BC66LINK_LWM2M_Transaction_t;
 

@@ -12,7 +12,7 @@
 #include "utili.h"
 #include "batterysensor.h"
 
-static void BC66LINK_SetTimeout(uint16_t _seconds);
+static void BC66LINK_SetTimeout(uint32_t _miliseconds);
 static bool BC66LINK_IsTimeout(void);
 
 void BC66LINK_ProcessRequest(void);
@@ -69,11 +69,11 @@ const char *socketRx_OK[]= 		{"0,0", "OK"};
 const char *rx_CIMI[]= 			{NULL, "OK"};
 const char *rx_CGMR[]= 			{NULL, "OK"};
 
-static void BC66LINK_SetTimeout(uint16_t _seconds)
+static void BC66LINK_SetTimeout(uint32_t _miliseconds)
 {
-	if(0!= _seconds)
+	if(0!= _miliseconds)
 	{
-		MGT_Sleep(BC66_Link_TaskId, _seconds* 1000);
+		MGT_Sleep(BC66_Link_TaskId, _miliseconds);
 	}
 }
 
@@ -355,7 +355,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_SET_APN:
-			tfp_sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
+			sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			sBC66Link.state= BC66LINK_STATE_SET_BAND_LIST;
 
@@ -419,7 +419,7 @@ void BC66LINK_Task(void)
 			}
 			else
 			{
-				tfp_sprintf((char *)pucBuffer, "AT+CPSMS=1,,,\""BYTE_TO_BINARY_PATTERN"\",\""BYTE_TO_BINARY_PATTERN"\"\r\n",
+				sprintf((char *)pucBuffer, "AT+CPSMS=1,,,\""BYTE_TO_BINARY_PATTERN"\",\""BYTE_TO_BINARY_PATTERN"\"\r\n",
 						BYTE_TO_BINARY(BC66UTIL_SecondsToGPRSTimer3(config.nbiot.periodicTau)),
 						BYTE_TO_BINARY(BC66UTIL_SecondsToGPRSTimer2(config.nbiot.activeTime)));
 
@@ -436,7 +436,7 @@ void BC66LINK_Task(void)
 			}
 			else
 			{
-				tfp_sprintf((char *)pucBuffer, "AT+CEDRXS=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
+				sprintf((char *)pucBuffer, "AT+CEDRXS=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
 						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)),
 						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToEDrx(config.nbiot.edrx)));
 
@@ -710,7 +710,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 		case 1:
 			if(BC66LINK_LWM2M_SECURITY_MODE_PSK== _trx->lwm2m.Register.securityMode)
 			{
-				tfp_sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucBuffer, "AT"
 						"+QLWCONFIG=%d,"/*enableBootstrap*/
 						"\"%s\",\"%d\","/*serverIP, port*/
 						"\"%s\","		/*endpointName*/
@@ -730,7 +730,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 			}
 			else
 			{
-				tfp_sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucBuffer, "AT"
 						"+QLWCONFIG=%d,"/*enableBootstrap*/
 						"\"%s\",\"%d\","/*serverIP, port*/
 						"\"%s\","		/*endpointName*/
@@ -823,7 +823,7 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			tfp_sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucBuffer, "AT"
 					"+QLWADDOBJ=%d,"/*objectId*/
 					"%d,"			/*instanceId*/
 					"%d",			/*noOfResource*/
@@ -834,10 +834,10 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 			uint32_t _strLen= strlen((char *)pucBuffer);
 			for(int i= 0; i<_trx->lwm2m.AddObject.noOfResource; i++)
 			{
-				tfp_sprintf((char *)(pucBuffer+ _strLen), ",%d", _trx->lwm2m.AddObject.resourceId[i]);
+				sprintf((char *)(pucBuffer+ _strLen), ",%d", _trx->lwm2m.AddObject.resourceId[i]);
 				_strLen= strlen((char *)pucBuffer);
 			}
-			tfp_sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
 
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
@@ -905,7 +905,6 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 void BC66LINK_LWM2M_ReadResponse(void *_param)
 {
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-	char *_AT;
 
 	switch(_trx->state)
 	{
@@ -913,17 +912,7 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			if(BC66LINK_LWM2M_READ_RESPONSE== _trx->lwm2mType)
-			{
-				_AT= "+QLWRDRSP=";
-			}
-			else
-			{
-				_AT= "+QLWOBSRSP=";
-			}
-
-			tfp_sprintf((char *)pucBuffer, "AT"
-					"%s"
+			sprintf((char *)pucBuffer, "AT+QLWRDRSP="
 					"%d,"/*messageId*/
 					"%d,"			/*result*/
 					"%d,"			/*objectId*/
@@ -934,7 +923,6 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 					"%s,"			/*value*/
 					"%d"			/*len*/
 					"\r\n",
-					_AT,
 					_trx->lwm2m.ReadResponse.messageId,
 					(uint8_t)_trx->lwm2m.ReadResponse.result,
 					_trx->lwm2m.ReadResponse.objectId,
@@ -963,8 +951,7 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 				_trx->transactionCompleted= true;
 				_trx->state= 4;
 			}
-			else if(((BC66LINK_LWM2M_READ_RESPONSE== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWRDRSP))
-				||((BC66LINK_LWM2M_OBSERVE_RESPONSE== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWOBSRSP)))
+			else if((BC66LINK_LWM2M_READ_RESPONSE== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWRDRSP))
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 				_trx->txSent= true;
@@ -994,26 +981,206 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 {
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
-	_trx->txSent= true;
-	_trx->rxReceived= true;
-	_trx->transactionInProgress= false;
-	_trx->transactionCompleted= true;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			sprintf((char *)pucBuffer, "AT+QLWEXERSP="
+					"%d,"/*messageId*/
+					"%d,"/*result*/
+					"\r\n",
+					_trx->lwm2m.ExecuteResponse.messageId,
+					(uint8_t)_trx->lwm2m.ExecuteResponse.result
+					);
+
+			sBC66Link.urc.QLWEXERSP= 0xFF;
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if((BC66LINK_LWM2M_EXECUTE_RESPONSE== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWEXERSP))
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
 }
 
 void BC66LINK_LWM2M_ObserveResponse(void *_param)
 {
-	BC66LINK_LWM2M_ReadResponse(_param);
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			sprintf((char *)pucBuffer, "AT+QLWOBSRSP="
+					"%d,"/*messageId*/
+					"%d,"			/*result*/
+					"%d,"			/*objectId*/
+					"%d,"			/*instanceId*/
+					"%d,"			/*resourceId*/
+					"%d,"			/*valueType*/
+					"%d,"			/*len*/
+					"%s,"			/*value*/
+					"%d"			/*index*/
+					"\r\n",
+					_trx->lwm2m.ReadResponse.messageId,
+					(uint8_t)_trx->lwm2m.ReadResponse.result,
+					_trx->lwm2m.ReadResponse.objectId,
+					_trx->lwm2m.ReadResponse.instanceId,
+					_trx->lwm2m.ReadResponse.resourceId,
+					_trx->lwm2m.ReadResponse.valueType,
+					_trx->lwm2m.ReadResponse.len,
+					_trx->lwm2m.ReadResponse.value,
+					_trx->lwm2m.ReadResponse.index
+					);
+
+			sBC66Link.urc.QLWOBSRSP= 0xFF;
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(0!= _trx->lwm2m.ReadResponse.index)/*not the last transaction, thus cannot expect QLWRDRSP urc.*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if((BC66LINK_LWM2M_OBSERVE_RESPONSE== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWOBSRSP))
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
 }
 
 void BC66LINK_LWM2M_Notify(void *_param)
 {
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
-	_trx->txSent= true;
-	_trx->rxReceived= true;
-	_trx->transactionInProgress= false;
-	_trx->transactionCompleted= true;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			sprintf((char *)pucBuffer, "AT+QLWNOTIFY="
+					"%d,"			/*objectId*/
+					"%d,"			/*instanceId*/
+					"%d,"			/*resourceId*/
+					"%d,"			/*valueType*/
+					"%d,"			/*len*/
+					"%s,"			/*value*/
+					"%d,"			/*index*/
+					"%d,"			/*ack*/
+					"%d"			/*raiFlag*/
+					"\r\n",
+					_trx->lwm2m.Notify.objectId,
+					_trx->lwm2m.Notify.instanceId,
+					_trx->lwm2m.Notify.resourceId,
+					_trx->lwm2m.Notify.valueType,
+					_trx->lwm2m.Notify.len,
+					_trx->lwm2m.Notify.value,
+					_trx->lwm2m.Notify.index,
+					_trx->lwm2m.Notify.ack,
+					_trx->lwm2m.Notify.raiFlag
+					);
+
+			sBC66Link.urc.QLWNOTIFY= 0xFF;
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if(0!= _trx->lwm2m.ReadResponse.index)/*not the last transaction, thus cannot expect QLWRDRSP urc.*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if((BC66LINK_LWM2M_NOTIFY== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWNOTIFY))
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
 }
 
 void BC66LINK_LWM2M_ReadData(void *_param)
@@ -1048,7 +1215,7 @@ void BC66LINK_COAP_Create(void *_param)
 		case 1:
 			if(BC66LINK_COAP_ENCRYPTION_PSK== _trx->coap.Create.mode)
 			{
-				tfp_sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucBuffer, "AT"
 						"+QCOAPCREATE="
 						"%d,"/*localport*/
 						"%d,"/*mode*/
@@ -1063,7 +1230,7 @@ void BC66LINK_COAP_Create(void *_param)
 			}
 			else
 			{
-				tfp_sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucBuffer, "AT"
 						"+QCOAPCREATE="
 						"%d,"/*localport*/
 						"%d,"/*mode*/
@@ -1116,7 +1283,7 @@ void BC66LINK_COAP_Delete(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			tfp_sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucBuffer, "AT"
 					"+QCOAPDEL"
 					"\r\n"
 					);
@@ -1164,7 +1331,7 @@ void BC66LINK_COAP_AddResource(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			tfp_sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucBuffer, "AT"
 					"+QCOAPADDRES="
 					"%d,"/*length*/
 					"%s,"/*resource*/
@@ -1218,7 +1385,7 @@ void BC66LINK_COAP_ConfigHead(void *_param)
 		case 1:
 			if((2== _trx->coap.ConfigHead.mode)|| (5== _trx->coap.ConfigHead.mode))
 			{
-				tfp_sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucBuffer, "AT"
 						"+QCOAPHEAD=="
 						"%d,"/*mode*/
 						"%d,"/*msgid*/
@@ -1233,7 +1400,7 @@ void BC66LINK_COAP_ConfigHead(void *_param)
 			}
 			else
 			{
-				tfp_sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucBuffer, "AT"
 						"+QCOAPHEAD=="
 						"%d,"/*mode*/
 						"%d,"/*msgid*/
@@ -1288,7 +1455,7 @@ void BC66LINK_COAP_ConfigOption(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			tfp_sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucBuffer, "AT"
 					"+QCOAPOPTION="
 					"%d",
 					_trx->coap.ConfigOption.optCount
@@ -1296,10 +1463,10 @@ void BC66LINK_COAP_ConfigOption(void *_param)
 			uint32_t _strLen= strlen((char *)pucBuffer);
 			for(int i= 0; i< _trx->coap.ConfigOption.optCount; i++)
 			{
-				tfp_sprintf((char *)(pucBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
+				sprintf((char *)(pucBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
 				_strLen= strlen((char *)pucBuffer);
 			}
-			tfp_sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
 
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
@@ -1344,7 +1511,7 @@ void BC66LINK_COAP_Send(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			tfp_sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucBuffer, "AT"
 					"+QCOAPSEND="
 					"%d,"/*type*/
 					"%d,"/*method/rspCode*/
@@ -1366,17 +1533,17 @@ void BC66LINK_COAP_Send(void *_param)
 			{
 				for(int i= 0; i< _trx->coap.Send.length; i++)
 				{
-					tfp_sprintf((char *)(pucBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
+					sprintf((char *)(pucBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
 					_strLen= strlen((char *)pucBuffer);
 				}
 
 //				for(int i= 0; i< eCurrentNbiotTrx->txLen; i++, j+=2)
 //				{
-//					tfp_sprintf((char *)(pucNbiotBuffer+ j), "%02X", eCurrentNbiotTrx->txBuffer[i]);
+//					sprintf((char *)(pucNbiotBuffer+ j), "%02X", eCurrentNbiotTrx->txBuffer[i]);
 //				}
 //				_strLen+= (eCurrentNbiotTrx->txLen* 2);
 			}
-			tfp_sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
 
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;

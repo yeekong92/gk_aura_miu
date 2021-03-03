@@ -137,13 +137,15 @@ Config_t config= {
 		.nbiot.waitCereg2= false, /*don't wait fro network search*/
 		.nbiot.waitCereg4= false, /*don't wait fro network search*/
 		.nbiot.lateReplyTimeout= 0,
-		.nbiot.maximumCSQRetry= 15,//15,
+		.nbiot.maximumCSQRetry= 150,//15,
 		.nbiot.delayBetweenCSQ= 2,
 		.nbiot.rrcDroppedDelay= 4,
 
 		.nbiot.lwm2m.enableBootstrap= false,
 		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io",
 		.nbiot.lwm2m.port= 5683,
+//		.nbiot.lwm2m.serverIP= "demo.gkmetering.com",
+//		.nbiot.lwm2m.port= 5993,
 		.nbiot.lwm2m.endpointName= "mud_urn:imei:867997030045602",
 		.nbiot.lwm2m.lifetime= 20,
 		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE,
@@ -156,59 +158,6 @@ Config_t config= {
 
 		.pulseCntr.contextSaved= false,
 
-#ifdef WMBUS
-		.wmbus.transmissionTickValue= WMBUS_TRANSMISSION_TICK,
-		.wmbus.mField= {0x6d,0x1d},
-		.wmbus.aField= {0xAF,0x00,0x00,0x00,0x01,0x07},
-		.wmbus.linkTimeout= 10000,
-		.wmbus.linkFreqAccessCycle= 0x00,
-
-		.wmbus.spirit.devMode= F2_MODE,
-		.wmbus.spirit.devType= METER,
-		.wmbus.spirit.channel= 0,
-#if WMBUS_TEMP_ENC == 1
-		.wmbus.spirit.responseTimeMin= 3,//1,//58,/*ms*//*time to delay before opening receving window*/
-#else
-		.wmbus.spirit.responseTimeMin= 0,/*some time for encryption*/
-#endif
-		.wmbus.spirit.responseTimeMax= 70,/*ms*/
-		.wmbus.spirit.responseTimeTyp= 5,
-		.wmbus.spirit.FACDelay= 0,//2000,
-		.wmbus.spirit.FACTimeout= 0,//25000,
-		.wmbus.spirit.nominalTime= 86400e3,
-		.wmbus.spirit.preambleLength= PKT_PREAMBLE_LENGTH_10BYTES,
-		.wmbus.spirit.postambleLength= 0,
-		.wmbus.spirit.rfPower= 13.0,
-		.wmbus.spirit.rxRSSIThreshold= 0,
-		.wmbus.spirit.txInterval= 3600,
-		.wmbus.spirit.rfOffset= 0/*31*1587*/,//0,
-		.wmbus.spirit.rxTimeout= 53,//73,/*ms*//*time to open receive window*/
-		.wmbus.spirit.csmode= 1,
-		.wmbus.spirit.custDatarate= 2400,
-		.wmbus.spirit.csmaEnabled= 0x01,
-		.wmbus.spirit.csmaRSSIThreshold= -3,/*for random transmission csma rssi need to be disabled*///-90,
-		.wmbus.spirit.csmaOverrideFail= 0x00,
-		.wmbus.spirit.csmaCcaPeriod= 0x00,
-		.wmbus.spirit.csmaCcaLength= 0x01,
-		.wmbus.spirit.csmaMaxNb= 0x01,
-		.wmbus.spirit.csmaBuSeed= 0x01,
-		.wmbus.spirit.csmaBuPrescaler= 0x01,
-		.wmbus.spirit.channelSpace= 20000,
-		.wmbus.spirit.configChannelNumber=	20,
-		.wmbus.spirit.freqDev= 5.5e3,
-		.wmbus.spirit.bandwidth= 20000,
-
-		.wmbus.startTime= 0x000000,
-		.wmbus.stopTime= 0x000000,
-
-		.wmbus.transmitIndex= 0,
-		.wmbus.contextSaved= false,
-		.wmbus.transmittedLogs= 0,
-		.wmbus.transmitAttempted= 0,
-		.wmbus.transmitFailed= 0,
-		.wmbus.transmitBackedOff= 0,
-		.wmbus.receiveWindowFrequency= 	1,
-#endif
 
 		.nbiot.lwm2m.obj[NBLWOBJ_TYPE_TEMPERATURE]= {
 				.id= 3303,
@@ -220,6 +169,7 @@ Config_t config= {
 						.id= 5700,
 						.type= NBLWOBJ_RESOURCE_TYPE_TEMPERATURE,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_FLOAT,
 						.valueF= 0,
 				},
@@ -227,6 +177,7 @@ Config_t config= {
 						.id= 5601,
 						.type= NBLWOBJ_RESOURCE_TYPE_MINTEMPERATURE,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_FLOAT,
 						.valueF= 0,
 				},
@@ -234,6 +185,7 @@ Config_t config= {
 						.id= 5602,
 						.type= NBLWOBJ_RESOURCE_TYPE_MAXTEMPERATURE,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_FLOAT,
 						.valueF= 0,
 				},
@@ -241,6 +193,7 @@ Config_t config= {
 						.id= 5603,
 						.type= NBLWOBJ_RESOURCE_TYPE_NONE,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_FLOAT,
 						.valueF= -40,
 				},
@@ -248,6 +201,7 @@ Config_t config= {
 						.id= 5604,
 						.type= NBLWOBJ_RESOURCE_TYPE_NONE,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_FLOAT,
 						.valueF= 125,
 				},
@@ -255,6 +209,7 @@ Config_t config= {
 						.id= 5701,
 						.type= NBLWOBJ_RESOURCE_TYPE_NONE,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_STRING,
 						.valueS= "C",
 				},
@@ -262,13 +217,14 @@ Config_t config= {
 						.id= 5605,
 						.type= NBLWOBJ_RESOURCE_TYPE_NONE,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_EXECUTE,
-						.dataType= NBLWOBJ_RESOURCE_DATATYPE_EXECUTABLE,
+						.observe= false,
 						.valueE= NBLWOBJ_ResetMinMax,
 				},
 				/*.resource[7]= {
 						.id= 5750,
 						.type= NBLWOBJ_RESOURCE_TYPE_NONE,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READWRITE,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_STRING,
 						.valueS= "MCU Temperature",
 				},
@@ -276,6 +232,7 @@ Config_t config= {
 						.id= 5518,
 						.type= NBLWOBJ_RESOURCE_TYPE_TIMESTAMP,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_INTEGER,
 						.valueI= 0,
 				},
@@ -283,6 +240,7 @@ Config_t config= {
 						.id= 6050,
 						.type= NBLWOBJ_RESOURCE_TYPE_FRACTIMESTAMP,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_FLOAT,
 						.valueI= 0,
 				},
@@ -290,6 +248,7 @@ Config_t config= {
 						.id= 6042,
 						.type= NBLWOBJ_RESOURCE_TYPE_QUALITYINDICATOR,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_INTEGER,
 						.valueI= 0,
 				},
@@ -297,6 +256,7 @@ Config_t config= {
 						.id= 6049,
 						.type= NBLWOBJ_RESOURCE_TYPE_QUALITYLEVEL,
 						.operation= NBLWOBJ_RESOURCE_OPERATION_READ,
+						.observe= false,
 						.dataType= NBLWOBJ_RESOURCE_DATATYPE_INTEGER,
 						.valueI= 0,
 				},*/
@@ -600,7 +560,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	/*below are parameters that to be loaded not from EEPROM*/
 	_cfg->system.configVersion= CFG_DEVICE_CONFIG_VERSION;/*jic config misc same*/
-	tfp_sprintf(_cfg->info.fwVersion, "%s.%s.%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA);
+	sprintf(_cfg->info.fwVersion, "%s.%s.%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA);
 	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
 	return _status;

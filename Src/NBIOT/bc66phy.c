@@ -392,7 +392,15 @@ void BC66PHY_Job(void)
 						{
 							if(0== strstr(BC66PHY_ReplyMsg_Peek(), eBC66Job.expectedRx[i]))
 							{
-								eBC66Job.status= BC66PHY_STATUS_RESPONSE_ERROR;
+								if(NULL!= strstr(BC66PHY_ReplyMsg_Peek(), "ERROR"))/*could be transmission error*/
+								{
+									(void *)BC66PHY_ReplyMsg_Dequeue();
+									goto bc66phy_job_resend;/*resend*/
+								}
+								else
+								{
+									eBC66Job.status= BC66PHY_STATUS_RESPONSE_ERROR;
+								}
 							}
 						}
 						else if(NULL!= eBC66Job.rxBuffer)/*if rxbuffer provided we copy the result*/
@@ -414,6 +422,7 @@ void BC66PHY_Job(void)
 			else if((true== BC66PHY_IsTimeout())
 					||((0!= BC66PHY_URCMsg_Depth())&& (NULL!= strstr(BC66PHY_URCMsg_Peek(), "+CMEERROR"))))/* CME ERROR might indicate unrecognizeable command, which could be noise*/
 			{
+bc66phy_job_resend:
 				if(0!= eBC66Job.noOfRetry)
 				{
 					eBC66Job.noOfRetry--;

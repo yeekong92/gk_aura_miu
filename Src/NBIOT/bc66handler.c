@@ -154,6 +154,14 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			{
 				_sBC66Link->urc.QLWOBSRSP= (uint8_t)atoi(_URCMsg+ strlen("+QLWOBSRSP:"));
 			}
+			else if(NULL!= strstr(_URCMsg, "+QLWEXERSP:"))
+			{
+				_sBC66Link->urc.QLWEXERSP= (uint8_t)atoi(_URCMsg+ strlen("+QLWEXERSP:"));
+			}
+			else if(NULL!= strstr(_URCMsg, "+QLWNOTIFY:"))
+			{
+				_sBC66Link->urc.QLWNOTIFY= (uint8_t)atoi(_URCMsg+ strlen("+QLWNOTIFY:"));
+			}
 			else if(NULL!= strstr(_URCMsg, "+QLWURC:"))/*special handling for non urc message*//*p/s: " and spaced remove*/
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QLWURC:"), ",");

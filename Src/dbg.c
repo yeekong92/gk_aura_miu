@@ -14,11 +14,6 @@ static uint16_t ucDbgHead= 0;
 static uint16_t ucDbgTail= 0;
 static uint8_t  pucDbgBuf[DBG_CFG_BUF_SIZE];
 
-void DBG_InitPrintf(void)
-{
-	init_printf(NULL, DBG_Putc);
-}
-
 void DBG_Init(void)
 {
 	LL_USART_InitTypeDef USART_InitStruct;
@@ -52,7 +47,6 @@ void DBG_Init(void)
 	while((!(LL_USART_IsActiveFlag_TEACK(USART1))) || (!(LL_USART_IsActiveFlag_REACK(USART1))))
 	{
 	}
-	DBG_InitPrintf();
 }
 
 void DBG_Sleep(void)
@@ -71,9 +65,9 @@ __INLINE void DBG_PrintByte(uint8_t byte)
 	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= byte;
 }
 
-void DBG_Putc(void* _p, char _c)
+void _putchar(char character)/*override funtion for printf_*/
 {
-	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= _c;
+	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= character;
 }
 
 uint32_t ticks= 10000;

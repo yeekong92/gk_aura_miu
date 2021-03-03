@@ -53,7 +53,7 @@ int main(void)
 		LOGGER_Task();
 		NBLWM2M_Task();//BC66LINK_Task();
 		MSG_Task();
-		//MGT_Task();
+		MGT_Task();
 	}
 }
 
