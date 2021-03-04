@@ -126,7 +126,7 @@ uint64_t RTC_GetTick_100us(void)
 
 uint64_t RTC_GetTick_Milisecond(void)
 {
-	return RTC_GetTick_100us()/ 10;
+	return RTC_GetTick_100us()/ 10UL;
 }
 
 void RTC_WaitSync(void)

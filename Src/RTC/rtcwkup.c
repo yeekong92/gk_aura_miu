@@ -62,6 +62,8 @@ static void RTCWKUP_SetMs(uint32_t _periodMs)
 	LL_RTC_ClearFlag_WUT(RTC);
 
 	LL_RTC_EnableWriteProtection(RTC);
+
+	ulCurrRequestTimestamp= RTC_GetTick_Milisecond();
 }
 
 static void RTCWKUP_RequestAwakeTick(uint32_t _requestMs)
