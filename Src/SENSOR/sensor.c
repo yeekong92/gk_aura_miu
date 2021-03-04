@@ -167,13 +167,15 @@ void SENSOR_Init(void)
 
 void SENSOR_Task(void)
 {
+	static int i= 0;
+
 	POSSENSOR_Task();
 	DIGISENSOR_Task();
 	INTSENSOR_Task();
 	BATTSENSOR_Task();
 	FLOWSENSOR_Task();
 
-	for(int i= 0; i< SENSOR_ALARM_MAX; i++)
+	for(; i< SENSOR_ALARM_MAX; i++)
 	{
 		if(true== pAlarm[i].enabled)
 		{
@@ -233,6 +235,12 @@ void SENSOR_Task(void)
 				pAlarm[i].autoClearTimestamp= MGT_GetTick();/*start auto clear mechanism*/
 			}
 		}
+		break;
+	}
+
+	if(i== SENSOR_ALARM_MAX)
+	{
+		i= 0;
 	}
 
 
@@ -249,19 +257,11 @@ void SENSOR_Task(void)
 		DBG_Print("-------------- IntTemp: %d C.\r\n", (int32_t)INTSENSOR_Temperature_Get());
 		DBG_Print("-------------- X: %u , Y: %u , Z: %u .\r\n", _x, _y, _z);
 		DBG_Print("------------------------------------\r\n");
-		MGT_Sleep(Sensor_TaskId, 120000);
+		MGT_Sleep(Sensor_TaskId, 20000);
 	}
 }
 
 uint8_t SENSOR_TaskState(void)
 {
-	if(   (true== POSSENSOR_TaskState())
-			||(true== DIGISENSOR_TaskState())
-			||(true== INTSENSOR_TaskState())
-			||(true== BATTSENSOR_TaskState())
-	  )
-	{
-		return true;
-	}
-	return false;
+	return (POSSENSOR_TaskState()| DIGISENSOR_TaskState()| INTSENSOR_TaskState()| BATTSENSOR_TaskState()| FLOWSENSOR_TaskState());
 }
