@@ -8,72 +8,105 @@
 #include "common.h"
 #include "mgtclock.h"
 
-void MGTCLK_InitSystemClock2(void)
+void MGTCLK_InitSystemClock(uint32_t _frequency)
 {
-  /* MSI configuration and activation */
-  LL_FLASH_SetLatency(LL_FLASH_LATENCY_4);
-  LL_RCC_MSI_Enable();
-  while(LL_RCC_MSI_IsReady() != 1)
-  {
-  };
+	MGTCLK_t _clockType;
+	uint32_t _flashLatency;
+	uint32_t _msiRange;
 
-  /* Main PLL configuration and activation */
-  LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_MSI, LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2);
-  LL_RCC_PLL_Enable();
-  LL_RCC_PLL_EnableDomain_SYS();
-  while(LL_RCC_PLL_IsReady() != 1)
-  {
-  };
+	switch(_frequency)
+	{
+		case 80000000:/*PLL from msi, cant wakeup from stop2 mode properly*/
+			_clockType= MGTCLK_MSI_PLL;
+			_flashLatency= LL_FLASH_LATENCY_4;
+			break;
 
-  /* Sysclk activation on the main PLL */
+		case 48000000:/*MSI highest range, able to wakeup from stop2 mode*/
+			_clockType= MGTCLK_MSI;
+			_flashLatency= LL_FLASH_LATENCY_2;
+			_msiRange= LL_RCC_MSIRANGE_11;
+			break;
+
+		case 16000000:/*HSI16, able to wakeup from stop2 mode*/
+			_clockType= MGTCLK_HSI16;
+			_flashLatency= LL_FLASH_LATENCY_0;
+			break;
+
+		default:/*MSI, able to wakeup from stop2 mode*/
+			_frequency= 4000000;
+		case 4000000:
+			_clockType= MGTCLK_MSI;
+			_flashLatency= LL_FLASH_LATENCY_0;
+			_msiRange= LL_RCC_MSIRANGE_6;
+			break;
+	}
+
+  LL_FLASH_SetLatency(_flashLatency);
+  while(LL_FLASH_GetLatency()!= _flashLatency)
+  {
+  }
+
+  LL_PWR_SetRegulVoltageScaling(LL_PWR_REGU_VOLTAGE_SCALE1);
+
+  if((MGTCLK_MSI== _clockType)|| (MGTCLK_MSI_PLL== _clockType))
+  {
+	  LL_RCC_MSI_Enable();
+	  while(LL_RCC_MSI_IsReady() != 1)/* Wait till MSI is ready */
+	  {
+	  }
+
+	  if(MGTCLK_MSI== _clockType)
+	  {
+		  LL_RCC_MSI_EnablePLLMode();
+		  LL_RCC_MSI_EnableRangeSelection();
+		  LL_RCC_MSI_SetRange(_msiRange);
+		  LL_RCC_MSI_SetCalibTrimming(16);
+
+		  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_MSI);
+		  while(LL_RCC_GetSysClkSource()!= LL_RCC_SYS_CLKSOURCE_STATUS_MSI)/* Wait till System clock is ready */
+		  {
+		  }
+	  }
+	  else if((MGTCLK_MSI_PLL== _clockType)&& (80000000== _frequency))/*TODO: generic PLL selection for other frequencies*/
+	  {
+		  /* Main PLL configuration and activation */
+		  LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_MSI, LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2);
+		  LL_RCC_PLL_Enable();
+		  LL_RCC_PLL_EnableDomain_SYS();
+		  while(LL_RCC_PLL_IsReady()!= 1)
+		  {
+		  }
+
+		  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL);
+		  while(LL_RCC_GetSysClkSource()!= LL_RCC_SYS_CLKSOURCE_STATUS_PLL)
+		  {
+		  }
+	  }
+
+	  LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
+  }
+  else /*HSI16 clock*//*TODO HSI16 PLL*/
+  {
+	  LL_RCC_HSI_Enable();
+
+	  while(LL_RCC_HSI_IsReady()!= 1)/* Wait till HSI is ready */
+	  {
+	  }
+	  LL_RCC_HSI_SetCalibTrimming(16);
+	  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_HSI);
+	  while(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_HSI)
+	  {
+	  }
+
+	  LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_HSI);
+  }
+
   LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
-  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL);
-  while(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_PLL)
-  {
-  };
-
-  /* Set APB1 & APB2 prescaler*/
   LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
   LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_1);
+  LL_SetSystemCoreClock(_frequency);
 
-  /* Set systick to 1ms in using frequency set to 80MHz */
-  /* This frequency can be calculated through LL RCC macro */
-  /* ex: __LL_RCC_CALC_PLLCLK_FREQ(__LL_RCC_CALC_MSI_FREQ(LL_RCC_MSIRANGESEL_RUN, LL_RCC_MSIRANGE_6),
-                                  LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2)*/
-  LL_Init1msTick(80000000);
-
-  /* Update CMSIS variable (which can be updated also through SystemCoreClockUpdate function) */
-  LL_SetSystemCoreClock(80000000);
-}
-
-void MGTCLK_InitSystemClock(void)
-{
-  LL_FLASH_SetLatency(LL_FLASH_LATENCY_0);
-  while(LL_FLASH_GetLatency()!= LL_FLASH_LATENCY_0)
-  {
-  }
-  //LL_PWR_SetRegulVoltageScaling(LL_PWR_REGU_VOLTAGE_SCALE1);
-  LL_RCC_MSI_Enable();
-
-   /* Wait till MSI is ready */
-  while(LL_RCC_MSI_IsReady() != 1)
-  {
-
-  }
-  LL_RCC_MSI_EnablePLLMode();
-  LL_RCC_MSI_EnableRangeSelection();
-  LL_RCC_MSI_SetRange(LL_RCC_MSIRANGE_6/*LL_RCC_MSIRANGE_6*/);
-  LL_RCC_MSI_SetCalibTrimming(16);
   LL_PWR_EnableBkUpAccess();
-
-//  LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
-//  LL_RCC_LSE_Enable();
-//
-//  /* Wait till LSE is ready */
-// while(LL_RCC_LSE_IsReady() != 1)
-// {
-//
-// }
   if(0== LL_RCC_LSE_IsReady())
   {
     LL_RCC_ForceBackupDomainReset();
@@ -85,85 +118,10 @@ void MGTCLK_InitSystemClock(void)
     }
     LL_RCC_SetRTCClockSource(LL_RCC_RTC_CLKSOURCE_LSE);
 
-    /*##-3- Enable RTC peripheral Clocks #######################################*/
-    /* Enable RTC Clock */
     LL_RCC_EnableRTC();
   }
 
-  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_MSI);
-
-   /* Wait till System clock is ready */
-  while(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_MSI)
-  {
-
-  }
-  LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
-  LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
-  LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_1);
-
-  LL_Init1msTick(4000000);
-
-  LL_SetSystemCoreClock(4000000);
   LL_RCC_SetI2CClockSource(LL_RCC_I2C1_CLKSOURCE_PCLK1);
 }
 
-void MGTCLK_InitSystemClock48(void)
-{
-  LL_FLASH_SetLatency(LL_FLASH_LATENCY_2);
-  while(LL_FLASH_GetLatency()!= LL_FLASH_LATENCY_2)
-  {
-  }
-  //LL_PWR_SetRegulVoltageScaling(LL_PWR_REGU_VOLTAGE_SCALE1);
-  LL_RCC_MSI_Enable();
 
-   /* Wait till MSI is ready */
-  while(LL_RCC_MSI_IsReady() != 1)
-  {
-
-  }
-  LL_RCC_MSI_EnablePLLMode();
-  LL_RCC_MSI_EnableRangeSelection();
-  LL_RCC_MSI_SetRange(LL_RCC_MSIRANGE_11/*LL_RCC_MSIRANGE_6*/);
-  LL_RCC_MSI_SetCalibTrimming(16);
-  LL_PWR_EnableBkUpAccess();
-
-//  LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
-//  LL_RCC_LSE_Enable();
-//
-//  /* Wait till LSE is ready */
-// while(LL_RCC_LSE_IsReady() != 1)
-// {
-//
-// }
-  if(0== LL_RCC_LSE_IsReady())
-  {
-    LL_RCC_ForceBackupDomainReset();
-    LL_RCC_ReleaseBackupDomainReset();
-    LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
-    LL_RCC_LSE_Enable();
-    while(1!= LL_RCC_LSE_IsReady())
-    {
-    }
-    LL_RCC_SetRTCClockSource(LL_RCC_RTC_CLKSOURCE_LSE);
-
-    /*##-3- Enable RTC peripheral Clocks #######################################*/
-    /* Enable RTC Clock */
-    LL_RCC_EnableRTC();
-  }
-
-  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_MSI);
-
-   /* Wait till System clock is ready */
-  while(LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_MSI)
-  {
-
-  }
-  LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
-  LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
-  LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_1);
-
-  LL_Init1msTick(48000000);
-
-  LL_SetSystemCoreClock(48000000);
-  LL_RCC_SetI2CClockSource(LL_RCC_I2C1_CLKSOURCE_PCLK1);
-}

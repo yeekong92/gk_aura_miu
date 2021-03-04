@@ -10,6 +10,14 @@
 
 #include "main.h"
 
-void MGTCLK_InitSystemClock(void);
+typedef enum
+{
+	MGTCLK_MSI,
+	MGTCLK_MSI_PLL,
+	MGTCLK_HSI16,
+	MGTCLKK_HSI16_PLL,
+}MGTCLK_t;
+
+void MGTCLK_InitSystemClock(uint32_t _frequency);
 
 #endif /* MGT_MGTCLOCK_H_ */

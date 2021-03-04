@@ -78,8 +78,10 @@ void MGT_PreInit(void)
 	MGTPWR_InitStopMode();
 
 	/* Configure the system clock */
-	MGTCLK_InitSystemClock();
-	//HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
+	MGTCLK_InitSystemClock(config.system.mcuFrequency);
+
+	/* Configure 1ms systick */
+	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
 }
 
 void MGT_Init(void)
@@ -97,14 +99,14 @@ void MGT_Task(void)
 
 	if(
 			(0== _extraCycle--)
-			&&(false== PULSECNTR_TaskState())
+			&&(TaskStateSleep== PULSECNTR_TaskState())
 			//&&(false== BC66LINK_TaskState())
-			&&(false== NBLWM2M_TaskState())
-			&&(false== SENSOR_TaskState())
-			&&(false== LOGGER_TaskState())
-			&&(false== NFCTAG_TaskState())
-			&&(false== MSG_TaskState())
-			&&(false== DBG_TaskState())
+			&&(TaskStateSleep== NBLWM2M_TaskState())
+			&&(TaskStateSleep== SENSOR_TaskState())
+			&&(TaskStateSleep== LOGGER_TaskState())
+			&&(TaskStateSleep== NFCTAG_TaskState())
+			&&(TaskStateSleep== MSG_TaskState())
+			&&(TaskStateSleep== DBG_TaskState())
 		)
 	{
 		uint32_t _timestamp= MGT_GetTick();
@@ -114,7 +116,7 @@ void MGT_Task(void)
 
 		uint32_t _timestamp2= MGT_GetTick();
 		uint32_t _timestamp3= _timestamp2-_timestamp;
-		//DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+		DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 	}
 }
 
@@ -130,7 +132,7 @@ bool MGT_IsAwake(MGT_TaskID_t _taskId)
 
 void MGT_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs)
 {
-	//DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
+	DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
 	RTCWKUP_Sleep(_taskId, _periodMs);
 }
 
