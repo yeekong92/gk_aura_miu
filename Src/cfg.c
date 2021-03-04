@@ -16,6 +16,7 @@ static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t
 
 Config_t config= {
 		.system.checksum= 0x09abcdef,
+		.system.mcuFrequency= 48000000,
 		.system.programStartAddress= 0x8000000,
 		.system.programLength= 0x1F800,
 		.system.programChecksum= 0x00000000,
@@ -137,7 +138,7 @@ Config_t config= {
 		.nbiot.waitCereg2= false, /*don't wait fro network search*/
 		.nbiot.waitCereg4= false, /*don't wait fro network search*/
 		.nbiot.lateReplyTimeout= 0,
-		.nbiot.maximumCSQRetry= 150,//15,
+		.nbiot.maximumCSQRetry= 3,//15,
 		.nbiot.delayBetweenCSQ= 2,
 		.nbiot.rrcDroppedDelay= 4,
 
@@ -275,6 +276,8 @@ Config_t config= {
 		.sensors.alarm[SENSOR_ALARM_PIPE_EMPTY].sensor= SENSOR_PIPE_FLOWRATE,
 		.sensors.alarm[SENSOR_ALARM_PIPE_LEAK].sensor= SENSOR_PIPE_SLOWFLOWRATE,
 		.sensors.alarm[SENSOR_ALARM_PIPE_BACKFLOW].sensor= SENSOR_PIPE_BACKFLOW,
+
+		.sensors.minADCSensorsBackOffPeriod= 30000,
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)

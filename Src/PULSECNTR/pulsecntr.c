@@ -225,8 +225,6 @@ float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue)
 
 void PULSECNTR_Task(void)
 {
-	static uint32_t _prevPulse= 0;
-
 	switch(ePulsecntrMode)
 	{
 		case REED_SW:

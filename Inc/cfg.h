@@ -52,6 +52,8 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t configVersion;
 
 	/*operational parameters*/
+	uint32_t mcuFrequency;
+
 	uint32_t programStartAddress;/*indicate which sector should we run the mcu program from*/
 	uint32_t programLength;
 	uint32_t programChecksum;
