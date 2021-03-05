@@ -358,6 +358,7 @@ void BC66LINK_Task(void)
 			sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			sBC66Link.state= BC66LINK_STATE_SET_BAND_LIST;
+			break;
 
 		case BC66LINK_STATE_SET_BAND_LIST:
 			BC66PHY_TxRxJob("AT+QBANDSL=1,3,8,5,20\r\n", 1, rx_OK, 5, 2);/*Set B8,B5 and B20 as the preferred bands to be searched.*/

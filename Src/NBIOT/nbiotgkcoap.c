@@ -6,7 +6,7 @@
  */
 
 #include "common.h"
-#include "nbiotcoap.h"
+#include "nbiotgkcoap.h"
 #include "bc66link.h"
 #include "logger.h"
 #include "printf.h"
@@ -27,9 +27,9 @@ typedef struct
 	bool fotaRequested;
 	bool fotaOnGoing;
 	uint16_t fotaCount;
-}NBCOAP_t;
+}GKCOAP_t;
 
-NBCOAP_t eNbCoap= {
+GKCOAP_t eNbCoap= {
 		.registered= false,
 		.reportingIsDue= false,
 		.fotaRequested= false,
@@ -37,7 +37,7 @@ NBCOAP_t eNbCoap= {
 		.fotaCount= 0,
 };
 
-uint16_t NBCOAP_PopulateRegisterPacket(uint8_t *_payloadBuf)
+uint16_t GKCOAP_PopulateRegisterPacket(uint8_t *_payloadBuf)
 {
 	uint32_t _payloadLen= 0;
 
@@ -96,12 +96,12 @@ uint16_t NBCOAP_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	return _payloadLen;
 }
 
-void NBCOAP_Init(void)
+void GKCOAP_Init(void)
 {
 	BC66LINK_Init();
 }
 
-void NBCOAP_Task(void)
+void GKCOAP_Task(void)
 {
 	BC66LINK_Task();
 
@@ -124,12 +124,12 @@ void NBCOAP_Task(void)
 
 	if(false== eNbCoap.registered)
 	{
-		uint16_t _len= NBCOAP_PopulateRegisterPacket((uint8_t *)pucBuffer);
+		uint16_t _len= GKCOAP_PopulateRegisterPacket((uint8_t *)pucBuffer);
 
 	}
 }
 
-uint8_t NBCOAP_TaskState(void)
+uint8_t GKCOAP_TaskState(void)
 {
 	return BC66LINK_TaskState();
 }

@@ -74,11 +74,11 @@ typedef struct __attribute__((aligned(8)))
 
 	struct
 	{
+		bool powerEnabled;
 		bool inhibitStopMode;
 		bool isRebooting;
-		bool powerEnabled;
 		bool isNFCEHMode;
-		uint8_t reserve[64];
+		uint8_t reserve[32];
 	}rte;
 
 	/*reserve*/
@@ -212,55 +212,30 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
-	uint32_t transmissionTickValue;
-	uint32_t nextTransmissionTick;
-	uint32_t transmitIndex;
-	uint32_t transmittedLogs;
-	uint16_t transmissionTimeout;
-	uint32_t transmitAttempted;/*to calculate power consumption*/
-	uint32_t transmitFailed;/*to calculate power consumption*/
+
 	uint32_t activeTime;
 	uint32_t periodicTau;
 	uint32_t edrx;
 	uint32_t pagingTime;
-	uint8_t activeIPPortSet;
-	uint32_t attachBackoffPeriod;/*in minutes*/
-	uint32_t radioTxTimeOffset;
-	uint32_t radioRxTimeOffset;
-	uint32_t blerTotalTxBytesOffset;
-	uint32_t blerTotalRxBytesOffset;
-	uint32_t blerTotalTxBlocksOffset;
-	uint32_t blerTotalRxBlocksOffset;
-	uint32_t blerTotalRtxBlocksOffset;
-	uint32_t blerTotalAckNackRxOffset;
-	bool contextSaved;
-	bool useStartTime;
-	uint32_t startTime;
-	uint32_t idlePeriod;/*in minutes*/
-	uint8_t packetType;
-	uint32_t attachCount;
-	uint32_t disattachCount;
-	bool transmitAdHocMeterAlarm;/*immedietly send report when alarm detected*/
-	uint32_t minRetryDelay;
-	uint32_t maxRetryDelay;
-	bool waitCereg2;
-	bool waitCereg4;
-	uint16_t lateReplyTimeout;
 	uint16_t maximumCSQRetry;
 	uint16_t delayBetweenCSQ;
-	uint16_t rrcDroppedDelay;
 	/*reserve*/
 
-	bool lwm2mEnabled;
-	bool coapEnabled;
+	struct
+	{
+		bool enabled;
+
+	}gkcoap;
 
 	struct
 	{
+		bool enabled;
 
-	}coap;
+	}dlms;
 
 	struct
 	{
+		bool enabled;
 		bool enableBootstrap;
 		uint8_t serverIP[150];/*max 150 bytes*/
 		uint16_t port;
@@ -271,11 +246,6 @@ typedef struct __attribute__((aligned(8)))
 		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
 
 		NBLWOBJ_Object_t obj[NBLWOBJ_TYPE_MAX];
-
-		struct
-		{
-
-		}rte;
 	}lwm2m;
 
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/

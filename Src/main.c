@@ -51,7 +51,7 @@ int main(void)
 		PULSECNTR_Task();
 		SENSOR_Task();
 		LOGGER_Task();
-		NBLWM2M_Task();//BC66LINK_Task();
+		NBLWM2M_Task();
 		MSG_Task();
 		MGT_Task();
 	}

@@ -11,31 +11,31 @@
 
 void NBIOT_Init(void)
 {
-	if(true== config.nbiot.lwm2mEnabled)
+	if(true== config.nbiot.lwm2m.enabled)
 	{
 		NBLWM2M_Init();
 	}
 
-	if(true== config.nbiot.coapEnabled)
+	if(true== config.nbiot.gkcoap.enabled)
 	{
-		NBCOAP_Init();
+		GKCOAP_Init();
 	}
 }
 
 void NBIOT_Task(coid)
 {
-	if(true== config.nbiot.lwm2mEnabled)
+	if(true== config.nbiot.lwm2m.enabled)
 	{
 		NBLWM2M_Task();
 	}
 
-	if(true== config.nbiot.coapEnabled)
+	if(true== config.nbiot.gkcoap.enabled)
 	{
-		NBCOAP_Task();
+		GKCOAP_Task();
 	}
 }
 
 uint8_t NBIOT_TaskState(void)
 {
-	return (NBLWM2M_TaskState()| NBCOAP_TaskState());
+	return (NBLWM2M_TaskState()| GKCOAP_TaskState());
 }
