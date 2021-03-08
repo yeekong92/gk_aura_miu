@@ -61,7 +61,9 @@ typedef struct
 #define MGT_CFG_RTCWKUP_PRIORITY			1
 #define MGT_CFG_SYSTIC_PRIORITY 			1
 
-#define MGT_CFG_EXTRA_AWAKE_CYCLE 			1
+#define MGT_CFG_EXTRA_AWAKE_CYCLE 			4/*This is important to be adjusted depending on task case statement after wakeup.
+ 	 	 	 	 	 	 	 	 	 	 	 For example, task bc66link(delay between csq) failed to proceed to next case because mcu immediately fell asleep after woke up.
+ 	 	 	 	 	 	 	 	 	 	 	 The task need at least 4 cycle to evaluate next case.*/
 
 extern MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
 

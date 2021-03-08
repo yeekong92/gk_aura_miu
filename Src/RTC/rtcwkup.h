@@ -13,6 +13,8 @@
 #define RTCWKUP_CFG_MIN_PERIOD				10
 #define RTCWKUP_CFG_DEFAULT_NEXT_REQUEST	0x10000
 
+uint64_t RTCWKUP_GetCurrRequest(void);
+uint64_t RTCWKUP_GetNextRequest(void);
 void RTCWKUP_Init(void);
 bool RTCWKUP_IsAwake(MGT_TaskID_t _taskId);
 void RTCWKUP_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs);

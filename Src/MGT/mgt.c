@@ -132,8 +132,8 @@ bool MGT_IsAwake(MGT_TaskID_t _taskId)
 
 void MGT_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs)
 {
-	//DBG_Print("%s Request sleep for %d ms.\r\n", MGT_GetTaskIdName(_taskId), _periodMs);
 	RTCWKUP_Sleep(_taskId, _periodMs);
+	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", MGT_GetTaskIdName(_taskId), _periodMs, RTCWKUP_GetCurrRequest(), RTCWKUP_GetNextRequest());
 }
 
 bool MGT_IsTimeout(MGT_TaskID_t _taskId)

@@ -18,6 +18,15 @@ __IO static uint64_t ulCurrRequest= 0x10000;
 __IO static uint64_t ulCurrRequestTimestamp= 0;
 __IO static uint64_t ulNextRequest= 0x10000;
 
+uint64_t RTCWKUP_GetCurrRequest(void)
+{
+	return ulCurrRequest;
+}
+uint64_t RTCWKUP_GetNextRequest(void)
+{
+	return ulNextRequest;
+}
+
 void RTCWKUP_Init(void)
 {
 	RTC_Init();
@@ -111,7 +120,7 @@ void RTCWKUP_EventCallback(void)
 {
 	RTCWKUP_Disable();
 	//DBG_Print("ulCurrRequest : %u, ulNextRequest : %u .\r\n", (uint32_t)ulCurrRequest, (uint32_t)ulNextRequest);
-	ulCurrRequest= ulNextRequest;
+	ulCurrRequest= (ulNextRequest!= 0)? ulNextRequest: RTCWKUP_CFG_DEFAULT_NEXT_REQUEST;
 	ulNextRequest= RTCWKUP_CFG_DEFAULT_NEXT_REQUEST;
 	RTCWKUP_SetMs(ulCurrRequest);
 }
