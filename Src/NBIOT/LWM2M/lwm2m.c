@@ -6,8 +6,8 @@
  */
 
 #include "common.h"
-#include "nbiotlwm2m.h"
-#include "nbiotlwm2mobject.h"
+#include "ipsoobject.h"
+#include "lwm2m.h"
 #include "bc66link.h"
 #include "logger.h"
 #include "printf.h"
@@ -20,9 +20,9 @@ __IO static BC66LINK_Transaction_t eBc66Trx= {
 };
 __IO static LOGGER_Transaction_t eLoggerTrx;
 __IO static char pucValueBuffer[512];
-__IO static NBLWM2M_LWM2M_Request_t eRequest;
+__IO static LWM2M_LWM2M_Request_t eRequest;
 
-void NBLWM2M_ReadRequest(void *_param)
+void LWM2M_ReadRequest(void *_param)
 {
 	if(eRequest.resourceIndex!= eRequest.resourceCount)/*still have unfinished business, ignore*/
 	{
@@ -39,7 +39,7 @@ void NBLWM2M_ReadRequest(void *_param)
 	eRequest.resourceIds[eRequest.resourceIndex]= _request->resourceId;
 }
 
-void NBLWM2M_ObserveRequest(void *_param)
+void LWM2M_ObserveRequest(void *_param)
 {
 	if(eRequest.resourceIndex!= eRequest.resourceCount)/*still have unfinished business, ignore*/
 	{
@@ -57,7 +57,7 @@ void NBLWM2M_ObserveRequest(void *_param)
 	eRequest.flag= _request->flag;
 }
 
-void NBLWM2M_ExecuteRequest(void *_param)
+void LWM2M_ExecuteRequest(void *_param)
 {
 	if(eRequest.resourceIndex!= eRequest.resourceCount)/*still have unfinished business, ignore*/
 	{
@@ -74,7 +74,7 @@ void NBLWM2M_ExecuteRequest(void *_param)
 	eRequest.resourceIds[eRequest.resourceIndex]= _request->resourceId;
 }
 
-void NBLWM2M_ProcessReadRequest(void)
+void LWM2M_ProcessReadRequest(void)
 {
 process_read_request_restart:
 	eBc66Trx.lwm2m.ReadResponse.messageId= eRequest.messageId;
@@ -85,7 +85,7 @@ process_read_request_restart:
 	eBc66Trx.lwm2m.ReadResponse.value= (char *)pucValueBuffer;
 	eBc66Trx.lwm2m.ReadResponse.index= (eRequest.resourceCount- eRequest.resourceIndex)- 1;
 
-	for(int i= 0; i< NBLWOBJ_TYPE_MAX; i++)
+	for(int i= 0; i< IPSOOBJ_TYPE_MAX; i++)
 	{
 		if(eRequest.objectId== config.nbiot.lwm2m.obj[i].id)
 		{
@@ -94,7 +94,7 @@ process_read_request_restart:
 				eRequest.resourceCount= 0;
 				for(int j= 0; j< config.nbiot.lwm2m.obj[i].resourceCount; j++)
 				{
-					if((NBLWOBJ_RESOURCE_OPERATION_READ== config.nbiot.lwm2m.obj[i].resource[j].operation)|| (NBLWOBJ_RESOURCE_OPERATION_READWRITE== config.nbiot.lwm2m.obj[i].resource[j].operation))
+					if((IPSOOBJ_RESOURCE_OPERATION_READ== config.nbiot.lwm2m.obj[i].resource[j].operation)|| (IPSOOBJ_RESOURCE_OPERATION_READWRITE== config.nbiot.lwm2m.obj[i].resource[j].operation))
 					eRequest.resourceIds[eRequest.resourceCount++]= config.nbiot.lwm2m.obj[i].resource[j].id;
 				}
 				goto process_read_request_restart;
@@ -105,21 +105,21 @@ process_read_request_restart:
 				{
 					if(eRequest.resourceIds[eRequest.resourceIndex]== config.nbiot.lwm2m.obj[i].resource[j].id)
 					{
-						float _resource= NBLWOBJ_GetResource(config.nbiot.lwm2m.obj[i].resource[j].type);
+						float _resource= IPSOOBJ_GetResource(config.nbiot.lwm2m.obj[i].resource[j].type);
 						eBc66Trx.lwm2m.ReadResponse.valueType= config.nbiot.lwm2m.obj[i].resource[j].dataType;
 
 						switch(config.nbiot.lwm2m.obj[i].resource[j].dataType)
 						{
-							case NBLWOBJ_RESOURCE_DATATYPE_STRING:
+							case IPSOOBJ_RESOURCE_DATATYPE_STRING:
 								sprintf((char *)pucValueBuffer, "%s", config.nbiot.lwm2m.obj[i].resource[j].valueS);
 								eBc66Trx.lwm2m.ReadResponse.len= strlen((char *) pucValueBuffer);
 								break;
-							case NBLWOBJ_RESOURCE_DATATYPE_OPAQUE:
+							case IPSOOBJ_RESOURCE_DATATYPE_OPAQUE:
 								break;
-							case NBLWOBJ_RESOURCE_DATATYPE_INTEGER:
-							case NBLWOBJ_RESOURCE_DATATYPE_FLOAT:
-							case NBLWOBJ_RESOURCE_DATATYPE_BOOLEAN:
-								if(NBLWOBJ_RESOURCE_TYPE_NONE== config.nbiot.lwm2m.obj[i].resource[j].type)
+							case IPSOOBJ_RESOURCE_DATATYPE_INTEGER:
+							case IPSOOBJ_RESOURCE_DATATYPE_FLOAT:
+							case IPSOOBJ_RESOURCE_DATATYPE_BOOLEAN:
+								if(IPSOOBJ_RESOURCE_TYPE_NONE== config.nbiot.lwm2m.obj[i].resource[j].type)
 								{
 									_resource= config.nbiot.lwm2m.obj[i].resource[j].valueF;
 								}
@@ -144,7 +144,7 @@ process_read_request_restart:
 	}
 }
 
-void NBLWM2M_ProcessObserveRequest(void)
+void LWM2M_ProcessObserveRequest(void)
 {
 process_read_request_restart:
 	eBc66Trx.lwm2m.ObserveResponse.messageId= eRequest.messageId;
@@ -155,7 +155,7 @@ process_read_request_restart:
 	eBc66Trx.lwm2m.ObserveResponse.value= (char *)pucValueBuffer;
 	eBc66Trx.lwm2m.ObserveResponse.index= (eRequest.resourceCount- eRequest.resourceIndex)- 1;
 
-	for(int i= 0; i< NBLWOBJ_TYPE_MAX; i++)
+	for(int i= 0; i< IPSOOBJ_TYPE_MAX; i++)
 	{
 		if(eRequest.objectId== config.nbiot.lwm2m.obj[i].id)
 		{
@@ -164,7 +164,7 @@ process_read_request_restart:
 				eRequest.resourceCount= 0;
 				for(int j= 0; j< config.nbiot.lwm2m.obj[i].resourceCount; j++)
 				{
-					if((NBLWOBJ_RESOURCE_OPERATION_READ== config.nbiot.lwm2m.obj[i].resource[j].operation)|| (NBLWOBJ_RESOURCE_OPERATION_READWRITE== config.nbiot.lwm2m.obj[i].resource[j].operation))
+					if((IPSOOBJ_RESOURCE_OPERATION_READ== config.nbiot.lwm2m.obj[i].resource[j].operation)|| (IPSOOBJ_RESOURCE_OPERATION_READWRITE== config.nbiot.lwm2m.obj[i].resource[j].operation))
 					eRequest.resourceIds[eRequest.resourceCount++]= config.nbiot.lwm2m.obj[i].resource[j].id;
 				}
 				goto process_read_request_restart;
@@ -175,22 +175,22 @@ process_read_request_restart:
 				{
 					if(eRequest.resourceIds[eRequest.resourceIndex]== config.nbiot.lwm2m.obj[i].resource[j].id)
 					{
-						float _resource= NBLWOBJ_GetResource(config.nbiot.lwm2m.obj[i].resource[j].type);
+						float _resource= IPSOOBJ_GetResource(config.nbiot.lwm2m.obj[i].resource[j].type);
 						eBc66Trx.lwm2m.ObserveResponse.valueType= config.nbiot.lwm2m.obj[i].resource[j].dataType;
 						config.nbiot.lwm2m.obj[i].resource[j].observe= (0== eRequest.flag)? true: false;
 
 						switch(config.nbiot.lwm2m.obj[i].resource[j].dataType)
 						{
-							case NBLWOBJ_RESOURCE_DATATYPE_STRING:
+							case IPSOOBJ_RESOURCE_DATATYPE_STRING:
 								sprintf((char *)pucValueBuffer, "%s", config.nbiot.lwm2m.obj[i].resource[j].valueS);
 								eBc66Trx.lwm2m.ObserveResponse.len= strlen((char *) pucValueBuffer);
 								break;
-							case NBLWOBJ_RESOURCE_DATATYPE_OPAQUE:
+							case IPSOOBJ_RESOURCE_DATATYPE_OPAQUE:
 								break;
-							case NBLWOBJ_RESOURCE_DATATYPE_INTEGER:
-							case NBLWOBJ_RESOURCE_DATATYPE_FLOAT:
-							case NBLWOBJ_RESOURCE_DATATYPE_BOOLEAN:
-								if(NBLWOBJ_RESOURCE_TYPE_NONE== config.nbiot.lwm2m.obj[i].resource[j].type)
+							case IPSOOBJ_RESOURCE_DATATYPE_INTEGER:
+							case IPSOOBJ_RESOURCE_DATATYPE_FLOAT:
+							case IPSOOBJ_RESOURCE_DATATYPE_BOOLEAN:
+								if(IPSOOBJ_RESOURCE_TYPE_NONE== config.nbiot.lwm2m.obj[i].resource[j].type)
 								{
 									_resource= config.nbiot.lwm2m.obj[i].resource[j].valueF;
 								}
@@ -219,12 +219,12 @@ process_read_request_restart:
 	}
 }
 
-void NBLWM2M_ProcessExecuteRequest(void)
+void LWM2M_ProcessExecuteRequest(void)
 {
 	eBc66Trx.lwm2m.ExecuteResponse.messageId= eRequest.messageId;
 	eBc66Trx.lwm2m.ExecuteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND;
 
-	for(int i= 0; i< NBLWOBJ_TYPE_MAX; i++)
+	for(int i= 0; i< IPSOOBJ_TYPE_MAX; i++)
 	{
 		if(eRequest.objectId== config.nbiot.lwm2m.obj[i].id)
 		{
@@ -249,18 +249,18 @@ void NBLWM2M_ProcessExecuteRequest(void)
 	}
 }
 
-void NBLWM2M_ProcessNotify(void)
+void LWM2M_ProcessNotify(void)
 {
 	static uint8_t _i= 0;
 	static uint8_t _j= 0;
 
-	for(; _i< NBLWOBJ_TYPE_MAX; _i++)
+	for(; _i< IPSOOBJ_TYPE_MAX; _i++)
 	{
 		for(; _j< config.nbiot.lwm2m.obj[_i].resourceCount; _j++)
 		{
-			if((true== config.nbiot.lwm2m.obj[_i].resource[_j].observe)&& (NBLWOBJ_RESOURCE_TYPE_NONE!= config.nbiot.lwm2m.obj[_i].resource[_j].type))
+			if((true== config.nbiot.lwm2m.obj[_i].resource[_j].observe)&& (IPSOOBJ_RESOURCE_TYPE_NONE!= config.nbiot.lwm2m.obj[_i].resource[_j].type))
 			{
-				float _resource= NBLWOBJ_GetResource(config.nbiot.lwm2m.obj[_i].resource[_j].type);
+				float _resource= IPSOOBJ_GetResource(config.nbiot.lwm2m.obj[_i].resource[_j].type);
 				if(_resource!= config.nbiot.lwm2m.obj[_i].resource[_j].valueF)
 				{
 					printf("NOTIFY---->%f vs %f", _resource, config.nbiot.lwm2m.obj[_i].resource[_j].valueF);
@@ -291,12 +291,12 @@ void NBLWM2M_ProcessNotify(void)
 	return;
 }
 
-void NBLWM2M_Init(void)
+void LWM2M_Init(void)
 {
 	BC66LINK_Init();
-	BC66LINK_LWM2M_SetReadRequestCallback(NBLWM2M_ReadRequest);
-	BC66LINK_LWM2M_SetObserveRequestCallback(NBLWM2M_ObserveRequest);
-	BC66LINK_LWM2M_SetExecuteRequestCallback(NBLWM2M_ExecuteRequest);
+	BC66LINK_LWM2M_SetReadRequestCallback(LWM2M_ReadRequest);
+	BC66LINK_LWM2M_SetObserveRequestCallback(LWM2M_ObserveRequest);
+	BC66LINK_LWM2M_SetExecuteRequestCallback(LWM2M_ExecuteRequest);
 
 	eBc66Trx.lwm2m.Register.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;
 	eBc66Trx.lwm2m.Register.serverIP= config.nbiot.lwm2m.serverIP;
@@ -308,7 +308,7 @@ void NBLWM2M_Init(void)
 	eBc66Trx.lwm2m.Register.psk= config.nbiot.lwm2m.psk;
 }
 
-void NBLWM2M_Task(void)
+void LWM2M_Task(void)
 {
 	static bool _isRegistered= false;
 	static bool _objectAddedCount= 0;
@@ -348,7 +348,7 @@ void NBLWM2M_Task(void)
 		eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
-	else if(NBLWOBJ_TYPE_MAX> _objectAddedCount)
+	else if(IPSOOBJ_TYPE_MAX> _objectAddedCount)
 	{
 		eBc66Trx.lwm2mType= BC66LINK_LWM2M_ADD_OBJECT;
 		eBc66Trx.lwm2m.AddObject.objectId= config.nbiot.lwm2m.obj[_objectAddedCount].id;
@@ -366,13 +366,13 @@ void NBLWM2M_Task(void)
 		switch(eRequest.lwm2mType)
 		{
 			case BC66LINK_LWM2M_READ_RESPONSE:
-				NBLWM2M_ProcessReadRequest();
+				LWM2M_ProcessReadRequest();
 				break;
 			case BC66LINK_LWM2M_EXECUTE_RESPONSE:
-				NBLWM2M_ProcessExecuteRequest();
+				LWM2M_ProcessExecuteRequest();
 				break;
 			case BC66LINK_LWM2M_OBSERVE_RESPONSE:
-				NBLWM2M_ProcessObserveRequest();
+				LWM2M_ProcessObserveRequest();
 				break;
 			default:
 				break;
@@ -380,7 +380,7 @@ void NBLWM2M_Task(void)
 	}
 	else
 	{
-		NBLWM2M_ProcessNotify();
+		LWM2M_ProcessNotify();
 	}
 
 
@@ -390,7 +390,7 @@ void NBLWM2M_Task(void)
 
 }
 
-uint8_t NBLWM2M_TaskState(void)
+uint8_t LWM2M_TaskState(void)
 {
 	return BC66LINK_TaskState();
 }

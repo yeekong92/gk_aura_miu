@@ -5,7 +5,6 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#include <bc66link.h>
 #include "common.h"
 #include "mgt.h"
 #include "lptim2.h"
@@ -16,6 +15,7 @@
 #include "rtc.h"
 #include "rtcwkup.h"
 #include "msg.h"
+#include "bc66link.h"
 
 MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
 
@@ -100,8 +100,7 @@ void MGT_Task(void)
 	if(
 			(0== _extraCycle--)
 			&&(TaskStateSleep== PULSECNTR_TaskState())
-			//&&(false== BC66LINK_TaskState())
-			&&(TaskStateSleep== NBLWM2M_TaskState())
+			&&(TaskStateSleep== LWM2M_TaskState())
 			&&(TaskStateSleep== SENSOR_TaskState())
 			&&(TaskStateSleep== LOGGER_TaskState())
 			&&(TaskStateSleep== NFCTAG_TaskState())

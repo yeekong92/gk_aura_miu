@@ -8,9 +8,9 @@
 #ifndef INC_MGT_H_
 #define INC_MGT_H_
 
-#include <mgtclock.h>
-#include <mgtpower.h>
 #include "main.h"
+#include "mgtclock.h"
+#include "mgtpower.h"
 
 typedef enum
 {

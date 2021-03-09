@@ -5,9 +5,9 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
+#include <lwm2m.h>
 #include "common.h"
 #include "bc66link.h"
-#include "nbiotlwm2m.h"
 #include "ioctrl.h"
 #include "pulsecntr.h"
 #include "logger.h"
@@ -39,7 +39,7 @@ int main(void)
 	SENSOR_Init();
 
 	LOGGER_Init();
-	NBLWM2M_Init();//BC66LINK_Init();
+	LWM2M_Init();//BC66LINK_Init();
 
 	SLS32AIA_Init();
 
@@ -51,7 +51,7 @@ int main(void)
 		PULSECNTR_Task();
 		SENSOR_Task();
 		LOGGER_Task();
-		NBLWM2M_Task();
+		LWM2M_Task();
 		MSG_Task();
 		MGT_Task();
 	}

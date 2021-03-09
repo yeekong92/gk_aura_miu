@@ -6,7 +6,7 @@
  */
 
 #include "common.h"
-#include "nbiotgkcoap.h"
+#include "gkcoap.h"
 #include "bc66link.h"
 #include "logger.h"
 #include "printf.h"

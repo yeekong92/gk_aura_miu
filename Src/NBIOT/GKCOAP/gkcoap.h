@@ -5,9 +5,9 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#ifndef NBIOT_NBIOTGKCOAP_H_
-#define NBIOT_NBIOTGKCOAP_H_
+#ifndef NBIOT_GKCOAP_H_
+#define NBIOT_GKCOAP_H_
 
 #include "main.h"
 
-#endif /* NBIOT_NBIOTGKCOAP_H_ */
+#endif /* NBIOT_GKCOAP_H_ */

@@ -9,6 +9,7 @@
 #define NBIOT_NBIOTLWM2M_H_
 
 #include "main.h"
+#include "bc66link.h"
 
 typedef struct
 {
@@ -24,10 +25,10 @@ typedef struct
 	uint32_t value;
 	uint32_t index;
 	uint8_t flag;
-}NBLWM2M_LWM2M_Request_t;
+}LWM2M_LWM2M_Request_t;
 
-void NBLWM2M_Init(void);
-void NBLWM2M_Task(void);
-uint8_t NBLWM2M_TaskState(void);
+void LWM2M_Init(void);
+void LWM2M_Task(void);
+uint8_t LWM2M_TaskState(void);
 
 #endif /* NBIOT_NBIOTLWM2M_H_ */
