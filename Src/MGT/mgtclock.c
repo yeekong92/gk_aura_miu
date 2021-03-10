@@ -8,23 +8,46 @@
 #include "common.h"
 #include "mgtclock.h"
 
+void (*MGTCLK_InitWakeupClock)(void)= NULL;
+
+void MGTCLK_WaitPLL(void)
+{
+	//LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_MSI, LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2);
+	LL_RCC_PLL_Enable();
+	LL_RCC_PLL_EnableDomain_SYS();
+	while(LL_RCC_PLL_IsReady()!= 1)
+	{
+	}
+
+	LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL);
+	while(LL_RCC_GetSysClkSource()!= LL_RCC_SYS_CLKSOURCE_STATUS_PLL)
+	{
+	}
+}
+
 void MGTCLK_InitSystemClock(uint32_t _frequency)
 {
 	MGTCLK_t _clockType;
 	uint32_t _flashLatency;
 	uint32_t _msiRange;
+	uint32_t _ahbPrescaler= LL_RCC_SYSCLK_DIV_1;
+	uint32_t _apb1Prescaler= LL_RCC_APB1_DIV_1;
+	uint32_t _apb2Prescaler= LL_RCC_APB2_DIV_1;
 
 	switch(_frequency)
 	{
 		case 80000000:/*PLL from msi, cant wakeup from stop2 mode properly*/
 			_clockType= MGTCLK_MSI_PLL;
 			_flashLatency= LL_FLASH_LATENCY_4;
+			_apb1Prescaler= LL_RCC_APB1_DIV_2;/*i2c1 clock cannot use 80Mhz*, so we need to scale down.*/
+			MGTCLK_InitWakeupClock= MGTCLK_WaitPLL;
 			break;
 
 		case 48000000:/*MSI highest range, able to wakeup from stop2 mode*/
 			_clockType= MGTCLK_MSI;
 			_flashLatency= LL_FLASH_LATENCY_2;
 			_msiRange= LL_RCC_MSIRANGE_11;
+			_apb1Prescaler= LL_RCC_APB1_DIV_2;/*i2c1 clock cannot use 48Mhz*, so we need to scale down.*/
 			break;
 
 		case 16000000:/*HSI16, able to wakeup from stop2 mode*/
@@ -101,9 +124,9 @@ void MGTCLK_InitSystemClock(uint32_t _frequency)
 	  LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_HSI);
   }
 
-  LL_RCC_SetAHBPrescaler(LL_RCC_SYSCLK_DIV_1);
-  LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_1);
-  LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_1);
+  LL_RCC_SetAHBPrescaler(_ahbPrescaler);
+  LL_RCC_SetAPB1Prescaler(_apb1Prescaler);
+  LL_RCC_SetAPB2Prescaler(_apb2Prescaler);
   LL_SetSystemCoreClock(_frequency);
 
   LL_PWR_EnableBkUpAccess();
@@ -122,6 +145,7 @@ void MGTCLK_InitSystemClock(uint32_t _frequency)
   }
 
   LL_RCC_SetI2CClockSource(LL_RCC_I2C1_CLKSOURCE_PCLK1);
+  LL_RCC_SetI2CClockSource(LL_RCC_I2C2_CLKSOURCE_PCLK1);
 }
 
 

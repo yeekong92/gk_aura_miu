@@ -5,7 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#include <lwm2m.h>
+
 #include "common.h"
 #include "bc66link.h"
 #include "ioctrl.h"
@@ -17,13 +17,15 @@
 #include "dbg.h"
 #include "msg.h"
 #include "sls32aia010ms.h"
+#include "lwm2m.h"
 
 int main(void)
 {
+	/*for debug*/CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
+
 	DBG_Print("\r\n");
  	MGT_PreInit();
 
-	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	CFG_Load(&config);
 	CFG_Store(&config);
 

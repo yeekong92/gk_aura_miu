@@ -16,7 +16,10 @@ static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t
 
 Config_t config= {
 		.system.checksum= 0x09abcdef,
-		.system.mcuFrequency= 48000000,
+		//.system.mcuFrequency= 4000000,
+		.system.mcuFrequency= 16000000,
+		//.system.mcuFrequency= 48000000,
+		//.system.mcuFrequency= 80000000,
 		.system.programStartAddress= 0x8000000,
 		.system.programLength= 0x1F800,
 		.system.programChecksum= 0x00000000,
@@ -67,6 +70,7 @@ Config_t config= {
 //		.info.imsi= UNINIT_STRING,
 //		.info.iccid= UNINIT_STRING,
 //		.info.pdpAddress= UNINIT_STRING,
+		//.info.apn= "M2MXNBIOT",
 		//.info.apn= "M2MXNBIOT2",
 		.info.apn= "nbiot",
 //		.info.cdpIP= "172.16.8.3",

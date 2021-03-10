@@ -19,5 +19,6 @@ typedef enum
 }MGTCLK_t;
 
 void MGTCLK_InitSystemClock(uint32_t _frequency);
+extern void (*MGTCLK_InitWakeupClock)(void);
 
 #endif /* MGT_MGTCLOCK_H_ */

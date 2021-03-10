@@ -111,6 +111,10 @@ void MGT_Task(void)
 		uint32_t _timestamp= MGT_GetTick();
 
 		MGTPWR_EnterStopMode2();
+		if(NULL!= MGTCLK_InitWakeupClock)
+		{
+			MGTCLK_InitWakeupClock();
+		}
 		_extraCycle= MGT_CFG_EXTRA_AWAKE_CYCLE;
 
 		uint32_t _timestamp2= MGT_GetTick();
