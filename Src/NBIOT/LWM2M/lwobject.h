@@ -10,6 +10,10 @@
 
 #include "main.h"
 
+#define LWOBJ_CFG_SEWC_READINGS_HISTORY_PAYLOAD_SIZE 		256
+#define LWOBJ_CFG_SEWC_READINGS_LATEST_PAYLOAD_SIZE 		256
+#define LWOBJ_CFG_SEWC_EVENT_LATEST_PAYLOAD_SIZE 			256
+
 typedef enum
 {
 	LWOBJ_RSC_NAME_INTERVALPERIOD,
@@ -66,6 +70,18 @@ typedef enum
 	LWOBJ_RSC_TYPE_NONE= 8,
 }LWOBJ_Rsc_Type_t;
 
+typedef union
+{
+	const char *s;
+	char *o;
+	uint32_t i;
+	float f;
+	uint8_t b;
+	const char *t;
+	const char *l;
+	void (*e)(void);
+}LWOBJ_ValueType_t;
+
 typedef struct
 {
 	uint16_t id;
@@ -77,21 +93,15 @@ typedef struct
 {
 	LWOBJ_Rsc_Name_t name;
 	bool observe;
-	union
-	{
-		const char *valueS;
-		char *valueO;
-		float valueF;
-		void (*valueE)(void);
-	};
+	LWOBJ_ValueType_t value;
 }LWOBJ_Rsc_t;
 
 typedef enum
 {
-	LWOBJ_OBJ_NAME_INTERNALDATADELIVERY,
-	LWOBJ_OBJ_NAME_EVENTDATADELIVERY,
-	LWOBJ_OBJ_NAME_DELIVERYSCHEDULE,
-	LWOBJ_OBJ_NAME_LEAKAGEDETECTIONCONFIGURATION,
+//	LWOBJ_OBJ_NAME_INTERNALDATADELIVERY,/*removed because of unstandardized resource id*/
+//	LWOBJ_OBJ_NAME_EVENTDATADELIVERY,/*removed because of unstandardized resource id*/
+//	LWOBJ_OBJ_NAME_DELIVERYSCHEDULE,/*removed because of unstandardized resource id*/
+//	LWOBJ_OBJ_NAME_LEAKAGEDETECTIONCONFIGURATION,/*removed because of unstandardized resource id*/
 	LWOBJ_OBJ_NAME_WATERFLOWREADINGS,
 	LWOBJ_OBJ_NAME_DAILYMAXIMUMFLOWRATEREADINGS,
 	LWOBJ_OBJ_NAME_TEMPERATUREREADINGS,
@@ -131,5 +141,66 @@ typedef struct
 	LWOBJ_Obj_Name_t name;
 	uint8_t instance;/*for bc66 max 4 instances*/
 }LWOBJ_Obj_t;
+
+typedef struct
+{
+	struct
+	{
+		uint32_t timestamp;
+		uint32_t period;/*	1..864000*/
+		uint32_t startOffset;
+		uint32_t collectionStartTime;
+		uint32_t oldestRecorded;
+		uint32_t lastDelivered;
+		uint32_t latestRecorded;
+		bool deliveryMidnightaligned;
+		uint8_t *(*HistoricalRead)(void *, uint32_t, uint32_t);
+		uint8_t historicalReadPayload[LWOBJ_CFG_SEWC_READINGS_HISTORY_PAYLOAD_SIZE];
+		void (*ChangeConfiguration)(void *, uint32_t, uint32_t, uint32_t);
+	}interval;
+	void (*Start)(void);
+	void (*Stop)(void);
+	uint8_t status;
+	uint8_t latestPayload[LWOBJ_CFG_SEWC_READINGS_LATEST_PAYLOAD_SIZE];
+}LWOBJ_SEWC_Reading_t;
+
+typedef struct
+{
+	uint8_t type;
+	struct
+	{
+		uint32_t timestamp;
+		uint8_t realtime;
+		uint8_t state;
+		float setThreshold;
+		uint32_t setOperator;
+		float clearThreshold;
+		uint8_t clearOperator;
+		uint32_t maxCount;
+		uint32_t maxPeriod;
+	}alarm;
+	uint32_t latestDelivered;
+	uint32_t latestRecorded;
+	void (*Clear)(void);
+	uint8_t autoClear;
+	uint8_t eventCode;
+	uint8_t latestPayload[LWOBJ_CFG_SEWC_EVENT_LATEST_PAYLOAD_SIZE];
+}LWOBJ_SEWC_Event_t;
+
+enum
+{
+	LWOBJ_SEWC_READING_OBJ_WATERFLOW= 0,
+	LWOBJ_SEWC_READING_OBJ_DAILY_MAX_FLOW_RATE,
+	LWOBJ_SEWC_READING_OBJ_TEMPERATURE,
+	LWOBJ_SEWC_READING_OBJ_MAX
+};
+
+enum
+{
+	LWOBJ_SEWC_EVENT_CUSTOMER_LEAKAGE= 0,
+	LWOBJ_SEWC_EVENT_REVERSE_FLOW,
+	LWOBJ_SEWC_EVENT_EMPTY_PIPE,
+	LWOBJ_SEWC_EVENT_MAX
+};
 
 #endif /* NBIOT_LWM2M_LWOBJECT_H_ */

@@ -43,6 +43,82 @@ const LWOBJ_Rsc_Attr_t LWOBJRscAttr[LWOBJ_RSC_NAME_MAX]= {
 		{6040, LWOBJ_RSC_OPERATION_READWRITE, LWOBJ_RSC_TYPE_FLOAT}
 };
 
-//const LWOBJ_Obj_Attr_t LWOBJObjAttr[LWOBJ_OBJ_NAME_MAX]= {
-//		{10262, 1.0, 3, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}},
-//};
+const LWOBJ_Obj_Attr_t LWOBJObjAttr[LWOBJ_OBJ_NAME_MAX]= {
+		{
+				10266, 1.0, 14, /*there are 15 rsc for this objects but bc66 can only support 14, thus we remove optional rsc 6002(UTC offset)*/
+				{
+						{LWOBJ_RSC_NAME_INTERVALPERIOD, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALSTARTOFFSET, false, .value.e= NULL},
+						//{LWOBJ_RSC_NAME_INTERVALUTCOFFSET, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALCOLLECTIONSTARTTIME, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_OLDESTRECORDEDINTERVAL, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_LASTDELIVEREDINTERVAL, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_LATESTRECORDEDINTERVAL, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALDELIVERYMIDNIGHTALIGNED, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALHISTORICALREAD, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALHISTORICALREADPAYLOAD, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALCHANGECONFIGURATION, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_START, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_STOP, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_STATUS, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_LATESTPAYLOAD, false, .value.e= NULL},
+				}
+		},
+		{
+				10267, 1.0, 14, /*there are 15 rsc for this objects but bc66 can only support 14, thus we remove optional rsc 6002(UTC offset)*/
+				{
+						{LWOBJ_RSC_NAME_INTERVALPERIOD, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALSTARTOFFSET, false, .value.e= NULL},
+						//{LWOBJ_RSC_NAME_INTERVALUTCOFFSET, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALCOLLECTIONSTARTTIME, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_OLDESTRECORDEDINTERVAL, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_LASTDELIVEREDINTERVAL, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_LATESTRECORDEDINTERVAL, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALDELIVERYMIDNIGHTALIGNED, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALHISTORICALREAD, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALHISTORICALREADPAYLOAD, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_INTERVALCHANGECONFIGURATION, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_START, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_STOP, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_STATUS, false, .value.e= NULL},
+						{LWOBJ_RSC_NAME_LATESTPAYLOAD, false, .value.e= NULL},
+				}
+		}
+};
+
+static LWOBJ_SEWC_Reading_t *pReadings;
+static LWOBJ_SEWC_Event_t *pEvents;
+
+LWOBJ_ValueType_t LWOBJ_GetResource(LWOBJ_Rsc_Type_t _type)
+{
+
+}
+
+void LWOBJ_Init(void)
+{
+
+}
+
+void LWOBJ_Task(void)
+{
+	static int _rI= 0;
+	static int _eI= 0;
+
+	for(; _rI< LWOBJ_SEWC_READING_OBJ_MAX; _rI++)
+	{
+		if((MGT_GetTick()- pReadings[_rI].interval.timestamp)>= pReadings[_rI].interval.period)/*start managing the object*/
+		{
+		}
+	}
+	_rI= (_rI== LWOBJ_SEWC_READING_OBJ_MAX)? 0: _rI;
+
+	for(; _eI< LWOBJ_SEWC_EVENT_MAX; _eI++)
+	{
+	}
+	_eI= (_eI== LWOBJ_SEWC_EVENT_MAX)? 0: _eI;
+}
+
+uint8_t LWOBJ_TaskState(void)
+{
+
+}

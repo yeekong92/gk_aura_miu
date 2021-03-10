@@ -219,6 +219,7 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t pagingTime;
 	uint16_t maximumCSQRetry;
 	uint16_t delayBetweenCSQ;
+	uint32_t restartDelay;
 	/*reserve*/
 
 	struct

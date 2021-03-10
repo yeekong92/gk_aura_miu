@@ -249,6 +249,14 @@ bool BC66LINK_NetworkIsRegistered(void)
 			)? true: false;
 }
 
+bool BC66LINK_NetworkIsDenied(void)
+{
+	return (
+			(BC66LINK_NETWORK_REGISTRATION_DENIED== sBC66Link.status.cereg.regStatus)
+			&&(true== BC66LINK_NetworkIsAvailable())
+			)? true: false;
+}
+
 bool BC66LINK_TransmissionIsReady(void)
 {
 	return (
@@ -511,6 +519,11 @@ void BC66LINK_Task(void)
 					/*disable nbiot*/
 					sBC66Link.state= BC66LINK_STATE_DISABLE;
 				}
+				else if(true== BC66LINK_NetworkIsDenied())
+				{
+					/*disable nbiot*/
+					sBC66Link.state= BC66LINK_STATE_DISABLE;
+				}
 				else/*wait and check signal/network*/
 				{
 					sBC66Link.state= BC66LINK_STATE_CHECK_SIGNAL_STRENGTH;
@@ -560,6 +573,8 @@ void BC66LINK_Task(void)
 			BC66PHY_SetRxTxPinOD(true, true);
 			sBC66Link.state= 0xFF;
 			DBG_Print(">>>>>Nbiot Disabled: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
+			BC66PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.restartDelay, 0);/*emulate delay*/
+			sBC66Link.state= BC66LINK_STATE_RESET;
 			break;
 
 		default:
