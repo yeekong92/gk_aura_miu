@@ -15,9 +15,10 @@
 #include "bc66link.h"
 #include "sensor.h"
 #include "ipsoobject.h"
+#include "lwobject.h"
 
 #define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
-#define CFG_CONFIG_SECTOR_SIZE			(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
+#define CFG_CONFIG_SECTOR_SIZE			(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
 #define CFG_PROGRAM_SECTOR_SIZE			((CFG_MCU_FLASH_SIZE- CFG_CONFIG_SECTOR_SIZE)/ 2)
 #define CFG_PROGRAM_SECTOR_1_ADDR  		(FLASH_BASE)/*start of flash address*/	 				/*ORIGIN = 0x8000000, LENGTH = 126K*/
 #define CFG_PROGRAM_SECTOR_2_ADDR 		(CFG_PROGRAM_SECTOR_1_ADDR+ CFG_PROGRAM_SECTOR_SIZE)	/*ORIGIN = 0x801F800, LENGTH = 126K*/
@@ -247,6 +248,7 @@ typedef struct __attribute__((aligned(8)))
 		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
 
 		IPSOOBJ_Object_t obj[IPSOOBJ_TYPE_MAX];
+		LWOBJ_Obj_t lwObj[LWOBJ_OBJ_NAME_MAX];
 	}lwm2m;
 
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/

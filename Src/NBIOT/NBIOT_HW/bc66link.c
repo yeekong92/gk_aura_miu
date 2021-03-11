@@ -1626,16 +1626,8 @@ void BC66LINK_COAP_AliSign(void *_param)
 
 uint8_t BC66LINK_TaskState(void)
 {
-	if(
-		(true== BC66PHY_TaskState())
-		//|| (0!= BC66_APP_GetTaskState())
-	  )
-	{
-		return true;
-	}
+	MGT_TaskState_t _taskState= (0!= BC66LINK_QueueDepth())? TaskStateRun: TaskStateSleep;
 
-	return false;
+	return (_taskState| BC66PHY_TaskState());
 }
-
-
 

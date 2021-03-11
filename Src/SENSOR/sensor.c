@@ -243,22 +243,22 @@ void SENSOR_Task(void)
 		i= 0;
 	}
 
-
-	if(true== MGT_IsAwake(Sensor_TaskId))
-	{
-		uint16_t _x, _y, _z;
-		POSSENSOR_XYZ_Get(&_x, &_y, &_z);
-		DBG_Print("\r\n------------------------------------\r\n");
-		DBG_Print("-------------- Counter: %u, CurrentConsumed: %u mA.\r\n", BATTSENSOR_GetQH(), (uint32_t)(BATTSENSOR_GetCurrentUsed()* 1000));
-		DBG_Print("-------------- RepCap: %u, RepSOC: %u %.\r\n", BATTSENSOR_GetRepSOC(), BATTSENSOR_GetRepCap());
-		DBG_Print("-------------- VCell: %u mV, AvgVCell: %u mV.\r\n", (int32_t)BATTSENSOR_GetVCell(), (int32_t)BATTSENSOR_GetAvgVCell());
-		DBG_Print("-------------- Current: %d uA, AvgCurrent: %d uA.\r\n", (int32_t)BATTSENSOR_GetCurrent(), (int32_t)BATTSENSOR_GetAvgCurrent());
-		DBG_Print("-------------- BTemp: %d C, BAvgTemp: %d C.\r\n", (int32_t)BATTSENSOR_GetTemperature(), (int32_t)BATTSENSOR_GetAvgTemperature());
-		DBG_Print("-------------- IntTemp: %d C.\r\n", (int32_t)INTSENSOR_Temperature_Get());
-		DBG_Print("-------------- X: %u , Y: %u , Z: %u .\r\n", _x, _y, _z);
-		DBG_Print("------------------------------------\r\n");
-		MGT_Sleep(Sensor_TaskId, 20000);
-	}
+//
+//	if(true== MGT_IsAwake(Sensor_TaskId))
+//	{
+//		uint16_t _x, _y, _z;
+//		POSSENSOR_XYZ_Get(&_x, &_y, &_z);
+//		DBG_Print("\r\n------------------------------------\r\n");
+//		DBG_Print("-------------- Counter: %u, CurrentConsumed: %u mA.\r\n", BATTSENSOR_GetQH(), (uint32_t)(BATTSENSOR_GetCurrentUsed()* 1000));
+//		DBG_Print("-------------- RepCap: %u, RepSOC: %u %.\r\n", BATTSENSOR_GetRepSOC(), BATTSENSOR_GetRepCap());
+//		DBG_Print("-------------- VCell: %u mV, AvgVCell: %u mV.\r\n", (int32_t)BATTSENSOR_GetVCell(), (int32_t)BATTSENSOR_GetAvgVCell());
+//		DBG_Print("-------------- Current: %d uA, AvgCurrent: %d uA.\r\n", (int32_t)BATTSENSOR_GetCurrent(), (int32_t)BATTSENSOR_GetAvgCurrent());
+//		DBG_Print("-------------- BTemp: %d C, BAvgTemp: %d C.\r\n", (int32_t)BATTSENSOR_GetTemperature(), (int32_t)BATTSENSOR_GetAvgTemperature());
+//		DBG_Print("-------------- IntTemp: %d C.\r\n", (int32_t)INTSENSOR_Temperature_Get());
+//		DBG_Print("-------------- X: %u , Y: %u , Z: %u .\r\n", _x, _y, _z);
+//		DBG_Print("------------------------------------\r\n");
+//		MGT_Sleep(Sensor_TaskId, 20000);
+//	}
 }
 
 uint8_t SENSOR_TaskState(void)
