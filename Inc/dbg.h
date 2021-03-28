@@ -19,6 +19,6 @@ void DBG_Task(void);
 uint8_t DBG_TaskState(void);
 #define DBG_Print(f_, ...)  		printf((f_), ##__VA_ARGS__)
 #define DBG_PrintLine(f_, ...)  	{printf((f_), ##__VA_ARGS__);printf("\r\n");}
-void DBG_PrintByte(uint8_t byte);
+void DBG_PrintByte(uint8_t _byte);
 
 #endif /* INC_DBG_H_ */

@@ -60,9 +60,9 @@ void DBG_Awake(void)
 	//LL_GPIO_SetAFPin_8_15(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_AF_7);
 }
 
-__INLINE void DBG_PrintByte(uint8_t byte)
+__INLINE void DBG_PrintByte(uint8_t _byte)
 {
-	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= byte;
+	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= _byte;
 }
 
 void _putchar(char character)/*override funtion for printf_*/

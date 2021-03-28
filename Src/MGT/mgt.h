@@ -70,7 +70,7 @@ extern MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
 void MGT_PreInit(void);
 void MGT_Init(void);
 void MGT_Task(void);
-uint32_t MGT_GetTick();
+uint32_t MGT_GetTick(void);
 bool MGT_IsAwake(MGT_TaskID_t _taskId);
 void MGT_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs);
 bool MGT_IsTimeout(MGT_TaskID_t _taskId);
