@@ -219,3 +219,34 @@ void RTC_DateTime_GetBin(uint8_t *date, uint8_t *month, uint8_t  *year, uint8_t 
 	}
 }
 
+/*override time()*/
+/*refrenece: https://stackoverflow.com/questions/55297839/problem-with-time-function-in-embedded-application-with-c*/
+time_t time(time_t *_timep)
+{
+	UTILI_WaitRTCSync();/*wait for sync*/
+
+	uint32_t _sec= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC));
+	uint32_t _min= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC));
+	uint32_t _hour= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC));
+	uint32_t _day= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC));
+	uint32_t _month= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC));
+	uint32_t _year= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC));
+
+	// Normalise to time.h library epoch time_t (normally Unix epoch)
+	struct tm _timeinfo;
+	_timeinfo.tm_mon= _month- 1 ;   // check assumption here Jan = 0 in tm
+	_timeinfo.tm_mday= _day ;
+	_timeinfo.tm_year= _year+ 100 ;  // check assumption here years start from 1900 in tm
+	_timeinfo.tm_hour= _hour ;
+	_timeinfo.tm_min= _min;
+	_timeinfo.tm_sec= _sec;
+
+	// Convert to timestamp
+	time_t t= mktime(&_timeinfo);
+	if(_timep!= NULL)
+	{
+		*_timep= t ;
+	}
+
+    return t;
+}

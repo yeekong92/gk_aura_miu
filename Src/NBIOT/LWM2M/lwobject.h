@@ -65,7 +65,7 @@ typedef enum
 	LWOBJ_RESOURCE_TYPE_INTEGER= 3,
 	LWOBJ_RESOURCE_TYPE_FLOAT= 4,
 	LWOBJ_RESOURCE_TYPE_BOOLEAN= 5,
-	LWOBJ_RESOURCE_TYPE_TIME= 6,
+	//LWOBJ_RESOURCE_TYPE_TIME= 6, /*Unix time, seconds since Unix Epoch, essentially an integer*/
 	LWOBJ_RESOURCE_TYPE_OBJLINK= 7,
 	LWOBJ_RESOURCE_TYPE_NONE= 8,
 }LWOBJ_Resource_Type_t;
@@ -77,9 +77,8 @@ typedef union
 	uint32_t i;
 	float f;
 	uint8_t b;
-	const char *t;
 	const char *l;
-	void (*e)(void);
+	void (*e)(void *, ...);
 }LWOBJ_ValueType_t;
 
 typedef struct
@@ -94,6 +93,7 @@ typedef struct
 	//LWOBJ_Resource_Name_t name;
 	LWOBJ_Resource_Attr_t attr;
 	bool observe;
+	bool notify;
 	LWOBJ_ValueType_t value;
 }LWOBJ_Resource_t;
 
@@ -154,6 +154,11 @@ typedef struct
 	uint8_t instance;/*for bc66 max 4 instances*/
 	uint8_t resourceCount;
 	LWOBJ_Resource_t resource[14];/*for bc66 max 14 resources*/
+	bool notify;/*this serves as global notify, meaning if this is set, all resource will be notified*/
+
+	/*TODO: below fields are specifically for sewc alarm object housekeeping. Do a union separation if needed*/
+	uint32_t eventCount;
+	uint32_t maxEventTimestamp;
 }LWOBJ_Obj_t;
 
 //typedef struct
@@ -221,5 +226,9 @@ typedef struct
 //	LWOBJ_SEWC_EVENT_EMPTY_PIPE,
 //	LWOBJ_MAX
 //};
+
+LWOBJ_ValueType_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId);
+void LWOBJ_SEWC_EVENT_Task(LWOBJ_Obj_t *pLwObj);
+LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId);
 
 #endif /* NBIOT_LWM2M_LWOBJECT_H_ */

@@ -54,6 +54,7 @@ extern "C" {
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <time.h>
 
 #if defined(USE_FULL_ASSERT)
 #include "stm32_assert.h"
