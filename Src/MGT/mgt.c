@@ -26,6 +26,7 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	if((((uint32_t)&main)>= programStartAddress)&& (((uint32_t)&main)< (programStartAddress+ programLength)))
 	{
 		/*no need to jump*/
+		__DIAG__(DCODE_STAY_ON_CURRENT_BANK);
 	}
 	else
 	{
@@ -34,6 +35,7 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	    /*jump if the CRC is valid*/
 	    if(_calculatedChecksum== programChecksum)
 	    {
+			__DIAG__(DCODE_JUMPING_TO_OTHER_BANK);
 	        uint32_t _msp = *(__IO uint32_t *)programStartAddress;/*first 4 bytes of the image will contain the new stack pointer.*/
 	        uint32_t _resetHandlerAddress= *(__IO uint32_t *)(programStartAddress + 4);/*offset by four to get past the stack pointer.*/
 	    	void (*Jump)(void)= (void*)_resetHandlerAddress;
@@ -65,6 +67,7 @@ void MGT_PreInit(void)
 {
 	if(SUCCESS== CFG_LoadSystem(&config))
 	{
+		__DIAG__(DCODE_LOAD_SYS_CFG);
 		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
 	}
 
@@ -82,6 +85,7 @@ void MGT_PreInit(void)
 
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
+	__DIAG__(DCODE_PREINIT_DONE);
 }
 
 void MGT_Init(void)
