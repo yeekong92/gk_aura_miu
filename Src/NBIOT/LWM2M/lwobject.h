@@ -9,7 +9,9 @@
 #define NBIOT_LWM2M_LWOBJECT_H_
 
 #include "main.h"
+#include "lwm2m.h"
 
+#define LWOBJ_CFG_MAX_RESOURCE_COUNT						LWM2M_CFG_MAX_RESOURCE_COUNT/*in bc66 datahsheet max resource is 14, but we need 15. just try and error*/
 #define LWOBJ_CFG_SEWC_READINGS_HISTORY_PAYLOAD_SIZE 		256
 #define LWOBJ_CFG_SEWC_READINGS_LATEST_PAYLOAD_SIZE 		256
 #define LWOBJ_CFG_SEWC_EVENT_LATEST_PAYLOAD_SIZE 			256
@@ -142,7 +144,7 @@ typedef struct
 	uint16_t id;
 	float version;
 	uint8_t resourceCount;
-	LWOBJ_Resource_t resource[14];/*for bc66 max 14 resources*/
+	LWOBJ_Resource_t resource[LWOBJ_CFG_MAX_RESOURCE_COUNT];/*for bc66 max 14 resources*/
 }LWOBJ_Obj_Attr_t;
 
 typedef struct
@@ -153,7 +155,7 @@ typedef struct
 	float version;
 	uint8_t instance;/*for bc66 max 4 instances*/
 	uint8_t resourceCount;
-	LWOBJ_Resource_t resource[14];/*for bc66 max 14 resources*/
+	LWOBJ_Resource_t resource[LWOBJ_CFG_MAX_RESOURCE_COUNT];/*for bc66 max 14 resources*/
 	bool notify;/*this serves as global notify, meaning if this is set, all resource will be notified*/
 
 	/*TODO: below fields are specifically for sewc alarm object housekeeping. Do a union separation if needed*/

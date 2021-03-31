@@ -11,6 +11,8 @@
 #include "main.h"
 #include "bc66link.h"
 
+#define LWM2M_CFG_MAX_RESOURCE_COUNT	14/*in bc66 datahsheet max resource is 14.*/
+
 typedef struct
 {
 	BC66LINK_Lwm2m_t lwm2mType;
@@ -19,7 +21,7 @@ typedef struct
 	uint32_t instanceId;
 	uint8_t resourceIndex;
 	uint8_t resourceCount;
-	uint32_t resourceIds[14];
+	uint32_t resourceIds[LWM2M_CFG_MAX_RESOURCE_COUNT];
 	uint32_t valueType;
 	uint32_t len;
 	uint32_t value;

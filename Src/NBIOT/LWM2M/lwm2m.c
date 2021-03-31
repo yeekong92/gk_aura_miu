@@ -312,15 +312,6 @@ void LWM2M_Init(void)
 	BC66LINK_LWM2M_SetReadRequestCallback(LWM2M_ReadRequest);
 	BC66LINK_LWM2M_SetObserveRequestCallback(LWM2M_ObserveRequest);
 	BC66LINK_LWM2M_SetExecuteRequestCallback(LWM2M_ExecuteRequest);
-
-	eBc66Trx.lwm2m.Register.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;
-	eBc66Trx.lwm2m.Register.serverIP= config.nbiot.lwm2m.serverIP;
-	eBc66Trx.lwm2m.Register.port= config.nbiot.lwm2m.port;
-	eBc66Trx.lwm2m.Register.endpointName= config.nbiot.lwm2m.endpointName;
-	eBc66Trx.lwm2m.Register.lifetime= config.nbiot.lwm2m.lifetime;
-	eBc66Trx.lwm2m.Register.securityMode= config.nbiot.lwm2m.securityMode;
-	eBc66Trx.lwm2m.Register.pskId= config.nbiot.lwm2m.pskId;
-	eBc66Trx.lwm2m.Register.psk= config.nbiot.lwm2m.psk;
 }
 
 void LWM2M_Task(void)
@@ -361,12 +352,7 @@ void LWM2M_Task(void)
 	/*Check if Start Time adherence is required.*/
 
 	/*Check if we need to first Register.*/
-	if(false== _isRegistered)
-	{
-		eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
-		BC66LINK_Enqueue(&eBc66Trx);
-	}
-	else if(IPSOOBJ_TYPE_MAX> _ipsoObjAddedCount)
+	if(IPSOOBJ_TYPE_MAX> _ipsoObjAddedCount)
 	{
 		eBc66Trx.lwm2mType= BC66LINK_LWM2M_ADD_OBJECT;
 		eBc66Trx.lwm2m.AddObject.objectId= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].id;
@@ -390,6 +376,20 @@ void LWM2M_Task(void)
 		{
 			eBc66Trx.lwm2m.AddObject.resourceId[i]= config.nbiot.lwm2m.lwObj[_lwObjAddedCount].resource[i].attr.id;
 		}
+
+		BC66LINK_Enqueue(&eBc66Trx);
+	}
+	else if(false== _isRegistered)
+	{
+		eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
+		eBc66Trx.lwm2m.Register.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;
+		eBc66Trx.lwm2m.Register.serverIP= config.nbiot.lwm2m.serverIP;
+		eBc66Trx.lwm2m.Register.port= config.nbiot.lwm2m.port;
+		eBc66Trx.lwm2m.Register.endpointName= config.nbiot.lwm2m.endpointName;
+		eBc66Trx.lwm2m.Register.lifetime= config.nbiot.lwm2m.lifetime;
+		eBc66Trx.lwm2m.Register.securityMode= config.nbiot.lwm2m.securityMode;
+		eBc66Trx.lwm2m.Register.pskId= config.nbiot.lwm2m.pskId;
+		eBc66Trx.lwm2m.Register.psk= config.nbiot.lwm2m.psk;
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
