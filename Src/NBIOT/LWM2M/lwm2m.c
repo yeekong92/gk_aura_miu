@@ -272,14 +272,13 @@ void LWM2M_ProcessNotify(void)
 	{
 		for(; _j< config.nbiot.lwm2m.lwObj[_i].resourceCount; _j++)
 		{
-			if((true== config.nbiot.lwm2m.lwObj[_i].resource[_j].notify)&& (IPSOOBJ_RESOURCE_TYPE_NONE!= config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.type))
+			if(true== config.nbiot.lwm2m.lwObj[_i].resource[_j].notify)
 			{
 				eBc66Trx.lwm2mType= BC66LINK_LWM2M_NOTIFY;
 				eBc66Trx.lwm2m.Notify.objectId= config.nbiot.lwm2m.lwObj[_i].id;
 				eBc66Trx.lwm2m.Notify.instanceId= config.nbiot.lwm2m.lwObj[_i].instance;
 				eBc66Trx.lwm2m.Notify.resourceId= config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.id;
 				eBc66Trx.lwm2m.Notify.valueType= config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.type;
-				eBc66Trx.lwm2m.Notify.len= strlen((char *) pucValueBuffer);
 				eBc66Trx.lwm2m.Notify.value= (char *)pucValueBuffer;
 				eBc66Trx.lwm2m.Notify.index= 0;
 				eBc66Trx.lwm2m.Notify.ack= 1;

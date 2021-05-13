@@ -1,0 +1,2460 @@
+<03-05-21 - 10:50:04>���<03-05-21 - 10:50:04>
+<03-05-21 - 10:50:04>Misc: Checksum FAILED(176 bytes).
+<03-05-21 - 10:50:04>Info: Checksum FAILED(1096 bytes).
+<03-05-21 - 10:50:04>Rtc: Checksum FAILED(76 bytes).
+<03-05-21 - 10:50:04>Log: Checksum FAILED(128 bytes).
+<03-05-21 - 10:50:04>Nbiot: Checksum FAILED(160 bytes).
+<03-05-21 - 10:50:04>PulseCntr: Checksum FAILED(152 bytes).
+<03-05-21 - 10:50:04>Wmbus: Checksum FAILED(216 bytes).
+<03-05-21 - 10:50:05>Ioctrl: Checksum FAILED(68 bytes).
+<03-05-21 - 10:50:05>Sensors: Checksum FAILED(84 bytes).
+<03-05-21 - 10:50:05>Interface: Checksum FAILED(68 bytes).
+<03-05-21 - 10:50:05>Diagnostic: Checksum FAILED(80 bytes).
+<03-05-21 - 10:50:05>Failsafe: Checksum FAILED(68 bytes).
+<03-05-21 - 10:50:05>Used: 2372 out of 3072 bytes. Remaining: 700 bytes.
+<03-05-21 - 10:50:05>#stat:adc_: vrefcleared > vrefave: 0 vrefmin: 3623
+<03-05-21 - 10:50:05>#stat:adc_: adcsampled > temp: 24 vref: 3623 vrefave: 3623 vrefmin: 3623
+<03-05-21 - 10:50:05>ATI9
+<03-05-21 - 10:50:05>06.57,A09.06
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NCDP="172.16.8.3"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NCONFIG="AUTOCONNECT","FALSE"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NCONFIG="NAS_SIM_POWER_SAVING_ENABLE","TRUE"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NCONFIG="CR_0354_0338_SCRAMBLING","TRUE"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NRB
+<03-05-21 - 10:50:05>REBOOTING
+<03-05-21 - 10:50:05>REBOOT_CAUSE_APPLICATION_AT
+<03-05-21 - 10:50:05>u-blox
+<03-05-21 - 10:50:05>OAT+CFUN=0
+<03-05-21 - 10:50:05>K
+<03-05-21 - 10:50:05>+UFOTAS: 0AT+CMEE=1;+NCONFIG?
+<03-05-21 - 10:50:05>,1
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+CGDCONT=1,"IP","nbiot"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+CGPADDR=1
+<03-05-21 - 10:50:05>OKAT+NSMI=1
+<03-05-21 - 10:50:05>
+<03-05-21 - 10:50:05>AT+NNMI=1
+<03-05-21 - 10:50:05>+CGPADDR:1
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>OAT+NPSMR=1
+<03-05-21 - 10:50:05>K
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:06>AT+CGSN=1
+<03-05-21 - 10:50:06>AT+CEREG=5
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CPSMS=1,,,"00111000","00000000"
+<03-05-21 - 10:50:06>+CGSN:555555550290049
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>+CERAT+NPTWEDRXS=1,5,"0000","0101"
+<03-05-21 - 10:50:06>EG: 0,"0000","0",7,,,,
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CFUN=1
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CCID
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>+CCID: 8965011802060001890
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CIMI
+<03-05-21 - 10:50:06>502121558439096
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CGATT=0
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CFUN=0
+<03-05-21 - 10:50:06>+CEREG: 0,"0000","0",7,,,,
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>#stat:mgt_: wokeup > slept: 343ms ulp: 1
+<03-05-21 - 10:50:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:08>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:50:11>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 10:50:11>#stat:mgt_: wokeup > slept: 595ms ulp: 1
+<03-05-21 - 10:50:11>#stat:mgt_: wokeup > slept: 331ms ulp: 1
+<03-05-21 - 10:50:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:13>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:50:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:18>#stat:mgt_: wokeup > slept: 310ms ulp: 1
+<03-05-21 - 10:50:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:39>#stat:mag2: errorPatternCompensationEnabled >#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:40>#stat:mgt_: wokeup > slept: 768ms ulp: 1
+<03-05-21 - 10:50:41>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:42>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:43>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:44>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:45>#stat:mgt_: wokeup > slept: 951ms ulp: 1
+<03-05-21 - 10:50:46>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:47>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:48>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:49>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:50>#stat:mgt_: wokeup > slept: 951ms ulp: 1
+<03-05-21 - 10:50:51>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:52>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:53>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:54>#stat:mgt_: wokeup > slept: 844ms ulp: 1
+<03-05-21 - 10:50:54>#stat:nfct: powerpin_set >
+<03-05-21 - 10:50:55>#stat:mgt_: wokeup > slept: 257ms ulp: 1
+<03-05-21 - 10:50:55>#stat:nfct: powerpin_set >
+<03-05-21 - 10:50:55>#stat:mgt_: wokeup > slept: 142ms ulp: 1
+<03-05-21 - 10:50:55>#stat:nfct: powerpin_set >
+<03-05-21 - 10:50:55>#stat:mgt_: wokeup > slept: 156ms ulp: 1
+<03-05-21 - 10:50:56>#stat:mgt_: wokeup > slept: 968ms ulp: 1
+<03-05-21 - 10:50:57>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:58>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:58>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:02>
+<03-05-21 - 10:51:02>
+<03-05-21 - 10:51:02>Misc: OK(176 bytes).
+<03-05-21 - 10:51:02>Info: OK(1096 bytes).
+<03-05-21 - 10:51:02>Rtc: OK(76 bytes).
+<03-05-21 - 10:51:02>Log: OK(128 bytes).
+<03-05-21 - 10:51:02>Nbiot: OK(160 bytes).
+<03-05-21 - 10:51:02>PulseCntr: OK(152 bytes).
+<03-05-21 - 10:51:02>Wmbus: OK(216 bytes).
+<03-05-21 - 10:51:02>Ioctrl: OK(68 bytes).
+<03-05-21 - 10:51:02>Sensors: OK(84 bytes).
+<03-05-21 - 10:51:03>Interface: OK(68 bytes).
+<03-05-21 - 10:51:03>Diagnostic: OK(80 bytes).
+<03-05-21 - 10:51:03>Failsafe: OK(68 bytes).
+<03-05-21 - 10:51:03>Used: 2372 out of 3072 bytes. Remaining: 700 bytes.
+<03-05-21 - 10:51:03>#stat:pulc: value > eepromPulse: 100 
+<03-05-21 - 10:51:03>#stat:pulc: value > offsetPulse: 100, errorPatternCount: 500 
+<03-05-21 - 10:51:03>#stat:adc_: vrefcleared > vrefave: 0 vrefmin: 3621
+<03-05-21 - 10:51:03>#stat:adc_: adcsampled > temp: 24 vref: 3621 vrefave: 3621 vrefmin: 3621
+<03-05-21 - 10:51:03>ATI9
+<03-05-21 - 10:51:03>06.57,A09.06
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NCDP="172.16.8.3"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NCONFIG="AUTOCONNECT","FALSE"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NCONFIG="NAS_SIM_POWER_SAVING_ENABLE","TRUE"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NCONFIG="CR_0354_0338_SCRAMBLING","TRUE"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NRB
+<03-05-21 - 10:51:03>REBOOTING
+<03-05-21 - 10:51:03>REBOOT_CAUSE_APPLICATION_AT
+<03-05-21 - 10:51:03>u-blox
+<03-05-21 - 10:51:03>OAT+CFUN=0
+<03-05-21 - 10:51:03>K
+<03-05-21 - 10:51:03>+UFOTAS: 0AT+CMEE=1;+NCONFIG?
+<03-05-21 - 10:51:03>,1
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+CGDCONT=1,"IP","nbiot"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+CGPADDR=1
+<03-05-21 - 10:51:03>OKAT+NSMI=1
+<03-05-21 - 10:51:03>
+<03-05-21 - 10:51:03>AT+NNMI=1
+<03-05-21 - 10:51:03>+CGPADDR:1
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>OAT+NPSMR=1
+<03-05-21 - 10:51:03>K
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+CGSN=1
+<03-05-21 - 10:51:03>AT+CEREG=5
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+CPSMS=1,,,"00111000","00000000"
+<03-05-21 - 10:51:03>+CGSN:555555550290049
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:04>+CAT+NPTWEDRXS=1,5,"0000","0101"
+<03-05-21 - 10:51:04>EREG: 0,"0000","0",7,,,,
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>OKAT+CFUN=1
+<03-05-21 - 10:51:04>
+<03-05-21 - 10:51:04>AT+CCID
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>+CCID: 8965011802060001890
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>AT+CIMI
+<03-05-21 - 10:51:04>502121558439096
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>AT+CGATT=0
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>+AT+CFUN=0
+<03-05-21 - 10:51:04>CEREG: 0,"0000","0",7,,,,
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>#stat:mgt_: wokeup > slept: 368ms ulp: 1
+<03-05-21 - 10:51:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:51:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:51:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:51:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:51:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:51:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:51:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:51:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:51:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:26>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:26>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 10:51:27>#stat:mgt_: wokeup > slept: 234ms ulp: 1
+<03-05-21 - 10:51:27>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:27>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 10:51:27>#stat:mgt_: wokeup > slept: 228ms ulp: 1
+<03-05-21 - 10:51:27>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:28>#stat:mgt_: wokeup > slept: 788ms ulp: 1
+<03-05-21 - 10:51:29>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:29>#stat:mgt_: wokeup > slept: 168ms ulp: 1
+<03-05-21 - 10:51:29>#stat:mgt_: wokeup > slept: 229ms ulp: 1
+<03-05-21 - 10:51:29>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:29>#stat:mgt_: wokeup > slept: 120ms ulp: 1
+<03-05-21 - 10:51:30>#stat:mgt_: wokeup > slept: 252ms ulp: 1
+<03-05-21 - 10:51:30>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:30>#stat:mgt_: wokeup > slept: 494ms ulp: 1
+<03-05-21 - 10:51:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:51:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:51:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:51:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:51:38>#stat:mgt_: wokeup > slept: 226ms ulp: 1
+<03-05-21 - 10:51:39>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:39>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 10:51:39>#stat:mgt_: wokeup > slept: 229ms ulp: 1
+<03-05-21 - 10:51:39>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:39>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 10:51:39>#stat:mgt_: wokeup > slept: 183ms ulp: 1
+<03-05-21 - 10:51:39>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:40>#stat:mgt_: wokeup > slept: 155ms ulp: 1
+<03-05-21 - 10:51:40>#stat:mgt_: wokeup > slept: 571ms ulp: 1
+<03-05-21 - 10:51:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:51:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:51:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:51:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:51:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:51:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:51:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:51:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:51:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:51:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:51:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:52:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:52:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:52:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:52:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:53:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:53:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:53:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:53:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:54:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:54:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:54:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:54:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:55:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:55:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:55:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:55:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:56:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:56:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:56:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:56:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:57:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:57:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:57:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:57:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:58:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:58:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:58:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:58:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:20>#stat:mgt_: wokeup > slept: 953ms ulp: 1
+<03-05-21 - 10:59:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:59:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:59:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 10:59:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:59:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:00:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:00:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:00:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:00:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:43>#stat:mgt_: wokeup > slept: 762ms ulp: 1
+<03-05-21 - 11:01:43>#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:43>#stat:mgt_: wokeup > slept: 145ms ulp: 1
+<03-05-21 - 11:01:43>#stat:mgt_: wokeup > slept: 230ms ulp: 1
+<03-05-21 - 11:01:43>#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:44>#stat:mgt_: wokeup > slept: 145ms ulp: 1
+<03-05-21 - 11:01:44>#stat:mgt_: wokeup > slept: 235ms ulp: 1
+<03-05-21 - 11:01:44>#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:45>#stat:mgt_: wokeup > slept: 999ms ulp: 1
+<03-05-21 - 11:01:45>#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:46>#stat:mgt_: wokeup > slept: 247ms ulp: 1
+<03-05-21 - 11:01:46>#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:47>#stat:mgt_: wokeup > slept: 244ms ulp: 1
+<03-05-21 - 11:01:47>++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:48>#stat:mgt_: wokeup > slept: 877ms ulp: 1
+<03-05-21 - 11:01:49>#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:49>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:01:49>#stat:mgt_: wokeup > slept: 173ms ulp: 1
+<03-05-21 - 11:01:49>#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:50>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 11:01:50>#stat:nfct: powerpin_set >
+<03-05-21 - 11:01:50>#stat:mgt_: wokeup > slept: 176ms ulp: 1
+<03-05-21 - 11:01:50>#stat:mgt_: wokeup > slept: 114ms ulp: 1
+<03-05-21 - 11:01:51>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:53>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:01:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:01:56>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:01:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:58>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:01:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:01>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:03>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:06>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:08>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:11>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:13>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:16>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:18>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:21>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:23>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:26>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:28>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:31>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:33>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:36>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:38>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:41>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:43>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:46>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:48>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:51>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:53>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:02:55>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:02:56>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:02:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:58>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:02:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:00>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:01>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:03>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:04>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:05>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:06>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:08>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:11>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:13>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:16>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:18>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:20>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:21>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:23>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:26>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:28>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:30>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:31>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:33>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:35>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:36>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:38>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:40>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:41>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:43>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:45>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:46>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:03:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:48>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:03:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:03:50>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:03:51>COM closed.
+<03-05-21 - 11:04:08>Listening for incoming command on COM57...
+<03-05-21 - 11:04:09>#st#stat:mgt_: wokeup > slept: 965ms ulp: 0
+<03-05-21 - 11:04:10>#stat:mgt_: wokeup > slept: 965ms ulp: 0
+<03-05-21 - 11:04:11>#stat:mgt_: wokeup > slept: 965ms ulp: 0
+<03-05-21 - 11:04:12>#stat:mgt_: wokeup > slept: 965ms ulp: 0
+<03-05-21 - 11:04:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:04:12>AT+CGATT=0
+<03-05-21 - 11:04:12>OK
+<03-05-21 - 11:04:12>AT+CFUN=0
+<03-05-21 - 11:04:12>+CEREG: 0,"0000","0",7,,,,
+<03-05-21 - 11:04:12>OK
+<03-05-21 - 11:04:13>#stat:mgt_: wokeup > slept: 882ms ulp: 1
+<03-05-21 - 11:04:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:46>���b����<03-05-21 - 11:04:46>
+<03-05-21 - 11:04:46>Misc: OK(176 bytes).
+<03-05-21 - 11:04:46>Info: OK(1096 bytes).
+<03-05-21 - 11:04:46>Rtc: OK(76 bytes).
+<03-05-21 - 11:04:46>Log: OK(128 bytes).
+<03-05-21 - 11:04:46>Nbiot: OK(160 bytes).
+<03-05-21 - 11:04:46>PulseCntr: OK(152 bytes).
+<03-05-21 - 11:04:46>Wmbus: OK(216 bytes).
+<03-05-21 - 11:04:46>Ioctrl: OK(68 bytes).
+<03-05-21 - 11:04:46>Sensors: OK(84 bytes).
+<03-05-21 - 11:04:46>Interface: OK(68 bytes).
+<03-05-21 - 11:04:46>Diagnostic: OK(80 bytes).
+<03-05-21 - 11:04:46>Failsafe: OK(68 bytes).
+<03-05-21 - 11:04:46>Used: 2372 out of 3072 bytes. Remaining: 700 bytes.
+<03-05-21 - 11:04:46>#stat:adc_: vrefcleared > vrefave: 0 vrefmin: 3623
+<03-05-21 - 11:04:46>#stat:adc_: adcsampled > temp: 24 vref: 3623 vrefave: 3623 vrefmin: 3623
+<03-05-21 - 11:04:46>AT+CGATT=0
+<03-05-21 - 11:04:46>OK
+<03-05-21 - 11:04:46>+AT+CFUN=0
+<03-05-21 - 11:04:46>CEREG: 0,"0000","0",7,,,,
+<03-05-21 - 11:04:46>OK
+<03-05-21 - 11:04:46>#stat:mgt_: wokeup > slept: 131ms ulp: 1
+<03-05-21 - 11:04:47>#stat:mgt_: wokeup > slept: 447ms ulp: 1
+<03-05-21 - 11:04:48>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:50>#stat:mgt_: wokeup > slept: 492ms ulp: 1
+<03-05-21 - 11:04:50>#stat:nfct: powerpin_set >
+<03-05-21 - 11:04:51>#stat:mgt_: wokeup > slept: 148ms ulp: 1
+<03-05-21 - 11:04:51>#stat:nfct: powerpin_set >
+<03-05-21 - 11:04:51>#stat:mgt_: wokeup > slept: 168ms ulp: 1
+<03-05-21 - 11:04:51>#stat:mgt_: wokeup > slept: 234ms ulp: 1
+<03-05-21 - 11:04:51>#stat:nfct: powerpin_set >
+<03-05-21 - 11:04:51>#stat:mgt_: wokeup > slept: 155ms ulp: 1
+<03-05-21 - 11:04:52>#stat:mgt_: wokeup > slept: 302ms ulp: 1
+<03-05-21 - 11:04:53>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:56>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:04:56>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:04:56>#stat:mgt_: wokeup > slept: 399ms ulp: 1
+<03-05-21 - 11:04:57>#stat:mgt_: wokeup > slept: 504ms ulp: 1
+<03-05-21 - 11:04:58>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:04:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:05:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:05:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:05:01>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:02>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:05:03>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:05:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:05:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:05:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:05:06>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:07>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:05:11>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:14>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:14>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:15>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:16>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:17>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:17>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:27>#stat:mag2: errorPatternCompensationEnabled >#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:30>#stat:mgt_: wokeup > slept: 824ms ulp: 1
+<03-05-21 - 11:05:30>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:30>#stat:mgt_: wokeup > slept: 114ms ulp: 1
+<03-05-21 - 11:05:30>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:30>#stat:mgt_: wokeup > slept: 167ms ulp: 1
+<03-05-21 - 11:05:31>#stat:mgt_: wokeup > slept: 232ms ulp: 1
+<03-05-21 - 11:05:31>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:31>#stat:mgt_: wokeup > slept: 152ms ulp: 1
+<03-05-21 - 11:05:32>#stat:mgt_: wokeup > slept: 992ms ulp: 1
+<03-05-21 - 11:05:33>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:34>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:35>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:35>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:36>#stat:mgt_: wokeup > slept: 952ms ulp: 1
+<03-05-21 - 11:05:37>#stat:mgt_: wokeup > slept: 974ms ulp: 1
+<03-05-21 - 11:05:38>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:39>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:39>COM closed.
+<03-05-21 - 11:05:40>Listening for incoming command on COM57...
+<03-05-21 - 11:05:40>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:40>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:41>#stat:mgt_: wokeup > slept: 952ms ulp: 1
+<03-05-21 - 11:05:42>#stat:mgt_: wokeup > slept: 974ms ulp: 1
+<03-05-21 - 11:05:43>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:44>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:45>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:45>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:46>#stat:mgt_: wokeup > slept: 952ms ulp: 1
+<03-05-21 - 11:05:47>#stat:mgt_: wokeup > slept: 974ms ulp: 1
+<03-05-21 - 11:05:48>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:49>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:50>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:50>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:51>#stat:mgt_: wokeup > slept: 952ms ulp: 1
+<03-05-21 - 11:05:52>#stat:mgt_: wokeup > slept: 974ms ulp: 1
+<03-05-21 - 11:05:53>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:54>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:55>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:05:55>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:05:56>#stat:mgt_: wokeup > slept: 951ms ulp: 1
+<03-05-21 - 11:05:57>#stat:mgt_: wokeup > slept: 974ms ulp: 1
+<03-05-21 - 11:05:57>#stat:mgt_: wokeup > slept: 141ms ulp: 1
+<03-05-21 - 11:05:57>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:57>#stat:nfct: powerpin_set >
+<03-05-21 - 11:05:58>#stat:mgt_: wokeup > slept: 174ms ulp: 1
+<03-05-21 - 11:06:00>++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:00>#stat:mgt_: wokeup > slept: 130ms ulp: 1
+<03-05-21 - 11:06:00>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:01>#stat:mgt_: wokeup > slept: 171ms ulp: 1
+<03-05-21 - 11:06:01>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:01>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:06:01>#stat:mgt_: wokeup > slept: 233ms ulp: 1
+<03-05-21 - 11:06:01>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:02>#stat:mgt_: wokeup > slept: 155ms ulp: 1
+<03-05-21 - 11:06:02>#stat:mgt_: wokeup > slept: 207ms ulp: 1
+<03-05-21 - 11:06:02>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:02>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:06:02>#stat:mgt_: wokeup > slept: 232ms ulp: 1
+<03-05-21 - 11:06:02>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:03>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 11:06:03>#stat:mgt_: wokeup > slept: 238ms ulp: 1
+<03-05-21 - 11:06:03>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:03>#stat:mgt_: wokeup > slept: 154ms ulp: 1
+<03-05-21 - 11:06:04>#stat:mgt_: wokeup > slept: 774ms ulp: 1
+<03-05-21 - 11:06:05>#stat:mgt_: wokeup > slept: 689ms ulp: 1
+<03-05-21 - 11:06:05>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:05>#stat:mgt_: wokeup > slept: 179ms ulp: 1
+<03-05-21 - 11:06:05>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:05>#stat:mgt_: wokeup > slept: 146ms ulp: 1
+<03-05-21 - 11:06:05>#stat:mgt_: wokeup > slept: 235ms ulp: 1
+<03-05-21 - 11:06:05>#stat:nfct: powerpin_set >
+<03-05-21 - 11:06:06>#stat:mgt_: wokeup > slept: 128ms ulp: 1
+<03-05-21 - 11:06:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:10>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:11>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:15>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:16>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:20>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:21>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:25>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:26>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:30>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:31>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:35>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:36>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:38>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:40>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:41>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:42>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:43>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:45>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:46>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:47>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:48>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:50>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:51>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:52>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:53>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:55>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:06:56>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:06:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:06:58>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:06:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:00>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:07:01>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:07:02>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:03>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:07:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:05>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:07:06>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:07:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:08>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:07:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:10>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:07:11>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:07:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:13>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:07:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:15>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:07:16>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:07:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:18>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:07:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:20>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:07:21>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:07:22>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:23>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:07:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:25>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:07:26>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:07:27>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:28>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:07:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:30>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:07:31>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:07:32>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:33>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:07:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:35>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:07:36>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:07:37>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:53>���<03-05-21 - 11:07:53>
+<03-05-21 - 11:07:53>Misc: OK(176 bytes).
+<03-05-21 - 11:07:53>Info: OK(1096 bytes).
+<03-05-21 - 11:07:53>Rtc: OK(76 bytes).
+<03-05-21 - 11:07:53>Log: OK(128 bytes).
+<03-05-21 - 11:07:53>Nbiot: OK(160 bytes).
+<03-05-21 - 11:07:53>PulseCntr: OK(152 bytes).
+<03-05-21 - 11:07:53>Wmbus: OK(216 bytes).
+<03-05-21 - 11:07:53>Ioctrl: OK(68 bytes).
+<03-05-21 - 11:07:53>Sensors: OK(84 bytes).
+<03-05-21 - 11:07:53>Interface: OK(68 bytes).
+<03-05-21 - 11:07:53>Diagnostic: OK(80 bytes).
+<03-05-21 - 11:07:53>Failsafe: OK(68 bytes).
+<03-05-21 - 11:07:53>Used: 2372 out of 3072 bytes. Remaining: 700 bytes.
+<03-05-21 - 11:07:53>#stat:adc_: vrefcleared > vrefave: 0 vrefmin: 3618
+<03-05-21 - 11:07:53>#stat:adc_: adcsampled > temp: 24 vref: 3618 vrefave: 3618 vrefmin: 3618
+<03-05-21 - 11:07:53>AT+CGATT=0
+<03-05-21 - 11:07:53>OK
+<03-05-21 - 11:07:53>+AT+CFUN=0
+<03-05-21 - 11:07:53>CEREG: 0,"0000","0",7,,,,
+<03-05-21 - 11:07:53>OK
+<03-05-21 - 11:07:53>#stat:mgt_: wokeup > slept: 129ms ulp: 1
+<03-05-21 - 11:07:54>#stat:mgt_: wokeup > slept: 447ms ulp: 1
+<03-05-21 - 11:07:54>#stat:nfct: powerpin_set >
+<03-05-21 - 11:07:55>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:07:55>#stat:mgt_: wokeup > slept: 203ms ulp: 1
+<03-05-21 - 11:07:55>#stat:nfct: powerpin_set >
+<03-05-21 - 11:07:55>#stat:mgt_: wokeup > slept: 257ms ulp: 1
+<03-05-21 - 11:07:55>#stat:nfct: powerpin_set >
+<03-05-21 - 11:07:56>#stat:mgt_: wokeup > slept: 155ms ulp: 1
+<03-05-21 - 11:07:56>#stat:mgt_: wokeup > slept: 262ms ulp: 1
+<03-05-21 - 11:07:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:58>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:07:59>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:08:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:00>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mgt_: wokeup > slept: 934ms ulp: 1
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:01>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:02>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:02>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:02>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:02>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:02>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 11:08:02>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 11:08:03>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:04>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:08:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:05>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:08:06>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:08:06>#stat:mag2: compareCallback > dir: 1, multiplier: 0 
+<03-05-21 - 11:08:06>#stat:mgt_: wokeup > slept: 488ms ulp: 1
+<03-05-21 - 11:08:07>#stat:mgt_: wokeup > slept: 437ms ulp: 1
+<03-05-21 - 11:08:08>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:09>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:08:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:10>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:08:11>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:08:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:13>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:14>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:08:14>#stat:mgt_: wokeup > slept: 538ms ulp: 1
+<03-05-21 - 11:08:15>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:08:17>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:17>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:18>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:19>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:19>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:19>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:20>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:20>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:21>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:21>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:22>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:22>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:23>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:23>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:24>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:24>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:25>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:25>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:30>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:08:35>#stat:mag2: errorPatternCompensationEnabled >#stat:nfct: powerpin_reset >
+<03-05-21 - 11:08:37>#stat:mgt_: wokeup > slept: 540ms ulp: 1
+<03-05-21 - 11:08:38>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:08:39>#stat:mgt_: wokeup > slept: 671ms ulp: 1
+<03-05-21 - 11:08:39>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:39>#stat:mgt_: wokeup > slept: 165ms ulp: 1
+<03-05-21 - 11:08:39>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:39>#stat:mgt_: wokeup > slept: 258ms ulp: 1
+<03-05-21 - 11:08:39>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:40>#stat:mgt_: wokeup > slept: 141ms ulp: 1
+<03-05-21 - 11:08:41>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:08:42>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 11:08:42>#stat:mgt_: wokeup > slept: 308ms ulp: 1
+<03-05-21 - 11:08:42>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:42>#stat:mgt_: wokeup > slept: 144ms ulp: 1
+<03-05-21 - 11:08:43>#stat:mgt_: wokeup > slept: 232ms ulp: 1
+<03-05-21 - 11:08:43>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:43>#stat:mgt_: wokeup > slept: 140ms ulp: 1
+<03-05-21 - 11:08:43>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:43>#stat:mgt_: wokeup > slept: 174ms ulp: 1
+<03-05-21 - 11:08:44>#stat:mgt_: wokeup > slept: 489ms ulp: 1
+<03-05-21 - 11:08:44>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:44>#stat:mgt_: wokeup > slept: 155ms ulp: 1
+<03-05-21 - 11:08:44>#stat:mgt_: wokeup > slept: 229ms ulp: 1
+<03-05-21 - 11:08:44>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:44>#stat:mgt_: wokeup > slept: 144ms ulp: 1
+<03-05-21 - 11:08:45>#stat:mgt_: wokeup > slept: 232ms ulp: 1
+<03-05-21 - 11:08:45>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:45>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:45>#stat:mgt_: wokeup > slept: 168ms ulp: 1
+<03-05-21 - 11:08:46>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:46>#stat:mgt_: wokeup > slept: 115ms ulp: 1
+<03-05-21 - 11:08:46>#stat:mgt_: wokeup > slept: 233ms ulp: 1
+<03-05-21 - 11:08:46>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:46>#stat:mgt_: wokeup > slept: 152ms ulp: 1
+<03-05-21 - 11:08:47>#stat:mgt_: wokeup > slept: 249ms ulp: 1
+<03-05-21 - 11:08:47>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:47>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:47>#stat:mgt_: wokeup > slept: 168ms ulp: 1
+<03-05-21 - 11:08:48>#stat:mgt_: wokeup > slept: 222ms ulp: 1
+<03-05-21 - 11:08:48>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:48>#stat:mgt_: wokeup > slept: 132ms ulp: 1
+<03-05-21 - 11:08:49>#stat:mgt_: wokeup > slept: 968ms ulp: 1
+<03-05-21 - 11:08:49>#stat:mgt_: wokeup > slept: 155ms ulp: 1
+<03-05-21 - 11:08:49>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:49>#stat:mgt_: wokeup > slept: 141ms ulp: 1
+<03-05-21 - 11:08:49>#stat:mgt_: wokeup > slept: 223ms ulp: 1
+<03-05-21 - 11:08:49>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:50>#stat:mgt_: wokeup > slept: 163ms ulp: 1
+<03-05-21 - 11:08:50>++++++++++++++++++++++++++++++++++++++++++++++++++++++++++#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:51>#stat:mgt_: wokeup > slept: 444ms ulp: 1
+<03-05-21 - 11:08:51>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:51>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:08:51>#stat:mgt_: wokeup > slept: 235ms ulp: 1
+<03-05-21 - 11:08:51>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:52>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 11:08:52>#stat:mgt_: wokeup > slept: 213ms ulp: 1
+<03-05-21 - 11:08:52>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:52>#stat:mgt_: wokeup > slept: 176ms ulp: 1
+<03-05-21 - 11:08:53>#stat:mgt_: wokeup > slept: 734ms ulp: 1
+<03-05-21 - 11:08:53>#stat:mgt_: wokeup > slept: 177ms ulp: 1
+<03-05-21 - 11:08:53>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:53>#stat:mgt_: wokeup > slept: 251ms ulp: 1
+<03-05-21 - 11:08:53>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:54>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 11:08:54>#stat:mgt_: wokeup > slept: 101ms ulp: 1
+<03-05-21 - 11:08:54>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:54>#stat:mgt_: wokeup > slept: 176ms ulp: 1
+<03-05-21 - 11:08:54>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:55>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:08:55>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 11:08:55>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:55>#stat:mgt_: wokeup > slept: 147ms ulp: 1
+<03-05-21 - 11:08:55>#stat:nfct: powerpin_set >
+<03-05-21 - 11:08:56>#stat:mgt_: wokeup > slept: 176ms ulp: 1
+<03-05-21 - 11:08:56>#stat:mgt_: wokeup > slept: 145ms ulp: 1
+<03-05-21 - 11:08:57>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:58>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:08:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:00>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:09:00>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:00>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:00>#stat:mgt_: wokeup > slept: 163ms ulp: 1
+<03-05-21 - 11:09:01>#stat:mgt_: wokeup > slept: 229ms ulp: 1
+<03-05-21 - 11:09:01>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:01>#stat:mgt_: wokeup > slept: 140ms ulp: 1
+<03-05-21 - 11:09:01>++++++++++++++++++++++++++++++++++++++#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:02>#stat:mgt_: wokeup > slept: 447ms ulp: 1
+<03-05-21 - 11:09:03>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:03>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:03>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:09:04>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:04>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:09:04>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:05>#stat:mgt_: wokeup > slept: 543ms ulp: 1
+<03-05-21 - 11:09:06>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:09:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:08>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:09:11>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:09:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:13>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:09:16>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:09:16>#stat:mgt_: wokeup > slept: 253ms ulp: 1
+<03-05-21 - 11:09:16>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:17>#stat:mgt_: wokeup > slept: 248ms ulp: 1
+<03-05-21 - 11:09:17>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:17>#stat:mgt_: wokeup > slept: 138ms ulp: 1
+<03-05-21 - 11:09:17>#stat:mgt_: wokeup > slept: 174ms ulp: 1
+<03-05-21 - 11:09:17>++++++++++++++++++++++++++++++++++++++#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:18>#stat:mgt_: wokeup > slept: 442ms ulp: 1
+<03-05-21 - 11:09:18>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:19>#stat:mgt_: wokeup > slept: 168ms ulp: 1
+<03-05-21 - 11:09:19>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:19>#stat:mgt_: wokeup > slept: 255ms ulp: 1
+<03-05-21 - 11:09:19>#stat:nfct: powerpin_set >
+<03-05-21 - 11:09:20>#stat:mgt_: wokeup > slept: 316ms ulp: 1
+<03-05-21 - 11:09:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:09:23>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:25>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:09:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:09:28>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:28>#stat:mgt_: wokeup > slept: 486ms ulp: 1
+<03-05-21 - 11:09:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:39>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:54>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:09:56>#stat:mgt_: wokeup > slept: 523ms ulp: 1
+<03-05-21 - 11:09:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:09:58>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:09:59>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:00>#stat:mgt_: wokeup > slept: 671ms ulp: 1
+<03-05-21 - 11:10:00>#stat:nfct: powerpin_set >
+<03-05-21 - 11:10:00>#stat:mgt_: wokeup > slept: 182ms ulp: 1
+<03-05-21 - 11:10:00>#stat:nfct: powerpin_set >
+<03-05-21 - 11:10:00>#stat:mgt_: wokeup > slept: 248ms ulp: 1
+<03-05-21 - 11:10:00>#stat:nfct: powerpin_set >
+<03-05-21 - 11:10:01>#stat:mgt_: wokeup > slept: 155ms ulp: 1
+<03-05-21 - 11:10:01>#stat:mgt_: wokeup > slept: 111ms ulp: 1
+<03-05-21 - 11:10:01>#stat:mgt_: wokeup > slept: 574ms ulp: 1
+<03-05-21 - 11:10:01>#stat:nfct: powerpin_set >
+<03-05-21 - 11:10:02>#stat:mgt_: wokeup > slept: 189ms ulp: 1
+<03-05-21 - 11:10:02>#stat:nfct: powerpin_set >
+<03-05-21 - 11:10:02>#stat:mgt_: wokeup > slept: 169ms ulp: 1
+<03-05-21 - 11:10:02>#stat:nfct: powerpin_set >
+<03-05-21 - 11:10:03>#stat:mgt_: wokeup > slept: 176ms ulp: 1
+<03-05-21 - 11:10:03>#stat:mgt_: wokeup > slept: 227ms ulp: 1
+<03-05-21 - 11:10:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:10:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:10:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:10:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:10:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:11:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:11:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:11:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:11:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:12:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:12:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:12:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:12:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:13:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:13:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:13:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:13:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:14:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:14:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:14:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:14:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:15:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:15:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:15:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:15:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:16:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:16:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:16:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:16:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:17:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:17:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:17:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:17:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:18:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:18:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:18:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:18:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:19:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:19:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:19:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:19:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:02>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:02>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:03>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:04>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:07>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:07>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:08>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:10>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:11>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:12>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:12>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:13>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:15>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:17>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:17>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:18>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:19>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:20>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:21>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:22>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:22>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:23>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:24>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:25>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:26>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:27>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:27>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:28>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:29>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:30>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:31>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:32>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:32>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:33>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:34>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:35>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:36>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:37>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:37>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:38>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:39>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:40>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:41>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:42>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:42>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:43>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:44>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:45>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:46>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:47>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:47>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:48>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:49>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:50>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:51>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:52>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:52>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:53>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:54>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:55>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:56>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:20:57>#stat:mgt_: wokeup > slept: 976ms ulp: 1
+<03-05-21 - 11:20:57>#stat:nfct: powerpin_reset >
+<03-05-21 - 11:20:58>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 11:20:59>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:21:00>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 11:21:01>#stat:mgt_: wokeup > slept: 977ms ulp: 1

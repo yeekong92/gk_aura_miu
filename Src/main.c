@@ -55,7 +55,7 @@ int main(void)
 		LOGGER_Task();
 		LWM2M_Task();
 		MSG_Task();
-		//MGT_Task();
+		MGT_Task();
 	}
 }
 

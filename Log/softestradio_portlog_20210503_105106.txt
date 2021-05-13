@@ -1,0 +1,199 @@
+<03-05-21 - 10:50:04>���<03-05-21 - 10:50:04>
+<03-05-21 - 10:50:04>Misc: Checksum FAILED(176 bytes).
+<03-05-21 - 10:50:04>Info: Checksum FAILED(1096 bytes).
+<03-05-21 - 10:50:04>Rtc: Checksum FAILED(76 bytes).
+<03-05-21 - 10:50:04>Log: Checksum FAILED(128 bytes).
+<03-05-21 - 10:50:04>Nbiot: Checksum FAILED(160 bytes).
+<03-05-21 - 10:50:04>PulseCntr: Checksum FAILED(152 bytes).
+<03-05-21 - 10:50:04>Wmbus: Checksum FAILED(216 bytes).
+<03-05-21 - 10:50:05>Ioctrl: Checksum FAILED(68 bytes).
+<03-05-21 - 10:50:05>Sensors: Checksum FAILED(84 bytes).
+<03-05-21 - 10:50:05>Interface: Checksum FAILED(68 bytes).
+<03-05-21 - 10:50:05>Diagnostic: Checksum FAILED(80 bytes).
+<03-05-21 - 10:50:05>Failsafe: Checksum FAILED(68 bytes).
+<03-05-21 - 10:50:05>Used: 2372 out of 3072 bytes. Remaining: 700 bytes.
+<03-05-21 - 10:50:05>#stat:adc_: vrefcleared > vrefave: 0 vrefmin: 3623
+<03-05-21 - 10:50:05>#stat:adc_: adcsampled > temp: 24 vref: 3623 vrefave: 3623 vrefmin: 3623
+<03-05-21 - 10:50:05>ATI9
+<03-05-21 - 10:50:05>06.57,A09.06
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NCDP="172.16.8.3"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NCONFIG="AUTOCONNECT","FALSE"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NCONFIG="NAS_SIM_POWER_SAVING_ENABLE","TRUE"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NCONFIG="CR_0354_0338_SCRAMBLING","TRUE"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+NRB
+<03-05-21 - 10:50:05>REBOOTING
+<03-05-21 - 10:50:05>REBOOT_CAUSE_APPLICATION_AT
+<03-05-21 - 10:50:05>u-blox
+<03-05-21 - 10:50:05>OAT+CFUN=0
+<03-05-21 - 10:50:05>K
+<03-05-21 - 10:50:05>+UFOTAS: 0AT+CMEE=1;+NCONFIG?
+<03-05-21 - 10:50:05>,1
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+CGDCONT=1,"IP","nbiot"
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>AT+CGPADDR=1
+<03-05-21 - 10:50:05>OKAT+NSMI=1
+<03-05-21 - 10:50:05>
+<03-05-21 - 10:50:05>AT+NNMI=1
+<03-05-21 - 10:50:05>+CGPADDR:1
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:05>OAT+NPSMR=1
+<03-05-21 - 10:50:05>K
+<03-05-21 - 10:50:05>OK
+<03-05-21 - 10:50:06>AT+CGSN=1
+<03-05-21 - 10:50:06>AT+CEREG=5
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CPSMS=1,,,"00111000","00000000"
+<03-05-21 - 10:50:06>+CGSN:555555550290049
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>+CERAT+NPTWEDRXS=1,5,"0000","0101"
+<03-05-21 - 10:50:06>EG: 0,"0000","0",7,,,,
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CFUN=1
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CCID
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>+CCID: 8965011802060001890
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CIMI
+<03-05-21 - 10:50:06>502121558439096
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CGATT=0
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>AT+CFUN=0
+<03-05-21 - 10:50:06>+CEREG: 0,"0000","0",7,,,,
+<03-05-21 - 10:50:06>OK
+<03-05-21 - 10:50:06>#stat:mgt_: wokeup > slept: 343ms ulp: 1
+<03-05-21 - 10:50:07>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:08>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:09>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:09>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:10>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:50:11>#stat:mag2: compareCallback > dir: 2, multiplier: 0 
+<03-05-21 - 10:50:11>#stat:mgt_: wokeup > slept: 595ms ulp: 1
+<03-05-21 - 10:50:11>#stat:mgt_: wokeup > slept: 331ms ulp: 1
+<03-05-21 - 10:50:12>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:13>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:14>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:14>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:15>#stat:mgt_: wokeup > slept: 954ms ulp: 1
+<03-05-21 - 10:50:16>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:17>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:50:18>#stat:mgt_: wokeup > slept: 310ms ulp: 1
+<03-05-21 - 10:50:19>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:24>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:29>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:34>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:39>#stat:mag2: errorPatternCompensationEnabled >#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:40>#stat:mgt_: wokeup > slept: 768ms ulp: 1
+<03-05-21 - 10:50:41>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:42>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:43>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:44>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:44>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:45>#stat:mgt_: wokeup > slept: 951ms ulp: 1
+<03-05-21 - 10:50:46>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:47>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:48>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:49>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:49>#stat:nfct: powerpin_reset >
+<03-05-21 - 10:50:50>#stat:mgt_: wokeup > slept: 951ms ulp: 1
+<03-05-21 - 10:50:51>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:52>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:53>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:54>#stat:mgt_: wokeup > slept: 844ms ulp: 1
+<03-05-21 - 10:50:54>#stat:nfct: powerpin_set >
+<03-05-21 - 10:50:55>#stat:mgt_: wokeup > slept: 257ms ulp: 1
+<03-05-21 - 10:50:55>#stat:nfct: powerpin_set >
+<03-05-21 - 10:50:55>#stat:mgt_: wokeup > slept: 142ms ulp: 1
+<03-05-21 - 10:50:55>#stat:nfct: powerpin_set >
+<03-05-21 - 10:50:55>#stat:mgt_: wokeup > slept: 156ms ulp: 1
+<03-05-21 - 10:50:56>#stat:mgt_: wokeup > slept: 968ms ulp: 1
+<03-05-21 - 10:50:57>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:58>#stat:mgt_: wokeup > slept: 975ms ulp: 1
+<03-05-21 - 10:50:58>#stat:nfct: powerpin_set >
+<03-05-21 - 10:51:02>
+<03-05-21 - 10:51:02>
+<03-05-21 - 10:51:02>Misc: OK(176 bytes).
+<03-05-21 - 10:51:02>Info: OK(1096 bytes).
+<03-05-21 - 10:51:02>Rtc: OK(76 bytes).
+<03-05-21 - 10:51:02>Log: OK(128 bytes).
+<03-05-21 - 10:51:02>Nbiot: OK(160 bytes).
+<03-05-21 - 10:51:02>PulseCntr: OK(152 bytes).
+<03-05-21 - 10:51:02>Wmbus: OK(216 bytes).
+<03-05-21 - 10:51:02>Ioctrl: OK(68 bytes).
+<03-05-21 - 10:51:02>Sensors: OK(84 bytes).
+<03-05-21 - 10:51:03>Interface: OK(68 bytes).
+<03-05-21 - 10:51:03>Diagnostic: OK(80 bytes).
+<03-05-21 - 10:51:03>Failsafe: OK(68 bytes).
+<03-05-21 - 10:51:03>Used: 2372 out of 3072 bytes. Remaining: 700 bytes.
+<03-05-21 - 10:51:03>#stat:pulc: value > eepromPulse: 100 
+<03-05-21 - 10:51:03>#stat:pulc: value > offsetPulse: 100, errorPatternCount: 500 
+<03-05-21 - 10:51:03>#stat:adc_: vrefcleared > vrefave: 0 vrefmin: 3621
+<03-05-21 - 10:51:03>#stat:adc_: adcsampled > temp: 24 vref: 3621 vrefave: 3621 vrefmin: 3621
+<03-05-21 - 10:51:03>ATI9
+<03-05-21 - 10:51:03>06.57,A09.06
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NCDP="172.16.8.3"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NCONFIG="AUTOCONNECT","FALSE"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NCONFIG="NAS_SIM_POWER_SAVING_ENABLE","TRUE"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NCONFIG="CR_0354_0338_SCRAMBLING","TRUE"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+NRB
+<03-05-21 - 10:51:03>REBOOTING
+<03-05-21 - 10:51:03>REBOOT_CAUSE_APPLICATION_AT
+<03-05-21 - 10:51:03>u-blox
+<03-05-21 - 10:51:03>OAT+CFUN=0
+<03-05-21 - 10:51:03>K
+<03-05-21 - 10:51:03>+UFOTAS: 0AT+CMEE=1;+NCONFIG?
+<03-05-21 - 10:51:03>,1
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+CGDCONT=1,"IP","nbiot"
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+CGPADDR=1
+<03-05-21 - 10:51:03>OKAT+NSMI=1
+<03-05-21 - 10:51:03>
+<03-05-21 - 10:51:03>AT+NNMI=1
+<03-05-21 - 10:51:03>+CGPADDR:1
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>OAT+NPSMR=1
+<03-05-21 - 10:51:03>K
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+CGSN=1
+<03-05-21 - 10:51:03>AT+CEREG=5
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:03>AT+CPSMS=1,,,"00111000","00000000"
+<03-05-21 - 10:51:03>+CGSN:555555550290049
+<03-05-21 - 10:51:03>OK
+<03-05-21 - 10:51:04>+CAT+NPTWEDRXS=1,5,"0000","0101"
+<03-05-21 - 10:51:04>EREG: 0,"0000","0",7,,,,
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>OKAT+CFUN=1
+<03-05-21 - 10:51:04>
+<03-05-21 - 10:51:04>AT+CCID
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>+CCID: 8965011802060001890
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>AT+CIMI
+<03-05-21 - 10:51:04>502121558439096
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>AT+CGATT=0
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>+AT+CFUN=0
+<03-05-21 - 10:51:04>CEREG: 0,"0000","0",7,,,,
+<03-05-21 - 10:51:04>OK
+<03-05-21 - 10:51:04>#stat:mgt_: wokeup > slept: 368ms ulp: 1
+<03-05-21 - 10:51:05>#stat:mgt_: wokeup > slept: 977ms ulp: 1
+<03-05-21 - 10:51:06>#stat:mgt_: wokeup > slept: 977ms ulp: 1

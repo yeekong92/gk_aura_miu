@@ -47,7 +47,7 @@ const LWOBJ_Resource_Attr_t LWOBJResourceAttr[LWOBJ_RESOURCE_NAME_MAX]= {
 
 const LWOBJ_Obj_Attr_t LWOBJObjAttr[LWOBJ_OBJ_NAME_MAX]= {
 		{
-				LWOBJ_TYPE_SEWC_READING, 10266, 1.0, 14, /*there are 15 resource for this objects but bc66 can only support 14, thus we remove optional resource 6002(UTC offset)*/
+				LWOBJ_TYPE_SEW_READING, 10266, 1.0, 14, /*there are 15 resource for this objects but bc66 can only support 14, thus we remove optional resource 6002(UTC offset)*/
 				{
 						{LWOBJ_RESOURCE_NAME_INTERVALPERIOD, false, .value.e= NULL},
 						{LWOBJ_RESOURCE_NAME_INTERVALSTARTOFFSET, false, .value.e= NULL},
@@ -67,7 +67,7 @@ const LWOBJ_Obj_Attr_t LWOBJObjAttr[LWOBJ_OBJ_NAME_MAX]= {
 				}
 		},
 		{
-				LWOBJ_TYPE_SEWC_READING, 10267, 1.0, 14, /*there are 15 resource for this objects but bc66 can only support 14, thus we remove optional resource 6002(UTC offset)*/
+				LWOBJ_TYPE_SEW_READING, 10267, 1.0, 14, /*there are 15 resource for this objects but bc66 can only support 14, thus we remove optional resource 6002(UTC offset)*/
 				{
 						{LWOBJ_RESOURCE_NAME_INTERVALPERIOD, false, .value.e= NULL},
 						{LWOBJ_RESOURCE_NAME_INTERVALSTARTOFFSET, false, .value.e= NULL},
@@ -87,7 +87,7 @@ const LWOBJ_Obj_Attr_t LWOBJObjAttr[LWOBJ_OBJ_NAME_MAX]= {
 				}
 		},
 		{
-				LWOBJ_TYPE_SEWC_READING, 10268, 1.0, 14, /*there are 15 resource for this objects but bc66 can only support 14, thus we remove optional resource 6002(UTC offset)*/
+				LWOBJ_TYPE_SEW_READING, 10268, 1.0, 14, /*there are 15 resource for this objects but bc66 can only support 14, thus we remove optional resource 6002(UTC offset)*/
 				{
 						{LWOBJ_RESOURCE_NAME_INTERVALPERIOD, false, .value.e= NULL},
 						{LWOBJ_RESOURCE_NAME_INTERVALSTARTOFFSET, false, .value.e= NULL},
@@ -123,13 +123,13 @@ LWOBJ_ValueType_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId
 			}
 			break;
 
-		case LWOBJ_TYPE_SEWC_READING:
+		case LWOBJ_TYPE_SEW_READING:
 			switch(_resourceId)
 			{
 			}
 			break;
 
-		case LWOBJ_TYPE_SEWC_EVENT:
+		case LWOBJ_TYPE_SEW_EVENT:
 			switch(_resourceId)
 			{
 				case 6011:
@@ -177,12 +177,12 @@ void LWOBJ_IPSO_Task(LWOBJ_Obj_t *pLwObj)
 
 }
 
-void LWOBJ_SEWC_READING_Task(LWOBJ_Obj_t *pLwObj)
+void LWOBJ_SEW_READING_Task(LWOBJ_Obj_t *pLwObj)
 {
 
 }
 
-float LWOBJ_SEWC_EVENT_GetPhysicalResourceValue(uint16_t _lwObjId)
+float LWOBJ_SEW_EVENT_GetPhysicalResourceValue(uint16_t _lwObjId)
 {
 	float _value= -1;
 	switch(_lwObjId)
@@ -283,9 +283,9 @@ void *LWOBJ_GetResourc(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId)
 	return (void *)&vDummy;
 }
 
-void LWOBJ_SEWC_EVENT_Task(LWOBJ_Obj_t *pLwObj)
+void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 {
-	float _physicalResource= LWOBJ_SEWC_EVENT_GetPhysicalResourceValue(pLwObj->id);
+	float _physicalResource= LWOBJ_SEW_EVENT_GetPhysicalResourceValue(pLwObj->id);
 	uint32_t *_type= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6011);
 	uint8_t *_realtime= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6012);
 	uint8_t *_state= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6013);
@@ -304,7 +304,7 @@ void LWOBJ_SEWC_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 	uint8_t *_autoClear= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6023);
 	uint8_t *_eventCode= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6024);
 	bool _eventCodeIsObserved= LWOBJ_GetResource(pLwObj, 6024)->observe;
-	//uint8_t latestPayload[LWOBJ_CFG_SEWC_EVENT_LATEST_PAYLOAD_SIZE]= (float *)LWOBJ_GetResourceValueReference(pLwObj, 6014);
+	//uint8_t latestPayload[LWOBJ_CFG_SEW_EVENT_LATEST_PAYLOAD_SIZE]= (float *)LWOBJ_GetResourceValueReference(pLwObj, 6014);
 	uint8_t _prevState= *_state;
 	uint8_t _currState= *_state;
 
@@ -366,13 +366,13 @@ LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceI
 			}
 			break;
 
-		case LWOBJ_TYPE_SEWC_READING:
+		case LWOBJ_TYPE_SEW_READING:
 			switch(_resourceId)
 			{
 			}
 			break;
 
-		case LWOBJ_TYPE_SEWC_EVENT:
+		case LWOBJ_TYPE_SEW_EVENT:
 			switch(_resourceId)
 			{
 				case 6022:
@@ -395,11 +395,11 @@ void LWOBJ_Task(void)
 			case LWOBJ_TYPE_IPSO:
 				break;
 
-			case LWOBJ_TYPE_SEWC_READING:
+			case LWOBJ_TYPE_SEW_READING:
 				break;
 
-			case LWOBJ_TYPE_SEWC_EVENT:
-				LWOBJ_SEWC_EVENT_Task(&(config.nbiot.lwm2m.lwObj[i]));
+			case LWOBJ_TYPE_SEW_EVENT:
+				LWOBJ_SEW_EVENT_Task(&(config.nbiot.lwm2m.lwObj[i]));
 				break;
 
 		}

@@ -12,9 +12,9 @@
 #include "lwm2m.h"
 
 #define LWOBJ_CFG_MAX_RESOURCE_COUNT						LWM2M_CFG_MAX_RESOURCE_COUNT/*in bc66 datahsheet max resource is 14, but we need 15. just try and error*/
-#define LWOBJ_CFG_SEWC_READINGS_HISTORY_PAYLOAD_SIZE 		256
-#define LWOBJ_CFG_SEWC_READINGS_LATEST_PAYLOAD_SIZE 		256
-#define LWOBJ_CFG_SEWC_EVENT_LATEST_PAYLOAD_SIZE 			256
+#define LWOBJ_CFG_SEW_READINGS_HISTORY_PAYLOAD_SIZE 		256
+#define LWOBJ_CFG_SEW_READINGS_LATEST_PAYLOAD_SIZE 		256
+#define LWOBJ_CFG_SEW_EVENT_LATEST_PAYLOAD_SIZE 			256
 
 typedef enum
 {
@@ -134,8 +134,8 @@ typedef enum
 typedef enum
 {
 	LWOBJ_TYPE_IPSO,
-	LWOBJ_TYPE_SEWC_READING,
-	LWOBJ_TYPE_SEWC_EVENT,
+	LWOBJ_TYPE_SEW_READING,
+	LWOBJ_TYPE_SEW_EVENT,
 }LWOBJ_Type_t;
 
 typedef struct
@@ -176,14 +176,14 @@ typedef struct
 //		uint32_t latestRecorded;
 //		bool deliveryMidnightaligned;
 //		uint8_t *(*HistoricalRead)(void *, uint32_t, uint32_t);
-//		uint8_t historicalReadPayload[LWOBJ_CFG_SEWC_READINGS_HISTORY_PAYLOAD_SIZE];
+//		uint8_t historicalReadPayload[LWOBJ_CFG_SEW_READINGS_HISTORY_PAYLOAD_SIZE];
 //		void (*ChangeConfiguration)(void *, uint32_t, uint32_t, uint32_t);
 //	}interval;
 //	void (*Start)(void);
 //	void (*Stop)(void);
 //	uint8_t status;
-//	uint8_t latestPayload[LWOBJ_CFG_SEWC_READINGS_LATEST_PAYLOAD_SIZE];
-//}LWOBJ_SEWC_Reading_Obj_t;
+//	uint8_t latestPayload[LWOBJ_CFG_SEW_READINGS_LATEST_PAYLOAD_SIZE];
+//}LWOBJ_SEW_Reading_Obj_t;
 //
 //typedef struct
 //{
@@ -205,32 +205,32 @@ typedef struct
 //	void (*Clear)(void);
 //	uint8_t autoClear;
 //	uint8_t eventCode;
-//	uint8_t latestPayload[LWOBJ_CFG_SEWC_EVENT_LATEST_PAYLOAD_SIZE];
-//}LWOBJ_SEWC_Event_Obj_t;
+//	uint8_t latestPayload[LWOBJ_CFG_SEW_EVENT_LATEST_PAYLOAD_SIZE];
+//}LWOBJ_SEW_Event_Obj_t;
 //
 //typedef struct
 //{
 //	LWOBJ_Type_t type;
 //	union
 //	{
-//		LWOBJ_SEWC_Reading_Obj_t sewcR;
-//		LWOBJ_SEWC_Event_Obj_t sewcE;
+//		LWOBJ_SEW_Reading_Obj_t sewcR;
+//		LWOBJ_SEW_Event_Obj_t sewcE;
 //	};
 //}LWOBJ_Obj_t;
 //
 //enum
 //{
-//	LWOBJ_SEWC_READING_OBJ_WATERFLOW= 0,
-//	LWOBJ_SEWC_READING_OBJ_DAILY_MAX_FLOW_RATE,
-//	LWOBJ_SEWC_READING_OBJ_TEMPERATURE,
-//	LWOBJ_SEWC_EVENT_CUSTOMER_LEAKAGE,
-//	LWOBJ_SEWC_EVENT_REVERSE_FLOW,
-//	LWOBJ_SEWC_EVENT_EMPTY_PIPE,
+//	LWOBJ_SEW_READING_OBJ_WATERFLOW= 0,
+//	LWOBJ_SEW_READING_OBJ_DAILY_MAX_FLOW_RATE,
+//	LWOBJ_SEW_READING_OBJ_TEMPERATURE,
+//	LWOBJ_SEW_EVENT_CUSTOMER_LEAKAGE,
+//	LWOBJ_SEW_EVENT_REVERSE_FLOW,
+//	LWOBJ_SEW_EVENT_EMPTY_PIPE,
 //	LWOBJ_MAX
 //};
 
 LWOBJ_ValueType_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId);
-void LWOBJ_SEWC_EVENT_Task(LWOBJ_Obj_t *pLwObj);
+void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj);
 LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId);
 
 #endif /* NBIOT_LWM2M_LWOBJECT_H_ */

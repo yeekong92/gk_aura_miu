@@ -125,7 +125,7 @@ Config_t config= {
 		.nbiot.lwm2m.serverIP= "demo.gkmetering.com",
 		.nbiot.lwm2m.port= 5993,
 		.nbiot.lwm2m.endpointName= "mud_urn:imei:867997030045602",
-		.nbiot.lwm2m.lifetime= 20,
+		.nbiot.lwm2m.lifetime= 3600,
 		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE,
 		.nbiot.lwm2m.pskId= "mud_urn:imei:867997030045602",
 		.nbiot.lwm2m.psk= "30313233343536373839",
@@ -242,7 +242,7 @@ Config_t config= {
 
 
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_WATERFLOWREADINGS]= {
-				.type= LWOBJ_TYPE_SEWC_READING,
+				.type= LWOBJ_TYPE_SEW_READING,
 				.id= 10266,
 				.version = 1.0,
 				.instance= 0,
@@ -266,7 +266,7 @@ Config_t config= {
 				}
 		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_HIGHTEMPERATUREALARAM]= {
-				.type= LWOBJ_TYPE_SEWC_EVENT,
+				.type= LWOBJ_TYPE_SEW_EVENT,
 				.id= 10278,
 				.version = 1.0,
 				.instance= 0,
