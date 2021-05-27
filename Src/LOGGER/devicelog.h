@@ -29,35 +29,19 @@ typedef struct
 
 typedef struct __attribute__((aligned(4)))
 {
-	uint8_t hours;
-	uint8_t minutes;
-	uint8_t seconds;
-	uint8_t date;
-	uint8_t month;
-	uint8_t year;
+	uint32_t timestamp;
 	float meterReading;/*liter*/
-	float backflowReading;/*liter*/
 	uint8_t tamperCount;
 	uint8_t magnetTamperCount;
+	uint16_t voltage;/*milivolt*/
+	uint8_t temperature;/*celcius*/
+	uint32_t cellCapacity;/*Ah unit*/
+	uint32_t aveCurrent;/*uA*/
 	uint8_t positionX;
 	uint8_t positionY;
 	uint8_t positionZ;
-	uint16_t IntVoltage;/*milivolt*/
-	uint8_t IntTemperature;/*celcius*/
-	uint16_t ExtVoltage;/*milivolt*/
-	uint8_t ExtTemperature;/*celcius*/
-	uint32_t cellCapacity;/*Ah unit*/
-	uint32_t aveCurrent;/*uA*/
-//	uint8_t hours;
-//	uint8_t minutes;
-//	uint8_t seconds;
-//	uint8_t date;
-//	uint8_t month;
-//	uint8_t year;
-//	uint8_t meterReading[4];
-//	uint8_t statusCode;
-//	uint8_t reserved;
-//	uint8_t adcVoltage[4];
+	float flowRate;
+	float backflowReading;/*liter*/
 } DEVICELOG_Log_t;
 
 #define DEVICELOG_CFG_EEPROM_TIMEOUT 		1000

@@ -388,6 +388,16 @@ static void M95M01_Transaction_Write(void)
         		/*data to write exceeds start and last address, so we fetch in-range first*/
         		uwDataLenToWrite= (ulEepromLastAddress[eCurrentM95m01Trx->partition]- ulDataAddress)+ 1;
         	}
+
+        	/*check for page write overflow*/
+        	{
+        		uint32_t _byteOffset= ulDataAddress% (M95M01_CFG_PAGE_SIZE- 1);
+            	if((_byteOffset+ uwDataLenToWrite)> M95M01_CFG_PAGE_SIZE)
+            	{
+            		uwDataLenToWrite= M95M01_CFG_PAGE_SIZE- _byteOffset;
+            	}
+        	}
+
         	eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_WRITE_DATA_3;
 
         case M95M01_WRITE_STATE_WRITE_DATA_3:

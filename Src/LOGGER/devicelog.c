@@ -65,25 +65,19 @@ M95M01_Transaction_t 	*pM95M01ReadTrx= &eNoTrx;
 
 static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
-	RTC_DateTime_GetBCD(
-			&(_log->date),/* 5 bit */
-			&(_log->month),/* 4 bit */
-			&(_log->year),/* 7 bit (0-99years) */
-			&(_log->hours),/* 5 bit */
-			&(_log->minutes),/* 6 bit */
-			&(_log->seconds)/* 6 bit */
-			);
+	_log->timestamp= UTILI_msTimeStamp();
 	_log->meterReading= PULSECNTR_ValueInLiter();
-	_log->backflowReading= PULSECNTR_BackflowValueInLiter();
 	_log->tamperCount= (SENSOR_GetValue(SENSOR_TAMPERCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_TAMPERCOUNT));
 	_log->magnetTamperCount= (SENSOR_GetValue(SENSOR_MAGNETTAMPERCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_MAGNETTAMPERCOUNT));
-	_log->IntVoltage= SENSOR_GetValue(SENSOR_INTERNAL_VOLTAGE);
-	_log->IntTemperature= SENSOR_GetValue(SENSOR_INTERNAL_TEMPERATURE);
+	_log->voltage= SENSOR_GetValue(SENSOR_INTERNAL_VOLTAGE);
+	_log->temperature= SENSOR_GetValue(SENSOR_INTERNAL_TEMPERATURE);
 	_log->cellCapacity= SENSOR_GetValue(SENSOR_CELLCAPACITY);
 	_log->aveCurrent= SENSOR_GetValue(SENSOR_AVECURRENT);
 	_log->positionX= SENSOR_GetValue(SENSOR_POSITION_X);
 	_log->positionY= SENSOR_GetValue(SENSOR_POSITION_Y);
 	_log->positionZ= SENSOR_GetValue(SENSOR_POSITION_Z);
+	_log->flowRate= SENSOR_GetValue(SENSOR_PIPE_SLOWFLOWRATE);
+	_log->backflowReading= PULSECNTR_BackflowValueInLiter();
 }
 
 void DEVICELOG_AppWrite_Callback(void)
