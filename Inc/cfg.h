@@ -77,6 +77,7 @@ typedef struct __attribute__((aligned(8)))
 
 	struct
 	{
+		uint8_t currentSector;
 		bool powerEnabled;
 		bool inhibitStopMode;
 		bool isRebooting;

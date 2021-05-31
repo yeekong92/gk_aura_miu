@@ -623,6 +623,19 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	sprintf(_cfg->info.fwVersion, "%s.%s.%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA);
 	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
+	if((((uint32_t)&main)>= CFG_PROGRAM_SECTOR_1_ADDR)&& (((uint32_t)&main)< (CFG_PROGRAM_SECTOR_1_ADDR+ CFG_PROGRAM_SECTOR_SIZE)))
+	{
+		config.system.rte.currentSector= 1;
+	}
+	else if((((uint32_t)&main)>= CFG_PROGRAM_SECTOR_2_ADDR)&& (((uint32_t)&main)< (CFG_PROGRAM_SECTOR_2_ADDR+ CFG_PROGRAM_SECTOR_SIZE)))
+	{
+		config.system.rte.currentSector= 2;
+	}
+	else
+	{
+		config.system.rte.currentSector= 0;/*unknown*/
+	}
+
 	return _status;
 }
 

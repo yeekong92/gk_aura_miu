@@ -248,7 +248,7 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 					uint32_t _fwLength;
 					uint16_t _fwChecksum;
 					uint32_t _calculatedChecksum;
-					uint32_t _sectorToSwitchAdd= (CFG_PROGRAM_SECTOR_1_ADDR== config.system.programStartAddress)? CFG_PROGRAM_SECTOR_2_ADDR: CFG_PROGRAM_SECTOR_1_ADDR;
+					uint32_t _sectorToSwitchAdd= (1== config.system.rte.currentSector)? CFG_PROGRAM_SECTOR_2_ADDR: CFG_PROGRAM_SECTOR_1_ADDR;
 
 					memcpy(&_fwLength, _tlv.value, 4);
 					memcpy(&_fwChecksum, _tlv.value+ 4, 2);

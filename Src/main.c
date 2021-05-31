@@ -45,7 +45,7 @@ int main(void)
 
 	//SLS32AIA_Init();
 
-	DBG_Print("Main in bank %d: while loop.\r\n", BANK_NUMBER);
+	DBG_Print("Running main at sector %d.\r\n", config.system.rte.currentSector);
 	while( 3)
 	{
 		DBG_Task();

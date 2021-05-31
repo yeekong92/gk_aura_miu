@@ -76,6 +76,12 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 
 			  mainApplication();
 	    }
+	    else
+	    {
+	    	/*TODO: remove, this is only temp solution for testing*/
+	    	config.system.programStartAddress= (CFG_PROGRAM_SECTOR_1_ADDR== config.system.programStartAddress)? CFG_PROGRAM_SECTOR_2_ADDR: CFG_PROGRAM_SECTOR_1_ADDR;
+	    	CFG_Store(&config);
+	    }
 	}
 }
 
