@@ -66,6 +66,7 @@ bool IOCTRL_NFCPower_IsEnable(void)
 
 void IOCTRL_RadioPower_Init(bool _enable)
 {
+#if CFG_DEVICE_USE_RADIO_SW == 1
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
 	MGT_EnablePortClock(NB_PWR_EN_GPIO_Port);
@@ -76,10 +77,12 @@ void IOCTRL_RadioPower_Init(bool _enable)
 	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
 	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
 	LL_GPIO_Init(NB_PWR_EN_GPIO_Port, &GPIO_InitStruct);
+#endif
 }
 
 void IOCTRL_RadioPower_Enable(bool _enable)
 {
+#if CFG_DEVICE_USE_RADIO_SW == 1
 	if(true== _enable)
 	{
 		LL_GPIO_SetOutputPin(NB_PWR_EN_GPIO_Port, NB_PWR_EN_Pin);
@@ -88,6 +91,7 @@ void IOCTRL_RadioPower_Enable(bool _enable)
 	{
 		LL_GPIO_ResetOutputPin(NB_PWR_EN_GPIO_Port, NB_PWR_EN_Pin);
 	}
+#endif
 }
 
 void IOCTRL_RadioPowerBypass_Init(bool _enable)

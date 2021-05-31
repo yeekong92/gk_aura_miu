@@ -248,21 +248,20 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 					uint32_t _fwLength;
 					uint16_t _fwChecksum;
 					uint32_t _calculatedChecksum;
+					uint32_t _sectorToSwitchAdd= (CFG_PROGRAM_SECTOR_1_ADDR== config.system.programStartAddress)? CFG_PROGRAM_SECTOR_2_ADDR: CFG_PROGRAM_SECTOR_1_ADDR;
 
 					memcpy(&_fwLength, _tlv.value, 4);
 					memcpy(&_fwChecksum, _tlv.value+ 4, 2);
-					_calculatedChecksum=  CFG_GetChecksum((uint8_t *)CFG_PROGRAM_SECTOR_2_ADDR, _fwLength);
-					//_calculatedChecksum=  CFG_GetChecksum((uint8_t *)CFG_PROGRAM_SECTOR_1_ADDR, _fwLength);
+					_calculatedChecksum=  CFG_GetFWUChecksum(0x0000, (uint8_t *)_sectorToSwitchAdd, _fwLength);
 					if((0== _fwLength)
-					//	|| (0!= (_fwChecksum^ CFG_GetChecksum((uint8_t *)CFG_PROGRAM_SECTOR_2_ADDR, _fwLength)))
+						|| (0!= (_fwChecksum^ _calculatedChecksum))
 							)
 					{
 						_status= ERROR;
 					}
 					else
 					{
-						config.system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
-						//config.system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
+						config.system.programStartAddress= _sectorToSwitchAdd;
 						config.system.programLength= _fwLength;
 						config.system.programChecksum= _calculatedChecksum;
 						CFG_Store(&config);
@@ -337,7 +336,18 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 				break;
 			case INFO_FLASH_BANK_NO_TAG:
 				{
-					_respTlv.value[0]= 0;
+					if(CFG_PROGRAM_SECTOR_1_ADDR== config.system.programStartAddress)
+					{
+						_respTlv.value[0]= 0;
+					}
+					else if(CFG_PROGRAM_SECTOR_2_ADDR== config.system.programStartAddress)
+					{
+						_respTlv.value[0]= 1;
+					}
+					else
+					{
+						_respTlv.value[0]= 0;
+					}
 					_respTlv.len= 1;
 				}
 				break;
@@ -398,7 +408,8 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 				_respTlv.value[4]= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC) );//_time.Hours;
 				_respTlv.value[5]= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC) );//_time.Minutes;
 				_respTlv.value[6]= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC) );//_time.Seconds;
-				_respTlv.len= 7;
+				_respTlv.value[7]= config.system.utc;//_time.Seconds;
+				_respTlv.len= 8;
 				break;
 			default:
 				_status= ERROR;
@@ -560,20 +571,12 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 				}
 				break;
 			case INFO_RTC_PARAM_TAG:
-				if(7== _tlv.len)
+				if(8== _tlv.len)
 				{
-					LL_RTC_TimeTypeDef RTC_TimeStruct;
-					LL_RTC_DateTypeDef RTC_DateStruct;
-
-					RTC_DateStruct.WeekDay= UTILI_BinToBCD(_tlv.value[0]);
-					RTC_DateStruct.Day= 		UTILI_BinToBCD(_tlv.value[1]);
-					RTC_DateStruct.Month= 	UTILI_BinToBCD(_tlv.value[2]);
-					RTC_DateStruct.Year= 		UTILI_BinToBCD(_tlv.value[3]);
-					RTC_TimeStruct.Hours= 	UTILI_BinToBCD(_tlv.value[4]);
-					RTC_TimeStruct.Minutes= UTILI_BinToBCD(_tlv.value[5]);
-					RTC_TimeStruct.Seconds= UTILI_BinToBCD(_tlv.value[6]);
-					LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct);
-					LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
+					RTC_DateTime_Update(UTILI_BinToBCD(_tlv.value[0]), /*weekday*/
+										UTILI_BinToBCD(_tlv.value[1]), UTILI_BinToBCD(_tlv.value[2]), UTILI_BinToBCD(_tlv.value[3]),/*ddMMyy*/
+										UTILI_BinToBCD(_tlv.value[4]), UTILI_BinToBCD(_tlv.value[5]), UTILI_BinToBCD(_tlv.value[6]));/*hhmmss*/
+					config.system.utc= _tlv.value[7];
 				}
 				else
 				{

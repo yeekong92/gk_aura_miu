@@ -110,6 +110,28 @@ void DBG_Task(void)
 	}
 }
 
+void DBG_Flush(void)
+{
+	static uint8_t _dbgIsAwake= true;
+
+	while(ucDbgHead!= ucDbgTail)
+	{
+		if(true== LL_USART_IsActiveFlag_TC(USART1))
+		{
+			if(ucDbgHead!= ucDbgTail)
+			{
+				if(false== _dbgIsAwake)
+				{
+					_dbgIsAwake= true;
+					DBG_Awake();
+				}
+
+				LL_USART_TransmitData8(USART1, pucDbgBuf[ucDbgHead++% DBG_CFG_BUF_SIZE]);
+			}
+		}
+	}
+}
+
 uint8_t DBG_TaskState(void)
 {
 	if((false== LL_USART_IsActiveFlag_TC(USART1))

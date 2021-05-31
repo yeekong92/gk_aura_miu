@@ -26,39 +26,55 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	if((((uint32_t)&main)>= programStartAddress)&& (((uint32_t)&main)< (programStartAddress+ programLength)))
 	{
 		/*no need to jump*/
+		DBG_Print("Staying in address %d.\r\n", programStartAddress);
 		__DIAG__(DCODE_STAY_ON_CURRENT_BANK);
 	}
 	else
 	{
-		_calculatedChecksum=  CFG_GetChecksum((uint8_t *)programStartAddress, programLength);
+		_calculatedChecksum=  CFG_GetFWUChecksum(0x0000, (uint8_t *)programStartAddress, programLength);
 
 	    /*jump if the CRC is valid*/
 	    if(_calculatedChecksum== programChecksum)
 	    {
 			__DIAG__(DCODE_JUMPING_TO_OTHER_BANK);
-	        uint32_t _msp = *(__IO uint32_t *)programStartAddress;/*first 4 bytes of the image will contain the new stack pointer.*/
-	        uint32_t _resetHandlerAddress= *(__IO uint32_t *)(programStartAddress + 4);/*offset by four to get past the stack pointer.*/
-	    	void (*Jump)(void)= (void*)_resetHandlerAddress;
 
-	        //SysTick->CTRL = 0;
-	        //SysTick->LOAD = 0;
-	        //SysTick->VAL = 0;
+//	        uint32_t _msp = *((__IO uint32_t *)programStartAddress);/*first 4 bytes of the image will contain the new stack pointer.*/
+//	        uint32_t _resetHandlerAddress= (__IO uint32_t *)(programStartAddress + 4);/*offset by four to get past the stack pointer.*/
+//	    	void (*Jump)(void)= (void*)_resetHandlerAddress;
+//
+//	        //SysTick->CTRL = 0;
+//	        //SysTick->LOAD = 0;
+//	        //SysTick->VAL = 0;
+//
+//	        //disable interupts
+//	        //__set_PRIMASK(1);
+//	        //__disable_irq();
+//
+//	    	/*1. Change ISR vector table location*/
+//	    	__disable_irq();
+//	         SCB->VTOR= programStartAddress;
+//	    	__DSB();/*data synchronization barrier*/
+//	    	__enable_irq();
+//
+//	    	/*2. Set the location of main stack pointer*/
+//	        __set_MSP(_msp);
+//
+//	        /*3. Do the jump*/
+//	        Jump();
 
-	        //disable interupts
-	        //__set_PRIMASK(1);
-	        //__disable_irq();
+			  typedef void(*pMainApp)(void);
+			  pMainApp mainApplication;
 
-	    	/*1. Change ISR vector table location*/
-	    	__disable_irq();
-	         SCB->VTOR= programStartAddress;
-	    	__DSB();/*data synchronization barrier*/
-	    	__enable_irq();
+			  uint32_t mainAppAddr =  (uint32_t)programStartAddress;
+			  uint32_t mainAppStack = (uint32_t)*((uint32_t*)mainAppAddr);
+			  mainApplication = (pMainApp)*(uint32_t*)(mainAppAddr + 4); // Corrected!!!
 
-	    	/*2. Set the location of main stack pointer*/
-	        __set_MSP(_msp);
+			  __disable_irq();
+			  __set_MSP(mainAppStack);
+			  SCB->VTOR = mainAppAddr;
+			  __enable_irq();
 
-	        /*3. Do the jump*/
-	        Jump();
+			  mainApplication();
 	    }
 	}
 }
@@ -114,7 +130,7 @@ void MGT_Task(void)
 	{
 		uint32_t _timestamp= MGT_GetTick();
 
-		MGTPWR_EnterStopMode2();
+		//MGTPWR_EnterStopMode2();
 		if(NULL!= MGTCLK_InitWakeupClock)
 		{
 			MGTCLK_InitWakeupClock();

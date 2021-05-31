@@ -29,6 +29,7 @@ Config_t config= {
 		.system.day= 0x01,
 		.system.month= LL_RTC_MONTH_JANUARY,
 		.system.year= 0x21,
+		.system.utc= ((8* 60)/ 15),/*UTC+8 in term of 15 minutes*/
 		.system.key0=
 		{
 			0x26, 0x6D, 0xEB, 0xF4, 0x84, 0x42, 0xA7, 0x71,
@@ -330,6 +331,34 @@ uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)
     LL_AHB1_GRP1_DisableClock(LL_AHB1_GRP1_PERIPH_CRC);
 
 	return _crc32;
+}
+
+/**
+ * This checksum can be verified by the following site:
+ * website: https://crccalc.com/
+ * data: 0050002089980008
+ * input type: Hex
+ * type: CRC-16/ARC
+ * poly: 0x8005
+ * init: 0x0000
+ * result: 0xB77B
+ */
+#define POLY 0xa001
+uint32_t CFG_GetFWUChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len) /*TODO: change this to hardware checksum(faster)*/
+{
+    while (_len--)
+    {
+    	_crc ^= *_buf++;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    	_crc = _crc & 1 ? (_crc >> 1) ^ POLY : _crc >> 1;
+    }
+    return _crc;
 }
 
 static uint16_t CFG_GetConfigVersion(uint32_t _eepromAddress)

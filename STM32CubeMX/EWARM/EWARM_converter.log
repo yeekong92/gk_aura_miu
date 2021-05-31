@@ -1,0 +1,7 @@
+Project: EWARM
+Converter: IARProjectParser
+Date: 20210531
+
+Project needs GCC compatible startup code and linker script
+STM32CubeMX: FPU set to default FPU for device: FPv4-SP-D16.
+STM32CubeMX: FPU set to default FPU for device: FPv4-SP-D16.

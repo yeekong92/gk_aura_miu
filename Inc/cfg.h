@@ -63,9 +63,11 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t hours;
 	uint8_t minutes;
 	uint8_t seconds;
+	uint8_t weekday;
 	uint8_t day;
 	uint8_t month;
 	uint8_t year;
+	uint8_t utc;
 
 	/*encryption keys*/
 	uint8_t key0[16];
@@ -289,6 +291,7 @@ typedef struct
 extern Config_t config;
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
+uint32_t CFG_GetFWUChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len); /*TODO: change this to hardware checksum(faster)*/
 ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t _length);
 ErrorStatus CFG_EraseConfigSector(void);
 ErrorStatus CFG_EraseProgramSector(uint8_t _sectorNo);

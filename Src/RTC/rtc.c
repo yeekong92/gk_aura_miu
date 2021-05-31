@@ -61,18 +61,8 @@ void RTC_Init(void)
 	/**Initialize RTC and set the Time and Date, if not initialized yet*/
 	if(RTC_CFG_BKP_REG_VALUE!= LL_RTC_BAK_GetRegister(RTC, RTC_CFG_BKP_REG))
 	{
-		RTC_TimeStruct.Hours= 	RTC_CFG_DFT_HOURS;
-		RTC_TimeStruct.Minutes= RTC_CFG_DFT_MINUTES;
-		RTC_TimeStruct.Seconds= RTC_CFG_DFT_SECONDS;
-		LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct);
-
-		RTC_DateStruct.WeekDay= RTC_CFG_DFT_WEEKDAY;
-		RTC_DateStruct.Day= 	RTC_CFG_DFT_DAY;
-		RTC_DateStruct.Month= 	RTC_CFG_DFT_MONTH;
-		RTC_DateStruct.Year= 	RTC_CFG_DFT_YEAR;
-		LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
-
-		LL_RTC_BAK_SetRegister(RTC, RTC_CFG_BKP_REG, RTC_CFG_BKP_REG_VALUE);
+		RTC_DateTime_Update(RTC_CFG_DFT_WEEKDAY, RTC_CFG_DFT_DAY, RTC_CFG_DFT_MONTH, RTC_CFG_DFT_YEAR, RTC_CFG_DFT_HOURS, RTC_CFG_DFT_MINUTES, RTC_CFG_DFT_SECONDS);
+		LL_RTC_BAK_SetRegister(RTC, RTC_CFG_BKP_REG, RTC_CFG_BKP_REG_VALUE);/*indication time had been set*/
 	}
 }
 
@@ -217,6 +207,22 @@ void RTC_DateTime_GetBin(uint8_t *date, uint8_t *month, uint8_t  *year, uint8_t 
 	{
 		*date= UTILI_BCDToBin( LL_RTC_TIME_GetSecond(RTC));
 	}
+}
+
+void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second)
+{
+	LL_RTC_TimeTypeDef RTC_TimeStruct;
+	LL_RTC_DateTypeDef RTC_DateStruct;
+
+	config.system.weekday= RTC_DateStruct.WeekDay= _weekday;
+	config.system.day= RTC_DateStruct.Day= _date;
+	config.system.month= RTC_DateStruct.Month= _month;
+	config.system.year= RTC_DateStruct.Year= _year;
+	config.system.hours= RTC_TimeStruct.Hours= _hour;
+	config.system.minutes= RTC_TimeStruct.Minutes= _minute;
+	config.system.seconds= RTC_TimeStruct.Seconds= _second;
+	LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct);
+	LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
 }
 
 /*override time()*/
