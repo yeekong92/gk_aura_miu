@@ -20,8 +20,8 @@
 #define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_CONFIG_SECTOR_SIZE			(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
 #define CFG_PROGRAM_SECTOR_SIZE			((CFG_MCU_FLASH_SIZE- CFG_CONFIG_SECTOR_SIZE)/ 2)
-#define CFG_PROGRAM_SECTOR_1_ADDR  		(FLASH_BASE)/*start of flash address*/	 				/*ORIGIN = 0x8000000, LENGTH = 126K*/
-#define CFG_PROGRAM_SECTOR_2_ADDR 		(CFG_PROGRAM_SECTOR_1_ADDR+ CFG_PROGRAM_SECTOR_SIZE)	/*ORIGIN = 0x801F800, LENGTH = 126K*/
+#define CFG_PROGRAM_SECTOR_1_ADDR  		(FLASH_BASE)/*start of flash address*/	 				/*ORIGIN = 0x8000000, LENGTH = 124K*/
+#define CFG_PROGRAM_SECTOR_2_ADDR 		(CFG_PROGRAM_SECTOR_1_ADDR+ CFG_PROGRAM_SECTOR_SIZE)	/*ORIGIN = 0x801F000, LENGTH = 124K*/
 #define CFG_CONFIG_SECTOR_ADDR			(CFG_PROGRAM_SECTOR_2_ADDR+ CFG_PROGRAM_SECTOR_SIZE)
 
 #define CFG_FW_VERSION_LEN				35
@@ -295,7 +295,7 @@ uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
 uint32_t CFG_GetFWUChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len); /*TODO: change this to hardware checksum(faster)*/
 ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t _length);
 ErrorStatus CFG_EraseConfigSector(void);
-ErrorStatus CFG_EraseProgramSector(uint8_t _sectorNo);
+ErrorStatus CFG_EraseProgramSector(uint32_t _sectorStartAddress);
 ErrorStatus CFG_Store(Config_t *_cfg);
 ErrorStatus CFG_Load(Config_t *_cfg);
 ErrorStatus CFG_LoadSystem(Config_t *_cfg);

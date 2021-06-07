@@ -90,6 +90,7 @@
   */
 
 #include "stm32l4xx.h"
+#include "cfg.h"
 
 #if !defined  (HSE_VALUE)
   #define HSE_VALUE    8000000U  /*!< Value of the External oscillator in Hz */
@@ -123,8 +124,13 @@
 /*!< Uncomment the following line if you need to relocate your vector Table in
      Internal SRAM. */
 /* #define VECT_TAB_SRAM */
-#define VECT_TAB_OFFSET  0x00 /*!< Vector Table base offset field.
+#if BANK_NUMBER== 2
+	#define VECT_TAB_OFFSET  (CFG_PROGRAM_SECTOR_2_ADDR- FLASH_BASE) /*!< Vector Table base offset field.
                                    This value must be a multiple of 0x200. */
+#else
+	#define VECT_TAB_OFFSET  0x00 /*!< Vector Table base offset field.
+                                   This value must be a multiple of 0x200. */
+#endif
 /******************************************************************************/
 /**
   * @}
@@ -207,11 +213,7 @@ void SystemInit(void)
 #ifdef VECT_TAB_SRAM
   SCB->VTOR = SRAM_BASE | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal SRAM */
 #else
-	#if BANK_NUMBER== 2
-  	  SCB->VTOR = 0x801F800 | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal FLASH */
-	#else
   	  SCB->VTOR = FLASH_BASE | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal FLASH */
-	#endif
 #endif
 }
 

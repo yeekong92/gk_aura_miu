@@ -168,6 +168,14 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 	static 	bool 							_ucFlashErased= false;
 	__IO 	uint8_t 						_pulFlashBuffer[128];
 
+#if BANK_NUMBER== 2
+	uint8_t _alternateSector= 0;
+	uint32_t _alternateSectorStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
+#else
+	uint8_t _alternateSector= 1;
+	uint32_t _alternateSectorStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
+#endif
+
 	while(_tlvsIndex< _TLVsBufferLen)
 	{
 		_tlv.tag= 		(_TLVsBuffer+ _tlvsIndex)[0];
@@ -181,16 +189,18 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 		{
 			case FLASH_INIT_TAG:
 				{
-					if(SUCCESS== CFG_EraseProgramSector(2))
+					DBG_Print("FLASH_INIT_TAG\r\n");
+					if(SUCCESS== CFG_EraseProgramSector(_alternateSectorStartAddress))
 					{
 						_ucFlashInitialized= true;
 						_ucFlashErased= true;
-						//memcpy(_respTlv.value, CFG_PROGRAM_SECTOR_2_ADDR, 4);
-						_respTlv.value[4]= 0;
+						memcpy(_respTlv.value, &_alternateSectorStartAddress, 4);
+						_respTlv.value[4]= _alternateSector;
 						_respTlv.len= 5;
 					}
 					else
 					{
+						DBG_Print("FLASH_INIT_TAG: ERROR\r\n");
 						_status= ERROR;
 					}
 				}
@@ -198,10 +208,12 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 			case FLASH_WRITE_TAG:
 				if(false== _ucFlashInitialized)
 				{
+					DBG_Print("FLASH_WRTIE_TAG: NOT INITLIAZED\r\n");
 					_status= ERROR;
 				}
 				else if(((4+ 128+ 2)!= _tlv.len)&& ((4+ 256+ 2)!= _tlv.len))
 				{
+					DBG_Print("FLASH_WRTIE_TAG: LENGTH ERROR\r\n");
 					_status= ERROR;
 				}
 				else
@@ -212,15 +224,16 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 					memcpy(&_location, _tlv.value, 4);
 					if((_location+ _noOfBytesToProgram)> CFG_PROGRAM_SECTOR_SIZE)/*check for address overflow*/
 					{
+						DBG_Print("FLASH_WRTIE_TAG: ADDRESS OVERFLOW\r\n");
 						_status= ERROR;
 					}
 					else
 					{
-						_location+= CFG_PROGRAM_SECTOR_2_ADDR;
+						_location+= _alternateSectorStartAddress;
 
+						//DBG_Print("FLASH_WRTIE_TAG: _location: %d, _noOfBytesToProgram: %d\r\n",_location, _noOfBytesToProgram);
 						memcpy((uint8_t *)_pulFlashBuffer, _tlv.value+  4, _noOfBytesToProgram);
 						_result= CFG_WriteProgram(_location, _pulFlashBuffer, _noOfBytesToProgram);
-
 						if(SUCCESS!= _result)
 						{
 							_status= ERROR;
@@ -248,11 +261,10 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 					uint32_t _fwLength;
 					uint16_t _fwChecksum;
 					uint32_t _calculatedChecksum;
-					uint32_t _sectorToSwitchAdd= (1== config.system.rte.currentSector)? CFG_PROGRAM_SECTOR_2_ADDR: CFG_PROGRAM_SECTOR_1_ADDR;
 
 					memcpy(&_fwLength, _tlv.value, 4);
 					memcpy(&_fwChecksum, _tlv.value+ 4, 2);
-					_calculatedChecksum=  CFG_GetFWUChecksum(0x0000, (uint8_t *)_sectorToSwitchAdd, _fwLength);
+					_calculatedChecksum=  CFG_GetFWUChecksum(0x0000, (uint8_t *)_alternateSectorStartAddress, _fwLength);
 					if((0== _fwLength)
 						|| (0!= (_fwChecksum^ _calculatedChecksum))
 							)
@@ -261,7 +273,7 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 					}
 					else
 					{
-						config.system.programStartAddress= _sectorToSwitchAdd;
+						config.system.programStartAddress= _alternateSectorStartAddress;
 						config.system.programLength= _fwLength;
 						config.system.programChecksum= _calculatedChecksum;
 						CFG_Store(&config);

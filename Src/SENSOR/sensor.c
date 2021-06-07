@@ -162,12 +162,13 @@ void SENSOR_Init(void)
 	BATTSENSOR_Init();
 	FLOWSENSOR_Init();
 
-	//pAlarm= config.sensors.alarm;
+	pAlarm= config.sensors.alarm;
 }
 
 void SENSOR_Task(void)
 {
 	static int i= 0;
+	static uint32_t prevTick= 0;
 
 	POSSENSOR_Task();
 	DIGISENSOR_Task();
@@ -175,72 +176,80 @@ void SENSOR_Task(void)
 	BATTSENSOR_Task();
 	FLOWSENSOR_Task();
 
-	for(; i< SENSOR_ALARM_MAX; i++)
+	if(MGT_GetTick()!= prevTick)
 	{
-		if(true== pAlarm[i].enabled)
+		prevTick= MGT_GetTick();
+
+		for(; i< SENSOR_ALARM_MAX; i++)
 		{
-			if(true== pAlarm[i].isActive)
+			if(true== pAlarm[i].enabled)
 			{
-				if((MGT_GetTick()- pAlarm[i].autoClearTimestamp)>= pAlarm[i].autoClearPeriod)
+				if(true== pAlarm[i].isActive)
 				{
-					SENSOR_ClearValue(i);
-					pAlarm[i].isActive= false;/*auto clear*/
-					pAlarm[i].autoClearTimestamp= 0;
-				}
-			}
-
-			switch(pAlarm[i].thresholdType)
-			{
-				case SENSOR_ALARM_THRESHOLD_ABOVE:
-					pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)> pAlarm[i].threshold)? true: false;
-					break;
-
-				case SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL:
-					pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)>= pAlarm[i].threshold)? true: false;
-					break;
-
-				case SENSOR_ALARM_THRESHOLD_UNDER:
-					pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)< pAlarm[i].threshold)? true: false;
-					break;
-
-				case SENSOR_ALARM_THRESHOLD_UNDER_AND_EQUAL:
-					pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)<= pAlarm[i].threshold)? true: false;
-					break;
-
-				default:
-					break;
-			}
-
-			if(true== pAlarm[i].isArmed)
-			{
-				if(0== pAlarm[i].samplingTimestamp)/*sensor alarm had just armed*/
-				{
-					pAlarm[i].samplingTimestamp= MGT_GetTick();/*start sampling*/
+					if((MGT_GetTick()- pAlarm[i].autoClearTimestamp)>= pAlarm[i].autoClearPeriod)
+					{
+						SENSOR_ClearValue(i);
+						pAlarm[i].isActive= false;/*auto clear*/
+						pAlarm[i].autoClearTimestamp= 0;
+					}
 				}
 
-				if((MGT_GetTick()- pAlarm[i].samplingTimestamp)>= pAlarm[i].samplingPeriod)
+				switch(pAlarm[i].thresholdType)
 				{
-					pAlarm[i].isActive= true;
+					case SENSOR_ALARM_THRESHOLD_ABOVE:
+						pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)> pAlarm[i].threshold)? true: false;
+						break;
+
+					case SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL:
+						pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)>= pAlarm[i].threshold)? true: false;
+						break;
+
+					case SENSOR_ALARM_THRESHOLD_UNDER:
+						pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)< pAlarm[i].threshold)? true: false;
+						break;
+
+					case SENSOR_ALARM_THRESHOLD_UNDER_AND_EQUAL:
+						pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)<= pAlarm[i].threshold)? true: false;
+						break;
+
+					default:
+						break;
+				}
+
+				if(true== pAlarm[i].isArmed)
+				{
+					if(0== pAlarm[i].samplingTimestamp)/*sensor alarm had just armed*/
+					{
+						pAlarm[i].samplingTimestamp= MGT_GetTick();/*start sampling*/
+					}
+
+					if((MGT_GetTick()- pAlarm[i].samplingTimestamp)>= pAlarm[i].samplingPeriod)
+					{
+						pAlarm[i].isActive= true;
+						pAlarm[i].samplingTimestamp= 0;
+					}
+				}
+
+				/*TODO: start: investigate, when this potion is running fast(1ms), fwupdate somehow failed*/
+				if(false== pAlarm[i].isArmed)
+				{
+					DBG_Print("false== pAlarm[i].isArmed, i= %d.\r\n", i);
 					pAlarm[i].samplingTimestamp= 0;
 				}
-			}
+				/*end*/
 
-			if(false== pAlarm[i].isArmed)
-			{
-				pAlarm[i].samplingTimestamp= 0;
+				if((true== pAlarm[i].isActive)&& (0== pAlarm[i].autoClearTimestamp))/*Alarm had just being raised after sampling time elapsed*/
+				{
+					pAlarm[i].autoClearTimestamp= MGT_GetTick();/*start auto clear mechanism*/
+				}
 			}
-
-			if((true== pAlarm[i].isActive)&& (0== pAlarm[i].autoClearTimestamp))/*Alarm had just being raised after sampling time elapsed*/
-			{
-				pAlarm[i].autoClearTimestamp= MGT_GetTick();/*start auto clear mechanism*/
-			}
+			break;
 		}
-		break;
-	}
 
-	if(i== SENSOR_ALARM_MAX)
-	{
-		i= 0;
+		if(i== SENSOR_ALARM_MAX)
+		{
+			i= 0;
+		}
 	}
 
 //

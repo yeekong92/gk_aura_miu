@@ -39,7 +39,7 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 			__DIAG__(DCODE_JUMPING_TO_OTHER_BANK);
 
 //	        uint32_t _msp = *((__IO uint32_t *)programStartAddress);/*first 4 bytes of the image will contain the new stack pointer.*/
-//	        uint32_t _resetHandlerAddress= (__IO uint32_t *)(programStartAddress + 4);/*offset by four to get past the stack pointer.*/
+//	        uint32_t _resetHandlerAddress= *(__IO uint32_t *)(programStartAddress + 4);/*offset by four to get past the stack pointer.*/
 //	    	void (*Jump)(void)= (void*)_resetHandlerAddress;
 //
 //	        //SysTick->CTRL = 0;
@@ -62,25 +62,18 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 //	        /*3. Do the jump*/
 //	        Jump();
 
-			  typedef void(*pMainApp)(void);
-			  pMainApp mainApplication;
+			typedef void(*pMainApp)(void);
+			pMainApp mainApplication;
+			uint32_t mainAppAddr =  (uint32_t)programStartAddress;
+			uint32_t mainAppStack = (uint32_t)*((uint32_t*)mainAppAddr);
+			mainApplication = (pMainApp)*(uint32_t*)(mainAppAddr + 4); // Corrected!!!
 
-			  uint32_t mainAppAddr =  (uint32_t)programStartAddress;
-			  uint32_t mainAppStack = (uint32_t)*((uint32_t*)mainAppAddr);
-			  mainApplication = (pMainApp)*(uint32_t*)(mainAppAddr + 4); // Corrected!!!
+			__disable_irq();
+			__set_MSP(mainAppStack);
+			SCB->VTOR = mainAppAddr;
+			__enable_irq();
 
-			  __disable_irq();
-			  __set_MSP(mainAppStack);
-			  SCB->VTOR = mainAppAddr;
-			  __enable_irq();
-
-			  mainApplication();
-	    }
-	    else
-	    {
-	    	/*TODO: remove, this is only temp solution for testing*/
-	    	config.system.programStartAddress= (CFG_PROGRAM_SECTOR_1_ADDR== config.system.programStartAddress)? CFG_PROGRAM_SECTOR_2_ADDR: CFG_PROGRAM_SECTOR_1_ADDR;
-	    	CFG_Store(&config);
+			mainApplication();
 	    }
 	}
 }
@@ -91,7 +84,7 @@ void MGT_PreInit(void)
 	{
 		__DIAG__(DCODE_LOAD_SYS_CFG);
 		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
-	}
+    }
 
 	/* MCU Configuration--------------------------------------------------------*/
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
@@ -136,7 +129,7 @@ void MGT_Task(void)
 	{
 		uint32_t _timestamp= MGT_GetTick();
 
-		//MGTPWR_EnterStopMode2();
+		MGTPWR_EnterStopMode2();
 		if(NULL!= MGTCLK_InitWakeupClock)
 		{
 			MGTCLK_InitWakeupClock();

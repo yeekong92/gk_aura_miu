@@ -18,11 +18,11 @@
 #include "msg.h"
 #include "sls32aia010ms.h"
 #include "lwm2m.h"
+#include "stm32l4xx_it.h"
 
 int main(void)
 {
 	///*for debug*/CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
-
 	DBG_Print("\r\n");
  	MGT_PreInit();
 
@@ -36,24 +36,25 @@ int main(void)
 
 	DBG_Init();
 	NFCTAG_Init();
-	//PULSECNTR_Init(TRACSENS);
-	//PULSECNTR_Start();
-	//SENSOR_Init();
+	PULSECNTR_Init(TRACSENS);
+	PULSECNTR_Start();
+	SENSOR_Init();
 
-	//LOGGER_Init();
-	//LWM2M_Init();//BC66LINK_Init();
+	LOGGER_Init();
+	LWM2M_Init();//BC66LINK_Init();
 
 	//SLS32AIA_Init();
 
 	DBG_Print("Running main at sector %d.\r\n", config.system.rte.currentSector);
+	DBG_Print("SysTick_Handler at  %d, count: %d \r\n", (uint32_t)&SysTick_Handler, HAL_GetTick());
 	while( 3)
 	{
 		DBG_Task();
 		NFCTAG_Task();
-		//PULSECNTR_Task();
-		//SENSOR_Task();
-		//LOGGER_Task();
-		//LWM2M_Task();
+		PULSECNTR_Task();
+		SENSOR_Task();
+		LOGGER_Task();
+		LWM2M_Task();
 		MSG_Task();
 		MGT_Task();
 	}

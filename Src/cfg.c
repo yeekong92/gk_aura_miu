@@ -441,6 +441,7 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 	/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
 	if(0!= (_length% 8))
 	{
+		DBG_Print("CFG_WriteProgram: length error\r\n");
 		return ERROR;
 	}
 
@@ -453,6 +454,7 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 		_writeBuffer+= 8;
 		if(HAL_OK!= _status)
 		{
+			DBG_Print("HAL_FLASH_Program: error, _address: %d\r\n", _address);
 			break;
 		}
 	}
@@ -487,28 +489,32 @@ ErrorStatus CFG_EraseConfigSector(void)
 	return SUCCESS;
 }
 
-ErrorStatus CFG_EraseProgramSector(uint8_t _sectorNo)
+ErrorStatus CFG_EraseProgramSector(uint32_t _sectorStartAddress)
 {
 	FLASH_EraseInitTypeDef _eraseInitStruct;
 	uint32_t _pageError= 0;
-	uint32_t _sectorAddress;
-
-	_sectorAddress= (1== _sectorNo)? CFG_PROGRAM_SECTOR_1_ADDR: CFG_PROGRAM_SECTOR_2_ADDR;
 
 	HAL_FLASH_Unlock();
 	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
 	_eraseInitStruct.TypeErase= FLASH_TYPEERASE_PAGES;
 	_eraseInitStruct.Banks= FLASH_BANK_1;/*only have one bank for stm32l431/433*/
-	_eraseInitStruct.Page= (_sectorAddress- FLASH_BASE)/ FLASH_PAGE_SIZE;
+	_eraseInitStruct.Page= (_sectorStartAddress- FLASH_BASE)/ FLASH_PAGE_SIZE;
 	_eraseInitStruct.NbPages= CFG_PROGRAM_SECTOR_SIZE/ FLASH_PAGE_SIZE;
 
+	DBG_Print("_sectorStartAddress: %d.\r\n", _sectorStartAddress);
+	DBG_Print("_eraseInitStruct.TypeErase: %d.\r\n", _eraseInitStruct.TypeErase);
+	DBG_Print("_eraseInitStruct.Banks: %d.\r\n", _eraseInitStruct.Banks);
+	DBG_Print("_eraseInitStruct.Page: %d.\r\n", _eraseInitStruct.Page);
+	DBG_Print("_eraseInitStruct.NbPages: %d.\r\n", _eraseInitStruct.NbPages);
 	if(HAL_OK!= HAL_FLASHEx_Erase(&_eraseInitStruct, &_pageError))
 	{
+		DBG_Print("HAL_FLASHEx_Erase Error.\r\n");
 		HAL_FLASH_Lock();
 		return ERROR;
 	}
 
 	HAL_FLASH_Lock();
+	DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
 	return SUCCESS;
 }
 
@@ -623,18 +629,13 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	sprintf(_cfg->info.fwVersion, "%s.%s.%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA);
 	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
-	if((((uint32_t)&main)>= CFG_PROGRAM_SECTOR_1_ADDR)&& (((uint32_t)&main)< (CFG_PROGRAM_SECTOR_1_ADDR+ CFG_PROGRAM_SECTOR_SIZE)))
-	{
-		config.system.rte.currentSector= 1;
-	}
-	else if((((uint32_t)&main)>= CFG_PROGRAM_SECTOR_2_ADDR)&& (((uint32_t)&main)< (CFG_PROGRAM_SECTOR_2_ADDR+ CFG_PROGRAM_SECTOR_SIZE)))
-	{
-		config.system.rte.currentSector= 2;
-	}
-	else
-	{
-		config.system.rte.currentSector= 0;/*unknown*/
-	}
+#if BANK_NUMBER== 2
+	config.system.rte.currentSector= 2;
+	config.system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
+#else
+	config.system.rte.currentSector= 1;
+	config.system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
+#endif
 
 	return _status;
 }

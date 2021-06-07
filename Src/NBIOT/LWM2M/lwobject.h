@@ -10,11 +10,13 @@
 
 #include "main.h"
 #include "lwm2m.h"
+#include "cbor.h"
 
 #define LWOBJ_CFG_MAX_RESOURCE_COUNT						LWM2M_CFG_MAX_RESOURCE_COUNT/*in bc66 datahsheet max resource is 14, but we need 15. just try and error*/
 #define LWOBJ_CFG_SEW_READINGS_HISTORY_PAYLOAD_SIZE 		256
-#define LWOBJ_CFG_SEW_READINGS_LATEST_PAYLOAD_SIZE 		256
+#define LWOBJ_CFG_SEW_READINGS_LATEST_PAYLOAD_SIZE 			256
 #define LWOBJ_CFG_SEW_EVENT_LATEST_PAYLOAD_SIZE 			256
+#define LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE					(96* 10)
 
 typedef enum
 {
@@ -161,6 +163,8 @@ typedef struct
 	/*TODO: below fields are specifically for sewc alarm object housekeeping. Do a union separation if needed*/
 	uint32_t eventCount;
 	uint32_t maxEventTimestamp;
+	cbor_stream_t cborStream;
+	uint8_t buffer[LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE];
 }LWOBJ_Obj_t;
 
 //typedef struct

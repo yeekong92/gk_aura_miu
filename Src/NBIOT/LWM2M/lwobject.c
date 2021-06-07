@@ -170,6 +170,31 @@ LWOBJ_ValueType_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId
 
 void LWOBJ_Init(void)
 {
+	for(int i= 0; i< LWOBJ_OBJ_NAME_MAX; i++)
+	{
+		switch(config.nbiot.lwm2m.lwObj[i].type)
+		{
+			case LWOBJ_TYPE_IPSO:
+				break;
+
+			case LWOBJ_TYPE_SEW_READING:
+				break;
+
+			case LWOBJ_TYPE_SEW_EVENT:
+				{
+					uint8_t _buffer[]= base_ptr->var.payload.buffer;
+					uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
+					// First character of the payload buffer is a binary constant value of 2
+					config.nbiot.lwm2m.lwObj[i].buffer= 2; // 2 == Represents OMA-LwM2M CBOR format
+					// CBOR content in payload starts after the first 8bit byte
+					_buffer++;
+					_size--;
+					cbor_init(&(config.nbiot.lwm2m.lwObj[i].cborStream), _buffer, _size);
+				}
+				break;
+
+		}
+	}
 }
 
 void LWOBJ_IPSO_Task(LWOBJ_Obj_t *pLwObj)
@@ -351,6 +376,17 @@ void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 			}
 
 			/*construct payload*/
+			/*
+
+			event_and_alarm_base_Latest_Payload_get_for_object_instance
+				-event_and_alarm_base_Latest_Payload_get
+					-event_and_alarm_base_logger_generate_payload
+						<generate payload if logger not empty>
+						-event_and_alarm_base_payload_head
+						-event_and_alarm_base_payload_alarm_current_state_generate
+						-event_and_alarm_base_payload_footer
+						<else reset logger>
+			*/
 		}
 	}
 }
