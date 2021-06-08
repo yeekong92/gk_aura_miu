@@ -182,11 +182,10 @@ void LWOBJ_Init(void)
 
 			case LWOBJ_TYPE_SEW_EVENT:
 				{
-					uint8_t _buffer[]= base_ptr->var.payload.buffer;
+					uint8_t *_buffer= config.nbiot.lwm2m.lwObj[i].buffer;
 					uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
-					// First character of the payload buffer is a binary constant value of 2
-					config.nbiot.lwm2m.lwObj[i].buffer= 2; // 2 == Represents OMA-LwM2M CBOR format
-					// CBOR content in payload starts after the first 8bit byte
+
+					_buffer[0]= 2;//First character of the payload buffer is a binary constant value of 2(Represents OMA-LwM2M CBOR format)
 					_buffer++;
 					_size--;
 					cbor_init(&(config.nbiot.lwm2m.lwObj[i].cborStream), _buffer, _size);

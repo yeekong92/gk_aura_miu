@@ -51,6 +51,12 @@ float SENSOR_GetValue(SENSOR_t _sensorType)
 		case SENSOR_AVECURRENT:
 			_value= BATTSENSOR_GetAvgCurrent();
 			break;
+		case SENSOR_VCELL:
+			_value= BATTSENSOR_GetVCell();
+			break;
+		case SENSOR_VCELLAVG:
+			_value= BATTSENSOR_GetAvgVCell();
+			break;
 		case SENSOR_POSITION_X:
 			_value= POSSENSOR_X_Get();
 			break;
@@ -252,7 +258,7 @@ void SENSOR_Task(void)
 		}
 	}
 
-//
+
 //	if(true== MGT_IsAwake(Sensor_TaskId))
 //	{
 //		uint16_t _x, _y, _z;

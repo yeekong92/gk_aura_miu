@@ -22,6 +22,14 @@ __IO static LOGGER_Transaction_t eLoggerTrx;
 __IO static char pucValueBuffer[512];
 __IO static LWM2M_LWM2M_Request_t eRequest;
 
+static bool bIsRegistered= false;
+
+/*temp*/
+
+bool LWM2M_IsRegistered(void)
+{
+	return bIsRegistered;
+}
 
 void LWM2M_FillValues(LWOBJ_Resource_t *_resource, char *_buffer, uint16_t *_len)
 {
@@ -315,7 +323,6 @@ void LWM2M_Init(void)
 
 void LWM2M_Task(void)
 {
-	static bool _isRegistered= false;
 	static bool _isIpso= true;
 	static uint8_t _ipsoObjAddedCount= 0;
 	static uint8_t _lwObjAddedCount= 0;
@@ -332,7 +339,7 @@ void LWM2M_Task(void)
 		eBc66Trx.transactionCompleted= false;
 		if((BC66LINK_LWM2M_REGISTER== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
 		{
-			_isRegistered= true;
+			bIsRegistered= true;
 		}
 		else if((BC66LINK_LWM2M_ADD_OBJECT== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
 		{
@@ -378,7 +385,7 @@ void LWM2M_Task(void)
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
-	else if(false== _isRegistered)
+	else if(false== bIsRegistered)
 	{
 		eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
 		eBc66Trx.lwm2m.Register.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;

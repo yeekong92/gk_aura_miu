@@ -24,6 +24,7 @@
 #define INFO_WRITE_TAG					0x10/*TLV1|TLV2|...*/
 #define INFO_READ_TAG					0x11/*TLV1|TLV2|...*/
 #define CMD_TAG							0x20
+#define EXT_TAG							0x30
 
 #define FLASH_INIT_TAG					0x00
 #define FLASH_WRITE_TAG					0x01/*|uint32_t ADDR|128 uint8_t Data|*/
@@ -107,6 +108,9 @@
 #define CMD_SENSORS_MEMS_TAG			0x90
 #define CMD_DIAGNOSTIC_CONFIG_TAG		0xB0
 #define CMD_KEY_TAG						0xC0
+
+//new command starts here
+#define EXT_TAG_SENSOR_VALUES			0x00
 
 #define WMBUS_REQ_LOG_TAG			0x72
 

@@ -11,6 +11,7 @@
 static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
 static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
 static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
+static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
 
 __IO static MSG_t	eMsgQueue[MSG_MAX_MSG_ARRAY];
 __IO static uint16_t 	ubMsgIndex= 0;
@@ -114,6 +115,10 @@ void MSG_Task(void)
 
 			case CMD_TAG:
 				//_status= MSG_CMD_ProcessTlvs(&_reqPtr[MSG_VALUE], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
+				break;
+
+			case EXT_TAG:
+				_status= MSG_ProcessTlvs(&_reqPtr[MSG_VALUE], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
 				break;
 
 			default:
@@ -636,6 +641,67 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 		else
 		{
 			break;/*error detected, soko madei neh - keluar loop */
+		}
+	}
+
+	*_respTLVsBufferLen= _respTlvsIndex;
+	return _status;
+}
+
+static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen)
+{
+	TLV_Typedef  _tlv;
+	TLV_Typedef  _respTlv;
+	uint16_t 	 _tlvsIndex= 0;
+	uint16_t     _respTlvsIndex= 0;
+	ErrorStatus  _status= SUCCESS;
+	char 		 *_stringLoc= NULL;
+
+	while(_tlvsIndex< _TLVsBufferLen)
+	{
+		_tlv.tag= 		(_TLVsBuffer+ _tlvsIndex)[0];
+		_tlv.len= 		(_TLVsBuffer+ _tlvsIndex)[1];
+		_tlv.value=		(_TLVsBuffer+ _tlvsIndex)+ 2;
+		_respTlv.tag= 	 (_respTLVsBuffer+ _respTlvsIndex)[0]= _tlv.tag;
+		_respTlv.len= 	 (_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
+		_respTlv.value= (_respTLVsBuffer+ _respTlvsIndex)+ 2;
+
+		_stringLoc= NULL;
+		switch(_tlv.tag)
+		{
+			case EXT_TAG_SENSOR_VALUES:
+				for(int i= 0; i< SENSOR_MAX; i++)
+				{
+					float _value= SENSOR_GetValue(i);
+					memcpy(_respTlv.value+ (i* 4), (uint8_t *)&_value, 4);
+				}
+				_respTlv.len= (4* SENSOR_MAX);
+
+				/*temp for board testing*/
+				_respTlv.value[_respTlv.len++]= LWM2M_IsRegistered();
+				break;
+			default:
+				_status= ERROR;
+				break;
+		}
+
+		if(ERROR!= _status)
+		{
+			_tlvsIndex+= (1+ 1+ _tlv.len);/*increment TLV buffer index*/
+			if(NULL!= _stringLoc)/*there is a string response that need to be copied*/
+			{
+				_respTlv.len= (uint8_t)strlen(_stringLoc);
+				memcpy(_respTlv.value, _stringLoc, _respTlv.len);
+			}
+			if(0!= _respTlv.len)/*we have response*/
+			{
+				(_respTLVsBuffer+ _respTlvsIndex)[1]= _respTlv.len;/*copy the len into our response TLV buffer*/
+				_respTlvsIndex+= (1+ 1+ _respTlv.len);/*increment resp TLV buffer index*/
+			}
+		}
+		else
+		{
+			break;/*error detected, soko madei neiiiii*/
 		}
 	}
 

@@ -126,7 +126,7 @@ Config_t config= {
 		//.nbiot.lwm2m.serverIP= "demo.gkmetering.com",
 		//.nbiot.lwm2m.port= 5993,
 		.nbiot.lwm2m.endpointName= "mud_urn:imei:867997030045602",
-		.nbiot.lwm2m.lifetime= 180,//3600,
+		.nbiot.lwm2m.lifetime= 3600,
 		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE,
 		.nbiot.lwm2m.pskId= "mud_urn:imei:867997030045602",
 		.nbiot.lwm2m.psk= "30313233343536373839",
@@ -305,6 +305,11 @@ Config_t config= {
 		.sensors.alarm[SENSOR_ALARM_PIPE_EMPTY].sensor= SENSOR_PIPE_FLOWRATE,
 		.sensors.alarm[SENSOR_ALARM_PIPE_LEAK].sensor= SENSOR_PIPE_SLOWFLOWRATE,
 		.sensors.alarm[SENSOR_ALARM_PIPE_BACKFLOW].sensor= SENSOR_PIPE_BACKFLOW,
+
+		.sensors.battery.RSense= 0.1,/*in ohm*/
+		.sensors.battery.designCapacity= 19.0,/*in Ah*/
+		//.sensors.lowThreshold=
+		//.sensors.lowDebounce=
 
 		.sensors.minADCSensorsBackOffPeriod= 30000,
 };
