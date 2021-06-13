@@ -1250,15 +1250,22 @@ void BC66LINK_COAP_Create(void *_param)
 						);
 			}
 			else
-			{
-				sprintf((char *)pucBuffer, "AT"
-						"+QCOAPCREATE="
-						"%d,"/*localport*/
-						"%d,"/*mode*/
-						"\r\n",
-						_trx->coap.Create.port,
-						_trx->coap.Create.mode
-						);
+			{		sprintf((char *)pucBuffer, "AT"
+					"+QCOAPCREATE=?"
+					"\r\n",
+					_trx->coap.Create.port,
+					_trx->coap.Create.mode,
+					_trx->coap.Create.pskId,
+					_trx->coap.Create.psk
+					);
+//				sprintf((char *)pucBuffer, "AT"
+//						"+QCOAPCREATE="
+//						"%d,"/*localport*/
+//						"%d"/*mode*/
+//						"\r\n",
+//						_trx->coap.Create.port,
+//						_trx->coap.Create.mode
+//						);
 			}
 
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);

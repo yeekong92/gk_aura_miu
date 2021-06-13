@@ -229,13 +229,18 @@ typedef struct __attribute__((aligned(8)))
 	struct
 	{
 		bool enabled;
-
+		uint16_t localPort;
+		uint8_t serverIP[150];/*max 150 bytes*/
+		uint16_t serverPort;
+		char serverURI[35+ 1];
+		BC66LINK_COAP_Encryption_Mode_t mode;
+		uint8_t pskId[150];/*max 150 bytes*/
+		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
 	}gkcoap;
 
 	struct
 	{
 		bool enabled;
-
 	}dlms;
 
 	struct

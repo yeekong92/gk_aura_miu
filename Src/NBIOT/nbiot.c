@@ -7,13 +7,14 @@
 
 #include "common.h"
 #include "nbiot.h"
-#include "bc66link.h"
+#include "lwm2m.h"
+#include "gkcoap.h"
 
 void NBIOT_Init(void)
 {
 	if(true== config.nbiot.lwm2m.enabled)
 	{
-		NBLWM2M_Init();
+		LWM2M_Init();
 	}
 
 	if(true== config.nbiot.gkcoap.enabled)
@@ -22,11 +23,11 @@ void NBIOT_Init(void)
 	}
 }
 
-void NBIOT_Task(coid)
+void NBIOT_Task(void)
 {
 	if(true== config.nbiot.lwm2m.enabled)
 	{
-		NBLWM2M_Task();
+		LWM2M_Task();
 	}
 
 	if(true== config.nbiot.gkcoap.enabled)
@@ -37,5 +38,5 @@ void NBIOT_Task(coid)
 
 uint8_t NBIOT_TaskState(void)
 {
-	return (NBLWM2M_TaskState()| GKCOAP_TaskState());
+	return (LWM2M_TaskState()| GKCOAP_TaskState());
 }

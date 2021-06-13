@@ -10,4 +10,8 @@
 
 #include "main.h"
 
+void NBIOT_Init(void);
+void NBIOT_Task(void);
+uint8_t NBIOT_TaskState(void);
+
 #endif /* NBIOT_NBIOT_H_ */

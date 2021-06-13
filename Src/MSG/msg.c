@@ -42,6 +42,7 @@ ErrorStatus MSG_Msg_Enqueue(MSG_t _msg)
 	{
 		eMsgQueue[ubMsgArrayHead]= _msg;
 		ubMsgArrayHead= (ubMsgArrayHead+ 1)% MSG_MAX_MSG_ARRAY;
+		DBG_Print("MSG> ubMsgArrayHead: %d ubMsgArrayTail: %d \r\n", ubMsgArrayHead, ubMsgArrayTail);
 		return SUCCESS;
 	}
 	return ERROR;

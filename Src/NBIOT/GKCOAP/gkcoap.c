@@ -19,6 +19,10 @@ __IO static BC66LINK_Transaction_t eBc66Trx= {
 };
 __IO static LOGGER_Transaction_t eLoggerTrx;
 __IO static char pucBuffer[512];
+__IO static GKCOAP_COAP_Request_t eRequest;
+
+static bool bCoapCreated= false;
+static bool bURISpecified= false;
 
 typedef struct
 {
@@ -37,9 +41,17 @@ GKCOAP_t eNbCoap= {
 		.fotaCount= 0,
 };
 
+const char pcRegPayload[] = "35353535353535353032393030343932040000007FD891836FFAA7C0DD2AC36117E05A9D01E1AE76071E196BCE1D33"
+						"95B390AA55E82A5A8D01B3995EF9F343655FF5E7B300F625AB87465C2FF6ACA42C7DE7EA2E05DFD4430"
+						"A44137BA2FBA899310A723E51403D79F131CBC6BED2E67BD9C2FCD04953718CBCA2939F990BAC513779E461C6F556"
+						"A23233671EDC3290A5B02C85490A6C52A2D13040ECCABA88FB97D53ADA5BA24BA9BE11F64C25F99792C2C71E5E96A"
+						"8B845B6F82A15D4B02DDA43B1A26F0DFE9BBEE9DF2D320750439957D758651AE98601301ECC361BBCA29AE3B298C1CECA73653413F2646616D3E204D5C7";
+
 uint16_t GKCOAP_PopulateRegisterPacket(uint8_t *_payloadBuf)
 {
-	uint32_t _payloadLen= 0;
+	uint32_t _payloadLen= strlen(pcRegPayload)/ 2;
+
+	UTILI_HexStringToBytes(_payloadBuf, pcRegPayload, _payloadLen);
 
 //	memcpy(_payloadBuf+ _payloadLen, config.info.hwVersion, 5);_payloadLen+= 5;
 //	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.info.fwVersion[1]), 5);/*remove v infront*/_payloadLen+= 5;
@@ -99,6 +111,8 @@ uint16_t GKCOAP_PopulateRegisterPacket(uint8_t *_payloadBuf)
 void GKCOAP_Init(void)
 {
 	BC66LINK_Init();
+	BC66LINK_COAP_SetResponseCallback(NULL);
+	BC66LINK_COAP_SetRequestCallback(NULL);
 }
 
 void GKCOAP_Task(void)
@@ -113,6 +127,10 @@ void GKCOAP_Task(void)
 	if(true== eBc66Trx.transactionCompleted)
 	{
 		eBc66Trx.transactionCompleted= false;
+		if((BC66LINK_COAP_CREATE== eBc66Trx.coapType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+		{
+			bCoapCreated= true;
+		}
 	}
 
 	/*Check if we can already transmit or not.*/
@@ -122,10 +140,35 @@ void GKCOAP_Task(void)
 		return;
 	}
 
-	if(false== eNbCoap.registered)
+	if(false== bCoapCreated)
+	{
+		eBc66Trx.coapType= BC66LINK_COAP_CREATE;
+		eBc66Trx.coap.Create.port= config.nbiot.gkcoap.localPort;
+		eBc66Trx.coap.Create.mode= config.nbiot.gkcoap.mode;
+		eBc66Trx.coap.Create.pskId= config.nbiot.gkcoap.pskId;
+		eBc66Trx.coap.Create.psk= config.nbiot.gkcoap.psk;
+
+		BC66LINK_Enqueue(&eBc66Trx);
+	}
+	else if(false== bURISpecified)
+	{
+		eBc66Trx.coapType= BC66LINK_COAP_CONFIG_OPTION;
+		eBc66Trx.coap.ConfigOption.optCount= 1;
+		eBc66Trx.coap.ConfigOption.optName[0]= 11;/*Uri-Path*/
+		eBc66Trx.coap.ConfigOption.optValue[0]= config.nbiot.gkcoap.serverURI;
+
+		BC66LINK_Enqueue(&eBc66Trx);
+	}
+	else if(false== eNbCoap.registered)
 	{
 		uint16_t _len= GKCOAP_PopulateRegisterPacket((uint8_t *)pucBuffer);
-
+		eBc66Trx.coapType= BC66LINK_COAP_SEND;
+		eBc66Trx.coap.Send.type= 0;/*CON*/
+		eBc66Trx.coap.Send.methodRspcode= 2;/*POST*/
+		eBc66Trx.coap.Send.ipAddr= config.nbiot.gkcoap.serverIP;
+		eBc66Trx.coap.Send.port= config.nbiot.gkcoap.serverPort;
+		eBc66Trx.coap.Send.length= _len;
+		eBc66Trx.coap.Send.data= pucBuffer;
 	}
 }
 

@@ -120,6 +120,18 @@ Config_t config= {
 		.nbiot.delayBetweenCSQ= 2,
 		.nbiot.restartDelay= (60* 60),
 
+		.nbiot.gkcoap.enabled= true,
+		.nbiot.gkcoap.localPort= 56830,
+		.nbiot.gkcoap.serverIP= "223.25.247.73",
+		.nbiot.gkcoap.serverPort= 5644,
+		.nbiot.gkcoap.serverURI= "/device",
+		.nbiot.gkcoap.mode= BC66LINK_COAP_ENCRYPTION_NONE,
+		.nbiot.gkcoap.pskId= "",
+		.nbiot.gkcoap.psk= "",
+
+		.nbiot.dlms.enabled= false,
+
+		.nbiot.lwm2m.enabled= true,
 		.nbiot.lwm2m.enableBootstrap= false,
 		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io",
 		.nbiot.lwm2m.port= 5683,

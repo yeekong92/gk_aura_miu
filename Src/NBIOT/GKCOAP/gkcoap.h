@@ -9,5 +9,26 @@
 #define NBIOT_GKCOAP_H_
 
 #include "main.h"
+#include "bc66link.h"
+
+typedef struct
+{
+	BC66LINK_Coap_t coapType;
+	uint32_t messageId;
+	uint32_t objectId;
+	uint32_t instanceId;
+	uint8_t resourceIndex;
+	uint8_t resourceCount;
+	uint32_t resourceIds[LWM2M_CFG_MAX_RESOURCE_COUNT];
+	uint32_t valueType;
+	uint32_t len;
+	uint32_t value;
+	uint32_t index;
+	uint8_t flag;
+}GKCOAP_COAP_Request_t;
+
+void GKCOAP_Init(void);
+void GKCOAP_Task(void);
+uint8_t GKCOAP_TaskState(void);
 
 #endif /* NBIOT_GKCOAP_H_ */
