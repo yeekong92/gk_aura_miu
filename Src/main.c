@@ -62,7 +62,6 @@ int main(void)
 	}
 }
 
-
 void Error_Handler(void)
 {
 }

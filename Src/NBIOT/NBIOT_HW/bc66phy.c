@@ -469,7 +469,7 @@ void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char 
 
 void BC66PHY_ResetJob(void)
 {
-	eBC66Job.state= BC66PHY_STATE_PREPARING;
+	eBC66Job.state= BC66PHY_STATE_IDLE;
 	eBC66Job.status= BC66PHY_STATUS_RESPONSE_ERROR;/*BC66PHY_STATUS_SUCCESS;*/
 }
 

@@ -36,6 +36,7 @@ typedef enum
 	BC66LINK_STATE_ENABLE_CONNECTION_URC,
 	BC66LINK_STATE_SET_TAU_ACTIVETIME,
 	BC66LINK_STATE_SET_PAGING_EDRX,
+	BC66LINK_STATE_SET_SLEEP_MODE,
 	BC66LINK_STATE_SET_FULL_FUNCT,
 	BC66LINK_STATE_WAIT_FULL_FUNCT,
 	BC66LINK_STATE_CHECK_SIM_READY,
@@ -86,6 +87,11 @@ typedef struct
 		bool isAttached;
 		bool resetPending;
 
+		/*quectel flag*/
+		bool bResetExpected;/*we use this to rule out unintended bc66 reset*/
+		bool isConnected;
+		bool inPSM;
+
 		struct
 		{
 			uint8_t actType;
@@ -115,8 +121,7 @@ typedef struct
 		uint8_t QCOAPSEND;
 		struct
 		{
-			bool response;
-			bool request;
+			uint16_t rspCode;
 		}QCOAPURC;
 
 		uint8_t QLWREG;
@@ -518,6 +523,8 @@ bool BC66LINK_NetworkIsDenied(void);
 bool BC66LINK_TransmissionIsReady(void);
 bool BC66LINK_IsInBackOff(void);
 void BC66LINK_SaveContext(void);
+void BC66LINK_HardReset(void);
+void BC66LINK_CancelTransaction(void);
 void BC66LINK_Task(void);
 void BC66LINK_ProcessRequest(void);
 void BC66LINK_LWM2M_Register(void *_param);

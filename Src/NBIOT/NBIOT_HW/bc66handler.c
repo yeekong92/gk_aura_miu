@@ -21,7 +21,12 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 		{
 			_URCMsg= BC66PHY_URCMsg_Peek();
 
-			if(NULL!= strstr(_URCMsg, "+CGSN:"))
+			if(NULL!= strstr(_URCMsg, "+CSQ:"))//+CSQ: 28,99
+			{
+				char *_token= strtok(_URCMsg+ strlen("+CSQ:"), ",");
+				_sBC66Link->status.rssi = atoi(_token);
+			}
+			else if(NULL!= strstr(_URCMsg, "+CGSN:"))
 			{
 				char *_token= _URCMsg+ strlen("+CGSN:");
 				uint8_t _len= strlen(_token   );
@@ -125,15 +130,21 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				_sBC66Link->status.cmeErrorReceived= true;/*513 module not registered*/
 				_sBC66Link->status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEERROR:"));
 			}
+			else if(NULL!= strstr(_URCMsg, "+CSCON:"))
+			{
+				_sBC66Link->status.isConnected= (atoi(_URCMsg+ strlen("+CSCON:"))== 0)? false: true;
+			}
 			else if(NULL!= strstr(_URCMsg, "+QNBIOTEVENT:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QNBIOTEVENT:"), ",");
 				if(0== strcmp(_token, "ENTERPSM"))
 				{
+					_sBC66Link->status.inPSM= true;
 					BC66PHY_Power_EnterPSM();
 				}
 				else if(0== strcmp(_token, "EXITPSM"))
 				{
+					_sBC66Link->status.inPSM= false;
 					BC66PHY_Power_ExitPSM();
 				}
 			}
@@ -153,6 +164,8 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_response.messageId= atoi(strtok(NULL, ","));
 					_response.len= atoi(strtok(NULL, ","));
 					_response.data= strtok(NULL, ",");
+
+					_sBC66Link->urc.QCOAPURC.rspCode= (atoi(strtok(_response.rspCode, "."))* 100)+ atoi(strtok(NULL, ","));
 
 					if(NULL!= _sBC66Link->coapCallback.Response)
 					{
@@ -184,6 +197,11 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					BC66LINK_COAP_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));
+
+					if(NULL!= _sBC66Link->coapCallback.Recovery)
+					{
+						_sBC66Link->coapCallback.Recovery((void *) (&_recovery));
+					}
 				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+QLWREG:"))
@@ -297,27 +315,24 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 
 void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 {
-	if((true== _sBC66Link->status.ufotas01Received)&& (false== _sBC66Link->status.isWaitingForUfotas01))/*uninteded sara-n2 reset*/
+	if(0!= BC66PHY_ReplyMsg_Depth())
 	{
-		if(true== _sBC66Link->status.resetPending)
+		if(NULL!= strstr(BC66PHY_ReplyMsg_Peek(), "RDY"))/*The only bc66 Reset message that we recognize at baudrate 9600*/
 		{
-			_sBC66Link->status.resetPending= false;
-		}
-		else
-		{
-			//config.diagnostic.nbiotSelfResetCount++;
-		}
+			if(false== _sBC66Link->status.bResetExpected)
+			{
+				DBG_Print("BC66HANDLER_Reset triggered.\r\n");
+				/*Unintended reset occur*/
+				while(true== BC66PHY_IsTxInProgress())
+				{
 
-//		if((0!= MSG_Msg_Depth())&& (Nbiot_TaskId== MSG_Msg_TaskId_Peek()))
-//		{
-//			(void)MSG_Msg_Dequeue();/*consume message; but no process to indicate failure*/
-//		}
-		while(true== BC66PHY_IsTxInProgress())
-		{
-
+				}
+				BC66LINK_CancelTransaction();
+				BC66LINK_SaveContext();/*save previous tx/rx time*/
+				_sBC66Link->state= BC66LINK_STATE_RESET;
+				BC66PHY_ResetJob();
+				BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
+			}
 		}
-		BC66LINK_SaveContext();/*save previous tx/rx time*/
-		_sBC66Link->state= BC66LINK_STATE_RESET;
-		BC66PHY_ResetJob();
 	}
 }

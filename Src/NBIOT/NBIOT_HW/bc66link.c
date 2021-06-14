@@ -159,6 +159,10 @@ void BC66LINK_StatusInit(void)
 {
 	/*enable is init one time only when declared.*///sBC66Link.enable= false;
 	sBC66Link.state= BC66LINK_STATE_RESET;
+
+	sBC66Link.status.bResetExpected= false;/*we use this to rule out unintended bc66 reset*/
+	sBC66Link.status.isConnected= false;
+	sBC66Link.status.inPSM= false;
 //	sBC66Link.status.ufotas01Received= false;
 //	sBC66Link.status.isWaitingForUfotas01= false;
 //	sBC66Link.status.cgpaddrCnt= 0;
@@ -252,6 +256,7 @@ bool BC66LINK_NetworkIsRegistered(void)
 				|| (BC66LINK_NETWORK_REGISTERED_AS_ROAMING== sBC66Link.status.cereg.regStatus)
 			)
 			&&(true== BC66LINK_NetworkIsAvailable())
+			//&&(true== sBC66Link.status.isConnected)
 			)? true: false;
 }
 
@@ -281,6 +286,27 @@ void BC66LINK_SaveContext(void)
 
 }
 
+void BC66LINK_HardReset(void)
+{
+	BC66PHY_Reset();
+}
+
+void BC66LINK_CancelTransaction(void)
+{
+    if(true== eCurrentTrx->transactionInProgress)
+    {
+    	eCurrentTrx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+    	eCurrentTrx->transactionInProgress= false;
+    	eCurrentTrx->transactionCompleted= true;
+		if(NULL!= eCurrentTrx->TransactionCompletedCb)
+		{
+			eCurrentTrx->TransactionCompletedCb();
+		}
+		eCurrentTrx= &eNoTrx;
+		sBC66Link.state= BC66LINK_STATE_WAIT_FOR_REQUEST;
+    }
+}
+
 void BC66LINK_Task(void)
 {
 	static uint32_t _baudrateToSet= BC66LINK_CFG_DFT_BAUDRATE;
@@ -304,6 +330,7 @@ void BC66LINK_Task(void)
 			BC66PHY_PowerUp();
 			BC66PHY_Power_EnterPSM();/*turn of dc-dc converter*/
 			BC66PHY_Reset();
+			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
 			MGT_Delay(500);/*ignore startup message cos it might be in different baudrate*/
 			//BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			sBC66Link.state= BC66LINK_STATE_SET_BAUDRATE;
@@ -311,6 +338,7 @@ void BC66LINK_Task(void)
 
 		case BC66LINK_STATE_SET_BAUDRATE:
 			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
+			sBC66Link.status.bResetExpected= false;
 			if(9600== _baudrateToSet)
 			{
 				BC66PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 2, 1);
@@ -383,6 +411,7 @@ void BC66LINK_Task(void)
 		case BC66LINK_STATE_SOFT_RESET:
 			BC66PHY_TxRxJob("AT+QRST=1\r\n", 1, rx_reset, 5, 2);/*reset*/
 			sBC66Link.state= BC66LINK_STATE_WAIT_SOFT_RESET;
+			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
 			break;
 
 		case BC66LINK_STATE_WAIT_SOFT_RESET:
@@ -392,6 +421,7 @@ void BC66LINK_Task(void)
 
 		case BC66LINK_STATE_DISABLE_ECHO_2:
 			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
+			sBC66Link.status.bResetExpected= false;
 			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
 			sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING_2;
 			break;
@@ -457,6 +487,16 @@ void BC66LINK_Task(void)
 
 				BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			}
+			sBC66Link.state= BC66LINK_STATE_SET_SLEEP_MODE;
+			break;
+
+		case BC66LINK_STATE_SET_SLEEP_MODE:
+			/*
+			 * 	0 Disable sleep mode
+				1 Enable light sleep and deep sleep, wakeup by PSM_EINT (falling edge)
+				2 Enable light sleep only, wakeup by the Main UART
+			 */
+			BC66PHY_TxRxJob("AT+QSCLK=1\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.state= BC66LINK_STATE_SET_FULL_FUNCT;
 			break;
 
@@ -554,7 +594,27 @@ void BC66LINK_Task(void)
 					/*network is still ok, no need to do anything, just wait for request*/
 				    if(0!= BC66LINK_QueueDepth())/*transaction queued by other task*/
 				    {
-				    	BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+						if(true== sBC66Link.status.inPSM)
+						{
+							/*In deep sleep, wakeup using PSM_EINT pin and immediate AT command.*/
+							DBG_Print("Exiting PSM\r\n");
+							BC66PHY_ExitPSM();
+							BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
+							sBC66Link.status.inPSM= false;
+							break;
+						}
+						else
+						{
+							if(false== sBC66Link.status.isConnected)
+							{
+								/*In light sleep, wakeup using AT command.*/
+								BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
+							}
+							else
+							{
+						    	BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+							}
+						}
 				    	sBC66Link.state= BC66LINK_STATE_PROCESS_REQUEST;
 				    }
 					break;
@@ -1057,6 +1117,7 @@ void BC66LINK_COAP_Send(void *_param)
 			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
 
 			sBC66Link.urc.QCOAPSEND= 0xFF;
+			sBC66Link.urc.QCOAPURC.rspCode= 0xFFFF;
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
@@ -1064,9 +1125,18 @@ void BC66LINK_COAP_Send(void *_param)
 		case 2:
 
 		case 3:
-			if(0== sBC66Link.urc.QCOAPSEND)/*lwm2m successfully registered*/
+			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rspCode))/*lwm2m successfully registered*/
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rspCode)))/*lwm2m successfully registered*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
