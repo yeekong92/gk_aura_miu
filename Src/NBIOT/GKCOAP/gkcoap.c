@@ -21,12 +21,15 @@ __IO static LOGGER_Transaction_t eLoggerTrx;
 __IO static char pucBuffer[512];
 __IO static GKCOAP_COAP_Request_t eRequest;
 
-static bool bCoapCreated= false;
-static bool bURISpecified= false;
+static bool bCoapCreateDone= false;
+static bool bCoapConfigOptionDone= false;
 
 typedef struct
 {
+	uint8_t sendStatus;/*0= success, 1= failed, 0xFF= pending*/
+	uint8_t responseStatus;/*0= success, 1= failed, 0xFF= pending*/
 	bool registered;
+	bool registerError;
 	bool reportingIsDue;
 	bool fotaRequested;
 	bool fotaOnGoing;
@@ -35,11 +38,25 @@ typedef struct
 
 GKCOAP_t eNbCoap= {
 		.registered= false,
+		.registerError= false,
 		.reportingIsDue= false,
 		.fotaRequested= false,
 		.fotaOnGoing= false,
 		.fotaCount= 0,
 };
+
+static void GKCOAP_SetTimeout(uint32_t _miliseconds)
+{
+	if(0!= _miliseconds)
+	{
+		MGT_Sleep(Nbiot_GKCOAP_TaskId, _miliseconds);
+	}
+}
+
+static bool GKCOAP_IsTimeout(void)
+{
+	return (true== MGT_IsAwake(Nbiot_GKCOAP_TaskId));
+}
 
 const char pcRegPayload[] = "35353535353535353032393030343932040000007FD891836FFAA7C0DD2AC36117E05A9D01E1AE76071E196BCE1D33"
 						"95B390AA55E82A5A8D01B3995EF9F343655FF5E7B300F625AB87465C2FF6ACA42C7DE7EA2E05DFD4430"
@@ -108,11 +125,89 @@ uint16_t GKCOAP_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	return _payloadLen;
 }
 
+void GKCOAP_Response(void *_param)
+{
+	BC66LINK_COAP_Response_t *_response= (BC66LINK_COAP_Response_t *)_param;
+
+	eNbCoap.responseStatus= 0;
+}
+
+void GKCOAP_Request(void *_param)
+{
+	BC66LINK_COAP_Request_t *_request= (BC66LINK_COAP_Request_t *)_param;
+}
+
+void GKCOAP_Recovery(void *_param)
+{
+	BC66LINK_COAP_Recovery_t *_recovery= (BC66LINK_COAP_Recovery_t *)_param;
+	if(1== _recovery->state)/*fail, need to re-create using AT+QCOAPCREATE after failure*/
+	{
+		bCoapCreateDone= false;
+		bCoapConfigOptionDone= false;
+		DBG_Print("GKCOAP Recovery triggered.\r\n");
+	}
+}
+
+void GKCOAP_App_Register(void)
+{
+	static uint8_t _state= 0;
+
+	switch(_state)
+	{
+		case 0:
+			{
+				uint16_t _len= GKCOAP_PopulateRegisterPacket((uint8_t *)pucBuffer);
+				eBc66Trx.coapType= BC66LINK_COAP_SEND;
+				eBc66Trx.coap.Send.type= 0;/*CON*/
+				eBc66Trx.coap.Send.methodRspcode= 2;/*POST*/
+				eBc66Trx.coap.Send.ipAddr= config.nbiot.gkcoap.serverIP;
+				eBc66Trx.coap.Send.port= config.nbiot.gkcoap.serverPort;
+				eBc66Trx.coap.Send.length= _len;
+				eBc66Trx.coap.Send.data= (char *)pucBuffer;
+
+				BC66LINK_Enqueue(&eBc66Trx);
+
+				GKCOAP_SetTimeout(config.nbiot.gkcoap.transactionTimeoutMs);
+				eNbCoap.sendStatus= 0xFF;/*pending*/
+				eNbCoap.responseStatus= 0xFF;/*pending*/
+				_state= 1;
+			}
+			break;
+		case 1:
+			if(0== eNbCoap.sendStatus)
+			{
+				_state= 2;
+			}
+			else if((1== eNbCoap.sendStatus)|| (true== GKCOAP_IsTimeout()))
+			{
+				_state= 3;
+				DBG_Print("GKCOAP Register Send Error.\r\n");
+			}
+			break;
+		case 2:
+			if(0== eNbCoap.responseStatus)
+			{
+				_state= 3;
+				DBG_Print("GKCOAP Register Success.\r\n");
+			}
+			else if((1== eNbCoap.responseStatus)|| (true== GKCOAP_IsTimeout()))
+			{
+				_state= 3;
+				DBG_Print("GKCOAP Register Response Error.\r\n");
+			}
+			break;
+		case 3:/*backoff*/
+		default:
+			break;
+	}
+}
+
 void GKCOAP_Init(void)
 {
 	BC66LINK_Init();
-	BC66LINK_COAP_SetResponseCallback(NULL);
-	BC66LINK_COAP_SetRequestCallback(NULL);
+	BC66LINK_COAP_SetResponseCallback(GKCOAP_Response);
+	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
+	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 }
 
 void GKCOAP_Task(void)
@@ -127,9 +222,39 @@ void GKCOAP_Task(void)
 	if(true== eBc66Trx.transactionCompleted)
 	{
 		eBc66Trx.transactionCompleted= false;
-		if((BC66LINK_COAP_CREATE== eBc66Trx.coapType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+
 		{
-			bCoapCreated= true;
+			switch(eBc66Trx.coapType)
+			{
+				case BC66LINK_COAP_CREATE:
+					if(BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)
+					{
+						bCoapCreateDone= true;
+					}
+					break;
+
+				case BC66LINK_COAP_CONFIG_OPTION:
+					if(BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)
+					{
+						bCoapConfigOptionDone= true;
+					}
+					break;
+
+				case BC66LINK_COAP_SEND:
+					if(BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)
+					{
+						eNbCoap.sendStatus= 0;
+					}
+					else
+					{
+						eNbCoap.sendStatus= 1;
+					}
+					break;
+
+				default:
+					break;
+
+			}
 		}
 	}
 
@@ -140,7 +265,7 @@ void GKCOAP_Task(void)
 		return;
 	}
 
-	if(false== bCoapCreated)
+	if(false== bCoapCreateDone)
 	{
 		eBc66Trx.coapType= BC66LINK_COAP_CREATE;
 		eBc66Trx.coap.Create.port= config.nbiot.gkcoap.localPort;
@@ -150,7 +275,7 @@ void GKCOAP_Task(void)
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
-	else if(false== bURISpecified)
+	else if(false== bCoapConfigOptionDone)
 	{
 		eBc66Trx.coapType= BC66LINK_COAP_CONFIG_OPTION;
 		eBc66Trx.coap.ConfigOption.optCount= 1;
@@ -159,16 +284,15 @@ void GKCOAP_Task(void)
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
-	else if(false== eNbCoap.registered)
+	else
 	{
-		uint16_t _len= GKCOAP_PopulateRegisterPacket((uint8_t *)pucBuffer);
-		eBc66Trx.coapType= BC66LINK_COAP_SEND;
-		eBc66Trx.coap.Send.type= 0;/*CON*/
-		eBc66Trx.coap.Send.methodRspcode= 2;/*POST*/
-		eBc66Trx.coap.Send.ipAddr= config.nbiot.gkcoap.serverIP;
-		eBc66Trx.coap.Send.port= config.nbiot.gkcoap.serverPort;
-		eBc66Trx.coap.Send.length= _len;
-		eBc66Trx.coap.Send.data= pucBuffer;
+		static uint16_t _appState= 0;
+		switch(_appState)
+		{
+			case 0:/*register*/
+				GKCOAP_App_Register();
+				break;
+		}
 	}
 }
 

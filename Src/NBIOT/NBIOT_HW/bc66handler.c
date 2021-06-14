@@ -137,6 +137,55 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					BC66PHY_Power_ExitPSM();
 				}
 			}
+			else if(NULL!= strstr(_URCMsg, "+QCOAPSEND:"))
+			{
+				_sBC66Link->urc.QCOAPSEND= (uint8_t)atoi(_URCMsg+ strlen("+QCOAPSEND:"));
+			}
+			else if(NULL!= strstr(_URCMsg, "+QCOAPURC:"))/*special handling for non urc message*//*p/s: " and spaced remove*/
+			{
+				char *_token= strtok(_URCMsg+ strlen("+QCOAPURC:"), ",");
+				if(0== strcmp(_token, "rsp"))
+				{
+					BC66LINK_COAP_Response_t _response;
+
+					_response.type= atoi(strtok(NULL, ","));
+					_response.rspCode= strtok(NULL, ",");
+					_response.messageId= atoi(strtok(NULL, ","));
+					_response.len= atoi(strtok(NULL, ","));
+					_response.data= strtok(NULL, ",");
+
+					if(NULL!= _sBC66Link->coapCallback.Response)
+					{
+						_sBC66Link->coapCallback.Response((void *) (&_response));
+					}
+				}
+				else if(0== strcmp(_token, "req"))
+				{
+					BC66LINK_COAP_Request_t _request;
+
+					_request.type= atoi(strtok(NULL, ","));
+					_request.method= atoi(strtok(NULL, ","));
+					_request.messageId= atoi(strtok(NULL, ","));
+					_request.mode= strtok(NULL, ",");
+					_request.tokenLen= atoi(strtok(NULL, ","));
+					_request.token= strtok(NULL, ",");
+					_request.optionName= atoi(strtok(NULL, ","));
+					_request.optionValue= atoi(strtok(NULL, ","));
+					_request.len= atoi(strtok(NULL, ","));
+					_request.data= strtok(NULL, ",");
+
+					if(NULL!= _sBC66Link->coapCallback.Request)
+					{
+						_sBC66Link->coapCallback.Request((void *) (&_request));
+					}
+				}
+				else if(0== strcmp(_token, "recovered"))
+				{
+					BC66LINK_COAP_Recovery_t _recovery;
+
+					_recovery.state= atoi(strtok(NULL, ","));
+				}
+			}
 			else if(NULL!= strstr(_URCMsg, "+QLWREG:"))
 			{
 				_sBC66Link->urc.QLWREG= (uint8_t)atoi(_URCMsg+ strlen("+QLWREG:"));
@@ -237,25 +286,6 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					if(NULL!= _sBC66Link->lwm2mCallback.ObserveRequest)
 					{
 						_sBC66Link->lwm2mCallback.ObserveRequest((void *) (&_request));
-					}
-				}
-			}
-			else if(NULL!= strstr(_URCMsg, "+QCOAPURC:"))/*special handling for non urc message*//*p/s: " and spaced remove*/
-			{
-				char *_token= strtok(_URCMsg+ strlen("+QCOAPURC:"), ",");
-				if(0== strcmp(_token, "rsp"))
-				{
-					BC66LINK_COAP_Response_t _response;
-
-					_response.type= atoi(strtok(NULL, ","));
-					_response.rspCode= strtok(NULL, ",");
-					_response.messageId= atoi(strtok(NULL, ","));
-					_response.len= atoi(strtok(NULL, ","));
-					_response.data= strtok(NULL, ",");
-
-					if(NULL!= _sBC66Link->coapCallback.Response)
-					{
-						_sBC66Link->coapCallback.Response((void *) (&_response));
 					}
 				}
 			}

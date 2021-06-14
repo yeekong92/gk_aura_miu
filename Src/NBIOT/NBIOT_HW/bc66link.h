@@ -112,6 +112,13 @@ typedef struct
 
 	struct
 	{
+		uint8_t QCOAPSEND;
+		struct
+		{
+			bool response;
+			bool request;
+		}QCOAPURC;
+
 		uint8_t QLWREG;
 		uint32_t QLWADDOBJ[15];/*max 15 objects*/
 		uint8_t QLWADDOBJCount;
@@ -138,13 +145,14 @@ typedef struct
 			uint8_t min_period_changed;
 			uint8_t max_period_changed;
 		}QLWURC;
-
-		struct
-		{
-			bool response;
-			bool request;
-		}QCOAPURC;
 	}urc;
+
+	struct
+	{
+		void (*Response)(void *);
+		void (*Request)(void *);
+		void (*Recovery)(void *);
+	}coapCallback;
 
 	struct
 	{
@@ -153,12 +161,6 @@ typedef struct
 		void (*ExecuteRequest)(void *);
 		void (*ObserveRequest)(void *);
 	}lwm2mCallback;
-
-	struct
-	{
-		void (*Response)(void *);
-		void (*Request)(void *);
-	}coapCallback;
 
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
@@ -298,6 +300,25 @@ typedef struct
 	char *data;/*hex string*/
 }BC66LINK_COAP_Response_t;
 
+typedef struct
+{
+	uint8_t type;
+	char* method;
+	uint32_t messageId;
+	char *mode;/*hex string*/
+	uint32_t tokenLen;
+	char *token;/*hex string*/
+	uint32_t optionName;
+	uint32_t optionValue;
+	uint32_t len;/*max is 1400*/
+	char *data;/*hex string*/
+}BC66LINK_COAP_Request_t;
+
+typedef struct
+{
+	uint8_t state;
+}BC66LINK_COAP_Recovery_t;
+
 typedef enum
 {
 	BC66LINK_LWM2M_SECURITY_MODE_PSK= 0,
@@ -334,7 +355,7 @@ typedef struct
 {
 	bool enableBootstrap;
 	uint8_t *serverIP;/*max 150 bytes*/
-	uint16_t port;
+	uint16_t serverPort;
 	uint8_t *endpointName;/*max 150 bytes*/
 	uint16_t lifetime;
 	BC66LINK_LWM2M_Security_Mode_t securityMode;
@@ -482,6 +503,7 @@ ErrorStatus BC66LINK_Enqueue(BC66LINK_Transaction_t *_trx);
 BC66LINK_Transaction_t *BC66LINK_Dequeue(void);
 void BC66LINK_COAP_SetResponseCallback(void (*Response)(void *));
 void BC66LINK_COAP_SetRequestCallback(void (*Request)(void *));
+void BC66LINK_COAP_SetRecoveryCallback(void (*Recovery)(void *));
 void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *));
 void BC66LINK_LWM2M_SetReadRequestCallback(void (*ReadRequest)(void *));
 void BC66LINK_LWM2M_SetExecuteRequestCallback(void (*ExecuteRequest)(void *));

@@ -22,7 +22,7 @@ typedef enum
 	Exti_TaskId,
 	Meter_Log_TaskId,
 	Nbiot_TaskId,
-	Nbiot_MsgReply_SubTaskId,/*this is actually a subtask*/
+	Nbiot_GKCOAP_TaskId,/*this is actually a subtask*/
 	Nfc_TaskId,
 	Rtc_TaskId,
 	Msg_TaskId,

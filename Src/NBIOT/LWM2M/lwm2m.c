@@ -390,7 +390,7 @@ void LWM2M_Task(void)
 		eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
 		eBc66Trx.lwm2m.Register.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;
 		eBc66Trx.lwm2m.Register.serverIP= config.nbiot.lwm2m.serverIP;
-		eBc66Trx.lwm2m.Register.port= config.nbiot.lwm2m.port;
+		eBc66Trx.lwm2m.Register.serverPort= config.nbiot.lwm2m.serverPort;
 		eBc66Trx.lwm2m.Register.endpointName= config.nbiot.lwm2m.endpointName;
 		eBc66Trx.lwm2m.Register.lifetime= config.nbiot.lwm2m.lifetime;
 		eBc66Trx.lwm2m.Register.securityMode= config.nbiot.lwm2m.securityMode;

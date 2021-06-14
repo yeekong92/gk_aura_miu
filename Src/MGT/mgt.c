@@ -226,8 +226,8 @@ const char* MGT_GetTaskIdName(MGT_TaskID_t _taskId)
 		case Nbiot_TaskId:
 			 return "Nbiot";
 			 break;
-		case Nbiot_MsgReply_SubTaskId:
-			 return "Nbiot_MsgReply";
+		case Nbiot_GKCOAP_TaskId:
+			 return "Nbiot_GKCOAP";
 			 break;
 		case Nfc_TaskId:
 			 return "Nfc";
