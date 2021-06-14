@@ -236,7 +236,9 @@ typedef struct __attribute__((aligned(8)))
 		BC66LINK_COAP_Encryption_Mode_t mode;
 		uint8_t pskId[150];/*max 150 bytes*/
 		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
-		uint32_t transactionTimeoutMs;
+		uint32_t retryBackoffMinMs;
+		uint32_t retryBackoffMaxMs;
+		uint8_t retryMax;
 	}gkcoap;
 
 	struct

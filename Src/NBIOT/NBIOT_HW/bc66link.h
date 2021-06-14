@@ -187,6 +187,7 @@ typedef enum
 	BC66LINK_COAP_SEND_STATUS,
 	BC66LINK_COAP_CONFIG_COMMAND,
 	BC66LINK_COAP_ALI_SIGN,
+	BC66LINK_COAP_GK_POST,
 } BC66LINK_Coap_t;
 
 typedef enum
@@ -282,6 +283,15 @@ typedef struct
 
 typedef struct
 {
+	char *ipAddr;
+	uint16_t port;
+	uint16_t length;
+	char *data;
+	char *imei;
+}BC66LINK_COAP_GKPost_t;
+
+typedef struct
+{
 	union
 	{
 		BC66LINK_COAP_Create_t Create;
@@ -293,6 +303,7 @@ typedef struct
 		BC66LINK_COAP_SendStatus_t SendStatus;
 		BC66LINK_COAP_ConfigCommand_t ConfigCommand;
 		BC66LINK_COAP_AliSign_t AliSign;
+		BC66LINK_COAP_GKPost_t GKPost;
 	};
 }BC66LINK_COAP_Transaction_t;
 

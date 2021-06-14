@@ -12,6 +12,7 @@
 #include "bc66util.h"
 #include "utili.h"
 #include "batterysensor.h"
+#include "security.h"
 
 static void BC66LINK_SetTimeout(uint32_t _miliseconds);
 static bool BC66LINK_IsTimeout(void);
@@ -26,6 +27,7 @@ void BC66LINK_COAP_Send(void *_param);
 void BC66LINK_COAP_SendStatus(void *_param);
 void BC66LINK_COAP_ConfigCommand(void *_param);
 void BC66LINK_COAP_AliSign(void *_param);
+void BC66LINK_COAP_GKPost(void *_param);
 void BC66LINK_LWM2M_Register(void *_param);
 void BC66LINK_LWM2M_Update(void *_param);
 void BC66LINK_LWM2M_Deregister(void *_param);
@@ -618,8 +620,9 @@ void BC66LINK_Task(void)
 				    	sBC66Link.state= BC66LINK_STATE_PROCESS_REQUEST;
 				    }
 					break;
-				case BC66LINK_NETWORK_REGISTERING:/*network searching for network*/
+				case BC66LINK_NETWORK_REGISTERING:/*network searching for network*//*for bc66, when waking up from PSM, cereg will be 2*/
 				case BC66LINK_NETWORK_REGISTRATION_UNKWON:/*when out of coverage, this will happen*/
+					break;
 				case BC66LINK_NETWORK_UNREGISTERED:/*when sim card is lifted after connect, this will happen*/
 				case BC66LINK_NETWORK_REGISTRATION_DENIED:/*not sure what will cause this*/
 				default:
@@ -693,6 +696,10 @@ void BC66LINK_ProcessRequest(void)
 
 					case BC66LINK_COAP_ALI_SIGN:
 						eCurrentTrx->TransactionProcess= BC66LINK_COAP_AliSign;
+						break;
+
+					case BC66LINK_COAP_GK_POST:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_GKPost;
 						break;
 
 					default:
@@ -1188,6 +1195,139 @@ void BC66LINK_COAP_AliSign(void *_param)
 	_trx->rxReceived= true;
 	_trx->transactionInProgress= false;
 	_trx->transactionCompleted= true;
+}
+
+void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to include GK packet header, footer and encryption*/
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	static uint8_t packetCounter= 0;
+	static uint32_t encIVCounter= 0;
+	static uint8_t IV[16];
+	uint16_t totalLen= 30+ 2+ (4* 2)+ ((_trx->coap.GKPost.length+ 2)* 2)+ 2+ 2+ 2;
+	totalLen/= 2;
+	uint8_t packetType= 0x12;/*only support the latest one*/
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			sprintf((char *)pucBuffer, "AT"
+					"+QCOAPSEND="
+					"%d,"/*type*/
+					"%d,"/*method/rspCode*/
+					"%s,"/*ipAddr*/
+					"%d,"/*port*/
+					"%d,",/*length*/
+					0,/*CON*/
+					2,/*POST*/
+					_trx->coap.GKPost.ipAddr,
+					_trx->coap.GKPost.port,
+					totalLen//_trx->coap.GKPost.length
+					);
+			uint32_t _strLen= strlen((char *)pucBuffer);
+    		int j = _strLen;
+
+    		/*append imei*/
+			for(int i= 0; i< 15; i++, j+=2)
+			{
+				sprintf((char *)(pucBuffer+ j), "%02X", _trx->coap.GKPost.imei[i]);
+			}
+			_strLen+= 30;
+
+			/*append packet type*/
+			sprintf((char *)(pucBuffer+ j), "%02X", packetType);
+			j+=2;
+			_strLen+= 2;
+
+			/*pre-calculate header checksum*/
+			uint16_t _checksum= UTILI_GetChecksum(0x00, (uint8_t *)_trx->coap.GKPost.imei, 15);/*imei checksum*/
+			_checksum= UTILI_GetChecksum(_checksum, &packetType, 1);/*messageCode cheksum*/
+
+			/*simple ctr encryption*/
+			encIVCounter++;
+			memcpy(IV, _trx->coap.GKPost.imei+ 2, 12); memcpy(IV+ 12, (uint8_t*)(&encIVCounter), 4);/*update IV*/
+
+			_checksum= UTILI_GetChecksum(_checksum, (uint8_t*)(&encIVCounter), 4);
+			for(int i= 0; i< 4; i++, j+=2)
+			{
+				sprintf((char *)(pucBuffer+ j), "%02X", ((uint8_t*)(&encIVCounter))[i]);
+			}
+			_strLen+= (4* 2);
+
+			uint8_t *_tempEncBuf= (uint8_t *)(pucBuffer+ j+ 2/*encCrc size*/+ _trx->coap.GKPost.length);/*temporary using last half of buffer(will be overwritten shortly with hex string)*/
+			memcpy(_tempEncBuf, _trx->coap.GKPost.data, _trx->coap.GKPost.length);
+			uint16_t _encCRC= UTILI_GetChecksum(0x00, _trx->coap.GKPost.data, _trx->coap.GKPost.length);/*append crc before encrypt to check after decrypt*/
+			_tempEncBuf[_trx->coap.GKPost.length]= (uint8_t)(_encCRC>> 8);
+			_tempEncBuf[_trx->coap.GKPost.length+ 1]= (uint8_t)(_encCRC);
+
+			SECURE_CTR_Transcrypt(2, IV, _tempEncBuf, _trx->coap.GKPost.length+ 2);
+			_checksum= UTILI_GetChecksum(_checksum, _tempEncBuf, _trx->coap.GKPost.length+ 2);/*packet checksum*/
+			for(int i= 0; i< _trx->coap.GKPost.length+ 2; i++, j+=2)
+			{
+				sprintf((char *)(pucBuffer+ j), "%02X", _tempEncBuf[i]);
+			}
+			_strLen+= ((_trx->coap.GKPost.length+ 2)* 2);
+
+			/*append packet counter*/
+			packetCounter++;
+			_checksum= UTILI_GetChecksum(_checksum, packetCounter, 1);
+			sprintf((char *)(pucBuffer+ j), "%02X", packetCounter);j+= 2;
+			_strLen+= 2;
+			/*end append packet counter*/
+
+			/*append checksum*/
+			sprintf((char *)(pucBuffer+ j), "%02X", (uint8_t)(_checksum>> 8));j+= 2;
+			_strLen+= 2;
+			sprintf((char *)(pucBuffer+ j), "%02X", (uint8_t)(_checksum));j+= 2;
+			_strLen+= 2;
+
+			/*append new line*/
+			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+
+			sBC66Link.urc.QCOAPSEND= 0xFF;
+			sBC66Link.urc.QCOAPURC.rspCode= 0xFFFF;
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rspCode))/*lwm2m successfully registered*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rspCode)))/*lwm2m successfully registered*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
 }
 
 void BC66LINK_LWM2M_Register(void *_param)

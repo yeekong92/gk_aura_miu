@@ -128,7 +128,9 @@ Config_t config= {
 		.nbiot.gkcoap.mode= BC66LINK_COAP_ENCRYPTION_NONE,
 		.nbiot.gkcoap.pskId= "",
 		.nbiot.gkcoap.psk= "",
-		.nbiot.gkcoap.transactionTimeoutMs= 20000,
+		.nbiot.gkcoap.retryBackoffMinMs= 20000,
+		.nbiot.gkcoap.retryBackoffMaxMs= 360000,
+		.nbiot.gkcoap.retryMax= 3,
 
 		.nbiot.dlms.enabled= false,
 
