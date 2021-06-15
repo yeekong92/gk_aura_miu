@@ -121,7 +121,14 @@ typedef struct
 		uint8_t QCOAPSEND;
 		struct
 		{
-			uint16_t rspCode;
+			struct
+			{
+				uint8_t type;
+				uint16_t rspCode;
+				uint32_t messageId;
+				uint32_t len;/*max is 1400*/
+				char *data;/*hex string*/
+			}rsp;
 		}QCOAPURC;
 
 		uint8_t QLWREG;
@@ -288,6 +295,7 @@ typedef struct
 	uint16_t length;
 	char *data;
 	char *imei;
+	uint8_t packetType;
 }BC66LINK_COAP_GKPost_t;
 
 typedef struct
@@ -310,7 +318,7 @@ typedef struct
 typedef struct
 {
 	uint8_t type;
-	char* rspCode;
+	uint16_t rspCode;
 	uint32_t messageId;
 	uint32_t len;/*max is 1400*/
 	char *data;/*hex string*/

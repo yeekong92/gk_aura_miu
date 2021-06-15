@@ -20,6 +20,7 @@ Config_t config= {
 		.system.mcuFrequency= 16000000,
 		//.system.mcuFrequency= 48000000,
 		//.system.mcuFrequency= 80000000,
+		.system.transmissionType= CFG_TRANSMISSION_NBIOT,
 		.system.programStartAddress= 0x8000000,
 		.system.programLength= 0x1F800,
 		.system.programChecksum= 0x00000000,
@@ -122,8 +123,11 @@ Config_t config= {
 
 		.nbiot.gkcoap.enabled= true,
 		.nbiot.gkcoap.localPort= 56830,
-		.nbiot.gkcoap.serverIP= "223.25.247.73",
-		.nbiot.gkcoap.serverPort= 5642,
+		.nbiot.gkcoap.activeServer= 1,
+		.nbiot.gkcoap.server1IP= "223.25.247.73",
+		.nbiot.gkcoap.server1Port= 5642,
+		.nbiot.gkcoap.server2IP= "223.25.247.73",
+		.nbiot.gkcoap.server2Port= 5644,
 		.nbiot.gkcoap.serverURI= "/device",
 		.nbiot.gkcoap.mode= BC66LINK_COAP_ENCRYPTION_NONE,
 		.nbiot.gkcoap.pskId= "",
@@ -131,6 +135,9 @@ Config_t config= {
 		.nbiot.gkcoap.retryBackoffMinMs= 20000,
 		.nbiot.gkcoap.retryBackoffMaxMs= 360000,
 		.nbiot.gkcoap.retryMax= 3,
+		.nbiot.gkcoap.startTime= 0,
+		.nbiot.gkcoap.idlePeriod= (24* 60* 60),/*in seconds*/
+		.nbiot.gkcoap.packetType= 0x32,
 
 		.nbiot.dlms.enabled= false,
 
@@ -653,7 +660,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	config.system.rte.currentSector= 2;
 	config.system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
 #else
-	config.system.rte.currentSector= 1;
+	config.system.status.currentSector= 1;
 	config.system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
 #endif
 

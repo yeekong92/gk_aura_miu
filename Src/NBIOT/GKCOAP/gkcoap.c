@@ -143,11 +143,21 @@ void GKCOAP_App_Register(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateRegisterPacket((uint8_t *)pucBuffer);
 				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
-				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.serverIP;
-				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.serverPort;
+				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
+				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 				eBc66Trx.coap.GKPost.imei= config.info.imei;
+				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
+
+//				uint16_t _len= GKCOAPPKT_PopulateRegisterPacketSample((uint8_t *)pucBuffer);
+//				eBc66Trx.coapType= BC66LINK_COAP_SEND;
+//				eBc66Trx.coap.Send.type= 0;
+//				eBc66Trx.coap.Send.methodRspcode= 2;
+//				eBc66Trx.coap.Send.ipAddr= config.nbiot.gkcoap.server1IP;
+//				eBc66Trx.coap.Send.port= config.nbiot.gkcoap.server1Port;
+//				eBc66Trx.coap.Send.length= _len;
+//				eBc66Trx.coap.Send.data= (char *)pucBuffer;
 
 				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
 				{

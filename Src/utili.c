@@ -12,7 +12,6 @@
 #include "time.h"
 //#include "rtc.h"
 //#include "printf.h"
-//#include "pulse_cntr.h"
 //#include "transmission.h"
 #define tfp_sprintf(...)
 
@@ -168,8 +167,7 @@ void UTILI_usDelay(uint32_t _value)
 	}
 }
 
-#ifdef NBIOT
-uint8_t UTILI_GetMeterModel(Transmission_Typedef _transmissionType, float _literPerPulse, PULSE_CNTR_Mode _pulseCounterMode, char _band)
+uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _literPerPulse, PULSECNTR_Mode_t _pulseCounterMode, char _band)
 {
 	uint8_t _meterModelIndex= 0;
 
@@ -201,9 +199,9 @@ uint8_t UTILI_GetMeterModel(Transmission_Typedef _transmissionType, float _liter
 				_meterModelIndex= 0x07;
 			}
 			break;
-		case MAGSENSE2w:
-		case MAGSENSE2:
-		case MAGSENSE2i:
+		case TRACSENSw:
+		case TRACSENS:
+		case TRACSENSi:
 			if(0.25== _literPerPulse)
 			{
 				_meterModelIndex= 0x02;
@@ -225,7 +223,7 @@ uint8_t UTILI_GetMeterModel(Transmission_Typedef _transmissionType, float _liter
 			break;
 	}
 
-	if(TRANSMISSION_NBIOT== _transmissionType)
+	if(CFG_TRANSMISSION_NBIOT== _transmissionType)
 	{
 		if('5'== _band)
 		{
@@ -239,7 +237,6 @@ uint8_t UTILI_GetMeterModel(Transmission_Typedef _transmissionType, float _liter
 
 	return _meterModelIndex;
 }
-#endif
 
 /**
  * This checksum can be verified by the following site:

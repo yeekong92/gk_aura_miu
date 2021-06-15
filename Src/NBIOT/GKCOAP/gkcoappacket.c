@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "gkcoappacket.h"
+#include "loggerutil.h"
 
 
 
@@ -16,64 +17,436 @@ const char pcRegPayload[] = "35353535353535353032393030343932040000007FD891836FF
 						"A23233671EDC3290A5B02C85490A6C52A2D13040ECCABA88FB97D53ADA5BA24BA9BE11F64C25F99792C2C71E5E96A"
 						"8B845B6F82A15D4B02DDA43B1A26F0DFE9BBEE9DF2D320750439957D758651AE98601301ECC361BBCA29AE3B298C1CECA73653413F2646616D3E204D5C7";
 
+uint16_t GKCOAPPKT_PopulateRegisterPacketSample(uint8_t *_payloadBuf)
+{
+	uint32_t _payloadLen= strlen(pcRegPayload)/ 2;
+	UTILI_HexStringToBytes(_payloadBuf, pcRegPayload, _payloadLen);
+
+	return _payloadLen;
+}
+
 uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 {
-	//uint32_t _payloadLen= strlen(pcRegPayload)/ 2;
-	//UTILI_HexStringToBytes(_payloadBuf, pcRegPayload, _payloadLen);
-
 	uint32_t _payloadLen= 0;
+	uint8_t _packetVersion= (0xF0& config.nbiot.gkcoap.packetType);
 
 	memcpy(_payloadBuf+ _payloadLen, config.info.hwVersion, 5);_payloadLen+= 5;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.info.fwVersion[1]), 5);/*remove v infront*/_payloadLen+= 5;
-//
-//	uint32_t _seconds;
-//	if(true== config.nbiot.useStartTime)
-//	{
-//		_seconds= config.nbiot.idlePeriod* 60;
-//	}
-//	else
-//	{
-//		_seconds= LOGGER_TickInSeconds(METER_LOG_GetLogTickType(), config.nbiot.transmissionTickValue);
-//	}
-//	memcpy(_payloadBuf+ _payloadLen, &_seconds, 4);_payloadLen+= 4;
-//
-//	_seconds= LOGGER_TickInSeconds(METER_LOG_GetLogTickType(), METER_LOG_GetLogTickValue());
-//	memcpy(_payloadBuf+ _payloadLen, &_seconds, 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.longitude, 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.latitude, 4);_payloadLen+= 4;
-//	_payloadBuf[_payloadLen++]= config.info.meterModel= UTILI_GetMeterModel(config.misc.transmissionType, config.pulseCntr.literPerPulse, config.pulseCntr.mode, config.info.serialNo[5]);
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.initialMeterReading, 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.initialPulseReading, 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.imsi, 16);_payloadLen+= 16;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.iccid, 20);_payloadLen+= 20;
-//	_payloadBuf[_payloadLen++]= config.sensors.statusEnabledMask;
-//	memcpy(_payloadBuf+ _payloadLen, &config.sensors.lowVBattThreshold, 4);_payloadLen+= 4;
-//	float adjustedThreshold;/*adjust from l/s to l/h*/
-//	adjustedThreshold= config.pulseCntr.pipe.burstThreshold* 3600;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(adjustedThreshold), 4);_payloadLen+= 4;/*adjust from l/hr to l/s*/
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.pulseCntr.pipe.burstSamplingInterval), 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.pulseCntr.pipe.noConsumpSamplingInterval), 4);_payloadLen+= 4;
-//	adjustedThreshold= config.pulseCntr.pipe.leakageThreshold* 3600;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(adjustedThreshold), 4);_payloadLen+= 4;/*adjust from l/hr to l/s*/
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.pulseCntr.pipe.leakageSamplingInterval), 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.pulseCntr.pipe.backflowThreshold), 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.coapIP, 16);_payloadLen+= 16;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.coapPort, 5);_payloadLen+= 5;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.coapIP2, 16);_payloadLen+= 16;
-//	memcpy(_payloadBuf+ _payloadLen, &config.info.coapPort2, 5);_payloadLen+= 5;
-//	_payloadBuf[_payloadLen++]= config.nbiot.activeIPPortSet;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.info.apn), 33);_payloadLen+= 33;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.periodicTau), 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.activeTime), 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.pagingTime), 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.edrx), 4);_payloadLen+= 4;
-////	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(nbiot.status.cereg.periodicTau), 4);_payloadLen+= 4;
-////	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(nbiot.status.cereg.activeTime), 4);_payloadLen+= 4;
-////	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(nbiot.status.eDrx.pagingTime), 4);_payloadLen+= 4;
-////	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(nbiot.status.eDrx.provided), 4);_payloadLen+= 4;
-//	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.attachBackoffPeriod), 4);_payloadLen+= 4;
-//
+
+	uint32_t _uint32;
+	_uint32= config.nbiot.gkcoap.idlePeriod* 60;
+	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
+
+	_uint32= LOGGERUTIL_TickInSeconds(LOGGERUTIL_GetLogTickType(), LOGGERUTIL_GetLogTickValue());
+	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
+
+	memcpy(_payloadBuf+ _payloadLen, &config.info.longitude, 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, &config.info.latitude, 4);_payloadLen+= 4;
+
+	_payloadBuf[_payloadLen++]= config.info.meterModel= UTILI_GetMeterModel(config.system.transmissionType, config.pulseCntr.literPerPulse, config.pulseCntr.mode, config.info.serialNo[5]);
+
+	_uint32= 0;
+	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
+
+	memcpy(_payloadBuf+ _payloadLen, &config.info.imsi, 16);_payloadLen+= 16;
+	memcpy(_payloadBuf+ _payloadLen, &config.info.iccid, 20);_payloadLen+= 20;
+
+	_payloadBuf[_payloadLen++]= config.sensors.enableMask;
+	memcpy(_payloadBuf+ _payloadLen, &config.sensors.battery.lowThreshold, 4);_payloadLen+= 4;
+
+	float _float;/*adjust from l/s to l/h*/
+	_float= config.sensors.pipe.burstThreshold* 3600.0;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(_float), 4);_payloadLen+= 4;/*adjust from l/hr to l/s*/
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.pipe.burstSamplingInterval), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.pipe.noConsumpSamplingInterval), 4);_payloadLen+= 4;
+	_float= config.sensors.pipe.leakageThreshold* 3600.0;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(_float), 4);_payloadLen+= 4;/*adjust from l/hr to l/s*/
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.pipe.leakageSamplingInterval), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.pipe.backflowThreshold), 4);_payloadLen+= 4;
+
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1IP, 16);_payloadLen+= 16;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1Port, 5);_payloadLen+= 5;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server2IP, 16);_payloadLen+= 16;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server2Port, 5);_payloadLen+= 5;
+	_payloadBuf[_payloadLen++]= config.nbiot.gkcoap.activeServer;
+
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.info.apn), 33);_payloadLen+= 33;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.periodicTau), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.activeTime), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.pagingTime), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.edrx), 4);_payloadLen+= 4;
+
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.periodicTau), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.activeTime), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.pagingTime), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.edrx), 4);_payloadLen+= 4;
+
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.attachBackoffMs), 4);_payloadLen+= 4;
+
+	_payloadBuf[_payloadLen++]= config.system.PVDEnabled;
+	_payloadBuf[_payloadLen++]= config.system.PVDLevel;
+	_payloadBuf[_payloadLen++]= config.system.BOREnabled;
+	_payloadBuf[_payloadLen++]= config.system.BORLevel;
+
+
+	if((0x20== _packetVersion)|| (0x30== _packetVersion)|| (0x40== _packetVersion))
+	{
+		_payloadBuf[_payloadLen++]= config.system.utc;
+	}
 	_payloadBuf[_payloadLen++]= 0x00;/*msg payload type: 0x00*/
 
 	return _payloadLen;
+}
+
+ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
+{
+	bool _msgEnqueued= false;
+	/*00hhmmssddMMyyTTC1..C2..CRC1CRC2
+	 *  00: status
+	 *  hhmmssddMMyy: time
+	 *  TT: total dl command
+	 *  C1..C2: downlink command
+	 *  CRC1CRC2: checksum*/
+
+	/*sometimes we got bug from server,
+	 * we check if the time is valid to validate*/
+	uint8_t _day=  UTILI_BCDToBin(_rxBuffer[3]), _month=  UTILI_BCDToBin(_rxBuffer[4]), _year=  UTILI_BCDToBin(_rxBuffer[5]),
+			_hours=  UTILI_BCDToBin(_rxBuffer[0]), _minutes=  UTILI_BCDToBin(_rxBuffer[1]), _seconds=  UTILI_BCDToBin(_rxBuffer[2]);
+	if((_day< 1)|| (_day> 31)|| (_month< 1)|| (_month> 12)|| (_year> 99)||
+		(_hours> 23)|| (_minutes> 59)|| (_seconds> 59))
+	{
+		return ERROR;
+	}
+
+	/*adjust time if necessary*/
+	LL_RTC_TimeTypeDef RTC_TimeStruct;
+	LL_RTC_DateTypeDef RTC_DateStruct;
+	RTC_DateStruct.WeekDay= LL_RTC_DATE_GetWeekDay(RTC);
+	RTC_DateStruct.Day= 	_rxBuffer[3];
+	RTC_DateStruct.Month= 	_rxBuffer[4];
+	RTC_DateStruct.Year= 	_rxBuffer[5];
+	RTC_TimeStruct.Hours= 	_rxBuffer[0];
+	RTC_TimeStruct.Minutes= _rxBuffer[1];
+	RTC_TimeStruct.Seconds= _rxBuffer[2];
+
+	uint32_t _localSeconds= (UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC))*3600)+ (UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC))*60)+ UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC));
+	uint32_t _serverSeconds= (UTILI_BCDToBin(RTC_TimeStruct.Hours)*3600)+ (UTILI_BCDToBin(RTC_TimeStruct.Minutes)*60)+ UTILI_BCDToBin(RTC_TimeStruct.Seconds);
+	/*due diligence check, cos there is transmission delay kot*/
+	if(
+			(RTC_DateStruct.Day!= LL_RTC_DATE_GetDay(RTC))
+			||(RTC_DateStruct.Month!= LL_RTC_DATE_GetMonth(RTC))
+			||(RTC_DateStruct.Year!= LL_RTC_DATE_GetYear(RTC))
+			||((_localSeconds< _serverSeconds)&& ((_serverSeconds- _localSeconds)> 20))/*only changed when there is >20 sec difference*/
+			||((_serverSeconds< _localSeconds)&& ((_localSeconds- _serverSeconds)> 20))/*only changed when there is >20 sec difference*/
+	)
+	{
+#if ENABLE_ACCELERATED_TEST != 1
+		RTC_UpdateTime(RTC_DateStruct.WeekDay, RTC_DateStruct.Day, RTC_DateStruct.Month, RTC_DateStruct.Year,
+				RTC_TimeStruct.Hours, RTC_TimeStruct.Minutes, RTC_TimeStruct.Seconds);
+#endif
+	}
+
+	/*check if there is downlink command(s)*/
+	if(8<= _rxLen)
+	{
+		uint8_t _totalCmd= _rxBuffer[6];
+		uint16_t 	 _tlvsIndex= 0;
+		TLV_Typedef  _tlv;
+		for(int i= 0; i< _totalCmd; i++)
+		{
+			_tlv.tag= 		((_rxBuffer+ 7)+ _tlvsIndex)[0];
+			_tlv.len= 		((_rxBuffer+ 7)+ _tlvsIndex)[1];
+			_tlv.value=		((_rxBuffer+ 7)+ _tlvsIndex)+ 2;
+
+			switch(_tlv.tag)
+			{
+				case 0xFF:/*direct to MSG task*/
+					if(false== _msgEnqueued)/*limit one for now*/
+					{
+						memcpy(pucNbiotPacketMsgBuf, _tlv.value, _tlv.len);
+						MSG_TypeDef _msg= {0};
+						_msg.taskId= Msg_TaskId;
+						_msg.buffer= pucNbiotPacketMsgBuf;
+						_msg.bufferLen= _tlv.len;
+						_msg.sendResponse= true;
+						_msg.responseTaskId= Nbiot_MsgReply_SubTaskId;
+						MSG_Msg_Enqueue(_msg);
+						_msgEnqueued= true;
+					}
+					break;
+				case 0x01:/*Reset Meter*/
+					if(0== _tlv.len)
+					{
+						MGT_RequestReboot(false);
+					}
+					break;
+				case 0x02:/*Update Firmware*/
+					if(0== _tlv.len)
+					{
+						NBIOT_App_RequestFOTACheck();
+					}
+					break;
+				case 0x03:/*Configure Transmit Interval*/
+					if(4== _tlv.len)
+					{
+						if(true== config.nbiot.useStartTime)
+						{
+							uint32_t _secondsTick;
+							memcpy(&_secondsTick, _tlv.value, 4);
+							_secondsTick/= 60;
+							memcpy(&config.nbiot.idlePeriod, &_secondsTick, 4);
+						}
+						else if(0!= config.nbiot.transmissionTickValue)/*use tick method to schedule reporting*/
+						{
+							uint32_t _secondsTick;
+							memcpy(&_secondsTick, _tlv.value, 4);
+							switch(METER_LOG_GetLogTickType())
+							{
+								case Second:
+									config.nbiot.transmissionTickValue= _secondsTick;
+									break;
+								case Minute:
+									config.nbiot.transmissionTickValue= (_secondsTick/ 60);
+									break;
+								case Hour:
+									config.nbiot.transmissionTickValue= (_secondsTick/ (60* 60));
+									break;
+								case Day:
+									config.nbiot.transmissionTickValue=  (_secondsTick/ (60* 60* 24));
+									break;
+								default:
+									break;
+							}
+							config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
+							config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
+							config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;/*reset*/
+						}
+
+						NBIOT_App_RequestRegister();
+					}
+					else if(8== _tlv.len)
+					{
+						config.nbiot.startTime= 0;
+						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[1])<< 16;
+						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[2])<< 8;
+						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[3])<< 0;
+						memcpy(&config.nbiot.idlePeriod, _tlv.value+ 4, 4);
+						config.nbiot.useStartTime= true;
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x04:/*Configure Log Interval*/
+					if((4== _tlv.len)|| (8== _tlv.len))
+					{
+						uint32_t _transmissionSecondsTick= LOGGER_TickInSeconds(LOGGER_GetLogTickType(), config.nbiot.transmissionTickValue);/*get seconds from previous tick type*/
+						uint32_t _secondsTick;
+						memcpy(&_secondsTick, _tlv.value, 4);
+						LOGGER_RefactorSecondsTick(_secondsTick);
+						if(4== _tlv.len)
+						{
+							LOGGER_ConfigureLogTickStart(true, true);
+						}
+						else if(8== _tlv.len)
+						{
+							config.log.tickMarker.date= (_tlv.value[4]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[4]);
+							config.log.tickMarker.hour= (_tlv.value[5]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[5]);
+							config.log.tickMarker.minute= (_tlv.value[6]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[6]);
+							config.log.tickMarker.second= (_tlv.value[7]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[7]);
+
+							config.log.startType= LOG_START_TYPE_WAITSTARTTIME;
+							LOGGER_ConfigureLogTickStart(false, false);/*waity for start time*/
+						}
+						/*adjust transmission interval accordingly*/
+						switch(METER_LOG_GetLogTickType())
+						{
+							case Second:
+								config.nbiot.transmissionTickValue= _transmissionSecondsTick;
+								break;
+							case Minute:
+								config.nbiot.transmissionTickValue= (_transmissionSecondsTick/ 60);
+								break;
+							case Hour:
+								config.nbiot.transmissionTickValue= (_transmissionSecondsTick/ (60* 60));
+								break;
+							case Day:
+								config.nbiot.transmissionTickValue=  (_transmissionSecondsTick/ (60* 60* 24));
+								break;
+							default:
+								break;
+						}
+						config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
+						config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
+						config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x05:/*Clear Alarm, 1 is clear*/
+					if(1== _tlv.len)
+					{
+						SENSORS_SetStatusCode((_tlv.value[0]^ 0xFF)& SENSORS_GetStatusCode());
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x06:/*Set Alarm Enabled Mask*/
+					if((1== _tlv.len)|| (17== _tlv.len))
+					{
+						config.sensors.statusEnabledMask= _tlv.value[0];
+
+						if(17== _tlv.len)
+						{
+							memcpy(&config.sensors.tiltAutoClearBackOffPeriod, &_tlv.value[1], 2);
+							memcpy(&config.sensors.magnetAutoClearBackOffPeriod, &_tlv.value[3], 2);
+							memcpy(&config.sensors.backFlowAutoClearBackOffPeriod, &_tlv.value[5], 2);
+							memcpy(&config.sensors.lowBattAutoClearBackOffPeriod, &_tlv.value[7], 2);
+							memcpy(&config.sensors.tamperAutoClearBackOffPeriod, &_tlv.value[9], 2);
+							memcpy(&config.sensors.burstAutoClearBackOffPeriod, &_tlv.value[11], 2);
+							memcpy(&config.sensors.noConsumptionAutoClearBackOffPeriod, &_tlv.value[13], 2);
+							memcpy(&config.sensors.leakageAutoClearBackOffPeriod, &_tlv.value[15], 2);
+						}
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x07:/*Set Low-battery threshold*/
+					if(4== _tlv.len)
+					{
+						memcpy(&config.sensors.lowVBattThreshold, _tlv.value, 4);
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x08:/*Set Pipe parameter*/
+					if(24== _tlv.len)
+					{
+						float adjustedThreshold;/*adjust from l/hr to l/s*/
+						memcpy(&adjustedThreshold, &_tlv.value[0], 4);
+						adjustedThreshold/= 3600.0;
+						memcpy(&config.pulseCntr.pipe.burstThreshold, &adjustedThreshold, 4);
+						memcpy(&config.pulseCntr.pipe.burstSamplingInterval, &_tlv.value[4], 4);
+						memcpy(&config.pulseCntr.pipe.noConsumpSamplingInterval, &_tlv.value[8], 4);
+						memcpy(&adjustedThreshold, &_tlv.value[12], 4);
+						adjustedThreshold/= 3600.0;
+						memcpy(&config.pulseCntr.pipe.leakageThreshold, &adjustedThreshold, 4);
+						memcpy(&config.pulseCntr.pipe.leakageSamplingInterval, &_tlv.value[16], 4);
+						memcpy(&config.pulseCntr.pipe.backflowThreshold, &_tlv.value[20], 4);
+
+						NBIOT_App_RequestRegister();
+					}
+					SENSORS_ReInitPipeSense();
+					break;
+				case 0x09:/*Set IP/Port*/
+					if(42== _tlv.len)
+					{
+						memcpy(&config.info.coapIP, &_tlv.value[0], 16);
+						memcpy(&config.info.coapPort, &_tlv.value[16], 5);
+						memcpy(&config.info.coapIP2, &_tlv.value[21], 16);
+						memcpy(&config.info.coapPort2, &_tlv.value[37], 5);
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x0A:/*Set Active IP/Port*/
+					if(1== _tlv.len)
+					{
+						if(1== _tlv.value[0])
+						{
+							config.nbiot.activeIPPortSet= 1;
+						}
+						else if(2== _tlv.value[0])
+						{
+							config.nbiot.activeIPPortSet= 2;
+						}
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x0B:/*set APN*/
+					if(33== _tlv.len)
+					{
+						memcpy(&config.info.apn, &_tlv.value[0], 33);
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x0C:/*set nbiot network param*/
+					if(16== _tlv.len)
+					{
+						memcpy(&config.nbiot.periodicTau, &_tlv.value[0], 4);
+						memcpy(&config.nbiot.activeTime, &_tlv.value[4], 4);
+						memcpy(&config.nbiot.pagingTime, &_tlv.value[8], 4);
+						memcpy(&config.nbiot.edrx, &_tlv.value[12], 4);
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x0D:/*set sara attach backoff*/
+					if(4== _tlv.len)
+					{
+						memcpy(&config.nbiot.attachBackoffPeriod, &_tlv.value[0], 4);
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x0E:/*reset sara*/
+					if(0== _tlv.len)
+					{
+						NBIOT_HardReset();
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x0F:/*set flow rate interval*/
+					if(4== _tlv.len)
+					{
+						memcpy(&config.nbiot.attachBackoffPeriod, &_tlv.value[0], 4);
+
+						NBIOT_App_RequestRegister();
+					}
+					break;
+				case 0x10:/*key change*/
+					if(35== _tlv.len)
+					{
+						uint8_t _keyNo= _tlv.value[0];
+						uint8_t *_keyPtr= 0;
+						uint16_t _keyLen;
+						memcpy(&_keyLen, &_tlv.value[1], 2);
+
+						switch(_keyNo)
+						{
+							case 0:
+								_keyPtr= &config.misc.key0[0];
+								break;
+							case 1:
+								_keyPtr= &config.misc.key1[0];
+								break;
+							case 2:
+								_keyPtr= &config.misc.key2[0];
+								break;
+							case 3:
+								_keyPtr= &config.misc.key3[0];
+								break;
+							default:
+								_keyPtr= 0;
+								break;
+						}
+
+						if((16== _keyLen)&& (0!= _keyPtr)&& (false!= UTILI_IsArrayTheSame(_keyPtr, &_tlv.value[3], _keyLen) ))
+						{
+							memcpy(_keyPtr, &_tlv.value[3+ _keyLen], _keyLen);
+							SECURE_ELEM_InitKey(_keyNo, _keyPtr, _keyLen);
+
+							NBIOT_App_RequestRegister();
+						}
+					}
+					break;
+				default:
+					break;
+			}
+			_tlvsIndex+= (1+ 1+ _tlv.len);/*increment TLV buffer index*/
+		}
+	}
+
+	return SUCCESS;
 }

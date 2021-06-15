@@ -47,6 +47,12 @@
 #define UNINIT_STRING 					""
 #define EMPTY_STRING 					""
 
+typedef enum
+{
+	CFG_TRANSMISSION_NBIOT,
+	CFG_TRANSMISSION_WMBUS
+}CFG_Transmission_Type_t;
+
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
@@ -54,6 +60,11 @@ typedef struct __attribute__((aligned(8)))
 
 	/*operational parameters*/
 	uint32_t mcuFrequency;
+	CFG_Transmission_Type_t transmissionType;
+	bool PVDEnabled;
+	uint8_t PVDLevel;
+	bool BOREnabled;
+	uint8_t BORLevel;
 
 	uint32_t programStartAddress;/*indicate which sector should we run the mcu program from*/
 	uint32_t programLength;
@@ -83,7 +94,7 @@ typedef struct __attribute__((aligned(8)))
 		bool isRebooting;
 		bool isNFCEHMode;
 		uint8_t reserve[32];
-	}rte;
+	}status;
 
 	/*reserve*/
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
@@ -129,6 +140,7 @@ typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 
+	uint32_t enableMask;
 	uint32_t minADCSensorsBackOffPeriod;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
 	uint8_t acceleroRWRegisters[23];
 	uint8_t acceleroMode;
@@ -224,14 +236,18 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t maximumCSQRetry;
 	uint16_t delayBetweenCSQ;
 	uint32_t restartDelay;
+	uint32_t attachBackoffMs;
 	/*reserve*/
 
 	struct
 	{
 		bool enabled;
 		uint16_t localPort;
-		char serverIP[150];/*max 150 bytes*/
-		uint16_t serverPort;
+		uint8_t activeServer;/*1 for server1, 2 for server2*/
+		char server1IP[150];/*max 150 bytes*/
+		uint16_t server1Port;
+		char server2IP[150];/*max 150 bytes*/
+		uint16_t server2Port;
 		char serverURI[35+ 1];
 		BC66LINK_COAP_Encryption_Mode_t mode;
 		uint8_t pskId[150];/*max 150 bytes*/
@@ -239,6 +255,9 @@ typedef struct __attribute__((aligned(8)))
 		uint32_t retryBackoffMinMs;
 		uint32_t retryBackoffMaxMs;
 		uint8_t retryMax;
+		uint32_t startTime;
+		uint32_t idlePeriod;/*in minutes*/
+		uint8_t packetType;
 	}gkcoap;
 
 	struct
@@ -261,6 +280,15 @@ typedef struct __attribute__((aligned(8)))
 		IPSOOBJ_Object_t obj[IPSOOBJ_TYPE_MAX];
 		LWOBJ_Obj_t lwObj[LWOBJ_OBJ_NAME_MAX];
 	}lwm2m;
+
+	struct
+	{
+		uint32_t activeTime;
+		uint32_t periodicTau;
+		uint32_t edrx;
+		uint32_t pagingTime;
+
+	}status;
 
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Nbiot_t;

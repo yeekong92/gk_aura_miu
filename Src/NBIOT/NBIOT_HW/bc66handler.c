@@ -157,18 +157,24 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				char *_token= strtok(_URCMsg+ strlen("+QCOAPURC:"), ",");
 				if(0== strcmp(_token, "rsp"))
 				{
-					BC66LINK_COAP_Response_t _response;
-
-					_response.type= atoi(strtok(NULL, ","));
-					_response.rspCode= strtok(NULL, ",");
-					_response.messageId= atoi(strtok(NULL, ","));
-					_response.len= atoi(strtok(NULL, ","));
-					_response.data= strtok(NULL, ",");
-
-					_sBC66Link->urc.QCOAPURC.rspCode= (atoi(strtok(_response.rspCode, "."))* 100)+ atoi(strtok(NULL, ","));
+					_sBC66Link->urc.QCOAPURC.rsp.type= atoi(strtok(NULL, ","));
+					char *_stringRspCode= strtok(NULL, ",");
+					_sBC66Link->urc.QCOAPURC.rsp.messageId= atoi(strtok(NULL, ","));
+					_sBC66Link->urc.QCOAPURC.rsp.len= atoi(strtok(NULL, ","));
+					_sBC66Link->urc.QCOAPURC.rsp.data= strtok(NULL, ",");
+					/*convert string to integer respond code, because strtok(NULL.. needs to be in sequence*/
+					_sBC66Link->urc.QCOAPURC.rsp.rspCode= (atoi(strtok(_stringRspCode, "."))* 100)+ atoi(strtok(NULL, ","));
 
 					if(NULL!= _sBC66Link->coapCallback.Response)
 					{
+						BC66LINK_COAP_Response_t _response;
+
+						_response.type= _sBC66Link->urc.QCOAPURC.rsp.type;
+						_response.rspCode= _sBC66Link->urc.QCOAPURC.rsp.rspCode;
+						_response.messageId= _sBC66Link->urc.QCOAPURC.rsp.messageId;
+						_response.len= _sBC66Link->urc.QCOAPURC.rsp.len;
+						_response.data= _sBC66Link->urc.QCOAPURC.rsp.data;
+
 						_sBC66Link->coapCallback.Response((void *) (&_response));
 					}
 				}
@@ -229,7 +235,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			{
 				_sBC66Link->urc.QLWNOTIFY= (uint8_t)atoi(_URCMsg+ strlen("+QLWNOTIFY:"));
 			}
-			else if(NULL!= strstr(_URCMsg, "+QLWURC:"))/*special handling for non urc message*//*p/s: " and spaced remove*/
+			else if(NULL!= strstr(_URCMsg, "+QLWURC:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QLWURC:"), ",");
 				if(0== strcmp(_token, "ping"))

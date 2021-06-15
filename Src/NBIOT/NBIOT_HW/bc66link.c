@@ -1124,7 +1124,7 @@ void BC66LINK_COAP_Send(void *_param)
 			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
 
 			sBC66Link.urc.QCOAPSEND= 0xFF;
-			sBC66Link.urc.QCOAPURC.rspCode= 0xFFFF;
+			sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
@@ -1132,7 +1132,7 @@ void BC66LINK_COAP_Send(void *_param)
 		case 2:
 
 		case 3:
-			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rspCode))/*lwm2m successfully registered*/
+			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rsp.rspCode))/*lwm2m successfully registered*/
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 				_trx->txSent= true;
@@ -1141,7 +1141,7 @@ void BC66LINK_COAP_Send(void *_param)
 				_trx->transactionCompleted= true;
 				_trx->state= 4;
 			}
-			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rspCode)))/*lwm2m successfully registered*/
+			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rsp.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rsp.rspCode)))/*lwm2m successfully registered*/
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 				_trx->txSent= true;
@@ -1205,7 +1205,6 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 	static uint8_t IV[16];
 	uint16_t totalLen= 30+ 2+ (4* 2)+ ((_trx->coap.GKPost.length+ 2)* 2)+ 2+ 2+ 2;
 	totalLen/= 2;
-	uint8_t packetType= 0x12;/*only support the latest one*/
 
 	switch(_trx->state)
 	{
@@ -1237,13 +1236,13 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			_strLen+= 30;
 
 			/*append packet type*/
-			sprintf((char *)(pucBuffer+ j), "%02X", packetType);
+			sprintf((char *)(pucBuffer+ j), "%02X", _trx->coap.GKPost.packetType);
 			j+=2;
 			_strLen+= 2;
 
 			/*pre-calculate header checksum*/
 			uint16_t _checksum= UTILI_GetChecksum(0x00, (uint8_t *)_trx->coap.GKPost.imei, 15);/*imei checksum*/
-			_checksum= UTILI_GetChecksum(_checksum, &packetType, 1);/*messageCode cheksum*/
+			_checksum= UTILI_GetChecksum(_checksum, &(_trx->coap.GKPost.packetType), 1);/*messageCode cheksum*/
 
 			/*simple ctr encryption*/
 			encIVCounter++;
@@ -1272,7 +1271,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 
 			/*append packet counter*/
 			packetCounter++;
-			_checksum= UTILI_GetChecksum(_checksum, packetCounter, 1);
+			_checksum= UTILI_GetChecksum(_checksum, &packetCounter, 1);
 			sprintf((char *)(pucBuffer+ j), "%02X", packetCounter);j+= 2;
 			_strLen+= 2;
 			/*end append packet counter*/
@@ -1287,7 +1286,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
 
 			sBC66Link.urc.QCOAPSEND= 0xFF;
-			sBC66Link.urc.QCOAPURC.rspCode= 0xFFFF;
+			sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
@@ -1295,20 +1294,71 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 		case 2:
 
 		case 3:
-			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rspCode))/*lwm2m successfully registered*/
+			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rsp.rspCode))/*lwm2m successfully registered*/
 			{
-				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
-				_trx->state= 4;
+				if(0!= sBC66Link.urc.QCOAPURC.rsp.len)
+				{
+					uint8_t *_tempBuf= (uint8_t *)sBC66Link.urc.QCOAPURC.rsp.data;
+					uint16_t _tempBufLen= sBC66Link.urc.QCOAPURC.rsp.len;
+					uint16_t _checksum;
+					uint8_t _packetCounter;
+
+					UTILI_HexStringToBytes(_tempBuf, sBC66Link.urc.QCOAPURC.rsp.data, _tempBufLen);/*useback data buf, cos we share tx and rx buffer. don't want to change buffer if no valid rx received*/
+
+					_checksum= MAKEWORD(_tempBuf[_tempBufLen- 2], _tempBuf[_tempBufLen- 1])
+							^ UTILI_GetChecksum(0x0000, _tempBuf, _tempBufLen- 2);
+
+					_packetCounter= _tempBuf[_tempBufLen- 3];
+					if((0x00== _tempBuf[0])&& (0x00== _checksum)&& (_packetCounter== packetCounter))
+					{
+						_tempBuf+= 1;/*offset status*/
+						_tempBufLen-= 4;/*remove status byte, 2Bcrc and packet counter*/
+
+						uint8_t _packetEncType= (0x0F& config.nbiot.gkcoap.packetType);/*unused, only support 0x32 packetType*/
+
+						/*simple ctr encryption*/
+						SECURE_CTR_Transcrypt(3, IV, _tempBuf, _tempBufLen);/*decrypt*/
+						uint16_t _encCRC= MAKEWORD(_tempBuf[_tempBufLen- 2], _tempBuf[_tempBufLen- 1])
+												^ UTILI_GetChecksum(0x00, _tempBuf, _tempBufLen- 2);
+						if(0x00== _encCRC)
+						{
+							_tempBufLen-= 2;/*remove _encCRC*/
+							_trx->rxLen= _tempBufLen;
+							memcpy(_trx->rxBuffer, _tempBuf, _trx->rxLen);
+							_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+							_trx->txSent= true;
+							_trx->rxReceived= true;
+							_trx->transactionInProgress= false;
+							_trx->transactionCompleted= true;
+							_trx->state= 4;
+							DBG_Print("#stat:nb__: reply-success >\r\n");
+						}
+						else
+						{
+							/*wrong enc checksum*/
+							_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+							_trx->txSent= true;
+							_trx->transactionInProgress= false;
+							_trx->transactionCompleted= true;
+							_trx->state= 4;
+							DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
+						}
+					}
+				}
+				else
+				{
+					_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+					_trx->txSent= true;
+					_trx->transactionInProgress= false;
+					_trx->transactionCompleted= true;
+					_trx->state= 4;
+					DBG_Print("#stat:nb__: reply-wronglencrc >\r\n");
+				}
 			}
-			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rspCode)))/*lwm2m successfully registered*/
+			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rsp.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rsp.rspCode)))
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 				_trx->txSent= true;
-				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				_trx->state= 4;
@@ -1317,7 +1367,6 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
 				_trx->txSent= true;
-				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				_trx->state= 4;

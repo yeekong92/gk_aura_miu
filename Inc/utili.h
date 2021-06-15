@@ -9,6 +9,8 @@
 #define UTILI_H_
 
 #include "main.h"
+#include "pulsecntr.h"
+#include "cfg.h"
 
 #define BYTE_TO_BINARY_PATTERN "%c%c%c%c%c%c%c%c"
 #define BYTE_TO_BINARY(byte)  \
@@ -41,7 +43,7 @@ uint32_t UTILI_BCDAddition(uint32_t _value1, uint32_t _value2);
 uint32_t UTILI_BCDSubstraction(uint32_t _value1, uint32_t _value2);
 void UTILI_HexStringToBytes(uint8_t *_bytes, char *_hexStr, uint16_t _len);
 void UTILI_usDelay(uint32_t _value);
-//uint8_t UTILI_GetMeterModel(Transmission_Typedef _transmissionType, float _literPerPulse, PULSE_CNTR_Mode _pulseCounterMode, char _band);
+uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _literPerPulse, PULSECNTR_Mode_t _pulseCounterMode, char _band);
 uint16_t UTILI_GetChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len);
 uint8_t UTILI_GetCRC8(uint8_t _crc, uint8_t *_in, uint16_t _len);
 void UTILI_WaitRTCSync(void);
