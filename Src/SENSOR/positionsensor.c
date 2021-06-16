@@ -65,14 +65,14 @@ uint16_t POSSENSOR_Z_Get(void)
 	return ((_regValues[0]<< 8)| _regValues[1]);
 }
 
-ErrorStatus POSSENSOR_6DExtended_Setup(void)
+ErrorStatus POSSENSOR_6DExtended_Setup(uint8_t _armedThreshold, uint8_t _disarmedThreshold)
 {
 	LIS2DH12_Register_WriteSingle(0x24, 0b00001000);/*latch int1*/
 	LIS2DH12_Register_WriteSingle(0x22, 0x40);
 	LIS2DH12_Register_WriteSingle(0x23, 0x00);
 	LIS2DH12_Register_WriteSingle(0x30, 0x7f);
-	LIS2DH12_Register_WriteSingle(0x32, config.sensors.accelero6DThreshold);
-	LIS2DH12_Register_WriteSingle(0x33, config.sensors.accelero6DThresClearance);
+	LIS2DH12_Register_WriteSingle(0x32, _armedThreshold);
+	LIS2DH12_Register_WriteSingle(0x33, _disarmedThreshold);
 	//LIS2DH12_Register_WriteSingle(0x32, LIS2DH12_6D_THRESHOLD);
 	//LIS2DH12_Register_WriteSingle(0x33, 0x06);
 	LIS2DH12_Register_WriteSingle(0x20, 0x3f);
@@ -81,7 +81,7 @@ ErrorStatus POSSENSOR_6DExtended_Setup(void)
 	return SUCCESS;
 }
 
-void POSSENSOR_6DExtended_Calibrate(uint8_t _6Dthreshold, uint8_t _6DThresholdClearance)
+void POSSENSOR_6DExtended_Calibrate(uint8_t _armedThreshold, uint8_t _disarmedThreshold)
 {
 	int8_t _Acc;
 	bool _isNegative;
@@ -96,7 +96,7 @@ void POSSENSOR_6DExtended_Calibrate(uint8_t _6Dthreshold, uint8_t _6DThresholdCl
 			_isNegative= true;
 			_Acc*= -1;/*take absolute value(remove sign)*/
 		}
-		if((_Acc+ _6DThresholdClearance)>= _6Dthreshold)
+		if((_Acc+ _disarmedThreshold)>= _armedThreshold)
 		{
 			/*not enough margin, need to disable that particular axis interrupt*/
 			if(false== _isNegative)
@@ -123,7 +123,7 @@ void POSSENSOR_SetupMode(LIS2DH12_Mode_Typedef _mode, uint8_t *_RWRegisters)
 
 		case POSSENSOR_MODE_6D_EXTENDED:
 			LIS2DH12_Register_WriteDefault();
-			POSSENSOR_6DExtended_Setup();
+			POSSENSOR_6DExtended_Setup(config.sensors.position.intArmedThreshold, config.sensors.position.intDisarmedThreshold);
 			break;
 	}
 }
@@ -140,6 +140,7 @@ void POSSENSOR_Callback_INT1(void)
 			break;
 	}
 
+	POSSENSOR_6DExtended_Calibrate(config.sensors.position.intArmedThreshold, config.sensors.position.intDisarmedThreshold);
 	POSSENSOR_Tilt_Interrupt= SET;
 }
 

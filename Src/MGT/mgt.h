@@ -23,6 +23,7 @@ typedef enum
 	Meter_Log_TaskId,
 	Nbiot_TaskId,
 	Nbiot_GKCOAP_TaskId,/*this is actually a subtask*/
+	Nbiot_GKCOAPPKT_TaskId,/*this is actually a subtask*/
 	Nfc_TaskId,
 	Rtc_TaskId,
 	Msg_TaskId,
@@ -78,6 +79,8 @@ void MGT_SetTimeout(MGT_TaskID_t _taskId, uint32_t _periodMs);
 void MGT_Delay(uint32_t _periodMs);
 void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort);
 const char* MGT_GetTaskIdName(MGT_TaskID_t _taskId);
+void MGT_RequestReboot(bool _whatever);
+void MGT_RequestSwitchBank(void);
 void MGT_FailureHandler(void);
 
 #endif /* INC_MGT_H_ */

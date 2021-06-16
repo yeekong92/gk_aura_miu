@@ -7,9 +7,14 @@
 
 #include "common.h"
 #include "gkcoappacket.h"
+#include "gkcoap.h"
 #include "loggerutil.h"
+#include "msg.h"
+#include "rtc.h"
+#include "msg.h"
+#include "security.h"
 
-
+static uint8_t pucBuffer[GKCOAPPKT_CFG_BUFFER_SIZE];
 
 const char pcRegPayload[] = "35353535353535353032393030343932040000007FD891836FFAA7C0DD2AC36117E05A9D01E1AE76071E196BCE1D33"
 						"95B390AA55E82A5A8D01B3995EF9F343655FF5E7B300F625AB87465C2FF6ACA42C7DE7EA2E05DFD4430"
@@ -56,14 +61,14 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, &config.sensors.battery.lowThreshold, 4);_payloadLen+= 4;
 
 	float _float;/*adjust from l/s to l/h*/
-	_float= config.sensors.pipe.burstThreshold* 3600.0;
+	_float= config.sensors.flow.burstThreshold_m3* 3600.0;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(_float), 4);_payloadLen+= 4;/*adjust from l/hr to l/s*/
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.pipe.burstSamplingInterval), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.pipe.noConsumpSamplingInterval), 4);_payloadLen+= 4;
-	_float= config.sensors.pipe.leakageThreshold* 3600.0;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.burstSamplingInterval_s), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.noConsumpSamplingInterval_s), 4);_payloadLen+= 4;
+	_float= config.sensors.flow.leakageThreshold_m3* 3600.0;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(_float), 4);_payloadLen+= 4;/*adjust from l/hr to l/s*/
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.pipe.leakageSamplingInterval), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.pipe.backflowThreshold), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.leakageSamplingInterval_s), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.backflowThreshold), 4);_payloadLen+= 4;
 
 	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1IP, 16);_payloadLen+= 16;
 	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1Port, 5);_payloadLen+= 5;
@@ -82,7 +87,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.pagingTime), 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.edrx), 4);_payloadLen+= 4;
 
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.attachBackoffMs), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.attachBackoff_ms), 4);_payloadLen+= 4;
 
 	_payloadBuf[_payloadLen++]= config.system.PVDEnabled;
 	_payloadBuf[_payloadLen++]= config.system.PVDLevel;
@@ -99,7 +104,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	return _payloadLen;
 }
 
-ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
+ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 {
 	bool _msgEnqueued= false;
 	/*00hhmmssddMMyyTTC1..C2..CRC1CRC2
@@ -141,10 +146,8 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 			||((_serverSeconds< _localSeconds)&& ((_localSeconds- _serverSeconds)> 20))/*only changed when there is >20 sec difference*/
 	)
 	{
-#if ENABLE_ACCELERATED_TEST != 1
-		RTC_UpdateTime(RTC_DateStruct.WeekDay, RTC_DateStruct.Day, RTC_DateStruct.Month, RTC_DateStruct.Year,
+		RTC_DateTime_Update(RTC_DateStruct.WeekDay, RTC_DateStruct.Day, RTC_DateStruct.Month, RTC_DateStruct.Year,
 				RTC_TimeStruct.Hours, RTC_TimeStruct.Minutes, RTC_TimeStruct.Seconds);
-#endif
 	}
 
 	/*check if there is downlink command(s)*/
@@ -164,13 +167,13 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 				case 0xFF:/*direct to MSG task*/
 					if(false== _msgEnqueued)/*limit one for now*/
 					{
-						memcpy(pucNbiotPacketMsgBuf, _tlv.value, _tlv.len);
-						MSG_TypeDef _msg= {0};
+						memcpy(pucBuffer, _tlv.value, _tlv.len);
+						MSG_t _msg= {0};
 						_msg.taskId= Msg_TaskId;
-						_msg.buffer= pucNbiotPacketMsgBuf;
+						_msg.buffer= pucBuffer;
 						_msg.bufferLen= _tlv.len;
 						_msg.sendResponse= true;
-						_msg.responseTaskId= Nbiot_MsgReply_SubTaskId;
+						_msg.responseTaskId= Nbiot_GKCOAPPKT_TaskId;
 						MSG_Msg_Enqueue(_msg);
 						_msgEnqueued= true;
 					}
@@ -184,138 +187,138 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 				case 0x02:/*Update Firmware*/
 					if(0== _tlv.len)
 					{
-						NBIOT_App_RequestFOTACheck();
+						GKCOAP_Fota_Request();
 					}
 					break;
-				case 0x03:/*Configure Transmit Interval*/
-					if(4== _tlv.len)
-					{
-						if(true== config.nbiot.useStartTime)
-						{
-							uint32_t _secondsTick;
-							memcpy(&_secondsTick, _tlv.value, 4);
-							_secondsTick/= 60;
-							memcpy(&config.nbiot.idlePeriod, &_secondsTick, 4);
-						}
-						else if(0!= config.nbiot.transmissionTickValue)/*use tick method to schedule reporting*/
-						{
-							uint32_t _secondsTick;
-							memcpy(&_secondsTick, _tlv.value, 4);
-							switch(METER_LOG_GetLogTickType())
-							{
-								case Second:
-									config.nbiot.transmissionTickValue= _secondsTick;
-									break;
-								case Minute:
-									config.nbiot.transmissionTickValue= (_secondsTick/ 60);
-									break;
-								case Hour:
-									config.nbiot.transmissionTickValue= (_secondsTick/ (60* 60));
-									break;
-								case Day:
-									config.nbiot.transmissionTickValue=  (_secondsTick/ (60* 60* 24));
-									break;
-								default:
-									break;
-							}
-							config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
-							config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
-							config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;/*reset*/
-						}
-
-						NBIOT_App_RequestRegister();
-					}
-					else if(8== _tlv.len)
-					{
-						config.nbiot.startTime= 0;
-						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[1])<< 16;
-						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[2])<< 8;
-						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[3])<< 0;
-						memcpy(&config.nbiot.idlePeriod, _tlv.value+ 4, 4);
-						config.nbiot.useStartTime= true;
-
-						NBIOT_App_RequestRegister();
-					}
-					break;
-				case 0x04:/*Configure Log Interval*/
-					if((4== _tlv.len)|| (8== _tlv.len))
-					{
-						uint32_t _transmissionSecondsTick= LOGGER_TickInSeconds(LOGGER_GetLogTickType(), config.nbiot.transmissionTickValue);/*get seconds from previous tick type*/
-						uint32_t _secondsTick;
-						memcpy(&_secondsTick, _tlv.value, 4);
-						LOGGER_RefactorSecondsTick(_secondsTick);
-						if(4== _tlv.len)
-						{
-							LOGGER_ConfigureLogTickStart(true, true);
-						}
-						else if(8== _tlv.len)
-						{
-							config.log.tickMarker.date= (_tlv.value[4]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[4]);
-							config.log.tickMarker.hour= (_tlv.value[5]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[5]);
-							config.log.tickMarker.minute= (_tlv.value[6]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[6]);
-							config.log.tickMarker.second= (_tlv.value[7]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[7]);
-
-							config.log.startType= LOG_START_TYPE_WAITSTARTTIME;
-							LOGGER_ConfigureLogTickStart(false, false);/*waity for start time*/
-						}
-						/*adjust transmission interval accordingly*/
-						switch(METER_LOG_GetLogTickType())
-						{
-							case Second:
-								config.nbiot.transmissionTickValue= _transmissionSecondsTick;
-								break;
-							case Minute:
-								config.nbiot.transmissionTickValue= (_transmissionSecondsTick/ 60);
-								break;
-							case Hour:
-								config.nbiot.transmissionTickValue= (_transmissionSecondsTick/ (60* 60));
-								break;
-							case Day:
-								config.nbiot.transmissionTickValue=  (_transmissionSecondsTick/ (60* 60* 24));
-								break;
-							default:
-								break;
-						}
-						config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
-						config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
-						config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;
-
-						NBIOT_App_RequestRegister();
-					}
-					break;
-				case 0x05:/*Clear Alarm, 1 is clear*/
-					if(1== _tlv.len)
-					{
-						SENSORS_SetStatusCode((_tlv.value[0]^ 0xFF)& SENSORS_GetStatusCode());
-
-						NBIOT_App_RequestRegister();
-					}
-					break;
-				case 0x06:/*Set Alarm Enabled Mask*/
-					if((1== _tlv.len)|| (17== _tlv.len))
-					{
-						config.sensors.statusEnabledMask= _tlv.value[0];
-
-						if(17== _tlv.len)
-						{
-							memcpy(&config.sensors.tiltAutoClearBackOffPeriod, &_tlv.value[1], 2);
-							memcpy(&config.sensors.magnetAutoClearBackOffPeriod, &_tlv.value[3], 2);
-							memcpy(&config.sensors.backFlowAutoClearBackOffPeriod, &_tlv.value[5], 2);
-							memcpy(&config.sensors.lowBattAutoClearBackOffPeriod, &_tlv.value[7], 2);
-							memcpy(&config.sensors.tamperAutoClearBackOffPeriod, &_tlv.value[9], 2);
-							memcpy(&config.sensors.burstAutoClearBackOffPeriod, &_tlv.value[11], 2);
-							memcpy(&config.sensors.noConsumptionAutoClearBackOffPeriod, &_tlv.value[13], 2);
-							memcpy(&config.sensors.leakageAutoClearBackOffPeriod, &_tlv.value[15], 2);
-						}
-						NBIOT_App_RequestRegister();
-					}
-					break;
+//				case 0x03:/*Configure Transmit Interval*/
+//					if(4== _tlv.len)
+//					{
+//						if(true== config.nbiot.useStartTime)
+//						{
+//							uint32_t _secondsTick;
+//							memcpy(&_secondsTick, _tlv.value, 4);
+//							_secondsTick/= 60;
+//							memcpy(&config.nbiot.idlePeriod, &_secondsTick, 4);
+//						}
+//						else if(0!= config.nbiot.transmissionTickValue)/*use tick method to schedule reporting*/
+//						{
+//							uint32_t _secondsTick;
+//							memcpy(&_secondsTick, _tlv.value, 4);
+//							switch(METER_LOG_GetLogTickType())
+//							{
+//								case Second:
+//									config.nbiot.transmissionTickValue= _secondsTick;
+//									break;
+//								case Minute:
+//									config.nbiot.transmissionTickValue= (_secondsTick/ 60);
+//									break;
+//								case Hour:
+//									config.nbiot.transmissionTickValue= (_secondsTick/ (60* 60));
+//									break;
+//								case Day:
+//									config.nbiot.transmissionTickValue=  (_secondsTick/ (60* 60* 24));
+//									break;
+//								default:
+//									break;
+//							}
+//							config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
+//							config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
+//							config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;/*reset*/
+//						}
+//
+//						GKCOAP_Register_Request();
+//					}
+//					else if(8== _tlv.len)
+//					{
+//						config.nbiot.startTime= 0;
+//						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[1])<< 16;
+//						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[2])<< 8;
+//						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[3])<< 0;
+//						memcpy(&config.nbiot.idlePeriod, _tlv.value+ 4, 4);
+//						config.nbiot.useStartTime= true;
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
+//				case 0x04:/*Configure Log Interval*/
+//					if((4== _tlv.len)|| (8== _tlv.len))
+//					{
+//						uint32_t _transmissionSecondsTick= LOGGER_TickInSeconds(LOGGER_GetLogTickType(), config.nbiot.transmissionTickValue);/*get seconds from previous tick type*/
+//						uint32_t _secondsTick;
+//						memcpy(&_secondsTick, _tlv.value, 4);
+//						LOGGER_RefactorSecondsTick(_secondsTick);
+//						if(4== _tlv.len)
+//						{
+//							LOGGER_ConfigureLogTickStart(true, true);
+//						}
+//						else if(8== _tlv.len)
+//						{
+//							config.log.tickMarker.date= (_tlv.value[4]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[4]);
+//							config.log.tickMarker.hour= (_tlv.value[5]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[5]);
+//							config.log.tickMarker.minute= (_tlv.value[6]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[6]);
+//							config.log.tickMarker.second= (_tlv.value[7]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[7]);
+//
+//							config.log.startType= LOG_START_TYPE_WAITSTARTTIME;
+//							LOGGER_ConfigureLogTickStart(false, false);/*waity for start time*/
+//						}
+//						/*adjust transmission interval accordingly*/
+//						switch(METER_LOG_GetLogTickType())
+//						{
+//							case Second:
+//								config.nbiot.transmissionTickValue= _transmissionSecondsTick;
+//								break;
+//							case Minute:
+//								config.nbiot.transmissionTickValue= (_transmissionSecondsTick/ 60);
+//								break;
+//							case Hour:
+//								config.nbiot.transmissionTickValue= (_transmissionSecondsTick/ (60* 60));
+//								break;
+//							case Day:
+//								config.nbiot.transmissionTickValue=  (_transmissionSecondsTick/ (60* 60* 24));
+//								break;
+//							default:
+//								break;
+//						}
+//						config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
+//						config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
+//						config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
+//				case 0x05:/*Clear Alarm, 1 is clear*/
+//					if(1== _tlv.len)
+//					{
+//						SENSORS_SetStatusCode((_tlv.value[0]^ 0xFF)& SENSORS_GetStatusCode());
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
+//				case 0x06:/*Set Alarm Enabled Mask*/
+//					if((1== _tlv.len)|| (17== _tlv.len))
+//					{
+//						config.sensors.enableMask= _tlv.value[0];
+//
+//						if(17== _tlv.len)
+//						{
+//							memcpy(&config.sensors.tiltAutoClearBackOffPeriod, &_tlv.value[1], 2);
+//							memcpy(&config.sensors.magnetAutoClearBackOffPeriod, &_tlv.value[3], 2);
+//							memcpy(&config.sensors.backFlowAutoClearBackOffPeriod, &_tlv.value[5], 2);
+//							memcpy(&config.sensors.lowBattAutoClearBackOffPeriod, &_tlv.value[7], 2);
+//							memcpy(&config.sensors.tamperAutoClearBackOffPeriod, &_tlv.value[9], 2);
+//							memcpy(&config.sensors.burstAutoClearBackOffPeriod, &_tlv.value[11], 2);
+//							memcpy(&config.sensors.noConsumptionAutoClearBackOffPeriod, &_tlv.value[13], 2);
+//							memcpy(&config.sensors.leakageAutoClearBackOffPeriod, &_tlv.value[15], 2);
+//						}
+//						GKCOAP_Register_Request();
+//					}
+//					break;
 				case 0x07:/*Set Low-battery threshold*/
 					if(4== _tlv.len)
 					{
-						memcpy(&config.sensors.lowVBattThreshold, _tlv.value, 4);
+						memcpy(&config.sensors.battery.lowThreshold, _tlv.value, 4);
 
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
 					break;
 				case 0x08:/*Set Pipe parameter*/
@@ -324,18 +327,18 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 						float adjustedThreshold;/*adjust from l/hr to l/s*/
 						memcpy(&adjustedThreshold, &_tlv.value[0], 4);
 						adjustedThreshold/= 3600.0;
-						memcpy(&config.pulseCntr.pipe.burstThreshold, &adjustedThreshold, 4);
-						memcpy(&config.pulseCntr.pipe.burstSamplingInterval, &_tlv.value[4], 4);
-						memcpy(&config.pulseCntr.pipe.noConsumpSamplingInterval, &_tlv.value[8], 4);
+						memcpy(&config.sensors.flow.burstThreshold_m3, &adjustedThreshold, 4);
+						memcpy(&config.sensors.flow.burstSamplingInterval_s, &_tlv.value[4], 4);
+						memcpy(&config.sensors.flow.noConsumpSamplingInterval_s, &_tlv.value[8], 4);
 						memcpy(&adjustedThreshold, &_tlv.value[12], 4);
 						adjustedThreshold/= 3600.0;
-						memcpy(&config.pulseCntr.pipe.leakageThreshold, &adjustedThreshold, 4);
-						memcpy(&config.pulseCntr.pipe.leakageSamplingInterval, &_tlv.value[16], 4);
-						memcpy(&config.pulseCntr.pipe.backflowThreshold, &_tlv.value[20], 4);
+						memcpy(&config.sensors.flow.leakageThreshold_m3, &adjustedThreshold, 4);
+						memcpy(&config.sensors.flow.leakageSamplingInterval_s, &_tlv.value[16], 4);
+						memcpy(&config.sensors.flow.backflowThreshold, &_tlv.value[20], 4);
 
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
-					SENSORS_ReInitPipeSense();
+					FLOWSENSOR_Init();
 					break;
 				case 0x09:/*Set IP/Port*/
 					if(42== _tlv.len)
@@ -345,7 +348,7 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 						memcpy(&config.info.coapIP2, &_tlv.value[21], 16);
 						memcpy(&config.info.coapPort2, &_tlv.value[37], 5);
 
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
 					break;
 				case 0x0A:/*Set Active IP/Port*/
@@ -353,21 +356,21 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 					{
 						if(1== _tlv.value[0])
 						{
-							config.nbiot.activeIPPortSet= 1;
+							config.nbiot.gkcoap.activeServer= 1;
 						}
 						else if(2== _tlv.value[0])
 						{
-							config.nbiot.activeIPPortSet= 2;
+							config.nbiot.gkcoap.activeServer= 2;
 						}
 
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
 					break;
 				case 0x0B:/*set APN*/
 					if(33== _tlv.len)
 					{
 						memcpy(&config.info.apn, &_tlv.value[0], 33);
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
 					break;
 				case 0x0C:/*set nbiot network param*/
@@ -378,31 +381,31 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 						memcpy(&config.nbiot.pagingTime, &_tlv.value[8], 4);
 						memcpy(&config.nbiot.edrx, &_tlv.value[12], 4);
 
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
 					break;
 				case 0x0D:/*set sara attach backoff*/
 					if(4== _tlv.len)
 					{
-						memcpy(&config.nbiot.attachBackoffPeriod, &_tlv.value[0], 4);
+						memcpy(&config.nbiot.attachBackoff_ms, &_tlv.value[0], 4);
 
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
 					break;
 				case 0x0E:/*reset sara*/
 					if(0== _tlv.len)
 					{
-						NBIOT_HardReset();
+						GKCOAP_Link_HardReset();
 
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
 					break;
 				case 0x0F:/*set flow rate interval*/
 					if(4== _tlv.len)
 					{
-						memcpy(&config.nbiot.attachBackoffPeriod, &_tlv.value[0], 4);
+						memcpy(&config.sensors.flow.samplingPeriod_s, &_tlv.value[0], 4);
 
-						NBIOT_App_RequestRegister();
+						GKCOAP_Register_Request();
 					}
 					break;
 				case 0x10:/*key change*/
@@ -416,16 +419,16 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 						switch(_keyNo)
 						{
 							case 0:
-								_keyPtr= &config.misc.key0[0];
+								_keyPtr= &config.system.key0[0];
 								break;
 							case 1:
-								_keyPtr= &config.misc.key1[0];
+								_keyPtr= &config.system.key1[0];
 								break;
 							case 2:
-								_keyPtr= &config.misc.key2[0];
+								_keyPtr= &config.system.key2[0];
 								break;
 							case 3:
-								_keyPtr= &config.misc.key3[0];
+								_keyPtr= &config.system.key3[0];
 								break;
 							default:
 								_keyPtr= 0;
@@ -435,9 +438,9 @@ ErrorStatus NBIOT_PACKET_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxL
 						if((16== _keyLen)&& (0!= _keyPtr)&& (false!= UTILI_IsArrayTheSame(_keyPtr, &_tlv.value[3], _keyLen) ))
 						{
 							memcpy(_keyPtr, &_tlv.value[3+ _keyLen], _keyLen);
-							SECURE_ELEM_InitKey(_keyNo, _keyPtr, _keyLen);
+							SECURE_KeyChange(_keyNo, _keyPtr, _keyLen);
 
-							NBIOT_App_RequestRegister();
+							GKCOAP_Register_Request();
 						}
 					}
 					break;

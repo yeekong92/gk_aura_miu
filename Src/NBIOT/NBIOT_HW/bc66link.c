@@ -372,9 +372,21 @@ void BC66LINK_Task(void)
 					BC66PHY_InitBaudrate(_baudrateToSet);
 				}
 				MGT_Delay(300);/*need some delay for baud change i guess*/
-				BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
-				sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;
+				if(true== _fwu)
+				{
+					BC66PHY_SetRxTxPinOD(true, true);
+					DBG_Print("#stat:nb__: FWU mode >\r\n");
+					sBC66Link.state= BC66LINK_STATE_FWU;
+				}
+				else
+				{
+					BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
+					sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;
+				}
 			}
+			break;
+
+		case BC66LINK_STATE_FWU:
 			break;
 
 		case BC66LINK_STATE_ENABLE_ERROR_REPORTING:

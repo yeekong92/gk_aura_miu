@@ -79,6 +79,16 @@ static void LOGGER_EndTransaction(bool _transactionStatusOK)
 	eCurrentLoggerTrx= &eNoTrx;
 }
 
+void LOGGER_Device_StartPeriodicLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime)
+{
+
+}
+
+void LOGGER_Device_StartTamperLog(bool _start)
+{
+
+}
+
 void LOGGER_App_Meter_PeriodicLog(void)
 {
 //	/*APP 1.a: SCHEDULED LOG*/
@@ -223,6 +233,11 @@ ErrorStatus LOGGER_Test(void)
 
 	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 	return SUCCESS;
+}
+
+void LOGGER_DeviceLog_Start(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime)
+{
+	DEVICELOG_StartLog(_tickType, _tickSize, _startTime);
 }
 
 void LOGGER_SaveContext(void)

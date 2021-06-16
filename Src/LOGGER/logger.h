@@ -44,8 +44,8 @@ typedef struct
 uint8_t LOGGER_QueueDepth(void);
 ErrorStatus LOGGER_Enqueue(LOGGER_Transaction_t *_trx);
 LOGGER_Transaction_t *LOGGER_Dequeue(void);
-void LOGGER_App_Meter_PeriodicLog(void);
-void LOGGER_App_Meter_TamperedLog(void);
+void LOGGER_Device_StartPeriodicLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime);
+void LOGGER_Device_StartTamperLog(bool _start);
 void LOGGER_App_Radio(void);
 ErrorStatus LOGGER_Test(void);
 void LOGGER_SaveContext(void);

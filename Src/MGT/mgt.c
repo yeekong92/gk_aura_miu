@@ -19,6 +19,8 @@
 
 MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
 
+static bool bSwitchBankRequested= false;
+
 static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t programLength, uint32_t programChecksum)
 {
 	uint32_t _calculatedChecksum;
@@ -128,6 +130,11 @@ void MGT_Task(void)
 		)
 	{
 		uint32_t _timestamp= MGT_GetTick();
+
+		if(true== bSwitchBankRequested)
+		{
+			MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
+		}
 
 		MGTPWR_EnterStopMode2();
 		if(NULL!= MGTCLK_InitWakeupClock)
@@ -257,6 +264,16 @@ const char* MGT_GetTaskIdName(MGT_TaskID_t _taskId)
 			 return "";
 			 break;
 	 }
+}
+
+void MGT_RequestReboot(bool _whatever)
+{
+	NVIC_SystemReset();
+}
+
+void MGT_RequestSwitchBank(void)
+{
+	bSwitchBankRequested= true;
 }
 
 void MGT_FailureHandler(void)

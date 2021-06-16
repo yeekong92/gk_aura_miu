@@ -314,6 +314,8 @@ Config_t config= {
 		},
 
 
+		.sensors.minADCSensorsBackOffPeriod= 30000,
+
 		.sensors.alarm[SENSOR_ALARM_TAMPERCOUNT].sensor= SENSOR_TAMPERCOUNT,
 		.sensors.alarm[SENSOR_ALARM_MAGNETTAMPERCOUNT].sensor= SENSOR_MAGNETTAMPERCOUNT,
 		.sensors.alarm[SENSOR_ALARM_VOLTAGE].sensor= SENSOR_INTERNAL_VOLTAGE,
@@ -333,7 +335,16 @@ Config_t config= {
 		//.sensors.lowThreshold=
 		//.sensors.lowDebounce=
 
-		.sensors.minADCSensorsBackOffPeriod= 30000,
+		.sensors.flow.samplingPeriod_s= 5* 1000,
+		.sensors.flow.burstThreshold_m3=(3500/3600.0),
+		.sensors.flow.burstSamplingInterval_s= 604800,
+		.sensors.flow.noConsumpSamplingInterval_s= 604800,
+		.sensors.flow.leakageThreshold_m3= (16/ 3600.0),
+		.sensors.flow.leakageSamplingInterval_s= 604800,
+		.sensors.flow.backflowThreshold= 60,
+
+		.sensors.position.intArmedThreshold= 0x36,/*0x36 is 60 degree*/
+		.sensors.position.intDisarmedThreshold= 0x0C,/**/
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)
@@ -653,11 +664,11 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	/*below are parameters that to be loaded not from EEPROM*/
 	_cfg->system.configVersion= CFG_DEVICE_CONFIG_VERSION;/*jic config misc same*/
-	sprintf(_cfg->info.fwVersion, "%s.%s.%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA);
+	sprintf(_cfg->info.fwVersion, "%s.%s.%s-%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA, CFG_DEVICE_BANK_NO);
 	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
 #if BANK_NUMBER== 2
-	config.system.rte.currentSector= 2;
+	config.system.status.currentSector= 2;
 	config.system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
 #else
 	config.system.status.currentSector= 1;

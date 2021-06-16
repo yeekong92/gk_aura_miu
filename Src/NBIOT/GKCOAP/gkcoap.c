@@ -75,6 +75,11 @@ static bool GKCOAP_IsTimeout(void)
 	return (true== MGT_IsAwake(Nbiot_GKCOAP_TaskId));
 }
 
+void GKCOAP_Link_HardReset(void)
+{
+	BC66LINK_HardReset();
+}
+
 void GKCOAP_Response(void *_param)
 {
 	BC66LINK_COAP_Response_t *_response= (BC66LINK_COAP_Response_t *)_param;
@@ -100,7 +105,17 @@ void GKCOAP_Recovery(void *_param)
 	}
 }
 
-void GKCOAP_App_Register(void)
+void GKCOAP_Register_Request(void)
+{
+	eGKCoap.reg.isRequested= true;
+}
+
+bool GKCOAP_Register_Completed(void)
+{
+	return eGKCoap.reg.isCompleted;
+}
+
+void GKCOAP_Register_App(void)
 {
 	switch(eGKCoap.reg.state)
 	{
@@ -170,7 +185,14 @@ void GKCOAP_App_Register(void)
 		case GKCOAP_REG_STATE_CHECK_SEND_PACKET:
 			if((0== eGKCoap.sendStatus)&& (0== eGKCoap.responseStatus))
 			{
-				eGKCoap.reg.state= GKCOAP_REG_STATE_COMPLETE;
+				//if(SUCCESS== GKCOAPPKT_ProcessDownlinkPacket(eBc66Trx.rxBuffer, eBc66Trx.rxLen))
+				{
+					eGKCoap.reg.state= GKCOAP_REG_STATE_COMPLETE;
+				}
+//				else
+//				{
+//					eGKCoap.reg.state= GKCOAP_REG_STATE_SET_BACKOFF;
+//				}
 			}
 			else if((1== eGKCoap.sendStatus)|| (1== eGKCoap.responseStatus))
 			{
@@ -211,6 +233,26 @@ void GKCOAP_App_Register(void)
 	}
 }
 
+void GKCOAP_Report_Request(void)
+{
+	eGKCoap.report.isRequested= true;
+}
+
+void GKCOAP_Report_App(void)
+{
+
+}
+
+void GKCOAP_Fota_Request(void)
+{
+	eGKCoap.fota.isRequested= true;
+}
+
+void GKCOAP_Fota_App(void)
+{
+
+}
+
 void GKCOAP_Init(void)
 {
 	BC66LINK_Init();
@@ -247,7 +289,7 @@ void GKCOAP_Task(void)
 						DBG_Print("GKCOAP Create retry exceeded.\r\n");
 						ucCoapCreateRetry= 0;
 						/*TODO: request bc66 reboot*/
-						BC66LINK_HardReset();
+						GKCOAP_Link_HardReset();
 					}
 				}
 				break;
@@ -293,7 +335,7 @@ void GKCOAP_Task(void)
 		switch(_appState)
 		{
 			case 0:/*register*/
-				GKCOAP_App_Register();
+				GKCOAP_Register_App();
 				break;
 		}
 	}

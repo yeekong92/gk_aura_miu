@@ -53,6 +53,11 @@ typedef enum
 	GKCOAP_REP_STATE_MAX
 } GKCOAP_REP_STATE_t;
 
+void GKCOAP_Link_HardReset(void);
+void GKCOAP_Register_Request(void);
+bool GKCOAP_Register_Completed(void);
+void GKCOAP_Report_Request(void);
+void GKCOAP_Fota_Request(void);
 void GKCOAP_Init(void);
 void GKCOAP_Task(void);
 uint8_t GKCOAP_TaskState(void);

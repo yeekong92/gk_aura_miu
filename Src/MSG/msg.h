@@ -111,6 +111,7 @@
 
 //new command starts here
 #define EXT_TAG_SENSOR_VALUES			0x00
+#define EXT_TAG_DEVICE_RESET			0x01
 
 #define WMBUS_REQ_LOG_TAG			0x72
 

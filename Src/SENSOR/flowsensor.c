@@ -50,13 +50,13 @@ float FLOWSENSOR_Get(FLOWSENSOR_t _type)
 
 void FLOWSENSOR_Init(void)
 {
-	if(0== config.sensors.pipe.rateSeconds)
+	if(0== config.sensors.flow.samplingPeriod_s)
 	{
 		return;
 	}
 
 	eFlowsensor.enabled= true;
-	eFlowsensor.samplingPeriod= config.sensors.pipe.rateSeconds;
+	eFlowsensor.samplingPeriod= config.sensors.flow.samplingPeriod_s* 1000;
 	eFlowsensor.flowrate= 0;
 	eFlowsensor.flowrateMin= 0;
 	eFlowsensor.flowrateMax= 0;
@@ -67,7 +67,7 @@ void FLOWSENSOR_Init(void)
 	eFlowsensor.previousPulse= PULSECNTR_Value();
 	eFlowsensor.previousBackflow= PULSECNTR_BackflowValue();/*'clear' backflow*/
 
-	MGT_SetTimeout(PipeSensor_TaskId, config.sensors.pipe.rateSeconds);
+	MGT_SetTimeout(PipeSensor_TaskId, eFlowsensor.samplingPeriod);
 }
 
 void FLOWSENSOR_Task(void)

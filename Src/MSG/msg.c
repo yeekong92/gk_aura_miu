@@ -283,6 +283,7 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 						config.system.programLength= _fwLength;
 						config.system.programChecksum= _calculatedChecksum;
 						CFG_Store(&config);
+						MGT_RequestReboot(false);
 
 						_respTlv.value[0]= 0;
 						_respTlv.len= 1;
@@ -354,18 +355,11 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 				break;
 			case INFO_FLASH_BANK_NO_TAG:
 				{
-					if(CFG_PROGRAM_SECTOR_1_ADDR== config.system.programStartAddress)
-					{
-						_respTlv.value[0]= 0;
-					}
-					else if(CFG_PROGRAM_SECTOR_2_ADDR== config.system.programStartAddress)
-					{
-						_respTlv.value[0]= 1;
-					}
-					else
-					{
-						_respTlv.value[0]= 0;
-					}
+#if BANK_NUMBER== 2
+					_respTlv.value[0]= 1;
+#else
+					_respTlv.value[0]= 0;
+#endif
 					_respTlv.len= 1;
 				}
 				break;
@@ -392,8 +386,8 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 				memcpy(_respTlv.value+ 1, (uint8_t *)&(config.pulseCntr.offsetPulse), 4);
 				memcpy(_respTlv.value+ 5, (uint8_t *)&(config.pulseCntr.lastPulse), 4);
 				memcpy(_respTlv.value+ 9, (uint8_t *)&(config.pulseCntr.literPerPulse), 4);
-				memcpy(_respTlv.value+ 13, (uint8_t *)&(config.sensors.pipe.rateSeconds), 4);
-				memcpy(_respTlv.value+ 17, (uint8_t *)&(config.sensors.pipe.backwardPulse), 4);
+				memcpy(_respTlv.value+ 13, (uint8_t *)&(config.sensors.flow.samplingPeriod_s), 4);
+				memcpy(_respTlv.value+ 17, (uint8_t *)&(config.sensors.flow.status.backwardPulse), 4);
 				_respTlv.len= 21;
 				break;
 			case INFO_PULSE_CNTR_VALUE_TAG:
@@ -404,10 +398,10 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 				}
 				break;
 			case INFO_PULSE_CNTR_RATE_TAG:
-				memcpy(_respTlv.value, (uint8_t *)&config.sensors.pipe.rate, 4);
-				memcpy(_respTlv.value+ 4, (uint8_t *)&config.sensors.pipe.slowRate, 4);
-				memcpy(_respTlv.value+ 8, (uint8_t *)&config.sensors.pipe.maxRate, 4);
-				memcpy(_respTlv.value+ 12, (uint8_t *)&config.sensors.pipe.minRate, 4);
+				memcpy(_respTlv.value, (uint8_t *)&config.sensors.flow.status.rate, 4);
+				memcpy(_respTlv.value+ 4, (uint8_t *)&config.sensors.flow.status.slowRate, 4);
+				memcpy(_respTlv.value+ 8, (uint8_t *)&config.sensors.flow.status.maxRate, 4);
+				memcpy(_respTlv.value+ 12, (uint8_t *)&config.sensors.flow.status.minRate, 4);
 				_respTlv.len= 16;
 				break;
 			case INFO_PULSE_CNTR_READING_TAG:
@@ -543,9 +537,9 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 			case INFO_PULSE_CNTR_RATE_TAG:
 				if(12== _tlv.len)
 				{
-					memcpy(&config.sensors.pipe.slowRate, &_tlv.value[0], 4);
-					memcpy(&config.sensors.pipe.maxRate, &_tlv.value[4], 4);
-					memcpy(&config.sensors.pipe.minRate, &_tlv.value[8], 4);
+					memcpy(&config.sensors.flow.status.slowRate, &_tlv.value[0], 4);
+					memcpy(&config.sensors.flow.status.maxRate, &_tlv.value[4], 4);
+					memcpy(&config.sensors.flow.status.minRate, &_tlv.value[8], 4);
 				}
 				else
 				{
@@ -555,14 +549,14 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 			case INFO_PULSE_CNTR_PIPE_TAG:
 				if((20== _tlv.len)|| (24== _tlv.len))
 				{
-					memcpy(&config.sensors.pipe.burstThreshold, &_tlv.value[0], 4);
-					memcpy(&config.sensors.pipe.burstSamplingInterval, &_tlv.value[4], 4);
-					memcpy(&config.sensors.pipe.noConsumpSamplingInterval, &_tlv.value[8], 4);
-					memcpy(&config.sensors.pipe.leakageThreshold, &_tlv.value[12], 4);
-					memcpy(&config.sensors.pipe.leakageSamplingInterval, &_tlv.value[16], 4);
+					memcpy(&config.sensors.flow.burstThreshold_m3, &_tlv.value[0], 4);
+					memcpy(&config.sensors.flow.burstSamplingInterval_s, &_tlv.value[4], 4);
+					memcpy(&config.sensors.flow.noConsumpSamplingInterval_s, &_tlv.value[8], 4);
+					memcpy(&config.sensors.flow.leakageThreshold_m3, &_tlv.value[12], 4);
+					memcpy(&config.sensors.flow.leakageSamplingInterval_s, &_tlv.value[16], 4);
 					if(24== _tlv.len)
 					{
-						memcpy(&config.sensors.pipe.backflowThreshold, &_tlv.value[20], 4);
+						memcpy(&config.sensors.flow.backflowThreshold, &_tlv.value[20], 4);
 					}
 					//SENSORS_ReInitPipeSense();
 				}
@@ -679,7 +673,10 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				_respTlv.len= (4* SENSOR_MAX);
 
 				/*temp for board testing*/
-				_respTlv.value[_respTlv.len++]= LWM2M_IsRegistered();
+				_respTlv.value[_respTlv.len++]= GKCOAP_Register_Completed();//LWM2M_IsRegistered();
+				break;
+			case EXT_TAG_DEVICE_RESET:
+				NVIC_SystemReset();
 				break;
 			default:
 				_status= ERROR;

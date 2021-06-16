@@ -146,9 +146,6 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t acceleroMode;
 	bool useAcceleroTempSensor;
 	int8_t temperatureOffset;
-	uint8_t accelero6DThreshold;/*region of which 6D interrupt is generated*/
-	uint8_t accelero6DThresClearance;/*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
-
 
 	//SENSOR_Object_t obj[SENSOR_OBJ_MAX];
 	SENSOR_Alarm_Object_t alarm[SENSOR_ALARM_MAX];
@@ -163,19 +160,28 @@ typedef struct __attribute__((aligned(8)))
 
 	struct
 	{
-		float burstThreshold;/*in m3*/
-		uint32_t burstSamplingInterval;/*in seconds*/
-		uint32_t noConsumpSamplingInterval;/*in seconds*/
-		float leakageThreshold;/*in m3*/
-		uint32_t leakageSamplingInterval;/*in seconds*/
+		uint32_t samplingPeriod_s;
+		float burstThreshold_m3;/*in m3*/
+		uint32_t burstSamplingInterval_s;/*in seconds*/
+		uint32_t noConsumpSamplingInterval_s;/*in seconds*/
+		float leakageThreshold_m3;/*in m3*/
+		uint32_t leakageSamplingInterval_s;/*in seconds*/
 		uint32_t backflowThreshold;
-		float rate;
-		float slowRate;
-		uint32_t rateSeconds;
-		float minRate;
-		float maxRate;
-		int32_t backwardPulse;
-	}pipe;
+		struct
+		{
+			float rate;
+			float slowRate;
+			float minRate;
+			float maxRate;
+			int32_t backwardPulse;
+		}status;
+	}flow;
+
+	struct
+	{
+		uint8_t intArmedThreshold;//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
+		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
+	}position;
 
 	uint8_t reserve[20];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Sensors_t;
@@ -236,7 +242,7 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t maximumCSQRetry;
 	uint16_t delayBetweenCSQ;
 	uint32_t restartDelay;
-	uint32_t attachBackoffMs;
+	uint32_t attachBackoff_ms;
 	/*reserve*/
 
 	struct
@@ -287,7 +293,6 @@ typedef struct __attribute__((aligned(8)))
 		uint32_t periodicTau;
 		uint32_t edrx;
 		uint32_t pagingTime;
-
 	}status;
 
 	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
