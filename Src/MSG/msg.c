@@ -679,14 +679,10 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				NVIC_SystemReset();
 				break;
 			case EXT_TAG_NBIOT_ENTER_FWU:
-				config.nbiot.fwUModeActive= true;
-				CFG_Store(&config);
-				MGT_RequestReboot(false);
+				BC66LINK_EnterFwuMode();
 				break;
-			case EXT_TAG_NBIOT_EXIT_FWU:
-				config.nbiot.fwUModeActive= false;
-				CFG_Store(&config);
-				MGT_RequestReboot(false);
+			case EXT_TAG_NBIOT_RESET:
+				BC66LINK_Reset();
 				break;
 			default:
 				_status= ERROR;

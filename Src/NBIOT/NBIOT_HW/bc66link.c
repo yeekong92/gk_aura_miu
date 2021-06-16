@@ -64,7 +64,9 @@ const char *rx_reboot_part1[]= 	{"OK", "OK", "REBOOTING"};
 const char *rx_reboot_part2[]= 	{NULL, "REBOOT_CAUSE_APPLICATION_AT", "u-blox ", "OK"};
 const char *rx_EchoATE0[]=		{"ATE0","OK"};
 const char *rx_ATI[]=			{"Quectel_Ltd","Quectel_BC66", NULL, "OK"};
-const char *rx_EchoOK[]=		{"ATOK"};/*echo like "AT+IPR=115200"+"OK" will get reduced to "ATOK" cos "+IPR=115200" is treated as URCMsg*/
+//const char *rx_EchoOK[]=		{"ATOK"};/*echo like "AT+IPR=115200"+"OK" will get reduced to "ATOK" cos "+IPR=115200" is treated as URCMsg*/
+/*new bc66 fw change echoreply from AT\r\n to AT\r*/
+const char *rx_EchoOK[]=		{"AT\r", "OK"};/*echo like "AT+IPR=115200"+"OK" will get reduced to "AT\r", "OK" cos "+IPR=115200" is treated as URCMsg*/
 const char *rx_OK[]= 			{"OK", "OK", "OK", "OK", "OK", "OK"};
 const char *socket_OK[]= 		{"0", "OK"};
 const char *socketRx_OK[]= 		{"0,0", "OK"};
@@ -341,57 +343,43 @@ void BC66LINK_Task(void)
 			BC66PHY_Power_EnterPSM();/*turn of dc-dc converter*/
 			BC66PHY_Reset();
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
-			if(true== config.nbiot.fwUModeActive)
-			{
-				BC66PHY_SetRxTxPinOD(true, true);
-				DBG_Print("#stat:nb__: FWU mode >\r\n");
-				sBC66Link.state= BC66LINK_STATE_FWU;
-				break;
-			}
-			MGT_Delay(500);/*ignore startup message cos it might be in different baudrate*/
-			//BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			sBC66Link.state= BC66LINK_STATE_WAIT_RESET;
+			break;
+
+		case BC66LINK_STATE_WAIT_RESET:
+			DBG_Print("#stat:nb__: reset starts >\r\n");
+			BC66PHY_TxRxJob(NULL, 5, rx_OK, 1, 0);/*emulate delay after reset*/
+			sBC66Link.state= BC66LINK_STATE_CHECK_ECHO;
+			break;
+
+		case BC66LINK_STATE_CHECK_ECHO:
+			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
+			sBC66Link.status.bResetExpected= false;
+			BC66PHY_TxRxJob("AT\r\n", 2, rx_EchoOK, 2, 2);
 			sBC66Link.state= BC66LINK_STATE_FIRST_AT;
 			break;
 
 		case BC66LINK_STATE_FIRST_AT:
-			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
-			BC66PHY_TxRxJob("AT\r\n", 1, rx_EchoOK, 2, 10);
-			sBC66Link.state= BC66LINK_STATE_SET_BAUDRATE;
-			break;
-
-		case BC66LINK_STATE_SET_BAUDRATE:
-			//BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
-			if(9600== _baudrateToSet)
+			if(BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())
 			{
-				BC66PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 2, 1);
-			}
-			else if(115200== _baudrateToSet)
-			{
-				BC66PHY_TxRxJob("AT+IPR=115200\r\n", 1, rx_EchoOK, 2, 1);
-			}
-			sBC66Link.state= BC66LINK_STATE_DISABLE_ECHO;
-			break;
-
-		case BC66LINK_STATE_DISABLE_ECHO:
-			if(BC66PHY_STATUS_SUCCESS!= BC66PHY_GetJobStatus())
-			{
-				if(9600== BC66PHY_GetBaudrate())
-				{
-					BC66PHY_InitBaudrate(115200);
-				}
-				else if(115200== BC66PHY_GetBaudrate())
-				{
-					BC66PHY_InitBaudrate(9600);
-				}
-				sBC66Link.state= BC66LINK_STATE_RESET;
+				sBC66Link.echoEnabled= true;
+				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			}
 			else
 			{
-				if(_baudrateToSet!= BC66PHY_GetBaudrate())
-				{
-					BC66PHY_InitBaudrate(_baudrateToSet);
-				}
-				MGT_Delay(300);/*need some delay for baud change i guess*/
+				sBC66Link.echoEnabled= false;
+				BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 2, 2);
+			}
+			sBC66Link.state= BC66LINK_STATE_SET_BC66_BAUDRATE;
+			break;
+
+		case BC66LINK_STATE_SET_BC66_BAUDRATE:
+			if((_baudrateToSet== BC66PHY_GetBaudrate())&& (BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus()))
+			{
+				DBG_Print("#stat:nb__: intended and bc66 baud match >\r\n");
+				/*we are at intended baudrate and currently at the as baudrate with bc66*/
+				/*we can move on*/
 				if(true== sBC66Link.fwuMode)
 				{
 					BC66PHY_SetRxTxPinOD(true, true);
@@ -400,10 +388,66 @@ void BC66LINK_Task(void)
 				}
 				else
 				{
-					BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
-					sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;
+					sBC66Link.state= BC66LINK_STATE_DISABLE_ECHO;
 				}
+				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			}
+			else if(BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())
+			{
+				DBG_Print("#stat:nb__: mcu and bc66 baud match >\r\n");
+				/*we are not at intended baudrate, but currently at the as baudrate with bc66*/
+				/*we have to set bc66 and mcu baudrate*/
+				if(9600== _baudrateToSet)
+				{
+					if(true== sBC66Link.echoEnabled)
+					{
+						BC66PHY_TxRxJob("AT+IPR=9600\r\n", 2, rx_EchoOK, 2, 1);
+					}
+					else
+					{
+						BC66PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_OK, 2, 1);
+					}
+				}
+				else if(115200== _baudrateToSet)
+				{
+					if(true== sBC66Link.echoEnabled)
+					{
+						BC66PHY_TxRxJob("AT+IPR=115200\r\n", 2, rx_EchoOK, 2, 1);
+					}
+					else
+					{
+						BC66PHY_TxRxJob("AT+IPR=115200\r\n", 1, rx_OK, 2, 1);
+					}
+				}
+				sBC66Link.state= BC66LINK_STATE_SET_MCU_BAUDRATE;
+			}
+			else
+			{
+				DBG_Print("#stat:nb__: mcu and bc66 baud NOT match >\r\n");
+				/*we are not at intended baudrate and not at the same baudrate as bc66*/
+				if(9600== BC66PHY_GetBaudrate())
+				{
+					BC66PHY_InitBaudrate(115200);
+				}
+				else if(115200== BC66PHY_GetBaudrate())
+				{
+					BC66PHY_InitBaudrate(9600);
+				}
+				MGT_Delay(300);/*need some delay for baud change i guess*/
+				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				sBC66Link.state= BC66LINK_STATE_RESET;
+			}
+			break;
+
+		case BC66LINK_STATE_SET_MCU_BAUDRATE:
+			BC66PHY_InitBaudrate(_baudrateToSet);
+			MGT_Delay(300);/*need some delay for baud change i guess*/
+			sBC66Link.state= BC66LINK_STATE_RESET;
+			break;
+
+		case BC66LINK_STATE_DISABLE_ECHO:
+			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
+			sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;
 			break;
 
 		case BC66LINK_STATE_FWU:
@@ -456,7 +500,7 @@ void BC66LINK_Task(void)
 		case BC66LINK_STATE_DISABLE_ECHO_2:
 			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			sBC66Link.status.bResetExpected= false;
-			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoOK, 5, 2);/*disable echo*/
+			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
 			sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING_2;
 			break;
 
@@ -531,6 +575,11 @@ void BC66LINK_Task(void)
 				2 Enable light sleep only, wakeup by the Main UART
 			 */
 			BC66PHY_TxRxJob("AT+QSCLK=1\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.state= BC66LINK_STATE_AT_AFTER_SET_SLEEP_MODE;
+			break;
+
+		case BC66LINK_STATE_AT_AFTER_SET_SLEEP_MODE:/*to make uart responsive again*/
+			BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 0);
 			sBC66Link.state= BC66LINK_STATE_SET_FULL_FUNCT;
 			break;
 
@@ -559,10 +608,10 @@ void BC66LINK_Task(void)
 			sBC66Link.state= BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING;
 			break;
 
-		case BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING:
-			BC66PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
-			sBC66Link.state= BC66LINK_STATE_GET_CCID;
-			break;
+		case BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING:/*failed on new bc66 firmware*/
+//			BC66PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
+//			sBC66Link.state= BC66LINK_STATE_GET_CCID;
+//			break;
 
 		case BC66LINK_STATE_GET_CCID:
 			BC66PHY_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
