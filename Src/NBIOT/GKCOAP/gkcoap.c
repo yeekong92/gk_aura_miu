@@ -77,7 +77,7 @@ static bool GKCOAP_IsTimeout(void)
 
 void GKCOAP_Link_HardReset(void)
 {
-	BC66LINK_HardReset();
+	BC66LINK_Reset();
 }
 
 void GKCOAP_Response(void *_param)

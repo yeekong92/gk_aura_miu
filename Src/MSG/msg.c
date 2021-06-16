@@ -678,6 +678,16 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 			case EXT_TAG_DEVICE_RESET:
 				NVIC_SystemReset();
 				break;
+			case EXT_TAG_NBIOT_ENTER_FWU:
+				config.nbiot.fwUModeActive= true;
+				CFG_Store(&config);
+				MGT_RequestReboot(false);
+				break;
+			case EXT_TAG_NBIOT_EXIT_FWU:
+				config.nbiot.fwUModeActive= false;
+				CFG_Store(&config);
+				MGT_RequestReboot(false);
+				break;
 			default:
 				_status= ERROR;
 				break;

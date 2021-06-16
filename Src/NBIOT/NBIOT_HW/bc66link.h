@@ -17,6 +17,7 @@
 typedef enum
 {
 	BC66LINK_STATE_RESET= 100,
+	BC66LINK_STATE_FIRST_AT,
 	BC66LINK_STATE_SET_BAUDRATE,
 	BC66LINK_STATE_DISABLE_ECHO,
 	BC66LINK_STATE_FWU,
@@ -67,6 +68,7 @@ typedef enum
 typedef struct
 {
 	bool enable;
+	bool fwuMode;
 	BC66LINK_State_t state;
 
 	struct
@@ -543,7 +545,8 @@ bool BC66LINK_NetworkIsDenied(void);
 bool BC66LINK_TransmissionIsReady(void);
 bool BC66LINK_IsInBackOff(void);
 void BC66LINK_SaveContext(void);
-void BC66LINK_HardReset(void);
+void BC66LINK_Reset(void);
+void BC66LINK_EnterFwuMode(void);
 void BC66LINK_CancelTransaction(void);
 void BC66LINK_Task(void);
 void BC66LINK_ProcessRequest(void);
@@ -552,7 +555,6 @@ uint8_t BC66LINK_SyncRssi(void);
 uint8_t BC66LINK_GetRssi(void);
 void BC66LINK_TurnOff(void);
 void BC66LINK_TurnOn(void);
-void BC66LINK_HardReset(void);
 uint8_t BC66LINK_TaskState(void);
 
 #endif /* NBIOT_BC66LINK_H_ */

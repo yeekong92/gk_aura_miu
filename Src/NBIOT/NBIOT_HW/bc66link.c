@@ -288,8 +288,14 @@ void BC66LINK_SaveContext(void)
 
 }
 
-void BC66LINK_HardReset(void)
+void BC66LINK_Reset(void)
 {
+	BC66PHY_Reset();
+}
+
+void BC66LINK_EnterFwuMode(void)
+{
+	sBC66Link.fwuMode= true;
 	BC66PHY_Reset();
 }
 
@@ -312,8 +318,10 @@ void BC66LINK_CancelTransaction(void)
 void BC66LINK_Task(void)
 {
 	static uint32_t _baudrateToSet= BC66LINK_CFG_DFT_BAUDRATE;
-	static bool _fwu= false;
-	if(true== _fwu){_baudrateToSet= 115200;}
+	if(true== sBC66Link.fwuMode)
+	{
+		_baudrateToSet= 115200;
+	}
 
 	BC66PHY_Job();
 	BC66HANDLER_URC(&sBC66Link);//or put b4 and after to increase redundancy
@@ -333,14 +341,26 @@ void BC66LINK_Task(void)
 			BC66PHY_Power_EnterPSM();/*turn of dc-dc converter*/
 			BC66PHY_Reset();
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
+			if(true== config.nbiot.fwUModeActive)
+			{
+				BC66PHY_SetRxTxPinOD(true, true);
+				DBG_Print("#stat:nb__: FWU mode >\r\n");
+				sBC66Link.state= BC66LINK_STATE_FWU;
+				break;
+			}
 			MGT_Delay(500);/*ignore startup message cos it might be in different baudrate*/
 			//BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			sBC66Link.state= BC66LINK_STATE_FIRST_AT;
+			break;
+
+		case BC66LINK_STATE_FIRST_AT:
+			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
+			BC66PHY_TxRxJob("AT\r\n", 1, rx_EchoOK, 2, 10);
 			sBC66Link.state= BC66LINK_STATE_SET_BAUDRATE;
 			break;
 
 		case BC66LINK_STATE_SET_BAUDRATE:
-			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
-			sBC66Link.status.bResetExpected= false;
+			//BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			if(9600== _baudrateToSet)
 			{
 				BC66PHY_TxRxJob("AT+IPR=9600\r\n", 1, rx_EchoOK, 2, 1);
@@ -372,7 +392,7 @@ void BC66LINK_Task(void)
 					BC66PHY_InitBaudrate(_baudrateToSet);
 				}
 				MGT_Delay(300);/*need some delay for baud change i guess*/
-				if(true== _fwu)
+				if(true== sBC66Link.fwuMode)
 				{
 					BC66PHY_SetRxTxPinOD(true, true);
 					DBG_Print("#stat:nb__: FWU mode >\r\n");

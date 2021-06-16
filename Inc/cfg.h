@@ -235,6 +235,8 @@ typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 
+	bool fwUModeActive;
+
 	uint32_t activeTime;
 	uint32_t periodicTau;
 	uint32_t edrx;
