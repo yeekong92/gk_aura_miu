@@ -72,7 +72,6 @@ typedef enum
 typedef struct
 {
 	bool enable;
-	bool fwuMode;
 	BC66LINK_State_t state;
 	bool echoEnabled;
 
@@ -304,6 +303,8 @@ typedef struct
 	char *data;
 	char *imei;
 	uint8_t packetType;
+	uint16_t rxLength;
+	char *rxData;
 }BC66LINK_COAP_GKPost_t;
 
 typedef struct
@@ -551,7 +552,6 @@ bool BC66LINK_TransmissionIsReady(void);
 bool BC66LINK_IsInBackOff(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_Reset(void);
-void BC66LINK_EnterFwuMode(void);
 void BC66LINK_CancelTransaction(void);
 void BC66LINK_Task(void);
 void BC66LINK_ProcessRequest(void);

@@ -8,18 +8,77 @@
 #include "common.h"
 #include "digitalsensor.h"
 
+static void DIGISENSOR_PBMag_Init(void);
 static void DIGISENSOR_TamperIn_Init(void);
 static void DIGISENSOR_RSTamper_Init(void);
 
+__IO ITStatus DIGISENSOR_PBMag_Interrupt= RESET;
 __IO ITStatus DIGISENSOR_TamperIn_Interrupt= RESET;
 __IO ITStatus DIGISENSOR_RSTamper_Interrupt= RESET;
+
+static uint32_t DIGISENSOR_PBMag_Counter= 0;
 static uint32_t DIGISENSOR_TamperIn_Counter= 0;
 static uint32_t DIGISENSOR_RSTamper_Counter= 0;
+
+static uint32_t DIGISENSOR_PBMag_TotalCounter= 0;
 static uint32_t DIGISENSOR_TamperIn_TotalCounter= 0;
 static uint32_t DIGISENSOR_RSTamper_TotalCounter= 0;
 
+static bool bPBMagFlag= false;/*this flag has to be manuallay cleared*/
 static bool bTamperInFlag= false;/*this flag has to be manuallay cleared*/
 static bool bRSTamperFlag= false;/*this flag has to be manuallay cleared*/
+
+static void DIGISENSOR_PBMag_Init(void)
+{
+	LL_EXTI_InitTypeDef EXTI_InitStruct;
+
+	MGT_EnablePortClock(PWR_BY_MAG_GPIO_Port);
+
+	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
+	LL_SYSCFG_SetEXTISource(PWR_BY_MAG_SYCFG_EXTI_Port, PWR_BY_MAG_SYCFG_EXTI_Line);
+
+	LL_GPIO_SetPinPull(PWR_BY_MAG_GPIO_Port, PWR_BY_MAG_Pin, LL_GPIO_PULL_NO);
+	LL_GPIO_SetPinMode(PWR_BY_MAG_GPIO_Port, PWR_BY_MAG_Pin, LL_GPIO_MODE_INPUT);
+
+	EXTI_InitStruct.Line_0_31= PWR_BY_MAG_EXTI_Line;
+	EXTI_InitStruct.LineCommand= ENABLE;
+	EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
+	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
+	LL_EXTI_Init(&EXTI_InitStruct);
+
+	NVIC_SetPriority(PWR_BY_MAG_EXTI_IRQn, MGT_CFG_EXTI_PRIORITY);
+	NVIC_EnableIRQ(PWR_BY_MAG_EXTI_IRQn);
+}
+
+uint32_t DIGISENSOR_PBMag_GetCount(void)
+{
+	return DIGISENSOR_PBMag_TotalCounter- DIGISENSOR_PBMag_Counter;
+}
+
+uint32_t DIGISENSOR_PBMag_GetTotalCount(void)
+{
+	return DIGISENSOR_PBMag_TotalCounter;
+}
+
+void DIGISENSOR_PBMag_ClearCount(void)
+{
+	DIGISENSOR_PBMag_Counter= DIGISENSOR_PBMag_TotalCounter;
+}
+
+void DIGISENSOR_PBMag_ClearTotal(void)
+{
+	DIGISENSOR_PBMag_TotalCounter= 0;
+}
+
+bool DIGISENSOR_PBMag_GetFlag(void)
+{
+	return bPBMagFlag;
+}
+
+void DIGISENSOR_PBMag_SetFlag(bool _flag)
+{
+	bPBMagFlag= _flag;
+}
 
 static void DIGISENSOR_TamperIn_Init(void)
 {
@@ -60,7 +119,7 @@ void DIGISENSOR_TamperIN_ClearCount(void)
 
 void DIGISENSOR_TamperIN_ClearTotal(void)
 {
-	DIGISENSOR_RSTamper_TotalCounter= 0;
+	DIGISENSOR_TamperIn_TotalCounter= 0;
 }
 
 bool DIGISENSOR_TamperIN_GetFlag(void)
@@ -127,17 +186,27 @@ void DIGISENSOR_RSTamper_SetFlag(bool _flag)
 
 void DIGISENSOR_Init(void)
 {
+	DIGISENSOR_PBMag_Init();
 	DIGISENSOR_TamperIn_Init();
 	DIGISENSOR_RSTamper_Init();
 }
 
 void DIGISENSOR_Task(void)
 {
+	if(SET== DIGISENSOR_PBMag_Interrupt)
+	{
+		DIGISENSOR_PBMag_Interrupt= RESET;
+		DIGISENSOR_PBMag_TotalCounter++;
+		bPBMagFlag= true;
+		DBG_Print("#stat:DIGISENSOR_PBMag_Interrupt >\r\n");
+	}
+
 	if(SET== DIGISENSOR_TamperIn_Interrupt)
 	{
 		DIGISENSOR_TamperIn_Interrupt= RESET;
 		DIGISENSOR_TamperIn_TotalCounter++;
 		bTamperInFlag= true;
+		DBG_Print("#stat:DIGISENSOR_TamperIn_Interrupt >\r\n");
 	}
 
 	if(SET== DIGISENSOR_RSTamper_Interrupt)
@@ -145,6 +214,7 @@ void DIGISENSOR_Task(void)
 		DIGISENSOR_RSTamper_Interrupt= RESET;
 		DIGISENSOR_RSTamper_TotalCounter++;
 		bRSTamperFlag= true;
+		DBG_Print("#stat:DIGISENSOR_RSTamper_Interrupt >\r\n");
 	}
 }
 

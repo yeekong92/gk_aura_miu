@@ -674,15 +674,26 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 
 				/*temp for board testing*/
 				_respTlv.value[_respTlv.len++]= GKCOAP_Register_Completed();//LWM2M_IsRegistered();
+				_respTlv.value[_respTlv.len++]= sBC66Link.state;
+				memcpy(_respTlv.value+ _respTlv.len, sBC66Link.BC66Info, strlen(sBC66Link.BC66Info));_respTlv.len+= strlen(sBC66Link.BC66Info);
+				_respTlv.value[_respTlv.len++]= 0;
+				memcpy(_respTlv.value+ _respTlv.len, config.info.imei, strlen(config.info.imei));_respTlv.len+= strlen(config.info.imei);
+				_respTlv.value[_respTlv.len++]= 0;
+				memcpy(_respTlv.value+ _respTlv.len, config.info.iccid, strlen(config.info.iccid));_respTlv.len+= strlen(config.info.iccid);
+				DBG_Print("#stat:msg_: _respTlv.len:%d >\r\n", _respTlv.len);
 				break;
-			case EXT_TAG_DEVICE_RESET:
+			case EXT_TAG_MCU_RESET:
 				NVIC_SystemReset();
 				break;
-			case EXT_TAG_NBIOT_ENTER_FWU:
-				BC66LINK_EnterFwuMode();
+ 			case EXT_TAG_NBIOT_ENTER_FWU:
+				config.nbiot.fwUModeActive= true;
+				CFG_Store(&config);
+				MGT_RequestReboot(false);
 				break;
-			case EXT_TAG_NBIOT_RESET:
-				BC66LINK_Reset();
+			case EXT_TAG_NBIOT_EXIT_FWU:
+				config.nbiot.fwUModeActive= false;
+				CFG_Store(&config);
+				MGT_RequestReboot(false);
 				break;
 			default:
 				_status= ERROR;

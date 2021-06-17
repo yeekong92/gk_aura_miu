@@ -41,8 +41,10 @@ typedef struct
 
 	struct
 	{
-		uint8_t state;
+		GKCOAP_REPORT_STATE_t state;
 		bool isRequested;
+		bool isCompleted;
+		uint8_t retryCount;
 	}report;
 
 	struct
@@ -60,6 +62,11 @@ GKCOAP_t eGKCoap= {
 		.reg.isRequested= true,
 		.reg.isCompleted= false,
 		.reg.retryCount= 0,
+
+		.report.state= GKCOAP_REPORT_STATE_IDLE,
+		.report.isRequested= true,
+		.report.isCompleted= false,
+		.report.retryCount= 0,
 };
 
 static void GKCOAP_SetTimeout(uint32_t _miliseconds)
@@ -125,10 +132,11 @@ void GKCOAP_Register_App(void)
 				eGKCoap.reg.isRequested= false;
 				eGKCoap.reg.isCompleted= false;
 				eGKCoap.reg.retryCount= 0;
-				eGKCoap.reg.state= GKCOAP_REG_STATE_CONFIG_OPTION;
+				eGKCoap.reg.state= GKCOAP_REG_STATE_CONFIG_URI;
 			}
 			break;
-		case GKCOAP_REG_STATE_CONFIG_OPTION:
+
+		case GKCOAP_REG_STATE_CONFIG_URI:
 			{
 				eBc66Trx.coapType= BC66LINK_COAP_CONFIG_OPTION;
 				eBc66Trx.coap.ConfigOption.optCount= 1;
@@ -138,11 +146,12 @@ void GKCOAP_Register_App(void)
 				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
 				{
 					eGKCoap.configOptionStatus= 0xFF;/*pending*/
-					eGKCoap.reg.state= GKCOAP_REG_STATE_CHECK_CONFIG_OPTION;
+					eGKCoap.reg.state= GKCOAP_REG_STATE_CHECK_CONFIG_URI;
 				}
 			}
 			break;
-		case GKCOAP_REG_STATE_CHECK_CONFIG_OPTION:
+
+		case GKCOAP_REG_STATE_CHECK_CONFIG_URI:
 			{
 				if(0== eGKCoap.configOptionStatus)
 				{
@@ -154,6 +163,7 @@ void GKCOAP_Register_App(void)
 				}
 			}
 			break;
+
 		case GKCOAP_REG_STATE_SEND_PACKET:
 			{
 				uint16_t _len= GKCOAPPKT_PopulateRegisterPacket((uint8_t *)pucBuffer);
@@ -164,6 +174,8 @@ void GKCOAP_Register_App(void)
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 				eBc66Trx.coap.GKPost.imei= config.info.imei;
 				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
+				eBc66Trx.coap.GKPost.rxLength= 0;
+				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
 
 //				uint16_t _len= GKCOAPPKT_PopulateRegisterPacketSample((uint8_t *)pucBuffer);
 //				eBc66Trx.coapType= BC66LINK_COAP_SEND;
@@ -182,23 +194,25 @@ void GKCOAP_Register_App(void)
 				}
 			}
 			break;
+
 		case GKCOAP_REG_STATE_CHECK_SEND_PACKET:
 			if((0== eGKCoap.sendStatus)&& (0== eGKCoap.responseStatus))
 			{
-				//if(SUCCESS== GKCOAPPKT_ProcessDownlinkPacket(eBc66Trx.rxBuffer, eBc66Trx.rxLen))
+				if(SUCCESS== GKCOAPPKT_ProcessDownlinkPacket(eBc66Trx.coap.GKPost.rxData, eBc66Trx.coap.GKPost.rxLength))
 				{
 					eGKCoap.reg.state= GKCOAP_REG_STATE_COMPLETE;
 				}
-//				else
-//				{
-//					eGKCoap.reg.state= GKCOAP_REG_STATE_SET_BACKOFF;
-//				}
+				else
+				{
+					eGKCoap.reg.state= GKCOAP_REG_STATE_SET_BACKOFF;
+				}
 			}
 			else if((1== eGKCoap.sendStatus)|| (1== eGKCoap.responseStatus))
 			{
 				eGKCoap.reg.state= GKCOAP_REG_STATE_SET_BACKOFF;
 			}
 			break;
+
 		case GKCOAP_REG_STATE_SET_BACKOFF:
 			if(eGKCoap.reg.retryCount< config.nbiot.gkcoap.retryMax)
 			{
@@ -213,21 +227,25 @@ void GKCOAP_Register_App(void)
 				eGKCoap.reg.state= GKCOAP_REG_STATE_FAILED;
 			}
 			break;
+
 		case GKCOAP_REG_STATE_BACKOFF:
 			if(true== GKCOAP_IsTimeout())
 			{
-				eGKCoap.reg.state= GKCOAP_REG_STATE_CONFIG_OPTION;/*retry*/
+				eGKCoap.reg.state= GKCOAP_REG_STATE_CONFIG_URI;/*retry*/
 			}
 			break;
+
 		case GKCOAP_REG_STATE_FAILED:
 			DBG_Print("GKCOAP Register Failed.\r\n");
 			eGKCoap.reg.state= GKCOAP_REG_STATE_IDLE;
 			break;
+
 		case GKCOAP_REG_STATE_COMPLETE:
 			DBG_Print("GKCOAP Register Completed.\r\n");
 			eGKCoap.reg.isCompleted= true;
 			eGKCoap.reg.state= GKCOAP_REG_STATE_IDLE;
 			break;
+
 		default:
 			break;
 	}
@@ -238,9 +256,129 @@ void GKCOAP_Report_Request(void)
 	eGKCoap.report.isRequested= true;
 }
 
+void GKCOAP_Report_Completed(void)
+{
+	eGKCoap.report.isCompleted= true;
+}
+
 void GKCOAP_Report_App(void)
 {
+	switch(eGKCoap.report.state)
+	{
+		case GKCOAP_REPORT_STATE_IDLE:
+			if(true== eGKCoap.report.isRequested)
+			{
+				eGKCoap.report.isRequested= false;
+				eGKCoap.report.isCompleted= false;
+				eGKCoap.report.retryCount= 0;
+				eGKCoap.report.state= GKCOAP_REPORT_STATE_CONFIG_URI;
+			}
+			break;
 
+		case GKCOAP_REPORT_STATE_CONFIG_URI:
+			{
+				eBc66Trx.coapType= BC66LINK_COAP_CONFIG_OPTION;
+				eBc66Trx.coap.ConfigOption.optCount= 1;
+				eBc66Trx.coap.ConfigOption.optName[0]= 11;/*Uri-Path*/
+				eBc66Trx.coap.ConfigOption.optValue[0]= config.nbiot.gkcoap.serverURI;
+
+				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+				{
+					eGKCoap.configOptionStatus= 0xFF;/*pending*/
+					eGKCoap.report.state= GKCOAP_REPORT_STATE_CHECK_CONFIG_URI;
+				}
+			}
+			break;
+
+		case GKCOAP_REPORT_STATE_CHECK_CONFIG_URI:
+			{
+				if(0== eGKCoap.configOptionStatus)
+				{
+					eGKCoap.report.state= GKCOAP_REPORT_STATE_SEND_PACKET;
+				}
+				else if(1== eGKCoap.configOptionStatus)
+				{
+					eGKCoap.report.state= GKCOAP_REPORT_STATE_SET_BACKOFF;
+				}
+			}
+			break;
+
+		case GKCOAP_REPORT_STATE_SEND_PACKET:
+			{
+				uint16_t _len= GKCOAPPKT_PopulateReportingPacketSample((uint8_t *)pucBuffer);
+				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
+				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
+				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
+				eBc66Trx.coap.GKPost.length= _len;
+				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
+				eBc66Trx.coap.GKPost.imei= config.info.imei;
+				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
+				eBc66Trx.coap.GKPost.rxLength= 0;
+				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
+
+				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+				{
+					eGKCoap.sendStatus= 0xFF;/*pending*/
+					eGKCoap.responseStatus= 0xFF;/*pending*/
+					eGKCoap.report.state= GKCOAP_REPORT_STATE_CHECK_SEND_PACKET;
+				}
+			}
+			break;
+
+		case GKCOAP_REPORT_STATE_CHECK_SEND_PACKET:
+			if((0== eGKCoap.sendStatus)&& (0== eGKCoap.responseStatus))
+			{
+				if(SUCCESS== GKCOAPPKT_ProcessDownlinkPacket(eBc66Trx.coap.GKPost.rxData, eBc66Trx.coap.GKPost.rxLength))
+				{
+					eGKCoap.report.state= GKCOAP_REPORT_STATE_COMPLETE;
+				}
+				else
+				{
+					eGKCoap.report.state= GKCOAP_REPORT_STATE_SET_BACKOFF;
+				}
+			}
+			else if((1== eGKCoap.sendStatus)|| (1== eGKCoap.responseStatus))
+			{
+				eGKCoap.report.state= GKCOAP_REPORT_STATE_SET_BACKOFF;
+			}
+			break;
+
+		case GKCOAP_REPORT_STATE_SET_BACKOFF:
+			if(eGKCoap.report.retryCount< config.nbiot.gkcoap.retryMax)
+			{
+				eGKCoap.report.retryCount++;
+				DBG_Print("GKCOAP Reporting Backoff(%d/ %d).\r\n", eGKCoap.report.retryCount, config.nbiot.gkcoap.retryMax);
+				GKCOAP_SetTimeout(UTILI_GetRandom(config.nbiot.gkcoap.retryBackoffMinMs, config.nbiot.gkcoap.retryBackoffMaxMs));
+				eGKCoap.report.state= GKCOAP_REPORT_STATE_BACKOFF;
+			}
+			else
+			{
+				/*failed*/
+				eGKCoap.report.state= GKCOAP_REPORT_STATE_FAILED;
+			}
+			break;
+
+		case GKCOAP_REPORT_STATE_BACKOFF:
+			if(true== GKCOAP_IsTimeout())
+			{
+				eGKCoap.report.state= GKCOAP_REPORT_STATE_CONFIG_URI;/*retry*/
+			}
+			break;
+
+		case GKCOAP_REPORT_STATE_FAILED:
+			DBG_Print("GKCOAP Reporting Failed.\r\n");
+			eGKCoap.report.state= GKCOAP_REPORT_STATE_IDLE;
+			break;
+
+		case GKCOAP_REPORT_STATE_COMPLETE:
+			DBG_Print("GKCOAP Reporting Completed.\r\n");
+			eGKCoap.report.isCompleted= true;
+			eGKCoap.report.state= GKCOAP_REPORT_STATE_IDLE;
+			break;
+
+		default:
+			break;
+	}
 }
 
 void GKCOAP_Fota_Request(void)
@@ -331,12 +469,13 @@ void GKCOAP_Task(void)
 	}
 	else
 	{
-		static uint16_t _appState= 0;
-		switch(_appState)
+		if(true== GKCOAP_Register_Completed())
 		{
-			case 0:/*register*/
-				GKCOAP_Register_App();
-				break;
+			GKCOAP_Report_App();
+		}
+		else
+		{
+			GKCOAP_Register_App();
 		}
 	}
 }

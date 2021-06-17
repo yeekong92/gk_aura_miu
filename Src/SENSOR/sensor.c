@@ -21,10 +21,13 @@ float SENSOR_GetValue(SENSOR_t _sensorType)
 
 	switch(_sensorType)
 	{
-		case SENSOR_TAMPERCOUNT:
+		case SENSOR_PBMAGCOUNT:
+			_value= DIGISENSOR_PBMag_GetCount();
+			break;
+		case SENSOR_TAMPERINCOUNT:
 			_value= DIGISENSOR_TamperIN_GetCount();
 			break;
-		case SENSOR_MAGNETTAMPERCOUNT:
+		case SENSOR_RSTAMPERCOUNT:
 			_value= DIGISENSOR_RSTamper_GetCount();
 			break;
 		case SENSOR_INTERNAL_VOLTAGE:
@@ -95,10 +98,13 @@ void SENSOR_ClearValue(SENSOR_t _sensorType)
 {
 	switch(_sensorType)
 	{
-		case SENSOR_TAMPERCOUNT:
+		case SENSOR_PBMAGCOUNT:
+			DIGISENSOR_PBMag_ClearCount();
+			break;
+		case SENSOR_TAMPERINCOUNT:
 			DIGISENSOR_TamperIN_ClearCount();
 			break;
-		case SENSOR_MAGNETTAMPERCOUNT:
+		case SENSOR_RSTAMPERCOUNT:
 			DIGISENSOR_RSTamper_ClearCount();
 			break;
 		default:

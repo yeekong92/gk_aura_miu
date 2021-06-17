@@ -297,6 +297,7 @@ void EXTI9_5_IRQHandler(void)/*This function handles external lines 5 to 9 inter
 	}
 }
 
+__IO extern ITStatus DIGISENSOR_PBMag_Interrupt;
 __IO extern ITStatus MAX17260_Interrupt_ALRT;
 void EXTI15_10_IRQHandler(void)/*This function handles external lines 10 to 15 interrupt request.*/
 {
@@ -306,6 +307,12 @@ void EXTI15_10_IRQHandler(void)/*This function handles external lines 10 to 15 i
 		DBG_Print("------------------------------MAX17260_Interrupt_ALRT---------------------------------------------- \r\n");
 		LL_EXTI_ClearFlag_0_31(FUEL_GAUGE_ALRT_EXTI_Line);
 		MAX17260_Interrupt_ALRT= SET;
+	}
+
+	if(LL_EXTI_IsActiveFlag_0_31(PWR_BY_MAG_EXTI_Line)!= RESET)
+	{
+		LL_EXTI_ClearFlag_0_31(PWR_BY_MAG_EXTI_Line);
+		DIGISENSOR_PBMag_Interrupt= SET;
 	}
 }
 

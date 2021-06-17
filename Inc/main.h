@@ -197,6 +197,10 @@ void Error_Handler(void);
 #define USART1_RX_GPIO_Port 		GPIOA
 #define PWR_BY_MAG_Pin 				GPIO_PIN_11
 #define PWR_BY_MAG_GPIO_Port 		GPIOA
+#define PWR_BY_MAG_SYCFG_EXTI_Port	LL_SYSCFG_EXTI_PORTA
+#define PWR_BY_MAG_SYCFG_EXTI_Line	LL_SYSCFG_EXTI_LINE11
+#define PWR_BY_MAG_EXTI_Line 		LL_EXTI_LINE_11
+#define PWR_BY_MAG_EXTI_IRQn 		EXTI15_10_IRQn
 #define NFC_BUSY_Pin 				GPIO_PIN_2
 #define NFC_BUSY_GPIO_Port 			GPIOA
 #define NFC_BUSY_Pin 				GPIO_PIN_2

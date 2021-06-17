@@ -31,8 +31,9 @@ typedef struct __attribute__((aligned(4)))
 {
 	uint32_t timestamp;
 	float meterReading;/*liter*/
-	uint8_t tamperCount;
-	uint8_t magnetTamperCount;
+	uint8_t pbmagCount;
+	uint8_t tamperInCount;
+	uint8_t rsTamperCount;
 	uint16_t voltage;/*milivolt*/
 	uint8_t temperature;/*celcius*/
 	uint32_t cellCapacity;/*Ah unit*/

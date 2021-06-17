@@ -67,8 +67,9 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
 	_log->timestamp= UTILI_msTimeStamp();
 	_log->meterReading= PULSECNTR_ValueInLiter();
-	_log->tamperCount= (SENSOR_GetValue(SENSOR_TAMPERCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_TAMPERCOUNT));
-	_log->magnetTamperCount= (SENSOR_GetValue(SENSOR_MAGNETTAMPERCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_MAGNETTAMPERCOUNT));
+	_log->pbmagCount= (SENSOR_GetValue(SENSOR_PBMAGCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_PBMAGCOUNT));
+	_log->tamperInCount= (SENSOR_GetValue(SENSOR_TAMPERINCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_TAMPERINCOUNT));
+	_log->rsTamperCount= (SENSOR_GetValue(SENSOR_RSTAMPERCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_RSTAMPERCOUNT));
 	_log->voltage= SENSOR_GetValue(SENSOR_INTERNAL_VOLTAGE);
 	_log->temperature= SENSOR_GetValue(SENSOR_INTERNAL_TEMPERATURE);
 	_log->cellCapacity= SENSOR_GetValue(SENSOR_CELLCAPACITY);

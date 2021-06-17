@@ -12,6 +12,8 @@
 
 #define GKCOAPPKT_CFG_BUFFER_SIZE		 		256
 
+uint16_t GKCOAPPKT_PopulateRegisterPacketSample(uint8_t *_payloadBuf);
+uint16_t GKCOAPPKT_PopulateReportingPacketSample(uint8_t *_payloadBuf);
 uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf);
 ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen);
 

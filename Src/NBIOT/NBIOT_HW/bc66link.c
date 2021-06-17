@@ -295,12 +295,6 @@ void BC66LINK_Reset(void)
 	BC66PHY_Reset();
 }
 
-void BC66LINK_EnterFwuMode(void)
-{
-	sBC66Link.fwuMode= true;
-	BC66PHY_Reset();
-}
-
 void BC66LINK_CancelTransaction(void)
 {
     if(true== eCurrentTrx->transactionInProgress)
@@ -320,10 +314,6 @@ void BC66LINK_CancelTransaction(void)
 void BC66LINK_Task(void)
 {
 	static uint32_t _baudrateToSet= BC66LINK_CFG_DFT_BAUDRATE;
-	if(true== sBC66Link.fwuMode)
-	{
-		_baudrateToSet= 115200;
-	}
 
 	BC66PHY_Job();
 	BC66HANDLER_URC(&sBC66Link);//or put b4 and after to increase redundancy
@@ -343,8 +333,17 @@ void BC66LINK_Task(void)
 			BC66PHY_Power_EnterPSM();/*turn of dc-dc converter*/
 			BC66PHY_Reset();
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
-			BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
-			sBC66Link.state= BC66LINK_STATE_WAIT_RESET;
+			if(true== config.nbiot.fwUModeActive)
+			{
+				BC66PHY_SetRxTxPinOD(true, true);
+				DBG_Print("#stat:nb__: FWU mode >\r\n");
+				sBC66Link.state= BC66LINK_STATE_FWU;
+			}
+			else
+			{
+				sBC66Link.state= BC66LINK_STATE_WAIT_RESET;
+				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			}
 			break;
 
 		case BC66LINK_STATE_WAIT_RESET:
@@ -380,16 +379,7 @@ void BC66LINK_Task(void)
 				DBG_Print("#stat:nb__: intended and bc66 baud match >\r\n");
 				/*we are at intended baudrate and currently at the as baudrate with bc66*/
 				/*we can move on*/
-				if(true== sBC66Link.fwuMode)
-				{
-					BC66PHY_SetRxTxPinOD(true, true);
-					DBG_Print("#stat:nb__: FWU mode >\r\n");
-					sBC66Link.state= BC66LINK_STATE_FWU;
-				}
-				else
-				{
-					sBC66Link.state= BC66LINK_STATE_DISABLE_ECHO;
-				}
+				sBC66Link.state= BC66LINK_STATE_DISABLE_ECHO;
 				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			}
 			else if(BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())
@@ -1404,8 +1394,8 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 						if(0x00== _encCRC)
 						{
 							_tempBufLen-= 2;/*remove _encCRC*/
-							_trx->rxLen= _tempBufLen;
-							memcpy(_trx->rxBuffer, _tempBuf, _trx->rxLen);
+							_trx->coap.GKPost.rxLength= _tempBufLen;
+							memcpy(_trx->coap.GKPost.rxData, _tempBuf, _trx->coap.GKPost.rxLength);
 							_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 							_trx->txSent= true;
 							_trx->rxReceived= true;
