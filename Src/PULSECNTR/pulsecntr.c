@@ -220,7 +220,15 @@ float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue)
 {
 	int32_t _pulse= (int32_t)(_pulseValue);
 	float _readingInLiter = _pulse* config.pulseCntr.literPerPulse;
+
 	return _readingInLiter;
+}
+
+int32_t PULSECNTR_ConvertToPulseValue(float _meterReading)
+{
+	int32_t _pulseValue= (int32_t)(_meterReading/ config.pulseCntr.literPerPulse);
+
+	return _pulseValue;
 }
 
 void PULSECNTR_Task(void)

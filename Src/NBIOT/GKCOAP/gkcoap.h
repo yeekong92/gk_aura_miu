@@ -44,6 +44,8 @@ typedef enum
 typedef enum
 {
 	GKCOAP_REPORT_STATE_IDLE,
+	GKCOAP_REPORT_CHECK_LOG,
+	GKCOAP_REPORT_FETCH_LOG,
 	GKCOAP_REPORT_STATE_CONFIG_URI,
 	GKCOAP_REPORT_STATE_CHECK_CONFIG_URI,
 	GKCOAP_REPORT_STATE_SEND_PACKET,
@@ -54,6 +56,24 @@ typedef enum
 	GKCOAP_REPORT_STATE_COMPLETE,
 	GKCOAP_REPORT_STATE_MAX
 } GKCOAP_REPORT_STATE_t;
+
+typedef struct
+{
+	uint8_t hours;
+	uint8_t minutes;
+	uint8_t seconds;
+	uint8_t date;
+	uint8_t month;
+	uint8_t year;
+	uint8_t meterPulse[4];
+	uint8_t statusCode;
+	uint8_t temperature;
+	uint8_t adcVoltage[4];
+}GKCOAP_Log_t;
+
+#define GKCOAP_CFG_BUFFER_SIZE		(128*4)
+#define GKCOAP_CFG_LOG_COUNT_MAX	31
+#define GKCOAP_CFG_LOG_BUFFER_SIZE	(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
 
 void GKCOAP_Link_HardReset(void);
 void GKCOAP_Register_Request(void);

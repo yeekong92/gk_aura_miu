@@ -31,13 +31,13 @@ typedef struct
 #define RTC_CFG_ASYNCH_PREDIV  	127//0
 #define RTC_CFG_SYNCH_PREDIV	255//32767
 
-#define RTC_CFG_DFT_HOURS		00
-#define RTC_CFG_DFT_MINUTES		00
-#define RTC_CFG_DFT_SECONDS		00
-#define RTC_CFG_DFT_WEEKDAY		1
-#define RTC_CFG_DFT_DAY			1
-#define RTC_CFG_DFT_MONTH		1
-#define RTC_CFG_DFT_YEAR		21
+#define RTC_CFG_DFT_HOURS		config.system.hours
+#define RTC_CFG_DFT_MINUTES		config.system.minutes
+#define RTC_CFG_DFT_SECONDS		config.system.seconds
+#define RTC_CFG_DFT_WEEKDAY		config.system.weekday
+#define RTC_CFG_DFT_DAY			config.system.day
+#define RTC_CFG_DFT_MONTH		config.system.month
+#define RTC_CFG_DFT_YEAR		config.system.year
 
 #define RTC_CFG_BKP_REG					LL_RTC_BKP_DR0
 #define RTC_CFG_BKP_REG_PULSECNTR		LL_RTC_BKP_DR1

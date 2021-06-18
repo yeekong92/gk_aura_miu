@@ -45,6 +45,18 @@ typedef struct __attribute__((aligned(4)))
 	float backflowReading;/*liter*/
 } DEVICELOG_Log_t;
 
+typedef enum
+{
+	DeviceLog_TrxType,
+	TamperLog_TrxType
+}DEVICELOG_TrxType_t;
+
+typedef struct
+{
+	M95M01_Transaction_t M95M01Trx;
+	DEVICELOG_TrxType_t type;
+}DEVICELOG_Trx_t;
+
 #define DEVICELOG_CFG_EEPROM_TIMEOUT 		1000
 
 #define DEVICELOG_CFG_MAX_RETRY_COUNT		0x03 /*try 3 times*/
@@ -55,6 +67,9 @@ void DEVICELOG_AppWrite_Callback(void);
 ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log);
 ErrorStatus DEVICELOG_WriteLogs(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log[], uint16_t _logCount);
 ErrorStatus DEVICELOG_ReadLogs(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf);
+uint32_t DEVICELOG_GetLogCount(void);
+uint32_t DEVICELOG_GetPeriodicLogCount(void);
+uint32_t DEVICELOG_GetTamperLogCount(void);
 void DEVICELOG_EnablePeriodicLog(bool _enable);
 void DEVICELOG_EnableTamperLog(bool _enable);
 void DEVICELOG_StartLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime);

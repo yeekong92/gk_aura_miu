@@ -72,101 +72,106 @@ static void LOGGER_EndTransaction(bool _transactionStatusOK)
 	eCurrentLoggerTrx->transactionInProgress= false;
 	eCurrentLoggerTrx->transactionStatusOK= _transactionStatusOK;
 	eCurrentLoggerTrx->transactionCompleted= true;
-	if(NULL!= eCurrentLoggerTrx->TransactionCompletedCb)
-	{
-		eCurrentLoggerTrx->TransactionCompletedCb();
-	}
+//	if(NULL!= eCurrentLoggerTrx->TransactionCompletedCb)
+//	{
+//		eCurrentLoggerTrx->TransactionCompletedCb();
+//	}
 	eCurrentLoggerTrx= &eNoTrx;
 }
 
-void LOGGER_Device_StartPeriodicLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime)
+void LOGGER_DeviceLog_StartPeriodic(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime)
+{
+	DEVICELOG_StartLog(_tickType, _tickSize, _startTime);
+}
+
+void LOGGER_DeviceLog_StartTamperLog(bool _start)
 {
 
 }
 
-void LOGGER_Device_StartTamperLog(bool _start)
+uint32_t LOGGER_DeviceLog_GetLogCount(void)
 {
-
+	return DEVICELOG_GetLogCount();
 }
 
-void LOGGER_App_Meter_PeriodicLog(void)
+uint32_t LOGGER_DeviceLog_GetPeriodicLogCount(void)
 {
-//	/*APP 1.a: SCHEDULED LOG*/
-//	if(RTCALARM_A_GetTick()>= config.log.nextLogTick)
-//	{
-//		if(true== LOGGERUTIL_StartTickPending())/*at this point start tick has already arrived*/
-//		{
-//			RTCALARM_A_Enable(config.log.tickType, config.log.tickMarker);
-//			LOGGERUTIL_SetStartTickPending(false);
-//		}
-//
-//		if((false== eWriteLogTrx.transactionInQueue) && (false== eWriteLogTrx.transactionInProgress))
-//		{
-//			DEVICELOG_Construct(&eMeterLog);
-//			eWriteLogTrx.logType= LOG_TYPE_DEVICE;
-//			eWriteLogTrx.logBuffer= (uint8_t *)&eMeterLog;
-//			if(SUCCESS== LOGGER_Enqueue(&eWriteLogTrx))/*successfully queued*/
-//			{
-//				config.log.device.currIndex++;
-//				config.log.nextLogTick+= config.log.logTickValue;
-//			}
-//		}
-//	}
+	return DEVICELOG_GetPeriodicLogCount();
 }
 
-void LOGGER_App_Meter_TamperedLog(void)
+uint32_t LOGGER_DeviceLog_GetTamperLogCount(void)
 {
-//	/*APP 1.b: TAMPERED CAUSED LOG*/
-//	uint8_t _currStatusCode= 0;//SENSORS_GetStatusCode();
-//	if((false== LOGGERUTIL_StartTickPending())&& (true== LOGGERUTIL_DeviceStatusChanged()))/*in case of tampering*/
-//	{
-//		if((false== eWriteLogTrx.transactionInQueue) && (false== eWriteLogTrx.transactionInProgress))
-//		{
-//			DEVICELOG_Construct(&eMeterLog);
-//			eWriteLogTrx.logType= LOG_TYPE_DEVICE;
-//			eWriteLogTrx.logBuffer= (uint8_t *)&eMeterLog;
-//			if(SUCCESS== LOGGER_Enqueue(&eWriteLogTrx))/*successfully queued*/
-//			{
-//				config.log.device.currIndex++;
-//				LOGGERUTIL_IncrementDeviceStatusChangedLogCount();
-//				LOGGERUTIL_ClearDeviceStatusChanged();
-//			}
-//		}
-//	}
+	return DEVICELOG_GetTamperLogCount();
 }
 
-void LOGGER_App_Radio(void)
+void LOGGER_SaveContext(void)
 {
-//	static bool _bInPowerSavingMode= false;//nbiot.status.inPowerSavingMode;
-//	static NBIOT_NetworkRegType _eRegStatus= 0xFF;//nbiot.status.cereg.regStatus;
-//
-//	if(nbiot.status.inPowerSavingMode!= _bInPowerSavingMode)
-//	{
-//		_bInPowerSavingMode= nbiot.status.inPowerSavingMode;
-//		bDoRadioLog= true;
-//	}
-//
-//	if(nbiot.status.cereg.regStatus!= _eRegStatus)
-//	{
-//		_eRegStatus= nbiot.status.cereg.regStatus;
-//		bDoRadioLog= true;
-//	}
-//
-//	/*APP 2: RADIO LOG*/
-//	if(true== bDoRadioLog)
-//	{
-//		if((false== eWriteLogTrx.transactionInQueue) && (false== eWriteLogTrx.transactionInProgress))
-//		{
-//			RADIO_LOG_Construct(&eRadioLog);
-//			eWriteLogTrx.logType= LOG_TYPE_RADIO;
-//			eWriteLogTrx.logBuffer= (uint8_t *)&eRadioLog;
-//			if(SUCCESS== LOGGER_Enqueue(&eWriteLogTrx))/*successfully queued*/
-//			{
-//				bDoRadioLog= false;
-//				config.log.radio.currIndex++;
-//			}
-//		}
-//	}
+}
+
+void LOGGER_RestoreContext(void)
+{
+}
+
+void LOGGER_Init(void)
+{
+	DEVICELOG_Init();
+	LOGGER_Test();
+
+	DEVICELOG_EnablePeriodicLog(true);
+	DEVICELOG_EnableTamperLog(true);
+
+	RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0x00, .hour= 0xFF, .date= 0xFF};
+	DEVICELOG_StartLog(Hour, 1, _startTime);
+}
+
+void LOGGER_Task(void)
+{
+	DEVICELOG_Task();
+
+	if(true== eM95M01Trx.transactionCompleted)
+	{
+		if(true== eCurrentLoggerTrx->transactionInProgress)
+		{
+			eM95M01Trx.transactionCompleted= false;
+			LOGGER_EndTransaction((eM95M01Trx.status== M95M01_STATUS_SUCCESS)? true: false);
+		}
+	}
+
+	/*Service read/ write from log app or other task*/
+    if((0!= LOGGER_QueueDepth())
+    	&& (false== eCurrentLoggerTrx->transactionInProgress))
+    {
+    	eCurrentLoggerTrx= LOGGER_Dequeue();
+    	switch(eCurrentLoggerTrx->transactionType)
+    	{
+			case TRANSACTION_TYPE_DEVICELOG_WRITE:
+				if(ERROR== DEVICELOG_WriteLogs(&eM95M01Trx, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer) , eCurrentLoggerTrx->logCount))
+				{
+					LOGGER_EndTransaction(false);
+					break;
+				}
+				eCurrentLoggerTrx->transactionInProgress= true;
+				break;
+
+			case TRANSACTION_TYPE_DEVICELOG_READ:
+				if(ERROR== DEVICELOG_ReadLogs(&eM95M01Trx, eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer)))
+				{
+					LOGGER_EndTransaction(false);
+					break;
+				}
+				eCurrentLoggerTrx->transactionInProgress= true;
+				break;
+
+    		default:
+    			MGT_FailureHandler();
+    			break;
+    	}
+    }
+}
+
+uint8_t LOGGER_TaskState(void)
+{
+	return DEVICELOG_TaskState();
 }
 
 ErrorStatus LOGGER_Test(void)
@@ -233,79 +238,4 @@ ErrorStatus LOGGER_Test(void)
 
 	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 	return SUCCESS;
-}
-
-void LOGGER_DeviceLog_Start(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime)
-{
-	DEVICELOG_StartLog(_tickType, _tickSize, _startTime);
-}
-
-void LOGGER_SaveContext(void)
-{
-}
-
-void LOGGER_RestoreContext(void)
-{
-}
-
-void LOGGER_Init(void)
-{
-	DEVICELOG_Init();
-	LOGGER_Test();
-
-	DEVICELOG_EnablePeriodicLog(true);
-	DEVICELOG_EnableTamperLog(true);
-
-	RTC_AlarmStartMarker_t _startTime= {.second= 0, .minute= 0, .hour= 0x11, .date= 0x17};
-	DEVICELOG_StartLog(Second, 30, _startTime);
-}
-
-void LOGGER_Task(void)
-{
-	DEVICELOG_Task();
-
-	if(true== eM95M01Trx.transactionCompleted)
-	{
-		if(true== eCurrentLoggerTrx->transactionInProgress)
-		{
-			eM95M01Trx.transactionCompleted= false;
-			LOGGER_EndTransaction((eM95M01Trx.status== M95M01_STATUS_SUCCESS)? true: false);
-		}
-	}
-
-	/*Service read/ write from log app or other task*/
-    if((0!= LOGGER_QueueDepth())
-    	&& (false== eCurrentLoggerTrx->transactionInProgress))
-    {
-    	eCurrentLoggerTrx= LOGGER_Dequeue();
-    	switch(eCurrentLoggerTrx->transactionType)
-    	{
-			case TRANSACTION_TYPE_DEVICELOG_WRITE:
-				if(ERROR== DEVICELOG_WriteLogs(&eM95M01Trx, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer) , eCurrentLoggerTrx->logCount))
-				{
-					LOGGER_EndTransaction(false);
-					break;
-				}
-				eCurrentLoggerTrx->transactionInProgress= true;
-				break;
-
-			case TRANSACTION_TYPE_DEVICELOG_READ:
-				if(ERROR== DEVICELOG_ReadLogs(&eM95M01Trx, eCurrentLoggerTrx->logIndex , eCurrentLoggerTrx->logCount, (DEVICELOG_Log_t *)(eCurrentLoggerTrx->logBuffer)))
-				{
-					LOGGER_EndTransaction(false);
-					break;
-				}
-				eCurrentLoggerTrx->transactionInProgress= true;
-				break;
-
-    		default:
-    			MGT_FailureHandler();
-    			break;
-    	}
-    }
-}
-
-uint8_t LOGGER_TaskState(void)
-{
-	return DEVICELOG_TaskState();
 }

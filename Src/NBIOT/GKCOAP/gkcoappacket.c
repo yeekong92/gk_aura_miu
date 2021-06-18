@@ -13,6 +13,8 @@
 #include "rtc.h"
 #include "msg.h"
 #include "security.h"
+#include "pulsecntr.h"
+#include "sensor.h"
 
 static uint8_t pucBuffer[GKCOAPPKT_CFG_BUFFER_SIZE];
 
@@ -120,6 +122,210 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 		_payloadBuf[_payloadLen++]= config.system.utc;
 	}
 	_payloadBuf[_payloadLen++]= 0x00;/*msg payload type: 0x00*/
+
+	return _payloadLen;
+}
+static uint32_t NBIOT_PACKET_PopulateRadioParam(uint8_t _packetVersion, uint8_t *_buffer)
+{
+	if((0x10== _packetVersion)|| (0x20== _packetVersion)|| (0x30== _packetVersion))
+	{
+		//memset(_buffer, 0xFF, 40);return;
+		UTILI_WaitRTCSync();/*wait for sync*/
+		_buffer[0]= 	LL_RTC_TIME_GetHour(RTC);/* 5 bit */
+		_buffer[1]= 	LL_RTC_TIME_GetMinute(RTC);/* 6 bit */
+		_buffer[2]= 	LL_RTC_TIME_GetSecond(RTC);/* 6 bit */
+		_buffer[3]= 	LL_RTC_DATE_GetDay(RTC);/* 5 bit */
+		_buffer[4]= 	LL_RTC_DATE_GetMonth(RTC);/* 4 bit */
+		_buffer[5]= 	LL_RTC_DATE_GetYear(RTC);/* 7 bit (0-99years) */
+
+//		_buffer[6]= (nbiot.status.inPowerSavingMode== true)? 1: 0;
+//
+//		_buffer[7]= nbiot.status.cereg.regStatus;
+//		memcpy(_buffer+ 8, (uint8_t*)&(nbiot.status.cereg.trackingAreaCode), 2);
+//		//_log->regRejectType= nbiot.status.cereg.rejectType;
+//		_buffer[10]= nbiot.status.cereg.rejectCause;
+//		_buffer[11]= nbiot.status.cereg.activeTime_raw;
+//		_buffer[12]= nbiot.status.cereg.periodicTau_raw;
+//
+//		memcpy(_buffer+ 13, (uint8_t*)&(nbiot.status.radio.signalPower), 2);
+//		memcpy(_buffer+ 15, (uint8_t*)&(nbiot.status.radio.totalPower), 2);
+//		memcpy(_buffer+ 17, (uint8_t*)&(nbiot.status.radio.txPower), 2);
+//		memcpy(_buffer+ 19, (uint8_t*)&(nbiot.status.radio.txTime), 4);
+//		memcpy(_buffer+ 23, (uint8_t*)&(nbiot.status.radio.rxTime), 4);
+//		memcpy(_buffer+ 27, (uint8_t*)&(nbiot.status.radio.cellID), 4);
+//		_buffer[31]= nbiot.status.radio.ecl;
+//		memcpy(_buffer+ 32, (uint8_t*)&(nbiot.status.radio.snr), 2);
+//		memcpy(_buffer+ 34, (uint8_t*)&(nbiot.status.radio.earfcn), 2);
+//		memcpy(_buffer+ 36, (uint8_t*)&(nbiot.status.radio.pci), 2);
+//		memcpy(_buffer+ 38, (uint8_t*)&(nbiot.status.radio.rsrq), 2);
+
+		return 40;
+	}
+
+	return 0;
+}
+
+static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uint8_t *_buffer)
+{
+	uint16_t _temp;
+
+	if(0x10== _packetVersion)
+	{
+//		memcpy(_buffer+ 0, (uint8_t*)&(config.diagnostic.nbiotSelfResetCount), 2);
+//		memcpy(_buffer+ 2, (uint8_t*)&(config.diagnostic.mcuHardfaultRebootCount), 2);
+//		memcpy(_buffer+ 4, (uint8_t*)&(config.log.meter.currIndex), 4);
+//		_temp= (uint16_t)config.nbiot.transmitAttempted;memcpy(_buffer+ 8,  (uint8_t*)&_temp, 2);
+//		_temp= (uint16_t)config.nbiot.transmitFailed;	memcpy(_buffer+ 10, (uint8_t*)&_temp, 2);
+//		_temp= (uint16_t)config.nbiot.attachCount;		memcpy(_buffer+ 12, (uint8_t*)&_temp, 2);
+//		_temp= (uint16_t)config.nbiot.disattachCount;	memcpy(_buffer+ 14, (uint8_t*)&_temp, 2);
+//		memcpy(_buffer+ 16, (uint8_t*)&(config.diagnostic.vRefDippedCount), 2);
+//		memcpy(_buffer+ 18, (uint8_t*)&(config.diagnostic.mcuFailsafeRebootCount), 2);
+
+		return 20;
+	}
+	else if((0x20== _packetVersion)|| (0x30== _packetVersion))
+	{
+//		_buffer[0]= (uint8_t) (config.diagnostic.nbiotSelfResetCount> 0xFF)? 0xFF: config.diagnostic.nbiotSelfResetCount;
+//		_buffer[1]= (uint8_t) (config.diagnostic.mcuHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuHardfaultRebootCount;
+//		memcpy(_buffer+ 2, (uint8_t*)&(config.log.meter.currIndex), 4);
+//		_temp= (uint16_t)config.nbiot.transmitAttempted;memcpy(_buffer+ 6,  (uint8_t*)&_temp, 2);
+//		_temp= (uint16_t)config.nbiot.transmitFailed;	memcpy(_buffer+ 8, (uint8_t*)&_temp, 2);
+//		_temp= (uint16_t)config.nbiot.attachCount;		memcpy(_buffer+ 10, (uint8_t*)&_temp, 2);
+//		_temp= (uint16_t)config.nbiot.disattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_temp, 2);
+//		_buffer[14]= (uint8_t) (config.diagnostic.vRefDippedCount> 0xFF)? 0xFF: config.diagnostic.vRefDippedCount;
+//		_buffer[15]= (uint8_t) (config.diagnostic.mcuFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuFailsafeRebootCount;
+//		_buffer[16]= (uint8_t) (config.diagnostic.mcuPVDRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuPVDRebootCount;
+//		_buffer[17]= (uint8_t) (config.diagnostic.mcuBORCount> 0xFF)? 0xFF: config.diagnostic.mcuBORCount;
+//		memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.errorPatternCount), 4);
+//		_buffer[22]= (uint8_t) (config.nbiot.simNotDetectedCount> 0xFF)? 0xFF: config.nbiot.simNotDetectedCount;
+
+		return 23;
+	}
+
+	return 0;
+}
+
+uint32_t GKCOAPPKT_BuildReportingPacket(uint8_t _packetType, uint8_t _rssi, uint32_t *_numberOfLogs, GKCOAP_Log_t *_logs, uint8_t *_payloadBuf)
+{
+	uint32_t _logsToTransmit= 0;
+	uint32_t _payloadLen= 0;
+	uint32_t _pulseCount;
+	float _meterReading;
+	uint8_t _packetVersion= (0xF0& _packetType);
+
+	_payloadBuf[_payloadLen++]= _rssi;
+
+	GKCOAP_Log_t *_logPtr= _logs;
+	if(0x20== _packetVersion)
+	{
+		/*change pulse count to liter*/
+		memcpy(&_pulseCount, &(_logPtr->meterPulse), 4);
+		_meterReading = PULSECNTR_ConvertToMeterReading(_pulseCount);
+		memcpy(&(_logPtr->meterPulse), &_meterReading, 4);
+	}
+
+	if((0x20== _packetVersion)|| (0x30== _packetVersion)|| (0x40== _packetVersion))
+	{
+		/*convert adcVoltage to Min and Average Voltage*/
+		uint16_t _vBattAve= SENSOR_GetValue(SENSOR_VCELLAVG);
+		uint16_t _vBattMin= SENSOR_GetValue(SENSOR_VCELLAVG);/*TODO: Create and assign VCELL min*/
+		_logPtr->adcVoltage[3]= _vBattAve>> 8;
+		_logPtr->adcVoltage[2]= _vBattAve;
+		_logPtr->adcVoltage[1]= _vBattMin>> 8;
+		_logPtr->adcVoltage[0]= _vBattMin;
+	}
+
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t*)_logPtr, sizeof(GKCOAP_Log_t)/*16*/);/*copy straight 1st log data*/
+	_payloadLen+= sizeof(GKCOAP_Log_t);
+	_logsToTransmit++;
+
+	/*Now check if the status code is different, cos we only populate additional logs with same status code*/
+	uint8_t _prevStatusCode=  _logPtr->statusCode;
+	for(int i= 1; i<*_numberOfLogs; i++)
+	{
+		_logPtr++;
+		if(_prevStatusCode== _logPtr->statusCode)
+		{
+			_logsToTransmit++;
+			_prevStatusCode=  _logPtr->statusCode;
+		}
+		else
+		{
+			break;
+		}
+	}
+	*_numberOfLogs= _logsToTransmit;/*adjust*/
+	_payloadBuf[_payloadLen++]= _logsToTransmit- 1;/*'has more' byte*/
+	/*Now copy the rest log data if status code is the same*/
+	_logPtr= _logs;/*revert back*/
+	for(int i= 1; i<_logsToTransmit; i++)
+	{
+		_logPtr++;
+		if(0x20== _packetVersion)
+		{
+			/*change pulse count to liter*/
+			memcpy(&_pulseCount, &(_logPtr->meterPulse), 4);
+			_meterReading = PULSECNTR_ConvertToMeterReading(_pulseCount);
+			memcpy(&(_logPtr->meterPulse), &_meterReading, 4);
+		}
+		if((0x10== _packetVersion)|| (0x20== _packetVersion)|| (0x30== _packetVersion)|| (0x40== _packetVersion))/*this version we compress to include temperature data*/
+		{
+
+			/*we need to do compression to include temperature data as well*/
+			//uint8_t hours;/*5bit*/
+			//uint8_t minutes;/*6bit*/
+			//uint8_t seconds;/*6bit*/
+			//uint8_t date;/*5bit*/
+			//uint8_t month;/*4bit*/
+			//uint8_t year;/*7bit*/
+            /*date(5bit) month(4bit) year(7bit) temperature(8bit)*/
+			uint32_t _dateTempCompression= 0;
+			_dateTempCompression|= (uint32_t)(UTILI_BCDToBin(_logPtr->date))<< 19;
+			_dateTempCompression|= (uint32_t)(UTILI_BCDToBin(_logPtr->month))<< 15;
+			_dateTempCompression|= (uint32_t)(UTILI_BCDToBin(_logPtr->year))<< 8;
+			_dateTempCompression|= (uint32_t)(_logPtr->temperature)<< 0;
+			/*10 bytes for each additional log(we only take time and reading field of each additional logs)*/
+			memcpy(_payloadBuf+ _payloadLen, (uint8_t*)_logPtr, 3);
+			_payloadLen+= 3;
+			_payloadBuf[_payloadLen++]= (uint8_t)(_dateTempCompression>> 16);
+			_payloadBuf[_payloadLen++]= (uint8_t)(_dateTempCompression>> 8);
+			_payloadBuf[_payloadLen++]= (uint8_t)(_dateTempCompression>> 0);
+			memcpy(_payloadBuf+ _payloadLen, ((uint8_t*)_logPtr)+ 6, 4);
+			_payloadLen+= 4;
+		}
+		else
+		{
+			/*10 bytes for each additional log(we only take time and reading field of each additional logs)*/
+			memcpy(_payloadBuf+ _payloadLen, (uint8_t*)_logPtr, 10);
+			_payloadLen+= 10;
+		}
+	}
+
+	if((0x10== _packetVersion)|| (0x20== _packetVersion)|| (0x30== _packetVersion))/*this version we compress to include temperature data*/
+	{
+		/*this to include radio/diag parameters*/
+		_payloadBuf[_payloadLen++]= 1;/*'has more 2' byte*/
+		_payloadLen+= NBIOT_PACKET_PopulateRadioParam(_packetVersion, _payloadBuf+ _payloadLen);
+		_payloadLen+= NBIOT_PACKET_PopulateDiagnosticParam(_packetVersion, _payloadBuf+ _payloadLen);
+	}
+	else
+	{
+		/*this to NOT include radio/diag parameters*/
+		_payloadBuf[_payloadLen++]= 0;/*'has more 2' byte*/
+	}
+	/*end: this to include radio/diag parameters*/
+
+	if(0!= (_payloadLen% 2))
+	{
+		_payloadBuf[_payloadLen++]= 0;/*pad*/
+	}
+
+
+	if((0x20== _packetVersion)|| (0x30== _packetVersion)|| (0x40== _packetVersion))
+	{
+		_payloadBuf[_payloadLen++]= config.system.utc;
+	}
+	_payloadBuf[_payloadLen++]= 0x01;/*datachange payload type: 0x01*/
 
 	return _payloadLen;
 }

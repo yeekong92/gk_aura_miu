@@ -19,7 +19,8 @@ static BC66LINK_Transaction_t eBc66Trx= {
 		.TransactionCompletedCb= NULL,
 };
 static LOGGER_Transaction_t eLoggerTrx;
-static char pucBuffer[512];
+static uint8_t pucBuffer[GKCOAP_CFG_BUFFER_SIZE];
+static uint8_t pucLogBuffer[GKCOAP_CFG_LOG_BUFFER_SIZE];
 static GKCOAP_COAP_Request_t eRequest;
 
 static bool bCoapCreateDone= false;
@@ -45,6 +46,8 @@ typedef struct
 		bool isRequested;
 		bool isCompleted;
 		uint8_t retryCount;
+		uint32_t noOfLogsToReport;
+		uint32_t noOfLogsReported;
 	}report;
 
 	struct
@@ -67,6 +70,8 @@ GKCOAP_t eGKCoap= {
 		.report.isRequested= true,
 		.report.isCompleted= false,
 		.report.retryCount= 0,
+		.report.noOfLogsToReport= 0,
+		.report.noOfLogsReported= 0,
 };
 
 static void GKCOAP_SetTimeout(uint32_t _miliseconds)
@@ -266,13 +271,48 @@ void GKCOAP_Report_App(void)
 	switch(eGKCoap.report.state)
 	{
 		case GKCOAP_REPORT_STATE_IDLE:
-			if(true== eGKCoap.report.isRequested)
+//			if(true== eGKCoap.report.isRequested)
+//			{
+//				eGKCoap.report.isRequested= false;
+//				eGKCoap.report.isCompleted= false;
+//				eGKCoap.report.retryCount= 0;
+//				eGKCoap.report.state= GKCOAP_REPORT_CHECK_LOG;
+//			}
+//			break;
+
+		case GKCOAP_REPORT_CHECK_LOG:
+			if(LOGGER_DeviceLog_GetLogCount()> eGKCoap.report.noOfLogsReported)
 			{
-				eGKCoap.report.isRequested= false;
-				eGKCoap.report.isCompleted= false;
-				eGKCoap.report.retryCount= 0;
-				eGKCoap.report.state= GKCOAP_REPORT_STATE_CONFIG_URI;
+				DBG_Print("GKCOAP availLogs:%d, reportedLogs:%d.\r\n",LOGGER_DeviceLog_GetLogCount(), eGKCoap.report.noOfLogsReported);
+				eGKCoap.report.state= GKCOAP_REPORT_FETCH_LOG;
 			}
+			else
+			{
+				eGKCoap.report.state= GKCOAP_REPORT_STATE_IDLE;
+			}
+			break;
+
+		case GKCOAP_REPORT_FETCH_LOG:
+			{
+				LOGGER_Transaction_t _trx;
+				uint32_t _availableLogs= LOGGER_DeviceLog_GetLogCount()- eGKCoap.report.noOfLogsReported;
+
+				eGKCoap.report.noOfLogsToReport= (_availableLogs<= GKCOAP_CFG_LOG_COUNT_MAX)? _availableLogs: GKCOAP_CFG_LOG_COUNT_MAX;
+
+				_trx.logIndex= eGKCoap.report.noOfLogsReported;
+				_trx.logCount= eGKCoap.report.noOfLogsToReport;
+				_trx.transactionType= TRANSACTION_TYPE_DEVICELOG_READ;
+				_trx.logBuffer= pucLogBuffer;
+				_trx.TransactionCompletedCb= NULL;
+				LOGGER_Enqueue(&_trx);
+				while(false== _trx.transactionCompleted)
+				{
+					LOGGER_Task();/*sue me for doing this here :p*/
+				}
+				/*we can use same in and out buffer because out is smaller than in.*/
+				GKCOAPUTIL_ConvertToGKCOAPLogs(pucLogBuffer, pucLogBuffer, eGKCoap.report.noOfLogsToReport);
+			}
+			eGKCoap.report.state= GKCOAP_REPORT_STATE_CONFIG_URI;
 			break;
 
 		case GKCOAP_REPORT_STATE_CONFIG_URI:
@@ -305,7 +345,11 @@ void GKCOAP_Report_App(void)
 
 		case GKCOAP_REPORT_STATE_SEND_PACKET:
 			{
-				uint16_t _len= GKCOAPPKT_PopulateReportingPacketSample((uint8_t *)pucBuffer);
+				//uint16_t _len= GKCOAPPKT_PopulateReportingPacketSample((uint8_t *)pucBuffer);
+				/*
+				 * GKCOAPPKT_BuildReportingPacket will change eGKCoap.report.noOfLogsToReport.
+				 * The func will cut the log array when the status field different from previous's.*/
+				uint16_t _len= GKCOAPPKT_BuildReportingPacket(config.nbiot.gkcoap.packetType, sBC66Link.status.rssi, &eGKCoap.report.noOfLogsToReport, pucLogBuffer, pucBuffer);
 				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
 				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
 				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
@@ -374,6 +418,7 @@ void GKCOAP_Report_App(void)
 			DBG_Print("GKCOAP Reporting Completed.\r\n");
 			eGKCoap.report.isCompleted= true;
 			eGKCoap.report.state= GKCOAP_REPORT_STATE_IDLE;
+			eGKCoap.report.noOfLogsReported+= eGKCoap.report.noOfLogsToReport;
 			break;
 
 		default:
@@ -469,13 +514,13 @@ void GKCOAP_Task(void)
 	}
 	else
 	{
-		if(true== GKCOAP_Register_Completed())
+		if(false== GKCOAP_Register_Completed())
 		{
-			GKCOAP_Report_App();
+			GKCOAP_Register_App();
 		}
 		else
 		{
-			GKCOAP_Register_App();
+			GKCOAP_Report_App();
 		}
 	}
 }

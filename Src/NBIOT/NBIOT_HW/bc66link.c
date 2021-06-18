@@ -1274,8 +1274,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 	static uint8_t packetCounter= 0;
 	static uint32_t encIVCounter= 0;
 	static uint8_t IV[16];
-	uint16_t totalLen= 30+ 2+ (4* 2)+ ((_trx->coap.GKPost.length+ 2)* 2)+ 2+ 2+ 2;
-	totalLen/= 2;
+	static uint16_t totalLen= 0;
 
 	switch(_trx->state)
 	{
@@ -1283,6 +1282,8 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
+			totalLen= 30+ 2+ (4* 2)+ ((_trx->coap.GKPost.length+ 2)* 2)+ 2+ 2+ 2;
+			totalLen/= 2;
 			sprintf((char *)pucBuffer, "AT"
 					"+QCOAPSEND="
 					"%d,"/*type*/
@@ -1414,6 +1415,16 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 							_trx->state= 4;
 							DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 						}
+					}
+					else
+					{
+						/*wrong enc checksum*/
+						_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+						_trx->txSent= true;
+						_trx->transactionInProgress= false;
+						_trx->transactionCompleted= true;
+						_trx->state= 4;
+						DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 					}
 				}
 				else

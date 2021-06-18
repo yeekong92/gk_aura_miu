@@ -71,14 +71,14 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t programChecksum;
 
 	/*default date and time*/
-	uint8_t hours;
-	uint8_t minutes;
-	uint8_t seconds;
-	uint8_t weekday;
-	uint8_t day;
-	uint8_t month;
-	uint8_t year;
-	uint8_t utc;
+	uint8_t hours;/*bcd*/
+	uint8_t minutes;/*bcd*/
+	uint8_t seconds;/*bcd*/
+	uint8_t weekday;/*Mon is 1, Sun is 7*/
+	uint8_t day;/*bcd*/
+	uint8_t month;/*bcd*/
+	uint8_t year;/*bcd*/
+	uint8_t utc;/*bin, multiplier of 15 minutes*/
 
 	/*encryption keys*/
 	uint8_t key0[16];

@@ -12,6 +12,7 @@
 #include "pulsecntr.h"
 #include "rtc.h"
 #include "rtcalarm.h"
+#include <time.h>
 
 static void DEVICELOG_Construct(DEVICELOG_Log_t *_log);
 static void DEVICELOG_PeriodicLogTask(void);
@@ -56,16 +57,21 @@ static M95M01_Transaction_t		eNoTrx= {
 								.transactionCompleted= false,
 								.TransactionCompletedCb= NULL,
 							};
-/*eM95M01AppTrx is use to perform Periodic and Tamper log transaction(DeviceLog Application)*/
-M95M01_Transaction_t 	eM95M01AppTrx= {   		.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
-												.retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT,
-												.TransactionCompletedCb= DEVICELOG_AppWrite_Callback};
+/*sTrx is use to perform Periodic and Tamper log transaction(DeviceLog Application)*/
+DEVICELOG_Trx_t sTrx= {
+		.M95M01Trx.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
+		.M95M01Trx.retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT,
+		.M95M01Trx.TransactionCompletedCb= DEVICELOG_AppWrite_Callback,
+};
+//M95M01_Transaction_t 	eM95M01AppTrx= {   		.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
+//												.retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT,
+//												.TransactionCompletedCb= DEVICELOG_AppWrite_Callback};
 M95M01_Transaction_t 	*pM95M01WriteTrx= &eNoTrx;
 M95M01_Transaction_t 	*pM95M01ReadTrx= &eNoTrx;
 
 static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
-	_log->timestamp= UTILI_msTimeStamp();
+	_log->timestamp= time(NULL);
 	_log->meterReading= PULSECNTR_ValueInLiter();
 	_log->pbmagCount= (SENSOR_GetValue(SENSOR_PBMAGCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_PBMAGCOUNT));
 	_log->tamperInCount= (SENSOR_GetValue(SENSOR_TAMPERINCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_TAMPERINCOUNT));
@@ -83,6 +89,19 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 
 void DEVICELOG_AppWrite_Callback(void)
 {
+	if(DeviceLog_TrxType== sTrx.M95M01Trx.type)
+	{
+		ulLogCount+= 1;
+		ulPeriodicLogCount+= 1;
+	}
+	else if(TamperLog_TrxType== sTrx.M95M01Trx.type)
+	{
+		ulLogCount+= 1;
+		ulTamperLogCount+= 1;
+	}
+
+	DBG_Print("DEVICELOG_ulLogCount: %d. PeriodicLog:% d. TamperLog:% d.\r\n", ulLogCount, ulPeriodicLogCount, ulTamperLogCount);
+
     ulLogsInEEPROMCeilingIndex+= 1;
     ulLogsInEEPROMFloorIndex= ((ulLogsInEEPROMCeilingIndex> DEVICELOG_CFG_MAX_LOGS_IN_EEPROM)? ulLogsInEEPROMCeilingIndex- DEVICELOG_CFG_MAX_LOGS_IN_EEPROM: 0);
     ulCurrentEEPROMAddress= (ulCurrentEEPROMAddress+ sizeof(DEVICELOG_Log_t)); /*overflow is automatically rollover in eeprom job*/
@@ -141,6 +160,21 @@ ErrorStatus DEVICELOG_ReadLogs(M95M01_Transaction_t *_trx, uint32_t _logIndex, u
 	pM95M01ReadTrx->dataAddress= (_logIndex* sizeof(DEVICELOG_Log_t));
 
     return M95M01_Enqueue(_trx );
+}
+
+uint32_t DEVICELOG_GetLogCount(void)
+{
+	return ulLogCount;
+}
+
+uint32_t DEVICELOG_GetPeriodicLogCount(void)
+{
+	return ulPeriodicLogCount;
+}
+
+uint32_t DEVICELOG_GetTamperLogCount(void)
+{
+	return ulTamperLogCount;
 }
 
 void DEVICELOG_EnablePeriodicLog(bool _enable)
@@ -221,14 +255,12 @@ static void DEVICELOG_PeriodicLogTask(void)
 	}
 
 	/*at this point we received new tick */
-	if((false== eM95M01AppTrx.transactionInQueue)&& (false== eM95M01AppTrx.transactionInProgress))
+	if((false== sTrx.M95M01Trx.transactionInQueue)&& (false== sTrx.M95M01Trx.transactionInProgress))
 	{
 		DEVICELOG_Construct(&eDeviceLog);
-		if(SUCCESS== DEVICELOG_WriteLog(&eM95M01AppTrx, eDeviceLog))/*successfully queued*/
+		if(SUCCESS== DEVICELOG_WriteLog(&sTrx.M95M01Trx, eDeviceLog))/*successfully queued*/
 		{
-			ulLogCount+= 1;
-			ulPeriodicLogCount+= 1;
-
+			sTrx.M95M01Trx.type= DeviceLog_TrxType;
 			ulNextTick+= ulTickSize;
 		}
 	}
@@ -239,14 +271,12 @@ static void DEVICELOG_TamperLogTask(void)
 	uint8_t _currStatusCode= SENSORS_GetStatusCode();
 	if(_currStatusCode> ucPrevStatusCode)/*only care for new flag set, not cleared*/
 	{
-		if((false== eM95M01AppTrx.transactionInQueue)&& (false== eM95M01AppTrx.transactionInProgress))
+		if((false== sTrx.M95M01Trx.transactionInQueue)&& (false== sTrx.M95M01Trx.transactionInProgress))
 		{
 			DEVICELOG_Construct(&eDeviceLog);
-			if(SUCCESS== DEVICELOG_WriteLog(&eM95M01AppTrx, eDeviceLog))/*successfully queued*/
+			if(SUCCESS== DEVICELOG_WriteLog(&sTrx.M95M01Trx, eDeviceLog))/*successfully queued*/
 			{
-				ulLogCount+= 1;
-				ulTamperLogCount+= 1;
-
+				sTrx.M95M01Trx.type= TamperLog_TrxType;
 				ucPrevStatusCode= _currStatusCode;
 			}
 		}
@@ -281,16 +311,16 @@ void DEVICELOG_Task(void)
 	{
 		M95M01_Transaction();
 
-		if((true== pM95M01WriteTrx->transactionCompleted)&& (NULL!= pM95M01WriteTrx->TransactionCompletedCb))
+		if((true== pM95M01WriteTrx->transactionCompleted)/*&& (NULL!= pM95M01WriteTrx->TransactionCompletedCb)*/)
 		{
-			pM95M01WriteTrx->TransactionCompletedCb();
+			//pM95M01WriteTrx->TransactionCompletedCb();
 			pM95M01WriteTrx= &eNoTrx;
 		}
 
-		if((true== pM95M01ReadTrx->transactionCompleted)&& (NULL!= pM95M01ReadTrx->TransactionCompletedCb))
+		if((true== pM95M01ReadTrx->transactionCompleted)/*&& (NULL!= pM95M01ReadTrx->TransactionCompletedCb)*/)
 		{
-			pM95M01ReadTrx->TransactionCompletedCb();
-			pM95M01WriteTrx= &eNoTrx;
+			//pM95M01ReadTrx->TransactionCompletedCb();
+			pM95M01ReadTrx= &eNoTrx;
 		}
 	}
 }

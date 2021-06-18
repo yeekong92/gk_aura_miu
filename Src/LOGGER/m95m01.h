@@ -72,7 +72,7 @@ typedef enum
 typedef enum
 {
     M95M01_WRITE_STATE_IDLE= 0,
-    M95M01_WRITE,
+    //M95M01_WRITE,/*TODO: check bug when this is uncommented*/
     M95M01_WRITE_STATE_READ_RDSR_REGISTER,
     M95M01_WRITE_STATE_CHECK_WRITE_BUSY,
     M95M01_WRITE_STATE_SET_WRITE_ENABLE,

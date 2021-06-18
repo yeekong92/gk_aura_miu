@@ -244,7 +244,7 @@ void M95M01_Transaction(void)
 				break;
 		}
 
-		return;
+		//return;
 	}
 
 	if(true== eCurrentM95m01Trx->transactionCompleted)

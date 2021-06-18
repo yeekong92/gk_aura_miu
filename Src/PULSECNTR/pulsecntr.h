@@ -32,6 +32,7 @@ float PULSECNTR_ValueInLiter(void);
 uint32_t PULSECNTR_BackflowValue(void);
 float PULSECNTR_BackflowValueInLiter(void);
 float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue);
+int32_t PULSECNTR_ConvertToPulseValue(float _meterReading);
 void PULSECNTR_Task(void);
 uint8_t PULSECNTR_TaskState(void);
 
