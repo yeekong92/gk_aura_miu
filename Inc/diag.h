@@ -24,7 +24,7 @@ typedef enum
 
 void DIAG_Init(void);
 void DIAG_Task(void);
-void DIAG_Out(Diag_t _diagType, MGT_TaskID_t _taskId, char* _msg);
+void DIAG_Out(Diag_t _diagType, MGT_TaskId_t _taskId, char* _msg);
 void __DIAG__(uint16_t _dcode_flow, ...);
 uint8_t DIAG_TaskState(void);
 

@@ -154,23 +154,23 @@ uint32_t MGT_GetTick()
 	return RTC_GetTick_Milisecond();
 }
 
-bool MGT_IsAwake(MGT_TaskID_t _taskId)
+bool MGT_IsAwake(MGT_TaskId_t _taskId)
 {
 	return RTCWKUP_IsAwake(_taskId);
 }
 
-void MGT_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs)
+void MGT_Sleep(MGT_TaskId_t _taskId, uint32_t _periodMs)
 {
 	RTCWKUP_Sleep(_taskId, _periodMs);
 	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", MGT_GetTaskIdName(_taskId), _periodMs, RTCWKUP_GetCurrRequest(), RTCWKUP_GetNextRequest());
 }
 
-bool MGT_IsTimeout(MGT_TaskID_t _taskId)
+bool MGT_IsTimeout(MGT_TaskId_t _taskId)
 {
 	return RTCWKUP_IsAwake(_taskId);
 }
 
-void MGT_SetTimeout(MGT_TaskID_t _taskId, uint32_t _periodMs)
+void MGT_SetTimeout(MGT_TaskId_t _taskId, uint32_t _periodMs)
 {
 	RTCWKUP_Sleep(_taskId, _periodMs);
 }
@@ -205,7 +205,7 @@ void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort)
 	}
 }
 
-const char* MGT_GetTaskIdName(MGT_TaskID_t _taskId)
+const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId)
 {
 	 switch(_taskId)
 	 {

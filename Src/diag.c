@@ -18,7 +18,7 @@ void DIAG_Task(void)
 
 }
 
-void DIAG_Out(Diag_t _diagType, MGT_TaskID_t _taskId, char* _msg)
+void DIAG_Out(Diag_t _diagType, MGT_TaskId_t _taskId, char* _msg)
 {
 //	uint32_t _tick= MGT_GetTick();
 //

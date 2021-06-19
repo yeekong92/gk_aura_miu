@@ -26,6 +26,7 @@ void GKCOAPUTIL_ConvertToGKCOAPLogs(DEVICELOG_Log_t _inDeviceLogs[], GKCOAP_Log_
 		_outGKCOPLogs[i].month= UTILI_BinToBCD(_timeinfo.tm_mon+ 1);
 		_outGKCOPLogs[i].year= UTILI_BinToBCD(_timeinfo.tm_year- 100);
 		_uint32= PULSECNTR_ConvertToPulseValue(_inDeviceLogs[i].meterReading);
+		_uint32= sBC66Link.status.rssi;/*TODO: populate accordingly*///_inDeviceLogs[i].;
 		memcpy(&_outGKCOPLogs[i].meterPulse, &_uint32, 4);
 		_outGKCOPLogs[i].statusCode= 0;/*TODO: populate accordingly*///_inDeviceLogs[i].;
 		_outGKCOPLogs[i].temperature= _inDeviceLogs[i].temperature;

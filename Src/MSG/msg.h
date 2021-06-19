@@ -121,9 +121,9 @@ typedef struct
 {
 	uint8_t *buffer;
 	uint16_t bufferLen;
-	MGT_TaskID_t taskId;
+	MGT_TaskId_t taskId;
 	bool sendResponse;
-	MGT_TaskID_t responseTaskId;
+	MGT_TaskId_t responseTaskId;
 }MSG_t;
 
 typedef struct
@@ -137,7 +137,7 @@ uint8_t 			MSG_Msg_Depth(void);
 ErrorStatus 		MSG_Msg_Enqueue(MSG_t _msg);
 MSG_t 		MSG_Msg_Dequeue(void);
 MSG_t 		MSG_Msg_Peek(void);
-MGT_TaskID_t 	MSG_Msg_TaskId_Peek(void);
+MGT_TaskId_t 	MSG_Msg_TaskId_Peek(void);
 
 void MSG_Init(void);
 void MSG_Task(void);

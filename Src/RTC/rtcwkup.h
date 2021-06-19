@@ -16,8 +16,8 @@
 uint64_t RTCWKUP_GetCurrRequest(void);
 uint64_t RTCWKUP_GetNextRequest(void);
 void RTCWKUP_Init(void);
-bool RTCWKUP_IsAwake(MGT_TaskID_t _taskId);
-void RTCWKUP_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs);
+bool RTCWKUP_IsAwake(MGT_TaskId_t _taskId);
+void RTCWKUP_Sleep(MGT_TaskId_t _taskId, uint32_t _periodMs);
 void RTCWKUP_EventCallback(void);
 void RTCWKUP_Disable(void);
 

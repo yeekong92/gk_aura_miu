@@ -94,7 +94,7 @@ static void RTCWKUP_RequestAwakeTick(uint32_t _requestMs)
 	}
 }
 
-bool RTCWKUP_IsAwake(MGT_TaskID_t _taskId)
+bool RTCWKUP_IsAwake(MGT_TaskId_t _taskId)
 {
 	uint64_t _currTick= RTC_GetTick_Milisecond();
 
@@ -109,7 +109,7 @@ bool RTCWKUP_IsAwake(MGT_TaskID_t _taskId)
 	return false;
 }
 
-void RTCWKUP_Sleep(MGT_TaskID_t _taskId, uint32_t _periodMs)
+void RTCWKUP_Sleep(MGT_TaskId_t _taskId, uint32_t _periodMs)
 {
 	pMGT_TaskInfo[_taskId].sleepTimestamp= RTC_GetTick_Milisecond();
 	pMGT_TaskInfo[_taskId].sleepPeriod= _periodMs;

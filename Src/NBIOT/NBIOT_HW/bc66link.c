@@ -1282,6 +1282,44 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
+			sprintf((char *)pucBuffer, "AT"
+					"+QCOAPOPTION="
+					"%d,"
+					"%d,"
+					"\"%s\""
+					"\r\n",
+					1,/*ConfigOption.optCount*/
+					11,/*ConfigOption.optName= 11 as uri*/
+					_trx->coap.GKPost.uri);
+
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+			break;
+
+		case 2:
+			if(BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())
+			{
+				_trx->state= 3;
+			}
+			else
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 7;
+			}
+			break;
+
+		case 3:
+			sBC66Link.status.rssi = 99;
+			BC66PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 4;
+			break;
+
+		case 4:
+		{
 			totalLen= 30+ 2+ (4* 2)+ ((_trx->coap.GKPost.length+ 2)* 2)+ 2+ 2+ 2;
 			totalLen/= 2;
 			sprintf((char *)pucBuffer, "AT"
@@ -1360,12 +1398,13 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			sBC66Link.urc.QCOAPSEND= 0xFF;
 			sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
+			_trx->state= 5;
+		}
 		break;
 
-		case 2:
+		case 5:
 
-		case 3:
+		case 6:
 			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rsp.rspCode))/*lwm2m successfully registered*/
 			{
 				if(0!= sBC66Link.urc.QCOAPURC.rsp.len)
@@ -1402,7 +1441,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 							_trx->rxReceived= true;
 							_trx->transactionInProgress= false;
 							_trx->transactionCompleted= true;
-							_trx->state= 4;
+							_trx->state= 7;
 							DBG_Print("#stat:nb__: reply-success >\r\n");
 						}
 						else
@@ -1412,7 +1451,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 							_trx->txSent= true;
 							_trx->transactionInProgress= false;
 							_trx->transactionCompleted= true;
-							_trx->state= 4;
+							_trx->state= 7;
 							DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 						}
 					}
@@ -1423,7 +1462,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 						_trx->txSent= true;
 						_trx->transactionInProgress= false;
 						_trx->transactionCompleted= true;
-						_trx->state= 4;
+						_trx->state= 7;
 						DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 					}
 				}
@@ -1433,7 +1472,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 					_trx->txSent= true;
 					_trx->transactionInProgress= false;
 					_trx->transactionCompleted= true;
-					_trx->state= 4;
+					_trx->state= 7;
 					DBG_Print("#stat:nb__: reply-wronglencrc >\r\n");
 				}
 			}
@@ -1443,7 +1482,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 				_trx->txSent= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
-				_trx->state= 4;
+				_trx->state= 7;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
 			{
@@ -1451,11 +1490,11 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 				_trx->txSent= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
-				_trx->state= 4;
+				_trx->state= 7;
 			}
 			break;
 
-		case 4:
+		case 7:
 			break;
 
 	}

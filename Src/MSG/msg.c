@@ -70,7 +70,7 @@ MSG_t MSG_Msg_Peek(void)
 	return _msg;
 }
 
-MGT_TaskID_t MSG_Msg_TaskId_Peek(void)
+MGT_TaskId_t MSG_Msg_TaskId_Peek(void)
 {
 	return eMsgQueue[ubMsgArrayTail].taskId;
 }

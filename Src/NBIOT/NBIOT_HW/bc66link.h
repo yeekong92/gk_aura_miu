@@ -297,6 +297,7 @@ typedef struct
 
 typedef struct
 {
+	char *uri;
 	char *ipAddr;
 	uint16_t port;
 	uint16_t length;

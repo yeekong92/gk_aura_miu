@@ -54,6 +54,7 @@ typedef struct
 	{
 		uint8_t state;
 		bool isRequested;
+		bool isCompleted;
 		bool isOngoing;
 		uint16_t count;
 	}fota;
@@ -137,35 +138,7 @@ void GKCOAP_Register_App(void)
 				eGKCoap.reg.isRequested= false;
 				eGKCoap.reg.isCompleted= false;
 				eGKCoap.reg.retryCount= 0;
-				eGKCoap.reg.state= GKCOAP_REG_STATE_CONFIG_URI;
-			}
-			break;
-
-		case GKCOAP_REG_STATE_CONFIG_URI:
-			{
-				eBc66Trx.coapType= BC66LINK_COAP_CONFIG_OPTION;
-				eBc66Trx.coap.ConfigOption.optCount= 1;
-				eBc66Trx.coap.ConfigOption.optName[0]= 11;/*Uri-Path*/
-				eBc66Trx.coap.ConfigOption.optValue[0]= config.nbiot.gkcoap.serverURI;
-
-				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
-				{
-					eGKCoap.configOptionStatus= 0xFF;/*pending*/
-					eGKCoap.reg.state= GKCOAP_REG_STATE_CHECK_CONFIG_URI;
-				}
-			}
-			break;
-
-		case GKCOAP_REG_STATE_CHECK_CONFIG_URI:
-			{
-				if(0== eGKCoap.configOptionStatus)
-				{
-					eGKCoap.reg.state= GKCOAP_REG_STATE_SEND_PACKET;
-				}
-				else if(1== eGKCoap.configOptionStatus)
-				{
-					eGKCoap.reg.state= GKCOAP_REG_STATE_SET_BACKOFF;
-				}
+				eGKCoap.reg.state= GKCOAP_REG_STATE_SEND_PACKET;
 			}
 			break;
 
@@ -173,6 +146,7 @@ void GKCOAP_Register_App(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateRegisterPacket((uint8_t *)pucBuffer);
 				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
+				eBc66Trx.coap.GKPost.uri= config.nbiot.gkcoap.serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
 				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
@@ -236,7 +210,7 @@ void GKCOAP_Register_App(void)
 		case GKCOAP_REG_STATE_BACKOFF:
 			if(true== GKCOAP_IsTimeout())
 			{
-				eGKCoap.reg.state= GKCOAP_REG_STATE_CONFIG_URI;/*retry*/
+				eGKCoap.reg.state= GKCOAP_REG_STATE_SEND_PACKET;/*retry*/
 			}
 			break;
 
@@ -312,35 +286,7 @@ void GKCOAP_Report_App(void)
 				/*we can use same in and out buffer because out is smaller than in.*/
 				GKCOAPUTIL_ConvertToGKCOAPLogs(pucLogBuffer, pucLogBuffer, eGKCoap.report.noOfLogsToReport);
 			}
-			eGKCoap.report.state= GKCOAP_REPORT_STATE_CONFIG_URI;
-			break;
-
-		case GKCOAP_REPORT_STATE_CONFIG_URI:
-			{
-				eBc66Trx.coapType= BC66LINK_COAP_CONFIG_OPTION;
-				eBc66Trx.coap.ConfigOption.optCount= 1;
-				eBc66Trx.coap.ConfigOption.optName[0]= 11;/*Uri-Path*/
-				eBc66Trx.coap.ConfigOption.optValue[0]= config.nbiot.gkcoap.serverURI;
-
-				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
-				{
-					eGKCoap.configOptionStatus= 0xFF;/*pending*/
-					eGKCoap.report.state= GKCOAP_REPORT_STATE_CHECK_CONFIG_URI;
-				}
-			}
-			break;
-
-		case GKCOAP_REPORT_STATE_CHECK_CONFIG_URI:
-			{
-				if(0== eGKCoap.configOptionStatus)
-				{
-					eGKCoap.report.state= GKCOAP_REPORT_STATE_SEND_PACKET;
-				}
-				else if(1== eGKCoap.configOptionStatus)
-				{
-					eGKCoap.report.state= GKCOAP_REPORT_STATE_SET_BACKOFF;
-				}
-			}
+			eGKCoap.report.state= GKCOAP_REPORT_STATE_SEND_PACKET;//GKCOAP_REPORT_STATE_CONFIG_URI;
 			break;
 
 		case GKCOAP_REPORT_STATE_SEND_PACKET:
@@ -351,6 +297,7 @@ void GKCOAP_Report_App(void)
 				 * The func will cut the log array when the status field different from previous's.*/
 				uint16_t _len= GKCOAPPKT_BuildReportingPacket(config.nbiot.gkcoap.packetType, sBC66Link.status.rssi, &eGKCoap.report.noOfLogsToReport, pucLogBuffer, pucBuffer);
 				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
+				eBc66Trx.coap.GKPost.uri= config.nbiot.gkcoap.serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
 				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
@@ -405,7 +352,7 @@ void GKCOAP_Report_App(void)
 		case GKCOAP_REPORT_STATE_BACKOFF:
 			if(true== GKCOAP_IsTimeout())
 			{
-				eGKCoap.report.state= GKCOAP_REPORT_STATE_CONFIG_URI;/*retry*/
+				eGKCoap.report.state= GKCOAP_REPORT_STATE_SEND_PACKET;/*retry*/
 			}
 			break;
 
@@ -429,6 +376,11 @@ void GKCOAP_Report_App(void)
 void GKCOAP_Fota_Request(void)
 {
 	eGKCoap.fota.isRequested= true;
+}
+
+void GKCOAP_Fota_Completed(void)
+{
+	eGKCoap.fota.isCompleted= true;
 }
 
 void GKCOAP_Fota_App(void)

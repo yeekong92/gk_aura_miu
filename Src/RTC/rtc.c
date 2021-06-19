@@ -58,11 +58,16 @@ void RTC_Init(void)
 	RTC_InitStruct.SynchPrescaler= 	RTC_CFG_SYNCH_PREDIV;
 	LL_RTC_Init(RTC, &RTC_InitStruct);
 
+	UTILI_WaitRTCSync();/*wait for sync*/
 	/**Initialize RTC and set the Time and Date, if not initialized yet*/
-	if(RTC_CFG_BKP_REG_VALUE!= LL_RTC_BAK_GetRegister(RTC, RTC_CFG_BKP_REG))
+	if((RTC_CFG_BKP_REG_VALUE!= LL_RTC_BAK_GetRegister(RTC, RTC_CFG_BKP_REG))
+			||(
+					(0x00== LL_RTC_TIME_GetHour(RTC))&& (0x00== LL_RTC_TIME_GetMinute(RTC))/*&& (0x00== LL_RTC_TIME_GetSecond(RTC))*/
+					&& (0x00== LL_RTC_DATE_GetYear(RTC))&& (0x01== LL_RTC_DATE_GetMonth(RTC))&& (0x01== LL_RTC_DATE_GetDay(RTC))
+			)
+	)
 	{
 		RTC_DateTime_Update(RTC_CFG_DFT_WEEKDAY, RTC_CFG_DFT_DAY, RTC_CFG_DFT_MONTH, RTC_CFG_DFT_YEAR, RTC_CFG_DFT_HOURS, RTC_CFG_DFT_MINUTES, RTC_CFG_DFT_SECONDS);
-		LL_RTC_BAK_SetRegister(RTC, RTC_CFG_BKP_REG, RTC_CFG_BKP_REG_VALUE);/*indication time had been set*/
 	}
 }
 
@@ -214,15 +219,17 @@ void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 	LL_RTC_TimeTypeDef RTC_TimeStruct;
 	LL_RTC_DateTypeDef RTC_DateStruct;
 
+	config.system.seconds= RTC_TimeStruct.Seconds= _second;
+	config.system.minutes= RTC_TimeStruct.Minutes= _minute;
+	config.system.hours= RTC_TimeStruct.Hours= _hour;
 	config.system.weekday= RTC_DateStruct.WeekDay= _weekday;
 	config.system.day= RTC_DateStruct.Day= _date;
 	config.system.month= RTC_DateStruct.Month= _month;
 	config.system.year= RTC_DateStruct.Year= _year;
-	config.system.hours= RTC_TimeStruct.Hours= _hour;
-	config.system.minutes= RTC_TimeStruct.Minutes= _minute;
-	config.system.seconds= RTC_TimeStruct.Seconds= _second;
 	LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct);
 	LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
+
+	LL_RTC_BAK_SetRegister(RTC, RTC_CFG_BKP_REG, RTC_CFG_BKP_REG_VALUE);/*indication time had been set*/
 }
 
 /*override time()*/
@@ -248,11 +255,11 @@ time_t time(time_t *_timep)
 	_timeinfo.tm_sec= _sec;
 
 	// Convert to timestamp
-	time_t t= mktime(&_timeinfo);
+	time_t _t= mktime(&_timeinfo);
 	if(_timep!= NULL)
 	{
-		*_timep= t ;
+		*_timep= _t ;
 	}
 
-    return t;
+    return _t;
 }
