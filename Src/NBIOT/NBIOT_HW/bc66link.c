@@ -1420,7 +1420,14 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 							^ UTILI_GetChecksum(0x0000, _tempBuf, _tempBufLen- 2);
 
 					_packetCounter= _tempBuf[_tempBufLen- 3];
-					if((0x00== _tempBuf[0])&& (0x00== _checksum)&& (_packetCounter== packetCounter))
+
+					if(_packetCounter!= packetCounter)
+					{
+						/*sometimes we received previous packet, we ignore and wait again*/
+						sBC66Link.urc.QCOAPSEND= 0xFF;
+						sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
+					}
+					else if((0x00== _tempBuf[0])&& (0x00== _checksum))
 					{
 						_tempBuf+= 1;/*offset status*/
 						_tempBufLen-= 4;/*remove status byte, 2Bcrc and packet counter*/

@@ -53,8 +53,8 @@
 #endif
 
 #define BC66PHY_CFG_MAX_REPLY_MSG_LEN		32/*maximum reply pattern: can make do with about 30, and truncate the access*/
-#define BC66PHY_CFG_MAX_REPLY_MSG_ARRAY	6
-#define BC66PHY_CFG_MAX_URC_MSG_LEN		(13+ ((1+ NBIOT_DOWNLINK_PAYLOAD_SIZE+ 1+ 2)* 2)+ 6)	//+UCOAPCD: 2,"<status-downlink data(in hex string)-counter-crc1crc2>",0\r\n\0
+#define BC66PHY_CFG_MAX_REPLY_MSG_ARRAY		6
+#define BC66PHY_CFG_MAX_URC_MSG_LEN			(34+ ((1+ NBIOT_DOWNLINK_PAYLOAD_SIZE+ 1+ 2)* 2)+ 3) + 20/*extra jic*/	// +QCOAPURC: "rsp",2,2.03,12205,518,<status-downlink data(in hex string)-counter-crc1crc2>\r\n\0
 #define BC66PHY_CFG_MAX_URC_MSG_ARRAY 		2
 
 typedef enum

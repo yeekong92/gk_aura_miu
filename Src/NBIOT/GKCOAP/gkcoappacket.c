@@ -125,6 +125,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 
 	return _payloadLen;
 }
+
 static uint32_t NBIOT_PACKET_PopulateRadioParam(uint8_t _packetVersion, uint8_t *_buffer)
 {
 	if((0x10== _packetVersion)|| (0x20== _packetVersion)|| (0x30== _packetVersion))
@@ -326,6 +327,33 @@ uint32_t GKCOAPPKT_BuildReportingPacket(uint8_t _packetType, uint8_t _rssi, uint
 		_payloadBuf[_payloadLen++]= config.system.utc;
 	}
 	_payloadBuf[_payloadLen++]= 0x01;/*datachange payload type: 0x01*/
+
+	return _payloadLen;
+}
+
+uint16_t GKCOAPPKT_PopulateFotaPacket(uint8_t _type, uint16_t _currPacket, char * _version, uint8_t *_payloadBuf)
+{
+	uint16_t _payloadLen= 0;
+
+	switch(_type)
+	{
+		case 0:/*get version*/
+			sprintf((char *)_payloadBuf, "Get=Version");
+			_payloadLen= strlen(_payloadBuf);
+			break;
+
+		case 1:/*get length*/
+			sprintf((char *)_payloadBuf, "Get=Total");
+			_payloadLen= strlen(_payloadBuf);
+			break;
+
+		case 2:/*get packet*/
+			sprintf((char *)_payloadBuf, "Packet=%d&Version=%s", _currPacket, _version);
+			_payloadLen= strlen(_payloadBuf);
+			break;
+	}
+
+	_payloadBuf[_payloadLen++]= 0x03;/*FOTA payload type: 0x03*/
 
 	return _payloadLen;
 }

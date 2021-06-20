@@ -56,12 +56,20 @@ typedef enum
 typedef enum
 {
 	Idle_FotaState,
-	Check_Firmware_Version_FotaState,
-	Check_Firmware_Length_FotaState,
-	Init_Firmware_Update_FotaState,
-	Fetch_Firmware_FotaState,
-	Write_Firmware_FotaState,
+	Get_Version_FotaState,
+	Check_Version_FotaState,
+	Get_Total_FotaState,
+	Flash_Init_FotaState,
+	Flash_Init_Check_FotaState,
+	Get_Packet_FotaState,
+	Process_Packet_FotaState,
+	Flash_Write_FotaState,
+	Flash_Write_Check_FotaState,
 	Switch_Bank_FotaState,
+	Switch_Bank_Check_FotaState,
+	Backoff_FotaState,
+	Failed_FotaStae,
+	Complete_FotaState,
 	Max_FotaState
 } GKCOAP_FotaState_t;
 
@@ -82,6 +90,7 @@ typedef struct
 #define GKCOAP_CFG_BUFFER_SIZE		(128*4)
 #define GKCOAP_CFG_LOG_COUNT_MAX	31
 #define GKCOAP_CFG_LOG_BUFFER_SIZE	(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
+#define GKCOPA_CFG_MSG_BUFFER_SIZE	(/*flash msg header*/8+ /*fota packet*/128)
 
 void GKCOAP_Link_HardReset(void);
 void GKCOAP_Register_Request(void);

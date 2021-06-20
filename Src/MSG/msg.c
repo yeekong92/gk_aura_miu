@@ -42,7 +42,7 @@ ErrorStatus MSG_Msg_Enqueue(MSG_t _msg)
 	{
 		eMsgQueue[ubMsgArrayHead]= _msg;
 		ubMsgArrayHead= (ubMsgArrayHead+ 1)% MSG_MAX_MSG_ARRAY;
-		DBG_Print("MSG> ubMsgArrayHead: %d ubMsgArrayTail: %d \r\n", ubMsgArrayHead, ubMsgArrayTail);
+		//DBG_Print("MSG> ubMsgArrayHead: %d ubMsgArrayTail: %d \r\n", ubMsgArrayHead, ubMsgArrayTail);
 		return SUCCESS;
 	}
 	return ERROR;
@@ -271,6 +271,10 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 					memcpy(&_fwLength, _tlv.value, 4);
 					memcpy(&_fwChecksum, _tlv.value+ 4, 2);
 					_calculatedChecksum=  CFG_GetFWUChecksum(0x0000, (uint8_t *)_alternateSectorStartAddress, _fwLength);
+
+					DBG_Print("FLASH_SWITCH_TAG _fwLength: %d _fwChecksum: %d _calculatedChecksum: %d\r\n",
+							_fwLength, _fwChecksum, _calculatedChecksum);
+
 					if((0== _fwLength)
 						|| (0!= (_fwChecksum^ _calculatedChecksum))
 							)

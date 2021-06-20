@@ -132,13 +132,13 @@ void DBG_Flush(void)
 	}
 }
 
-uint8_t DBG_TaskState(void)
+MGT_TaskState_t DBG_TaskState(void)
 {
 	if((false== LL_USART_IsActiveFlag_TC(USART1))
 		|| (ucDbgHead!= ucDbgTail))
 	{
-		return true;
+		return TaskStateRun;
 	}
 
-	return false;
+	return TaskStateSleep;
 }
