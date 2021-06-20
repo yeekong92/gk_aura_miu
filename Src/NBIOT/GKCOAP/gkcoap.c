@@ -523,7 +523,7 @@ void GKCOAP_Fota_App(void)
 				}
 				else
 				{
-					eGKCoap.fota.state= Failed_FotaStae;/*we are not expecting this to failed*/
+					eGKCoap.fota.state= Failed_FotaState;/*we are not expecting this to failed*/
 				}
 			}
 		}
@@ -682,7 +682,16 @@ void GKCOAP_Fota_App(void)
 			}
 			break;
 
+		case Backoff_FotaState:
+			eGKCoap.fota.state= Idle_FotaState;
+			break;
+
+		case Failed_FotaState:
+			eGKCoap.fota.state= Idle_FotaState;
+			break;
+
 		case Complete_FotaState:
+			eGKCoap.fota.state= Idle_FotaState;
 			break;
 	}
 }
@@ -771,7 +780,8 @@ void GKCOAP_Task(void)
 		}
 		else
 		{
-			GKCOAP_Fota_App();
+			GKCOAP_Report_App();
+			//GKCOAP_Fota_App();
 		}
 	}
 }

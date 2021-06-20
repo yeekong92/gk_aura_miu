@@ -139,26 +139,27 @@ static uint32_t NBIOT_PACKET_PopulateRadioParam(uint8_t _packetVersion, uint8_t 
 		_buffer[4]= 	LL_RTC_DATE_GetMonth(RTC);/* 4 bit */
 		_buffer[5]= 	LL_RTC_DATE_GetYear(RTC);/* 7 bit (0-99years) */
 
-//		_buffer[6]= (nbiot.status.inPowerSavingMode== true)? 1: 0;
-//
-//		_buffer[7]= nbiot.status.cereg.regStatus;
-//		memcpy(_buffer+ 8, (uint8_t*)&(nbiot.status.cereg.trackingAreaCode), 2);
-//		//_log->regRejectType= nbiot.status.cereg.rejectType;
-//		_buffer[10]= nbiot.status.cereg.rejectCause;
-//		_buffer[11]= nbiot.status.cereg.activeTime_raw;
-//		_buffer[12]= nbiot.status.cereg.periodicTau_raw;
-//
-//		memcpy(_buffer+ 13, (uint8_t*)&(nbiot.status.radio.signalPower), 2);
-//		memcpy(_buffer+ 15, (uint8_t*)&(nbiot.status.radio.totalPower), 2);
-//		memcpy(_buffer+ 17, (uint8_t*)&(nbiot.status.radio.txPower), 2);
-//		memcpy(_buffer+ 19, (uint8_t*)&(nbiot.status.radio.txTime), 4);
-//		memcpy(_buffer+ 23, (uint8_t*)&(nbiot.status.radio.rxTime), 4);
-//		memcpy(_buffer+ 27, (uint8_t*)&(nbiot.status.radio.cellID), 4);
-//		_buffer[31]= nbiot.status.radio.ecl;
-//		memcpy(_buffer+ 32, (uint8_t*)&(nbiot.status.radio.snr), 2);
-//		memcpy(_buffer+ 34, (uint8_t*)&(nbiot.status.radio.earfcn), 2);
-//		memcpy(_buffer+ 36, (uint8_t*)&(nbiot.status.radio.pci), 2);
-//		memcpy(_buffer+ 38, (uint8_t*)&(nbiot.status.radio.rsrq), 2);
+		_buffer[6]= (sBC66Link.status.inPSM== true)? 1: 0;
+
+		_buffer[7]= sBC66Link.status.cereg.regStatus;
+		memcpy(_buffer+ 8, (uint8_t*)&(sBC66Link.status.cereg.trackingAreaCode), 2);
+		//_log->regRejectType= sBC66Link.status.cereg.rejectType;
+		_buffer[10]= sBC66Link.status.cereg.rejectCause;
+		_buffer[11]= sBC66Link.status.cereg.activeTime_raw;
+		_buffer[12]= sBC66Link.status.cereg.periodicTau_raw;
+
+		uint16_t _uint16= 0;
+		memcpy(_buffer+ 13, (uint8_t*)&(_uint16/*nbiot.status.radio.signalPower*/), 2);
+		memcpy(_buffer+ 15, (uint8_t*)&(_uint16/*nbiot.status.radio.totalPower*/), 2);
+		memcpy(_buffer+ 17, (uint8_t*)&(sBC66Link.urc.QENG.txPwr), 2);
+		memcpy(_buffer+ 19, (uint8_t*)&(sBC66Link.urc.QENG.txTime), 4);
+		memcpy(_buffer+ 23, (uint8_t*)&(sBC66Link.urc.QENG.rxTime), 4);
+		memcpy(_buffer+ 27, (uint8_t*)&(sBC66Link.urc.QENG.cellID), 4);
+		_buffer[31]= sBC66Link.urc.QENG.ecl;
+		memcpy(_buffer+ 32, (uint8_t*)&(sBC66Link.urc.QENG.sinr), 2);
+		memcpy(_buffer+ 34, (uint8_t*)&(sBC66Link.urc.QENG.earfcn), 2);
+		memcpy(_buffer+ 36, (uint8_t*)&(sBC66Link.urc.QENG.pci), 2);
+		memcpy(_buffer+ 38, (uint8_t*)&(sBC66Link.urc.QENG.rsrq), 2);
 
 		return 40;
 	}

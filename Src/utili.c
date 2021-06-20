@@ -156,6 +156,20 @@ void UTILI_HexStringToBytes(uint8_t *_bytes, char *_hexStr, uint16_t _len)
     return;
 }
 
+uint32_t UTILI_HexStringToUint32(char *_hexStr)
+{
+	uint8_t _hexString[8]={'0','0','0','0','0','0','0','0'};
+	uint8_t _bytes[4];
+	uint32_t _uint32= 0;
+	for(int i= (strlen(_hexStr)- 1), j= 7; i>= 0; i--, j--)
+	{
+		_hexString[j]= _hexStr[i];
+	}
+	UTILI_HexStringToBytes(_bytes, _hexString, 4);
+
+	return MAKELONG(_bytes[0], _bytes[1], _bytes[2], _bytes[3]);
+}
+
 void UTILI_usDelay(uint32_t _value)
 {
 	__IO uint32_t _multiplier= SystemCoreClock/ (1000000);/*assuming clock in Mhz range*/

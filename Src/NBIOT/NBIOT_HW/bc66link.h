@@ -164,6 +164,54 @@ typedef struct
 			uint8_t min_period_changed;
 			uint8_t max_period_changed;
 		}QLWURC;
+
+		struct
+		{
+			uint32_t earfcn;
+			uint8_t earfcnOffset;
+			uint16_t pci;
+			uint32_t cellID;
+			int16_t rsrp;
+			int16_t rsrq;
+			int16_t rssi;
+			int16_t sinr;
+			uint16_t band;
+			uint16_t tac;
+			uint8_t ecl;
+			int16_t txPwr;
+			uint8_t oprMode;
+
+			uint32_t neighborEarfcn;
+			uint8_t neighborEarfcnOffset;
+			uint16_t neighborPci;
+			int16_t neighborRsrp;
+
+			uint8_t rlcUlBler;
+			uint8_t rlcDlBler;
+			uint8_t macUlBler;
+			uint8_t macDlBler;
+			uint32_t macUlTotalBytes;
+			uint32_t macDlTotalBytes;
+			uint32_t macUlTotalHarqTx;
+			uint32_t macDlTotalHarqTx;
+			uint32_t macUlTotalHarqReTx;
+			uint32_t macDlTotalHarqReTx;
+			uint32_t rlcUlTput;
+			uint32_t rlcDlTput;
+			uint32_t macUlTput;
+			uint32_t macDlTput;
+
+			uint32_t sleepDuration;
+			uint32_t rxTime;
+			uint32_t txTime;
+
+			uint8_t emmState;
+			uint8_t emmMode;
+			uint8_t plmnState;
+			uint8_t plmnType;
+			uint32_t selectePlmn;
+			uint32_t err;
+		}QENG;
 	}urc;
 
 	struct

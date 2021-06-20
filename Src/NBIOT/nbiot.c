@@ -12,10 +12,10 @@
 
 void NBIOT_Init(void)
 {
-	if(true== config.nbiot.lwm2m.enabled)
-	{
-		LWM2M_Init();
-	}
+//	if(true== config.nbiot.lwm2m.enabled)
+//	{
+//		LWM2M_Init();
+//	}
 
 	if(true== config.nbiot.gkcoap.enabled)
 	{
@@ -25,10 +25,10 @@ void NBIOT_Init(void)
 
 void NBIOT_Task(void)
 {
-	if(true== config.nbiot.lwm2m.enabled)
-	{
-		LWM2M_Task();
-	}
+//	if(true== config.nbiot.lwm2m.enabled)
+//	{
+//		LWM2M_Task();
+//	}
 
 	if(true== config.nbiot.gkcoap.enabled)
 	{

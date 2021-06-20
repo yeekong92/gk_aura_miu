@@ -114,6 +114,64 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				char *_token= strtok(_URCMsg+ strlen("+CSQ:"), ",");
 				_sBC66Link->status.rssi = atoi(_token);
 			}
+			else if(NULL!= strstr(_URCMsg, "+QENG:"))
+			{
+				char *_token= strtok(_URCMsg+ strlen("+QENG:"), ",");
+				uint8_t _mode= atoi(_token);
+				switch(_mode)
+				{
+					case 0:
+						_sBC66Link->urc.QENG.earfcn= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.earfcnOffset= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.pci= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.cellID= UTILI_HexStringToUint32(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.rsrp= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.rsrq= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.rssi= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.sinr= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.band= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.tac= UTILI_HexStringToUint32(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.ecl= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.txPwr= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.oprMode= atoi(strtok(NULL, ","));
+						break;
+					case 1:
+						_sBC66Link->urc.QENG.neighborEarfcn= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.neighborEarfcnOffset= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.neighborPci= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.neighborRsrp= atoi(strtok(NULL, ","));
+						break;
+					case 2:
+						_sBC66Link->urc.QENG.rlcUlBler= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.rlcDlBler= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macUlBler= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macDlBler= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macUlTotalBytes= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macDlTotalBytes= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macUlTotalHarqTx= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macDlTotalHarqTx= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macUlTotalHarqReTx= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macDlTotalHarqReTx= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.rlcUlTput= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.rlcDlTput= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macUlTput= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.macDlTput= atoi(strtok(NULL, ","));
+						break;
+					case 3:
+						_sBC66Link->urc.QENG.sleepDuration= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.rxTime= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.txTime= atoi(strtok(NULL, ","));
+						break;
+					case 4:
+						_sBC66Link->urc.QENG.emmState= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.emmMode= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.plmnState= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.plmnType= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.selectePlmn= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QENG.err= atoi(strtok(NULL, ","));
+						break;
+				}
+			}
 			else if(NULL!= strstr(_URCMsg, "+NPSMR:"))
 			{
 				if(0== strcmp(_URCMsg+ strlen("+NPSMR:"), "0"))

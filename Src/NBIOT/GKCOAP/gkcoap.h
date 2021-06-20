@@ -68,7 +68,7 @@ typedef enum
 	Switch_Bank_FotaState,
 	Switch_Bank_Check_FotaState,
 	Backoff_FotaState,
-	Failed_FotaStae,
+	Failed_FotaState,
 	Complete_FotaState,
 	Max_FotaState
 } GKCOAP_FotaState_t;

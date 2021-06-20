@@ -1282,6 +1282,12 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
+			sBC66Link.status.rssi = 99;
+			BC66PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 2;
+			break;
+
+		case 2:
 			sprintf((char *)pucBuffer, "AT"
 					"+QCOAPOPTION="
 					"%d,"
@@ -1293,29 +1299,21 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 					_trx->coap.GKPost.uri);
 
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
+			_trx->state= 3;
 			break;
 
-		case 2:
+		case 3:
 			if(BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())
 			{
-				_trx->state= 3;
+				_trx->state= 4;
 			}
 			else
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				_trx->txSent= false;
+				_trx->rxReceived= false;
 				_trx->state= 7;
 			}
-			break;
-
-		case 3:
-			sBC66Link.status.rssi = 99;
-			BC66PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
-			_trx->state= 4;
 			break;
 
 		case 4:
@@ -1446,8 +1444,6 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 							_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 							_trx->txSent= true;
 							_trx->rxReceived= true;
-							_trx->transactionInProgress= false;
-							_trx->transactionCompleted= true;
 							_trx->state= 7;
 							DBG_Print("#stat:nb__: reply-success >\r\n");
 						}
@@ -1456,8 +1452,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 							/*wrong enc checksum*/
 							_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 							_trx->txSent= true;
-							_trx->transactionInProgress= false;
-							_trx->transactionCompleted= true;
+							_trx->rxReceived= false;
 							_trx->state= 7;
 							DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 						}
@@ -1467,8 +1462,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 						/*wrong enc checksum*/
 						_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 						_trx->txSent= true;
-						_trx->transactionInProgress= false;
-						_trx->transactionCompleted= true;
+						_trx->rxReceived= false;
 						_trx->state= 7;
 						DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 					}
@@ -1477,8 +1471,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 				{
 					_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 					_trx->txSent= true;
-					_trx->transactionInProgress= false;
-					_trx->transactionCompleted= true;
+					_trx->rxReceived= false;
 					_trx->state= 7;
 					DBG_Print("#stat:nb__: reply-wronglencrc >\r\n");
 				}
@@ -1487,23 +1480,44 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 				_trx->txSent= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				_trx->rxReceived= false;
 				_trx->state= 7;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
 				_trx->txSent= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				_trx->rxReceived= false;
 				_trx->state= 7;
 			}
 			break;
 
 		case 7:
+
+		case 8:
+			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 9;
 			break;
 
+		case 9:
+			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 10;
+			break;
+
+		case 10:
+			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 11;
+			break;
+
+		case 11:
+			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 12;
+			break;
+
+		case 12:
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+			break;
 	}
 }
 

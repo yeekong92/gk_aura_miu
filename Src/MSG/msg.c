@@ -699,6 +699,47 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				CFG_Store(&config);
 				MGT_RequestReboot(false);
 				break;
+			case EXT_TAG_CONFIG:
+				if((1== _tlv.len)&& (0== _tlv.value[0]))/*read length command*/
+				{
+					uint16_t _length= sizeof(Config_t);
+
+					memcpy(_respTlv.value+ 0, &_length, 2);
+					_respTlv.len= 2;
+				}
+				else if((5== _tlv.len)&& (1== _tlv.value[0]))/*read command*/
+				{
+					uint16_t _offset;
+					uint16_t _length;
+
+					memcpy(&_offset, &_tlv.value[1], 2);
+					memcpy(&_length, &_tlv.value[3], 2);
+
+					memcpy(_respTlv.value+ 0, ((uint8_t *)&config)+ _offset, _length);
+					_respTlv.len= _length;
+				}
+				else if((5< _tlv.len)&& (2== _tlv.value[0]))/*write command*/
+				{
+					uint16_t _offset;
+					uint16_t _length;
+
+					memcpy(&_offset, &_tlv.value[1], 2);
+					memcpy(&_length, &_tlv.value[3], 2);
+
+					if((_tlv.len- 5)!= _length)
+					{
+						_status= ERROR;
+						break;
+					}
+
+					memcpy(((uint8_t *)&config)+ _offset, _tlv.value+ 5, _length);
+					_respTlv.len= _length;
+				}
+				else
+				{
+					_status= ERROR;
+				}
+				break;
 			default:
 				_status= ERROR;
 				break;
