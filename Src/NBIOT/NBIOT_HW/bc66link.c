@@ -695,7 +695,7 @@ void BC66LINK_Task(void)
 				case BC66LINK_NETWORK_REGISTRATION_UNKWON:/*when out of coverage, this will happen*/
 					break;
 				case BC66LINK_NETWORK_UNREGISTERED:/*when sim card is lifted after connect, this will happen*/
-				case BC66LINK_NETWORK_REGISTRATION_DENIED:/*not sure what will cause this*/
+				//case BC66LINK_NETWORK_REGISTRATION_DENIED:/*not sure what will cause this*/
 				default:
 					/*when network remove our profile this case could happen, so we simply reset sara*/
 					BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
