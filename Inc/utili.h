@@ -33,6 +33,15 @@
 #define MAKEWORD(msb, lsb)                    ((uint16_t)( (((uint16_t)((uint8_t)(msb))) << 8) | ((uint8_t)(lsb))) )
 #define MAKELONG(val3, val2, val1, val0)      ((uint32_t)( (((uint32_t)((uint8_t)(val3))) << 24) | (((uint32_t)((uint8_t)(val2))) << 16) | (((uint32_t)((uint8_t)(val1))) << 8) | ((uint8_t)(val0))) )
 
+#define SECONDS_TO_MILISECONDS(x)	(x* 1000)
+#define MINUTE_TO_MILISECONDS(x)	(x* 60* 1000)
+#define HOUR_TO_MILISECONDS(x)		(x* 60* 60* 1000)
+#define DAY_TO_MILISECONDS(x)		(x* 24* 60* 60* 1000)
+
+#define MINUTE_TO_SECONDS(x)		(x* 60)
+#define HOUR_TO_SECONDS(x)			(x* 60* 60)
+#define DAY_TO_SECONDS(x)			(x* 24* 60* 60)
+
 void UTILI_Init(void);
 bool UTILI_IsArrayTheSame(uint8_t *_array1, uint8_t *_array2, uint32_t _arrayLen);
 uint32_t UTILI_GetRandom(uint32_t _min, uint32_t _max);

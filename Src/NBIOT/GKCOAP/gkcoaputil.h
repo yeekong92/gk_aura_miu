@@ -9,4 +9,4 @@
 #include "gkcoap.h"
 #include "logger.h"
 
-void GKCOAPUTIL_ConvertToGKCOAPLogs(DEVICELOG_Log_t _inDeviceLogs[], GKCOAP_Log_t _outGKCOPLogs[], uint16_t _noOfLogs);
+void GKCOAPUTIL_DeviceToGKCoapLogs(uint8_t *_in, uint8_t *_out, uint16_t _count);

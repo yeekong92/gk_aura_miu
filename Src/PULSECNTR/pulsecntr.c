@@ -219,7 +219,7 @@ float PULSECNTR_BackflowValueInLiter(void)
 float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue)
 {
 	int32_t _pulse= (int32_t)(_pulseValue);
-	float _readingInLiter = _pulse* config.pulseCntr.literPerPulse;
+	float _readingInLiter= _pulse* config.pulseCntr.literPerPulse;
 
 	return _readingInLiter;
 }

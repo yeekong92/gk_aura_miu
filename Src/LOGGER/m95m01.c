@@ -64,7 +64,7 @@ ErrorStatus M95M01_Enqueue(M95M01_Transaction_t *_task)
 		_task->transactionInQueue= true;
 		_task->transactionInProgress= false;
 		_task->transactionCompleted= false;
-    	if(M95M01_TYPE_WRITE== eCurrentM95m01Trx->type)
+    	if(M95M01_TYPE_WRITE== _task->type)
     	{
     		_task->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
     	}

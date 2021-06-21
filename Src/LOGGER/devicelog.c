@@ -18,7 +18,7 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log);
 static void DEVICELOG_PeriodicLogTask(void);
 static void DEVICELOG_TamperLogTask(void);
 
-static uint8_t pucWriteBuf[DEVICELOG_CFG_WRITE_BUFF_SIZE];/*Logs are stored in RAM for faster access. When overflowed logs are pushed to EEPROM*/
+__IO static uint8_t pucWriteBuf[DEVICELOG_CFG_WRITE_BUFF_SIZE];/*Logs are stored in RAM for faster access. When overflowed logs are pushed to EEPROM*/
 
 static bool bPeriodicLogEnabled= false;
 static bool bTamperLogEnabled= false;
@@ -38,11 +38,11 @@ static uint32_t ulLogsInEEPROMCeilingIndex= 0;
 static uint32_t ulLogsInEEPROMFloorIndex= 0;
 static uint32_t ulCurrentEEPROMAddress= 0;
 
-DEVICELOG_Log_t	eDeviceLog;
-static DEVICELOG_Rte_t *pRte;
+__IO static DEVICELOG_Log_t	eDeviceLog;
+__IO static DEVICELOG_Rte_t *pRte;
 
 
-static M95M01_Transaction_t		eNoTrx= {
+__IO static M95M01_Transaction_t		eNoTrx= {
 								.type=  M95M01_TYPE_WRITE,
 								.state.write= M95M01_WRITE_STATE_IDLE,
 								.partition= M95M01_PARTITION_NONE,
@@ -58,7 +58,7 @@ static M95M01_Transaction_t		eNoTrx= {
 								.TransactionCompletedCb= NULL,
 							};
 /*sTrx is use to perform Periodic and Tamper log transaction(DeviceLog Application)*/
-DEVICELOG_Trx_t sTrx= {
+__IO static DEVICELOG_Trx_t sTrx= {
 		.M95M01Trx.timeout= DEVICELOG_CFG_EEPROM_TIMEOUT,
 		.M95M01Trx.retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT,
 		.M95M01Trx.TransactionCompletedCb= DEVICELOG_AppWrite_Callback,

@@ -85,7 +85,7 @@ GKCOAP_t eGKCoap= {
 		.report.noOfLogsReported= 0,
 
 		.fota.state= Idle_FotaState,
-		.fota.isRequested= true,
+		.fota.isRequested= false,
 		.fota.isCompleted= false,
 		.fota.retryCount= 0,
 };
@@ -101,6 +101,19 @@ static void GKCOAP_SetTimeout(uint32_t _miliseconds)
 static bool GKCOAP_IsTimeout(void)
 {
 	return (true== MGT_IsAwake(Nbiot_GKCOAP_TaskId));
+}
+
+static void GKCOAP_Report_SetTimeout(uint32_t _miliseconds)
+{
+	if(0!= _miliseconds)
+	{
+		MGT_Sleep(Nbiot_GKCOAP_Report_TaskId, _miliseconds);
+	}
+}
+
+static bool GKCOAP_Report_IsTimeout(void)
+{
+	return (true== MGT_IsAwake(Nbiot_GKCOAP_Report_TaskId));
 }
 
 void GKCOAP_Link_HardReset(void)
@@ -228,6 +241,7 @@ void GKCOAP_Register_App(void)
 		case GKCOAP_REG_STATE_COMPLETE:
 			DBG_Print("GKCOAP Register Completed.\r\n");
 			eGKCoap.reg.isCompleted= true;
+			GKCOAP_Report_Request();
 			eGKCoap.reg.state= GKCOAP_REG_STATE_IDLE;
 			break;
 
@@ -251,14 +265,14 @@ void GKCOAP_Report_App(void)
 	switch(eGKCoap.report.state)
 	{
 		case GKCOAP_REPORT_STATE_IDLE:
-//			if(true== eGKCoap.report.isRequested)
-//			{
-//				eGKCoap.report.isRequested= false;
-//				eGKCoap.report.isCompleted= false;
-//				eGKCoap.report.retryCount= 0;
-//				eGKCoap.report.state= GKCOAP_REPORT_CHECK_LOG;
-//			}
-//			break;
+			if(true== eGKCoap.report.isRequested)
+			{
+				eGKCoap.report.isRequested= false;
+				eGKCoap.report.isCompleted= false;
+				eGKCoap.report.retryCount= 0;
+				eGKCoap.report.state= GKCOAP_REPORT_CHECK_LOG;
+			}
+			break;
 
 		case GKCOAP_REPORT_CHECK_LOG:
 			if(LOGGER_DeviceLog_GetLogCount()> eGKCoap.report.noOfLogsReported)
@@ -274,7 +288,7 @@ void GKCOAP_Report_App(void)
 
 		case GKCOAP_REPORT_FETCH_LOG:
 			{
-				LOGGER_Transaction_t _trx;
+				__IO LOGGER_Transaction_t _trx;
 				uint32_t _availableLogs= LOGGER_DeviceLog_GetLogCount()- eGKCoap.report.noOfLogsReported;
 
 				eGKCoap.report.noOfLogsToReport= (_availableLogs<= GKCOAP_CFG_LOG_COUNT_MAX)? _availableLogs: GKCOAP_CFG_LOG_COUNT_MAX;
@@ -290,7 +304,7 @@ void GKCOAP_Report_App(void)
 					LOGGER_Task();/*sue me for doing this here :p*/
 				}
 				/*we can use same in and out buffer because out is smaller than in.*/
-				GKCOAPUTIL_ConvertToGKCOAPLogs(pucLogBuffer, pucLogBuffer, eGKCoap.report.noOfLogsToReport);
+				GKCOAPUTIL_DeviceToGKCoapLogs(pucLogBuffer, pucLogBuffer, eGKCoap.report.noOfLogsToReport);
 			}
 			eGKCoap.report.state= GKCOAP_REPORT_STATE_SEND_PACKET;//GKCOAP_REPORT_STATE_CONFIG_URI;
 			break;
@@ -636,7 +650,7 @@ void GKCOAP_Fota_App(void)
 					}
 					else
 					{
-						eGKCoap.fota.state= Failed_FotaStae;/*we are not expecting this to fail*/
+						eGKCoap.fota.state= Failed_FotaState;/*we are not expecting this to fail*/
 					}
 				}
 			}
@@ -676,7 +690,7 @@ void GKCOAP_Fota_App(void)
 					else
 					{
 						DBG_Print("GKCOAP Fota Switch Bank Failed.\r\n", eGKCoap.fota.flashWriteCount);
-						eGKCoap.fota.state= Failed_FotaStae;/*we are not expecting this to failed*/
+						eGKCoap.fota.state= Failed_FotaState;/*we are not expecting this to failed*/
 					}
 				}
 			}
@@ -702,6 +716,8 @@ void GKCOAP_Init(void)
 	BC66LINK_COAP_SetResponseCallback(GKCOAP_Response);
 	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
 	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
+
+	GKCOAP_Report_SetTimeout(GKCOPA_CFG_REPORT_INTERVAL);
 }
 
 void GKCOAP_Task(void)
@@ -774,15 +790,27 @@ void GKCOAP_Task(void)
 	}
 	else
 	{
-		if(false== GKCOAP_Register_Completed())
+		if((GKCOAP_REPORT_STATE_IDLE== eGKCoap.report.state)&& (Idle_FotaState== eGKCoap.fota.state))
 		{
 			GKCOAP_Register_App();
 		}
-		else
+
+		if((GKCOAP_REG_STATE_IDLE== eGKCoap.reg.state)&& (Idle_FotaState== eGKCoap.fota.state))
 		{
 			GKCOAP_Report_App();
-			//GKCOAP_Fota_App();
 		}
+
+		if((GKCOAP_REPORT_STATE_IDLE== eGKCoap.report.state)&& (GKCOAP_REG_STATE_IDLE== eGKCoap.reg.state))
+		{
+			GKCOAP_Fota_App();
+		}
+	}
+
+	if(GKCOAP_Report_IsTimeout())
+	{
+		GKCOAP_Report_SetTimeout(GKCOPA_CFG_REPORT_INTERVAL);
+		GKCOAP_Report_Request();
+		DBG_Print("GKCOAP_Report_Request.\r\n");
 	}
 }
 

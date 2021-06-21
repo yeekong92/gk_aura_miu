@@ -91,6 +91,7 @@ typedef struct
 #define GKCOAP_CFG_LOG_COUNT_MAX	31
 #define GKCOAP_CFG_LOG_BUFFER_SIZE	(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
 #define GKCOPA_CFG_MSG_BUFFER_SIZE	(/*flash msg header*/8+ /*fota packet*/128)
+#define GKCOPA_CFG_REPORT_INTERVAL	(config.nbiot.gkcoap.reportInterval_ms)
 
 void GKCOAP_Link_HardReset(void);
 void GKCOAP_Register_Request(void);

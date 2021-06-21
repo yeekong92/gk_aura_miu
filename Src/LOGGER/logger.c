@@ -120,10 +120,10 @@ void LOGGER_Init(void)
 	DEVICELOG_EnablePeriodicLog(true);
 	DEVICELOG_EnableTamperLog(true);
 
-	//RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0x00, .hour= 0xFF, .date= 0xFF};
-	//DEVICELOG_StartLog(Hour, 1, _startTime);
-	RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0xFF, .hour= 0xFF, .date= 0xFF};
-	DEVICELOG_StartLog(Minute, 5, _startTime);
+	RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0x00, .hour= 0xFF, .date= 0xFF};
+	DEVICELOG_StartLog(Hour, 1, _startTime);
+	//RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0xFF, .hour= 0xFF, .date= 0xFF};
+	//DEVICELOG_StartLog(Second, 30, _startTime);
 }
 
 void LOGGER_Task(void)

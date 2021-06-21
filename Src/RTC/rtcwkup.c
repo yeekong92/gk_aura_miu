@@ -57,6 +57,16 @@ static void RTCWKUP_SetMs(uint32_t _periodMs)
 		_period= 0xFFFF;
 	}
 
+	/*TODO: scrutinize this as this was ported from L0 mcu*/
+	if(_period> (0x10000- 5))
+	{
+		_period= (0x10000- 5); /*for 16Mhz, if we set more than (0x10000- 5), mcu might not go to sleep for (_period- 0xFFFF)*/
+	}
+	else if(4>= _period)
+	{
+		_period= 5;/*for div16, resolution is 488.28us, but minimum time base is 2*(488.28us), but on 4Mhz if we set less than 5, the mcu might not even wakeup. maybe timeout occur even while setting up the clock.*/
+	}
+
 	LL_RTC_DisableWriteProtection(RTC);
 
 	LL_RTC_WAKEUP_Disable(RTC);/* Disable wake up timer to modify it */

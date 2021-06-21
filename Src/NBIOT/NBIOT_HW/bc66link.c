@@ -179,7 +179,7 @@ void BC66LINK_StatusInit(void)
 //	sBC66Link.status.cpsmsActiveTimeValue= 0;
 //	sBC66Link.status.rssi= 99;
 //	sBC66Link.status.rssiQueryReceived= false;
-//	sBC66Link.status.csqAttemptCount= 0;
+	sBC66Link.status.csqAttemptCount= 0;
 //	sBC66Link.status.ceregAttemptCount= 0;
 //	sBC66Link.status.isAttached= false;
 //
@@ -615,13 +615,13 @@ void BC66LINK_Task(void)
 
 		case BC66LINK_STATE_CHECK_SIGNAL_STRENGTH:/*check signal strength*/
 			sBC66Link.status.rssi = 99;
-			BC66PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 1, 0);
 			sBC66Link.status.csqAttemptCount++;
 			sBC66Link.state= BC66LINK_STATE_WAIT_DEVICE_ATTACHMENT;
 			break;
 
 		case BC66LINK_STATE_WAIT_DEVICE_ATTACHMENT:/*wait for automatic network registration*/
-			BC66PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ, 0);/*emulate delay*///TODO: determine delay
+			BC66PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.delayBetweenCSQ_s, 0);/*emulate delay*///TODO: determine delay
 			sBC66Link.state= BC66LINK_STATE_CHECK_DEVICE_ATTACHMENT;
 			break;
 
@@ -710,11 +710,26 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_DISABLE:
+			BC66LINK_SetTimeout(config.nbiot.restartDelay_ms);
+
+			BC66PHY_TxRxJob("AT+QPOWD=0\r\n", 1, rx_OK, 1, 2);
+			//BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			sBC66Link.state= BC66LINK_STATE_CHECK_ENABLE;
+			break;
+
+		case BC66LINK_STATE_DISABLE_POWER:
 			BC66PHY_SetRxTxPinOD(true, true);
-			sBC66Link.state= 0xFF;
-			DBG_Print(">>>>>Nbiot Disabled: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
-			BC66PHY_TxRxJob(NULL, 5, rx_OK, config.nbiot.restartDelay, 0);/*emulate delay*/
-			sBC66Link.state= BC66LINK_STATE_RESET;
+			BC66PHY_PowerState(BC66PHY_POWER_DISABLED);
+			BC66PHY_PowerSignalPin(0);
+			BC66PHY_ResetPin(0);
+			break;
+
+		case BC66LINK_STATE_CHECK_ENABLE:
+			if(true== BC66LINK_IsTimeout())
+			{
+				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				sBC66Link.state= BC66LINK_STATE_RESET;
+			}
 			break;
 
 		default:

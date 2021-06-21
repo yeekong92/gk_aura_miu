@@ -23,6 +23,7 @@ typedef enum
 	Meter_Log_TaskId,
 	Nbiot_TaskId,
 	Nbiot_GKCOAP_TaskId,/*this is actually a subtask*/
+	Nbiot_GKCOAP_Report_TaskId,/*this is actually a subtask of a subtask*/
 	Nbiot_GKCOAPPKT_TaskId,/*this is actually a subtask*/
 	Nfc_TaskId,
 	Rtc_TaskId,

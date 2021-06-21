@@ -119,9 +119,9 @@ Config_t config= {
 		.nbiot.periodicTau= (3600* 24),/*one day*/
 		.nbiot.edrx= 81920,
 		.nbiot.pagingTime= 2560,
-		.nbiot.maximumCSQRetry= 600,//60000,
-		.nbiot.delayBetweenCSQ= 2,
-		.nbiot.restartDelay= (60* 60),
+		.nbiot.delayBetweenCSQ_s= 2,
+		.nbiot.maximumCSQRetry= 210,//300,
+		.nbiot.restartDelay_ms= (3* 60* 1000),//(24* 60* 60* 1000),
 
 		.nbiot.gkcoap.enabled= true,
 		.nbiot.gkcoap.localPort= 56830,
@@ -138,8 +138,8 @@ Config_t config= {
 		.nbiot.gkcoap.retryBackoffMaxMs= 360000,
 		.nbiot.gkcoap.retryMax= 3,
 		.nbiot.gkcoap.startTime= 0,
-		.nbiot.gkcoap.idlePeriod= (24* 60* 60),/*in seconds*/
 		.nbiot.gkcoap.packetType= 0x32,
+		.nbiot.gkcoap.reportInterval_ms= (24* 60* 60* 1000),
 
 		.nbiot.dlms.enabled= false,
 
@@ -671,12 +671,17 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
 #if BANK_NUMBER== 2
-	config.system.status.currentSector= 2;
-	config.system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
+	_cfg->system.status.currentSector= 2;
+	_cfg->system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
 #else
-	config.system.status.currentSector= 1;
-	config.system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
+	_cfg->system.status.currentSector= 1;
+	_cfg->system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
 #endif
+
+	_cfg->nbiot.delayBetweenCSQ_s= 2;
+	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
+	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
+	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_SECONDS(12);
 
 	return _status;
 }

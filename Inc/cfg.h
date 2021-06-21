@@ -240,9 +240,9 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t periodicTau;
 	uint32_t edrx;
 	uint32_t pagingTime;
+	uint16_t delayBetweenCSQ_s;
 	uint16_t maximumCSQRetry;
-	uint16_t delayBetweenCSQ;
-	uint32_t restartDelay;
+	uint32_t restartDelay_ms;
 	uint32_t attachBackoff_ms;
 	/*reserve*/
 
@@ -263,8 +263,8 @@ typedef struct __attribute__((aligned(8)))
 		uint32_t retryBackoffMaxMs;
 		uint8_t retryMax;
 		uint32_t startTime;
-		uint32_t idlePeriod;/*in minutes*/
 		uint8_t packetType;
+		uint32_t reportInterval_ms;
 	}gkcoap;
 
 	struct

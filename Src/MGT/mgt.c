@@ -136,7 +136,7 @@ void MGT_Task(void)
 			MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
 		}
 
-		//MGTPWR_EnterStopMode2();
+		MGTPWR_EnterStopMode2();
 		if(NULL!= MGTCLK_InitWakeupClock)
 		{
 			MGTCLK_InitWakeupClock();
@@ -235,6 +235,9 @@ const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId)
 			 break;
 		case Nbiot_GKCOAP_TaskId:
 			 return "Nbiot_GKCOAP";
+			 break;
+		case Nbiot_GKCOAP_Report_TaskId:
+			 return "Nbiot_GKCOAP_Report_TaskId";
 			 break;
 		case Nfc_TaskId:
 			 return "Nfc";
