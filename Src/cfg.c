@@ -691,16 +691,16 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->log.device.tickType= Hour;
 	_cfg->log.device.tickSize= 1;
 
-	{
-		memcpy(_cfg->nbiot.gkcoap.server1IP, "223.25.247.73", 14);
-		_cfg->nbiot.gkcoap.server1Port= 5653;
-		#define KEY2_NEW { 0xc3, 0xd9, 0x81, 0xe8, 0x84, 0xd7, 0x04, 0xb8, 0xfa, 0x4b, 0x27, 0xb4, 0x24, 0xc6, 0xdf, 0xc9 }//C3D981E884D704B8FA4B27B424C6DFC9
-		#define KEY3_NEW { 0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c, 0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96 }//311C9C8F08CDC98CB65C26EE66DE3896
-		uint8_t _key2[]= KEY2_NEW;
-		uint8_t _key3[]= KEY3_NEW;
-		memcpy(config.system.key2, _key2, 16);
-		memcpy(config.system.key3, _key3, 16);
-	}
+//	{
+//		memcpy(_cfg->nbiot.gkcoap.server1IP, "223.25.247.73", 14);
+//		_cfg->nbiot.gkcoap.server1Port= 5653;
+//		#define KEY2_NEW { 0xc3, 0xd9, 0x81, 0xe8, 0x84, 0xd7, 0x04, 0xb8, 0xfa, 0x4b, 0x27, 0xb4, 0x24, 0xc6, 0xdf, 0xc9 }//C3D981E884D704B8FA4B27B424C6DFC9
+//		#define KEY3_NEW { 0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c, 0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96 }//311C9C8F08CDC98CB65C26EE66DE3896
+//		uint8_t _key2[]= KEY2_NEW;
+//		uint8_t _key3[]= KEY3_NEW;
+//		memcpy(config.system.key2, _key2, 16);
+//		memcpy(config.system.key3, _key3, 16);
+//	}
 
 //	_cfg->nbiot.delayBetweenCSQ_s= 2;
 //	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;

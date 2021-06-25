@@ -15,33 +15,25 @@ void NMI_Handler(void)/*This function handles Non maskable interrupt.*/
 
 void HardFault_Handler(void)/*This function handles Hard fault interrupt.*/
 {
-  while (1)
-  {
-  }
+	NVIC_SystemReset();/*TODO: proper handling*/
 }
 
 
 void MemManage_Handler(void)/*This function handles Memory management fault.*/
 {
-  while (1)
-  {
-  }
+	NVIC_SystemReset();/*TODO: proper handling*/
 }
 
 
 void BusFault_Handler(void)/*brief This function handles Prefetch fault, memory access fault.*/
 {
-  while (1)
-  {
-  }
+	NVIC_SystemReset();/*TODO: proper handling*/
 }
 
 
 void UsageFault_Handler(void)/*brief This function handles Undefined instruction or illegal state.*/
 {
-  while (1)
-  {
-  }
+	NVIC_SystemReset();/*TODO: proper handling*/
 }
 
 

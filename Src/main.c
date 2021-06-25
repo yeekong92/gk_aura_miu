@@ -21,7 +21,7 @@
 
 int main(void)
 {
-	///*for debug*/CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
+	/*for debug*/CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	DBG_Print("\r\n");
  	MGT_PreInit();
 

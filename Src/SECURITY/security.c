@@ -27,6 +27,8 @@ void SECURE_Init(void)
 void SECURE_KeyChange(uint8_t _keyNo, uint8_t* _newKey, uint16_t _newKeySize)
 {
 	memcpy(&(pucV[_keyNo]), _newKey, _newKeySize);
+	uint8_t _hexstring[256];
+	DBG_Print("SECURE_KeyChange _keyNo:%d _newKey:%s.\r\n", _keyNo, UTILI_BytesToHexString(_newKey, _newKeySize, _hexstring));
 }
 
 void SECURE_KeyInit(uint8_t _keyNo)
