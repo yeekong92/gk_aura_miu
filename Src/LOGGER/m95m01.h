@@ -43,7 +43,8 @@
 #define M95M01_STATUS_WIP     	0x01    /* Write in Progress*/
 
 #define M95M01_CFG_READ_OFFSET		5/*before 5th byte are rubbish*/
-
+#define M95M01_CFG_TXBYTES_SIZE		(4+ M95M01_CFG_PAGE_SIZE)
+#define M95M01_CFG_RXBYTES_SIZE		(M95M01_CFG_READ_OFFSET+ (M95M01_CFG_PAGE_SIZE* 2))
 #define M95M01_CFG_MAX_TRX_QUEUE 2
 
 typedef enum
@@ -72,7 +73,7 @@ typedef enum
 typedef enum
 {
     M95M01_WRITE_STATE_IDLE= 0,
-    M95M01_WRITE,/*TODO: check bug when this is uncommented*/
+    M95M01_WRITE_STATE_INITIALIZE,
     M95M01_WRITE_STATE_READ_RDSR_REGISTER,
     M95M01_WRITE_STATE_CHECK_WRITE_BUSY,
     M95M01_WRITE_STATE_SET_WRITE_ENABLE,

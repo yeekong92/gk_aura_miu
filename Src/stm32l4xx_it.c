@@ -178,6 +178,7 @@ void RTC_Alarm_IRQHandler(void)/*This function handles RTC_Alarm interrupt reque
 		{
 			RTCALARM_A_Callback();
 			LL_RTC_ClearFlag_ALRA(RTC);
+			//DBG_Print("RTCALARM_A_Callback \r\n");
 		}
 	}
 	LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_18);

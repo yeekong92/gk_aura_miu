@@ -384,7 +384,7 @@ void GKCOAP_Report_App(void)
 		case GKCOAP_REPORT_STATE_COMPLETE:
 			DBG_Print("GKCOAP Reporting Completed.\r\n");
 			eGKCoap.report.isCompleted= true;
-			eGKCoap.report.state= GKCOAP_REPORT_STATE_IDLE;
+			eGKCoap.report.state= GKCOAP_REPORT_CHECK_LOG;/*check if we have new logs*/
 			eGKCoap.report.noOfLogsReported+= eGKCoap.report.noOfLogsToReport;
 			break;
 

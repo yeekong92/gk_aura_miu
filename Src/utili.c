@@ -170,6 +170,26 @@ uint32_t UTILI_HexStringToUint32(char *_hexStr)
 	return MAKELONG(_bytes[0], _bytes[1], _bytes[2], _bytes[3]);
 }
 
+char* UTILI_BytesToHexString(uint8_t *_bytes, uint16_t _byteLen, char *_hexStr)
+{
+	if(NULL== _hexStr)
+	{
+		return NULL;
+	}
+
+    const char * _hex = "0123456789ABCDEF";
+
+    int j= 0;
+	for(int i= 0; i< _byteLen; i++)
+	{
+		_hexStr[j++]= _hex[(_bytes[i]>> 4)& 0x0F];
+		_hexStr[j++]= _hex[_bytes[i]& 0x0F];
+	}
+	_hexStr[j]= '\0';/*null termination*/
+
+	return _hexStr;
+}
+
 void UTILI_usDelay(uint32_t _value)
 {
 	__IO uint32_t _multiplier= SystemCoreClock/ (1000000);/*assuming clock in Mhz range*/

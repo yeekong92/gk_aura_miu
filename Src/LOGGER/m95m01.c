@@ -23,8 +23,8 @@ uint32_t ulEepromStartAddress[]= 	{M95M01_CFG_PARTITION_NONE_START_ADDR, 	M95M01
 uint32_t ulEepromLastAddress[]= 	{M95M01_CFG_PARTITION_NONE_LAST_ADDR, 	M95M01_CFG_PARTITION_1_LAST_ADDR, 	M95M01_CFG_PARTITION_2_LAST_ADDR};
 uint32_t ulEepromSize[]= 			{M95M01_CFG_PARTITION_NONE_SIZE,		M95M01_CFG_PARTITION_1_SIZE, 		M95M01_CFG_PARTITION_2_SIZE};
 
-__IO uint8_t pucTxBytes[4+ M95M01_CFG_PAGE_SIZE];
-__IO uint8_t pucRxBytes[M95M01_CFG_READ_OFFSET+ (M95M01_CFG_PAGE_SIZE* 2)];/*TODO: the size of this buffer give me the infamous "out of order log transmission" bug!!*/
+__IO uint8_t pucTxBytes[M95M01_CFG_TXBYTES_SIZE];
+__IO uint8_t pucRxBytes[M95M01_CFG_RXBYTES_SIZE];/*TODO: the size of this buffer give me the infamous "out of order log transmission" bug!!*/
 __IO uint8_t *pucWriteData= &pucTxBytes[4];//pucTxBytes[0]: cmd, pucTxBytes[1-3]: address
 __IO uint8_t *pucCmdReply= &pucRxBytes[1];//pucRxBytes[0] is rubbish data from spi clock
 __IO uint8_t *pucReadData= &pucRxBytes[M95M01_CFG_READ_OFFSET];//pucRxBytes[0-4] are rubbish data from spi clock
@@ -66,7 +66,7 @@ ErrorStatus M95M01_Enqueue(M95M01_Transaction_t *_task)
 		_task->transactionCompleted= false;
     	if(M95M01_TYPE_WRITE== _task->type)
     	{
-    		_task->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
+    		_task->state.write= M95M01_WRITE_STATE_INITIALIZE;
     	}
     	else
     	{
@@ -260,6 +260,8 @@ void M95M01_Transaction(void)
 	    	&&(false== eCurrentM95m01Trx->transactionInProgress))
 	{
 		eCurrentM95m01Trx= M95M01_Dequeue();
+//    	char *_hexstring[128];
+//    	DBG_Print("M95M01_Writing data:%s.\r\n", UTILI_BytesToHexString(eCurrentM95m01Trx->dataPtr, eCurrentM95m01Trx->dataLen, _hexstring));
 	}
 }
 
@@ -274,6 +276,12 @@ static void M95M01_Transaction_Write(void)
     {
         case M95M01_WRITE_STATE_IDLE:
             break;
+
+        case M95M01_WRITE_STATE_INITIALIZE:
+    		pucDataPtr= eCurrentM95m01Trx->dataPtr;/*this will be incremented if there is iteration*/
+    		ulDataAddress= eCurrentM95m01Trx->dataAddress;
+    		uwDataLen= eCurrentM95m01Trx->dataLen;
+    		ulDataAddress+= ulEepromStartAddress[eCurrentM95m01Trx->partition];/*plus address offset*/
 
         case M95M01_WRITE_STATE_READ_RDSR_REGISTER:
         	eCurrentM95m01Trx->status= M95M01_STATUS_BUSY;
@@ -366,11 +374,6 @@ static void M95M01_Transaction_Write(void)
                 break;
             }
 
-    		pucDataPtr= eCurrentM95m01Trx->dataPtr;/*this will be incremented if there is iteration*/
-    		ulDataAddress= eCurrentM95m01Trx->dataAddress;
-    		uwDataLen= eCurrentM95m01Trx->dataLen;
-    		ulDataAddress+= ulEepromStartAddress[eCurrentM95m01Trx->partition];/*plus address offset*/
-
         case M95M01_WRITE_STATE_WRITE_DATA_2:
         	/*if address not in range we roll over*/
         	while(ulDataAddress> ulEepromLastAddress[eCurrentM95m01Trx->partition])
@@ -391,7 +394,7 @@ static void M95M01_Transaction_Write(void)
 
         	/*check for page write overflow*/
         	{
-        		uint32_t _byteOffset= ulDataAddress% (M95M01_CFG_PAGE_SIZE- 1);
+        		uint32_t _byteOffset= ulDataAddress% M95M01_CFG_PAGE_SIZE;
             	if((_byteOffset+ uwDataLenToWrite)> M95M01_CFG_PAGE_SIZE)
             	{
             		uwDataLenToWrite= M95M01_CFG_PAGE_SIZE- _byteOffset;
@@ -490,6 +493,7 @@ static void M95M01_Transaction_Write(void)
                 break;
             }
 
+        	memset((uint8_t *)pucReadData, 0xff, uwDataLenToWrite);
             if(SUCCESS== M95M01_ReadData(ulDataAddress, uwDataLenToWrite, eCurrentM95m01Trx->timeout))
             {
             	eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_VALIDATE_DATA_2;
@@ -519,6 +523,9 @@ static void M95M01_Transaction_Write(void)
             }
             if(0!= memcmp((uint8_t *)pucReadData, pucDataPtr, uwDataLenToWrite))
             {
+            	char *_hexstring[128];
+            	DBG_Print("M95M01_WriteData addr:%d len:%d data:%s.\r\n", ulDataAddress, uwDataLenToWrite, UTILI_BytesToHexString(pucDataPtr, uwDataLenToWrite, _hexstring));
+            	DBG_Print("M95M01_ReadData  addr:%d len:%d data:%s.\r\n", ulDataAddress, uwDataLenToWrite, UTILI_BytesToHexString(pucReadData, uwDataLenToWrite, _hexstring));
                 if(0!= eCurrentM95m01Trx->retryCounter)
                 {
                 	eCurrentM95m01Trx->retryCounter--;
@@ -535,6 +542,12 @@ static void M95M01_Transaction_Write(void)
                 }
                 break;
             }
+//            else
+//            {
+//            	char *_hexstring[128];
+//            	DBG_Print("M95M01_WriteData addr:%d len:%d data:%s.\r\n", ulDataAddress, uwDataLenToWrite, UTILI_BytesToHexString(pucDataPtr, uwDataLenToWrite, _hexstring));
+//            	DBG_Print("M95M01_ReadData  addr:%d len:%d data:%s.\r\n", ulDataAddress, uwDataLenToWrite, UTILI_BytesToHexString(pucReadData, uwDataLenToWrite, _hexstring));
+//            }
 
             ulDataAddress+= uwDataLenToWrite;
             uwDataLen-= uwDataLenToWrite;
@@ -552,7 +565,7 @@ static void M95M01_Transaction_Write(void)
         	}
         	else
         	{
-                eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_WRITE_DATA_2;/*next iteration*/
+                eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;/*next iteration*/
         	}
             break;
 
@@ -598,6 +611,11 @@ static void M95M01_Transaction_Read(void)
         	{
         		/*data to fetch exceeds start and last address, so we fetch in-range first*/
         		uwDataLenToFetch= (ulEepromLastAddress[eCurrentM95m01Trx->partition]- ulDataAddress)+ 1;
+        	}
+
+        	if(uwDataLenToFetch> M95M01_CFG_RXBYTES_SIZE)
+        	{
+        		uwDataLenToFetch= M95M01_CFG_RXBYTES_SIZE;
         	}
         	eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_3;
 
@@ -656,30 +674,6 @@ static void M95M01_Transaction_Read(void)
 			MGT_FailureHandler();
             break;
     }
-}
-
-void M95M01_WriteTrx(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
-{
-	eCurrentM95m01Trx->type= M95M01_TYPE_WRITE;
-    eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_READ_RDSR_REGISTER;
-    eCurrentM95m01Trx->partition= _partition;
-    eCurrentM95m01Trx->dataPtr= _dataPtr;
-    eCurrentM95m01Trx->dataLen= _dataLen;
-    eCurrentM95m01Trx->dataAddress= _dataAddress;
-    eCurrentM95m01Trx->timeout= _timeout;
-    eCurrentM95m01Trx->retryCounter= 0;
-}
-
-void M95M01_ReadTrx(M95M01_Partition _partition, uint8_t *_dataPtr, uint16_t _dataLen, uint32_t _dataAddress, uint32_t _timeout)
-{
-	eCurrentM95m01Trx->type= M95M01_TYPE_READ;
-    eCurrentM95m01Trx->state.read= M95M01_READ_STATE_READ_DATA_1;
-    eCurrentM95m01Trx->partition= _partition;
-    eCurrentM95m01Trx->dataPtr= _dataPtr;
-    eCurrentM95m01Trx->dataLen= _dataLen;
-    eCurrentM95m01Trx->dataAddress= _dataAddress;
-    eCurrentM95m01Trx->timeout= _timeout;
-    eCurrentM95m01Trx->retryCounter= 0;
 }
 
 M95M01_Transaction_Status M95M01_GetTrxStatus(void)

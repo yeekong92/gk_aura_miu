@@ -14,18 +14,14 @@
 
 typedef enum
 {
-	Unknown,
-	Forward,
-	Backward,
-}TRACSENS_CounterDirection_t;
+	NONE_CounterErrorState= 0,
+	FWD_EXPECTING_BWD_CounterErrorState,
+	BWD_EXPECTING_FWD_CounterErrorState,
+	FWD_EXPECTING_BWD_END_CounterErrorState,
+	BWD_EXPECTING_FWD_END_CounterErrorState,
+}TRACSENS_CounterErrorState_t;
 
-typedef enum
-{
-	Normal,
-	Invert,
-}TRACSENS_Mode_t;
-
-void TRACSENS_Init(TRACSENS_Mode_t _mode);
+void TRACSENS_Init(PULSECNTR_CounterMode_t _mode);
 void TRACSENS_StartCounting(void);
 void TRACSENS_AutoReloadMatchCallback(void);
 void TRACSENS_CounterChangedToUpCallback(void);
@@ -33,6 +29,6 @@ void TRACSENS_CounterChangedToDownCallback(void);
 void TRACSENS_CompareCallback(void);
 void TRACSENS_StopCounting(void);
 uint32_t TRACSENS_GetValue(void);
-uint32_t TRACSENS_GetBackflowValue(void);
+PULSECNTR_CounterDirection_t TRACSENS_GetDirection(void);
 
 #endif /* PULSECNTR_TRACSENS_H_ */

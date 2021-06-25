@@ -23,14 +23,26 @@ typedef enum
   PULSECNTR_MODE_UNSUPPORTED,
 } PULSECNTR_Mode_t;
 
+typedef enum
+{
+	UNKNOWN_CounterDirection,
+	FORWARD_CounterDirection,
+	BACKWARD_CounterDirection,
+}PULSECNTR_CounterDirection_t;
+
+typedef enum
+{
+	NORMAL_CounterMode,
+	INVERT_CounterMode,
+}PULSECNTR_CounterMode_t;
+
 void PULSECNTR_Init(PULSECNTR_Mode_t _mode_t);
 void PULSECNTR_SaveContext(void);
 void PULSECNTR_Start(void);
 void PULSECNTR_Stop(void);
 uint32_t PULSECNTR_Value(void);
 float PULSECNTR_ValueInLiter(void);
-uint32_t PULSECNTR_BackflowValue(void);
-float PULSECNTR_BackflowValueInLiter(void);
+PULSECNTR_CounterDirection_t PULSECNTR_Direction(void);
 float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue);
 int32_t PULSECNTR_ConvertToPulseValue(float _meterReading);
 void PULSECNTR_Task(void);

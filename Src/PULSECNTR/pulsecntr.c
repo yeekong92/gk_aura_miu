@@ -31,12 +31,12 @@ void PULSECNTR_Init(PULSECNTR_Mode_t _mode)
 		case TRACSENSw/*TRACSENSw and TRACSENS are exactly the same*/:
 		case TRACSENS:
 			ePulsecntrMode= TRACSENS;
-			TRACSENS_Init(Normal);
+			TRACSENS_Init(NORMAL_CounterMode);
 			break;
 
 		case TRACSENSi:
 			ePulsecntrMode= TRACSENSi;
-			TRACSENS_Init(Invert);
+			TRACSENS_Init(INVERT_CounterMode);
 			break;
 
 		case MAGSENSE1:
@@ -180,9 +180,9 @@ float PULSECNTR_ValueInLiter(void)
 	return PULSECNTR_ConvertToMeterReading(PULSECNTR_Value());
 }
 
-uint32_t PULSECNTR_BackflowValue(void)
+PULSECNTR_CounterDirection_t PULSECNTR_Direction(void)
 {
-	uint32_t _backflowValue= 0;
+	PULSECNTR_CounterDirection_t _dir= FORWARD_CounterDirection;
 
 	switch(ePulsecntrMode)
 	{
@@ -192,13 +192,14 @@ uint32_t PULSECNTR_BackflowValue(void)
 		case ELSTER_PR6:
 		case ELSTER_PR7:
 			break;
+
 		case LCSENSE:
 			break;
 
 		case TRACSENSw:
 		case TRACSENS:
 		case TRACSENSi:
-			_backflowValue= TRACSENS_GetBackflowValue();
+			_dir= TRACSENS_GetDirection();
 			break;
 
 		case MAGSENSE1:
@@ -208,12 +209,7 @@ uint32_t PULSECNTR_BackflowValue(void)
 			break;
 	}
 
-	return _backflowValue;
-}
-
-float PULSECNTR_BackflowValueInLiter(void)
-{
-	return PULSECNTR_ConvertToMeterReading(PULSECNTR_BackflowValue);
+	return _dir;
 }
 
 float PULSECNTR_ConvertToMeterReading(uint32_t _pulseValue)

@@ -257,6 +257,9 @@ const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId)
 		case Sensor_TaskId:
 			 return "Sensor";
 			 break;
+		case FlowSensor_TaskId:
+			 return "FlowSensor";
+			break;
 		case McuAdc_TaskId:
 			 return "McuAdc";
 			 break;

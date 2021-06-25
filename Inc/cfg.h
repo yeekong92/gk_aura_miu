@@ -16,6 +16,7 @@
 #include "sensor.h"
 #include "ipsoobject.h"
 #include "lwobject.h"
+#include "gkcoap.h"
 
 #define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_CONFIG_SECTOR_SIZE			(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -97,7 +98,7 @@ typedef struct __attribute__((aligned(8)))
 	}status;
 
 	/*reserve*/
-	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }System_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -183,7 +184,7 @@ typedef struct __attribute__((aligned(8)))
 		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 	}position;
 
-	uint8_t reserve[20];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Sensors_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -194,8 +195,18 @@ typedef struct __attribute__((aligned(8)))
 	int32_t lastPulse;
 	float literPerPulse;
 	bool contextSaved;
+
+	bool enableErrorPatternCheck;
+	uint16_t errorPatternConfirmationCount;
+	uint32_t errorPatternCount;
+	bool errorPatternCompensationStarted;
+	uint8_t errorPatternState;
+	int32_t errorPatternPreviousPulse;
+	bool errorPatternJustStarted;
+	bool useCompensatedValue;
+
 	/*reserve*/
-	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }PulseCntr_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -209,26 +220,40 @@ typedef struct __attribute__((aligned(8)))
 		bool deviceLogEnabled;
 		bool tamperLogEnabled;
 		RTC_TickType_t tickType;
-		RTC_AlarmStartMarker_t tickMarker;
+		RTC_AlarmStartMarker_t startMarker;
+		DEVICELOG_StartType_t startType;
 		uint32_t tickSize;
-		DEVICELOG_Rte_t rte;
+		uint8_t reserve[32];
+
+		struct {
+			uint32_t nextTick;
+			uint32_t currentEEPROMAddress;
+			uint32_t logsInEEPROMFloorIndex;
+			uint32_t logsInEEPROMCeilingIndex;
+			uint32_t logCount;
+			uint32_t periodicLogCount;
+			uint32_t tamperLogCount;
+			uint8_t reserve[32];
+		}status;
 	}device;
 
 	struct
 	{
 		bool contextSaved;
 		bool logEnabled;
+		uint8_t reserve[32];
 		struct
 		{
 			uint32_t currentEEPROMAddress;
 			uint32_t logsInEEPROMFloorIndex;
 			uint32_t logsInEEPROMCeilingIndex;
 			uint32_t logCount;
-		}rte;
+			uint8_t reserve[32];
+		}status;
 	}radio;
 
 	/*reserve*/
-	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Log_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -244,7 +269,22 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t maximumCSQRetry;
 	uint32_t restartDelay_ms;
 	uint32_t attachBackoff_ms;
-	/*reserve*/
+	uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+
+	struct
+	{
+		uint32_t activeTime;
+		uint32_t periodicTau;
+		uint32_t edrx;
+		uint32_t pagingTime;
+		uint32_t transmitAttempted;/*to calculate power consumption*/
+		uint32_t transmitFailed;/*to calculate power consumption*/
+		uint32_t attachCount;
+		uint32_t disattachCount;
+		uint16_t maxUnknwonFailureAllowed;
+		uint32_t simNotDetectedCount;
+		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	}status;
 
 	struct
 	{
@@ -262,14 +302,25 @@ typedef struct __attribute__((aligned(8)))
 		uint32_t retryBackoffMinMs;
 		uint32_t retryBackoffMaxMs;
 		uint8_t retryMax;
-		uint32_t startTime;
 		uint8_t packetType;
+		uint32_t reportStartTime;
 		uint32_t reportInterval_ms;
+		GKCOAP_ReportTrigger_t reportTriggerType;
+		uint32_t reportTriggerLogCount;
+		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+
+		struct{
+			uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+		}status;
 	}gkcoap;
 
 	struct
 	{
 		bool enabled;
+		uint8_t reserve[512];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+		struct{
+			uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+		}status;
 	}dlms;
 
 	struct
@@ -286,17 +337,14 @@ typedef struct __attribute__((aligned(8)))
 
 		IPSOOBJ_Object_t obj[IPSOOBJ_TYPE_MAX];
 		LWOBJ_Obj_t lwObj[LWOBJ_OBJ_NAME_MAX];
+
+		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+
+		struct{
+			uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+		}status;
 	}lwm2m;
 
-	struct
-	{
-		uint32_t activeTime;
-		uint32_t periodicTau;
-		uint32_t edrx;
-		uint32_t pagingTime;
-	}status;
-
-	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Nbiot_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -308,15 +356,17 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t mcuRebootCount;
 	uint16_t vRefDippedCount;
 	uint16_t nbiotSelfResetCount;
+	uint16_t mcuPVDRebootCount;
+	uint16_t mcuBORCount;
 	/*reserve*/
-	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Diagnostic_t;
 
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 	/*reserve*/
-	uint8_t reserve[64];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Failsafe_t;
 
 typedef struct

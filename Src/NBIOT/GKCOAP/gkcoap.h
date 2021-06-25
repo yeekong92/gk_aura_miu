@@ -29,6 +29,13 @@ typedef struct
 
 typedef enum
 {
+	START_TIME_ReportTrigger,
+	LOG_COUNT_ReportTrigger,
+	MAX_ReportTrigger,
+} GKCOAP_ReportTrigger_t;
+
+typedef enum
+{
 	GKCOAP_REG_STATE_IDLE,
 	GKCOAP_REG_STATE_SEND_PACKET,
 	GKCOAP_REG_STATE_CHECK_SEND_PACKET,

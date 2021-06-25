@@ -52,6 +52,7 @@ uint32_t UTILI_BCDAddition(uint32_t _value1, uint32_t _value2);
 uint32_t UTILI_BCDSubstraction(uint32_t _value1, uint32_t _value2);
 void UTILI_HexStringToBytes(uint8_t *_bytes, char *_hexStr, uint16_t _len);
 uint32_t UTILI_HexStringToUint32(char *_hexStr);
+char* UTILI_BytesToHexString(uint8_t *_bytes, uint16_t _byteLen, char *_hexStr);
 void UTILI_usDelay(uint32_t _value);
 uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _literPerPulse, PULSECNTR_Mode_t _pulseCounterMode, char _band);
 uint16_t UTILI_GetChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len);

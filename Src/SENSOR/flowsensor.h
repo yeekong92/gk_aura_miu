@@ -23,7 +23,7 @@ typedef enum
 typedef struct
 {
 	bool enabled;
-	uint32_t samplingPeriod;
+	uint32_t samplingPeriod_ms;
 	float flowrate;
 	float flowrateMin;
 	float flowrateMax;
@@ -33,6 +33,15 @@ typedef struct
 	uint32_t samplingTimeMultiplier;
 	int32_t previousPulse;
 	uint32_t previousBackflow;
+	uint32_t totalBackflowPulse;
+	uint32_t backflowThreshold;
+	int32_t previousValue;
+	int32_t previousBackflowMarker;
+	uint32_t backflowValueMarker;
+	uint32_t currentBackflowValue;
+	PULSECNTR_CounterDirection_t previousDirection;
+	uint8_t backflowMaskBit;
+	bool backflowDetected;
 }FLOWSENSOR_Task_t;
 
 float FLOWSENSOR_Get(FLOWSENSOR_t _type);

@@ -137,7 +137,7 @@ Config_t config= {
 		.nbiot.gkcoap.retryBackoffMinMs= 20000,
 		.nbiot.gkcoap.retryBackoffMaxMs= 360000,
 		.nbiot.gkcoap.retryMax= 3,
-		.nbiot.gkcoap.startTime= 0,
+		.nbiot.gkcoap.reportStartTime= 0,
 		.nbiot.gkcoap.packetType= 0x32,
 		.nbiot.gkcoap.reportInterval_ms= (24* 60* 60* 1000),
 
@@ -338,7 +338,7 @@ Config_t config= {
 		//.sensors.lowThreshold=
 		//.sensors.lowDebounce=
 
-		.sensors.flow.samplingPeriod_s= 5* 1000,
+		.sensors.flow.samplingPeriod_s= 5,
 		.sensors.flow.burstThreshold_m3=(3500/3600.0),
 		.sensors.flow.burstSamplingInterval_s= 604800,
 		.sensors.flow.noConsumpSamplingInterval_s= 604800,
@@ -434,14 +434,16 @@ static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint
 static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 {
 	/*CFG_ReadStruct won't overwrite buffer if checksum failed, thus if failed, default valuye is loaded.*/
-	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	_eepromAddress); _eepromAddress+= sizeof(System_t);
+	DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
+	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
 	DBG_Print("Info_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_t), 		_eepromAddress); _eepromAddress+= sizeof(Info_t);
-	DBG_Print("Log_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_t), 		_eepromAddress); _eepromAddress+= sizeof(Log_t);
+	DBG_Print("Log_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
 	DBG_Print("Nbiot_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
 	DBG_Print("PulseCntr_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulseCntr), sizeof(PulseCntr_t), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_t);
-	DBG_Print("Sensors_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(Sensors_t), 	_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
-	DBG_Print("Diagnostic_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_t), _eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
+	DBG_Print("Sensors_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(Sensors_t), 		_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
+	DBG_Print("Diagnostic_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_t), 	_eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
 	DBG_Print("Failsafe_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
+	DBG_Print("Used: %d out of %d bytes. Remaining: %d bytes.\r\n\r\n", _eepromAddress- CFG_CONFIG_SECTOR_ADDR, CFG_CONFIG_SECTOR_SIZE, CFG_CONFIG_SECTOR_SIZE- (_eepromAddress- CFG_CONFIG_SECTOR_ADDR));
 }
 
 static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
@@ -681,7 +683,44 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
 	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
 	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
-	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_SECONDS(12);
+	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(12);
+	_cfg->log.device.startMarker.date= 0xFF;
+	_cfg->log.device.startMarker.hour= 0xFF;
+	_cfg->log.device.startMarker.minute= 0x00;
+	_cfg->log.device.startMarker.second= 0x00;
+	_cfg->log.device.tickType= Hour;
+	_cfg->log.device.tickSize= 1;
+
+	{
+		memcpy(_cfg->nbiot.gkcoap.server1IP, "223.25.247.73", 14);
+		_cfg->nbiot.gkcoap.server1Port= 5653;
+		#define KEY2_NEW { 0xc3, 0xd9, 0x81, 0xe8, 0x84, 0xd7, 0x04, 0xb8, 0xfa, 0x4b, 0x27, 0xb4, 0x24, 0xc6, 0xdf, 0xc9 }//C3D981E884D704B8FA4B27B424C6DFC9
+		#define KEY3_NEW { 0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c, 0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96 }//311C9C8F08CDC98CB65C26EE66DE3896
+		uint8_t _key2[]= KEY2_NEW;
+		uint8_t _key3[]= KEY3_NEW;
+		memcpy(config.system.key2, _key2, 16);
+		memcpy(config.system.key3, _key3, 16);
+	}
+
+//	_cfg->nbiot.delayBetweenCSQ_s= 2;
+//	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
+//	_cfg->nbiot.restartDelay_ms= MINUTE_TO_MILISECONDS(12);
+//	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_MILISECONDS(3);
+//	_cfg->log.device.startMarker.date= 0xFF;
+//	_cfg->log.device.startMarker.hour= 0xFF;
+//	_cfg->log.device.startMarker.minute= 0xFF;
+//	_cfg->log.device.startMarker.second= 0xFF;
+//	_cfg->log.device.tickType= Second;
+//	_cfg->log.device.tickSize= 4;
+
+//	memcpy(_cfg->nbiot.gkcoap.server1IP, "110.74.177.201", 15);
+//	_cfg->nbiot.gkcoap.server1Port= 5693;
+//	#define KEY2_OLD { 0x26, 0x78, 0xEB, 0xF4, 0x84, 0x42, 0xB4, 0x71, 0x2B, 0xDE, 0xA4, 0x6E, 0x89, 0xFC, 0x86, 0x34 }//2678EBF48442B4712BDEA46E89FC8634
+//	#define KEY3_OLD { 0x33, 0x78, 0xE9, 0xF4, 0x84, 0x42, 0x34, 0x71, 0x27, 0xDE, 0x34, 0x6E, 0x8b, 0xFC, 0x82, 0x34 }//3378E9F48442347127DE346E8BFC8234
+//	uint8_t _key2[]= KEY2_OLD;
+//	uint8_t _key3[]= KEY3_OLD;
+//	memcpy(config.system.key2, _key2, 16);
+//	memcpy(config.system.key3, _key3, 16);
 
 	return _status;
 }

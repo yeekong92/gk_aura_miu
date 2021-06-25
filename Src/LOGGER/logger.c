@@ -79,9 +79,9 @@ static void LOGGER_EndTransaction(bool _transactionStatusOK)
 	eCurrentLoggerTrx= &eNoTrx;
 }
 
-void LOGGER_DeviceLog_StartPeriodic(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime)
+DEVICELOG_StartType_t LOGGER_DeviceLog_StartPeriodic(DEVICELOG_StartType_t _startType, RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime)
 {
-	DEVICELOG_StartLog(_tickType, _tickSize, _startTime);
+	return DEVICELOG_StartLog(_startType, _tickType, _tickSize, _startTime);
 }
 
 void LOGGER_DeviceLog_StartTamperLog(bool _start)
@@ -115,15 +115,16 @@ void LOGGER_RestoreContext(void)
 void LOGGER_Init(void)
 {
 	DEVICELOG_Init();
-	LOGGER_Test();
+	//LOGGER_Test();
 
 	DEVICELOG_EnablePeriodicLog(true);
 	DEVICELOG_EnableTamperLog(true);
 
-	RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0x00, .hour= 0xFF, .date= 0xFF};
-	DEVICELOG_StartLog(Hour, 1, _startTime);
+	//RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0x00, .hour= 0xFF, .date= 0xFF};
+	//DEVICELOG_StartLog(Hour, 1, _startTime);
 	//RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0xFF, .hour= 0xFF, .date= 0xFF};
 	//DEVICELOG_StartLog(Second, 30, _startTime);
+	DEVICELOG_StartLog(NOTSTARTED_StartType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
 }
 
 void LOGGER_Task(void)
@@ -183,9 +184,9 @@ ErrorStatus LOGGER_Test(void)
 	uint8_t _logBufferDefault[1* sizeof(DEVICELOG_Log_t)];
 	uint8_t _logBufferWrite[1* sizeof(DEVICELOG_Log_t)];
 	uint8_t _logBufferRead[1* sizeof(DEVICELOG_Log_t)];
-	uint32_t _logsInEEPROMCeilingIndex= config.log.device.rte.logsInEEPROMCeilingIndex;
+	uint32_t _logsInEEPROMCeilingIndex= config.log.device.status.logsInEEPROMCeilingIndex;
 
-	config.log.device.rte.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
+	config.log.device.status.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
 
 	/*1. read default data*/
 	_trx.logIndex= 0;
@@ -221,7 +222,7 @@ ErrorStatus LOGGER_Test(void)
 	{
 		if(_logBufferRead[i]!= _logBufferWrite[i])
 		{
-			config.log.device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+			config.log.device.status.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 			DBG_Print("LOGGER_Test_ERROR. \r\n");
 			return ERROR;
 		}
@@ -236,7 +237,7 @@ ErrorStatus LOGGER_Test(void)
 		LOGGER_Task();/*sue me for doing this here :p*/
 	}
 
-	config.log.device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+	config.log.device.status.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 
 	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 	return SUCCESS;

@@ -10,6 +10,12 @@
 
 #include "main.h"
 
+uint32_t DIGISENSOR_PBMag_GetCount(void);
+uint32_t DIGISENSOR_PBMag_GetTotalCount(void);
+void DIGISENSOR_PBMag_ClearCount(void);
+void DIGISENSOR_PBMag_ClearTotal(void);
+bool DIGISENSOR_PBMag_GetFlag(void);
+void DIGISENSOR_PBMag_SetFlag(bool _flag);
 uint32_t DIGISENSOR_TamperIN_GetCount(void);
 uint32_t DIGISENSOR_TamperIN_GetTotalCount(void);
 void DIGISENSOR_TamperIN_ClearCount(void);

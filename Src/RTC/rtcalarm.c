@@ -20,6 +20,11 @@ uint32_t RTCALARM_A_GetTick(void)
 	return ulAlarmATick;
 }
 
+void RTCALARM_A_SetTick(uint32_t _tick)
+{
+	ulAlarmATick= _tick;
+}
+
 void RTCALARM_A_Disable(void)
 {
 	LL_RTC_DisableWriteProtection(RTC);

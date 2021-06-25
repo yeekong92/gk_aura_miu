@@ -31,8 +31,8 @@ typedef enum
 	Wmbus_TaskId,
 	Dbg_TaskId,
 	Sensor_TaskId,
+	FlowSensor_TaskId,
 	McuAdc_TaskId,
-	PipeSensor_TaskId,
 	MAX_TASKID
 }MGT_TaskId_t;
 

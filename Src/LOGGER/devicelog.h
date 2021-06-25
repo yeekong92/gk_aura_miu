@@ -27,15 +27,15 @@ typedef struct
 	uint32_t tamperLogCount;
 }DEVICELOG_Rte_t;
 
-typedef struct __attribute__((aligned(4)))
+typedef struct //__attribute__((aligned(32))) /*must be divisible by 128 for now. TODO: remove this limitation*/
 {
 	uint32_t timestamp;
 	float meterReading;/*liter*/
 	uint8_t pbmagCount;
 	uint8_t tamperInCount;
 	uint8_t rsTamperCount;
-	uint16_t voltage;/*milivolt*/
 	uint8_t temperature;/*celcius*/
+	uint16_t voltage;/*milivolt*/
 	uint32_t cellCapacity;/*Ah unit*/
 	uint32_t aveCurrent;/*uA*/
 	uint8_t positionX;
@@ -43,6 +43,7 @@ typedef struct __attribute__((aligned(4)))
 	uint8_t positionZ;
 	float flowRate;
 	float backflowReading;/*liter*/
+	uint8_t statusByte;
 } DEVICELOG_Log_t;
 
 typedef enum
@@ -56,6 +57,14 @@ typedef struct
 	M95M01_Transaction_t M95M01Trx;
 	DEVICELOG_TrxType_t type;
 }DEVICELOG_Trx_t;
+
+typedef enum
+{
+	NOTSTARTED_StartType= 0,
+	IMMEDIATE_StartType= 1,
+	WAITSTARTTIME_StartType= 2,
+	MAX_StartType
+}DEVICELOG_StartType_t;
 
 #define DEVICELOG_CFG_EEPROM_TIMEOUT 		1000
 
@@ -72,7 +81,8 @@ uint32_t DEVICELOG_GetPeriodicLogCount(void);
 uint32_t DEVICELOG_GetTamperLogCount(void);
 void DEVICELOG_EnablePeriodicLog(bool _enable);
 void DEVICELOG_EnableTamperLog(bool _enable);
-void DEVICELOG_StartLog(RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime);
+DEVICELOG_StartType_t DEVICELOG_ReStartLog(DEVICELOG_StartType_t _startType, RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime, uint32_t _savedTick);
+DEVICELOG_StartType_t DEVICELOG_StartLog(DEVICELOG_StartType_t _startType, RTC_TickType_t _tickType, uint32_t _tickSize, RTC_AlarmStartMarker_t _startTime);
 void DEVICELOG_Init(void);
 void DEVICELOG_Task(void);
 uint8_t DEVICELOG_TaskState(void);

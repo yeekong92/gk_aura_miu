@@ -638,11 +638,11 @@ void BC66LINK_Task(void)
 					/*disable nbiot*/
 					sBC66Link.state= BC66LINK_STATE_DISABLE;
 				}
-				else if(true== BC66LINK_NetworkIsDenied())
-				{
-					/*disable nbiot*/
-					sBC66Link.state= BC66LINK_STATE_DISABLE;
-				}
+//				else if(true== BC66LINK_NetworkIsDenied())
+//				{
+//					/*disable nbiot*/
+//					sBC66Link.state= BC66LINK_STATE_DISABLE;
+//				}
 				else/*wait and check signal/network*/
 				{
 					sBC66Link.state= BC66LINK_STATE_CHECK_SIGNAL_STRENGTH;
@@ -695,7 +695,7 @@ void BC66LINK_Task(void)
 				case BC66LINK_NETWORK_REGISTRATION_UNKWON:/*when out of coverage, this will happen*/
 					break;
 				case BC66LINK_NETWORK_UNREGISTERED:/*when sim card is lifted after connect, this will happen*/
-				//case BC66LINK_NETWORK_REGISTRATION_DENIED:/*not sure what will cause this*/
+				case BC66LINK_NETWORK_REGISTRATION_DENIED:/*not sure what will cause this*/
 				default:
 					/*when network remove our profile this case could happen, so we simply reset sara*/
 					BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
@@ -1418,7 +1418,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 		case 5:
 
 		case 6:
-			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rsp.rspCode))/*lwm2m successfully registered*/
+			if(/*(0== sBC66Link.urc.QCOAPSEND)&& */(203== sBC66Link.urc.QCOAPURC.rsp.rspCode))/*lwm2m successfully registered*/
 			{
 				if(0!= sBC66Link.urc.QCOAPURC.rsp.len)
 				{
@@ -1439,6 +1439,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 						/*sometimes we received previous packet, we ignore and wait again*/
 						sBC66Link.urc.QCOAPSEND= 0xFF;
 						sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
+						/*note: (0== sBC66Link.urc.QCOAPSEND) only comes once though*/
 					}
 					else if((0x00== _tempBuf[0])&& (0x00== _checksum))
 					{
@@ -1491,7 +1492,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 					DBG_Print("#stat:nb__: reply-wronglencrc >\r\n");
 				}
 			}
-			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rsp.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rsp.rspCode)))
+			else if(/*(1== sBC66Link.urc.QCOAPSEND)|| */((0xFFFF!= sBC66Link.urc.QCOAPURC.rsp.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rsp.rspCode)))
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 				_trx->txSent= true;

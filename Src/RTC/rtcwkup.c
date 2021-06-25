@@ -116,6 +116,12 @@ bool RTCWKUP_IsAwake(MGT_TaskId_t _taskId)
 	{
 		RTCWKUP_RequestAwakeTick(pMGT_TaskInfo[_taskId].sleepPeriod- (_currTick- pMGT_TaskInfo[_taskId].sleepTimestamp));
 	}
+
+	__IO bool isBroken= false;
+	if(pMGT_TaskInfo[_taskId].sleepTimestamp> _currTick)
+	{
+		isBroken= true;
+	}
 	return false;
 }
 

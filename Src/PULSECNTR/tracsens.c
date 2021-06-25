@@ -13,18 +13,18 @@ extern void (*fpAutoReloadMatchCallback)(void);
 extern void (*fpCounterChangedToUpCallback)(void);
 extern void (*fpCounterChangedToDownCallback)(void);
 
-static TRACSENS_Mode_t eMode= Normal;
+static PULSECNTR_CounterMode_t eMode= NORMAL_CounterMode;
 __IO static int32_t lCntrErrorReading= 0;
 __IO static int32_t lCntrMultiplier= 0;
 __IO static int32_t lCntrBackwardFlowMarker= 0;
 __IO static bool bAutoReloadArmed= true;
 __IO static uint16_t uwCompareValue;
-__IO static TRACSENS_CounterDirection_t eCounterDirection= Unknown;
-__IO static TRACSENS_CounterDirection_t eExpectedDirection= Unknown;
+__IO static PULSECNTR_CounterDirection_t eCounterDirection= UNKNOWN_CounterDirection;
+__IO static PULSECNTR_CounterDirection_t eExpectedDirection= UNKNOWN_CounterDirection;
 
 static void TRACSENS_Power(bool _enable);
 
-void TRACSENS_Init(TRACSENS_Mode_t _mode)
+void TRACSENS_Init(PULSECNTR_CounterMode_t _mode)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -69,18 +69,36 @@ static void TRACSENS_Power(bool _enable)
 {
 }
 
+static int32_t TRACSENS_GetCounter(void)
+{
+	int32_t _value;
+    do/* 2 consecutive readings need to be the same*/
+    {
+    	_value= LL_LPTIM_GetCounter(LPTIM1);
+    }while(LL_LPTIM_GetCounter(LPTIM1)!= _value);
+
+	if(INVERT_CounterMode== eMode)
+	{
+		_value= 0xFFFF& ((TRACSENS_CFG_AUTORELOAD_VALUE+ 1)- _value);
+	}
+
+    _value+= (lCntrMultiplier* (TRACSENS_CFG_AUTORELOAD_VALUE+ 1));
+
+    return _value;
+}
+
 void TRACSENS_StartCounting()
 {
 	TRACSENS_Power(true);
 
-	if(Normal== eMode)
+	if(NORMAL_CounterMode== eMode)
 	{
 		fpCounterCompareCallback= TRACSENS_CompareCallback;
 		fpAutoReloadMatchCallback= TRACSENS_AutoReloadMatchCallback;
 		fpCounterChangedToUpCallback= TRACSENS_CounterChangedToUpCallback;
 		fpCounterChangedToDownCallback= TRACSENS_CounterChangedToDownCallback;
 	}
-	else if(Invert== eMode)
+	else if(INVERT_CounterMode== eMode)
 	{
 		fpCounterCompareCallback= TRACSENS_AutoReloadMatchCallback;
 		fpAutoReloadMatchCallback= TRACSENS_CompareCallback;
@@ -116,67 +134,129 @@ void TRACSENS_StartCounting()
 
 void TRACSENS_CompareCallback(void)
 {
-	if(Unknown== eCounterDirection)/*initially we don't know. we choose forward cos this compare confirming it forward*/
+	if(UNKNOWN_CounterDirection== eCounterDirection)/*initially we don't know. we choose forward cos this compare confirming it forward*/
 	{
-		eCounterDirection= Forward;
+		eCounterDirection= FORWARD_CounterDirection;
 	}
 
-	//DEBUG_IF_Print("CompareCallback:%d, multiplier:%d \r\n", eCounterDirection, lCntrMultiplier);
+	//DBG_Print("CompareCallback:%d, multiplier:%d \r\n", eCounterDirection, lCntrMultiplier);
 }
 
 void TRACSENS_AutoReloadMatchCallback(void)
 {
-	if(Unknown== eCounterDirection)/*initially we don't know. we choose backward cos we have a compare int to choose forward*/
+	if(UNKNOWN_CounterDirection== eCounterDirection)/*initially we don't know. we choose backward cos we have a compare int to choose forward*/
 	{
-		eCounterDirection= Backward;
+		eCounterDirection= BACKWARD_CounterDirection;
 	}
 
 	/*check and set cos sometimes direction interrupt will occur simultaneously with ARR interrupt, but served after ARR*/
 	if(LL_LPTIM_IsActiveFlag_UP(LPTIM1))
 	{
-		eCounterDirection= Forward;
+		if(NORMAL_CounterMode== eMode)
+		{
+			eCounterDirection= FORWARD_CounterDirection;
+		}
+		else if(INVERT_CounterMode== eMode)
+		{
+			eCounterDirection= BACKWARD_CounterDirection;
+		}
 	}
 	else if(LL_LPTIM_IsActiveFlag_DOWN(LPTIM1))
 	{
-		eCounterDirection= Backward;
+		if(NORMAL_CounterMode== eMode)
+		{
+			eCounterDirection= BACKWARD_CounterDirection;
+		}
+		else if(INVERT_CounterMode== eMode)
+		{
+			eCounterDirection= FORWARD_CounterDirection;
+		}
 	}
 
-	if(Forward== eCounterDirection)
+	if(FORWARD_CounterDirection== eCounterDirection)
 	{
 		lCntrMultiplier++;
 	}
-	else if(Backward== eCounterDirection)
+	else if(BACKWARD_CounterDirection== eCounterDirection)
 	{
 		lCntrMultiplier--;
 	}
 
-	//DEBUG_IF_Print("AutoReloadMatchCallback:%d, multiplier:%d \r\n", eCounterDirection, lCntrMultiplier);
+	//DBG_Print("AutoReloadMatchCallback:%d, multiplier:%d \r\n", eCounterDirection, lCntrMultiplier);
+}
+
+void TRACSENS_ChangedToUpErrorHandling(void)
+{
+	if(BWD_EXPECTING_FWD_CounterErrorState== config.pulseCntr.errorPatternState)
+	{
+		config.pulseCntr.errorPatternState= FWD_EXPECTING_BWD_END_CounterErrorState;
+	}
+
+}
+
+void TRACSENS_ChangedToDownErrorHandling(void)
+{
+	int32_t _curr= TRACSENS_GetCounter();
+	if(0!= (_curr- config.pulseCntr.errorPatternPreviousPulse))
+	{
+		config.pulseCntr.errorPatternState= NONE_CounterErrorState; /*reset if we get real pulse inbetween error pattern*/
+		config.pulseCntr.errorPatternJustStarted= false;
+		if(false== config.pulseCntr.errorPatternCompensationStarted)
+		{
+			config.pulseCntr.errorPatternCount= 0;/*we need consecutive error pattern to mark the meter as erroneous that we can handle*/
+			DBG_Print("#stat:mag2: errorPatternCountCleared >\r\n");
+		}
+	}
+	if(NONE_CounterErrorState== config.pulseCntr.errorPatternState)
+	{
+		config.pulseCntr.errorPatternJustStarted= true;
+		config.pulseCntr.errorPatternState= BWD_EXPECTING_FWD_CounterErrorState;
+	}
+	else if(FWD_EXPECTING_BWD_CounterErrorState== config.pulseCntr.errorPatternState)
+	{
+		config.pulseCntr.errorPatternState= BWD_EXPECTING_FWD_END_CounterErrorState;
+	}
+	else if(FWD_EXPECTING_BWD_END_CounterErrorState== config.pulseCntr.errorPatternState)
+	{
+		config.pulseCntr.errorPatternCount++;
+		if(true== config.pulseCntr.errorPatternJustStarted)
+		{
+			config.pulseCntr.errorPatternJustStarted= false;
+			config.pulseCntr.errorPatternCount++;
+		}
+
+		if((false== config.pulseCntr.errorPatternCompensationStarted)&& (config.pulseCntr.errorPatternConfirmationCount<= config.pulseCntr.errorPatternCount))
+		{
+			config.pulseCntr.errorPatternCompensationStarted= true;
+			DBG_Print("#stat:mag2: errorPatternCompensationStarted > \r\n");
+		}
+		config.pulseCntr.errorPatternState= BWD_EXPECTING_FWD_CounterErrorState;
+	}
+	config.pulseCntr.errorPatternPreviousPulse= _curr;
 }
 
 void TRACSENS_CounterChangedToUpCallback(void)
 {
-	eCounterDirection= Forward;
+	eCounterDirection= FORWARD_CounterDirection;
 
-	//DEBUG_IF_Print("CounterChangedToUpCallback:%d, multiplier:%d \r\n", eCounterDirection, lCntrMultiplier);
+	if(true== config.pulseCntr.enableErrorPatternCheck)
+	{
+		TRACSENS_ChangedToUpErrorHandling();
+	}
+
+	//DBG_Print("CounterChangedToUpCallback:%d, multiplier:%d \r\n", eCounterDirection, lCntrMultiplier);
 }
 
 void TRACSENS_CounterChangedToDownCallback(void)
 {
-	int32_t _value;
-    do/* 2 consecutive readings need to be the same*/
-    {
-    	_value= LL_LPTIM_GetCounter(LPTIM1);
-    }while(LL_LPTIM_GetCounter(LPTIM1)!= _value);
+	eCounterDirection= BACKWARD_CounterDirection;
 
-	if(Invert== eMode)
+	if(true== config.pulseCntr.enableErrorPatternCheck)
 	{
-		_value= 0xFFFF& ((TRACSENS_CFG_AUTORELOAD_VALUE+ 1)- _value);
+		TRACSENS_ChangedToDownErrorHandling();
 	}
 
-	lCntrBackwardFlowMarker= _value+ 1;/*+1 to count this pulse*/
-	eCounterDirection= Backward;
-
-	//DEBUG_IF_Print("CounterChangedToDownCallback:%d, multiplier:%d \r\n", eCounterDirection, lCntrMultiplier);
+	//DBG_Print("CounterChangedToDownCallback:%d, multiplier:%d \r\n", eCounterDirection, lCntrMultiplier);
 }
 
 void TRACSENS_StopCounting(void)
@@ -184,48 +264,47 @@ void TRACSENS_StopCounting(void)
 	TRACSENS_Power(false);
 }
 
+void TRACSENS_DisplayInfo(void)
+{
+	static int32_t _prevPulse= 0;
+	int32_t _currPulse= TRACSENS_GetCounter();
+	if(_prevPulse!= _currPulse)
+	{
+		_prevPulse= _currPulse;
+
+		DBG_Print("#stat:mag2: display > curr: %d errCnt: %d errState: %d errPulse: %d\r\n",
+				_currPulse, config.pulseCntr.errorPatternCount, config.pulseCntr.errorPatternState, config.pulseCntr.errorPatternPreviousPulse);
+	}
+}
+
 uint32_t TRACSENS_GetValue(void)
 {
-	uint16_t _valueRaw;
-	int32_t _value;
-    do/* 2 consecutive readings need to be the same*/
-    {
-    	_value= _valueRaw= LL_LPTIM_GetCounter(LPTIM1);
-    }while(LL_LPTIM_GetCounter(LPTIM1)!= _value);
-
-	if(Invert== eMode)
-	{
-		_value= 0xFFFF& ((TRACSENS_CFG_AUTORELOAD_VALUE+ 1)- _value);
-	}
-
-	_value+= (lCntrMultiplier* (TRACSENS_CFG_AUTORELOAD_VALUE+ 1));
+	int32_t _value= TRACSENS_GetCounter();
 
 	_value-= lCntrErrorReading;
 
-	_value+= (config.pulseCntr.offsetPulse+ config.pulseCntr.lastPulse);
+	_value+= (config.pulseCntr.offsetPulse);
 
-	//DEBUG_IF_Print("Direction:%d, multiplier:%d, valueRaw:%d, value:%d \r\n", eCounterDirection, lCntrMultiplier, _valueRaw, _value);
+	if((true== config.pulseCntr.useCompensatedValue)&& (true== config.pulseCntr.enableErrorPatternCheck)&& (true== config.pulseCntr.errorPatternCompensationStarted))
+	{
+		_value+= (config.pulseCntr.errorPatternCount* 4);
+	}
+
+	//TRACSENS_DisplayInfo();
+
 	return (uint32_t)_value;
 }
 
-uint32_t TRACSENS_GetBackflowValue(void)
+PULSECNTR_CounterDirection_t TRACSENS_GetDirection(void)
 {
-	int32_t _value;
-	int32_t _backwardValue;
-    do/* 2 consecutive readings need to be the same*/
-    {
-    	_value= LL_LPTIM_GetCounter(LPTIM1);
-    }while(LL_LPTIM_GetCounter(LPTIM1)!= _value);
-
-	if(Invert== eMode)
+	if(NONE_CounterErrorState!= config.pulseCntr.errorPatternState)
 	{
-		_value= 0xFFFF& ((TRACSENS_CFG_AUTORELOAD_VALUE+ 1)- _value);
+		if(0== (TRACSENS_GetCounter()- config.pulseCntr.errorPatternPreviousPulse))
+		{
+			return FORWARD_CounterDirection;
+		}
 	}
-
-    _value+= (lCntrMultiplier* (TRACSENS_CFG_AUTORELOAD_VALUE+ 1));
-    _backwardValue= (lCntrBackwardFlowMarker- _value);
-
-    return (uint32_t)((_backwardValue> 0)? _backwardValue: 0);
+	return eCounterDirection;
 }
 
 

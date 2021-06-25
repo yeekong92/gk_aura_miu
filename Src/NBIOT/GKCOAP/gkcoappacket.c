@@ -128,83 +128,59 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 
 static uint32_t NBIOT_PACKET_PopulateRadioParam(uint8_t _packetVersion, uint8_t *_buffer)
 {
-	if((0x10== _packetVersion)|| (0x20== _packetVersion)|| (0x30== _packetVersion))
-	{
-		//memset(_buffer, 0xFF, 40);return;
-		UTILI_WaitRTCSync();/*wait for sync*/
-		_buffer[0]= 	LL_RTC_TIME_GetHour(RTC);/* 5 bit */
-		_buffer[1]= 	LL_RTC_TIME_GetMinute(RTC);/* 6 bit */
-		_buffer[2]= 	LL_RTC_TIME_GetSecond(RTC);/* 6 bit */
-		_buffer[3]= 	LL_RTC_DATE_GetDay(RTC);/* 5 bit */
-		_buffer[4]= 	LL_RTC_DATE_GetMonth(RTC);/* 4 bit */
-		_buffer[5]= 	LL_RTC_DATE_GetYear(RTC);/* 7 bit (0-99years) */
+	//memset(_buffer, 0xFF, 40);return;
+	UTILI_WaitRTCSync();/*wait for sync*/
+	_buffer[0]= 	LL_RTC_TIME_GetHour(RTC);/* 5 bit */
+	_buffer[1]= 	LL_RTC_TIME_GetMinute(RTC);/* 6 bit */
+	_buffer[2]= 	LL_RTC_TIME_GetSecond(RTC);/* 6 bit */
+	_buffer[3]= 	LL_RTC_DATE_GetDay(RTC);/* 5 bit */
+	_buffer[4]= 	LL_RTC_DATE_GetMonth(RTC);/* 4 bit */
+	_buffer[5]= 	LL_RTC_DATE_GetYear(RTC);/* 7 bit (0-99years) */
 
-		_buffer[6]= (sBC66Link.status.inPSM== true)? 1: 0;
+	_buffer[6]= (sBC66Link.status.inPSM== true)? 1: 0;
 
-		_buffer[7]= sBC66Link.status.cereg.regStatus;
-		memcpy(_buffer+ 8, (uint8_t*)&(sBC66Link.status.cereg.trackingAreaCode), 2);
-		//_log->regRejectType= sBC66Link.status.cereg.rejectType;
-		_buffer[10]= sBC66Link.status.cereg.rejectCause;
-		_buffer[11]= sBC66Link.status.cereg.activeTime_raw;
-		_buffer[12]= sBC66Link.status.cereg.periodicTau_raw;
+	_buffer[7]= sBC66Link.status.cereg.regStatus;
+	memcpy(_buffer+ 8, (uint8_t*)&(sBC66Link.status.cereg.trackingAreaCode), 2);
+	//_log->regRejectType= sBC66Link.status.cereg.rejectType;
+	_buffer[10]= sBC66Link.status.cereg.rejectCause;
+	_buffer[11]= sBC66Link.status.cereg.activeTime_raw;
+	_buffer[12]= sBC66Link.status.cereg.periodicTau_raw;
 
-		uint16_t _uint16= 0;
-		memcpy(_buffer+ 13, (uint8_t*)&(_uint16/*nbiot.status.radio.signalPower*/), 2);
-		memcpy(_buffer+ 15, (uint8_t*)&(_uint16/*nbiot.status.radio.totalPower*/), 2);
-		memcpy(_buffer+ 17, (uint8_t*)&(sBC66Link.urc.QENG.txPwr), 2);
-		memcpy(_buffer+ 19, (uint8_t*)&(sBC66Link.urc.QENG.txTime), 4);
-		memcpy(_buffer+ 23, (uint8_t*)&(sBC66Link.urc.QENG.rxTime), 4);
-		memcpy(_buffer+ 27, (uint8_t*)&(sBC66Link.urc.QENG.cellID), 4);
-		_buffer[31]= sBC66Link.urc.QENG.ecl;
-		memcpy(_buffer+ 32, (uint8_t*)&(sBC66Link.urc.QENG.sinr), 2);
-		memcpy(_buffer+ 34, (uint8_t*)&(sBC66Link.urc.QENG.earfcn), 2);
-		memcpy(_buffer+ 36, (uint8_t*)&(sBC66Link.urc.QENG.pci), 2);
-		memcpy(_buffer+ 38, (uint8_t*)&(sBC66Link.urc.QENG.rsrq), 2);
+	uint16_t _uint16= 0;
+	memcpy(_buffer+ 13, (uint8_t*)&(_uint16/*nbiot.status.radio.signalPower*/), 2);
+	memcpy(_buffer+ 15, (uint8_t*)&(_uint16/*nbiot.status.radio.totalPower*/), 2);
+	memcpy(_buffer+ 17, (uint8_t*)&(sBC66Link.urc.QENG.txPwr), 2);
+	memcpy(_buffer+ 19, (uint8_t*)&(sBC66Link.urc.QENG.txTime), 4);
+	memcpy(_buffer+ 23, (uint8_t*)&(sBC66Link.urc.QENG.rxTime), 4);
+	memcpy(_buffer+ 27, (uint8_t*)&(sBC66Link.urc.QENG.cellID), 4);
+	_buffer[31]= sBC66Link.urc.QENG.ecl;
+	memcpy(_buffer+ 32, (uint8_t*)&(sBC66Link.urc.QENG.sinr), 2);
+	memcpy(_buffer+ 34, (uint8_t*)&(sBC66Link.urc.QENG.earfcn), 2);
+	memcpy(_buffer+ 36, (uint8_t*)&(sBC66Link.urc.QENG.pci), 2);
+	memcpy(_buffer+ 38, (uint8_t*)&(sBC66Link.urc.QENG.rsrq), 2);
 
-		return 40;
-	}
-
-	return 0;
+	return 40;
 }
 
 static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uint8_t *_buffer)
 {
-	uint16_t _temp;
+	uint16_t _uint16;
 
-	if(0x10== _packetVersion)
-	{
-//		memcpy(_buffer+ 0, (uint8_t*)&(config.diagnostic.nbiotSelfResetCount), 2);
-//		memcpy(_buffer+ 2, (uint8_t*)&(config.diagnostic.mcuHardfaultRebootCount), 2);
-//		memcpy(_buffer+ 4, (uint8_t*)&(config.log.meter.currIndex), 4);
-//		_temp= (uint16_t)config.nbiot.transmitAttempted;memcpy(_buffer+ 8,  (uint8_t*)&_temp, 2);
-//		_temp= (uint16_t)config.nbiot.transmitFailed;	memcpy(_buffer+ 10, (uint8_t*)&_temp, 2);
-//		_temp= (uint16_t)config.nbiot.attachCount;		memcpy(_buffer+ 12, (uint8_t*)&_temp, 2);
-//		_temp= (uint16_t)config.nbiot.disattachCount;	memcpy(_buffer+ 14, (uint8_t*)&_temp, 2);
-//		memcpy(_buffer+ 16, (uint8_t*)&(config.diagnostic.vRefDippedCount), 2);
-//		memcpy(_buffer+ 18, (uint8_t*)&(config.diagnostic.mcuFailsafeRebootCount), 2);
+	_buffer[0]= (uint8_t) (config.diagnostic.nbiotSelfResetCount> 0xFF)? 0xFF: config.diagnostic.nbiotSelfResetCount;
+	_buffer[1]= (uint8_t) (config.diagnostic.mcuHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuHardfaultRebootCount;
+	memcpy(_buffer+ 2, (uint8_t*)&(config.log.device.status.logCount), 4);
+	_uint16= (uint16_t)config.nbiot.status.transmitAttempted;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.status.transmitFailed;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.status.attachCount;		memcpy(_buffer+ 10, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.status.disattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_uint16, 2);
+	_buffer[14]= (uint8_t) (config.diagnostic.vRefDippedCount> 0xFF)? 0xFF: config.diagnostic.vRefDippedCount;
+	_buffer[15]= (uint8_t) (config.diagnostic.mcuFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuFailsafeRebootCount;
+	_buffer[16]= (uint8_t) (config.diagnostic.mcuPVDRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuPVDRebootCount;
+	_buffer[17]= (uint8_t) (config.diagnostic.mcuBORCount> 0xFF)? 0xFF: config.diagnostic.mcuBORCount;
+	memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.errorPatternCount), 4);
+	_buffer[22]= (uint8_t) (config.nbiot.status.simNotDetectedCount> 0xFF)? 0xFF: config.nbiot.status.simNotDetectedCount;
 
-		return 20;
-	}
-	else if((0x20== _packetVersion)|| (0x30== _packetVersion))
-	{
-//		_buffer[0]= (uint8_t) (config.diagnostic.nbiotSelfResetCount> 0xFF)? 0xFF: config.diagnostic.nbiotSelfResetCount;
-//		_buffer[1]= (uint8_t) (config.diagnostic.mcuHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuHardfaultRebootCount;
-//		memcpy(_buffer+ 2, (uint8_t*)&(config.log.meter.currIndex), 4);
-//		_temp= (uint16_t)config.nbiot.transmitAttempted;memcpy(_buffer+ 6,  (uint8_t*)&_temp, 2);
-//		_temp= (uint16_t)config.nbiot.transmitFailed;	memcpy(_buffer+ 8, (uint8_t*)&_temp, 2);
-//		_temp= (uint16_t)config.nbiot.attachCount;		memcpy(_buffer+ 10, (uint8_t*)&_temp, 2);
-//		_temp= (uint16_t)config.nbiot.disattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_temp, 2);
-//		_buffer[14]= (uint8_t) (config.diagnostic.vRefDippedCount> 0xFF)? 0xFF: config.diagnostic.vRefDippedCount;
-//		_buffer[15]= (uint8_t) (config.diagnostic.mcuFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuFailsafeRebootCount;
-//		_buffer[16]= (uint8_t) (config.diagnostic.mcuPVDRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuPVDRebootCount;
-//		_buffer[17]= (uint8_t) (config.diagnostic.mcuBORCount> 0xFF)? 0xFF: config.diagnostic.mcuBORCount;
-//		memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.errorPatternCount), 4);
-//		_buffer[22]= (uint8_t) (config.nbiot.simNotDetectedCount> 0xFF)? 0xFF: config.nbiot.simNotDetectedCount;
-
-		return 23;
-	}
-
-	return 0;
+	return 23;
 }
 
 uint32_t GKCOAPPKT_BuildReportingPacket(uint8_t _packetType, uint8_t _rssi, uint32_t *_numberOfLogs, GKCOAP_Log_t *_logs, uint8_t *_payloadBuf)
@@ -445,21 +421,22 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 						GKCOAP_Fota_Request();
 					}
 					break;
-//				case 0x03:/*Configure Transmit Interval*/
-//					if(4== _tlv.len)
-//					{
-//						if(true== config.nbiot.useStartTime)
+				case 0x03:/*Configure Transmit Interval*/
+					if(4== _tlv.len)
+					{
+						if(START_TIME_ReportTrigger== config.nbiot.gkcoap.reportTriggerType)
+						{
+							uint32_t _secondsTick;
+							memcpy(&_secondsTick, _tlv.value, 4);
+							_secondsTick/= 60;
+							_secondsTick* 1000;/*convert to milisecond*/
+							memcpy(&config.nbiot.gkcoap.reportInterval_ms, &_secondsTick, 4);
+						}
+//						else if(0!= config.nbiot.gkcoap.triggerLogCount)/*use tick method to schedule reporting*/
 //						{
 //							uint32_t _secondsTick;
 //							memcpy(&_secondsTick, _tlv.value, 4);
-//							_secondsTick/= 60;
-//							memcpy(&config.nbiot.idlePeriod, &_secondsTick, 4);
-//						}
-//						else if(0!= config.nbiot.transmissionTickValue)/*use tick method to schedule reporting*/
-//						{
-//							uint32_t _secondsTick;
-//							memcpy(&_secondsTick, _tlv.value, 4);
-//							switch(METER_LOG_GetLogTickType())
+//							switch(DEVICELOG_GetLogTickType())
 //							{
 //								case Second:
 //									config.nbiot.transmissionTickValue= _secondsTick;
@@ -480,24 +457,25 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 //							config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
 //							config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;/*reset*/
 //						}
-//
-//						GKCOAP_Register_Request();
-//					}
-//					else if(8== _tlv.len)
-//					{
-//						config.nbiot.startTime= 0;
-//						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[1])<< 16;
-//						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[2])<< 8;
-//						config.nbiot.startTime|= UTILI_BinToBCD(_tlv.value[3])<< 0;
-//						memcpy(&config.nbiot.idlePeriod, _tlv.value+ 4, 4);
-//						config.nbiot.useStartTime= true;
-//
-//						GKCOAP_Register_Request();
-//					}
-//					break;
-//				case 0x04:/*Configure Log Interval*/
-//					if((4== _tlv.len)|| (8== _tlv.len))
-//					{
+
+						GKCOAP_Register_Request();
+					}
+					else if(8== _tlv.len)
+					{
+						config.nbiot.gkcoap.reportStartTime= 0;
+						config.nbiot.gkcoap.reportStartTime|= UTILI_BinToBCD(_tlv.value[1])<< 16;
+						config.nbiot.gkcoap.reportStartTime|= UTILI_BinToBCD(_tlv.value[2])<< 8;
+						config.nbiot.gkcoap.reportStartTime|= UTILI_BinToBCD(_tlv.value[3])<< 0;
+						memcpy(&config.nbiot.gkcoap.reportInterval_ms, _tlv.value+ 4, 4);
+						config.nbiot.gkcoap.reportInterval_ms*= 1000;/*change to miliseconds*/
+						config.nbiot.gkcoap.reportTriggerType= START_TIME_ReportTrigger;
+
+						GKCOAP_Register_Request();
+					}
+					break;
+				case 0x04:/*Configure Log Interval*/
+					if((4== _tlv.len)|| (8== _tlv.len))
+					{
 //						uint32_t _transmissionSecondsTick= LOGGER_TickInSeconds(LOGGER_GetLogTickType(), config.nbiot.transmissionTickValue);/*get seconds from previous tick type*/
 //						uint32_t _secondsTick;
 //						memcpy(&_secondsTick, _tlv.value, 4);
@@ -506,16 +484,17 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 //						{
 //							LOGGER_ConfigureLogTickStart(true, true);
 //						}
-//						else if(8== _tlv.len)
-//						{
-//							config.log.tickMarker.date= (_tlv.value[4]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[4]);
-//							config.log.tickMarker.hour= (_tlv.value[5]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[5]);
-//							config.log.tickMarker.minute= (_tlv.value[6]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[6]);
-//							config.log.tickMarker.second= (_tlv.value[7]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[7]);
-//
-//							config.log.startType= LOG_START_TYPE_WAITSTARTTIME;
-//							LOGGER_ConfigureLogTickStart(false, false);/*waity for start time*/
-//						}
+//						else
+							if(8== _tlv.len)
+						{
+							config.log.device.startMarker.date= (_tlv.value[4]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[4]);
+							config.log.device.startMarker.hour= (_tlv.value[5]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[5]);
+							config.log.device.startMarker.minute= (_tlv.value[6]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[6]);
+							config.log.device.startMarker.second= (_tlv.value[7]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[7]);
+
+							config.log.device.startType=
+							DEVICELOG_StartLog(NOTSTARTED_StartType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
+						}
 //						/*adjust transmission interval accordingly*/
 //						switch(METER_LOG_GetLogTickType())
 //						{
@@ -537,10 +516,10 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 //						config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
 //						config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
 //						config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;
-//
-//						GKCOAP_Register_Request();
-//					}
-//					break;
+
+						GKCOAP_Register_Request();
+					}
+					break;
 //				case 0x05:/*Clear Alarm, 1 is clear*/
 //					if(1== _tlv.len)
 //					{

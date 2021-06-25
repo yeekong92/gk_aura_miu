@@ -52,8 +52,8 @@ void RTC_Init(void);
 uint64_t RTC_GetTick_100us(void);
 uint64_t RTC_GetTick_Milisecond(void);
 void RTC_WaitSync(void);
-void RTC_DateTime_GetBCD(uint8_t *date, uint8_t *month, uint8_t  *year, uint8_t *hour, uint8_t *minute, uint8_t *second);
-void RTC_DateTime_GetBin(uint8_t *date, uint8_t *month, uint8_t  *year, uint8_t *hour, uint8_t *minute, uint8_t *second);
+void RTC_DateTime_GetBCD(uint8_t *_date, uint8_t *_month, uint8_t  *_year, uint8_t *_hour, uint8_t *_minute, uint8_t *_second);
+void RTC_DateTime_GetBin(uint8_t *_date, uint8_t *_month, uint8_t  *_year, uint8_t *_hour, uint8_t *_minute, uint8_t *_second);
 void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second);/*BCD*/
 
 #endif /* INC_RTC_H_ */
