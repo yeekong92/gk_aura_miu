@@ -10,6 +10,15 @@
 
 #include "main.h"
 
+/*format
+ * 1) character '<'
+ * 2) 2 byte Length (which value excluding 1 and 2)
+ * 2) 4 byte time()
+ * 3) 6 bit Diag_t (64 type)
+ * 4) 10 bit task/subTaskId (1024 ids)
+ * 5) to be defined according to Diag_t
+ * */
+
 typedef enum
 {
 	DIAG_EMERG= 0b1110000,/*system about to crash or unstable*/
