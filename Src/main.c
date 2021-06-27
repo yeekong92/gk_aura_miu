@@ -30,6 +30,7 @@ int main(void)
 
 	MGT_Init();
 	RTC_Init();
+	DIAG_Init();
 	MSG_Init();
 	SECURE_Init();
 
@@ -57,6 +58,7 @@ int main(void)
 		LOGGER_Task();
 		NBIOT_Task();
 		MSG_Task();
+		DIAG_Task();
 		MGT_Task();
 	}
 }

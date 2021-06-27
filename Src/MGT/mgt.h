@@ -33,7 +33,8 @@ typedef enum
 	Sensor_TaskId,
 	FlowSensor_TaskId,
 	McuAdc_TaskId,
-	MAX_TASKID
+	Diag_TaskId,
+	MAX_TaskId
 }MGT_TaskId_t;
 
 typedef enum
@@ -67,7 +68,7 @@ typedef struct
  	 	 	 	 	 	 	 	 	 	 	 For example, task bc66link(delay between csq) failed to proceed to next case because mcu immediately fell asleep after woke up.
  	 	 	 	 	 	 	 	 	 	 	 The task need at least 4 cycle to evaluate next case.*/
 
-extern MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
+extern MGT_TaskInfo_t pMGT_TaskInfo[MAX_TaskId];
 
 void MGT_PreInit(void);
 void MGT_Init(void);

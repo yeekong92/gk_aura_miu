@@ -17,7 +17,7 @@
 #include "msg.h"
 #include "bc66link.h"
 
-MGT_TaskInfo_t pMGT_TaskInfo[MAX_TASKID];
+MGT_TaskInfo_t pMGT_TaskInfo[MAX_TaskId];
 
 static bool bSwitchBankRequested= false;
 
@@ -29,7 +29,7 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	{
 		/*no need to jump*/
 		DBG_Print("Staying in address %d.\r\n", programStartAddress);
-		__DIAG__(DCODE_STAY_ON_CURRENT_BANK);
+		//__DIAG__(DCODE_STAY_ON_CURRENT_BANK);
 	}
 	else
 	{
@@ -38,7 +38,7 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	    /*jump if the CRC is valid*/
 	    if(_calculatedChecksum== programChecksum)
 	    {
-			__DIAG__(DCODE_JUMPING_TO_OTHER_BANK);
+			//__DIAG__(DCODE_JUMPING_TO_OTHER_BANK);
 
 //	        uint32_t _msp = *((__IO uint32_t *)programStartAddress);/*first 4 bytes of the image will contain the new stack pointer.*/
 //	        uint32_t _resetHandlerAddress= *(__IO uint32_t *)(programStartAddress + 4);/*offset by four to get past the stack pointer.*/
@@ -84,7 +84,7 @@ void MGT_PreInit(void)
 {
 	if(SUCCESS== CFG_LoadSystem(&config))
 	{
-		__DIAG__(DCODE_LOAD_SYS_CFG);
+		//__DIAG__(DCODE_LOAD_SYS_CFG);
 		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
     }
 
@@ -102,7 +102,7 @@ void MGT_PreInit(void)
 
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
-	__DIAG__(DCODE_PREINIT_DONE);
+	//__DIAG__(DCODE_PREINIT_DONE);
 }
 
 void MGT_Init(void)
@@ -263,7 +263,10 @@ const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId)
 		case McuAdc_TaskId:
 			 return "McuAdc";
 			 break;
-		case MAX_TASKID:
+		case Diag_TaskId:
+			return "Diag_TaskId";
+			break;
+		case MAX_TaskId:
 			 return "MAX";
 			 break;
 		default:
