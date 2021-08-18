@@ -160,7 +160,6 @@ uint32_t UTILI_HexStringToUint32(char *_hexStr)
 {
 	uint8_t _hexString[8]={'0','0','0','0','0','0','0','0'};
 	uint8_t _bytes[4];
-	uint32_t _uint32= 0;
 	for(int i= (strlen(_hexStr)- 1), j= 7; i>= 0; i--, j--)
 	{
 		_hexString[j]= _hexStr[i];
@@ -172,9 +171,15 @@ uint32_t UTILI_HexStringToUint32(char *_hexStr)
 
 char* UTILI_BytesToHexString(uint8_t *_bytes, uint16_t _byteLen, char *_hexStr)
 {
+	static uint8_t _internalBuffer[256];
+
 	if(NULL== _hexStr)
 	{
-		return NULL;
+		_hexStr= _internalBuffer;
+		if((_byteLen* 2)> sizeof(_internalBuffer))
+		{
+			_byteLen= sizeof(_internalBuffer)/ 2;
+		}
 	}
 
     const char * _hex = "0123456789ABCDEF";
