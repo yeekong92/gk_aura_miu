@@ -814,15 +814,23 @@ void GKCOAP_Task(void)
 	}
 
 	/*todo: temporary for esd test*/
-	if(((0!= DIGISENSOR_PBMag_GetCount())|| (0!= DIGISENSOR_RSTamper_GetCount())) && (LOGGER_DeviceLog_GetLogCount()> eGKCoap.report.noOfLogsReported))
+	static uint8_t _prevStatusCode= 0;
+	uint8_t _currStatusCode= SENSORS_GetStatusCode();
+	if(_currStatusCode!= _prevStatusCode)
 	{
-		DIGISENSOR_PBMag_ClearCount();
-		DIGISENSOR_RSTamper_ClearCount();
-		DIGISENSOR_PBMag_SetFlag(0);
-		DIGISENSOR_RSTamper_SetFlag(0);
-		SENSORS_SetStatusCode(0);
-		GKCOAP_Report_Request();
-		DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
+		if(_currStatusCode> _prevStatusCode)/*only care for new flag set, not cleared*/
+		{
+			 if(LOGGER_DeviceLog_GetLogCount()> eGKCoap.report.noOfLogsReported)
+			 {
+				//GKCOAP_Report_Request();
+				DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
+				_prevStatusCode= _currStatusCode;
+			 }
+		}
+		else
+		{
+			_prevStatusCode= _currStatusCode;
+		}
 	}
 }
 

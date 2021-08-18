@@ -319,8 +319,33 @@ Config_t config= {
 		.sensors.minADCSensorsBackOffPeriod= 30000,
 
 		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].sensor= SENSOR_PBMAGCOUNT,
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].enabled= true,
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].threshold= 1,
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].debouncePeriod= 1,/*1ms debounce*/
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].stayActivePeriod= 1000,/*clear after 1000ms*/
+
 		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].sensor= SENSOR_TAMPERINCOUNT,
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].enabled= true,
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].threshold= 1,
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].debouncePeriod= 1,/*1ms debounce*/
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].stayActivePeriod= 1000,/*clear after 1000ms*/
+
 		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].sensor= SENSOR_RSTAMPERCOUNT,
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].enabled= true,
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].threshold= 1,
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].debouncePeriod= 1,/*1ms debounce*/
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].stayActivePeriod= 1000,/*clear after 1000ms*/
+
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].sensor= SENSOR_TILTCOUNT,
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].enabled= false,
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].threshold= 1,
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].debouncePeriod= 1,/*1ms debounce*/
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].stayActivePeriod= 1000,/*clear after 1000ms*/
+
 		.sensors.alarm[SENSOR_ALARM_VOLTAGE].sensor= SENSOR_INTERNAL_VOLTAGE,
 		.sensors.alarm[SENSOR_ALARM_TEMPERATURE].sensor= SENSOR_INTERNAL_TEMPERATURE,
 		.sensors.alarm[SENSOR_ALARM_CELLCAPACITY].sensor= SENSOR_CELLCAPACITY,
@@ -346,8 +371,8 @@ Config_t config= {
 		.sensors.flow.leakageSamplingInterval_s= 604800,
 		.sensors.flow.backflowThreshold= 60,
 
-		.sensors.position.intArmedThreshold= 0x36,/*0x36 is 60 degree*/
-		.sensors.position.intDisarmedThreshold= 0x0C,/**/
+		.sensors.position.intArmedThreshold= 0x36,//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
+		.sensors.position.intDisarmedThreshold= 0x1F,/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)

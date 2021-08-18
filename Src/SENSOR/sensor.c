@@ -69,6 +69,9 @@ float SENSOR_GetValue(SENSOR_t _sensorType)
 		case SENSOR_POSITION_Z:
 			_value= POSSENSOR_Z_Get();
 			break;
+		case SENSOR_TILTCOUNT:
+			_value= POSSENSOR_Tilt_GetCount();
+			break;
 		case SENSOR_PIPE_FLOWRATE:
 			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATE);
 			break;
@@ -100,12 +103,19 @@ void SENSOR_ClearValue(SENSOR_t _sensorType)
 	{
 		case SENSOR_PBMAGCOUNT:
 			DIGISENSOR_PBMag_ClearCount();
+			DIGISENSOR_PBMag_SetFlag(false);
 			break;
 		case SENSOR_TAMPERINCOUNT:
 			DIGISENSOR_TamperIN_ClearCount();
+			DIGISENSOR_TamperIN_SetFlag(false);
 			break;
 		case SENSOR_RSTAMPERCOUNT:
 			DIGISENSOR_RSTamper_ClearCount();
+			DIGISENSOR_RSTamper_SetFlag(false);
+			break;
+		case SENSOR_TILTCOUNT:
+			POSSENSOR_Tilt_ClearCount();
+			POSSENSOR_Tilt_SetFlag(false);
 			break;
 		default:
 			break;
@@ -126,7 +136,7 @@ uint8_t SENSORS_GetStatusCode(void)
 	uint8_t _statusCode= 0;
 
 	_statusCode|= (true== POSSENSOR_Tilt_GetFlag())? 1<< 0: 0;
-	_statusCode|= (true== DIGISENSOR_RSTamper_GetFlag())? 1<< 1: 0;
+	_statusCode|= ((true== DIGISENSOR_RSTamper_GetFlag())||(true== DIGISENSOR_PBMag_GetFlag()))? 1<< 1: 0;
 	//_statusCode|= (true== FLOWSENSOR_BackFlow_GetFlag())? 1<< 2: 0;
 	_statusCode|= (true== INTSENSOR_Voltage_GetFlag())? 1<< 3: 0;
 	_statusCode|= (true== DIGISENSOR_TamperIN_GetFlag())? 1<< 4: 0;
@@ -141,6 +151,7 @@ void SENSORS_SetStatusCode(uint8_t _value)
 {
 	POSSENSOR_Tilt_SetFlag((0b00000001& _value)? true: false);
 	DIGISENSOR_RSTamper_SetFlag((0b00000010& _value)? true: false);
+	DIGISENSOR_PBMag_SetFlag((0b00000010& _value)? true: false);
 	//FLOWSENSOR_BackFlow_SetFlag((0b00000100& _value)? true: false);
 	INTSENSOR_Voltage_SetFlag((0b00001000& _value)? true: false);
 	DIGISENSOR_TamperIN_SetFlag((0b00010000& _value)? true: false);
@@ -192,20 +203,10 @@ void SENSOR_Task(void)
 	{
 		prevTick= MGT_GetTick();
 
-		for(; i< SENSOR_ALARM_MAX; i++)
+		for(; i< SENSOR_ALARM_MAX; )
 		{
 			if(true== pAlarm[i].enabled)
 			{
-				if(true== pAlarm[i].isActive)
-				{
-					if((MGT_GetTick()- pAlarm[i].autoClearTimestamp)>= pAlarm[i].autoClearPeriod)
-					{
-						SENSOR_ClearValue(i);
-						pAlarm[i].isActive= false;/*auto clear*/
-						pAlarm[i].autoClearTimestamp= 0;
-					}
-				}
-
 				switch(pAlarm[i].thresholdType)
 				{
 					case SENSOR_ALARM_THRESHOLD_ABOVE:
@@ -228,37 +229,51 @@ void SENSOR_Task(void)
 						break;
 				}
 
-				if(true== pAlarm[i].isArmed)
+				switch(pAlarm[i].state)
 				{
-					if(0== pAlarm[i].samplingTimestamp)/*sensor alarm had just armed*/
-					{
-						pAlarm[i].samplingTimestamp= MGT_GetTick();/*start sampling*/
-					}
+					case SENSOR_ALARM_OBJECT_STATE_IDLE:
+						if(true== pAlarm[i].isArmed)
+						{
+							pAlarm[i].timestamp= MGT_GetTick();/*start sampling*/
+							pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_ARMED;
+						}
+						break;
 
-					if((MGT_GetTick()- pAlarm[i].samplingTimestamp)>= pAlarm[i].samplingPeriod)
-					{
-						pAlarm[i].isActive= true;
-						pAlarm[i].samplingTimestamp= 0;
-					}
-				}
+					case SENSOR_ALARM_OBJECT_STATE_ARMED:
+						if(true== pAlarm[i].isArmed)/*if still, armed wait for debouncing*/
+						{
+							if((MGT_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].debouncePeriod)
+							{
+								pAlarm[i].isActive= true;
+								pAlarm[i].timestamp= MGT_GetTick();
+								pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_ACTIVATED;
+								DBG_Print("pAlarm[%d] activated. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
+							}
+						}
+						else/*no longer armed, clear everything*/
+						{
+							pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_IDLE;
+						}
+						break;
 
-				/*TODO: start: investigate, when this potion is running fast(1ms), fwupdate somehow failed*/
-				if(false== pAlarm[i].isArmed)
-				{
-					DBG_Print("false== pAlarm[i].isArmed, i= %d.\r\n", i);
-					pAlarm[i].samplingTimestamp= 0;
-				}
-				/*end*/
+					case SENSOR_ALARM_OBJECT_STATE_ACTIVATED:
+						if((MGT_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].stayActivePeriod)/*check for stay active period*/
+						{
+							SENSOR_ClearValue(pAlarm[i].sensor);
+							pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_CLEARED;
+							DBG_Print("pAlarm[%d] cleared. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
+						}
+						break;
 
-				if((true== pAlarm[i].isActive)&& (0== pAlarm[i].autoClearTimestamp))/*Alarm had just being raised after sampling time elapsed*/
-				{
-					pAlarm[i].autoClearTimestamp= MGT_GetTick();/*start auto clear mechanism*/
+					default:
+						pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_IDLE;
+						break;
 				}
 			}
 			break;
 		}
 
-		if(i== SENSOR_ALARM_MAX)
+		if(i++== SENSOR_ALARM_MAX)
 		{
 			i= 0;
 		}

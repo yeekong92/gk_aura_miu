@@ -28,6 +28,7 @@ typedef enum
 	SENSOR_POSITION_X,
 	SENSOR_POSITION_Y,
 	SENSOR_POSITION_Z,
+	SENSOR_TILTCOUNT,
 	SENSOR_PIPE_FLOWRATE,
 	SENSOR_PIPE_MINFLOWRATE,
 	SENSOR_PIPE_MAXFLOWRATE,
@@ -56,6 +57,7 @@ typedef enum
 	SENSOR_ALARM_PBMAGCOUNT,
 	SENSOR_ALARM_TAMPERINCOUNT,
 	SENSOR_ALARM_RSTAMPERCOUNT,
+	SENSOR_ALARM_TILTCOUNT,
 	SENSOR_ALARM_VOLTAGE,
 	SENSOR_ALARM_TEMPERATURE,
 	SENSOR_ALARM_CELLCAPACITY,
@@ -288,19 +290,27 @@ typedef struct
 	SENSOR_Resource_Value_t resource[16];
 }SENSOR_Object_t;
 
+
+typedef enum
+{
+	SENSOR_ALARM_OBJECT_STATE_IDLE,
+	SENSOR_ALARM_OBJECT_STATE_ARMED,
+	SENSOR_ALARM_OBJECT_STATE_ACTIVATED,
+	SENSOR_ALARM_OBJECT_STATE_CLEARED,
+}SENSOR_Alarm_Object_State_t;
+
 typedef struct
 {
 	bool enabled;
-	bool isArmed;
-	bool isActive;
 	SENSOR_t sensor;
-	uint32_t period;
 	SENSOR_Alarm_Threshold_t thresholdType;
 	float threshold;
-	uint32_t samplingTimestamp;
-	uint32_t samplingPeriod;
-	uint32_t autoClearTimestamp;
-	uint32_t autoClearPeriod;
+	uint32_t debouncePeriod;
+	uint32_t stayActivePeriod;
+	SENSOR_Alarm_Object_State_t state;
+	bool isArmed;
+	bool isActive;
+	uint32_t timestamp;
 }SENSOR_Alarm_Object_t;
 
 float SENSOR_GetValue(SENSOR_t _sensorType);

@@ -124,6 +124,7 @@ void POSSENSOR_SetupMode(LIS2DH12_Mode_Typedef _mode, uint8_t *_RWRegisters)
 		case POSSENSOR_MODE_6D_EXTENDED:
 			LIS2DH12_Register_WriteDefault();
 			POSSENSOR_6DExtended_Setup(config.sensors.position.intArmedThreshold, config.sensors.position.intDisarmedThreshold);
+			POSSENSOR_6DExtended_Calibrate(config.sensors.position.intArmedThreshold, config.sensors.position.intDisarmedThreshold);
 			break;
 	}
 }
@@ -140,6 +141,7 @@ void POSSENSOR_Callback_INT1(void)
 			break;
 	}
 
+	DBG_Print("#stat:>>>>>>>>>>>>>>>>>>>>>>>>>>>Tilt_detected\r\n");
 	POSSENSOR_6DExtended_Calibrate(config.sensors.position.intArmedThreshold, config.sensors.position.intDisarmedThreshold);
 	POSSENSOR_Tilt_Interrupt= SET;
 }
@@ -198,12 +200,15 @@ void POSSENSOR_Init(void)
 
 void POSSENSOR_Task(void)
 {
-	LIS2DH12_Task();
-	if(SET== POSSENSOR_Tilt_Interrupt)
+	while(1)
 	{
-		POSSENSOR_Tilt_Interrupt= RESET;
-		POSSENSOR_Tilt_TotalCounter++;
-		bTiltFlag= true;
+		LIS2DH12_Task();
+		if(SET== POSSENSOR_Tilt_Interrupt)
+		{
+			POSSENSOR_Tilt_Interrupt= RESET;
+			POSSENSOR_Tilt_TotalCounter++;
+			bTiltFlag= true;
+		}
 	}
 }
 

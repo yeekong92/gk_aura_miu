@@ -92,12 +92,12 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 
 void DEVICELOG_AppWrite_Callback(void)
 {
-	if(DeviceLog_TrxType== sTrx.M95M01Trx.type)
+	if(DeviceLog_TrxType== sTrx.type)
 	{
 		ulLogCount+= 1;
 		ulPeriodicLogCount+= 1;
 	}
-	else if(TamperLog_TrxType== sTrx.M95M01Trx.type)
+	else if(TamperLog_TrxType== sTrx.type)
 	{
 		ulLogCount+= 1;
 		ulTamperLogCount+= 1;
@@ -379,7 +379,7 @@ static void DEVICELOG_PeriodicLogTask(void)
 		DEVICELOG_Construct(&eDeviceLog);
 		if(SUCCESS== DEVICELOG_WriteLog(&sTrx.M95M01Trx, eDeviceLog))/*successfully queued*/
 		{
-			sTrx.M95M01Trx.type= DeviceLog_TrxType;
+			sTrx.type= DeviceLog_TrxType;
 			ulNextTick+= ulTickSize;
 		}
 	}
@@ -397,7 +397,7 @@ static void DEVICELOG_TamperLogTask(void)
 				DEVICELOG_Construct(&eDeviceLog);
 				if(SUCCESS== DEVICELOG_WriteLog(&sTrx.M95M01Trx, eDeviceLog))/*successfully queued*/
 				{
-					sTrx.M95M01Trx.type= TamperLog_TrxType;
+					sTrx.type= TamperLog_TrxType;
 					ucPrevStatusCode= _currStatusCode;
 				}
 			}

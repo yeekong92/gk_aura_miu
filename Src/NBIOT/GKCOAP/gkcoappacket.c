@@ -61,7 +61,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.info.fwVersion[1]), 5);/*remove v infront*/_payloadLen+= 5;
 
 	uint32_t _uint32;
-	_uint32= config.nbiot.gkcoap.reportInterval_ms* 1000;
+	_uint32= config.nbiot.gkcoap.reportInterval_ms/ 1000;
 	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
 
 	_uint32= LOGGERUTIL_TickInSeconds(LOGGERUTIL_GetLogTickType(), LOGGERUTIL_GetLogTickValue());

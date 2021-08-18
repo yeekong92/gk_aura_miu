@@ -25,7 +25,7 @@ int main(void)
 	DBG_Print("\r\n");
  	MGT_PreInit();
 
-	//CFG_Load(&config);
+	CFG_Load(&config);
 	CFG_Store(&config);
 
 	MGT_Init();
@@ -56,7 +56,7 @@ int main(void)
 		PULSECNTR_Task();
 		SENSOR_Task();
 		LOGGER_Task();
-		NBIOT_Task();
+		//NBIOT_Task();
 		MSG_Task();
 		DIAG_Task();
 		MGT_Task();
