@@ -812,6 +812,18 @@ void GKCOAP_Task(void)
 		GKCOAP_Report_Request();
 		DBG_Print("GKCOAP_Report_Request.\r\n");
 	}
+
+	/*todo: temporary for esd test*/
+	if(((0!= DIGISENSOR_PBMag_GetCount())|| (0!= DIGISENSOR_RSTamper_GetCount())) && (LOGGER_DeviceLog_GetLogCount()> eGKCoap.report.noOfLogsReported))
+	{
+		DIGISENSOR_PBMag_ClearCount();
+		DIGISENSOR_RSTamper_ClearCount();
+		DIGISENSOR_PBMag_SetFlag(0);
+		DIGISENSOR_RSTamper_SetFlag(0);
+		SENSORS_SetStatusCode(0);
+		GKCOAP_Report_Request();
+		DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
+	}
 }
 
 uint8_t GKCOAP_TaskState(void)

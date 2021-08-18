@@ -25,7 +25,7 @@ int main(void)
 	DBG_Print("\r\n");
  	MGT_PreInit();
 
-	CFG_Load(&config);
+	//CFG_Load(&config);
 	CFG_Store(&config);
 
 	MGT_Init();

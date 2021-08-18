@@ -388,16 +388,23 @@ static void DEVICELOG_PeriodicLogTask(void)
 static void DEVICELOG_TamperLogTask(void)
 {
 	uint8_t _currStatusCode= SENSORS_GetStatusCode();
-	if(_currStatusCode> ucPrevStatusCode)/*only care for new flag set, not cleared*/
+	if(_currStatusCode!= ucPrevStatusCode)
 	{
-		if((false== sTrx.M95M01Trx.transactionInQueue)&& (false== sTrx.M95M01Trx.transactionInProgress))
+		if(_currStatusCode> ucPrevStatusCode)/*only care for new flag set, not cleared*/
 		{
-			DEVICELOG_Construct(&eDeviceLog);
-			if(SUCCESS== DEVICELOG_WriteLog(&sTrx.M95M01Trx, eDeviceLog))/*successfully queued*/
+			if((false== sTrx.M95M01Trx.transactionInQueue)&& (false== sTrx.M95M01Trx.transactionInProgress))
 			{
-				sTrx.M95M01Trx.type= TamperLog_TrxType;
-				ucPrevStatusCode= _currStatusCode;
+				DEVICELOG_Construct(&eDeviceLog);
+				if(SUCCESS== DEVICELOG_WriteLog(&sTrx.M95M01Trx, eDeviceLog))/*successfully queued*/
+				{
+					sTrx.M95M01Trx.type= TamperLog_TrxType;
+					ucPrevStatusCode= _currStatusCode;
+				}
 			}
+		}
+		else
+		{
+			ucPrevStatusCode= _currStatusCode;
 		}
 	}
 }

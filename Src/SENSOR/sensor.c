@@ -134,7 +134,7 @@ uint8_t SENSORS_GetStatusCode(void)
 	//_statusCode|= (true== FLOWSENSOR_NoConsumption_GetFlag())? 1<< 6: 0;
 	//_statusCode|= (true== FLOWSENSOR_Leakage_GetFlag())? 1<< 7: 0;
 
-	return 0;//(_statusCode& config.sensors.statusEnabledMask);
+	return _statusCode;//(_statusCode& config.sensors.statusEnabledMask);
 }
 
 void SENSORS_SetStatusCode(uint8_t _value)
