@@ -822,7 +822,7 @@ void GKCOAP_Task(void)
 		{
 			 if(LOGGER_DeviceLog_GetLogCount()> eGKCoap.report.noOfLogsReported)
 			 {
-				//GKCOAP_Report_Request();
+				GKCOAP_Report_Request();
 				DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
 				_prevStatusCode= _currStatusCode;
 			 }

@@ -56,7 +56,7 @@ int main(void)
 		PULSECNTR_Task();
 		SENSOR_Task();
 		LOGGER_Task();
-		//NBIOT_Task();
+		NBIOT_Task();
 		MSG_Task();
 		DIAG_Task();
 		MGT_Task();
