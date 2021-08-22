@@ -200,15 +200,11 @@ void POSSENSOR_Init(void)
 
 void POSSENSOR_Task(void)
 {
-	while(1)
+	if(SET== POSSENSOR_Tilt_Interrupt)
 	{
-		LIS2DH12_Task();
-		if(SET== POSSENSOR_Tilt_Interrupt)
-		{
-			POSSENSOR_Tilt_Interrupt= RESET;
-			POSSENSOR_Tilt_TotalCounter++;
-			bTiltFlag= true;
-		}
+		POSSENSOR_Tilt_Interrupt= RESET;
+		POSSENSOR_Tilt_TotalCounter++;
+		bTiltFlag= true;
 	}
 }
 

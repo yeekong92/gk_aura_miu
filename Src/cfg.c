@@ -708,13 +708,14 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
 	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
 	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
-	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(12);
+	_cfg->nbiot.gkcoap.reportInterval_ms= 5000;//HOUR_TO_MILISECONDS(12);
+	_cfg->nbiot.gkcoap.packetType= 0x32;
 	_cfg->log.device.startMarker.date= 0xFF;
 	_cfg->log.device.startMarker.hour= 0xFF;
 	_cfg->log.device.startMarker.minute= 0x00;
 	_cfg->log.device.startMarker.second= 0x00;
-	_cfg->log.device.tickType= Hour;
-	_cfg->log.device.tickSize= 1;
+	_cfg->log.device.tickType= Second;//Hour;
+	_cfg->log.device.tickSize= 5;//1;
 
 //	{
 //		memcpy(_cfg->nbiot.gkcoap.server1IP, "223.25.247.73", 14);
