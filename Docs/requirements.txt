@@ -1,0 +1,7 @@
+Objects used should minimally describe the following: hourly meter data, battery data level, RF network parameters data, tampering alarms, low battery alert, leak alert, reverse flow alert and firmware update.
+4.2 Water meter Information. The meters must be able to transfer information to DECADA such as hourly meter data, battery data level, RF network parameters data, etc.
+4.3 Fault Management. The meters shall be able to report errors to and response on query about status of the devices from DECADA.
+4.4 Firmware Update. The meters shall be able to update application and system software, and bug fixes remotely from DECADA.
+4.5 Meter Configuration. The meter shall have the capability to allow users to update the meters’ configuration such as change in settings or parameters via DECADA.
+4.6 Meter Control. The meter shall be able to response on the commands send from DECADA provided such commands are implemented and required.
+4.7 Alarms and Events. Alarms and events shall be reported to DECADA such as tampering, low battery, meter faulty, etc.

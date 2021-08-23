@@ -69,9 +69,9 @@ float SENSOR_GetValue(SENSOR_t _sensorType)
 		case SENSOR_POSITION_Z:
 			_value= POSSENSOR_Z_Get();
 			break;
-//		case SENSOR_TILTCOUNT:
-//			_value= POSSENSOR_Tilt_GetCount();
-//			break;
+		case SENSOR_TILTCOUNT:
+			_value= POSSENSOR_Tilt_GetCount();
+			break;
 		case SENSOR_PIPE_FLOWRATE:
 			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATE);
 			break;
@@ -113,10 +113,10 @@ void SENSOR_ClearValue(SENSOR_t _sensorType)
 			DIGISENSOR_RSTamper_ClearCount();
 			DIGISENSOR_RSTamper_SetFlag(false);
 			break;
-//		case SENSOR_TILTCOUNT:
-//			POSSENSOR_Tilt_ClearCount();
-//			POSSENSOR_Tilt_SetFlag(false);
-//			break;
+		case SENSOR_TILTCOUNT:
+			POSSENSOR_Tilt_ClearCount();
+			POSSENSOR_Tilt_SetFlag(false);
+			break;
 		default:
 			break;
 	}

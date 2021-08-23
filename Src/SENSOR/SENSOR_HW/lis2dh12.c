@@ -249,7 +249,7 @@ void LIS2DH12_Init(void)
 	EXTI_InitStruct.Line_0_31= MEMS_INT1_EXTI_Line;
 	EXTI_InitStruct.LineCommand= ENABLE;
 	EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
-	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_FALLING;
+	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
 	NVIC_SetPriority(MEMS_INT1_EXTI_IRQn, MGT_CFG_SENSOR_PRIORITY);
@@ -268,7 +268,7 @@ void LIS2DH12_Init(void)
 	EXTI_InitStruct.Line_0_31= MEMS_INT2_EXTI_Line;
 	EXTI_InitStruct.LineCommand= ENABLE;
 	EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
-	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_FALLING;
+	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
 	NVIC_SetPriority(MEMS_INT2_EXTI_IRQn, MGT_CFG_SENSOR_PRIORITY);
