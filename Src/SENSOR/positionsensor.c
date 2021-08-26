@@ -125,6 +125,7 @@ void POSSENSOR_SetupMode(LIS2DH12_Mode_Typedef _mode, uint8_t *_RWRegisters)
 			LIS2DH12_Register_WriteDefault();
 			POSSENSOR_6DExtended_Setup(config.sensors.position.intArmedThreshold, config.sensors.position.intDisarmedThreshold);
 			POSSENSOR_6DExtended_Calibrate(config.sensors.position.intArmedThreshold, config.sensors.position.intDisarmedThreshold);
+			LIS2DH12_INT1_Clear();
 			break;
 	}
 }
@@ -200,22 +201,13 @@ void POSSENSOR_Init(void)
 
 void POSSENSOR_Task(void)
 {
+	LIS2DH12_Task();
+
 	if(SET== POSSENSOR_Tilt_Interrupt)
 	{
 		POSSENSOR_Tilt_Interrupt= RESET;
 		POSSENSOR_Tilt_TotalCounter++;
 		bTiltFlag= true;
-	}
-
-	static uint8_t _prevValue= 0;
-	uint8_t _regValue= 0;
-	LIS2DH12_Register_ReadSingle(0x31, &_regValue);/*read to clear if latch is enabled(reg 0x24)*/
-
-	_regValue&= 0b00111111;
-	if(_prevValue!= _regValue)
-	{
-		DBG_Print("#stat:>>>>>>>>>>>>>>>>>>>>>>>>>>>MEMS ISR: %d\r\n", _regValue);
-		_prevValue= _regValue;
 	}
 }
 

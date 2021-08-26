@@ -222,6 +222,20 @@ void LIS2DH12_Callback_SetINT2(void* _callback)
 	LIS2DH12_Callback_INT2= _callback;
 }
 
+void LIS2DH12_INT1_Clear(void)
+{
+	uint8_t _regValue= 0;
+	LIS2DH12_Register_ReadSingle(0x31, &_regValue);/*read to clear if latch is enabled(reg 0x24)*/
+	LIS2DH12_Interrupt_INT1= RESET;
+}
+
+void LIS2DH12_INT2_Clear(void)
+{
+	uint8_t _regValue= 0;
+	LIS2DH12_Register_ReadSingle(0x35, &_regValue);/*read to clear if latch is enabled(reg 0x24)*/
+	LIS2DH12_Interrupt_INT2= RESET;
+}
+
 void LIS2DH12_Init(void)
 {
 	static bool isInitialized= false;
