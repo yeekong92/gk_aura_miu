@@ -9,6 +9,7 @@
 #define NBIOT_LWM2M_LWOBJECT_H_
 
 #include "main.h"
+#include "queue.h"
 #include "lwm2m.h"
 #include "cbor.h"
 
@@ -17,6 +18,7 @@
 #define LWOBJ_CFG_SEW_READINGS_LATEST_PAYLOAD_SIZE 			256
 #define LWOBJ_CFG_SEW_EVENT_LATEST_PAYLOAD_SIZE 			256
 #define LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE					(96* 10)
+#define LWOBJ_CFG_LWOBJ_RECORD_COUNT						8
 
 typedef enum
 {
@@ -83,7 +85,13 @@ typedef union
 	uint8_t b;
 	const char *l;
 	void (*e)(void *, ...);
-}LWOBJ_ValueType_t;
+}LWOBJ_Value_Type_t;
+
+typedef enum
+{
+	LWOBJ_VALUE_OPAQUE_TYPE_SEW_READING= 1,
+	LWOBJ_VALUE_OPAQUE_TYPE_SEW_EVENT= 2,
+}LWOBJ_Value_Opaque_Type_t;
 
 typedef struct
 {
@@ -98,7 +106,8 @@ typedef struct
 	LWOBJ_Resource_Attr_t attr;
 	bool observe;
 	bool notify;
-	LWOBJ_ValueType_t value;
+	LWOBJ_Value_Type_t value;
+	LWOBJ_Value_Opaque_Type_t opaqueType;/*we need this information to translate log into opaque*/
 }LWOBJ_Resource_t;
 
 typedef enum
@@ -151,6 +160,14 @@ typedef struct
 
 typedef struct
 {
+	uint16_t type;
+	uint32_t timestamp;
+	bool state;
+	float value;
+}LWOBJ_Record_t;
+
+typedef struct
+{
 	//LWOBJ_Obj_Name_t name;/*we use this to map the object to its attribute and resources*/
 	LWOBJ_Type_t type;
 	uint16_t id;
@@ -165,6 +182,11 @@ typedef struct
 	uint32_t maxEventTimestamp;
 	cbor_stream_t cborStream;
 	uint8_t buffer[LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE];
+
+	struct{
+		QUEUE_FIFO_t queue;
+		LWOBJ_Record_t records[LWOBJ_CFG_LWOBJ_RECORD_COUNT];
+	}log;
 }LWOBJ_Obj_t;
 
 //typedef struct
@@ -233,8 +255,8 @@ typedef struct
 //	LWOBJ_MAX
 //};
 
-LWOBJ_ValueType_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId);
+LWOBJ_Value_Type_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId);
 void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj);
-LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId);
+LWOBJ_Value_Type_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId);
 
 #endif /* NBIOT_LWM2M_LWOBJECT_H_ */

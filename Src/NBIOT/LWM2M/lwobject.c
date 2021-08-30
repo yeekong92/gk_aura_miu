@@ -113,7 +113,7 @@ uint16_t LWOBJ_Obj_GetId(LWOBJ_Obj_Name_t _objName)
 
 }
 
-LWOBJ_ValueType_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId)
+LWOBJ_Value_Type_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId)
 {
 	switch(_objType)
 	{
@@ -182,13 +182,8 @@ void LWOBJ_Init(void)
 
 			case LWOBJ_TYPE_SEW_EVENT:
 				{
-					uint8_t *_buffer= config.nbiot.lwm2m.lwObj[i].buffer;
-					uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
-
-					_buffer[0]= 2;//First character of the payload buffer is a binary constant value of 2(Represents OMA-LwM2M CBOR format)
-					_buffer++;
-					_size--;
-					cbor_init(&(config.nbiot.lwm2m.lwObj[i].cborStream), _buffer, _size);
+					QUEUE_FIFO_Init(&(config.nbiot.lwm2m.lwObj[i].log.queue), (uint8_t *)(config.nbiot.lwm2m.lwObj[i].log.records),
+							sizeof(LWOBJ_Record_t), LWOBJ_CFG_LWOBJ_RECORD_COUNT);
 				}
 				break;
 
@@ -309,6 +304,7 @@ void *LWOBJ_GetResourc(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId)
 
 void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 {
+	static float _vlll= 20.0;
 	float _physicalResource= LWOBJ_SEW_EVENT_GetPhysicalResourceValue(pLwObj->id);
 	uint32_t *_type= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6011);
 	uint8_t *_realtime= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6012);
@@ -350,15 +346,29 @@ void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 		_currState= 0;
 	}
 
+	if(_vlll!= 28)
+	{
+		_vlll++;
+		_physicalResource= _vlll;
+		_prevState= !_currState;
+	}
+
 	if(_currState!= _prevState)
 	{
+		/*reset event count when "max event allowed in a period" timer elapsed*/
 		if((time(NULL)- pLwObj->maxEventTimestamp)> *_maxPeriod)
 		{
 			pLwObj->maxEventTimestamp= time(NULL);
 			pLwObj->eventCount= 0;
 		}
+		else if(0== *_maxCount)
+		{
+			pLwObj->eventCount= 0;
+		}
 
-		if((0!= *_maxCount)&& (pLwObj->eventCount< *_maxCount))
+		if((0== *_maxCount)
+			||((0!= *_maxCount)&& (pLwObj->eventCount< *_maxCount))
+		)
 		{
 			(pLwObj->eventCount)++;
 			*_state= _currState;
@@ -374,8 +384,11 @@ void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 				pLwObj->notify= true;/*global object notify*/
 			}
 
-			/*construct payload*/
-			/*
+			/*append log*/
+			LWOBJ_Record_t record = {2, time(NULL), _currState, _physicalResource};
+			QUEUE_FIFO_Push(&(pLwObj->log.queue), (void *)&record);
+
+			/*construct payload
 
 			event_and_alarm_base_Latest_Payload_get_for_object_instance
 				-event_and_alarm_base_Latest_Payload_get
@@ -390,8 +403,7 @@ void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 	}
 }
 
-
-LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId)
+LWOBJ_Value_Type_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId)
 {
 	switch(pLwObj->type)
 	{

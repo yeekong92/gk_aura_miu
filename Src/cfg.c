@@ -287,7 +287,7 @@ Config_t config= {
 						{{6026, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= NULL},
 						{{6027, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= NULL},
 						{{6028, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						{{6029, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.e= NULL},
+						{{6029, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.e= NULL, .opaqueType= LWOBJ_VALUE_OPAQUE_TYPE_SEW_READING},
 				}
 		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_HIGHTEMPERATUREALARAM]= {
@@ -311,7 +311,7 @@ Config_t config= {
 						{{6022, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},/*alarm clear*/
 						{{6023, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 0},/*auto clear after delivery*/
 						{{6024, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 100},/*event code*/
-						{{6025, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
+						{{6025, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL, .opaqueType= LWOBJ_VALUE_OPAQUE_TYPE_SEW_EVENT},
 				}
 		},
 
@@ -716,6 +716,9 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->log.device.startMarker.second= 0xFF;
 	_cfg->log.device.tickType= Hour;
 	_cfg->log.device.tickSize= 1;
+
+
+	_cfg->nbiot.lwm2m.lifetime= 120;
 
 //	{
 //		memcpy(_cfg->nbiot.gkcoap.server1IP, "223.25.247.73", 14);
