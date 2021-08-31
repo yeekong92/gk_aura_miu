@@ -58,6 +58,11 @@ typedef enum
 	BC66LINK_STATE_DISABLE,
 	BC66LINK_STATE_DISABLE_POWER,
 	BC66LINK_STATE_CHECK_ENABLE,
+	BC66LINK_STATE_PRE_TEST_MODE,
+	BC66LINK_STATE_ENTER_TEST_MODE,
+	BC66LINK_STATE_START_TEST_MODE,
+	BC66LINK_STATE_CHECK_TEST_MODE,
+	BC66LINK_STATE_EXIT_TEST_MODE,
 	BC66LINK_STATE_MAX
 } BC66LINK_State_t;
 
@@ -230,6 +235,16 @@ typedef struct
 		void (*ExecuteRequest)(void *);
 		void (*ObserveRequest)(void *);
 	}lwm2mCallback;
+
+	struct
+	{
+		bool enable;
+		bool ongoing;
+		uint32_t channel;
+		uint8_t dBm;
+		uint32_t currChannel;
+		uint8_t currDBm;
+	}testMode;
 
 	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
@@ -604,6 +619,7 @@ bool BC66LINK_IsInBackOff(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_Reset(void);
 void BC66LINK_CancelTransaction(void);
+void BC66LINK_TestMode(bool _enable, uint32_t _channel, uint8_t _dbm);
 void BC66LINK_Task(void);
 void BC66LINK_ProcessRequest(void);
 void BC66LINK_LWM2M_Register(void *_param);

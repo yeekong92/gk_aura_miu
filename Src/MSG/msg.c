@@ -589,10 +589,16 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 			case INFO_RTC_PARAM_TAG:
 				if(8== _tlv.len)
 				{
+					uint32_t _timestamp= MGT_GetTick();
+
 					RTC_DateTime_Update(UTILI_BinToBCD(_tlv.value[0]), /*weekday*/
 										UTILI_BinToBCD(_tlv.value[1]), UTILI_BinToBCD(_tlv.value[2]), UTILI_BinToBCD(_tlv.value[3]),/*ddMMyy*/
 										UTILI_BinToBCD(_tlv.value[4]), UTILI_BinToBCD(_tlv.value[5]), UTILI_BinToBCD(_tlv.value[6]));/*hhmmss*/
 					config.system.utc= _tlv.value[7];
+
+					uint32_t _timestamp2= MGT_GetTick();
+					uint32_t _timestamp3= _timestamp2-_timestamp;
+					DBG_Print("Time to update RTC: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 				}
 				else
 				{
@@ -698,6 +704,30 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				config.nbiot.fwUModeActive= false;
 				CFG_Store(&config);
 				MGT_RequestReboot(false);
+				break;
+			case EXT_TAG_NBIOT_TESTMODE:
+				if(7== _tlv.len)
+				{
+					if(0== _tlv.value[0])/*read*/
+					{
+						_status= ERROR;
+					}
+					else if(1== _tlv.value[0])/*write*/
+					{
+						uint32_t _channel;
+
+						memcpy(&_channel, &_tlv.value[2], 4);
+						BC66LINK_TestMode(_tlv.value[1], _channel, _tlv.value[6]);
+					}
+					else
+					{
+						_status= ERROR;
+					}
+				}
+				else
+				{
+					_status= ERROR;
+				}
 				break;
 			case EXT_TAG_CONFIG:
 				if((1== _tlv.len)&& (0== _tlv.value[0]))/*read length command*/

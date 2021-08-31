@@ -68,6 +68,8 @@ typedef enum
 {
 	LWOBJ_RESOURCE_TYPE_STRING= 1,
 	LWOBJ_RESOURCE_TYPE_OPAQUE= 2,
+	LWOBJ_RESOURCE_TYPE_OPAQUE_SEW_READING= 0x12,/*MSN is variation of opaque type from bc66's*/
+	LWOBJ_RESOURCE_TYPE_OPAQUE_SEW_EVENT= 0x22,/*MSN is variation of opaque type from bc66's*/
 	LWOBJ_RESOURCE_TYPE_INTEGER= 3,
 	LWOBJ_RESOURCE_TYPE_FLOAT= 4,
 	LWOBJ_RESOURCE_TYPE_BOOLEAN= 5,
@@ -87,12 +89,6 @@ typedef union
 	void (*e)(void *, ...);
 }LWOBJ_Value_Type_t;
 
-typedef enum
-{
-	LWOBJ_VALUE_OPAQUE_TYPE_SEW_READING= 1,
-	LWOBJ_VALUE_OPAQUE_TYPE_SEW_EVENT= 2,
-}LWOBJ_Value_Opaque_Type_t;
-
 typedef struct
 {
 	uint16_t id;
@@ -107,7 +103,6 @@ typedef struct
 	bool observe;
 	bool notify;
 	LWOBJ_Value_Type_t value;
-	LWOBJ_Value_Opaque_Type_t opaqueType;/*we need this information to translate log into opaque*/
 }LWOBJ_Resource_t;
 
 typedef enum

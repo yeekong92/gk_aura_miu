@@ -34,81 +34,76 @@ bool LWM2M_IsRegistered(void)
 cbor_stream_t sCborStream;
 uint8_t aCborBuffer[LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE];
 
-void LWM2M_FillValues(LWOBJ_Obj_t _lwObj, LWOBJ_Resource_t *_resource, char *_buffer, uint16_t *_len)
+void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, uint16_t *_len)
 {
-	switch(_resource->attr.type)
+	switch(_lwObj->resource[_resourceNo].attr.type)
 	{
 		case LWOBJ_RESOURCE_TYPE_STRING:
-			sprintf(_buffer, "%s", _resource->value.s);
+			sprintf(_buffer, "%s", _lwObj->resource[_resourceNo].value.s);
 			*_len= strlen(_buffer);
 			break;
 		case LWOBJ_RESOURCE_TYPE_OPAQUE:
-			switch(_resource->opaqueType)
+			sprintf(_buffer, "02", _lwObj->resource[_resourceNo].value.o);
+			*_len= strlen(_buffer)/ 2;
+			break;
+		case LWOBJ_RESOURCE_TYPE_OPAQUE_SEW_READING:
+			sprintf(_buffer, "02", _lwObj->resource[_resourceNo].value.o);
+			*_len= strlen(_buffer)/ 2;
+			break;
+		case LWOBJ_RESOURCE_TYPE_OPAQUE_SEW_EVENT:
 			{
-				case LWOBJ_VALUE_OPAQUE_TYPE_SEW_READING:
-					sprintf(_buffer, "00", _resource->value.o);
-					*_len= strlen(_buffer)/ 2;
-					break;
-				case LWOBJ_VALUE_OPAQUE_TYPE_SEW_EVENT:
-					{
-						cbor_stream_t *cborstream= &sCborStream;
-						uint8_t *cborbuf= aCborBuffer;
-						uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
+				cbor_stream_t *cborstream= &sCborStream;
+				uint8_t *cborbuf= aCborBuffer;
+				uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
 
-						cborbuf[0]= 2;//First character of the payload buffer is a binary constant value of 2(Represents OMA-LwM2M CBOR format)
-						cborbuf++;
-						_size--;
-						cbor_init(&sCborStream, cborbuf, _size);
-						uint16_t _count= _lwObj.log.queue.elementCount;
-						int event_code = 1;
-						int event_type = 2;
-						if(1== _count)
+				cborbuf[0]= 2;//First character of the payload buffer is a binary constant value of 2(Represents OMA-LwM2M CBOR format)
+				cborbuf++;
+				_size--;
+				cbor_init(&sCborStream, cborbuf, _size);
+				uint16_t _count= _lwObj->log.queue.elementCount;
+				int event_code = 1;
+				int event_type = 2;
+				if(1== _count)
+				{
+					LWOBJ_Record_t *_record = (LWOBJ_Record_t *) QUEUE_FIFO_Pop(&(_lwObj->log.queue));
+					/*single header*/
+					cbor_serialize_array(cborstream, 4);
+					cbor_serialize_int(cborstream, event_code);
+					cbor_serialize_int(cborstream, event_type);
+					cbor_serialize_int64_t(cborstream, _record->timestamp);
+					cbor_serialize_int(cborstream, _record->state);
+				}
+				else if(1< _count)
+				{
+					/*array header*/
+					  cbor_serialize_array(cborstream, 3);
+					  cbor_serialize_int(cborstream, event_code);
+					  cbor_serialize_int(cborstream, event_type);
+					  cbor_serialize_array(cborstream, _count);// Opening Definite Array of State Change Logs
+
+						for(int i= 0; i< _count; i++)
 						{
-							LWOBJ_Record_t *_record = (LWOBJ_Record_t *) QUEUE_FIFO_Pop(&(_lwObj.log.queue));
-							/*single header*/
-							cbor_serialize_array(cborstream, 4);
-							cbor_serialize_int(cborstream, event_code);
-							cbor_serialize_int(cborstream, event_type);
+							LWOBJ_Record_t *_record = (LWOBJ_Record_t *) QUEUE_FIFO_Pop(&(_lwObj->log.queue));
+							cbor_serialize_array(cborstream, 3);
 							cbor_serialize_int64_t(cborstream, _record->timestamp);
 							cbor_serialize_int(cborstream, _record->state);
+							cbor_serialize_int(cborstream, (uint16_t) _record->value);
 						}
-						else if(1< _count)
-						{
-							/*array header*/
-							  cbor_serialize_array(cborstream, 3);
-							  cbor_serialize_int(cborstream, event_code);
-							  cbor_serialize_int(cborstream, event_type);
-							  cbor_serialize_array(cborstream, _count);// Opening Definite Array of State Change Logs
-
-								for(int i= 0; i< _count; i++)
-								{
-									LWOBJ_Record_t *_record = (LWOBJ_Record_t *) QUEUE_FIFO_Pop(&(_lwObj.log.queue));
-									cbor_serialize_array(cborstream, 3);
-									cbor_serialize_int64_t(cborstream, _record->timestamp);
-									cbor_serialize_int(cborstream, _record->state);
-									cbor_serialize_int(cborstream, (uint16_t) _record->value);
-								}
-						}
-						UTILI_BytesToHexString(aCborBuffer, cborstream->pos+ 1/*we set offset zero to 0x02*/, _buffer);
-						*_len=  cborstream->pos+ 1;
-					}
-					break;
-				default:
-					sprintf(_buffer, "00", _resource->value.o);
-					*_len= strlen(_buffer)/ 2;
-					break;
+				}
+				UTILI_BytesToHexString(aCborBuffer, cborstream->pos+ 1/*we set offset zero to 0x02*/, _buffer);
+				*_len=  cborstream->pos+ 1;
 			}
 			break;
 		case LWOBJ_RESOURCE_TYPE_BOOLEAN:
-			sprintf(_buffer, "%d", _resource->value.b);
+			sprintf(_buffer, "%d", _lwObj->resource[_resourceNo].value.b);
 			*_len= strlen(_buffer);
 			break;
 		case LWOBJ_RESOURCE_TYPE_INTEGER:
-			sprintf(_buffer, "%d", _resource->value.i);
+			sprintf(_buffer, "%d", _lwObj->resource[_resourceNo].value.i);
 			*_len= strlen(_buffer);
 			break;
 		case LWOBJ_RESOURCE_TYPE_FLOAT:
-			sprintf(_buffer, "%f", _resource->value.f);
+			sprintf(_buffer, "%f", _lwObj->resource[_resourceNo].value.f);
 			*_len= strlen(_buffer);
 			break;
 		case LWOBJ_RESOURCE_TYPE_OBJLINK:
@@ -213,8 +208,8 @@ process_read_request_restart:
 						else
 						{
 							eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CONTENT;
-							eBc66Trx.lwm2m.ReadResponse.valueType= (BC66LINK_LWM2M_Value_Type_t)config.nbiot.lwm2m.lwObj[i].resource[j].attr.type;
-							LWM2M_FillValues(config.nbiot.lwm2m.lwObj[i], &(config.nbiot.lwm2m.lwObj[i].resource[j]), (char *) pucValueBuffer, &(eBc66Trx.lwm2m.ReadResponse.len));
+							eBc66Trx.lwm2m.ReadResponse.valueType= (BC66LINK_LWM2M_Value_Type_t)(0x0F& config.nbiot.lwm2m.lwObj[i].resource[j].attr.type);
+							LWM2M_FillValues(&config.nbiot.lwm2m.lwObj[i], j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.ReadResponse.len));
 						}
 
 						break;
@@ -276,9 +271,9 @@ process_observe_request_restart:
 						else
 						{
 							eBc66Trx.lwm2m.ObserveResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CONTENT;
-							eBc66Trx.lwm2m.ObserveResponse.valueType= (BC66LINK_LWM2M_Value_Type_t)config.nbiot.lwm2m.lwObj[i].resource[j].attr.type;
+							eBc66Trx.lwm2m.ObserveResponse.valueType= (BC66LINK_LWM2M_Value_Type_t)(0x0F& config.nbiot.lwm2m.lwObj[i].resource[j].attr.type);
 							config.nbiot.lwm2m.lwObj[i].resource[j].observe= (0== eRequest.flag)? true: false;
-							LWM2M_FillValues(config.nbiot.lwm2m.lwObj[i], &(config.nbiot.lwm2m.lwObj[i].resource[j]), (char *) pucValueBuffer, &(eBc66Trx.lwm2m.ObserveResponse.len));
+							LWM2M_FillValues(&config.nbiot.lwm2m.lwObj[i], j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.ObserveResponse.len));
 						}
 
 						break;
@@ -342,7 +337,7 @@ void LWM2M_ProcessNotify(void)
 				eBc66Trx.lwm2m.Notify.objectId= config.nbiot.lwm2m.lwObj[_i].id;
 				eBc66Trx.lwm2m.Notify.instanceId= config.nbiot.lwm2m.lwObj[_i].instance;
 				eBc66Trx.lwm2m.Notify.resourceId= config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.id;
-				eBc66Trx.lwm2m.Notify.valueType= config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.type;
+				eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_LWM2M_Value_Type_t)(0x0F& config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.type);
 				eBc66Trx.lwm2m.Notify.value= (char *)pucValueBuffer;
 				eBc66Trx.lwm2m.Notify.index= 0;
 				eBc66Trx.lwm2m.Notify.ack= 1;
@@ -351,8 +346,8 @@ void LWM2M_ProcessNotify(void)
 
 				if(eRequest.resourceIds[eRequest.resourceIndex]== config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.id)
 				{
-					eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_LWM2M_Value_Type_t)config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.type;
-					LWM2M_FillValues(config.nbiot.lwm2m.lwObj[_i], &(config.nbiot.lwm2m.lwObj[_i].resource[_j]), (char *) pucValueBuffer, &(eBc66Trx.lwm2m.Notify.len));
+					eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_LWM2M_Value_Type_t)(0x0F& config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.type);
+					LWM2M_FillValues(&config.nbiot.lwm2m.lwObj[_i], _j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.Notify.len));
 				}
 
 				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
@@ -385,7 +380,7 @@ void LWM2M_Task(void)
 	static uint8_t _ipsoObjAddedCount= 0;
 	static uint8_t _lwObjAddedCount= 0;
 
-	LWOBJ_Task();
+	//LWOBJ_Task();
 
 	BC66LINK_Task();
 

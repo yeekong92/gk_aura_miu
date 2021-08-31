@@ -304,7 +304,6 @@ void *LWOBJ_GetResourc(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId)
 
 void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 {
-	static float _vlll= 20.0;
 	float _physicalResource= LWOBJ_SEW_EVENT_GetPhysicalResourceValue(pLwObj->id);
 	uint32_t *_type= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6011);
 	uint8_t *_realtime= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6012);
@@ -346,13 +345,6 @@ void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 		_currState= 0;
 	}
 
-	if(_vlll!= 28)
-	{
-		_vlll++;
-		_physicalResource= _vlll;
-		_prevState= !_currState;
-	}
-
 	if(_currState!= _prevState)
 	{
 		/*reset event count when "max event allowed in a period" timer elapsed*/
@@ -385,20 +377,8 @@ void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 			}
 
 			/*append log*/
-			LWOBJ_Record_t record = {2, time(NULL), _currState, _physicalResource};
-			QUEUE_FIFO_Push(&(pLwObj->log.queue), (void *)&record);
-
-			/*construct payload
-
-			event_and_alarm_base_Latest_Payload_get_for_object_instance
-				-event_and_alarm_base_Latest_Payload_get
-					-event_and_alarm_base_logger_generate_payload
-						<generate payload if logger not empty>
-						-event_and_alarm_base_payload_head
-						-event_and_alarm_base_payload_alarm_current_state_generate
-						-event_and_alarm_base_payload_footer
-						<else reset logger>
-			*/
+			LWOBJ_Record_t _record = {2, time(NULL), _currState, _physicalResource};
+			QUEUE_FIFO_Push(&(pLwObj->log.queue), (void *)&_record);
 		}
 	}
 }

@@ -167,6 +167,9 @@ void BC66LINK_StatusInit(void)
 	sBC66Link.status.bResetExpected= false;/*we use this to rule out unintended bc66 reset*/
 	sBC66Link.status.isConnected= false;
 	sBC66Link.status.inPSM= false;
+
+	sBC66Link.testMode.enable= false;
+	sBC66Link.testMode.ongoing= false;
 //	sBC66Link.status.ufotas01Received= false;
 //	sBC66Link.status.isWaitingForUfotas01= false;
 //	sBC66Link.status.cgpaddrCnt= 0;
@@ -311,6 +314,13 @@ void BC66LINK_CancelTransaction(void)
     }
 }
 
+void BC66LINK_TestMode(bool _enable, uint32_t _channel, uint8_t _dbm)
+{
+	sBC66Link.testMode.enable= _enable;
+	sBC66Link.testMode.channel= _channel;
+	sBC66Link.testMode.dBm= _dbm;
+}
+
 void BC66LINK_Task(void)
 {
 	static uint32_t _baudrateToSet= BC66LINK_CFG_DFT_BAUDRATE;
@@ -322,6 +332,12 @@ void BC66LINK_Task(void)
 	if(BC66PHY_STATUS_BUSY== BC66PHY_GetJobStatus())
 	{
 		return;
+	}
+
+	if((true== sBC66Link.testMode.enable)&& (false== sBC66Link.testMode.ongoing))
+	{
+		sBC66Link.testMode.ongoing= true;
+		sBC66Link.state= BC66LINK_STATE_PRE_TEST_MODE;
 	}
 
 	switch(sBC66Link.state)
@@ -730,6 +746,49 @@ void BC66LINK_Task(void)
 				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 				sBC66Link.state= BC66LINK_STATE_RESET;
 			}
+			break;
+
+		case BC66LINK_STATE_PRE_TEST_MODE:
+			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 5, 2);/*set minimum functionality*/
+			sBC66Link.state= BC66LINK_STATE_ENTER_TEST_MODE;
+			break;
+
+		case BC66LINK_STATE_ENTER_TEST_MODE:
+			BC66PHY_TxRxJob("AT*MCALDEV=1\r\n", 1, rx_OK, 5, 2);/*enter caldev mode*/
+			sBC66Link.state= BC66LINK_STATE_START_TEST_MODE;
+			break;
+
+		case BC66LINK_STATE_START_TEST_MODE:
+			{
+				uint8_t _tempBuf1[9];
+				uint8_t _tempBuf2[3];
+				UTILI_BytesToHexString((uint8_t*)&(sBC66Link.testMode.channel), 4, _tempBuf1);
+				UTILI_BytesToHexString((uint8_t*)&(sBC66Link.testMode.dBm), 1, _tempBuf2);
+				sprintf((char *)pucBuffer, "AT*MCAL=\"NRF\",0,21,8,\"L%s000000%s\"\r\n", _tempBuf1, _tempBuf2);/*open single tone power*/
+				BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+				sBC66Link.testMode.currChannel= sBC66Link.testMode.channel;
+				sBC66Link.testMode.currDBm= sBC66Link.testMode.dBm;
+				sBC66Link.state= BC66LINK_STATE_CHECK_TEST_MODE;
+			}
+			break;
+
+		case BC66LINK_STATE_CHECK_TEST_MODE:
+			if(false== sBC66Link.testMode.enable)
+			{
+				BC66PHY_TxRxJob("AT*MCAL=\"NRF\",0,1,1,\"L00\"\r\n", 1, rx_OK, 5, 2);/*stop single tone power*/
+				sBC66Link.testMode.ongoing= false;
+				sBC66Link.state= BC66LINK_STATE_EXIT_TEST_MODE;
+			}
+			else if((sBC66Link.testMode.currChannel!= sBC66Link.testMode.channel)|| (sBC66Link.testMode.currDBm!= sBC66Link.testMode.dBm))
+			{
+				BC66PHY_TxRxJob("AT*MCAL=\"NRF\",0,1,1,\"L00\"\r\n", 1, rx_OK, 5, 2);/*stop single tone power*/
+				sBC66Link.state= BC66LINK_STATE_START_TEST_MODE;
+			}
+			break;
+
+		case BC66LINK_STATE_EXIT_TEST_MODE:
+			BC66PHY_TxRxJob("AT*MCALDEV=0\r\n", 1, rx_OK, 5, 2);/*exit caldev mode*/
+			sBC66Link.state= BC66LINK_STATE_RESET;
 			break;
 
 		default:
