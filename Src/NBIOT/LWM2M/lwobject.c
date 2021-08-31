@@ -302,6 +302,103 @@ void *LWOBJ_GetResourc(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId)
 	return (void *)&vDummy;
 }
 
+void LWOBJ_SEW_READING_Task(LWOBJ_Obj_t *pLwObj)
+{
+	float _physicalResource= LWOBJ_SEW_EVENT_GetPhysicalResourceValue(pLwObj->id);
+	uint32_t *_period= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6000);
+	uint32_t *_startOffset= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6001);
+	uint8_t **_utcOffset= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6002);
+	uint32_t _collectionStartTime= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6003);
+	uint32_t _oldestRecorded= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6004);
+	uint32_t _lastDelivered= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6005);
+	uint32_t _latestRecorded= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6006);
+	bool _midnightAligned= (bool *)LWOBJ_GetResourceValueReference(pLwObj, 6007);
+	///interval historical read 6008 (exe)
+	///interval historical read payload 6009 (opaque)
+	///interval change configuration 6010 (exe)
+	///start 6026 (exe)
+	///stop 6027 (exe)
+	uint32_t _status= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6028);
+	///latest payload 6029 (opaque)
+
+
+
+
+	bool _stateIsObserved= LWOBJ_GetResource(pLwObj, 6013)->observe;
+	bool *_stateNotify= &(LWOBJ_GetResource(pLwObj, 6013)->notify);
+	float *_setThreshold= (float *)LWOBJ_GetResourceValueReference(pLwObj, 6014);
+	uint32_t *_setOperator= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6015);
+	float *_clearThreshold= (float *)LWOBJ_GetResourceValueReference(pLwObj, 6016);
+	uint32_t *_clearOperator= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6017);
+	uint32_t *_maxCount= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6018);
+	uint32_t *_maxPeriod= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6019);
+	uint32_t *_latestDelivered= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6020);
+	uint32_t *_latestRecorded= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6021);
+	bool _latestRecordedIsObserved= LWOBJ_GetResource(pLwObj, 6021)->observe;
+	//void (*Clear)(void)= (float *)LWOBJ_GetResourceValueReference(pLwObj, 6022);
+	uint8_t *_autoClear= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6023);
+	uint8_t *_eventCode= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6024);
+	bool _eventCodeIsObserved= LWOBJ_GetResource(pLwObj, 6024)->observe;
+	//uint8_t latestPayload[LWOBJ_CFG_SEW_EVENT_LATEST_PAYLOAD_SIZE]= (float *)LWOBJ_GetResourceValueReference(pLwObj, 6014);
+	uint8_t _prevState= *_state;
+	uint8_t _currState= *_state;
+
+	if((0== *_setOperator)&& (_physicalResource> *_setThreshold))
+	{
+		_currState= 1;
+	}
+	else if((1== *_setOperator)&& (_physicalResource< *_setThreshold))
+	{
+		_currState= 1;
+	}
+
+	if((0== *_clearOperator)&& (_physicalResource>= *_clearThreshold))
+	{
+		_currState= 0;
+	}
+	else if((1== *_clearOperator)&& (_physicalResource<= *_clearThreshold))
+	{
+		_currState= 0;
+	}
+
+	if(_currState!= _prevState)
+	{
+		/*reset event count when "max event allowed in a period" timer elapsed*/
+		if((time(NULL)- pLwObj->maxEventTimestamp)> *_maxPeriod)
+		{
+			pLwObj->maxEventTimestamp= time(NULL);
+			pLwObj->eventCount= 0;
+		}
+		else if(0== *_maxCount)
+		{
+			pLwObj->eventCount= 0;
+		}
+
+		if((0== *_maxCount)
+			||((0!= *_maxCount)&& (pLwObj->eventCount< *_maxCount))
+		)
+		{
+			(pLwObj->eventCount)++;
+			*_state= _currState;
+			*_latestRecorded= time(NULL);
+
+			if(true== _stateIsObserved)
+			{
+				*_stateNotify= true;
+			}
+
+			if(1== *_realtime)
+			{
+				pLwObj->notify= true;/*global object notify*/
+			}
+
+			/*append log*/
+			LWOBJ_Record_t _record = {2, time(NULL), _currState, _physicalResource};
+			QUEUE_FIFO_Push(&(pLwObj->log.queue), (void *)&_record);
+		}
+	}
+}
+
 void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 {
 	float _physicalResource= LWOBJ_SEW_EVENT_GetPhysicalResourceValue(pLwObj->id);
