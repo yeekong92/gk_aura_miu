@@ -68,8 +68,6 @@ typedef enum
 {
 	LWOBJ_RESOURCE_TYPE_STRING= 1,
 	LWOBJ_RESOURCE_TYPE_OPAQUE= 2,
-	LWOBJ_RESOURCE_TYPE_OPAQUE_SEW_READING= 0x12,/*MSN is variation of opaque type from bc66's*/
-	LWOBJ_RESOURCE_TYPE_OPAQUE_SEW_EVENT= 0x22,/*MSN is variation of opaque type from bc66's*/
 	LWOBJ_RESOURCE_TYPE_INTEGER= 3,
 	LWOBJ_RESOURCE_TYPE_FLOAT= 4,
 	LWOBJ_RESOURCE_TYPE_BOOLEAN= 5,
@@ -155,11 +153,18 @@ typedef struct
 
 typedef struct
 {
+	uint32_t timestamp;
+	uint32_t interval;
+	float value;
+}LWOBJ_Sew_Reading_Record_t;
+
+typedef struct
+{
 	uint16_t type;
 	uint32_t timestamp;
 	bool state;
 	float value;
-}LWOBJ_Record_t;
+}LWOBJ_Sew_Event_Record_t;
 
 typedef struct
 {
@@ -172,15 +177,21 @@ typedef struct
 	LWOBJ_Resource_t resource[LWOBJ_CFG_MAX_RESOURCE_COUNT];/*for bc66 max 14 resources*/
 	bool notify;/*this serves as global notify, meaning if this is set, all resource will be notified*/
 
+	/*TODO: below fields are specifically for sewc reading object housekeeping. Do a union separation if needed*/
+	bool state;
+
+
 	/*TODO: below fields are specifically for sewc alarm object housekeeping. Do a union separation if needed*/
 	uint32_t eventCount;
 	uint32_t maxEventTimestamp;
-	cbor_stream_t cborStream;
-	uint8_t buffer[LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE];
 
 	struct{
 		QUEUE_FIFO_t queue;
-		LWOBJ_Record_t records[LWOBJ_CFG_LWOBJ_RECORD_COUNT];
+		union
+		{
+			LWOBJ_Sew_Reading_Record_t sewReadings[LWOBJ_CFG_LWOBJ_RECORD_COUNT];
+			LWOBJ_Sew_Event_Record_t sewEvents[LWOBJ_CFG_LWOBJ_RECORD_COUNT];
+		};
 	}log;
 }LWOBJ_Obj_t;
 
