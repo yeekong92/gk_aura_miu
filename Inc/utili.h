@@ -69,5 +69,6 @@ uint32_t UTILI_sTimDiffFromNow(uint32_t t0);
 bool UTILI_sIsTimeout(uint32_t _from, uint32_t _period);
 uint32_t UTILI_dayTimeStamp(void);
 uint16_t UTILI_minutesSinceMonthBegin(void);
+uint32_t UTILI_secondsSinceMidnight(void);
 
 #endif /* UTILI_H_ */

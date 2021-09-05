@@ -609,45 +609,12 @@ uint16_t UTILI_minutesSinceMonthBegin(void)
 	return _min + _hour*60 + _day*60*24;
 }
 
-//void UTILI_Queue_Push(void *_data, uint16_t _dataLen, void *_queue, uint16_t *_head, uint16_t *_tail, uint16_t _max)
-//{
-//	memcpy((uint8_t *)_queue+ (_dataLen* *_head), (uint8_t *)_data, _dataLen);
-//	*_head= (*_head+ 1)% _max;
-//	if(*_head== *_tail)/*overlapped*/
-//	{
-//		*_tail= (*_tail+ 1)% _max;
-//	}
-//}
-//
-//void *UTILI_Queue_Pop(uint16_t _dataLen, void *_queue, uint16_t *_head, uint16_t *_tail, uint16_t _max)
-//{
-//	void *_data;
-//
-//	if(*_head!= *_tail)
-//	{
-//		_data= (uint8_t *)_queue+ (_dataLen* *_tail);
-//		*_tail= (*_tail+ 1)% _max;
-//	}
-//	else
-//	{
-//		_data= NULL;
-//	}
-//
-//	return _data;
-//}
-//
-//uint16_t UTILI_Queue_GetCount(uint16_t _head, uint16_t _tail, uint16_t _max)
-//{
-//	if(_head> _tail)
-//	{
-//		return _head- _tail;
-//	}
-//	else if(_head< _tail)
-//	{
-//		return (_max- _tail)+ _head;
-//	}
-//	else
-//	{
-//		return 0;
-//	}
-//}
+uint32_t UTILI_secondsSinceMidnight(void)
+{
+	time_t _now= time(NULL);
+	struct tm _midnight= *(localtime(&_now));
+
+	_midnight.tm_hour= _midnight.tm_min= _midnight.tm_sec= 0;
+
+	return (uint32_t) difftime(mktime(&_midnight), _now);
+}
