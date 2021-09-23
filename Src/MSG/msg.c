@@ -685,7 +685,7 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				/*temp for board testing*/
 				_respTlv.value[_respTlv.len++]= GKCOAP_Register_Completed();//LWM2M_IsRegistered();
 				_respTlv.value[_respTlv.len++]= sBC66Link.state;
-				memcpy(_respTlv.value+ _respTlv.len, sBC66Link.BC66Info, strlen(sBC66Link.BC66Info));_respTlv.len+= strlen(sBC66Link.BC66Info);
+				memcpy(_respTlv.value+ _respTlv.len, sBC66Link.BC66Version, strlen(sBC66Link.BC66Version));_respTlv.len+= strlen(sBC66Link.BC66Version);
 				_respTlv.value[_respTlv.len++]= 0;
 				memcpy(_respTlv.value+ _respTlv.len, config.info.imei, strlen(config.info.imei));_respTlv.len+= strlen(config.info.imei);
 				_respTlv.value[_respTlv.len++]= 0;

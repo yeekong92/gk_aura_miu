@@ -73,6 +73,7 @@ const char *socketRx_OK[]= 		{"0,0", "OK"};
 //const char *rx_NUESTATS[]= 		{"NUESTATS: \"CELL\"", "OK"};
 const char *rx_CIMI[]= 			{NULL, "OK"};
 const char *rx_CGMR[]= 			{NULL, "OK"};
+const char *rx_QGMR[]= 			{NULL, "OK"};
 
 static void BC66LINK_SetTimeout(uint32_t _miliseconds)
 {
@@ -460,12 +461,12 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_ENABLE_ERROR_REPORTING:
-			BC66PHY_TxRxJob("AT+CMEE=2\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
-			sBC66Link.state= BC66LINK_STATE_GET_PRODUCT_INFO;
+			BC66PHY_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values(1= numeric, 2= verbose)*/
+			sBC66Link.state= BC66LINK_STATE_GET_PRODUCT_VERSION;
 			break;
 
-		case BC66LINK_STATE_GET_PRODUCT_INFO:
-			BC66PHY_TxRxJob2("ATI\r\n", 4, rx_ATI, 5, 2, (char *)sBC66Link.BC66Info);/*Display Product Identification Information*/
+		case BC66LINK_STATE_GET_PRODUCT_VERSION:
+			BC66PHY_TxRxJob2("AT+QGMR\r\n", 2, rx_QGMR, 5, 2, (char *)sBC66Link.BC66Version);/*Display Product Identification Information*/
 			sBC66Link.state= BC66LINK_STATE_GET_PRODUCT_SNO;
 			break;
 
@@ -511,7 +512,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_ENABLE_ERROR_REPORTING_2:
-			BC66PHY_TxRxJob("AT+CMEE=2\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values*/
+			BC66PHY_TxRxJob("AT+CMEE=1\r\n", 1, rx_OK, 5, 2);/*enable +CMEE URC and use numeric values(1= numeric, 2= verbose)*/
 			sBC66Link.state= BC66LINK_STATE_SET_NETWORK_LED;
 			break;
 
@@ -611,18 +612,32 @@ void BC66LINK_Task(void)
 
 		case BC66LINK_STATE_CHECK_SIM_READY:
 			BC66PHY_TxRxJob("AT+CPIN?\r\n", 1, rx_OK, 5, 2);
-			sBC66Link.state= BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING;
+			sBC66Link.state= BC66LINK_STATE_GET_CCID;
+			break;
+
+		case BC66LINK_STATE_GET_CCID:
+			if((true== sBC66Link.status.cmeErrorReceived)&&
+					((10== sBC66Link.status.cmeErrorType)/*USIM not inserted*/
+					||(13== sBC66Link.status.cmeErrorType)/*USIM failure*/
+					||(14== sBC66Link.status.cmeErrorType)/*USIM busy*/
+					||(14== sBC66Link.status.cmeErrorType))/*USIM memory full*/
+			)
+			{
+				/*disable nbiot*/
+				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				sBC66Link.state= BC66LINK_STATE_DISABLE;
+			}
+			else
+			{
+				BC66PHY_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
+				sBC66Link.state= BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING;
+			}
 			break;
 
 		case BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING:/*failed on new bc66 firmware*/
 //			BC66PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
 //			sBC66Link.state= BC66LINK_STATE_GET_CCID;
 //			break;
-
-		case BC66LINK_STATE_GET_CCID:
-			BC66PHY_TxRxJob("AT+QCCID\r\n", 1, rx_OK, 10, 2);
-			sBC66Link.state= BC66LINK_STATE_GET_IMSI;
-			break;
 
 		case BC66LINK_STATE_GET_IMSI:
 			BC66PHY_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.info.imsi);
@@ -729,8 +744,7 @@ void BC66LINK_Task(void)
 			BC66LINK_SetTimeout(config.nbiot.restartDelay_ms);
 
 			BC66PHY_TxRxJob("AT+QPOWD=0\r\n", 1, rx_OK, 1, 2);
-			//BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
-			sBC66Link.state= BC66LINK_STATE_CHECK_ENABLE;
+			sBC66Link.state= BC66LINK_STATE_DISABLE_POWER;
 			break;
 
 		case BC66LINK_STATE_DISABLE_POWER:
@@ -738,6 +752,7 @@ void BC66LINK_Task(void)
 			BC66PHY_PowerState(BC66PHY_POWER_DISABLED);
 			BC66PHY_PowerSignalPin(0);
 			BC66PHY_ResetPin(0);
+			sBC66Link.state= BC66LINK_STATE_CHECK_ENABLE;
 			break;
 
 		case BC66LINK_STATE_CHECK_ENABLE:

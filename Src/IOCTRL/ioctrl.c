@@ -304,13 +304,7 @@ void IOCTRL_SIM_Init(void)
 
 bool IOCTRL_SIM_Detected(void)
 {
-	LL_GPIO_SetPinPull(SIM_DT_GPIO_Port, SIM_DT_Pin, LL_GPIO_PULL_UP);
-
-	bool _simDetected= (false== LL_GPIO_IsInputPinSet(SIM_DT_GPIO_Port, SIM_DT_Pin));
-
-	LL_GPIO_SetPinPull(SIM_DT_GPIO_Port, SIM_DT_Pin, LL_GPIO_PULL_NO);/*to save current*/
-
-	return _simDetected;
+	return (false== LL_GPIO_IsInputPinSet(SIM_DT_GPIO_Port, SIM_DT_Pin));
 }
 
 void IOCTRL_Init(void)

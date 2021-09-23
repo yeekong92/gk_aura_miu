@@ -72,10 +72,6 @@ void BC66PHY_PowerState(BC66PHY_Power _state)
 	switch(_state)
 	{
 		case BC66PHY_POWER_DISABLED:
-			IOCTRL_RadioPower_Enable(false);
-			IOCTRL_RadioPowerBypass_Enable(false);/*never set to 1 when RadioPower is off, cos the pin will suck current*/
-			break;
-
 		case BC66PHY_POWER_SLEEP:
 			IOCTRL_RadioPower_Enable(true);
 			IOCTRL_RadioPowerBypass_Enable(true);

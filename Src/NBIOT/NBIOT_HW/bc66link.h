@@ -25,7 +25,7 @@ typedef enum
 	BC66LINK_STATE_DISABLE_ECHO,
 	BC66LINK_STATE_FWU,
 	BC66LINK_STATE_ENABLE_ERROR_REPORTING,
-	BC66LINK_STATE_GET_PRODUCT_INFO,
+	BC66LINK_STATE_GET_PRODUCT_VERSION,
 	BC66LINK_STATE_GET_PRODUCT_SNO,
 	BC66LINK_STATE_SET_MIN_FUNCT,
 	BC66LINK_STATE_SET_APN,
@@ -246,7 +246,7 @@ typedef struct
 		uint8_t currDBm;
 	}testMode;
 
-	uint8_t BC66Info[32];/*12+ 1 null, add some buffer just in case*/
+	uint8_t BC66Version[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
 
 typedef enum
