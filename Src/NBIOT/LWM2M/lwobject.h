@@ -178,7 +178,7 @@ typedef struct
 	bool notify;/*this serves as global notify, meaning if this is set, all resource will be notified*/
 
 	/*TODO: below fields are specifically for sewc reading object housekeeping. Do a union separation if needed*/
-	bool state;
+	uint8_t state;
 
 
 	/*TODO: below fields are specifically for sewc alarm object housekeeping. Do a union separation if needed*/

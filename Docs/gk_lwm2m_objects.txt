@@ -1,0 +1,47 @@
+PERIODIC ACTIVITY
+- Periodic Activity object provides generic interface to set up periodic activity like hourly sensor reading and load activation.
+- The Periodic Activity object provides generic interface to set up periodic activity on device. The object allows customization of the activity's start/stop time and its frequency up to millisecond precision. Activity's data can also be recorded and queried by server. This flexible object is suitable for periodic sensor recording(i.e. water meter reading), output activation(i.e. street lights) or device status logging.
+
+	- ActivityName
+		- RW
+		- String	
+	- ActivityStartMask 
+		- RW
+		- String (FF and BCD )
+		- DD:MM:YY:HH:mm:ss
+	- ActivityStopMask 
+		- RW
+		- String (FF and BCD )
+		- DD:MM:YY:HH:mm:ss
+	- ActivityAlertMask 
+		- RW
+		- String (FF and BCD )
+		- DD:MM:YY:HH:mm:ss
+	- ActivityOption
+		- RW
+		- String
+	- ActivityRecordIndex
+		- RW
+		- Integer
+	- ActivityRecordLastIndex
+		- RW
+		- Integer
+	- ActivityRecordCurrentIndex
+		- RW
+		- Integer
+	- ActivityRecord
+		- R 
+		- Opaque
+	- ActivityStatus
+		- R (observable)
+		- Integer
+			- Idle		
+			- Runnig
+			- Alert
+	- Start
+		- E
+	- Stop
+		- E
+		
+	
+		

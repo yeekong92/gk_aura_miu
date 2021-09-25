@@ -136,7 +136,7 @@ void MGT_Task(void)
 			MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
 		}
 
-		//MGTPWR_EnterStopMode2();
+		MGTPWR_EnterStopMode2();
 		if(NULL!= MGTCLK_InitWakeupClock)
 		{
 			MGTCLK_InitWakeupClock();

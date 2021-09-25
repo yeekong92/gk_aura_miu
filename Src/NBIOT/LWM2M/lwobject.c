@@ -320,32 +320,27 @@ void LWOBJ_SEW_READING_Task(LWOBJ_Obj_t *pLwObj)
 	///interval change configuration 6010 (exe)
 	///start 6026 (exe)
 	///stop 6027 (exe)
-	uint8_t _status= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6028);/*logstatus: 0b1 running, 0b0 stopped, 0b10 contain valid data, 0b00 no valid data, 0b100 error during data collection, 0b000 no error.*/
+	uint32_t *_status= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6028);/*logstatus: 0b1 running, 0b0 stopped, 0b10 contain valid data, 0b00 no valid data, 0b100 error during data collection, 0b000 no error.*/
 	///latest payload 6029 (opaque)
 
 	switch(pLwObj->state)
 	{
 		case 0:/*not enabled*/
-			if(true== pLwObj->start)
-			{
-				pLwObj->state= 1;
-				*_status= 0b1;/*running*/
-			}
-			else
-			{
-				break;
-			}
-		case 1:/*enabled but waiting to start*/
+			break;
+		case 1:
+			pLwObj->state= 2;
+			*_status= 0b1;/*running*/
+		case 2:/*enabled but waiting to start*/
 			if(UTILI_secondsSinceMidnight()== *_startOffset)
 			{
-				pLwObj->state= 2;
+				pLwObj->state= 3;
 			}
 			else
 			{
 				break;
 			}
-		case 2:/*started*/
-			*_status!= 0b10;/*contains valid data*/
+		case 3:/*started*/
+			*_status|= 0b10;/*contains valid data*/
 			break;
 		default:
 			break;
@@ -473,6 +468,7 @@ void LWOBJ_Task(void)
 				break;
 
 			case LWOBJ_TYPE_SEW_READING:
+				LWOBJ_SEW_READING_Task(&(config.nbiot.lwm2m.lwObj[i]));
 				break;
 
 			case LWOBJ_TYPE_SEW_EVENT:

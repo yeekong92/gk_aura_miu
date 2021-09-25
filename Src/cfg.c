@@ -273,21 +273,21 @@ Config_t config= {
 				.instance= 0,
 				.resourceCount= 14,
 				{
-						{{6000, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						{{6001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						//{{6002, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.e= NULL},
-						{{6003, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						{{6004, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						{{6005, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						{{6006, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						{{6007, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.e= NULL},
-						{{6008, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= NULL},
-						{{6009, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.e= NULL},
-						{{6010, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= NULL},
-						{{6026, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= NULL},
-						{{6027, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= NULL},
-						{{6028, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						{{6029, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
+						{{6000, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*intvl period*/
+						{{6001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*intvl start offset*/
+						//{{6002, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.e= NULL},/*intvl UTC offset*/
+						{{6003, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*intvl collection start time*/
+						{{6004, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*oldest recorded intvl*/
+						{{6005, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*last delivered intvl*/
+						{{6006, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*latest recorded intvl*/
+						{{6007, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 0},/*intvl delivery midnight aligned*/
+						{{6008, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},/*intvl historical read*/
+						{{6009, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},/*intvl historical read payload*/
+						{{6010, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},/*intvl change config*/
+						{{6026, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},/*start*/
+						{{6027, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},/*stop*/
+						{{6028, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*status*/
+						{{6029, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},/*latest payload*/
 				}
 		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_HIGHTEMPERATUREALARAM]= {
@@ -706,7 +706,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 #endif
 
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
-	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(1)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
+	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
 	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
 	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(12);
 	_cfg->nbiot.gkcoap.packetType= 0x32;
