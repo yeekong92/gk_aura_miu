@@ -10,7 +10,7 @@ Variable Naming
 			e.g programSector, PVDEnabled
 		b. Prefix
 	   		Variable in config struct but used as status or flags must be named with prefix 'rte'.
-	   		e.g rtebInhibitStopMode - boolean flag
+	   		e.g rteInhibitStopMode
 		c. Postfix
 	   		Any variable that has ambiguous measurement unit must have postfix '_<unit>'.
 	   		e.g restartDelay_ms, meterReading_m3

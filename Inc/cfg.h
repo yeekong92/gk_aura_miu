@@ -92,10 +92,10 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t key2[16];/*reserved*/
 	uint8_t key3[16];/*reserved*/
 
-	bool rtebPowerEnabled;
-	bool rtebInhibitStopMode;
-	bool rtebIsRebooting;
-	bool rtebIsNFCEHMode;
+	bool rtePowerEnabled;
+	bool rteInhibitStopMode;
+	bool rteIsRebooting;
+	bool rteIsNFCEHMode;
 
 	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
@@ -184,13 +184,13 @@ typedef struct __attribute__((aligned(8)))
 	bool useCompensatedValue;
 	uint16_t errorPatternConfirmationCount;
 
-	int32_t rte32OffsetPulse;
-	int32_t rte32LastPulse;
-	uint32_t rteu32ErrorPatternCount;
-	bool rtebErrorPatternCompensationStarted;
-	uint8_t rteu8ErrorPatternState;
-	int32_t rte32ErrorPatternPreviousPulse;
-	bool rtebErrorPatternJustStarted;
+	int32_t rteOffsetPulse;
+	int32_t rteLastPulse;
+	uint32_t rteErrorPatternCount;
+	bool rteErrorPatternCompensationStarted;
+	uint8_t rteErrorPatternState;
+	int32_t rteErrorPatternPreviousPulse;
+	bool rteErrorPatternJustStarted;
 
 	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
@@ -254,16 +254,16 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t restartDelay_ms;
 	uint16_t maxUnknwonFailureAllowed;
 
-	uint32_t rteu32ActiveTime;
-	uint32_t rteu32PeriodicTau;
-	uint32_t rteu32Edrx;
-	uint32_t rteu32PagingTime;
+	uint32_t rteActiveTime;
+	uint32_t rtePeriodicTau;
+	uint32_t rteEdrx;
+	uint32_t rtePagingTime;
 
-	uint32_t rteu32TransmitAttemptedCount;/*to estimate power consumption*/
-	uint32_t rteu32TransmitFailedCount;/*to estimate power consumption*/
-	uint32_t rteu32AttachCount;
-	uint32_t rteu32DisattachCount;
-	uint32_t rteu32SimNotDetectedCount;
+	uint32_t rteTransmitAttemptedCount;/*to estimate power consumption*/
+	uint32_t rteTransmitFailedCount;/*to estimate power consumption*/
+	uint32_t rteAttachCount;
+	uint32_t rteDisattachCount;
+	uint32_t rteSimNotDetectedCount;
 
 	struct
 	{

@@ -40,10 +40,10 @@ Config_t config= {
 		.system.key1= CFG_KEYS_KEY1,
 		.system.key2= CFG_KEYS_KEY2,
 		.system.key3= CFG_KEYS_KEY3,
-		.system.rtebPowerEnabled= false,
-		.system.rtebInhibitStopMode= false,
-		.system.rtebIsRebooting= false,
-		.system.rtebIsNFCEHMode= false,
+		.system.rtePowerEnabled= false,
+		.system.rteInhibitStopMode= false,
+		.system.rteIsRebooting= false,
+		.system.rteIsNFCEHMode= false,
 
 		.info.fwVersion= CFG_DEVICE_FIRMWARE_VERSION_FULL,
 		.info.hwVersion= CFG_DEVICE_HARDWARE_VERSION,
@@ -57,6 +57,81 @@ Config_t config= {
 		.info.meterModel= 0,
 		.info.latitude= 0,
 		.info.longitude= 0,
+
+
+
+		.sensors.minADCSensorsBackOffPeriod= 30000,
+
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].sensor= SENSOR_PBMAGCOUNT,
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].enabled= true,
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].threshold= 1,
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].debouncePeriod= 1,/*1ms debounce*/
+		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].stayActivePeriod= 1000,/*clear after 1000ms*/
+
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].sensor= SENSOR_TAMPERINCOUNT,
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].enabled= true,
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].threshold= 1,
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].debouncePeriod= 1,/*1ms debounce*/
+		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].stayActivePeriod= 15000,/*clear after 15000ms*/
+
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].sensor= SENSOR_RSTAMPERCOUNT,
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].enabled= true,
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].threshold= 1,
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].debouncePeriod= 1,/*1ms debounce*/
+		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].stayActivePeriod= 15000,/*clear after 15000ms*/
+
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].sensor= SENSOR_TILTCOUNT,
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].enabled= false,
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].threshold= 1,
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].debouncePeriod= 1,/*1ms debounce*/
+		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].stayActivePeriod= 15000,/*clear after 15000ms*/
+
+		.sensors.alarm[SENSOR_ALARM_VOLTAGE].sensor= SENSOR_INTERNAL_VOLTAGE,
+		.sensors.alarm[SENSOR_ALARM_TEMPERATURE].sensor= SENSOR_INTERNAL_TEMPERATURE,
+		.sensors.alarm[SENSOR_ALARM_CELLCAPACITY].sensor= SENSOR_CELLCAPACITY,
+		.sensors.alarm[SENSOR_ALARM_AVECURRENT].sensor= SENSOR_AVECURRENT,
+		.sensors.alarm[SENSOR_ALARM_POSITION_X].sensor= SENSOR_POSITION_X,
+		.sensors.alarm[SENSOR_ALARM_POSITION_Y].sensor= SENSOR_POSITION_Y,
+		.sensors.alarm[SENSOR_ALARM_POSITION_Z].sensor= SENSOR_POSITION_Z,
+		.sensors.alarm[SENSOR_ALARM_PIPE_BURST].sensor= SENSOR_PIPE_FLOWRATE,
+		.sensors.alarm[SENSOR_ALARM_PIPE_EMPTY].sensor= SENSOR_PIPE_FLOWRATE,
+		.sensors.alarm[SENSOR_ALARM_PIPE_LEAK].sensor= SENSOR_PIPE_SLOWFLOWRATE,
+		.sensors.alarm[SENSOR_ALARM_PIPE_BACKFLOW].sensor= SENSOR_PIPE_BACKFLOW,
+
+		.sensors.battery.RSense= 0.1,/*in ohm*/
+		.sensors.battery.designCapacity= 19.0,/*in Ah*/
+		//.sensors.lowThreshold=
+		//.sensors.lowDebounce=
+
+		.sensors.flow.samplingPeriod_s= 5,
+		.sensors.flow.burstThreshold_m3=(3500/3600.0),
+		.sensors.flow.burstSamplingInterval_s= 604800,
+		.sensors.flow.noConsumpSamplingInterval_s= 604800,
+		.sensors.flow.leakageThreshold_m3= (16/ 3600.0),
+		.sensors.flow.leakageSamplingInterval_s= 604800,
+		.sensors.flow.backflowThreshold= 60,
+		.sensors.position.intArmedThreshold= 0x36,//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
+		.sensors.position.intDisarmedThreshold= 0x1F,/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
+
+
+		.pulseCntr.contextSaved= false,
+		.pulseCntr.mode= TRACSENS_Mode,
+		.pulseCntr.literPerPulse= 0.25,
+		.pulseCntr.enableErrorPatternCheck= true,
+		.pulseCntr.useCompensatedValue= false,
+		.pulseCntr.errorPatternConfirmationCount= 6,
+		.pulseCntr.rteOffsetPulse= 0,
+		.pulseCntr.rteLastPulse= 0,
+		.pulseCntr.rteErrorPatternCount= 0,
+		.pulseCntr.rteErrorPatternCompensationStarted= 0,
+		.pulseCntr.rteErrorPatternState= 0,
+		.pulseCntr.rteErrorPatternPreviousPulse= 0,
+		.pulseCntr.rteErrorPatternJustStarted= 0,
+
 
 		.log.device.contextSaved= false,
 		.log.device.logConfigured= false,
@@ -111,16 +186,16 @@ Config_t config= {
 		.nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(3),//(24* 60* 60* 1000),
 		.nbiot.maxUnknwonFailureAllowed= 3,
 		/*these RTEs value will be read from modem*/
-		.nbiot.rteu32ActiveTime= 0,
-		.nbiot.rteu32PeriodicTau= 0,
-		.nbiot.rteu32Edrx= 0,
-		.nbiot.rteu32PagingTime= 0,
+		.nbiot.rteActiveTime= 0,
+		.nbiot.rtePeriodicTau= 0,
+		.nbiot.rteEdrx= 0,
+		.nbiot.rtePagingTime= 0,
 		/*initialize counts to 0*/
-		.nbiot.rteu32TransmitAttemptedCount= 0,
-		.nbiot.rteu32TransmitFailedCount= 0,
-		.nbiot.rteu32AttachCount= 0,
-		.nbiot.rteu32DisattachCount= 0,
-		.nbiot.rteu32SimNotDetectedCount= 0,
+		.nbiot.rteTransmitAttemptedCount= 0,
+		.nbiot.rteTransmitFailedCount= 0,
+		.nbiot.rteAttachCount= 0,
+		.nbiot.rteDisattachCount= 0,
+		.nbiot.rteSimNotDetectedCount= 0,
 		.nbiot.gkcoap.enabled= true,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		.nbiot.gkcoap.activeServer= 1,
@@ -301,79 +376,6 @@ Config_t config= {
 						{{6025, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
 				}
 		},
-
-
-		.pulseCntr.contextSaved= false,
-		.pulseCntr.mode= TRACSENS_Mode,
-		.pulseCntr.literPerPulse= 0.25,
-		.pulseCntr.enableErrorPatternCheck= true,
-		.pulseCntr.useCompensatedValue= false,
-		.pulseCntr.errorPatternConfirmationCount= 6,
-		.pulseCntr.rte32OffsetPulse= 0,
-		.pulseCntr.rte32LastPulse= 0,
-		.pulseCntr.rteu32ErrorPatternCount= 0,
-		.pulseCntr.rtebErrorPatternCompensationStarted= 0,
-		.pulseCntr.rteu8ErrorPatternState= 0,
-		.pulseCntr.rte32ErrorPatternPreviousPulse= 0,
-		.pulseCntr.rtebErrorPatternJustStarted= 0,
-
-		.sensors.minADCSensorsBackOffPeriod= 30000,
-
-		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].sensor= SENSOR_PBMAGCOUNT,
-		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].enabled= true,
-		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
-		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].threshold= 1,
-		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].debouncePeriod= 1,/*1ms debounce*/
-		.sensors.alarm[SENSOR_ALARM_PBMAGCOUNT].stayActivePeriod= 1000,/*clear after 1000ms*/
-
-		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].sensor= SENSOR_TAMPERINCOUNT,
-		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].enabled= true,
-		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
-		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].threshold= 1,
-		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].debouncePeriod= 1,/*1ms debounce*/
-		.sensors.alarm[SENSOR_ALARM_TAMPERINCOUNT].stayActivePeriod= 15000,/*clear after 15000ms*/
-
-		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].sensor= SENSOR_RSTAMPERCOUNT,
-		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].enabled= true,
-		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
-		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].threshold= 1,
-		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].debouncePeriod= 1,/*1ms debounce*/
-		.sensors.alarm[SENSOR_ALARM_RSTAMPERCOUNT].stayActivePeriod= 15000,/*clear after 15000ms*/
-
-		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].sensor= SENSOR_TILTCOUNT,
-		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].enabled= false,
-		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].thresholdType= SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
-		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].threshold= 1,
-		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].debouncePeriod= 1,/*1ms debounce*/
-		.sensors.alarm[SENSOR_ALARM_TILTCOUNT].stayActivePeriod= 15000,/*clear after 15000ms*/
-
-		.sensors.alarm[SENSOR_ALARM_VOLTAGE].sensor= SENSOR_INTERNAL_VOLTAGE,
-		.sensors.alarm[SENSOR_ALARM_TEMPERATURE].sensor= SENSOR_INTERNAL_TEMPERATURE,
-		.sensors.alarm[SENSOR_ALARM_CELLCAPACITY].sensor= SENSOR_CELLCAPACITY,
-		.sensors.alarm[SENSOR_ALARM_AVECURRENT].sensor= SENSOR_AVECURRENT,
-		.sensors.alarm[SENSOR_ALARM_POSITION_X].sensor= SENSOR_POSITION_X,
-		.sensors.alarm[SENSOR_ALARM_POSITION_Y].sensor= SENSOR_POSITION_Y,
-		.sensors.alarm[SENSOR_ALARM_POSITION_Z].sensor= SENSOR_POSITION_Z,
-		.sensors.alarm[SENSOR_ALARM_PIPE_BURST].sensor= SENSOR_PIPE_FLOWRATE,
-		.sensors.alarm[SENSOR_ALARM_PIPE_EMPTY].sensor= SENSOR_PIPE_FLOWRATE,
-		.sensors.alarm[SENSOR_ALARM_PIPE_LEAK].sensor= SENSOR_PIPE_SLOWFLOWRATE,
-		.sensors.alarm[SENSOR_ALARM_PIPE_BACKFLOW].sensor= SENSOR_PIPE_BACKFLOW,
-
-		.sensors.battery.RSense= 0.1,/*in ohm*/
-		.sensors.battery.designCapacity= 19.0,/*in Ah*/
-		//.sensors.lowThreshold=
-		//.sensors.lowDebounce=
-
-		.sensors.flow.samplingPeriod_s= 5,
-		.sensors.flow.burstThreshold_m3=(3500/3600.0),
-		.sensors.flow.burstSamplingInterval_s= 604800,
-		.sensors.flow.noConsumpSamplingInterval_s= 604800,
-		.sensors.flow.leakageThreshold_m3= (16/ 3600.0),
-		.sensors.flow.leakageSamplingInterval_s= 604800,
-		.sensors.flow.backflowThreshold= 60,
-
-		.sensors.position.intArmedThreshold= 0x36,//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
-		.sensors.position.intDisarmedThreshold= 0x1F,/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)

@@ -15,5 +15,5 @@ Configuration
  * 2. After modification, please provide back compatibility support for previous config.
  * 3. For Settings or Unique ID(regardless obtained from modem or externally) please use self-explanatory names or provide comment.
  * 4. For flags/status variable, please use 'rte' prefix (RTE = real time environment).
- * 	  e.g rteb(bool), rteu8, rte8, rteu16, rte16, rteu32, rte32, rteu64, rte64, rtef(float), rted(double), rtee(enum or struct).
+ * 	  
  */

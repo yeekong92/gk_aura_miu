@@ -104,10 +104,10 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.pagingTime), 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.edrx), 4);_payloadLen+= 4;
 
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteu32PeriodicTau), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteu32ActiveTime), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteu32PagingTime), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteu32Edrx), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rtePeriodicTau), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteActiveTime), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rtePagingTime), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteEdrx), 4);_payloadLen+= 4;
 
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.restartDelay_ms), 4);_payloadLen+= 4;
 
@@ -169,16 +169,16 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 	_buffer[0]= (uint8_t) (config.diagnostic.nbiotSelfResetCount> 0xFF)? 0xFF: config.diagnostic.nbiotSelfResetCount;
 	_buffer[1]= (uint8_t) (config.diagnostic.mcuHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuHardfaultRebootCount;
 	memcpy(_buffer+ 2, (uint8_t*)&(config.log.device.rte.logCount), 4);
-	_uint16= (uint16_t)config.nbiot.rteu32TransmitAttemptedCount;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
-	_uint16= (uint16_t)config.nbiot.rteu32TransmitFailedCount;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
-	_uint16= (uint16_t)config.nbiot.rteu32AttachCount;		memcpy(_buffer+ 10, (uint8_t*)&_uint16, 2);
-	_uint16= (uint16_t)config.nbiot.rteu32DisattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteTransmitAttemptedCount;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteTransmitFailedCount;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteAttachCount;		memcpy(_buffer+ 10, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteDisattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_uint16, 2);
 	_buffer[14]= (uint8_t) (config.diagnostic.vRefDippedCount> 0xFF)? 0xFF: config.diagnostic.vRefDippedCount;
 	_buffer[15]= (uint8_t) (config.diagnostic.mcuFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuFailsafeRebootCount;
 	_buffer[16]= (uint8_t) (config.diagnostic.mcuPVDRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuPVDRebootCount;
 	_buffer[17]= (uint8_t) (config.diagnostic.mcuBORCount> 0xFF)? 0xFF: config.diagnostic.mcuBORCount;
-	memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.rteu32ErrorPatternCount), 4);
-	_buffer[22]= (uint8_t) (config.nbiot.rteu32SimNotDetectedCount> 0xFF)? 0xFF: config.nbiot.rteu32SimNotDetectedCount;
+	memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.rteErrorPatternCount), 4);
+	_buffer[22]= (uint8_t) (config.nbiot.rteSimNotDetectedCount> 0xFF)? 0xFF: config.nbiot.rteSimNotDetectedCount;
 
 	return 23;
 }
