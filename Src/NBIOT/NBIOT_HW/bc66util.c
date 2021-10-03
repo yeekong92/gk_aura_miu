@@ -30,19 +30,19 @@ void BC66UTIL_EncodeCPSMS(uint8_t pucNbiotBuffer[], RTC_TickType_t _tickType, ui
 
 	switch(_tickType)
 	{
-		case Second:
+		case SECOND_TickType:
 			_periodicTAU= 0b00100000+ 0b1;/*minimum is 1 hour*///_periodicTAU= 0b01100000+ (_transmissionTick/2);
 			break;
-		case Minute:
+		case MINUTE_TickType:
 			_periodicTAU= 0b00100000+ 0b1;/*minimum is 1 hour*///_periodicTAU= 0b10100000+ _transmissionTick;
 			break;
-		case Hour:
+		case HOUR_TickType:
 			_periodicTAU= 0b00100000+ _transmissionTick;
 			break;
-		case Day:
+		case DAY_TickType:
 			_periodicTAU= 0b00100000+ 24;/*TAU Everyday*/
 			break;
-		case Month:
+		case MONTH_TickType:
 			_periodicTAU= 0b00100000+ 24;/*TAU Everyday*/
 			break;
 	}

@@ -184,9 +184,9 @@ ErrorStatus LOGGER_Test(void)
 	uint8_t _logBufferDefault[1* sizeof(DEVICELOG_Log_t)];
 	uint8_t _logBufferWrite[1* sizeof(DEVICELOG_Log_t)];
 	uint8_t _logBufferRead[1* sizeof(DEVICELOG_Log_t)];
-	uint32_t _logsInEEPROMCeilingIndex= config.log.device.status.logsInEEPROMCeilingIndex;
+	uint32_t _logsInEEPROMCeilingIndex= config.log.device.rte.logsInEEPROMCeilingIndex;
 
-	config.log.device.status.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
+	config.log.device.rte.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
 
 	/*1. read default data*/
 	_trx.logIndex= 0;
@@ -222,7 +222,7 @@ ErrorStatus LOGGER_Test(void)
 	{
 		if(_logBufferRead[i]!= _logBufferWrite[i])
 		{
-			config.log.device.status.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+			config.log.device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 			DBG_Print("LOGGER_Test_ERROR. \r\n");
 			return ERROR;
 		}
@@ -230,14 +230,14 @@ ErrorStatus LOGGER_Test(void)
 
 	/*4. write back default data*/
 	_trx.transactionType= 	TRANSACTION_TYPE_DEVICELOG_WRITE;
-	_trx.logBuffer= 			_logBufferDefault;
+	_trx.logBuffer= 		_logBufferDefault;
 	LOGGER_Enqueue(&_trx);
 	while(false== _trx.transactionCompleted)
 	{
 		LOGGER_Task();/*sue me for doing this here :p*/
 	}
 
-	config.log.device.status.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+	config.log.device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 
 	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 	return SUCCESS;

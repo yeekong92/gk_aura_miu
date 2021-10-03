@@ -27,7 +27,7 @@ static uint8_t ucPrevStatusCode;
 static bool bWaitForStartTick= true;
 static bool bIsArmed= false;
 
-static RTC_TickType_t eTickType= Hour;
+static RTC_TickType_t eTickType= HOUR_TickType;
 static RTC_AlarmStartMarker_t eStartTime;
 static uint32_t ulTickSize= 1;
 static uint32_t ulNextTick= 1;
@@ -200,19 +200,19 @@ void DEVICELOG_IsArmed(void)
 	return bIsArmed;
 }
 
-static uint32_t DEVICELOG_TickSizeToTickSize_s(RTC_TickType_t _tickType, uint32_t _tickSize)
+static uint32_t DEVICELOG_TickSizeToTickSize_s(DEVICELOG_TickType_t _tickType, uint32_t _tickSize)
 {
 	switch(_tickType)
 	{
-		case Second:
+		case SECOND_TickType:
 			return _tickSize;
-		case Minute:
+		case MINUTE_TickType:
 			return 60* _tickSize;
-		case Hour:
+		case HOUR_TickType:
 			return 60* 60* _tickSize;
-		case Day:
+		case DAY_TickType:
 			return 60* 60* 24* _tickSize;
-		case Month:
+		case MONTH_TickType:
 			return 60* 60* 24* 30* _tickSize;
 	}
 
@@ -270,19 +270,19 @@ DEVICELOG_StartType_t DEVICELOG_StartLog(DEVICELOG_StartType_t _startType, RTC_T
 		/*start time is defined, strategize Alarm to adhere to the start time.*/
 		if((0xFF== eStartTime.minute)&& (0xFF== eStartTime.hour)&& (0xFF== eStartTime.date))
 		{
-			RTCALARM_A_Enable(Minute, eStartTime);/*use Minute to wait for /ss start datetime.*/
+			RTCALARM_A_Enable(MINUTE_TickType, eStartTime);/*use Minute to wait for /ss start datetime.*/
 		}
 		else if((0xFF== eStartTime.hour)&& (0xFF== eStartTime.date))
 		{
-			RTCALARM_A_Enable(Hour, eStartTime);/*use Hour to wait for mm/ss start datetime.*/
+			RTCALARM_A_Enable(HOUR_TickType, eStartTime);/*use Hour to wait for mm/ss start datetime.*/
 		}
 		else if(0xFF== eStartTime.date)
 		{
-			RTCALARM_A_Enable(Day, eStartTime);/*use Day to wait for hh/mm/ss start datetime.*/
+			RTCALARM_A_Enable(DAY_TickType, eStartTime);/*use Day to wait for hh/mm/ss start datetime.*/
 		}
 		else
 		{
-			RTCALARM_A_Enable(Month, eStartTime);/*use Month to wait for dd hh/mm/ss start datetime.*/
+			RTCALARM_A_Enable(MONTH_TickType, eStartTime);/*use Month to wait for dd hh/mm/ss start datetime.*/
 		}
 
 		ulCurrentLogTimestamp= 0;
@@ -411,7 +411,7 @@ static void DEVICELOG_TamperLogTask(void)
 
 void DEVICELOG_Init(void)
 {
-	pRte= &config.log.device.status;
+	pRte= (DEVICELOG_Rte_t *)(&config.log.device.rte);
 	M95M01_Init();
 	RTCALARM_Init();
 }

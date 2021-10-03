@@ -12,11 +12,11 @@
 
 typedef enum
 {
-  Second= 0,
-  Minute= 1,
-  Hour= 2,
-  Day= 3,
-  Month= 4,
+  SECOND_TickType= 0,
+  MINUTE_TickType= 1,
+  HOUR_TickType= 2,
+  DAY_TickType= 3,
+  MONTH_TickType= 4,
 }RTC_TickType_t;
 
 typedef struct

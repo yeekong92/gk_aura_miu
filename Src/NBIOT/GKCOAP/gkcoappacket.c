@@ -168,7 +168,7 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 
 	_buffer[0]= (uint8_t) (config.diagnostic.nbiotSelfResetCount> 0xFF)? 0xFF: config.diagnostic.nbiotSelfResetCount;
 	_buffer[1]= (uint8_t) (config.diagnostic.mcuHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuHardfaultRebootCount;
-	memcpy(_buffer+ 2, (uint8_t*)&(config.log.device.status.logCount), 4);
+	memcpy(_buffer+ 2, (uint8_t*)&(config.log.device.rte.logCount), 4);
 	_uint16= (uint16_t)config.nbiot.rteu32TransmitAttemptedCount;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
 	_uint16= (uint16_t)config.nbiot.rteu32TransmitFailedCount;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
 	_uint16= (uint16_t)config.nbiot.rteu32AttachCount;		memcpy(_buffer+ 10, (uint8_t*)&_uint16, 2);

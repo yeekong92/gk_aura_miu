@@ -206,22 +206,13 @@ typedef struct __attribute__((aligned(8)))
 		bool logConfigured;
 		bool deviceLogEnabled;
 		bool tamperLogEnabled;
-		RTC_TickType_t tickType;
-		RTC_AlarmStartMarker_t startMarker;
-		DEVICELOG_StartType_t startType;
+		DEVICELOG_TickType_t tickType;
 		uint32_t tickSize;
-		uint8_t reserve[32];
+		DEVICELOG_StartType_t startType;
+		DEVICELOG_StartMarker_t startMarker;
+		DEVICELOG_Rte_t rte;
 
-		struct {
-			uint32_t nextTick;
-			uint32_t currentEEPROMAddress;
-			uint32_t logsInEEPROMFloorIndex;
-			uint32_t logsInEEPROMCeilingIndex;
-			uint32_t logCount;
-			uint32_t periodicLogCount;
-			uint32_t tamperLogCount;
-			uint8_t reserve[32];
-		}status;
+		uint8_t reserve[32];
 	}device;
 
 	struct

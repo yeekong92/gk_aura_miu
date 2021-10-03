@@ -44,8 +44,6 @@ int main(void)
 	SENSOR_Init();
 
 	LOGGER_Init();
-	config.nbiot.gkcoap.enabled= true;
-	config.nbiot.lwm2m.enabled= false;
 	NBIOT_Init();
 
 	//SLS32AIA_Init();

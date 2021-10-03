@@ -49,15 +49,15 @@ uint32_t LOGGERUTIL_TickInSeconds(RTC_TickType_t _tickType, uint32_t _tickValue)
 {
 	switch(_tickType)
 	{
-		case Second:
+		case SECOND_TickType:
 			return _tickValue;
-		case Minute:
+		case MINUTE_TickType:
 			return 60* _tickValue;
-		case Hour:
+		case HOUR_TickType:
 			return 60* 60* _tickValue;
-		case Day:
+		case DAY_TickType:
 			return 60* 60* 24* _tickValue;
-		case Month:
+		case MONTH_TickType:
 			return 60* 60* 24* 30* _tickValue;
 	}
 

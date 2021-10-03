@@ -47,23 +47,23 @@ void RTCALARM_A_Enable(RTC_TickType_t _tickType, RTC_AlarmStartMarker_t _alarmSt
 
 	switch(_tickType)
 	{
-		case Second:
+		case SECOND_TickType:
 			RTC_AlarmStruct.AlarmMask = LL_RTC_ALMA_MASK_ALL;
 			break;
 
-		case Minute:
+		case MINUTE_TickType:
 			RTC_AlarmStruct.AlarmMask = LL_RTC_ALMA_MASK_DATEWEEKDAY| LL_RTC_ALMA_MASK_HOURS| LL_RTC_ALMA_MASK_MINUTES;
 			break;
 
-		case Hour:
+		case HOUR_TickType:
 			RTC_AlarmStruct.AlarmMask = LL_RTC_ALMA_MASK_DATEWEEKDAY| LL_RTC_ALMA_MASK_HOURS;
 			break;
 
-		case Day:
+		case DAY_TickType:
 			RTC_AlarmStruct.AlarmMask = LL_RTC_ALMA_MASK_DATEWEEKDAY;
 			break;
 
-		case Month:
+		case MONTH_TickType:
 			RTC_AlarmStruct.AlarmMask = LL_RTC_ALMA_MASK_NONE;
 			break;
 	}

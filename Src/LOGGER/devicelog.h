@@ -25,6 +25,9 @@ typedef struct
 	uint32_t logCount;
 	uint32_t periodicLogCount;
 	uint32_t tamperLogCount;
+	uint32_t currentLogTimestamp;
+	uint32_t tickInSeconds;
+	uint32_t rtcLogTick;
 }DEVICELOG_Rte_t;
 
 typedef struct //__attribute__((aligned(32))) /*must be divisible by 128 for now. TODO: remove this limitation*/
@@ -65,6 +68,9 @@ typedef enum
 	WAITSTARTTIME_StartType= 2,
 	MAX_StartType
 }DEVICELOG_StartType_t;
+
+#define DEVICELOG_TickType_t	RTC_TickType_t
+#define DEVICELOG_StartMarker_t RTC_AlarmStartMarker_t
 
 #define DEVICELOG_CFG_EEPROM_TIMEOUT 		1000
 

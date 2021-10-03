@@ -58,13 +58,27 @@ Config_t config= {
 		.info.latitude= 0,
 		.info.longitude= 0,
 
-		//.log.tickType= 0,
-		//.log.tickMarker.second= 0x01,//format is BCD !
-		//.log.tickMarker.minute= 0x01,//format is BCD !
-		//.log.tickMarker.hour= 0x01,//format is BCD !
-		//.log.tickMarker.date= 0x01,//format is BCD !
-		//.log.logTickValue= LOG_TICKVALUE,//how many tick per log
-		//.log.nextLogTick= 0x00,//start log from exact time
+		.log.device.contextSaved= false,
+		.log.device.logConfigured= false,
+		.log.device.deviceLogEnabled= false,
+		.log.device.tamperLogEnabled= false,
+		.log.device.tickType= HOUR_TickType,
+		.log.device.tickSize= 1,
+		.log.device.startType= WAITSTARTTIME_StartType,
+		.log.device.startMarker.second= 0x00,/*in BCD*/
+		.log.device.startMarker.minute= 0x00,/*in BCD*/
+		.log.device.startMarker.hour= 0x00,/*in BCD*/
+		.log.device.startMarker.date= 0xFF,/*in BCD*/
+		.log.device.rte.nextTick= 1,
+		.log.device.rte.currentEEPROMAddress= 0,
+		.log.device.rte.logsInEEPROMFloorIndex= 0,
+		.log.device.rte.logsInEEPROMCeilingIndex= 0,
+		.log.device.rte.logCount= 0,
+		.log.device.rte.periodicLogCount= 0,
+		.log.device.rte.tamperLogCount= 0,
+		.log.device.rte.currentLogTimestamp= 0,
+		.log.device.rte.tickInSeconds= 0,
+		.log.device.rte.rtcLogTick= 0,
 
 		//.log.device.currIndex= 0,// 8192,
 		//.log.device.currentEEPROMAddress= 0,
@@ -608,32 +622,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	{
 		switch(_configVersion)
 		{
-			case 0x1006:
+			case 0x0001:
 				{
-					uint8_t _key0[]=
-					{	//266DEBF48442A7712B45A46E26FC8634
-							0x26, 0x6D, 0xEB, 0xF4, 0x84, 0x42, 0xA7, 0x71,
-							0x2B, 0x45, 0xA4, 0x6E, 0x26, 0xFC, 0x86, 0x34
-					};
-					uint8_t _key1[]={
-						//263DEBB48442A7712B45AE6E26F48534
-							0x26, 0x3D, 0xEB, 0xB4, 0x84, 0x42, 0xA7, 0x71,
-							0x2B, 0x45, 0xAE, 0x6E, 0x26, 0xF4, 0x85, 0x34
-					};
-					uint8_t _key2[]={
-						//C3D981E884D704B8FA4B27B424C6DFC9
-							0xc3, 0xd9, 0x81, 0xe8, 0x84, 0xd7, 0x04, 0xb8,
-							0xfa, 0x4b, 0x27, 0xb4, 0x24, 0xc6, 0xdf, 0xc9
-					};
-					uint8_t _key3[]={
-						//311C9C8F08CDC98CB65C26EE66DE3896
-							0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c,
-							0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96
-					};
-					memcpy(config.system.key0, _key0, 16);
-					memcpy(config.system.key1, _key1, 16);
-					memcpy(config.system.key2, _key2, 16);
-					memcpy(config.system.key3, _key3, 16);
 				}
 
 				/*to add more:
@@ -645,31 +635,15 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 				/*
 				For backward compatibility make sure to adjust the reserve array to match the following size:
-				<11-02-20 - 10:57:58>Misc_t: 		Checksum OK(176 bytes).
-				<11-02-20 - 10:57:58>Info_t: 		Checksum OK(1096 bytes).
-				<11-02-20 - 10:57:58>Rtc_t: 		Checksum OK(76 bytes).
-				<11-02-20 - 10:57:58>Log_t: 		Checksum OK(128 bytes).
-				<11-02-20 - 10:57:58>Nbiot_t: 	Checksum OK(160 bytes).
-				<11-02-20 - 10:57:58>PulseCntr_t: Checksum OK(152 bytes).
-				<11-02-20 - 10:57:58>Wmbus_t: 	Checksum OK(216 bytes).
-				<11-02-20 - 10:57:58>Ioctrl_t: 	Checksum OK(68 bytes).
-				<11-02-20 - 10:57:58>Sensors_t: 	Checksum OK(84 bytes).
-				<11-02-20 - 10:57:58>Interface_t: Checksum OK(68 bytes).
-				<11-02-20 - 10:57:58>Diagnostic_t:Checksum OK(80 bytes).
-				<11-02-20 - 10:57:58>Failsafe_t: 	Checksum OK(68 bytes).
-
-				PLEASE check by enable debug print and check to not get this kind of error:<11-02-20 - 11:05:23>Misc_t: Checksum OK(176 bytes).
-				<11-02-20 - 11:05:23>Info_t: 		Checksum OK(1096 bytes).
-				<11-02-20 - 11:05:23>Rtc_t: 		Checksum OK(76 bytes).
-				<11-02-20 - 11:05:23>Log_t: 		Checksum OK(128 bytes).
-				<11-02-20 - 11:05:23>Nbiot_t: 	Checksum FAILED(164 bytes).<--by calculation is correct but compiler alignment need to get into account.
-				<11-02-20 - 11:05:23>PulseCntr_t: Checksum FAILED(152 bytes).
-				<11-02-20 - 11:05:23>Wmbus_t: 	Checksum FAILED(216 bytes).
-				<11-02-20 - 11:05:23>Ioctrl_t: 	Checksum FAILED(68 bytes).
-				<11-02-20 - 11:05:23>Sensors_t: 	Checksum FAILED(84 bytes).
-				<11-02-20 - 11:05:23>Interface_t: Checksum FAILED(68 bytes).
-				<11-02-20 - 11:05:23>Diagnostic_t:Checksum FAILED(80 bytes).
-				<11-02-20 - 11:05:23>Failsafe_t: 	Checksum FAILED(68 bytes).
+				19:00:38: System_t: Checksum OK(240 bytes).
+				19:00:38: Info_t: Checksum OK(656 bytes).
+				19:00:38: Log_t: Checksum OK(328 bytes).
+				19:00:38: Nbiot_t: Checksum OK(3096 bytes).
+				19:00:38: PulseCntr_t: Checksum OK(168 bytes).
+				19:00:38: Sensors_t: Checksum OK(600 bytes).
+				19:00:38: Diagnostic_t: Checksum OK(152 bytes).
+				19:00:38: Failsafe_t: Checksum OK(136 bytes).
+				19:00:38: Used: 5376 out of 8192 bytes. Remaining: 2816 bytes.
 				*/
 			break;/*break only on last case.*/
 
@@ -681,7 +655,6 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	/*below are parameters that to be loaded not from EEPROM*/
 	_cfg->system.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
-	//sprintf(_cfg->info.fwVersion, "%s.%s.%s-%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA, CFG_DEVICE_BANK_NO);
 	_cfg->info.fwVersion[strlen(CFG_DEVICE_FIRMWARE_VERSION_FULL)]= '\0';
 	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
@@ -696,48 +669,20 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
 	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
 	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
+
+	_cfg->nbiot.gkcoap.enabled= true;
 	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(12);
 	_cfg->nbiot.gkcoap.packetType= 0x32;
+
+	_cfg->nbiot.lwm2m.enabled= false;
+	_cfg->nbiot.lwm2m.lifetime= 60;
+
 	_cfg->log.device.startMarker.date= 0xFF;
 	_cfg->log.device.startMarker.hour= 0xFF;
 	_cfg->log.device.startMarker.minute= 0xFF;
 	_cfg->log.device.startMarker.second= 0xFF;
-	_cfg->log.device.tickType= Hour;
+	_cfg->log.device.tickType= HOUR_TickType;
 	_cfg->log.device.tickSize= 1;
-
-
-	_cfg->nbiot.lwm2m.lifetime= 60;
-
-//	{
-//		memcpy(_cfg->nbiot.gkcoap.server1IP, "223.25.247.73", 14);
-//		_cfg->nbiot.gkcoap.server1Port= 5653;
-//		#define KEY2_NEW { 0xc3, 0xd9, 0x81, 0xe8, 0x84, 0xd7, 0x04, 0xb8, 0xfa, 0x4b, 0x27, 0xb4, 0x24, 0xc6, 0xdf, 0xc9 }//C3D981E884D704B8FA4B27B424C6DFC9
-//		#define KEY3_NEW { 0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c, 0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96 }//311C9C8F08CDC98CB65C26EE66DE3896
-//		uint8_t _key2[]= KEY2_NEW;
-//		uint8_t _key3[]= KEY3_NEW;
-//		memcpy(config.system.key2, _key2, 16);
-//		memcpy(config.system.key3, _key3, 16);
-//	}
-
-//	_cfg->nbiot.delayBetweenCSQ_s= 2;
-//	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
-//	_cfg->nbiot.restartDelay_ms= MINUTE_TO_MILISECONDS(12);
-//	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_MILISECONDS(3);
-//	_cfg->log.device.startMarker.date= 0xFF;
-//	_cfg->log.device.startMarker.hour= 0xFF;
-//	_cfg->log.device.startMarker.minute= 0xFF;
-//	_cfg->log.device.startMarker.second= 0xFF;
-//	_cfg->log.device.tickType= Second;
-//	_cfg->log.device.tickSize= 4;
-
-//	memcpy(_cfg->nbiot.gkcoap.server1IP, "110.74.177.201", 15);
-//	_cfg->nbiot.gkcoap.server1Port= 5693;
-//	#define KEY2_OLD { 0x26, 0x78, 0xEB, 0xF4, 0x84, 0x42, 0xB4, 0x71, 0x2B, 0xDE, 0xA4, 0x6E, 0x89, 0xFC, 0x86, 0x34 }//2678EBF48442B4712BDEA46E89FC8634
-//	#define KEY3_OLD { 0x33, 0x78, 0xE9, 0xF4, 0x84, 0x42, 0x34, 0x71, 0x27, 0xDE, 0x34, 0x6E, 0x8b, 0xFC, 0x82, 0x34 }//3378E9F48442347127DE346E8BFC8234
-//	uint8_t _key2[]= KEY2_OLD;
-//	uint8_t _key3[]= KEY3_OLD;
-//	memcpy(config.system.key2, _key2, 16);
-//	memcpy(config.system.key3, _key3, 16);
 
 	return _status;
 }
