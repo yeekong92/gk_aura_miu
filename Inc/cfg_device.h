@@ -1,16 +1,22 @@
 /*
- * cfg_user.h
+ * cfg_device.h
  *
  *  Created on: 28 Dec 2020
  *      Author: muhammad.ahamad@georgekent.net
  */
 
-#ifndef INC_CFG_USER_H_
-#define INC_CFG_USER_H_
+#ifndef INC_CFG_DEVICE_H_
+#define INC_CFG_DEVICE_H_
 
-#define CFG_DEVICE_FIRMWARE_VERSION			"v1.0.7"
-#define CFG_DEVICE_FIRMWARE_VERSION_SHA 	"nbTestMode"
+#define CFG_DEVICE_FIRMWARE_VERSION_MAJOR	"v1"
+#define CFG_DEVICE_FIRMWARE_VERSION_MINOR	"0.7"
 #define CFG_DEVICE_FIRMWARE_VERSION_TECH 	"N"
+#define CFG_DEVICE_FIRMWARE_VERSION_SHA 	"nbTestMode"
+#define CFG_DEVICE_FIRMWARE_VERSION_FULL	(	CFG_DEVICE_FIRMWARE_VERSION_MAJOR "." \
+												CFG_DEVICE_FIRMWARE_VERSION_MINOR "." \
+												CFG_DEVICE_FIRMWARE_VERSION_TECH "." \
+												CFG_DEVICE_FIRMWARE_VERSION_SHA\
+											)
 #if BANK_NUMBER== 2
 	#define CFG_DEVICE_BANK_NO			 	"B2"
 #else
@@ -20,4 +26,4 @@
 
 #define CFG_DEVICE_USE_RADIO_SW				0/*only for a couple of initial prototype boards that has radio switch configuration*/
 
-#endif /* INC_CFG_USER_H_ */
+#endif /* INC_CFG_DEVICE_H_ */

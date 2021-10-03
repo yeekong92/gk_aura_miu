@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "cfg.h"
+#include "cfg_keys.h"
 #include "dbg.h"
 
 static uint16_t 	CFG_GetConfigVersion(uint32_t _eepromAddress);
@@ -16,74 +17,46 @@ static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t
 
 Config_t config= {
 		.system.checksum= 0x09abcdef,
+		.system.configVersion= CFG_CONFIG_VERSION,
 		.system.mcuFrequency= 16000000, /*4000000 16000000 48000000 80000000*/
-		.system.transmissionType= CFG_TRANSMISSION_NBIOT,
-		.system.programStartAddress= 0x8000000,
+		.system.transmissionType= NBIOT_Transmission,
+		.system.PVDEnabled= true,
+		.system.PVDLevel= PWR_PVDLEVEL_2,
+		.system.BOREnabled= false,/*todo: enable bor*/
+		.system.BORLevel= 0,
+		.system.programSector= CFG_PROGRAM_SECTOR_1,
+		.system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR,
 		.system.programLength= 0x1F800,
 		.system.programChecksum= 0x00000000,
 		.system.hours= 0x00,
 		.system.minutes= 0x00,
 		.system.seconds= 0x00,
-		.system.weekday= LL_RTC_WEEKDAY_FRIDAY,
-		.system.day= 0x18,
-		.system.month= LL_RTC_MONTH_JUNE,
+		.system.weekday= LL_RTC_WEEKDAY_TUESDAY,
+		.system.day= 0x12,
+		.system.month= LL_RTC_MONTH_OCTOBER,
 		.system.year= 0x21,
 		.system.utc= ((8* 60)/ 15),/*UTC+8 in term of 15 minutes*/
-		.system.key0=
-		{
-			0x26, 0x6D, 0xEB, 0xF4, 0x84, 0x42, 0xA7, 0x71,
-			0x2B, 0x45, 0xA4, 0x6E, 0x26, 0xFC, 0x86, 0x34
-		},
-		.system.key1=
-		{
-			0x26, 0x3D, 0xEB, 0xB4, 0x84, 0x42, 0xA7, 0x71,
-			0x2B, 0x45, 0xAE, 0x6E, 0x26, 0xF4, 0x85, 0x34
-		},
-		.system.key2=
-		{
-			0xc3, 0xd9, 0x81, 0xe8, 0x84, 0xd7, 0x04, 0xb8,
-			0xfa, 0x4b, 0x27, 0xb4, 0x24, 0xc6, 0xdf, 0xc9
-		},
-		.system.key3=
-		{
-			0x31, 0x1c, 0x9c, 0x8f, 0x08, 0xcd, 0xc9, 0x8c,
-			0xb6, 0x5c, 0x26, 0xee, 0x66, 0xde, 0x38, 0x96
-		},
+		.system.key0= CFG_KEYS_KEY0,
+		.system.key1= CFG_KEYS_KEY1,
+		.system.key2= CFG_KEYS_KEY2,
+		.system.key3= CFG_KEYS_KEY3,
+		.system.rtebPowerEnabled= false,
+		.system.rtebInhibitStopMode= false,
+		.system.rtebIsRebooting= false,
+		.system.rtebIsNFCEHMode= false,
 
-//		.system.rte.inhibitStopMode= false,
-//		.system.rte.isReboot= false,
-//		.system.rte.powerEnabled= false,
-//		.system.rte.isNFCEHMode= false,
-//
-//		//.info.fwVersion= FW_VERSION_STRING,
-//		//.info.hwVersion= HW_VERSION_STRING,
-//		.info.mfcDate= EMPTY_STRING,
-//		//.info.serialNo= SERIAL_NUMBER,//"MRP433V00000003",
-//		//.info.name= NAME_STRING,//"MB-GKMV Pulser (MRP-433V)",
-//		//.info.address= ADDRESS_STRING,//"1115, Jalan Puchong, Taman Meranti Jaya, 47120 Puchong, Selangor, Malaysia",
-//		.info.ndefUrl= "nbiotnfc.gkmetering.com/mica/nfc_reader.html",
-//		.info.note= EMPTY_STRING,//"George Kent",
-//
-//		.info.meterSerialNo= EMPTY_STRING,//"PBA0180700003",
-//
-//		.info.imei= UNINIT_STRING,
-//		.info.imsi= UNINIT_STRING,
-//		.info.iccid= UNINIT_STRING,
-//		.info.pdpAddress= UNINIT_STRING,
-		//.info.apn= "nbiot",
-		//.info.apn= "M2MXNBIOT",
-		//.info.apn= "M2MXNBIOT2",
-//		.info.cdpIP= "172.16.8.3",
-//		.info.coapIP= "leshan.eclipseprojects.io",//"23.97.187.154",//,
-//		.info.coapPort= "5683",
-//		.info.coapRegisterURI= "/device-register",
-//		.info.coapReportingURI= "/device-data-changed",
-//		.info.coapFOTAURI= "/FOTA",
-//		.info.coapIP2= "23.97.187.154",
-//		.info.coapPort2= "5683",
-//		.info.coapKeyExchangeURI= "/device-key-exchange",
-//		.info.coapMsgReplyURI= "/device-msg-reply",
-//		.info.uid= "00000001",
+		.info.fwVersion= CFG_DEVICE_FIRMWARE_VERSION_FULL,
+		.info.hwVersion= CFG_DEVICE_HARDWARE_VERSION,
+		.info.mfcDate= EMPTY_STRING,
+		.info.uid= "00000001",
+		.info.serialNo= EMPTY_STRING,
+		.info.name= EMPTY_STRING,
+		.info.address= EMPTY_STRING,
+		.info.note= EMPTY_STRING,
+		.info.meterSerialNo= EMPTY_STRING,
+		.info.meterModel= 0,
+		.info.latitude= 0,
+		.info.longitude= 0,
 
 		//.log.tickType= 0,
 		//.log.tickMarker.second= 0x01,//format is BCD !
@@ -114,7 +87,6 @@ Config_t config= {
 		.nbiot.imei= UNINIT_STRING,
 		.nbiot.imsi= UNINIT_STRING,
 		.nbiot.iccid= UNINIT_STRING,
-
 		.nbiot.modemMode= APPLICATION_ModemMode,
 		.nbiot.activeTime= 20,/*rrc drop experiment no need edrx 120,*/
 		.nbiot.periodicTau= (3600* 24),/*one day*/
@@ -124,20 +96,17 @@ Config_t config= {
 		.nbiot.maximumCSQRetry= 210,
 		.nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(3),//(24* 60* 60* 1000),
 		.nbiot.maxUnknwonFailureAllowed= 3,
-
 		/*these RTEs value will be read from modem*/
 		.nbiot.rteu32ActiveTime= 0,
 		.nbiot.rteu32PeriodicTau= 0,
 		.nbiot.rteu32Edrx= 0,
 		.nbiot.rteu32PagingTime= 0,
-
 		/*initialize counts to 0*/
 		.nbiot.rteu32TransmitAttemptedCount= 0,
 		.nbiot.rteu32TransmitFailedCount= 0,
 		.nbiot.rteu32AttachCount= 0,
 		.nbiot.rteu32DisattachCount= 0,
 		.nbiot.rteu32SimNotDetectedCount= 0,
-
 		.nbiot.gkcoap.enabled= true,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		.nbiot.gkcoap.activeServer= 1,
@@ -157,7 +126,6 @@ Config_t config= {
 		.nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(24),
 		.nbiot.gkcoap.reportTriggerType= START_TIME_ReportTrigger,
 		.nbiot.gkcoap.reportTriggerLogCount= 0,
-
 		.nbiot.lwm2m.enabled= true,
 		.nbiot.lwm2m.enableBootstrap= false,
 		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
@@ -167,26 +135,6 @@ Config_t config= {
 		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE,
 		.nbiot.lwm2m.pskId= "mud_urn:imei:867997030045602",
 		.nbiot.lwm2m.psk= "30313233343536373839",
-		/*todo: figure out the following init*/
-		//.nbiot.lwm2m.obj
-		//.nbiot.lwm2m.lwObj
-
-		.pulseCntr.contextSaved= false,
-		.pulseCntr.mode= TRACSENS_Mode,
-		.pulseCntr.literPerPulse= 0.25,
-		.pulseCntr.enableErrorPatternCheck= true,
-		.pulseCntr.useCompensatedValue= false,
-		.pulseCntr.errorPatternConfirmationCount= 6,
-
-		.pulseCntr.rte32OffsetPulse= 0,
-		.pulseCntr.rte32LastPulse= 0,
-		.pulseCntr.rteu32ErrorPatternCount= 0,
-		.pulseCntr.rtebErrorPatternCompensationStarted= 0,
-		.pulseCntr.rteu8ErrorPatternState= 0,
-		.pulseCntr.rte32ErrorPatternPreviousPulse= 0,
-		.pulseCntr.rtebErrorPatternJustStarted= 0,
-
-
 		.nbiot.lwm2m.obj[IPSOOBJ_TYPE_TEMPERATURE]= {
 				.id= 3303,
 				.version = 1.1,
@@ -340,6 +288,20 @@ Config_t config= {
 				}
 		},
 
+
+		.pulseCntr.contextSaved= false,
+		.pulseCntr.mode= TRACSENS_Mode,
+		.pulseCntr.literPerPulse= 0.25,
+		.pulseCntr.enableErrorPatternCheck= true,
+		.pulseCntr.useCompensatedValue= false,
+		.pulseCntr.errorPatternConfirmationCount= 6,
+		.pulseCntr.rte32OffsetPulse= 0,
+		.pulseCntr.rte32LastPulse= 0,
+		.pulseCntr.rteu32ErrorPatternCount= 0,
+		.pulseCntr.rtebErrorPatternCompensationStarted= 0,
+		.pulseCntr.rteu8ErrorPatternState= 0,
+		.pulseCntr.rte32ErrorPatternPreviousPulse= 0,
+		.pulseCntr.rtebErrorPatternJustStarted= 0,
 
 		.sensors.minADCSensorsBackOffPeriod= 30000,
 
@@ -719,7 +681,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	/*below are parameters that to be loaded not from EEPROM*/
 	_cfg->system.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
-	sprintf(_cfg->info.fwVersion, "%s.%s.%s-%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA, CFG_DEVICE_BANK_NO);
+	//sprintf(_cfg->info.fwVersion, "%s.%s.%s-%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA, CFG_DEVICE_BANK_NO);
+	_cfg->info.fwVersion[strlen(CFG_DEVICE_FIRMWARE_VERSION_FULL)]= '\0';
 	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
 #if BANK_NUMBER== 2

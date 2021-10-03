@@ -54,9 +54,9 @@
 
 typedef enum
 {
-	CFG_TRANSMISSION_NBIOT,
-	CFG_TRANSMISSION_WMBUS
-}CFG_Transmission_Type_t;
+	NBIOT_Transmission,
+	WMBUS_Transmission
+}CFG_Transmission_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -65,7 +65,7 @@ typedef struct __attribute__((aligned(8)))
 
 	/*operational parameters*/
 	uint32_t mcuFrequency;
-	CFG_Transmission_Type_t transmissionType;
+	CFG_Transmission_t transmissionType;
 	bool 	PVDEnabled;
 	uint8_t PVDLevel;
 	bool 	BOREnabled;

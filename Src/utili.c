@@ -206,7 +206,7 @@ void UTILI_usDelay(uint32_t _value)
 	}
 }
 
-uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _literPerPulse, PULSECNTR_Mode_t _pulseCounterMode, char _band)
+uint8_t UTILI_GetMeterModel(CFG_Transmission_t _transmissionType, float _literPerPulse, PULSECNTR_Mode_t _pulseCounterMode, char _band)
 {
 	uint8_t _meterModelIndex= 0;
 
@@ -262,7 +262,7 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _li
 			break;
 	}
 
-	if(CFG_TRANSMISSION_NBIOT== _transmissionType)
+	if(NBIOT_Transmission== _transmissionType)
 	{
 		if('5'== _band)
 		{
