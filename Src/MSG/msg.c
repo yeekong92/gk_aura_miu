@@ -387,8 +387,8 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 				break;
 			case INFO_PULSE_CNTR_PARAM_TAG:
 				_respTlv.value[0]= (uint8_t)3;
-				memcpy(_respTlv.value+ 1, (uint8_t *)&(config.pulseCntr.offsetPulse), 4);
-				memcpy(_respTlv.value+ 5, (uint8_t *)&(config.pulseCntr.lastPulse), 4);
+				memcpy(_respTlv.value+ 1, (uint8_t *)&(config.pulseCntr.rte32OffsetPulse), 4);
+				memcpy(_respTlv.value+ 5, (uint8_t *)&(config.pulseCntr.rte32LastPulse), 4);
 				memcpy(_respTlv.value+ 9, (uint8_t *)&(config.pulseCntr.literPerPulse), 4);
 				memcpy(_respTlv.value+ 13, (uint8_t *)&(config.sensors.flow.samplingPeriod_s), 4);
 				memcpy(_respTlv.value+ 17, (uint8_t *)&(config.sensors.flow.status.backwardPulse), 4);
@@ -530,7 +530,7 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 					int32_t _pulseValueToSet;
 					memcpy(&_pulseValueToSet, &_tlv.value[0], 4);
 					_pulseValueToSet-= PULSECNTR_Value();
-					config.pulseCntr.offsetPulse+= _pulseValueToSet;
+					config.pulseCntr.rte32OffsetPulse+= _pulseValueToSet;
 					//SENSORS_ReInitPipeSense();
 				}
 				else
@@ -578,7 +578,7 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 					memcpy(&_readingToSet, &_tlv.value[0], 4);
 					_pulseValueToSet= (int32_t)(_readingToSet/ config.pulseCntr.literPerPulse);
 					_pulseValueToSet-= PULSECNTR_Value();
-					config.pulseCntr.offsetPulse+= _pulseValueToSet;
+					config.pulseCntr.rte32OffsetPulse+= _pulseValueToSet;
 					//SENSORS_ReInitPipeSense();
 				}
 				else

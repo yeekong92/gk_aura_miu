@@ -171,11 +171,20 @@ Config_t config= {
 		//.nbiot.lwm2m.obj
 		//.nbiot.lwm2m.lwObj
 
-		.pulseCntr.offsetPulse= 0,
-		.pulseCntr.lastPulse= 0,
-		.pulseCntr.literPerPulse= 0.25,
-
 		.pulseCntr.contextSaved= false,
+		.pulseCntr.mode= TRACSENS_Mode,
+		.pulseCntr.literPerPulse= 0.25,
+		.pulseCntr.enableErrorPatternCheck= true,
+		.pulseCntr.useCompensatedValue= false,
+		.pulseCntr.errorPatternConfirmationCount= 6,
+
+		.pulseCntr.rte32OffsetPulse= 0,
+		.pulseCntr.rte32LastPulse= 0,
+		.pulseCntr.rteu32ErrorPatternCount= 0,
+		.pulseCntr.rtebErrorPatternCompensationStarted= 0,
+		.pulseCntr.rteu8ErrorPatternState= 0,
+		.pulseCntr.rte32ErrorPatternPreviousPulse= 0,
+		.pulseCntr.rtebErrorPatternJustStarted= 0,
 
 
 		.nbiot.lwm2m.obj[IPSOOBJ_TYPE_TEMPERATURE]= {

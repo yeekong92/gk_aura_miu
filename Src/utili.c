@@ -212,7 +212,7 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _li
 
 	switch(_pulseCounterMode)
 	{
-		case REED_SW:
+		case REED_SW_Mode:
 			if(0.5== _literPerPulse)
 			{
 				_meterModelIndex= 0x00;
@@ -222,7 +222,7 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _li
 				_meterModelIndex= 0x01;
 			}
 			break;
-		case ELSTER_PR6:
+		case ELSTER_PR6_Mode:
 			if(1== _literPerPulse)
 			{
 				_meterModelIndex= 0x05;
@@ -232,15 +232,15 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _li
 				_meterModelIndex= 0x06;
 			}
 			break;
-		case LCSENSE:
+		case LCSENSE_Mode:
 			if(1== _literPerPulse)
 			{
 				_meterModelIndex= 0x07;
 			}
 			break;
-		case TRACSENSw:
-		case TRACSENS:
-		case TRACSENSi:
+		case TRACSENSw_Mode:
+		case TRACSENS_Mode:
+		case TRACSENSi_Mode:
 			if(0.25== _literPerPulse)
 			{
 				_meterModelIndex= 0x02;
@@ -250,9 +250,9 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_Type_t _transmissionType, float _li
 				_meterModelIndex= 0x03;
 			}
 			break;
-		case MAGSENSE1:
+		case MAGSENSE1_Mode:
 			break;
-		case ELSTER_PR7:
+		case ELSTER_PR7_Mode:
 			if(100== _literPerPulse)
 			{
 				_meterModelIndex= 0x04;

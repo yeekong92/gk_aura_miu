@@ -12,15 +12,15 @@
 
 typedef enum
 {
-  REED_SW= 0,
-  TRACSENSw= 1, /*TRACSENSw(wmbus) and TRACSENS are exactly the same. WMBUS API given to SMK doesn't have value more than 2, thus we use back value 1*/
-  LCSENSE= 2,
-  TRACSENS= 3,
-  MAGSENSE1= 4,
-  ELSTER_PR6= 5,
-  ELSTER_PR7= 6,
-  TRACSENSi= 7,/*TRACSENS but inverted*/
-  PULSECNTR_MODE_UNSUPPORTED,
+  REED_SW_Mode= 0,
+  TRACSENSw_Mode= 1, /*TRACSENSw(wmbus) and TRACSENS are exactly the same. WMBUS API given to SMK doesn't have value more than 2, thus we use back value 1*/
+  LCSENSE_Mode= 2,
+  TRACSENS_Mode= 3,
+  MAGSENSE1_Mode= 4,
+  ELSTER_PR6_Mode= 5,
+  ELSTER_PR7_Mode= 6,
+  TRACSENSi_Mode= 7,/*TRACSENS but inverted*/
+  PULSECNTR_UNSUPPORTED_Mode,
 } PULSECNTR_Mode_t;
 
 typedef enum

@@ -37,7 +37,7 @@ int main(void)
 	DBG_Init();
 	NFCTAG_Init();
 
-	PULSECNTR_Init(TRACSENS);
+	PULSECNTR_Init(TRACSENS_Mode);
 	PULSECNTR_Start();
 
 	SENSOR_Init();

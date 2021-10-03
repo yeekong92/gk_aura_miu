@@ -9,38 +9,38 @@
 #include "pulsecntr.h"
 #include "tracsens.h"
 
-static PULSECNTR_Mode_t ePulsecntrMode= TRACSENS;
+static PULSECNTR_Mode_t ePulsecntrMode= TRACSENS_Mode;
 
 void PULSECNTR_Init(PULSECNTR_Mode_t _mode)
 {
 	switch(_mode)
 	{
-		case REED_SW:
-			ePulsecntrMode= REED_SW;
+		case REED_SW_Mode:
+			ePulsecntrMode= REED_SW_Mode;
 			break;
 
-		case ELSTER_PR6:
-		case ELSTER_PR7:
-			ePulsecntrMode= ELSTER_PR6;
+		case ELSTER_PR6_Mode:
+		case ELSTER_PR7_Mode:
+			ePulsecntrMode= ELSTER_PR6_Mode;
 			break;
 
-		case LCSENSE:
-			ePulsecntrMode= LCSENSE;
+		case LCSENSE_Mode:
+			ePulsecntrMode= LCSENSE_Mode;
 			break;
 
-		case TRACSENSw/*TRACSENSw and TRACSENS are exactly the same*/:
-		case TRACSENS:
-			ePulsecntrMode= TRACSENS;
+		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:
+		case TRACSENS_Mode:
+			ePulsecntrMode= TRACSENS_Mode;
 			TRACSENS_Init(NORMAL_CounterMode);
 			break;
 
-		case TRACSENSi:
-			ePulsecntrMode= TRACSENSi;
+		case TRACSENSi_Mode:
+			ePulsecntrMode= TRACSENSi_Mode;
 			TRACSENS_Init(INVERT_CounterMode);
 			break;
 
-		case MAGSENSE1:
-			ePulsecntrMode= MAGSENSE1;
+		case MAGSENSE1_Mode:
+			ePulsecntrMode= MAGSENSE1_Mode;
 			break;
 
 		default:
@@ -56,24 +56,24 @@ void PULSECNTR_Start(void)
 {
 	switch(ePulsecntrMode)
 	{
-		case REED_SW:
+		case REED_SW_Mode:
 			break;
 
-		case ELSTER_PR6:
-		case ELSTER_PR7:
+		case ELSTER_PR6_Mode:
+		case ELSTER_PR7_Mode:
 			break;
 
-		case LCSENSE:
+		case LCSENSE_Mode:
 			//LCSENSE_StartCounting();
 			break;
 
-		case TRACSENSw:
-		case TRACSENS:
-		case TRACSENSi:
+		case TRACSENSw_Mode:
+		case TRACSENS_Mode:
+		case TRACSENSi_Mode:
 			TRACSENS_StartCounting();
 			break;
 
-		case MAGSENSE1:
+		case MAGSENSE1_Mode:
 			break;
 
 		default:
@@ -120,22 +120,22 @@ void PULSECNTR_Stop(void)
 {
 	switch(ePulsecntrMode)
 	{
-		case REED_SW:
+		case REED_SW_Mode:
 			break;
 
-		case ELSTER_PR6:
-		case ELSTER_PR7:
+		case ELSTER_PR6_Mode:
+		case ELSTER_PR7_Mode:
 			break;
 
-		case LCSENSE:
+		case LCSENSE_Mode:
 			break;
 
-		case TRACSENSw:
-		case TRACSENS:
-		case TRACSENSi:
+		case TRACSENSw_Mode:
+		case TRACSENS_Mode:
+		case TRACSENSi_Mode:
 			break;
 
-		case MAGSENSE1:
+		case MAGSENSE1_Mode:
 			break;
 
 		default:
@@ -149,23 +149,23 @@ uint32_t PULSECNTR_Value(void)
 
 	switch(ePulsecntrMode)
 	{
-		case REED_SW:
+		case REED_SW_Mode:
 			break;
 
-		case ELSTER_PR6:
-		case ELSTER_PR7:
+		case ELSTER_PR6_Mode:
+		case ELSTER_PR7_Mode:
 			break;
 
-		case LCSENSE:
+		case LCSENSE_Mode:
 			break;
 
-		case TRACSENSw:
-		case TRACSENS:
-		case TRACSENSi:
+		case TRACSENSw_Mode:
+		case TRACSENS_Mode:
+		case TRACSENSi_Mode:
 			_pulseValue= TRACSENS_GetValue();
 			break;
 
-		case MAGSENSE1:
+		case MAGSENSE1_Mode:
 			break;
 
 		default:
@@ -186,23 +186,23 @@ PULSECNTR_CounterDirection_t PULSECNTR_Direction(void)
 
 	switch(ePulsecntrMode)
 	{
-		case REED_SW:
+		case REED_SW_Mode:
 			break;
 
-		case ELSTER_PR6:
-		case ELSTER_PR7:
+		case ELSTER_PR6_Mode:
+		case ELSTER_PR7_Mode:
 			break;
 
-		case LCSENSE:
+		case LCSENSE_Mode:
 			break;
 
-		case TRACSENSw:
-		case TRACSENS:
-		case TRACSENSi:
+		case TRACSENSw_Mode:
+		case TRACSENS_Mode:
+		case TRACSENSi_Mode:
 			_dir= TRACSENS_GetDirection();
 			break;
 
-		case MAGSENSE1:
+		case MAGSENSE1_Mode:
 			break;
 
 		default:
@@ -231,22 +231,22 @@ void PULSECNTR_Task(void)
 {
 	switch(ePulsecntrMode)
 	{
-		case REED_SW:
+		case REED_SW_Mode:
 			break;
 
-		case ELSTER_PR6:
-		case ELSTER_PR7:
+		case ELSTER_PR6_Mode:
+		case ELSTER_PR7_Mode:
 			break;
 
-		case LCSENSE:
+		case LCSENSE_Mode:
 			break;
 
-		case TRACSENSw:
-		case TRACSENS:
-		case TRACSENSi:
+		case TRACSENSw_Mode:
+		case TRACSENS_Mode:
+		case TRACSENSi_Mode:
 			break;
 
-		case MAGSENSE1:
+		case MAGSENSE1_Mode:
 			break;
 
 		default:

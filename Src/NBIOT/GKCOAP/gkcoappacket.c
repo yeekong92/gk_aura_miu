@@ -177,7 +177,7 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 	_buffer[15]= (uint8_t) (config.diagnostic.mcuFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuFailsafeRebootCount;
 	_buffer[16]= (uint8_t) (config.diagnostic.mcuPVDRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuPVDRebootCount;
 	_buffer[17]= (uint8_t) (config.diagnostic.mcuBORCount> 0xFF)? 0xFF: config.diagnostic.mcuBORCount;
-	memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.errorPatternCount), 4);
+	memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.rteu32ErrorPatternCount), 4);
 	_buffer[22]= (uint8_t) (config.nbiot.rteu32SimNotDetectedCount> 0xFF)? 0xFF: config.nbiot.rteu32SimNotDetectedCount;
 
 	return 23;

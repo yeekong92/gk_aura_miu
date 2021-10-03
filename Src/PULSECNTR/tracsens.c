@@ -187,9 +187,9 @@ void TRACSENS_AutoReloadMatchCallback(void)
 
 void TRACSENS_ChangedToUpErrorHandling(void)
 {
-	if(BWD_EXPECTING_FWD_CounterErrorState== config.pulseCntr.errorPatternState)
+	if(BWD_EXPECTING_FWD_CounterErrorState== config.pulseCntr.rteu8ErrorPatternState)
 	{
-		config.pulseCntr.errorPatternState= FWD_EXPECTING_BWD_END_CounterErrorState;
+		config.pulseCntr.rteu8ErrorPatternState= FWD_EXPECTING_BWD_END_CounterErrorState;
 	}
 
 }
@@ -197,42 +197,42 @@ void TRACSENS_ChangedToUpErrorHandling(void)
 void TRACSENS_ChangedToDownErrorHandling(void)
 {
 	int32_t _curr= TRACSENS_GetCounter();
-	if(0!= (_curr- config.pulseCntr.errorPatternPreviousPulse))
+	if(0!= (_curr- config.pulseCntr.rte32ErrorPatternPreviousPulse))
 	{
-		config.pulseCntr.errorPatternState= NONE_CounterErrorState; /*reset if we get real pulse inbetween error pattern*/
-		config.pulseCntr.errorPatternJustStarted= false;
-		if(false== config.pulseCntr.errorPatternCompensationStarted)
+		config.pulseCntr.rteu8ErrorPatternState= NONE_CounterErrorState; /*reset if we get real pulse inbetween error pattern*/
+		config.pulseCntr.rtebErrorPatternJustStarted= false;
+		if(false== config.pulseCntr.rtebErrorPatternCompensationStarted)
 		{
-			config.pulseCntr.errorPatternCount= 0;/*we need consecutive error pattern to mark the meter as erroneous that we can handle*/
+			config.pulseCntr.rteu32ErrorPatternCount= 0;/*we need consecutive error pattern to mark the meter as erroneous that we can handle*/
 			DBG_Print("#stat:mag2: errorPatternCountCleared >\r\n");
 		}
 	}
-	if(NONE_CounterErrorState== config.pulseCntr.errorPatternState)
+	if(NONE_CounterErrorState== config.pulseCntr.rteu8ErrorPatternState)
 	{
-		config.pulseCntr.errorPatternJustStarted= true;
-		config.pulseCntr.errorPatternState= BWD_EXPECTING_FWD_CounterErrorState;
+		config.pulseCntr.rtebErrorPatternJustStarted= true;
+		config.pulseCntr.rteu8ErrorPatternState= BWD_EXPECTING_FWD_CounterErrorState;
 	}
-	else if(FWD_EXPECTING_BWD_CounterErrorState== config.pulseCntr.errorPatternState)
+	else if(FWD_EXPECTING_BWD_CounterErrorState== config.pulseCntr.rteu8ErrorPatternState)
 	{
-		config.pulseCntr.errorPatternState= BWD_EXPECTING_FWD_END_CounterErrorState;
+		config.pulseCntr.rteu8ErrorPatternState= BWD_EXPECTING_FWD_END_CounterErrorState;
 	}
-	else if(FWD_EXPECTING_BWD_END_CounterErrorState== config.pulseCntr.errorPatternState)
+	else if(FWD_EXPECTING_BWD_END_CounterErrorState== config.pulseCntr.rteu8ErrorPatternState)
 	{
-		config.pulseCntr.errorPatternCount++;
-		if(true== config.pulseCntr.errorPatternJustStarted)
+		config.pulseCntr.rteu32ErrorPatternCount++;
+		if(true== config.pulseCntr.rtebErrorPatternJustStarted)
 		{
-			config.pulseCntr.errorPatternJustStarted= false;
-			config.pulseCntr.errorPatternCount++;
+			config.pulseCntr.rtebErrorPatternJustStarted= false;
+			config.pulseCntr.rteu32ErrorPatternCount++;
 		}
 
-		if((false== config.pulseCntr.errorPatternCompensationStarted)&& (config.pulseCntr.errorPatternConfirmationCount<= config.pulseCntr.errorPatternCount))
+		if((false== config.pulseCntr.rtebErrorPatternCompensationStarted)&& (config.pulseCntr.errorPatternConfirmationCount<= config.pulseCntr.rteu32ErrorPatternCount))
 		{
-			config.pulseCntr.errorPatternCompensationStarted= true;
+			config.pulseCntr.rtebErrorPatternCompensationStarted= true;
 			DBG_Print("#stat:mag2: errorPatternCompensationStarted > \r\n");
 		}
-		config.pulseCntr.errorPatternState= BWD_EXPECTING_FWD_CounterErrorState;
+		config.pulseCntr.rteu8ErrorPatternState= BWD_EXPECTING_FWD_CounterErrorState;
 	}
-	config.pulseCntr.errorPatternPreviousPulse= _curr;
+	config.pulseCntr.rte32ErrorPatternPreviousPulse= _curr;
 }
 
 void TRACSENS_CounterChangedToUpCallback(void)
@@ -273,7 +273,7 @@ void TRACSENS_DisplayInfo(void)
 		_prevPulse= _currPulse;
 
 		DBG_Print("#stat:mag2: display > curr: %d errCnt: %d errState: %d errPulse: %d\r\n",
-				_currPulse, config.pulseCntr.errorPatternCount, config.pulseCntr.errorPatternState, config.pulseCntr.errorPatternPreviousPulse);
+				_currPulse, config.pulseCntr.rteu32ErrorPatternCount, config.pulseCntr.rteu8ErrorPatternState, config.pulseCntr.rte32ErrorPatternPreviousPulse);
 	}
 }
 
@@ -283,11 +283,11 @@ uint32_t TRACSENS_GetValue(void)
 
 	_value-= lCntrErrorReading;
 
-	_value+= (config.pulseCntr.offsetPulse);
+	_value+= (config.pulseCntr.rte32OffsetPulse);
 
-	if((true== config.pulseCntr.useCompensatedValue)&& (true== config.pulseCntr.enableErrorPatternCheck)&& (true== config.pulseCntr.errorPatternCompensationStarted))
+	if((true== config.pulseCntr.useCompensatedValue)&& (true== config.pulseCntr.enableErrorPatternCheck)&& (true== config.pulseCntr.rtebErrorPatternCompensationStarted))
 	{
-		_value+= (config.pulseCntr.errorPatternCount* 4);
+		_value+= (config.pulseCntr.rteu32ErrorPatternCount* 4);
 	}
 
 	//TRACSENS_DisplayInfo();
@@ -297,9 +297,9 @@ uint32_t TRACSENS_GetValue(void)
 
 PULSECNTR_CounterDirection_t TRACSENS_GetDirection(void)
 {
-	if(NONE_CounterErrorState!= config.pulseCntr.errorPatternState)
+	if(NONE_CounterErrorState!= config.pulseCntr.rteu8ErrorPatternState)
 	{
-		if(0== (TRACSENS_GetCounter()- config.pulseCntr.errorPatternPreviousPulse))
+		if(0== (TRACSENS_GetCounter()- config.pulseCntr.rte32ErrorPatternPreviousPulse))
 		{
 			return FORWARD_CounterDirection;
 		}

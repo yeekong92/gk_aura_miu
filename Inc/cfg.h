@@ -176,20 +176,21 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
-	PULSECNTR_Mode_t mode;
-	int32_t offsetPulse;
-	int32_t lastPulse;
-	float literPerPulse;
-	bool contextSaved;
 
+	bool contextSaved;
+	PULSECNTR_Mode_t mode;
+	float literPerPulse;
 	bool enableErrorPatternCheck;
-	uint16_t errorPatternConfirmationCount;
-	uint32_t errorPatternCount;
-	bool errorPatternCompensationStarted;
-	uint8_t errorPatternState;
-	int32_t errorPatternPreviousPulse;
-	bool errorPatternJustStarted;
 	bool useCompensatedValue;
+	uint16_t errorPatternConfirmationCount;
+
+	int32_t rte32OffsetPulse;
+	int32_t rte32LastPulse;
+	uint32_t rteu32ErrorPatternCount;
+	bool rtebErrorPatternCompensationStarted;
+	uint8_t rteu8ErrorPatternState;
+	int32_t rte32ErrorPatternPreviousPulse;
+	bool rtebErrorPatternJustStarted;
 
 	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
