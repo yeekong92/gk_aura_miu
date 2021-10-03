@@ -12,13 +12,13 @@
 
 typedef enum
 {
-	FLOWSENSOR_FLOWRATE,
-	FLOWSENSOR_FLOWRATEMIN,
-	FLOWSENSOR_FLOWRATEMAX,
-	FLOWSENSOR_FLOWRATESLOW,
-	FLOWSENSOR_BACKFLOW,
-	FLOWSENSOR_BACKFLOWMAX,
-}FLOWSENSOR_t;
+	FLOWRATE_FlowStats,
+	FLOWRATEMIN_FlowStats,
+	FLOWRATEMAX_FlowStats,
+	FLOWRATESLOW_FlowStats,
+	BACKFLOW_FlowStats,
+	BACKFLOWMAX_FlowStats,
+}FLOWSENSOR_FlowStats_t;
 
 typedef struct
 {
@@ -44,7 +44,7 @@ typedef struct
 	bool backflowDetected;
 }FLOWSENSOR_Task_t;
 
-float FLOWSENSOR_Get(FLOWSENSOR_t _type);
+float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type);
 void FLOWSENSOR_Init(void);
 void FLOWSENSOR_Task(void);
 uint8_t FLOWSENSOR_TaskState(void);

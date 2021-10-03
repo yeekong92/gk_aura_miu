@@ -73,22 +73,22 @@ float SENSOR_GetValue(SENSOR_t _sensorType)
 			_value= POSSENSOR_Tilt_GetCount();
 			break;
 		case SENSOR_PIPE_FLOWRATE:
-			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATE);
+			_value= FLOWSENSOR_Get(FLOWRATE_FlowStats);
 			break;
 		case SENSOR_PIPE_MINFLOWRATE:
-			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATEMIN);
+			_value= FLOWSENSOR_Get(FLOWRATEMIN_FlowStats);
 			break;
 		case SENSOR_PIPE_MAXFLOWRATE:
-			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATEMAX);
+			_value= FLOWSENSOR_Get(FLOWRATEMAX_FlowStats);
 			break;
 		case SENSOR_PIPE_SLOWFLOWRATE:
-			_value= FLOWSENSOR_Get(FLOWSENSOR_FLOWRATESLOW);
+			_value= FLOWSENSOR_Get(FLOWRATESLOW_FlowStats);
 			break;
 		case SENSOR_PIPE_BACKFLOW:
-			_value= FLOWSENSOR_Get(FLOWSENSOR_BACKFLOW);
+			_value= FLOWSENSOR_Get(BACKFLOW_FlowStats);
 			break;
 		case SENSOR_PIPE_MAXBACKFLOW:
-			_value= FLOWSENSOR_Get(FLOWSENSOR_BACKFLOWMAX);
+			_value= FLOWSENSOR_Get(BACKFLOWMAX_FlowStats);
 			break;
 		default:
 			break;

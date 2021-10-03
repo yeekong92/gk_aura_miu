@@ -24,33 +24,33 @@ static bool FLOWSENSOR_IsTimeout(void)
 	return MGT_IsTimeout(FlowSensor_TaskId);
 }
 
-float FLOWSENSOR_Get(FLOWSENSOR_t _type)
+float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type)
 {
 	float _value= -1;
 
 	switch(_type)
 	{
-		case FLOWSENSOR_FLOWRATE:
+		case FLOWRATE_FlowStats:
 			_value= eFlowsensor.flowrate;
 			break;
 
-		case FLOWSENSOR_FLOWRATEMIN:
+		case FLOWRATEMIN_FlowStats:
 			_value= eFlowsensor.flowrateMin;
 			break;
 
-		case FLOWSENSOR_FLOWRATEMAX:
+		case FLOWRATEMAX_FlowStats:
 			_value= eFlowsensor.flowrateMax;
 			break;
 
-		case FLOWSENSOR_FLOWRATESLOW:
+		case FLOWRATESLOW_FlowStats:
 			_value= eFlowsensor.flowrateSlow;
 			break;
 
-		case FLOWSENSOR_BACKFLOW:
+		case BACKFLOW_FlowStats:
 			_value= eFlowsensor.currentBackflowValue;
 			break;
 
-		case FLOWSENSOR_BACKFLOWMAX:
+		case BACKFLOWMAX_FlowStats:
 			_value= eFlowsensor.backflowMax;
 			break;
 
