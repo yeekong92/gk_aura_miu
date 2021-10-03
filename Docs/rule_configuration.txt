@@ -1,0 +1,19 @@
+Configuration 
+
+1. The scope of this documents applied to following files:
+	a. cfg.h, cfg.c
+	c. cfg_keys.h
+	b. cfg_device.h
+2. Steps to modify configuration:
+	a. modify cfg.h (if needed)
+	b. modify cfg.c (if needed)
+	c. modify cfg_keys.h (if needed)
+	d. modify cfg_device.h (if needed)
+
+/* COMPLIANCY NOTES
+ * 1. Increment 'CFG_CONFIG_VERSION' when modifying this config file.
+ * 2. After modification, please provide back compatibility support for previous config.
+ * 3. For Settings or Unique ID(regardless obtained from modem or externally) please use self-explanatory names or provide comment.
+ * 4. For flags/status variable, please use 'rte' prefix (RTE = real time environment).
+ * 	  e.g rteb(bool), rteu8, rte8, rteu16, rte16, rteu32, rte32, rteu64, rte64, rtef(float), rted(double), rtee(enum or struct).
+ */

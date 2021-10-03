@@ -687,21 +687,21 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				_respTlv.value[_respTlv.len++]= sBC66Link.state;
 				memcpy(_respTlv.value+ _respTlv.len, sBC66Link.BC66Version, strlen(sBC66Link.BC66Version));_respTlv.len+= strlen(sBC66Link.BC66Version);
 				_respTlv.value[_respTlv.len++]= 0;
-				memcpy(_respTlv.value+ _respTlv.len, config.info.imei, strlen(config.info.imei));_respTlv.len+= strlen(config.info.imei);
+				memcpy(_respTlv.value+ _respTlv.len, config.nbiot.imei, strlen(config.nbiot.imei));_respTlv.len+= strlen(config.nbiot.imei);
 				_respTlv.value[_respTlv.len++]= 0;
-				memcpy(_respTlv.value+ _respTlv.len, config.info.iccid, strlen(config.info.iccid));_respTlv.len+= strlen(config.info.iccid);
+				memcpy(_respTlv.value+ _respTlv.len, config.nbiot.iccid, strlen(config.nbiot.iccid));_respTlv.len+= strlen(config.nbiot.iccid);
 				DBG_Print("#stat:msg_: _respTlv.len:%d >\r\n", _respTlv.len);
 				break;
 			case EXT_TAG_MCU_RESET:
 				NVIC_SystemReset();
 				break;
  			case EXT_TAG_NBIOT_ENTER_FWU:
-				config.nbiot.fwUModeActive= true;
+				config.nbiot.modemMode= FW_UPDATE_ModemMode;
 				CFG_Store(&config);
 				MGT_RequestReboot(false);
 				break;
 			case EXT_TAG_NBIOT_EXIT_FWU:
-				config.nbiot.fwUModeActive= false;
+				config.nbiot.modemMode= APPLICATION_ModemMode;
 				CFG_Store(&config);
 				MGT_RequestReboot(false);
 				break;

@@ -16,10 +16,7 @@ static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t
 
 Config_t config= {
 		.system.checksum= 0x09abcdef,
-		//.system.mcuFrequency= 4000000,
-		.system.mcuFrequency= 16000000,
-		//.system.mcuFrequency= 48000000,
-		//.system.mcuFrequency= 80000000,
+		.system.mcuFrequency= 16000000, /*4000000 16000000 48000000 80000000*/
 		.system.transmissionType= CFG_TRANSMISSION_NBIOT,
 		.system.programStartAddress= 0x8000000,
 		.system.programLength= 0x1F800,
@@ -74,7 +71,6 @@ Config_t config= {
 //		.info.iccid= UNINIT_STRING,
 //		.info.pdpAddress= UNINIT_STRING,
 		//.info.apn= "nbiot",
-		.info.apn= "v-internet",
 		//.info.apn= "M2MXNBIOT",
 		//.info.apn= "M2MXNBIOT2",
 //		.info.cdpIP= "172.16.8.3",
@@ -113,18 +109,37 @@ Config_t config= {
 		//.log.contextSaved= false,
 		//.log.enableAdHocMeterAlarm= false,
 
+		.nbiot.apn= "v-internet",
+		.nbiot.pdpAddress= UNINIT_STRING,
+		.nbiot.imei= UNINIT_STRING,
+		.nbiot.imsi= UNINIT_STRING,
+		.nbiot.iccid= UNINIT_STRING,
 
-
+		.nbiot.modemMode= APPLICATION_ModemMode,
 		.nbiot.activeTime= 20,/*rrc drop experiment no need edrx 120,*/
 		.nbiot.periodicTau= (3600* 24),/*one day*/
 		.nbiot.edrx= 81920,
 		.nbiot.pagingTime= 2560,
 		.nbiot.delayBetweenCSQ_s= 2,
-		.nbiot.maximumCSQRetry= 210,//300,
-		.nbiot.restartDelay_ms= (3* 60* 1000),//(24* 60* 60* 1000),
+		.nbiot.maximumCSQRetry= 210,
+		.nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(3),//(24* 60* 60* 1000),
+		.nbiot.maxUnknwonFailureAllowed= 3,
+
+		/*these RTEs value will be read from modem*/
+		.nbiot.rteu32ActiveTime= 0,
+		.nbiot.rteu32PeriodicTau= 0,
+		.nbiot.rteu32Edrx= 0,
+		.nbiot.rteu32PagingTime= 0,
+
+		/*initialize counts to 0*/
+		.nbiot.rteu32TransmitAttemptedCount= 0,
+		.nbiot.rteu32TransmitFailedCount= 0,
+		.nbiot.rteu32AttachCount= 0,
+		.nbiot.rteu32DisattachCount= 0,
+		.nbiot.rteu32SimNotDetectedCount= 0,
 
 		.nbiot.gkcoap.enabled= true,
-		.nbiot.gkcoap.localPort= 56830,
+		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		.nbiot.gkcoap.activeServer= 1,
 		.nbiot.gkcoap.server1IP= "223.25.247.73",
 		.nbiot.gkcoap.server1Port= 5653,
@@ -139,21 +154,22 @@ Config_t config= {
 		.nbiot.gkcoap.retryMax= 3,
 		.nbiot.gkcoap.reportStartTime= 0,
 		.nbiot.gkcoap.packetType= 0x32,
-		.nbiot.gkcoap.reportInterval_ms= (24* 60* 60* 1000),
-
-		.nbiot.dlms.enabled= false,
+		.nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(24),
+		.nbiot.gkcoap.reportTriggerType= START_TIME_ReportTrigger,
+		.nbiot.gkcoap.reportTriggerLogCount= 0,
 
 		.nbiot.lwm2m.enabled= true,
 		.nbiot.lwm2m.enableBootstrap= false,
-		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io",
-		.nbiot.lwm2m.serverPort= 5683,
-		//.nbiot.lwm2m.serverIP= "demo.gkmetering.com",
-		//.nbiot.lwm2m.port= 5993,
+		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
+		.nbiot.lwm2m.serverPort= 5683,/*5683 5993*/
 		.nbiot.lwm2m.endpointName= "mud_urn:imei:867997030045602",
 		.nbiot.lwm2m.lifetime= 3600,
 		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE,
 		.nbiot.lwm2m.pskId= "mud_urn:imei:867997030045602",
 		.nbiot.lwm2m.psk= "30313233343536373839",
+		/*todo: figure out the following init*/
+		//.nbiot.lwm2m.obj
+		//.nbiot.lwm2m.lwObj
 
 		.pulseCntr.offsetPulse= 0,
 		.pulseCntr.lastPulse= 0,
@@ -617,7 +633,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	CFG_ReadStruct(_cfg, _address);
 
-	if(CFG_DEVICE_CONFIG_VERSION!= _configVersion)
+	if(CFG_CONFIG_VERSION!= _configVersion)
 	{
 		switch(_configVersion)
 		{
@@ -693,15 +709,15 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	}
 
 	/*below are parameters that to be loaded not from EEPROM*/
-	_cfg->system.configVersion= CFG_DEVICE_CONFIG_VERSION;/*jic config misc same*/
+	_cfg->system.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
 	sprintf(_cfg->info.fwVersion, "%s.%s.%s-%s", CFG_DEVICE_FIRMWARE_VERSION, CFG_DEVICE_FIRMWARE_VERSION_TECH, CFG_DEVICE_FIRMWARE_VERSION_SHA, CFG_DEVICE_BANK_NO);
 	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
 #if BANK_NUMBER== 2
-	_cfg->system.status.currentSector= 2;
+	_cfg->system.programSector= CFG_PROGRAM_SECTOR_2;
 	_cfg->system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
 #else
-	_cfg->system.status.currentSector= 1;
+	_cfg->system.programSector= CFG_PROGRAM_SECTOR_1;
 	_cfg->system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
 #endif
 

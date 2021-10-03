@@ -76,8 +76,8 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
 
-	memcpy(_payloadBuf+ _payloadLen, &config.info.imsi, 16);_payloadLen+= 16;
-	memcpy(_payloadBuf+ _payloadLen, &config.info.iccid, 20);_payloadLen+= 20;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.imsi, 16);_payloadLen+= 16;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.iccid, 20);_payloadLen+= 20;
 
 	_payloadBuf[_payloadLen++]= config.sensors.enableMask;
 	memcpy(_payloadBuf+ _payloadLen, &config.sensors.battery.lowThreshold, 4);_payloadLen+= 4;
@@ -98,18 +98,18 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server2Port, 5);_payloadLen+= 5;
 	_payloadBuf[_payloadLen++]= config.nbiot.gkcoap.activeServer;
 
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.info.apn), 33);_payloadLen+= 33;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.apn), 33);_payloadLen+= 33;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.periodicTau), 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.activeTime), 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.pagingTime), 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.edrx), 4);_payloadLen+= 4;
 
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.periodicTau), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.activeTime), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.pagingTime), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.status.edrx), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteu32PeriodicTau), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteu32ActiveTime), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteu32PagingTime), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteu32Edrx), 4);_payloadLen+= 4;
 
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.attachBackoff_ms), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.restartDelay_ms), 4);_payloadLen+= 4;
 
 	_payloadBuf[_payloadLen++]= config.system.PVDEnabled;
 	_payloadBuf[_payloadLen++]= config.system.PVDLevel;
@@ -169,16 +169,16 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 	_buffer[0]= (uint8_t) (config.diagnostic.nbiotSelfResetCount> 0xFF)? 0xFF: config.diagnostic.nbiotSelfResetCount;
 	_buffer[1]= (uint8_t) (config.diagnostic.mcuHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuHardfaultRebootCount;
 	memcpy(_buffer+ 2, (uint8_t*)&(config.log.device.status.logCount), 4);
-	_uint16= (uint16_t)config.nbiot.status.transmitAttempted;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
-	_uint16= (uint16_t)config.nbiot.status.transmitFailed;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
-	_uint16= (uint16_t)config.nbiot.status.attachCount;		memcpy(_buffer+ 10, (uint8_t*)&_uint16, 2);
-	_uint16= (uint16_t)config.nbiot.status.disattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteu32TransmitAttemptedCount;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteu32TransmitFailedCount;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteu32AttachCount;		memcpy(_buffer+ 10, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteu32DisattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_uint16, 2);
 	_buffer[14]= (uint8_t) (config.diagnostic.vRefDippedCount> 0xFF)? 0xFF: config.diagnostic.vRefDippedCount;
 	_buffer[15]= (uint8_t) (config.diagnostic.mcuFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuFailsafeRebootCount;
 	_buffer[16]= (uint8_t) (config.diagnostic.mcuPVDRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuPVDRebootCount;
 	_buffer[17]= (uint8_t) (config.diagnostic.mcuBORCount> 0xFF)? 0xFF: config.diagnostic.mcuBORCount;
 	memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.errorPatternCount), 4);
-	_buffer[22]= (uint8_t) (config.nbiot.status.simNotDetectedCount> 0xFF)? 0xFF: config.nbiot.status.simNotDetectedCount;
+	_buffer[22]= (uint8_t) (config.nbiot.rteu32SimNotDetectedCount> 0xFF)? 0xFF: config.nbiot.rteu32SimNotDetectedCount;
 
 	return 23;
 }
@@ -577,10 +577,10 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 				case 0x09:/*Set IP/Port*/
 					if(42== _tlv.len)
 					{
-						memcpy(&config.info.coapIP, &_tlv.value[0], 16);
-						memcpy(&config.info.coapPort, &_tlv.value[16], 5);
-						memcpy(&config.info.coapIP2, &_tlv.value[21], 16);
-						memcpy(&config.info.coapPort2, &_tlv.value[37], 5);
+						memcpy(&config.nbiot.gkcoap.server1IP, &_tlv.value[0], 16);
+						memcpy(&config.nbiot.gkcoap.server1Port, &_tlv.value[16], 5);
+						memcpy(&config.nbiot.gkcoap.server2IP, &_tlv.value[21], 16);
+						memcpy(&config.nbiot.gkcoap.server2Port, &_tlv.value[37], 5);
 
 						GKCOAP_Register_Request();
 					}
@@ -603,7 +603,7 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 				case 0x0B:/*set APN*/
 					if(33== _tlv.len)
 					{
-						memcpy(&config.info.apn, &_tlv.value[0], 33);
+						memcpy(&config.nbiot.apn, &_tlv.value[0], 33);
 						GKCOAP_Register_Request();
 					}
 					break;
@@ -621,7 +621,7 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 				case 0x0D:/*set sara attach backoff*/
 					if(4== _tlv.len)
 					{
-						memcpy(&config.nbiot.attachBackoff_ms, &_tlv.value[0], 4);
+						memcpy(&config.nbiot.restartDelay_ms, &_tlv.value[0], 4);
 
 						GKCOAP_Register_Request();
 					}

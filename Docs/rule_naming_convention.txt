@@ -1,0 +1,70 @@
+
+Variable Naming
+1. Objectives: 
+	a. To improve self-explainatory-ness.
+	b. To avoid errorenous assignment.
+	c. To improve debug and map file analysis.
+2. Format:
+	2.1 Variable in CFG struct
+		a. <camelCase>
+			e.g programSector, PVDEnabled
+		b. Prefix
+	   		Variable in config struct but used as status or flags must be named with prefix 'rte'.
+	   		e.g rtebInhibitStopMode - boolean flag
+		c. Postfix
+	   		Any variable that has ambiguous measurement unit must have postfix '_<unit>'.
+	   		e.g restartDelay_ms, meterReading_m3
+	   		
+	2.2 Static global variable
+		a. Prefix
+	   		<variableType><camelCase>
+	   		e.g. u16BackOffCount
+		c. Postfix
+	   		Any variable that has ambiguous measurement unit must have postfix '_<unit>'.
+	   		e.g u16BackOffPeriod_ms
+	   		
+	2.3 Global variable
+		a. forbidden, please use CFG struct.
+	   		
+	2.4 Local variable
+		a. _<camelCase>
+			e.g _backOffCount, _PVDEnabled
+		b. Postfix
+	   		Any variable that has ambiguous measurement unit must have postfix '_<unit>'.
+	   		e.g _backOffPeriod_ms
+		
+		
+Constant/ Function Place Holder Naming 
+1. Objectives: 
+	a. To indentify constant/place holder's module.
+	b. To highlight constant as read-only.
+2. Format:
+	2.1 Configuration constant
+		a. <module>CFG<name>, all caps
+			e.g MGT_CFG_EXTRA_AWAKE_CYCLE, GKCOAPPKT_CFG_BUFFER_SIZE
+	2.2 Function Place holder
+		a. <module><function>
+			e.g UTILI_MAKEWORD(msb, lsb)   
+ 	   		
+
+Typedef Enum Naming
+1. Objectives: 
+	a. To highlight enum as constant.
+	b. To improve code readability, remove cloudiness.
+2. Format:
+	a. Enum name: '<module name>_<enum descriptive name>_t'.
+		e.g NBIOT_ModemMode_t
+	b. Enum constant name: <constant name, all caps>_<enum descriptive name>'. 
+		e.g APPLICATION_ModemMode
+	c. Brief descriptions of the constant is encouraged.
+	d. e.g:
+		typedef enum
+		{
+			APPLICATION_ModemMode= 0,/*normal application mode*/
+			FW_UPDATE_ModemMode,/*when modem need to do firmware mode*/
+			RF_SIGNALLING_ModemMode, /*RF singnalling compliancy test*/
+		}NBIOT_ModemMode_t;
+
+
+Typedef Struct Naming
+1.

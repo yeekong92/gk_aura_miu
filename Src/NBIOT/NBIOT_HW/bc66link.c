@@ -350,13 +350,13 @@ void BC66LINK_Task(void)
 			BC66PHY_Power_EnterPSM();/*turn of dc-dc converter*/
 			BC66PHY_Reset();
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
-			if(true== config.nbiot.fwUModeActive)
+			if(FW_UPDATE_ModemMode== config.nbiot.modemMode)
 			{
 				BC66PHY_SetRxTxPinOD(true, true);
 				DBG_Print("#stat:nb__: FWU mode >\r\n");
 				sBC66Link.state= BC66LINK_STATE_FWU;
 			}
-			else
+			else if(APPLICATION_ModemMode== config.nbiot.modemMode)
 			{
 				sBC66Link.state= BC66LINK_STATE_WAIT_RESET;
 				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
@@ -482,7 +482,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_SET_APN:
-			sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.info.apn);/*set APN*/
+			sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.nbiot.apn);/*set APN*/
 			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
 			sBC66Link.state= BC66LINK_STATE_SET_BAND_LIST;
 			break;
@@ -640,7 +640,7 @@ void BC66LINK_Task(void)
 //			break;
 
 		case BC66LINK_STATE_GET_IMSI:
-			BC66PHY_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.info.imsi);
+			BC66PHY_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.nbiot.imsi);
 			sBC66Link.state= BC66LINK_STATE_CHECK_SIGNAL_STRENGTH;
 			break;
 

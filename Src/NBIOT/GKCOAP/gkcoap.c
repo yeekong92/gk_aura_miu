@@ -179,7 +179,7 @@ void GKCOAP_Register_App(void)
 				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
-				eBc66Trx.coap.GKPost.imei= config.info.imei;
+				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
 				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
 				eBc66Trx.coap.GKPost.rxLength= 0;
 				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
@@ -322,7 +322,7 @@ void GKCOAP_Report_App(void)
 				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
-				eBc66Trx.coap.GKPost.imei= config.info.imei;
+				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
 				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
 				eBc66Trx.coap.GKPost.rxLength= 0;
 				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
@@ -430,7 +430,7 @@ void GKCOAP_Fota_App(void)
 				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
-				eBc66Trx.coap.GKPost.imei= config.info.imei;
+				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
 				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
 				eBc66Trx.coap.GKPost.rxLength= 0;
 				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
@@ -481,7 +481,7 @@ void GKCOAP_Fota_App(void)
 				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
-				eBc66Trx.coap.GKPost.imei= config.info.imei;
+				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
 				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
 				eBc66Trx.coap.GKPost.rxLength= 0;
 				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
@@ -561,7 +561,7 @@ void GKCOAP_Fota_App(void)
 					eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
 					eBc66Trx.coap.GKPost.length= _len;
 					eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
-					eBc66Trx.coap.GKPost.imei= config.info.imei;
+					eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
 					eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
 					eBc66Trx.coap.GKPost.rxLength= 0;
 					eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/

@@ -49,7 +49,7 @@ int main(void)
 
 	//SLS32AIA_Init();
 
-	DBG_Print("Running main at sector %d.\r\n", config.system.status.currentSector);
+	DBG_Print("Running main at sector %d.\r\n", config.system.programSector);
 	DBG_Print("SysTick_Handler at  %d, count: %d \r\n", (uint32_t)&SysTick_Handler, HAL_GetTick());
 	while( 3)
 	{
