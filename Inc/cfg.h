@@ -15,6 +15,7 @@
 #include "nbiot.h"
 #include "bc66link.h"
 #include "sensor.h"
+#include "alarm.h"
 #include "ipsoobject.h"
 #include "lwobject.h"
 #include "gkcoap.h"
@@ -122,79 +123,6 @@ typedef struct __attribute__((aligned(8)))
 	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Info_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	uint32_t enableMask;
-	uint32_t minADCSensorsBackOffPeriod;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
-	uint8_t acceleroRWRegisters[23];
-	uint8_t acceleroMode;
-	bool useAcceleroTempSensor;
-	int8_t temperatureOffset;
-
-	//SENSOR_Object_t obj[SENSOR_OBJ_MAX];
-	SENSOR_Alarm_Object_t alarm[SENSOR_ALARM_MAX];
-
-	struct
-	{
-		float RSense;/*in ohm*/
-		float designCapacity;/*in Ah*/
-		float lowThreshold;
-		float lowDebounce;
-	}battery;
-
-	struct
-	{
-		uint32_t samplingPeriod_s;
-		float burstThreshold_m3;/*in m3*/
-		uint32_t burstSamplingInterval_s;/*in seconds*/
-		uint32_t noConsumpSamplingInterval_s;/*in seconds*/
-		float leakageThreshold_m3;/*in m3*/
-		uint32_t leakageSamplingInterval_s;/*in seconds*/
-		uint32_t backflowThreshold;
-		struct
-		{
-			float rate;
-			float slowRate;
-			float minRate;
-			float maxRate;
-			int32_t backwardPulse;
-		}status;
-	}flow;
-
-	struct
-	{
-		uint8_t intArmedThreshold;//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
-		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
-	}position;
-
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Sensors_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	bool contextSaved;
-	PULSECNTR_Mode_t mode;
-	float literPerPulse;
-	bool enableErrorPatternCheck;
-	bool useCompensatedValue;
-	uint16_t errorPatternConfirmationCount;
-
-	int32_t rteOffsetPulse;
-	int32_t rteLastPulse;
-	uint32_t rteErrorPatternCount;
-	bool rteErrorPatternCompensationStarted;
-	uint8_t rteErrorPatternState;
-	int32_t rteErrorPatternPreviousPulse;
-	bool rteErrorPatternJustStarted;
-
-	/*reserve*/
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}PulseCntr_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -314,6 +242,85 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
+
+	bool contextSaved;
+	PULSECNTR_Mode_t mode;
+	float literPerPulse;
+	bool enableErrorPatternCheck;
+	bool useCompensatedValue;
+	uint16_t errorPatternConfirmationCount;
+
+	int32_t rteOffsetPulse;
+	int32_t rteLastPulse;
+	uint32_t rteErrorPatternCount;
+	bool rteErrorPatternCompensationStarted;
+	uint8_t rteErrorPatternState;
+	int32_t rteErrorPatternPreviousPulse;
+	bool rteErrorPatternJustStarted;
+
+	/*reserve*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}PulseCntr_t;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+
+	uint32_t enableMask;
+	uint32_t minADCSensorsBackOffPeriod;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
+	uint8_t acceleroRWRegisters[23];
+	uint8_t acceleroMode;
+	bool useAcceleroTempSensor;
+	int8_t temperatureOffset;
+
+	struct
+	{
+		float RSense;/*in ohm*/
+		float designCapacity;/*in Ah*/
+		float lowThreshold;
+		float lowDebounce;
+	}battery;
+
+	struct
+	{
+		uint32_t samplingPeriod_s;
+		float burstThreshold_m3;/*in m3*/
+		uint32_t burstSamplingInterval_s;/*in seconds*/
+		uint32_t noConsumpSamplingInterval_s;/*in seconds*/
+		float leakageThreshold_m3;/*in m3*/
+		uint32_t leakageSamplingInterval_s;/*in seconds*/
+		uint32_t backflowThreshold;
+		struct
+		{
+			float rate;
+			float slowRate;
+			float minRate;
+			float maxRate;
+			int32_t backwardPulse;
+		}status;
+	}flow;
+
+	struct
+	{
+		uint8_t intArmedThreshold;//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
+		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
+	}position;
+
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Sensors_t;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+
+	uint32_t backOffPeriod_ms;
+	ALARM_AlarmObject_t object[MAX_AlarmType];
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Alarm_t;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
 	uint16_t mcuHardfaultRebootCount;
 	uint16_t mcuFailsafeRebootCount;
 	uint16_t mcuShutdownCount;
@@ -341,6 +348,7 @@ typedef struct
 	Nbiot_t nbiot;
 	PulseCntr_t pulseCntr;
 	Sensors_t sensors;
+	Alarm_t alarm;
 	Diagnostic_t diagnostic;
 	Failsafe_t failsafe;
 }Config_t;

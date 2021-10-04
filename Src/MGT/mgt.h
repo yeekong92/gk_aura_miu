@@ -34,6 +34,7 @@ typedef enum
 	FlowSensor_TaskId,
 	McuAdc_TaskId,
 	Diag_TaskId,
+	Alarm_TaskId,
 	MAX_TaskId
 }MGT_TaskId_t;
 

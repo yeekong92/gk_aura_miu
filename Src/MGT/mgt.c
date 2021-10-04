@@ -9,6 +9,7 @@
 #include "mgt.h"
 #include "lptim2.h"
 #include "sensor.h"
+#include "alarm.h"
 #include "logger.h"
 #include "nfctag.h"
 #include "pulsecntr.h"
@@ -123,6 +124,7 @@ void MGT_Task(void)
 			&&(TaskStateSleep== PULSECNTR_TaskState())
 			&&(TaskStateSleep== LWM2M_TaskState())
 			&&(TaskStateSleep== SENSOR_TaskState())
+			&&(TaskStateSleep== ALARM_TaskState())
 			&&(TaskStateSleep== LOGGER_TaskState())
 			&&(TaskStateSleep== NFCTAG_TaskState())
 			&&(TaskStateSleep== MSG_TaskState())
@@ -264,7 +266,10 @@ const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId)
 			 return "McuAdc";
 			 break;
 		case Diag_TaskId:
-			return "Diag_TaskId";
+			return "Diag";
+			break;
+		case Alarm_TaskId:
+			return "Alarm";
 			break;
 		case MAX_TaskId:
 			 return "MAX";

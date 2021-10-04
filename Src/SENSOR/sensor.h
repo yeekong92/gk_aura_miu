@@ -74,10 +74,12 @@ typedef enum
 
 typedef enum
 {
-	SENSOR_ALARM_THRESHOLD_ABOVE= 0,
+	SENSOR_ALARM_THRESHOLD_NONE= 0,
+	SENSOR_ALARM_THRESHOLD_ABOVE,
 	SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL,
 	SENSOR_ALARM_THRESHOLD_UNDER,
 	SENSOR_ALARM_THRESHOLD_UNDER_AND_EQUAL,
+	SENSOR_ALARM_THRESHOLD_EQUAL,
 }SENSOR_Alarm_Threshold_t;
 
 typedef enum
@@ -290,34 +292,10 @@ typedef struct
 	SENSOR_Resource_Value_t resource[16];
 }SENSOR_Object_t;
 
-
-typedef enum
-{
-	SENSOR_ALARM_OBJECT_STATE_IDLE,
-	SENSOR_ALARM_OBJECT_STATE_ARMED,
-	SENSOR_ALARM_OBJECT_STATE_ACTIVATED,
-	SENSOR_ALARM_OBJECT_STATE_CLEARED,
-}SENSOR_Alarm_Object_State_t;
-
-typedef struct
-{
-	bool enabled;
-	SENSOR_t sensor;
-	SENSOR_Alarm_Threshold_t thresholdType;
-	float threshold;
-	uint32_t debouncePeriod;
-	uint32_t stayActivePeriod;
-	SENSOR_Alarm_Object_State_t state;
-	bool isArmed;
-	bool isActive;
-	uint32_t timestamp;
-}SENSOR_Alarm_Object_t;
-
 float SENSOR_GetValue(SENSOR_t _sensorType);
 void SENSOR_ClearValue(SENSOR_t _sensorType);
 uint8_t SENSORS_GetStatusCode(void);
 void SENSORS_SetStatusCode(uint8_t _value);
-uint32_t SENSORS_GetAlarmFlags(void);
 void SENSOR_Init(void);
 void SENSOR_Task(void);
 uint8_t SENSOR_TaskState(void);

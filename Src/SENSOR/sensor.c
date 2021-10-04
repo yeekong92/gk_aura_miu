@@ -13,8 +13,6 @@
 #include "batterysensor.h"
 #include "flowsensor.h"
 
-static SENSOR_Alarm_Object_t *pAlarm;
-
 float SENSOR_GetValue(SENSOR_t _sensorType)
 {
 	float _value= -1;
@@ -160,23 +158,6 @@ void SENSORS_SetStatusCode(uint8_t _value)
 	//FLOWSENSOR_Leakage_SetFlag((0b10000000& _value)? true: false);
 }
 
-uint32_t SENSORS_GetAlarmFlags(void)
-{
-	uint32_t _flags= 0;
-
-	for(int i= 0; i< SENSOR_ALARM_MAX; i++)
-	{
-		_flags|= (true== pAlarm[i].isActive)? (1<< i): 0;
-	}
-
-	return _flags;
-}
-
-SENSOR_Alarm_Object_t SENSORS_GetAlarmStruct(SENSOR_Alarm_t _alarm)
-{
-	return pAlarm[_alarm];
-}
-
 void SENSOR_Init(void)
 {
 	POSSENSOR_Init();
@@ -184,101 +165,15 @@ void SENSOR_Init(void)
 	INTSENSOR_Init();
 	BATTSENSOR_Init();
 	FLOWSENSOR_Init();
-
-	pAlarm= config.sensors.alarm;
 }
 
 void SENSOR_Task(void)
 {
-	static int i= 0;
-	static uint32_t prevTick= 0;
-
 	POSSENSOR_Task();
 	DIGISENSOR_Task();
 	INTSENSOR_Task();
 	BATTSENSOR_Task();
 	FLOWSENSOR_Task();
-
-	if(MGT_GetTick()!= prevTick)
-	{
-		prevTick= MGT_GetTick();
-
-		for(; i< SENSOR_ALARM_MAX; )
-		{
-			if(true== pAlarm[i].enabled)
-			{
-				switch(pAlarm[i].thresholdType)
-				{
-					case SENSOR_ALARM_THRESHOLD_ABOVE:
-						pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)> pAlarm[i].threshold)? true: false;
-						break;
-
-					case SENSOR_ALARM_THRESHOLD_ABOVE_AND_EQUAL:
-						pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)>= pAlarm[i].threshold)? true: false;
-						break;
-
-					case SENSOR_ALARM_THRESHOLD_UNDER:
-						pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)< pAlarm[i].threshold)? true: false;
-						break;
-
-					case SENSOR_ALARM_THRESHOLD_UNDER_AND_EQUAL:
-						pAlarm[i].isArmed= (SENSOR_GetValue(pAlarm[i].sensor)<= pAlarm[i].threshold)? true: false;
-						break;
-
-					default:
-						break;
-				}
-
-				switch(pAlarm[i].state)
-				{
-					case SENSOR_ALARM_OBJECT_STATE_IDLE:
-						if(true== pAlarm[i].isArmed)
-						{
-							pAlarm[i].timestamp= MGT_GetTick();/*start sampling*/
-							pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_ARMED;
-						}
-						break;
-
-					case SENSOR_ALARM_OBJECT_STATE_ARMED:
-						if(true== pAlarm[i].isArmed)/*if still, armed wait for debouncing*/
-						{
-							if((MGT_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].debouncePeriod)
-							{
-								pAlarm[i].isActive= true;
-								pAlarm[i].timestamp= MGT_GetTick();
-								pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_ACTIVATED;
-								DBG_Print("pAlarm[%d] activated. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
-							}
-						}
-						else/*no longer armed, clear everything*/
-						{
-							pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_IDLE;
-						}
-						break;
-
-					case SENSOR_ALARM_OBJECT_STATE_ACTIVATED:
-						if((MGT_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].stayActivePeriod)/*check for stay active period*/
-						{
-							SENSOR_ClearValue(pAlarm[i].sensor);
-							pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_CLEARED;
-							DBG_Print("pAlarm[%d] cleared. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
-						}
-						break;
-
-					default:
-						pAlarm[i].state= SENSOR_ALARM_OBJECT_STATE_IDLE;
-						break;
-				}
-			}
-			break;
-		}
-
-		if(i++== SENSOR_ALARM_MAX)
-		{
-			i= 0;
-		}
-	}
-
 
 //	if(true== MGT_IsAwake(Sensor_TaskId))
 //	{

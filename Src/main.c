@@ -11,6 +11,7 @@
 #include "pulsecntr.h"
 #include "logger.h"
 #include "sensor.h"
+#include "alarm.h"
 #include "nfctag.h"
 #include "security.h"
 #include "dbg.h"
@@ -42,6 +43,7 @@ int main(void)
 	PULSECNTR_Start();
 
 	SENSOR_Init();
+	ALARM_Init();
 
 	LOGGER_Init();
 	NBIOT_Init();
@@ -56,6 +58,7 @@ int main(void)
 		NFCTAG_Task();
 		PULSECNTR_Task();
 		SENSOR_Task();
+		ALARM_Task();
 		LOGGER_Task();
 		NBIOT_Task();
 		MSG_Task();
