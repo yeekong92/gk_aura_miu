@@ -152,24 +152,12 @@ Config_t config= {
 		.log.device.rte.periodicLogCount= 0,
 		.log.device.rte.tamperLogCount= 0,
 		.log.device.rte.currentLogTimestamp= 0,
-		.log.device.rte.tickInSeconds= 0,
-		.log.device.rte.rtcLogTick= 0,
-
-		//.log.device.currIndex= 0,// 8192,
-		//.log.device.currentEEPROMAddress= 0,
-		//.log.device.logsInRamCount= 0,
-		//.log.device.logsInEEPROMFloorIndex= 0,
-		//.log.device.logsInEEPROMCeilingIndex= 0,
 
 		//.log.radio.currIndex= 0,// 8192,
 		//.log.radio.currentEEPROMAddress= 0,
 		//.log.radio.logsInRamCount= 0,
 		//.log.radio.logsInEEPROMFloorIndex= 0,
 		//.log.radio.logsInEEPROMCeilingIndex= 0,
-
-		//.log.logIsConfigured= false,
-		//.log.contextSaved= false,
-		//.log.enableAdHocMeterAlarm= false,
 
 		.nbiot.apn= "v-internet",
 		.nbiot.pdpAddress= UNINIT_STRING,
@@ -185,12 +173,10 @@ Config_t config= {
 		.nbiot.maximumCSQRetry= 210,
 		.nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(3),//(24* 60* 60* 1000),
 		.nbiot.maxUnknwonFailureAllowed= 3,
-		/*these RTEs value will be read from modem*/
 		.nbiot.rteActiveTime= 0,
 		.nbiot.rtePeriodicTau= 0,
 		.nbiot.rteEdrx= 0,
 		.nbiot.rtePagingTime= 0,
-		/*initialize counts to 0*/
 		.nbiot.rteTransmitAttemptedCount= 0,
 		.nbiot.rteTransmitFailedCount= 0,
 		.nbiot.rteAttachCount= 0,

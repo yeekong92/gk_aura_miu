@@ -30,16 +30,7 @@ static bool bIsArmed= false;
 static RTC_TickType_t eTickType= HOUR_TickType;
 static RTC_AlarmStartMarker_t eStartTime;
 static uint32_t ulTickSize= 1;
-static uint32_t ulNextTick= 1;
-static uint32_t ulCurrentLogTimestamp= 0;
 static uint32_t ulTickSize_s= 0;
-static uint32_t ulLogCount= 0;
-static uint32_t ulPeriodicLogCount= 0;
-static uint32_t ulTamperLogCount= 0;
-
-static uint32_t ulLogsInEEPROMCeilingIndex= 0;
-static uint32_t ulLogsInEEPROMFloorIndex= 0;
-static uint32_t ulCurrentEEPROMAddress= 0;
 
 __IO static DEVICELOG_Log_t	eDeviceLog;
 __IO static DEVICELOG_Rte_t *pRte;
@@ -94,20 +85,20 @@ void DEVICELOG_AppWrite_Callback(void)
 {
 	if(DeviceLog_TrxType== sTrx.type)
 	{
-		ulLogCount+= 1;
-		ulPeriodicLogCount+= 1;
+		pRte->logCount+= 1;
+		pRte->periodicLogCount+= 1;
 	}
 	else if(TamperLog_TrxType== sTrx.type)
 	{
-		ulLogCount+= 1;
-		ulTamperLogCount+= 1;
+		pRte->logCount+= 1;
+		pRte->tamperLogCount+= 1;
 	}
 
-	//DBG_Print("DEVICELOG_ulLogCount: %d. PeriodicLog:% d. TamperLog:% d.\r\n", ulLogCount, ulPeriodicLogCount, ulTamperLogCount);
+	//DBG_Print("DEVICELOG_pRte->logCount: %d. PeriodicLog:% d. TamperLog:% d.\r\n", pRte->logCount, pRte->periodicLogCount, pRte->tamperLogCount);
 
-    ulLogsInEEPROMCeilingIndex+= 1;
-    ulLogsInEEPROMFloorIndex= ((ulLogsInEEPROMCeilingIndex> DEVICELOG_CFG_MAX_LOGS_IN_EEPROM)? ulLogsInEEPROMCeilingIndex- DEVICELOG_CFG_MAX_LOGS_IN_EEPROM: 0);
-    ulCurrentEEPROMAddress= (ulCurrentEEPROMAddress+ sizeof(DEVICELOG_Log_t)); /*overflow is automatically rollover in eeprom job*/
+    pRte->logsInEEPROMCeilingIndex+= 1;
+    pRte->logsInEEPROMFloorIndex= ((pRte->logsInEEPROMCeilingIndex> DEVICELOG_CFG_MAX_LOGS_IN_EEPROM)? pRte->logsInEEPROMCeilingIndex- DEVICELOG_CFG_MAX_LOGS_IN_EEPROM: 0);
+    pRte->currentEEPROMAddress= (pRte->currentEEPROMAddress+ sizeof(DEVICELOG_Log_t)); /*overflow is automatically rollover in eeprom job*/
 }
 
 ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log)
@@ -140,7 +131,7 @@ ErrorStatus DEVICELOG_WriteLogs(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log
 	pM95M01WriteTrx->partition= M95M01_PARTITION_DEVICELOG;
 	pM95M01WriteTrx->dataPtr= (uint8_t*)pucWriteBuf;
 	pM95M01WriteTrx->dataLen= _len;
-	pM95M01WriteTrx->dataAddress= ulCurrentEEPROMAddress;
+	pM95M01WriteTrx->dataAddress= pRte->currentEEPROMAddress;
 	pM95M01WriteTrx->retryCounter= DEVICELOG_CFG_MAX_RETRY_COUNT;
 
     return M95M01_Enqueue(pM95M01WriteTrx );
@@ -168,17 +159,17 @@ ErrorStatus DEVICELOG_ReadLogs(M95M01_Transaction_t *_trx, uint32_t _logIndex, u
 
 uint32_t DEVICELOG_GetLogCount(void)
 {
-	return ulLogCount;
+	return pRte->logCount;
 }
 
 uint32_t DEVICELOG_GetPeriodicLogCount(void)
 {
-	return ulPeriodicLogCount;
+	return pRte->periodicLogCount;
 }
 
 uint32_t DEVICELOG_GetTamperLogCount(void)
 {
-	return ulTamperLogCount;
+	return pRte->tamperLogCount;
 }
 
 void DEVICELOG_EnablePeriodicLog(bool _enable)
@@ -225,7 +216,7 @@ DEVICELOG_StartType_t DEVICELOG_ReStartLog(DEVICELOG_StartType_t _startType, RTC
 
 	if(IMMEDIATE_StartType== _startType)
 	{
-		ulNextTick= RTCALARM_A_GetTick()+ 0x01;/*start immediately*/
+		pRte->nextTick= RTCALARM_A_GetTick()+ 0x01;/*start immediately*/
 	}
 	else if(WAITSTARTTIME_StartType== _startType)
 	{
@@ -259,8 +250,8 @@ DEVICELOG_StartType_t DEVICELOG_StartLog(DEVICELOG_StartType_t _startType, RTC_T
 				);
 		RTCALARM_A_Enable(eTickType, eStartTime);
 
-		ulNextTick= RTCALARM_A_GetTick()+ 0x01;
-		ulCurrentLogTimestamp= 0;
+		pRte->nextTick= RTCALARM_A_GetTick()+ 0x01;
+		pRte->currentLogTimestamp= 0;
 		bWaitForStartTick= false;
 
 		_startType= IMMEDIATE_StartType;
@@ -285,8 +276,8 @@ DEVICELOG_StartType_t DEVICELOG_StartLog(DEVICELOG_StartType_t _startType, RTC_T
 			RTCALARM_A_Enable(MONTH_TickType, eStartTime);/*use Month to wait for dd hh/mm/ss start datetime.*/
 		}
 
-		ulCurrentLogTimestamp= 0;
-		ulNextTick= RTCALARM_A_GetTick()+ 0x01;
+		pRte->currentLogTimestamp= 0;
+		pRte->nextTick= RTCALARM_A_GetTick()+ 0x01;
 		bWaitForStartTick= true;
 
 		_startType= WAITSTARTTIME_StartType;
@@ -304,34 +295,34 @@ static void DEVICELOG_PeriodicLogSync(void)/*to sync log tick when RTC is synche
 
 	if(RTCALARM_A_GetTick()!= _previousLogTick)
 	{
-		if((1< ulTickSize)&& (0!= ulCurrentLogTimestamp))
+		if((1< ulTickSize)&& (0!= pRte->currentLogTimestamp))
 		{
 			uint32_t _timestamp= UTILI_sTimeStamp();
-			uint32_t _expectedTimestamp= (ulCurrentLogTimestamp+ ulTickSize_s);
-			bool _logTickMatched= (RTCALARM_A_GetTick()>= ulNextTick)? true: false;
+			uint32_t _expectedTimestamp= (pRte->currentLogTimestamp+ ulTickSize_s);
+			bool _logTickMatched= (RTCALARM_A_GetTick()>= pRte->nextTick)? true: false;
 			uint32_t _singleTickInSeconds= DEVICELOG_TickSizeToTickSize_s(eTickType, 1);
 
 			if((_timestamp== _expectedTimestamp)&& (false== _logTickMatched))
 			{
 				DBG_Print("#stat:logg: timestamp matched but logtick not matched >\r\n");
 
-				RTCALARM_A_SetTick(ulNextTick);
+				RTCALARM_A_SetTick(pRte->nextTick);
 			}
-			else if(((true== _logTickMatched)&& (_timestamp< _expectedTimestamp))|| (_timestamp<=ulCurrentLogTimestamp))
+			else if(((true== _logTickMatched)&& (_timestamp< _expectedTimestamp))|| (_timestamp<=pRte->currentLogTimestamp))
 			{
 				DBG_Print("#stat:logg: timestamp lesser than expected >\r\n");
 
 				uint32_t _regressedTicks= ((_expectedTimestamp- _timestamp)/ _singleTickInSeconds);
 
-				ulCurrentLogTimestamp= _timestamp- (_timestamp% ulTickSize_s);
-				RTCALARM_A_SetTick(((_timestamp-ulCurrentLogTimestamp)/ _singleTickInSeconds)+ 1);
+				pRte->currentLogTimestamp= _timestamp- (_timestamp% ulTickSize_s);
+				RTCALARM_A_SetTick(((_timestamp-pRte->currentLogTimestamp)/ _singleTickInSeconds)+ 1);
 				if(0== (_regressedTicks% ulTickSize))
 				{
-					ulNextTick= RTCALARM_A_GetTick();/*the tick is actually at the log point. we can take this as valid log tick*/
+					pRte->nextTick= RTCALARM_A_GetTick();/*the tick is actually at the log point. we can take this as valid log tick*/
 				}
 				else
 				{
-					ulNextTick= ulTickSize+ 1;
+					pRte->nextTick= ulTickSize+ 1;
 				}
 			}
 			else if(_timestamp> _expectedTimestamp)
@@ -342,14 +333,14 @@ static void DEVICELOG_PeriodicLogSync(void)/*to sync log tick when RTC is synche
 
 				if(0== (_advanceTicks% ulTickSize))
 				{
-					RTCALARM_A_SetTick(ulNextTick);/*the tick is actually at the log point. we can take this as valid log tick*/
+					RTCALARM_A_SetTick(pRte->nextTick);/*the tick is actually at the log point. we can take this as valid log tick*/
 				}
 				else
 				{
-					RTCALARM_A_SetTick(ulNextTick+ _advanceTicks);
-					ulNextTick+= ((_advanceTicks/ ulTickSize)+ 1)* ulTickSize;
+					RTCALARM_A_SetTick(pRte->nextTick+ _advanceTicks);
+					pRte->nextTick+= ((_advanceTicks/ ulTickSize)+ 1)* ulTickSize;
 				}
-				ulCurrentLogTimestamp= _timestamp- ((ulTickSize- (ulNextTick- RTCALARM_A_GetTick()))* _singleTickInSeconds);
+				pRte->currentLogTimestamp= _timestamp- ((ulTickSize- (pRte->nextTick- RTCALARM_A_GetTick()))* _singleTickInSeconds);
 			}
 		}
 
@@ -361,7 +352,7 @@ static void DEVICELOG_PeriodicLogTask(void)
 {
 	DEVICELOG_PeriodicLogSync();
 
-	if(RTCALARM_A_GetTick()< ulNextTick)
+	if(RTCALARM_A_GetTick()< pRte->nextTick)
 	{
 		return;
 	}
@@ -380,7 +371,7 @@ static void DEVICELOG_PeriodicLogTask(void)
 		if(SUCCESS== DEVICELOG_WriteLog(&sTrx.M95M01Trx, eDeviceLog))/*successfully queued*/
 		{
 			sTrx.type= DeviceLog_TrxType;
-			ulNextTick+= ulTickSize;
+			pRte->nextTick+= ulTickSize;
 		}
 	}
 }

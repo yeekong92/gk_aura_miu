@@ -26,8 +26,6 @@ typedef struct
 	uint32_t periodicLogCount;
 	uint32_t tamperLogCount;
 	uint32_t currentLogTimestamp;
-	uint32_t tickInSeconds;
-	uint32_t rtcLogTick;
 }DEVICELOG_Rte_t;
 
 typedef struct //__attribute__((aligned(32))) /*must be divisible by 128 for now. TODO: remove this limitation*/

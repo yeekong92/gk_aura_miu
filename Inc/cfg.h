@@ -211,7 +211,6 @@ typedef struct __attribute__((aligned(8)))
 		DEVICELOG_StartType_t startType;
 		DEVICELOG_StartMarker_t startMarker;
 		DEVICELOG_Rte_t rte;
-
 		uint8_t reserve[32];
 	}device;
 
