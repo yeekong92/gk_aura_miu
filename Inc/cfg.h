@@ -72,6 +72,7 @@ typedef struct __attribute__((aligned(8)))
 	bool 	BOREnabled;
 	uint8_t BORLevel;
 
+	/*variable to manage sectors for firmware update*/
 	uint8_t  programSector;
 	uint32_t programStartAddress;/*indicate which sector should we run the mcu program from*/
 	uint32_t programLength;
@@ -93,12 +94,12 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t key2[16];/*reserved*/
 	uint8_t key3[16];/*reserved*/
 
+	/*operational flags*/
 	bool rtePowerEnabled;
 	bool rteInhibitStopMode;
 	bool rteIsRebooting;
 	bool rteIsNFCEHMode;
 
-	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }System_t;
 
@@ -120,7 +121,6 @@ typedef struct __attribute__((aligned(8)))
 	float latitude;
 	float longitude;
 
-	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Info_t;
 
@@ -157,7 +157,6 @@ typedef struct __attribute__((aligned(8)))
 		}status;
 	}radio;
 
-	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Log_t;
 
@@ -234,9 +233,7 @@ typedef struct __attribute__((aligned(8)))
 		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 	}lwm2m;
 
-	/*reserve*/
 	uint8_t reserve[512];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-
 }Nbiot_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -258,7 +255,6 @@ typedef struct __attribute__((aligned(8)))
 	int32_t rteErrorPatternPreviousPulse;
 	bool rteErrorPatternJustStarted;
 
-	/*reserve*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }PulseCntr_t;
 
@@ -314,7 +310,8 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t checksum;
 
 	uint32_t backOffPeriod_ms;
-	ALARM_AlarmObject_t object[MAX_AlarmType];
+	ALARM_AlarmObject_t object[MAX_Alarm];
+
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Alarm_t;
 
@@ -329,14 +326,14 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t nbiotSelfResetCount;
 	uint16_t mcuPVDRebootCount;
 	uint16_t mcuBORCount;
-	/*reserve*/
+
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Diagnostic_t;
 
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
-	/*reserve*/
+
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Failsafe_t;
 

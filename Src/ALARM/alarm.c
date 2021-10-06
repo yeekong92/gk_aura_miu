@@ -41,6 +41,14 @@ static bool ALARM_Compare(ALARM_AlarmThreshold_t _thresholdType, float _value, f
 			_result= (_value== _threshold)? true: false;
 			break;
 
+		case AND_AlarmThreshold:
+			_result= (_value&& _threshold)? true: false;
+			break;
+
+		case OR_AlarmThreshold:
+			_result= (_value|| _threshold)? true: false;
+			break;
+
 		default:
 			_result= false;
 			break;
@@ -53,7 +61,7 @@ uint32_t ALARM_GetActiveBitmap(void)
 {
 	uint32_t _flag= 0;
 
-	for(int i= 0; i< MAX_AlarmType; i++)
+	for(int i= 0; i< MAX_Alarm; i++)
 	{
 		if(true== pAlarm[i].isActive)
 		{
@@ -63,7 +71,7 @@ uint32_t ALARM_GetActiveBitmap(void)
 	return _flag;
 }
 
-ALARM_AlarmObject_t ALARM_Get(ALARM_AlarmType_t _type)
+ALARM_AlarmObject_t ALARM_Get(ALARM_Alarm_t _type)
 {
 	return pAlarm[_type];
 }
@@ -79,7 +87,7 @@ void ALARM_Task(void)
 
 	if(RUN_AlarmOpState== eState)
 	{
-		for(; i< MAX_AlarmType; )
+		for(; i< MAX_Alarm; )
 		{
 			if(true== pAlarm[i].enabled)
 			{

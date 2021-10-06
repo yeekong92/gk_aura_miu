@@ -129,7 +129,7 @@ static bool DIAG_Entry_HeaderIsValid(uint16_t _offset)
 			break;
 
 		case SENSORS_STATUS_DiagEntry:
-			if(SENSOR_MAX<= _header[5])
+			if(MAX_Sensor<= _header[5])
 			{
 				_isValid= false;
 			}

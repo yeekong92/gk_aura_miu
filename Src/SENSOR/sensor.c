@@ -13,105 +13,106 @@
 #include "batterysensor.h"
 #include "flowsensor.h"
 
-float SENSOR_GetValue(SENSOR_t _sensorType)
+float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 {
 	float _value= -1;
 
 	switch(_sensorType)
 	{
-		case SENSOR_PBMAGCOUNT:
+		case PBMAGCOUNT_Sensor:
 			_value= DIGISENSOR_PBMag_GetCount();
 			break;
-		case SENSOR_TAMPERINCOUNT:
+		case TAMPERINCOUNT_Sensor:
 			_value= DIGISENSOR_TamperIN_GetCount();
 			break;
-		case SENSOR_RSTAMPERCOUNT:
+		case RSTAMPERCOUNT_Sensor:
 			_value= DIGISENSOR_RSTamper_GetCount();
 			break;
-		case SENSOR_INTERNAL_VOLTAGE:
+		case INTERNAL_VOLTAGE_Sensor:
 			_value= INTSENSOR_Voltage_Get();
 			break;
-		case SENSOR_INTERNAL_MINVOLTAGE:
+		case INTERNAL_MINVOLTAGE_Sensor:
 			_value= INTSENSOR_Voltage_GetMin();
 			break;
-		case SENSOR_INTERNAL_MAXVOLTAGE:
+		case INTERNAL_MAXVOLTAGE_Sensor:
 			_value= INTSENSOR_Voltage_GetMax();
 			break;
-		case SENSOR_INTERNAL_TEMPERATURE:
+		case INTERNAL_TEMPERATURE_Sensor:
 			_value= INTSENSOR_Temperature_Get();
 			break;
-		case SENSOR_INTERNAL_MINTEMPERATURE:
+		case INTERNAL_MINTEMPERATURE_Sensor:
 			_value= INTSENSOR_Temperature_GetMin();
 			break;
-		case SENSOR_INTERNAL_MAXTEMPERATURE:
+		case INTERNAL_MAXTEMPERATURE_Sensor:
 			_value= INTSENSOR_Temperature_GetMax();
 			break;
-		case SENSOR_CELLCAPACITY:
+		case CELLCAPACITY_Sensor:
 			_value= BATTSENSOR_GetCapacity();
 			break;
-		case SENSOR_AVECURRENT:
+		case AVECURRENT_Sensor:
 			_value= BATTSENSOR_GetAvgCurrent();
 			break;
-		case SENSOR_VCELL:
+		case VCELL_Sensor:
 			_value= BATTSENSOR_GetVCell();
 			break;
-		case SENSOR_VCELLAVG:
+		case VCELLAVG_Sensor:
 			_value= BATTSENSOR_GetAvgVCell();
 			break;
-		case SENSOR_POSITION_X:
+		case POSITION_X_Sensor:
 			_value= POSSENSOR_X_Get();
 			break;
-		case SENSOR_POSITION_Y:
+		case POSITION_Y_Sensor:
 			_value= POSSENSOR_Y_Get();
 			break;
-		case SENSOR_POSITION_Z:
+		case POSITION_Z_Sensor:
 			_value= POSSENSOR_Z_Get();
 			break;
-		case SENSOR_TILTCOUNT:
+		case TILTCOUNT_Sensor:
 			_value= POSSENSOR_Tilt_GetCount();
 			break;
-		case SENSOR_PIPE_FLOWRATE:
+		case PIPE_FLOWRATE_Sensor:
 			_value= FLOWSENSOR_Get(FLOWRATE_FlowStats);
 			break;
-		case SENSOR_PIPE_MINFLOWRATE:
+		case PIPE_MINFLOWRATE_Sensor:
 			_value= FLOWSENSOR_Get(FLOWRATEMIN_FlowStats);
 			break;
-		case SENSOR_PIPE_MAXFLOWRATE:
+		case PIPE_MAXFLOWRATE_Sensor:
 			_value= FLOWSENSOR_Get(FLOWRATEMAX_FlowStats);
 			break;
-		case SENSOR_PIPE_SLOWFLOWRATE:
+		case PIPE_SLOWFLOWRATE_Sensor:
 			_value= FLOWSENSOR_Get(FLOWRATESLOW_FlowStats);
 			break;
-		case SENSOR_PIPE_BACKFLOW:
+		case PIPE_BACKFLOW_Sensor:
 			_value= FLOWSENSOR_Get(BACKFLOW_FlowStats);
 			break;
-		case SENSOR_PIPE_MAXBACKFLOW:
+		case PIPE_MAXBACKFLOW_Sensor:
 			_value= FLOWSENSOR_Get(BACKFLOWMAX_FlowStats);
 			break;
 		default:
 			break;
 	}
 
+	//DBG_Print("sensor %d, value:%u.\r\n", (uint32_t)_sensorType, (uint32_t)_value);
 	return _value;
 }
 
-void SENSOR_ClearValue(SENSOR_t _sensorType)
+void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType)
 {
 	switch(_sensorType)
 	{
-		case SENSOR_PBMAGCOUNT:
+		case PBMAGCOUNT_Sensor:
 			DIGISENSOR_PBMag_ClearCount();
 			DIGISENSOR_PBMag_SetFlag(false);
 			break;
-		case SENSOR_TAMPERINCOUNT:
+		case TAMPERINCOUNT_Sensor:
 			DIGISENSOR_TamperIN_ClearCount();
 			DIGISENSOR_TamperIN_SetFlag(false);
 			break;
-		case SENSOR_RSTAMPERCOUNT:
+		case RSTAMPERCOUNT_Sensor:
 			DIGISENSOR_RSTamper_ClearCount();
 			DIGISENSOR_RSTamper_SetFlag(false);
 			break;
-		case SENSOR_TILTCOUNT:
+		case TILTCOUNT_Sensor:
 			POSSENSOR_Tilt_ClearCount();
 			POSSENSOR_Tilt_SetFlag(false);
 			break;

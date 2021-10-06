@@ -67,18 +67,18 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
 	_log->timestamp= time(NULL);
 	_log->meterReading= PULSECNTR_ValueInLiter();
-	_log->pbmagCount= (SENSOR_GetValue(SENSOR_PBMAGCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_PBMAGCOUNT));
-	_log->tamperInCount= (SENSOR_GetValue(SENSOR_TAMPERINCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_TAMPERINCOUNT));
-	_log->rsTamperCount= (SENSOR_GetValue(SENSOR_RSTAMPERCOUNT)> 0xFF? 0xFF: SENSOR_GetValue(SENSOR_RSTAMPERCOUNT));
-	_log->voltage= SENSOR_GetValue(SENSOR_INTERNAL_VOLTAGE);
-	_log->temperature= SENSOR_GetValue(SENSOR_INTERNAL_TEMPERATURE);
-	_log->cellCapacity= SENSOR_GetValue(SENSOR_CELLCAPACITY);
-	_log->aveCurrent= SENSOR_GetValue(SENSOR_AVECURRENT);
-	_log->positionX= SENSOR_GetValue(SENSOR_POSITION_X);
-	_log->positionY= SENSOR_GetValue(SENSOR_POSITION_Y);
-	_log->positionZ= SENSOR_GetValue(SENSOR_POSITION_Z);
-	_log->flowRate= SENSOR_GetValue(SENSOR_PIPE_SLOWFLOWRATE);
-	_log->backflowReading= SENSOR_GetValue(SENSOR_PIPE_BACKFLOW);
+	_log->pbmagCount= (SENSOR_GetValue(PBMAGCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(PBMAGCOUNT_Sensor));
+	_log->tamperInCount= (SENSOR_GetValue(TAMPERINCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(TAMPERINCOUNT_Sensor));
+	_log->rsTamperCount= (SENSOR_GetValue(RSTAMPERCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(RSTAMPERCOUNT_Sensor));
+	_log->voltage= SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor);
+	_log->temperature= SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor);
+	_log->cellCapacity= SENSOR_GetValue(CELLCAPACITY_Sensor);
+	_log->aveCurrent= SENSOR_GetValue(AVECURRENT_Sensor);
+	_log->positionX= SENSOR_GetValue(POSITION_X_Sensor);
+	_log->positionY= SENSOR_GetValue(POSITION_Y_Sensor);
+	_log->positionZ= SENSOR_GetValue(POSITION_Z_Sensor);
+	_log->flowRate= SENSOR_GetValue(PIPE_SLOWFLOWRATE_Sensor);
+	_log->backflowReading= SENSOR_GetValue(PIPE_BACKFLOW_Sensor);
 }
 
 void DEVICELOG_AppWrite_Callback(void)

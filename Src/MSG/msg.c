@@ -675,12 +675,12 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 		switch(_tlv.tag)
 		{
 			case EXT_TAG_SENSOR_VALUES:
-				for(int i= 0; i< SENSOR_MAX; i++)
+				for(int i= 0; i< MAX_Sensor; i++)
 				{
 					float _value= SENSOR_GetValue(i);
 					memcpy(_respTlv.value+ (i* 4), (uint8_t *)&_value, 4);
 				}
-				_respTlv.len= (4* SENSOR_MAX);
+				_respTlv.len= (4* MAX_Sensor);
 
 				/*temp for board testing*/
 				_respTlv.value[_respTlv.len++]= GKCOAP_Register_Completed();//LWM2M_IsRegistered();

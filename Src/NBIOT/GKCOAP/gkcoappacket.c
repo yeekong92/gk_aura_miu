@@ -205,8 +205,8 @@ uint32_t GKCOAPPKT_BuildReportingPacket(uint8_t _packetType, uint8_t _rssi, uint
 	if((0x20== _packetVersion)|| (0x30== _packetVersion)|| (0x40== _packetVersion))
 	{
 		/*convert adcVoltage to Min and Average Voltage*/
-		uint16_t _vBattAve= SENSOR_GetValue(SENSOR_VCELLAVG);
-		uint16_t _vBattMin= SENSOR_GetValue(SENSOR_VCELLAVG);/*TODO: Create and assign VCELL min*/
+		uint16_t _vBattAve= SENSOR_GetValue(VCELLAVG_Sensor);
+		uint16_t _vBattMin= SENSOR_GetValue(VCELLAVG_Sensor);/*TODO: Create and assign VCELL min*/
 		_logPtr->adcVoltage[3]= _vBattAve>> 8;
 		_logPtr->adcVoltage[2]= _vBattAve;
 		_logPtr->adcVoltage[1]= _vBattMin>> 8;

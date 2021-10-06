@@ -12,31 +12,31 @@
 
 typedef enum
 {
-	SENSOR_PBMAGCOUNT= 0,
-	SENSOR_TAMPERINCOUNT,
-	SENSOR_RSTAMPERCOUNT,
-	SENSOR_INTERNAL_VOLTAGE,
-	SENSOR_INTERNAL_MINVOLTAGE,
-	SENSOR_INTERNAL_MAXVOLTAGE,
-	SENSOR_INTERNAL_TEMPERATURE,
-	SENSOR_INTERNAL_MINTEMPERATURE,
-	SENSOR_INTERNAL_MAXTEMPERATURE,
-	SENSOR_CELLCAPACITY,
-	SENSOR_AVECURRENT,
-	SENSOR_VCELL,
-	SENSOR_VCELLAVG,
-	SENSOR_POSITION_X,
-	SENSOR_POSITION_Y,
-	SENSOR_POSITION_Z,
-	SENSOR_TILTCOUNT,
-	SENSOR_PIPE_FLOWRATE,
-	SENSOR_PIPE_MINFLOWRATE,
-	SENSOR_PIPE_MAXFLOWRATE,
-	SENSOR_PIPE_SLOWFLOWRATE,
-	SENSOR_PIPE_BACKFLOW,
-	SENSOR_PIPE_MAXBACKFLOW,
-	SENSOR_MAX,
-}SENSOR_t;
+	PBMAGCOUNT_Sensor= 0,
+	TAMPERINCOUNT_Sensor,
+	RSTAMPERCOUNT_Sensor,
+	INTERNAL_VOLTAGE_Sensor,
+	INTERNAL_MINVOLTAGE_Sensor,
+	INTERNAL_MAXVOLTAGE_Sensor,
+	INTERNAL_TEMPERATURE_Sensor,
+	INTERNAL_MINTEMPERATURE_Sensor,
+	INTERNAL_MAXTEMPERATURE_Sensor,
+	CELLCAPACITY_Sensor,
+	AVECURRENT_Sensor,
+	VCELL_Sensor,
+	VCELLAVG_Sensor,
+	POSITION_X_Sensor,
+	POSITION_Y_Sensor,
+	POSITION_Z_Sensor,
+	TILTCOUNT_Sensor,
+	PIPE_FLOWRATE_Sensor,
+	PIPE_MINFLOWRATE_Sensor,
+	PIPE_MAXFLOWRATE_Sensor,
+	PIPE_SLOWFLOWRATE_Sensor,
+	PIPE_BACKFLOW_Sensor,
+	PIPE_MAXBACKFLOW_Sensor,
+	MAX_Sensor,
+}SENSOR_Sensor_t;
 
 typedef enum
 {
@@ -104,7 +104,7 @@ typedef enum
 typedef struct
 {
 	uint16_t id;
-	SENSOR_t sensor;
+	SENSOR_Sensor_t sensor;
 	SENSOR_Object_DataType_t dataType;
 	union
 	{
@@ -119,14 +119,14 @@ typedef struct
 typedef struct
 {
 	uint16_t id;
-	SENSOR_t sensor;
+	SENSOR_Sensor_t sensor;
 	float value;
 }SENSOR_Resource_Value_Integer_t;
 
 typedef struct
 {
 	uint16_t id;
-	SENSOR_t sensor;
+	SENSOR_Sensor_t sensor;
 	float value;
 }SENSOR_Resource_Value_Bool_t;
 
@@ -292,8 +292,8 @@ typedef struct
 	SENSOR_Resource_Value_t resource[16];
 }SENSOR_Object_t;
 
-float SENSOR_GetValue(SENSOR_t _sensorType);
-void SENSOR_ClearValue(SENSOR_t _sensorType);
+float SENSOR_GetValue(SENSOR_Sensor_t _sensorType);
+void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType);
 uint8_t SENSORS_GetStatusCode(void);
 void SENSORS_SetStatusCode(uint8_t _value);
 void SENSOR_Init(void);

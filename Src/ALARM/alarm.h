@@ -20,23 +20,23 @@ typedef enum
 
 typedef enum
 {
-	PBMAGCOUNT_AlarmType,
-	TAMPERINCOUNT_AlarmType,
-	RSTAMPERCOUNT_AlarmType,
-	VOLTAGE_AlarmType,
-	TEMPERATURE_AlarmType,
-	CELLCAPACITY_AlarmType,
-	AVECURRENT_AlarmType,
-	POSITION_X_AlarmType,
-	POSITION_Y_AlarmType,
-	POSITION_Z_AlarmType,
-	TILTCOUNT_AlarmType,
-	PIPE_BURST_AlarmType,
-	PIPE_EMPTY_AlarmType,
-	PIPE_LEAK_AlarmType,
-	PIPE_BACKFLOW_AlarmType,
-	MAX_AlarmType,
-}ALARM_AlarmType_t;
+	PBMAGCOUNT_Alarm,
+	TAMPERINCOUNT_Alarm,
+	RSTAMPERCOUNT_Alarm,
+	VOLTAGE_Alarm,
+	TEMPERATURE_Alarm,
+	CELLCAPACITY_Alarm,
+	AVECURRENT_Alarm,
+	POSITION_X_Alarm,
+	POSITION_Y_Alarm,
+	POSITION_Z_Alarm,
+	TILTCOUNT_Alarm,
+	PIPE_BURST_Alarm,
+	PIPE_EMPTY_Alarm,
+	PIPE_LEAK_Alarm,
+	PIPE_BACKFLOW_Alarm,
+	MAX_Alarm,
+}ALARM_Alarm_t;
 
 typedef enum
 {
@@ -46,6 +46,8 @@ typedef enum
 	UNDER_AlarmThreshold,
 	UNDER_AND_EQUAL_AlarmThreshold,
 	EQUAL_AlarmThreshold,
+	AND_AlarmThreshold,
+	OR_AlarmThreshold,
 }ALARM_AlarmThreshold_t;
 
 typedef enum
@@ -59,12 +61,12 @@ typedef enum
 typedef struct
 {
 	bool enabled;
-	SENSOR_t sensor;
+	SENSOR_Sensor_t sensor;
 	ALARM_AlarmThreshold_t threshold1Type;
 	float threshold1;
+	ALARM_AlarmThreshold_t threshold12Type;
 	ALARM_AlarmThreshold_t threshold2Type;
 	float threshold2;
-	ALARM_AlarmThreshold_t threshold12Type;
 	uint32_t debouncePeriod_ms;
 	uint32_t stayActivePeriod_ms;
 	ALRAM_AlarmObjectState_t state;
@@ -74,7 +76,7 @@ typedef struct
 }ALARM_AlarmObject_t;
 
 uint32_t ALARM_GetActiveBitmap(void);
-ALARM_AlarmObject_t ALARM_Get(ALARM_AlarmType_t _type);
+ALARM_AlarmObject_t ALARM_Get(ALARM_Alarm_t _type);
 void ALARM_Init(void);
 void ALARM_Task(void);
 uint8_t ALARM_TaskState(void);
