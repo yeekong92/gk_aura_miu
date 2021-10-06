@@ -113,7 +113,7 @@ void ALARM_Task(void)
 								pAlarm[i].isActive= true;
 								pAlarm[i].timestamp= MGT_GetTick();
 								pAlarm[i].state= ACTIVATED_AlarmObjectState;
-								DBG_Print("pAlarm[%d] activated. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
+								//DBG_Print("pAlarm[%d] activated. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
 							}
 						}
 						else/*no longer armed, clear everything*/
@@ -127,7 +127,7 @@ void ALARM_Task(void)
 						{
 							SENSOR_ClearValue(pAlarm[i].sensor);
 							pAlarm[i].state= CLEARED_AlarmObjectState;
-							DBG_Print("pAlarm[%d] cleared. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
+							//DBG_Print("pAlarm[%d] cleared. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
 						}
 						break;
 
