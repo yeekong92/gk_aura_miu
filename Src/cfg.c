@@ -129,12 +129,12 @@ Config_t config= {
 		.nbiot.lwm2m.enabled= true,
 		.nbiot.lwm2m.enableBootstrap= false,
 		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
-		.nbiot.lwm2m.serverPort= 5683,/*5683 5993 5684(psk)*/
+		.nbiot.lwm2m.serverPort= 5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 		.nbiot.lwm2m.endpointName= "mud_urn:imei:867997030045602",
 		.nbiot.lwm2m.lifetime= 3600,
 		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_PSK, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
-		.nbiot.lwm2m.pskId= "mud_urn:imei:867997030045602",
-		.nbiot.lwm2m.psk= "30313233343536373839",
+		.nbiot.lwm2m.pskId= "867997030045602",
+		.nbiot.lwm2m.psk= "00112233445566778899AABBCCDDEEFF",
 		.nbiot.lwm2m.obj[IPSOOBJ_TYPE_TEMPERATURE]= {
 				.id= 3303,
 				.version = 1.1,
@@ -635,8 +635,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.gkcoap.packetType= 0x32;
 
 	_cfg->nbiot.lwm2m.enabled= true;
-	_cfg->nbiot.lwm2m.enableBootstrap= false;
-	_cfg->nbiot.lwm2m.serverPort= 5684;/*5683 5993 5684(psk)*/
+	_cfg->nbiot.lwm2m.enableBootstrap= true;
+	_cfg->nbiot.lwm2m.serverPort= 5784;/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 	_cfg->nbiot.lwm2m.lifetime= 60;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_PSK; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 
