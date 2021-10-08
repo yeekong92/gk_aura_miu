@@ -9,7 +9,7 @@
 #include "alarm.h"
 
 static ALARM_AlarmObject_t *pAlarm;
-static MGT_TaskState_t eTaskState= TaskStateRun;
+static MGT_TaskState_t eTaskState= RUN_TaskState;
 static ALARM_AlarmOpState_t eState= RUN_AlarmOpState;
 
 static bool ALARM_Compare(ALARM_AlarmThreshold_t _thresholdType, float _value, float _threshold)
@@ -139,20 +139,20 @@ void ALARM_Task(void)
 			break;
 		}
 
-		if(i++== SENSOR_ALARM_MAX)
+		if(i++== MAX_Alarm)
 		{
 			i= 0;
-			MGT_Sleep(Alarm_TaskId, config.alarm.backOffPeriod_ms);
+			MGT_Sleep(ALARM_TaskId, config.alarm.backOffPeriod_ms);
 			eState= BACKOFF_AlarmOpState;
-			eTaskState= TaskStateSleep;
+			eTaskState= SLEEP_TaskState;
 		}
 	}
 	else if(BACKOFF_AlarmOpState== eState)
 	{
-		if(true== MGT_IsAwake(Alarm_TaskId))
+		if(true== MGT_IsAwake(ALARM_TaskId))
 		{
 			eState= RUN_AlarmOpState;
-			eTaskState= TaskStateRun;
+			eTaskState= RUN_TaskState;
 		}
 	}
 }

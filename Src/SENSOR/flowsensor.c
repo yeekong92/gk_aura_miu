@@ -16,12 +16,12 @@ static FLOWSENSOR_Task_t eFlowsensor= {.enabled= false};
 
 static void FLOWSENSOR_SetTimeout(uint32_t _ms)
 {
-	MGT_SetTimeout(FlowSensor_TaskId, _ms);
+	MGT_SetTimeout(FLOWSENSOR_TaskId, _ms);
 }
 
 static bool FLOWSENSOR_IsTimeout(void)
 {
-	return MGT_IsTimeout(FlowSensor_TaskId);
+	return MGT_IsTimeout(FLOWSENSOR_TaskId);
 }
 
 float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type)
@@ -241,5 +241,5 @@ void FLOWSENSOR_Task(void)
 
 uint8_t FLOWSENSOR_TaskState(void)
 {
-	return TaskStateSleep;
+	return SLEEP_TaskState;
 }

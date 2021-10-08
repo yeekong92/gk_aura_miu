@@ -400,11 +400,11 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 					{
 						memcpy(pucBuffer, _tlv.value, _tlv.len);
 						MSG_t _msg= {0};
-						_msg.taskId= Msg_TaskId;
+						_msg.taskId= MSG_TaskId;
 						_msg.buffer= pucBuffer;
 						_msg.bufferLen= _tlv.len;
 						_msg.sendResponse= true;
-						_msg.responseTaskId= Nbiot_GKCOAPPKT_TaskId;
+						_msg.responseTaskId= NBIOT_GKCOAPPKT_TaskId;
 						MSG_Msg_Enqueue(_msg);
 						_msgEnqueued= true;
 					}

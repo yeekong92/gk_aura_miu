@@ -296,12 +296,12 @@ NFCTAG_Status_t NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * const _p
 
 void NFCTAG_PowerPinSetTimeout(uint16_t _seconds)
 {
-	MGT_Sleep(Nfc_TaskId, _seconds* 1000);
+	MGT_Sleep(NFC_TaskId, _seconds* 1000);
 }
 
 bool NFCTAG_PowerPinIsTimeout(void)
 {
-	return MGT_IsAwake(Nfc_TaskId);
+	return MGT_IsAwake(NFC_TaskId);
 }
 
 void NFCTAG_Task(void)
@@ -315,7 +315,7 @@ void NFCTAG_Task(void)
 		}
 	}
 
-	if((0!= MSG_Msg_Depth())&& (Nfc_TaskId== MSG_Msg_TaskId_Peek()))
+	if((0!= MSG_Msg_Depth())&& (NFC_TaskId== MSG_Msg_TaskId_Peek()))
 	{
 		NFCTAG_PowerPinSetTimeout(5);
 		NFCTAG_PowerPinSet(1);
@@ -399,11 +399,11 @@ void NFCTAG_Task(void)
 		if(0x00== (MAKEWORD(pucNfctagRxTxBuf[_bufferLen], pucNfctagRxTxBuf[_bufferLen+ 1])^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxTxBuf, _bufferLen)))
 		{
 			MSG_t _msg= {0};
-			_msg.taskId= Msg_TaskId;
+			_msg.taskId= MSG_TaskId;
 			_msg.buffer= (uint8_t *)pucNfctagRxTxBuf;
 			_msg.bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
 			_msg.sendResponse= true;
-			_msg.responseTaskId= Nfc_TaskId;
+			_msg.responseTaskId= NFC_TaskId;
 			MSG_Msg_Enqueue(_msg);
 		}
 	}

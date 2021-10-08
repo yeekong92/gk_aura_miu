@@ -109,5 +109,5 @@ void IPSOOBJ_Task(void)
 
 uint8_t IPSOOBJ_TaskState(void)
 {
-	return TaskStateSleep;
+	return SLEEP_TaskState;
 }

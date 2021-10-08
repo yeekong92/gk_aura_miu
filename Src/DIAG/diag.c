@@ -264,7 +264,7 @@ static void DIAG_UnexpectedErrorHandler(DIAG_DiagErr_t _errorCode)
 	ulBufferHead= 0;
 	ulBufferTail= 0;
 
-	__DIAG_ERROR(Diag_TaskId, (uint16_t)_errorCode);
+	__DIAG_ERROR(DIAG_TaskId, (uint16_t)_errorCode);
 }
 
 uint16_t DIAG_GetHead(void)
@@ -397,5 +397,5 @@ void DIAG_Task(void)
 
 uint8_t DIAG_TaskState(void)
 {
-	return TaskStateSleep;
+	return SLEEP_TaskState;
 }

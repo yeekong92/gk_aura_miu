@@ -688,18 +688,18 @@ uint8_t M95M01_TransactionState(void)
 		case M95M01_TYPE_WRITE:
 			if(M95M01_WRITE_STATE_IDLE== eCurrentM95m01Trx->state.write)
 		    {
-		    	return TaskStateSleep;
+		    	return SLEEP_TaskState;
 		    }
 			break;
 
 		case M95M01_TYPE_READ:
 			if(M95M01_READ_STATE_IDLE== eCurrentM95m01Trx->state.read)
 		    {
-		    	return TaskStateSleep;
+		    	return SLEEP_TaskState;
 		    }
 			break;
 	}
 
-    return TaskStateRun;
+    return RUN_TaskState;
 }
 

@@ -82,7 +82,7 @@ void MSG_Init(void)
 
 void MSG_Task(void)
 {
-	if(false== ((0!= MSG_Msg_Depth())&& (Msg_TaskId== MSG_Msg_TaskId_Peek())))
+	if(false== ((0!= MSG_Msg_Depth())&& (MSG_TaskId== MSG_Msg_TaskId_Peek())))
 	{
 		return;
 	}

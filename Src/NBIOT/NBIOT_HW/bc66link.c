@@ -79,13 +79,13 @@ static void BC66LINK_SetTimeout(uint32_t _miliseconds)
 {
 	if(0!= _miliseconds)
 	{
-		MGT_Sleep(BC66_Link_TaskId, _miliseconds);
+		MGT_Sleep(BC66_LINK_TaskId, _miliseconds);
 	}
 }
 
 static bool BC66LINK_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(BC66_Link_TaskId));
+	return (true== MGT_IsAwake(BC66_LINK_TaskId));
 }
 
 uint8_t BC66LINK_QueueDepth(void)
@@ -2123,7 +2123,7 @@ void BC66LINK_LWM2M_Status(void *_param)
 
 uint8_t BC66LINK_TaskState(void)
 {
-	MGT_TaskState_t _taskState= (0!= BC66LINK_QueueDepth())? TaskStateRun: TaskStateSleep;
+	MGT_TaskState_t _taskState= (0!= BC66LINK_QueueDepth())? RUN_TaskState: SLEEP_TaskState;
 
 	return (_taskState| BC66PHY_TaskState());
 }

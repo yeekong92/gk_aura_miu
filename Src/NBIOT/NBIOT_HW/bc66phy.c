@@ -173,13 +173,13 @@ static void BC66PHY_SetTimeout(uint16_t _seconds)
 {
 	if(0!= _seconds)
 	{
-		MGT_Sleep(BC66_Phy_TaskId, _seconds* 1000);
+		MGT_Sleep(BC66_PHY_TaskId, _seconds* 1000);
 	}
 }
 
 static bool BC66PHY_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(BC66_Phy_TaskId));
+	return (true== MGT_IsAwake(BC66_PHY_TaskId));
 }
 
 ErrorStatus BC66PHY_PrepareRx(void)

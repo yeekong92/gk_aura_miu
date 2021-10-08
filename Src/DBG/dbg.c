@@ -137,8 +137,8 @@ MGT_TaskState_t DBG_TaskState(void)
 	if((false== LL_USART_IsActiveFlag_TC(USART1))
 		|| (ucDbgHead!= ucDbgTail))
 	{
-		return TaskStateRun;
+		return RUN_TaskState;
 	}
 
-	return TaskStateSleep;
+	return SLEEP_TaskState;
 }

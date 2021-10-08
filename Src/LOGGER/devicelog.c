@@ -454,5 +454,5 @@ uint8_t DEVICELOG_TaskState(void)
 		return M95M01_TransactionState();
 	}
 
-	return TaskStateSleep;
+	return SLEEP_TaskState;
 }

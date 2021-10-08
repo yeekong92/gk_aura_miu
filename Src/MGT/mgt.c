@@ -121,14 +121,14 @@ void MGT_Task(void)
 
 	if(
 			(0== _extraCycle--)
-			&&(TaskStateSleep== PULSECNTR_TaskState())
-			&&(TaskStateSleep== NBIOT_TaskState())
-			&&(TaskStateSleep== SENSOR_TaskState())
-			&&(TaskStateSleep== ALARM_TaskState())
-			&&(TaskStateSleep== LOGGER_TaskState())
-			&&(TaskStateSleep== NFCTAG_TaskState())
-			&&(TaskStateSleep== MSG_TaskState())
-			&&(TaskStateSleep== DBG_TaskState())
+			&&(SLEEP_TaskState== PULSECNTR_TaskState())
+			&&(SLEEP_TaskState== NBIOT_TaskState())
+			&&(SLEEP_TaskState== SENSOR_TaskState())
+			&&(SLEEP_TaskState== ALARM_TaskState())
+			&&(SLEEP_TaskState== LOGGER_TaskState())
+			&&(SLEEP_TaskState== NFCTAG_TaskState())
+			&&(SLEEP_TaskState== MSG_TaskState())
+			&&(SLEEP_TaskState== DBG_TaskState())
 		)
 	{
 		uint32_t _timestamp= MGT_GetTick();
@@ -211,64 +211,64 @@ const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId)
 {
 	 switch(_taskId)
 	 {
-		 case NoTask_TaskId:
+		 case NO_TASK_TaskId:
 			 return "NoTask";
 			 break;
 		case M95M01_TaskId:
 			 return "M95M01";
 			 break;
-		case BC66_Phy_TaskId:
+		case BC66_PHY_TaskId:
 			 return "BC66_Phy";
 			 break;
-		case BC66_Link_TaskId:
+		case BC66_LINK_TaskId:
 			 return "BC66_Link";
 			 break;
-		case Pulse_Cntr_TaskId:
+		case PULSE_CNTR_TaskId:
 			 return "Pulse_Cntr";
 			 break;
-		case Exti_TaskId:
+		case EXTI_TaskId:
 			 return "Exti";
 			 break;
-		case Meter_Log_TaskId:
+		case METER_Log_TaskId:
 			 return "Meter_Log";
 			 break;
-		case Nbiot_TaskId:
+		case NBIOT_TaskId:
 			 return "Nbiot";
 			 break;
-		case Nbiot_GKCOAP_TaskId:
+		case NBIOT_GKCOAP_TaskId:
 			 return "Nbiot_GKCOAP";
 			 break;
-		case Nbiot_GKCOAP_Report_TaskId:
-			 return "Nbiot_GKCOAP_Report_TaskId";
+		case NBIOT_GKCOAP_REPORT_TaskId:
+			 return "Nbiot_GKCOAP_REPORT";
 			 break;
-		case Nfc_TaskId:
+		case NFC_TaskId:
 			 return "Nfc";
 			 break;
-		case Rtc_TaskId:
+		case RTC_TaskId:
 			 return "Rtc";
 			 break;
-		case Msg_TaskId:
+		case MSG_TaskId:
 			 return "Msg";
 			 break;
-		case Wmbus_TaskId:
+		case WMBUS_TaskId:
 			 return "Wmbus";
 			 break;
-		case Dbg_TaskId:
+		case DBG_TaskId:
 			 return "Dbg";
 			 break;
-		case Sensor_TaskId:
+		case SENSOR_TaskId:
 			 return "Sensor";
 			 break;
-		case FlowSensor_TaskId:
+		case FLOWSENSOR_TaskId:
 			 return "FlowSensor";
 			break;
-		case McuAdc_TaskId:
+		case MCUADC_TaskId:
 			 return "McuAdc";
 			 break;
-		case Diag_TaskId:
+		case DIAG_TaskId:
 			return "Diag";
 			break;
-		case Alarm_TaskId:
+		case ALARM_TaskId:
 			return "Alarm";
 			break;
 		case MAX_TaskId:

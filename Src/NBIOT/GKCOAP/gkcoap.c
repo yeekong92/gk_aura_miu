@@ -94,26 +94,26 @@ static void GKCOAP_SetTimeout(uint32_t _miliseconds)
 {
 	if(0!= _miliseconds)
 	{
-		MGT_Sleep(Nbiot_GKCOAP_TaskId, _miliseconds);
+		MGT_Sleep(NBIOT_GKCOAP_TaskId, _miliseconds);
 	}
 }
 
 static bool GKCOAP_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(Nbiot_GKCOAP_TaskId));
+	return (true== MGT_IsAwake(NBIOT_GKCOAP_TaskId));
 }
 
 static void GKCOAP_Report_SetTimeout(uint32_t _miliseconds)
 {
 	if(0!= _miliseconds)
 	{
-		MGT_Sleep(Nbiot_GKCOAP_Report_TaskId, _miliseconds);
+		MGT_Sleep(NBIOT_GKCOAP_REPORT_TaskId, _miliseconds);
 	}
 }
 
 static bool GKCOAP_Report_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(Nbiot_GKCOAP_Report_TaskId));
+	return (true== MGT_IsAwake(NBIOT_GKCOAP_REPORT_TaskId));
 }
 
 void GKCOAP_Link_HardReset(void)
@@ -509,11 +509,11 @@ void GKCOAP_Fota_App(void)
 					pucMsgBuf[1]= 2+ 0;
 					pucMsgBuf[2]= FLASH_INIT_TAG;/*tag*/
 					pucMsgBuf[3]= 0;/*len*/;
-					_eGKCoapMsg.taskId= Msg_TaskId;
+					_eGKCoapMsg.taskId= MSG_TaskId;
 					_eGKCoapMsg.buffer= (uint8_t *)pucMsgBuf;
 					_eGKCoapMsg.bufferLen=  1+ 1+ _eGKCoapMsg.buffer[1];
 					_eGKCoapMsg.sendResponse= true;
-					_eGKCoapMsg.responseTaskId= Nbiot_GKCOAP_TaskId;
+					_eGKCoapMsg.responseTaskId= NBIOT_GKCOAP_TaskId;
 					MSG_Msg_Enqueue(_eGKCoapMsg);
 
 					eGKCoap.fota.state= Flash_Init_Check_FotaState;
@@ -527,7 +527,7 @@ void GKCOAP_Fota_App(void)
 
 		case Flash_Init_Check_FotaState:
 		{
-			if((0!= MSG_Msg_Depth())&& (Nbiot_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
+			if((0!= MSG_Msg_Depth())&& (NBIOT_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
 			{
 				MSG_t _eGKCoapMsg= MSG_Msg_Dequeue();
 
@@ -612,11 +612,11 @@ void GKCOAP_Fota_App(void)
 				pucMsgBuf[6]= _address>> 16;
 				pucMsgBuf[7]= _address>> 24;
 				memcpy((uint8_t *)pucMsgBuf+ 8, eBc66Trx.coap.GKPost.rxData+ (eGKCoap.fota.flashWriteCount* 128), 128);
-				_eGKCoapMsg.taskId= Msg_TaskId;
+				_eGKCoapMsg.taskId= MSG_TaskId;
 				_eGKCoapMsg.buffer= pucMsgBuf;
 				_eGKCoapMsg.bufferLen=  1+ 1+ _eGKCoapMsg.buffer[1];
 				_eGKCoapMsg.sendResponse= true;
-				_eGKCoapMsg.responseTaskId= Nbiot_GKCOAP_TaskId;
+				_eGKCoapMsg.responseTaskId= NBIOT_GKCOAP_TaskId;
 				MSG_Msg_Enqueue(_eGKCoapMsg);
 
 				eGKCoap.fota.state= Flash_Write_Check_FotaState;
@@ -626,7 +626,7 @@ void GKCOAP_Fota_App(void)
 		case Flash_Write_Check_FotaState:
 			{
 				//DBG_Print("Flash_Write_Check_FotaState.\r\n");
-				if((0!= MSG_Msg_Depth())&& (Nbiot_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
+				if((0!= MSG_Msg_Depth())&& (NBIOT_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
 				{
 					MSG_t _eGKCoapMsg= MSG_Msg_Dequeue();
 
@@ -666,11 +666,11 @@ void GKCOAP_Fota_App(void)
 				pucMsgBuf[3]= 4+ 2;/*len*/;
 				memcpy(pucMsgBuf+ 4, &eGKCoap.fota.flashWrittenBytes, 4);
 				memcpy(pucMsgBuf+ 8, &eGKCoap.fota.flashChecksum, 2);
-				_eGKCoapMsg.taskId= Msg_TaskId;
+				_eGKCoapMsg.taskId= MSG_TaskId;
 				_eGKCoapMsg.buffer= (uint8_t *)pucMsgBuf;
 				_eGKCoapMsg.bufferLen=  1+ 1+ _eGKCoapMsg.buffer[1];
 				_eGKCoapMsg.sendResponse= true;
-				_eGKCoapMsg.responseTaskId= Nbiot_GKCOAP_TaskId;
+				_eGKCoapMsg.responseTaskId= NBIOT_GKCOAP_TaskId;
 				MSG_Msg_Enqueue(_eGKCoapMsg);
 
 				eGKCoap.fota.state= Switch_Bank_Check_FotaState;
@@ -679,7 +679,7 @@ void GKCOAP_Fota_App(void)
 
 		case Switch_Bank_Check_FotaState:
 			{
-				if((0!= MSG_Msg_Depth())&& (Nbiot_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
+				if((0!= MSG_Msg_Depth())&& (NBIOT_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
 				{
 					MSG_t _eGKCoapMsg= MSG_Msg_Dequeue();
 

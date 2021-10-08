@@ -14,36 +14,36 @@
 
 typedef enum
 {
-	NoTask_TaskId= 0,
+	NO_TASK_TaskId= 0,
 	M95M01_TaskId,
-	BC66_Phy_TaskId,
-	BC66_Link_TaskId,
-	Pulse_Cntr_TaskId,
-	Exti_TaskId,
-	Meter_Log_TaskId,
-	Nbiot_TaskId,
-	Nbiot_GKCOAP_TaskId,/*this is actually a subtask*/
-	Nbiot_GKCOAP_Report_TaskId,/*this is actually a subtask of a subtask*/
-	Nbiot_GKCOAPPKT_TaskId,/*this is actually a subtask*/
-	Nfc_TaskId,
-	Rtc_TaskId,
-	Msg_TaskId,
-	Wmbus_TaskId,
-	Dbg_TaskId,
-	Sensor_TaskId,
-	FlowSensor_TaskId,
-	McuAdc_TaskId,
-	Diag_TaskId,
-	Alarm_TaskId,
+	BC66_PHY_TaskId,
+	BC66_LINK_TaskId,
+	PULSE_CNTR_TaskId,
+	EXTI_TaskId,
+	METER_Log_TaskId,
+	NBIOT_TaskId,
+	NBIOT_GKCOAP_TaskId,/*this is actually a subtask*/
+	NBIOT_GKCOAP_REPORT_TaskId,/*this is actually a subtask of a subtask*/
+	NBIOT_GKCOAPPKT_TaskId,/*this is actually a subtask*/
+	NFC_TaskId,
+	RTC_TaskId,
+	MSG_TaskId,
+	WMBUS_TaskId,
+	DBG_TaskId,
+	SENSOR_TaskId,
+	FLOWSENSOR_TaskId,
+	MCUADC_TaskId,
+	DIAG_TaskId,
+	ALARM_TaskId,
 	MAX_TaskId
 }MGT_TaskId_t;
 
 typedef enum
 {
 	/*make sure the state can be OR-ed to indicate higher priority state to not sleep*/
-	TaskStateSleep= 0b0,
-	TaskStateBackgroundRun= 0b1,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
-	TaskStateRun= 0b11,
+	SLEEP_TaskState= 0b0,
+	BACKGROUND_RUN_TaskState= 0b1,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
+	RUN_TaskState= 0b11,
 }MGT_TaskState_t;
 
 typedef struct
