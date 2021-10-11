@@ -290,6 +290,28 @@ void MGT_RequestSwitchBank(void)
 	bSwitchBankRequested= true;
 }
 
+void MGT_Request(MGT_MgtRequest_t _request)
+{
+	switch(_request)
+	{
+		case NONE_MgtRequest:
+		case SOFT_REBOOT_MgtRequest:
+		case HARD_REBOOT_MgtRequest:
+		case SOFT_SHUTDOWN_MgtRequest:
+		case HARD_SHUTDOWN_MgtRequest:
+		case PVD_BOR_SHUTDOWN_MgtRequest:
+		case SWITCH_BANK_MgtRequest:
+			config.system.rteBootType= (MGT_Boot_t)_request;
+			break;
+		case ENABLE_STOP_MODE_MgtRequest:
+			config.system.rteStopModeDisabled= false;
+			break;
+		case DISABLE_STOP_MODE_MgtRequest:
+			config.system.rteStopModeDisabled= true;
+			break;
+	}
+}
+
 void MGT_FailureHandler(void)
 {
 

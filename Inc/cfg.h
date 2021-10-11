@@ -9,6 +9,7 @@
 #define INC_CONFIGURATION_H_
 
 #include "main.h"
+#include "mgt.h"
 #include "pulsecntr.h"
 #include "devicelog.h"
 #include "radiolog.h"
@@ -96,8 +97,8 @@ typedef struct __attribute__((aligned(8)))
 
 	/*operational flags*/
 	bool rtePowerEnabled;
-	bool rteInhibitStopMode;
-	bool rteIsRebooting;
+	bool rteStopModeDisabled;
+	MGT_Boot_t rteBootType;
 	bool rteIsNFCEHMode;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/

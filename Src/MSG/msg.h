@@ -24,7 +24,7 @@
 #define INFO_WRITE_TAG					0x10/*TLV1|TLV2|...*/
 #define INFO_READ_TAG					0x11/*TLV1|TLV2|...*/
 #define CMD_TAG							0x20
-#define EXT_TAG							0x30
+#define AURA_TAG						0x30
 
 #define FLASH_INIT_TAG					0x00
 #define FLASH_WRITE_TAG					0x01/*|uint32_t ADDR|128 uint8_t Data|*/
@@ -110,12 +110,12 @@
 #define CMD_KEY_TAG						0xC0
 
 //new command starts here
-#define EXT_TAG_SENSOR_VALUES			0x00
-#define EXT_TAG_MCU_RESET				0x01
-#define EXT_TAG_NBIOT_ENTER_FWU			0x02
-#define EXT_TAG_NBIOT_EXIT_FWU			0x03
-#define EXT_TAG_NBIOT_TESTMODE			0x04
-#define EXT_TAG_CONFIG					0xFF
+#define AURA_TAG_SENSOR_VALUES			0x00
+#define AURA_TAG_MGT					0x01
+#define AURA_TAG_NBIOT_MODEM			0x02
+#define AURA_TAG_NBIOT_EXIT_FWU			0x03
+#define AURA_TAG_NBIOT_TESTMODE			0x04
+#define AURA_TAG_CONFIG					0xFF
 
 #define WMBUS_REQ_LOG_TAG			0x72
 

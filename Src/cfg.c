@@ -41,8 +41,8 @@ Config_t config= {
 		.system.key2= CFG_KEYS_KEY2,
 		.system.key3= CFG_KEYS_KEY3,
 		.system.rtePowerEnabled= false,
-		.system.rteInhibitStopMode= false,
-		.system.rteIsRebooting= false,
+		.system.rteStopModeDisabled= false,
+		.system.rteBootType= NONE_Boot,
 		.system.rteIsNFCEHMode= false,
 
 		.info.fwVersion= CFG_DEVICE_FIRMWARE_VERSION_FULL,

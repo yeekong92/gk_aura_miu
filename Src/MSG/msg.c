@@ -118,7 +118,7 @@ void MSG_Task(void)
 				//_status= MSG_CMD_ProcessTlvs(&_reqPtr[MSG_VALUE], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
 				break;
 
-			case EXT_TAG:
+			case AURA_TAG:
 				_status= MSG_ProcessTlvs(&_reqPtr[MSG_VALUE], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
 				break;
 
@@ -659,6 +659,7 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 	TLV_Typedef  _respTlv;
 	uint16_t 	 _tlvsIndex= 0;
 	uint16_t     _respTlvsIndex= 0;
+	uint16_t	 _subTag;
 	ErrorStatus  _status= SUCCESS;
 	char 		 *_stringLoc= NULL;
 
@@ -671,10 +672,13 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 		_respTlv.len= 	 (_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
 		_respTlv.value= (_respTLVsBuffer+ _respTlvsIndex)+ 2;
 
+		/*_subTag comprises of TLV length + subtag, thus we can check length and subtag simultaneously*/
+		_subTag= *((uint16_t*)(_tlv.value+ 1));
 		_stringLoc= NULL;
+
 		switch(_tlv.tag)
 		{
-			case EXT_TAG_SENSOR_VALUES:
+			case AURA_TAG_SENSOR_VALUES:
 				for(int i= 0; i< MAX_Sensor; i++)
 				{
 					float _value= SENSOR_GetValue(i);
@@ -692,20 +696,49 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				memcpy(_respTlv.value+ _respTlv.len, config.nbiot.iccid, strlen(config.nbiot.iccid));_respTlv.len+= strlen(config.nbiot.iccid);
 				DBG_Print("#stat:msg_: _respTlv.len:%d >\r\n", _respTlv.len);
 				break;
-			case EXT_TAG_MCU_RESET:
-				NVIC_SystemReset();
+			case AURA_TAG_MGT:
+				switch(_subTag)
+				{
+					case 0x0100:
+					case 0x0101:
+					case 0x0102:
+					case 0x0103:
+					case 0x0104:
+					case 0x0105:
+					case 0x0106:
+					case 0x0107:
+					case 0x0108:
+						MGT_Request(0x00FF& _subTag);
+						break;
+					default:
+						_status= ERROR;
+						break;
+				}
 				break;
- 			case EXT_TAG_NBIOT_ENTER_FWU:
+ 			case AURA_TAG_NBIOT_MODEM:
+				switch(_subTag)
+				{
+					case 0x0100:
+						NVIC_SystemReset();
+						break;
+					case 0x0101:
+						NVIC_SystemReset();
+						break;
+					default:
+						_status= ERROR;
+						break;
+				}
+				break;
 				config.nbiot.modemMode= FW_UPDATE_ModemMode;
 				CFG_Store(&config);
 				MGT_RequestReboot(false);
 				break;
-			case EXT_TAG_NBIOT_EXIT_FWU:
+			case AURA_TAG_NBIOT_EXIT_FWU:
 				config.nbiot.modemMode= APPLICATION_ModemMode;
 				CFG_Store(&config);
 				MGT_RequestReboot(false);
 				break;
-			case EXT_TAG_NBIOT_TESTMODE:
+			case AURA_TAG_NBIOT_TESTMODE:
 				if(7== _tlv.len)
 				{
 					if(0== _tlv.value[0])/*read*/
@@ -729,7 +762,7 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 					_status= ERROR;
 				}
 				break;
-			case EXT_TAG_CONFIG:
+			case AURA_TAG_CONFIG:
 				if((1== _tlv.len)&& (0== _tlv.value[0]))/*read length command*/
 				{
 					uint16_t _length= sizeof(Config_t);

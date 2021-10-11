@@ -40,6 +40,30 @@ typedef enum
 
 typedef enum
 {
+	NONE_MgtRequest= 0,
+	SOFT_REBOOT_MgtRequest= 1,
+	HARD_REBOOT_MgtRequest,
+	SOFT_SHUTDOWN_MgtRequest,
+	HARD_SHUTDOWN_MgtRequest,
+	PVD_BOR_SHUTDOWN_MgtRequest,
+	SWITCH_BANK_MgtRequest,
+	ENABLE_STOP_MODE_MgtRequest,
+	DISABLE_STOP_MODE_MgtRequest,
+}MGT_MgtRequest_t;
+
+typedef enum
+{
+	NONE_Boot= 0,
+	SOFT_REBOOT_Boot= SOFT_REBOOT_MgtRequest,
+	HARD_REBOOT_Boot= HARD_REBOOT_MgtRequest,
+	SOFT_SHUTDOWN_Boot= SOFT_SHUTDOWN_MgtRequest,
+	HARD_SHUTDOWN_Boot= HARD_SHUTDOWN_MgtRequest,
+	PVD_BOR_SHUTDOWN_Boot= PVD_BOR_SHUTDOWN_MgtRequest,
+	SWITCH_BANK_Boot= SWITCH_BANK_MgtRequest,
+}MGT_Boot_t;
+
+typedef enum
+{
 	/*make sure the state can be OR-ed to indicate higher priority state to not sleep*/
 	SLEEP_TaskState= 0b0,
 	BACKGROUND_RUN_TaskState= 0b1,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
@@ -84,6 +108,7 @@ void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort);
 const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId);
 void MGT_RequestReboot(bool _whatever);
 void MGT_RequestSwitchBank(void);
+void MGT_Request(MGT_MgtRequest_t _request);
 void MGT_FailureHandler(void);
 
 #endif /* INC_MGT_H_ */
