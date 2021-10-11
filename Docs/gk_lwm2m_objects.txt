@@ -1,6 +1,7 @@
-PERIODIC ACTIVITY
-- Periodic Activity object provides generic interface to set up periodic activity like hourly sensor reading and load activation.
-- The Periodic Activity object provides generic interface to set up periodic activity on device. The object allows customization of the activity's start/stop time and its frequency up to millisecond precision. Activity's data can also be recorded and queried by server. This flexible object is suitable for periodic sensor recording(i.e. water meter reading), output activation(i.e. street lights) or device status logging.
+1) PERIODIC ACTIVITY
+The Periodic Activity object provides generic interface to set up periodic activity on device. 
+The object allows customization of the activity's start/stop time and its frequency up to millisecond precision. 
+Activity's data can also be recorded and queried by server. This flexible object is suitable for periodic sensor recording(i.e. water meter reading), output activation(i.e. street lights) or device status logging.
 
 	- ActivityName
 		- RW
@@ -13,17 +14,23 @@ PERIODIC ACTIVITY
 		- RW
 		- String (FF and BCD )
 		- DD:MM:YY:HH:mm:ss
-	- ActivityAlertMask 
+	- ActivityIdlePeriod 
+		- RW
+		- Integer
+	- ActivityAlertMask - this allows periodic alert to server.
 		- RW
 		- String (FF and BCD )
 		- DD:MM:YY:HH:mm:ss
+	- ActivityAlertPeriod 
+		- RW
+		- Integer
 	- ActivityOption
 		- RW
 		- String
-	- ActivityRecordIndex
+	- ActivityRecordHeadIndex
 		- RW
 		- Integer
-	- ActivityRecordLastIndex
+	- ActivityRecordTailIndex
 		- RW
 		- Integer
 	- ActivityRecordCurrentIndex
@@ -43,5 +50,54 @@ PERIODIC ACTIVITY
 	- Stop
 		- E
 		
-	
-		
+2) DATA MONITORING
+The Data Monitoring object provides generic interface to set up data monitoring on device. 
+The object allows up to 2 coditional checking on data and provide alert mechanism on condition met. 
+This flexible object is suitable for sensor data monitoring (i.e. over-temperature, water leakage, pipe burst)
+
+	- DataName
+		- RW
+		- String	
+	- MonitoringStartMask 
+		- RW
+		- String (FF and BCD )
+		- DD:MM:YY:HH:mm:ss
+	- MonitoringStopMask 
+		- RW
+		- String (FF and BCD )
+		- DD:MM:YY:HH:mm:ss
+	- MonitoringOption
+		- RW
+		- String
+	- Data
+		- R
+		- Float
+	- DataDebouncePeriod 
+		- RW
+		- Integer
+	- DataSamplingPeriod 
+		- RW
+		- Integer
+	- ComparedDataA
+		- RW
+		- Float
+	- ComparedOperatorA
+		- RW
+		- Integer
+	- ComparedDataB
+		- RW
+		- Float
+	- ComparedOperatorB
+		- RW
+		- Integer
+	- ComparedOperatorAB
+		- RW
+		- Integer
+	- MonitoringStatus
+		- RW (observable)
+		- Integer
+			- ConditionSatisfied
+	- Start
+		- E
+	- Stop
+		- E		
