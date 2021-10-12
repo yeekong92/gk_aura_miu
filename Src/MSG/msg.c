@@ -287,7 +287,7 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 						config.system.programLength= _fwLength;
 						config.system.programChecksum= _calculatedChecksum;
 						CFG_Store(&config);
-						MGT_RequestReboot(false);
+						MGT_Request(SOFT_REBOOT_MgtRequest);
 
 						_respTlv.value[0]= 0;
 						_respTlv.len= 1;
@@ -716,27 +716,14 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				}
 				break;
  			case AURA_TAG_NBIOT_MODEM:
-				switch(_subTag)
-				{
-					case 0x0100:
-						NVIC_SystemReset();
-						break;
-					case 0x0101:
-						NVIC_SystemReset();
-						break;
-					default:
-						_status= ERROR;
-						break;
-				}
-				break;
 				config.nbiot.modemMode= FW_UPDATE_ModemMode;
 				CFG_Store(&config);
-				MGT_RequestReboot(false);
+				MGT_Request(SOFT_REBOOT_MgtRequest);
 				break;
 			case AURA_TAG_NBIOT_EXIT_FWU:
 				config.nbiot.modemMode= APPLICATION_ModemMode;
 				CFG_Store(&config);
-				MGT_RequestReboot(false);
+				MGT_Request(SOFT_REBOOT_MgtRequest);
 				break;
 			case AURA_TAG_NBIOT_TESTMODE:
 				if(7== _tlv.len)

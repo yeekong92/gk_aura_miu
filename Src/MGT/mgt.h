@@ -95,9 +95,6 @@ typedef struct
 
 extern MGT_TaskInfo_t pMGT_TaskInfo[MAX_TaskId];
 
-void MGT_PreInit(void);
-void MGT_Init(void);
-void MGT_Task(void);
 uint32_t MGT_GetTick(void);
 bool MGT_IsAwake(MGT_TaskId_t _taskId);
 void MGT_Sleep(MGT_TaskId_t _taskId, uint32_t _periodMs);
@@ -106,9 +103,10 @@ void MGT_SetTimeout(MGT_TaskId_t _taskId, uint32_t _periodMs);
 void MGT_Delay(uint32_t _periodMs);
 void MGT_EnablePortClock(GPIO_TypeDef *_gpioPort);
 const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId);
-void MGT_RequestReboot(bool _whatever);
-void MGT_RequestSwitchBank(void);
 void MGT_Request(MGT_MgtRequest_t _request);
 void MGT_FailureHandler(void);
+void MGT_PreInit(void);
+void MGT_Init(void);
+void MGT_Task(void);
 
 #endif /* INC_MGT_H_ */

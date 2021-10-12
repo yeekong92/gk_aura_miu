@@ -20,8 +20,6 @@
 
 MGT_TaskInfo_t pMGT_TaskInfo[MAX_TaskId];
 
-static bool bSwitchBankRequested= false;
-
 static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t programLength, uint32_t programChecksum)
 {
 	uint32_t _calculatedChecksum;
@@ -39,31 +37,6 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	    /*jump if the CRC is valid*/
 	    if(_calculatedChecksum== programChecksum)
 	    {
-			//__DIAG__(DCODE_JUMPING_TO_OTHER_BANK);
-
-//	        uint32_t _msp = *((__IO uint32_t *)programStartAddress);/*first 4 bytes of the image will contain the new stack pointer.*/
-//	        uint32_t _resetHandlerAddress= *(__IO uint32_t *)(programStartAddress + 4);/*offset by four to get past the stack pointer.*/
-//	    	void (*Jump)(void)= (void*)_resetHandlerAddress;
-//
-//	        //SysTick->CTRL = 0;
-//	        //SysTick->LOAD = 0;
-//	        //SysTick->VAL = 0;
-//
-//	        //disable interupts
-//	        //__set_PRIMASK(1);
-//	        //__disable_irq();
-//
-//	    	/*1. Change ISR vector table location*/
-//	    	__disable_irq();
-//	         SCB->VTOR= programStartAddress;
-//	    	__DSB();/*data synchronization barrier*/
-//	    	__enable_irq();
-//
-//	    	/*2. Set the location of main stack pointer*/
-//	        __set_MSP(_msp);
-//
-//	        /*3. Do the jump*/
-//	        Jump();
 
 			typedef void(*pMainApp)(void);
 			pMainApp mainApplication;
@@ -78,76 +51,6 @@ static inline void MGT_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 
 			mainApplication();
 	    }
-	}
-}
-
-void MGT_PreInit(void)
-{
-	if(SUCCESS== CFG_LoadSystem(&config))
-	{
-		//__DIAG__(DCODE_LOAD_SYS_CFG);
-		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
-    }
-
-	/* MCU Configuration--------------------------------------------------------*/
-	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
-	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
-	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
-
-	MGTPWR_InitGPIO();
-	MGTPWR_InitPower();
-	MGTPWR_InitStopMode();
-
-	/* Configure the system clock */
-	MGTCLK_InitSystemClock(config.system.mcuFrequency);
-
-	/* Configure 1ms systick */
-	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
-	//__DIAG__(DCODE_PREINIT_DONE);
-}
-
-void MGT_Init(void)
-{
-	RTCWKUP_Init();
-}
-
-void MGT_Task(void)
-{
-	/*Extra awake cycle is needed because KeepAwake and Task are called independently.
-	 * KeepAwake might already approved sleep condition but Task might just finish sleep inhibited job and switching to next job.
-	 * We want to give the Task to check for next job before we sleep.*/
-
-	static uint8_t _extraCycle= MGT_CFG_EXTRA_AWAKE_CYCLE;
-
-	if(
-			(0== _extraCycle--)
-			&&(SLEEP_TaskState== PULSECNTR_TaskState())
-			&&(SLEEP_TaskState== NBIOT_TaskState())
-			&&(SLEEP_TaskState== SENSOR_TaskState())
-			&&(SLEEP_TaskState== ALARM_TaskState())
-			&&(SLEEP_TaskState== LOGGER_TaskState())
-			&&(SLEEP_TaskState== NFCTAG_TaskState())
-			&&(SLEEP_TaskState== MSG_TaskState())
-			&&(SLEEP_TaskState== DBG_TaskState())
-		)
-	{
-		uint32_t _timestamp= MGT_GetTick();
-
-		if(true== bSwitchBankRequested)
-		{
-			MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
-		}
-
-		//MGTPWR_EnterStopMode2();
-		if(NULL!= MGTCLK_InitWakeupClock)
-		{
-			MGTCLK_InitWakeupClock();
-		}
-		_extraCycle= MGT_CFG_EXTRA_AWAKE_CYCLE;
-
-		uint32_t _timestamp2= MGT_GetTick();
-		uint32_t _timestamp3= _timestamp2-_timestamp;
-		//DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 	}
 }
 
@@ -280,16 +183,6 @@ const char* MGT_GetTaskIdName(MGT_TaskId_t _taskId)
 	 }
 }
 
-void MGT_RequestReboot(bool _whatever)
-{
-	NVIC_SystemReset();
-}
-
-void MGT_RequestSwitchBank(void)
-{
-	bSwitchBankRequested= true;
-}
-
 void MGT_Request(MGT_MgtRequest_t _request)
 {
 	switch(_request)
@@ -312,7 +205,90 @@ void MGT_Request(MGT_MgtRequest_t _request)
 	}
 }
 
+void MGT_PreInit(void)
+{
+	if(SUCCESS== CFG_LoadSystem(&config))
+	{
+		//__DIAG__(DCODE_LOAD_SYS_CFG);
+		MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
+    }
+
+	/* MCU Configuration--------------------------------------------------------*/
+	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
+	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
+	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
+
+	MGTPWR_InitGPIO();
+	MGTPWR_InitPower();
+	MGTPWR_InitStopMode();
+
+	/* Configure the system clock */
+	MGTCLK_InitSystemClock(config.system.mcuFrequency);
+
+	/* Configure 1ms systick */
+	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
+	//__DIAG__(DCODE_PREINIT_DONE);
+}
+
 void MGT_FailureHandler(void)
 {
 
+}
+
+void MGT_Init(void)
+{
+	RTCWKUP_Init();
+}
+
+void MGT_Task(void)
+{
+	/*Extra awake cycle is needed because KeepAwake and Task are called independently.
+	 * KeepAwake might already approved sleep condition but Task might just finish sleep inhibited job and switching to next job.
+	 * We want to give the Task to check for next job before we sleep.*/
+
+	static uint8_t _extraCycle= MGT_CFG_EXTRA_AWAKE_CYCLE;
+
+	if(
+			(0== _extraCycle--)
+			&&(SLEEP_TaskState== PULSECNTR_TaskState())
+			&&(SLEEP_TaskState== NBIOT_TaskState())
+			&&(SLEEP_TaskState== SENSOR_TaskState())
+			&&(SLEEP_TaskState== ALARM_TaskState())
+			&&(SLEEP_TaskState== LOGGER_TaskState())
+			&&(SLEEP_TaskState== NFCTAG_TaskState())
+			&&(SLEEP_TaskState== MSG_TaskState())
+			&&(SLEEP_TaskState== DBG_TaskState())
+		)
+	{
+		switch(config.system.rteBootType)
+		{
+			case NONE_MgtRequest:
+				break;
+			case SOFT_REBOOT_MgtRequest:
+				NVIC_SystemReset();
+				break;
+			case HARD_REBOOT_MgtRequest:
+				NVIC_SystemReset();
+				break;
+			case SOFT_SHUTDOWN_MgtRequest:
+			case HARD_SHUTDOWN_MgtRequest:
+			case PVD_BOR_SHUTDOWN_MgtRequest:
+			case SWITCH_BANK_MgtRequest:
+				MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
+				break;
+			default:
+				break;
+		}
+
+		if(false== config.system.rteStopModeDisabled)
+		{
+			MGTPWR_EnterStopMode2();
+		}
+
+		if(NULL!= MGTCLK_InitWakeupClock)
+		{
+			MGTCLK_InitWakeupClock();
+		}
+		_extraCycle= MGT_CFG_EXTRA_AWAKE_CYCLE;
+	}
 }

@@ -412,7 +412,7 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 				case 0x01:/*Reset Meter*/
 					if(0== _tlv.len)
 					{
-						MGT_RequestReboot(false);
+						MGT_Request(SOFT_REBOOT_MgtRequest);
 					}
 					break;
 				case 0x02:/*Update Firmware*/
