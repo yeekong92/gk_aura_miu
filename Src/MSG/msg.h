@@ -117,6 +117,14 @@
 #define AURA_TAG_NBIOT_TESTMODE			0x04
 #define AURA_TAG_CONFIG					0xFF
 
+typedef enum
+{
+	SENSOR_TLVTags= 0,
+	MGT_TLVTags,
+	NBIOT_TLVTags,
+	CFG_TLVTags,
+}MSG_TLVTAG_t;
+
 #define WMBUS_REQ_LOG_TAG			0x72
 
 typedef struct

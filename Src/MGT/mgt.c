@@ -187,20 +187,20 @@ void MGT_Request(MGT_MgtRequest_t _request)
 {
 	switch(_request)
 	{
-		case NONE_MgtRequest:
-		case SOFT_REBOOT_MgtRequest:
-		case HARD_REBOOT_MgtRequest:
-		case SOFT_SHUTDOWN_MgtRequest:
-		case HARD_SHUTDOWN_MgtRequest:
-		case PVD_BOR_SHUTDOWN_MgtRequest:
-		case SWITCH_BANK_MgtRequest:
-			config.system.rteBootType= (MGT_Boot_t)_request;
+		case ENABLE_POWER_MgtRequest:
+			config.system.rtePowerEnabled= true;
+			break;
+		case DISABLE_POWER_MgtRequest:
+			config.system.rtePowerEnabled= false;
 			break;
 		case ENABLE_STOP_MODE_MgtRequest:
 			config.system.rteStopModeDisabled= false;
 			break;
 		case DISABLE_STOP_MODE_MgtRequest:
 			config.system.rteStopModeDisabled= true;
+			break;
+		default:
+			config.system.rteMgtRequest= _request;
 			break;
 	}
 }
@@ -260,23 +260,31 @@ void MGT_Task(void)
 			&&(SLEEP_TaskState== DBG_TaskState())
 		)
 	{
-		switch(config.system.rteBootType)
+		switch(config.system.rteMgtRequest)
 		{
-			case NONE_MgtRequest:
-				break;
 			case SOFT_REBOOT_MgtRequest:
+				config.system.rteMgtRequest= NONE_MgtRequest;
 				NVIC_SystemReset();
 				break;
 			case HARD_REBOOT_MgtRequest:
+				config.system.rteMgtRequest= NONE_MgtRequest;
 				NVIC_SystemReset();
 				break;
 			case SOFT_SHUTDOWN_MgtRequest:
+				config.system.rteMgtRequest= NONE_MgtRequest;
+				break;
 			case HARD_SHUTDOWN_MgtRequest:
+				config.system.rteMgtRequest= NONE_MgtRequest;
+				break;
 			case PVD_BOR_SHUTDOWN_MgtRequest:
+				config.system.rteMgtRequest= NONE_MgtRequest;
+				break;
 			case SWITCH_BANK_MgtRequest:
+				config.system.rteMgtRequest= NONE_MgtRequest;
 				MGT_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
 				break;
 			default:
+				config.system.rteMgtRequest= NONE_MgtRequest;
 				break;
 		}
 

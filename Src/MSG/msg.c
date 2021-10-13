@@ -668,12 +668,12 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 		_tlv.tag= 		(_TLVsBuffer+ _tlvsIndex)[0];
 		_tlv.len= 		(_TLVsBuffer+ _tlvsIndex)[1];
 		_tlv.value=		(_TLVsBuffer+ _tlvsIndex)+ 2;
-		_respTlv.tag= 	 (_respTLVsBuffer+ _respTlvsIndex)[0]= _tlv.tag;
-		_respTlv.len= 	 (_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
+		_respTlv.tag= 	(_respTLVsBuffer+ _respTlvsIndex)[0]= _tlv.tag;
+		_respTlv.len= 	(_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
 		_respTlv.value= (_respTLVsBuffer+ _respTlvsIndex)+ 2;
 
 		/*_subTag comprises of TLV length + subtag, thus we can check length and subtag simultaneously*/
-		_subTag= *((uint16_t*)(_tlv.value+ 1));
+		_subTag= MAKEWORD(_tlv.len, _tlv.value[0]);
 		_stringLoc= NULL;
 
 		switch(_tlv.tag)
@@ -697,22 +697,13 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				DBG_Print("#stat:msg_: _respTlv.len:%d >\r\n", _respTlv.len);
 				break;
 			case AURA_TAG_MGT:
-				switch(_subTag)
+				if((0x01== _tlv.len)&& (MAX_MgtRequest> _tlv.value[0]))
 				{
-					case 0x0100:
-					case 0x0101:
-					case 0x0102:
-					case 0x0103:
-					case 0x0104:
-					case 0x0105:
-					case 0x0106:
-					case 0x0107:
-					case 0x0108:
-						MGT_Request(0x00FF& _subTag);
-						break;
-					default:
-						_status= ERROR;
-						break;
+					MGT_Request(0x00FF& _subTag);
+				}
+				else
+				{
+					_status= ERROR;
 				}
 				break;
  			case AURA_TAG_NBIOT_MODEM:

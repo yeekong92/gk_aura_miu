@@ -41,7 +41,9 @@ typedef enum
 typedef enum
 {
 	NONE_MgtRequest= 0,
-	SOFT_REBOOT_MgtRequest= 1,
+	ENABLE_POWER_MgtRequest,
+	DISABLE_POWER_MgtRequest,
+	SOFT_REBOOT_MgtRequest,
 	HARD_REBOOT_MgtRequest,
 	SOFT_SHUTDOWN_MgtRequest,
 	HARD_SHUTDOWN_MgtRequest,
@@ -49,18 +51,9 @@ typedef enum
 	SWITCH_BANK_MgtRequest,
 	ENABLE_STOP_MODE_MgtRequest,
 	DISABLE_STOP_MODE_MgtRequest,
+	DIV0_MgtRequest,
+	MAX_MgtRequest,
 }MGT_MgtRequest_t;
-
-typedef enum
-{
-	NONE_Boot= 0,
-	SOFT_REBOOT_Boot= SOFT_REBOOT_MgtRequest,
-	HARD_REBOOT_Boot= HARD_REBOOT_MgtRequest,
-	SOFT_SHUTDOWN_Boot= SOFT_SHUTDOWN_MgtRequest,
-	HARD_SHUTDOWN_Boot= HARD_SHUTDOWN_MgtRequest,
-	PVD_BOR_SHUTDOWN_Boot= PVD_BOR_SHUTDOWN_MgtRequest,
-	SWITCH_BANK_Boot= SWITCH_BANK_MgtRequest,
-}MGT_Boot_t;
 
 typedef enum
 {

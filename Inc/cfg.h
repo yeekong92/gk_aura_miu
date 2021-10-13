@@ -98,7 +98,7 @@ typedef struct __attribute__((aligned(8)))
 	/*operational flags*/
 	bool rtePowerEnabled;
 	bool rteStopModeDisabled;
-	MGT_Boot_t rteBootType;
+	MGT_MgtRequest_t rteMgtRequest;
 	bool rteIsNFCEHMode;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
