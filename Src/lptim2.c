@@ -90,25 +90,25 @@ static void LPTIM2_RequestAwakeTick(uint32_t _requestMs)
 	}
 }
 
-bool LPTIM2_IsAwake(MGT_TaskId_t _taskId)
+bool LPTIM2_IsAwake(SYS_TaskId_t _taskId)
 {
 	uint64_t _currTick= LPTIM2_GetTick();
 
-	if(_currTick>= (pMGT_TaskInfo[_taskId].sleepTimestamp+ pMGT_TaskInfo[_taskId].sleepPeriod))
+	if(_currTick>= (pSYS_TaskInfo[_taskId].sleepTimestamp+ pSYS_TaskInfo[_taskId].sleepPeriod))
 	{
 		return true;
 	}
 	else
 	{
-		LPTIM2_RequestAwakeTick(pMGT_TaskInfo[_taskId].sleepPeriod- (_currTick- pMGT_TaskInfo[_taskId].sleepTimestamp));
+		LPTIM2_RequestAwakeTick(pSYS_TaskInfo[_taskId].sleepPeriod- (_currTick- pSYS_TaskInfo[_taskId].sleepTimestamp));
 	}
 	return false;
 }
 
-void LPTIM2_Sleep(MGT_TaskId_t _taskId, uint32_t _periodMs)
+void LPTIM2_Sleep(SYS_TaskId_t _taskId, uint32_t _periodMs)
 {
-	pMGT_TaskInfo[_taskId].sleepTimestamp= LPTIM2_GetTick();
-	pMGT_TaskInfo[_taskId].sleepPeriod= _periodMs;
+	pSYS_TaskInfo[_taskId].sleepTimestamp= LPTIM2_GetTick();
+	pSYS_TaskInfo[_taskId].sleepPeriod= _periodMs;
 	(void)LPTIM2_IsAwake(_taskId); /*call once to initiate sleep*/
 }
 

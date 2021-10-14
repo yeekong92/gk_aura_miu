@@ -121,7 +121,7 @@ void M95M01_Init(void)
 	/* CS pin */
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(SPI1_NSS_GPIO_Port);
+	SYS_EnablePortClock(SPI1_NSS_GPIO_Port);
 	LL_GPIO_SetOutputPin(SPI1_NSS_GPIO_Port, SPI1_NSS_Pin);/*to set default value*/
 	GPIO_InitStruct.Pin = SPI1_NSS_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -139,13 +139,13 @@ static void M95M01_SetTimeout(uint32_t _ms)
 {
 	if(0!= _ms)
 	{
-		MGT_Sleep(M95M01_TaskId, _ms);
+		SYS_Sleep(M95M01_TaskId, _ms);
 	}
 }
 
 static bool M95M01_IsTimeout(void)
 {
-	if(true== MGT_IsAwake(M95M01_TaskId))
+	if(true== SYS_IsAwake(M95M01_TaskId))
 	{
 		DBG_Print("M95M01_IsTimeout. \r\n");
 		return true;
@@ -240,7 +240,7 @@ void M95M01_Transaction(void)
 				break;
 
 			default:
-				MGT_FailureHandler();
+				SYS_FailureHandler();
 				break;
 		}
 
@@ -570,7 +570,7 @@ static void M95M01_Transaction_Write(void)
             break;
 
         default:
-			MGT_FailureHandler();
+			SYS_FailureHandler();
             break;
     }
 }
@@ -671,7 +671,7 @@ static void M95M01_Transaction_Read(void)
             break;
 
         default:
-			MGT_FailureHandler();
+			SYS_FailureHandler();
             break;
     }
 }

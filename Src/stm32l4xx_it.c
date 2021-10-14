@@ -6,6 +6,7 @@
 /*           Cortex-M4 Processor Interruption and Exception Handlers          */
 /******************************************************************************/
 
+void SYS_FailureHandler_Critical(uint32_t _stack[]);
 
 void NMI_Handler(void)/*This function handles Non maskable interrupt.*/
 {
@@ -49,8 +50,23 @@ void DebugMon_Handler(void)/*This function handles Debug monitor.*/
 
 void PendSV_Handler(void)/*This function handles Pendable request for system service.*/
 {
+	/* PendSV is used to trigger the start of contect switching in RTOS.
+	 * Normally, Systick would schedule context switching, but context switching should not start before serving all the interrupt.
+	 * Thus PendSV is used to signal start of context switching.*/
 }
 
+void PVD_PVM_IRQHandler(void)/*This function handles PVD/PVM interrupt request.*/
+{
+	if(LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_16)!= RESET) /*PVD latched on exti line 16*/
+	{
+		config.diagnostic.rtePVDRebootCount++;
+	   __asm(
+				"MRS r0, MSP       \n"
+				"B SYS_FailureHandler_Critical\n"
+			 );
+		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_16);
+	}
+}
 
 void SysTick_Handler(void)/*This function handles System tick timer.*/
 {

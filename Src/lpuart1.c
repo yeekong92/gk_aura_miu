@@ -19,7 +19,7 @@ void LPUART1_Init(void)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(LPUART1_TX_GPIO_Port);
+	SYS_EnablePortClock(LPUART1_TX_GPIO_Port);
 	GPIO_InitStruct.Pin = LPUART1_TX_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
@@ -28,7 +28,7 @@ void LPUART1_Init(void)
 	GPIO_InitStruct.Alternate = LL_GPIO_AF_8;
 	LL_GPIO_Init(LPUART1_TX_GPIO_Port, &GPIO_InitStruct);
 
-	MGT_EnablePortClock(LPUART1_RX_GPIO_Port);
+	SYS_EnablePortClock(LPUART1_RX_GPIO_Port);
 	GPIO_InitStruct.Pin = LPUART1_RX_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
@@ -42,7 +42,7 @@ void LPUART1_Init(void)
 	*/
 	LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA2);
 
-    NVIC_SetPriority(DMA2_Channel6_IRQn, MGT_CFG_NBIOT_PRIORITY);
+    NVIC_SetPriority(DMA2_Channel6_IRQn, SYS_CFG_NBIOT_PRIORITY);
     NVIC_EnableIRQ(DMA2_Channel6_IRQn);
 
 	/* LPUART1_TX DMA Init */
@@ -76,7 +76,7 @@ static void LPUART1_Start(uint32_t _baudrate)
 	}
 	LL_RCC_SetLPUARTClockSource(ulLPUART1ClockSource);
 
-    NVIC_SetPriority(LPUART1_IRQn, MGT_CFG_NBIOT_PRIORITY);
+    NVIC_SetPriority(LPUART1_IRQn, SYS_CFG_NBIOT_PRIORITY);
     NVIC_EnableIRQ(LPUART1_IRQn);
 
 	LPUART_InitStruct.BaudRate = _baudrate;

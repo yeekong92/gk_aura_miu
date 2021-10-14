@@ -19,7 +19,7 @@ void DBG_Init(void)
 	LL_USART_InitTypeDef USART_InitStruct;
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(USART1_TX_GPIO_Port);
+	SYS_EnablePortClock(USART1_TX_GPIO_Port);
 	GPIO_InitStruct.Pin= USART1_TX_Pin;
 	GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 	GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
@@ -97,14 +97,14 @@ void DBG_Task(void)
 				DBG_Sleep();
 			}
 
-//			if(true== MGT_IsAwake(Dbg_TaskId))
+//			if(true== SYS_IsAwake(Dbg_TaskId))
 //			{
-//				_timestamp2= MGT_GetTick();
+//				_timestamp2= SYS_GetTick();
 //				_timestamp3= _timestamp2-_timestamp;
 //				DBG_Print("DBG Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
-//				MGT_Sleep(Dbg_TaskId, ticks);
+//				SYS_Sleep(Dbg_TaskId, ticks);
 //				ticks+= 1000;
-//				_timestamp= MGT_GetTick();
+//				_timestamp= SYS_GetTick();
 //			}
 		}
 	}
@@ -132,7 +132,7 @@ void DBG_Flush(void)
 	}
 }
 
-MGT_TaskState_t DBG_TaskState(void)
+SYS_TaskState_t DBG_TaskState(void)
 {
 	if((false== LL_USART_IsActiveFlag_TC(USART1))
 		|| (ucDbgHead!= ucDbgTail))

@@ -79,13 +79,13 @@ static void BC66LINK_SetTimeout(uint32_t _miliseconds)
 {
 	if(0!= _miliseconds)
 	{
-		MGT_Sleep(BC66_LINK_TaskId, _miliseconds);
+		SYS_Sleep(BC66_LINK_TaskId, _miliseconds);
 	}
 }
 
 static bool BC66LINK_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(BC66_LINK_TaskId));
+	return (true== SYS_IsAwake(BC66_LINK_TaskId));
 }
 
 uint8_t BC66LINK_QueueDepth(void)
@@ -440,7 +440,7 @@ void BC66LINK_Task(void)
 				{
 					BC66PHY_InitBaudrate(9600);
 				}
-				MGT_Delay(300);/*need some delay for baud change i guess*/
+				SYS_Delay(300);/*need some delay for baud change i guess*/
 				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 				sBC66Link.state= BC66LINK_STATE_RESET;
 			}
@@ -448,7 +448,7 @@ void BC66LINK_Task(void)
 
 		case BC66LINK_STATE_SET_MCU_BAUDRATE:
 			BC66PHY_InitBaudrate(_baudrateToSet);
-			MGT_Delay(300);/*need some delay for baud change i guess*/
+			SYS_Delay(300);/*need some delay for baud change i guess*/
 			sBC66Link.state= BC66LINK_STATE_RESET;
 			break;
 
@@ -807,7 +807,7 @@ void BC66LINK_Task(void)
 			break;
 
 		default:
-			MGT_FailureHandler();
+			SYS_FailureHandler();
 			break;
 	}
 }
@@ -863,7 +863,7 @@ void BC66LINK_ProcessRequest(void)
 						break;
 
 					default:
-						MGT_FailureHandler();
+						SYS_FailureHandler();
 						break;
     			}
     			break;
@@ -920,13 +920,13 @@ void BC66LINK_ProcessRequest(void)
     					break;
 
     	    		default:
-    	    			MGT_FailureHandler();
+    	    			SYS_FailureHandler();
     	    			break;
     			}
     			break;
 
     		default:
-    			MGT_FailureHandler();
+    			SYS_FailureHandler();
     			break;
     	}
     }
@@ -2123,7 +2123,7 @@ void BC66LINK_LWM2M_Status(void *_param)
 
 uint8_t BC66LINK_TaskState(void)
 {
-	MGT_TaskState_t _taskState= (0!= BC66LINK_QueueDepth())? RUN_TaskState: SLEEP_TaskState;
+	SYS_TaskState_t _taskState= (0!= BC66LINK_QueueDepth())? RUN_TaskState: SLEEP_TaskState;
 
 	return (_taskState| BC66PHY_TaskState());
 }

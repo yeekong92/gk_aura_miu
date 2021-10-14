@@ -8,7 +8,7 @@
 #include "common.h"
 #include "mcuadc.h"
 
-static MGT_TaskState_t  _taskState= SLEEP_TaskState;
+static SYS_TaskState_t  _taskState= SLEEP_TaskState;
 static uint8_t ucState;
 
 #define ADC_CONVERTED_DATA_BUFFER_SIZE   ((uint32_t)   2)/*for now just internal vref and temp sensor*/
@@ -69,12 +69,12 @@ void MCUADC_Init(void)
 		LL_ADC_SetChannelSamplingTime(ADC1, LL_ADC_CHANNEL_VREFINT, LL_ADC_SAMPLINGTIME_247CYCLES_5);
 		LL_ADC_SetChannelSamplingTime(ADC1, LL_ADC_CHANNEL_TEMPSENSOR, LL_ADC_SAMPLINGTIME_247CYCLES_5);
 
-		NVIC_SetPriority(ADC1_2_IRQn, MGT_CFG_SENSOR_PRIORITY);
+		NVIC_SetPriority(ADC1_2_IRQn, SYS_CFG_SENSOR_PRIORITY);
 		NVIC_EnableIRQ(ADC1_2_IRQn);
 
 		LL_ADC_EnableIT_OVR(ADC1);
 
-		NVIC_SetPriority(DMA1_Channel1_IRQn, MGT_CFG_SENSOR_DMA_PRIORITY); /* DMA IRQ lower priority than ADC IRQ */
+		NVIC_SetPriority(DMA1_Channel1_IRQn, SYS_CFG_SENSOR_DMA_PRIORITY); /* DMA IRQ lower priority than ADC IRQ */
 		NVIC_EnableIRQ(DMA1_Channel1_IRQn);
 
 		LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_DMA1);
@@ -246,12 +246,12 @@ void MCUADC_Task(void)
 			break;
 
 		case BACK_OFF:
-			MGT_Sleep(MCUADC_TaskId, config.sensors.minADCSensorsBackOffPeriod);
+			SYS_Sleep(MCUADC_TaskId, config.sensors.minADCSensorsBackOffPeriod);
 			ucState= WAIT_BACK_OFF;
 			break;
 
 		case WAIT_BACK_OFF:
-			if(true== MGT_IsAwake(MCUADC_TaskId))
+			if(true== SYS_IsAwake(MCUADC_TaskId))
 			{
 				ucState= INIT_COUNTER;
 				_taskState= RUN_TaskState;

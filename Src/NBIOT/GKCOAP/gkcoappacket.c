@@ -113,7 +113,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 
 	_payloadBuf[_payloadLen++]= config.system.PVDEnabled;
 	_payloadBuf[_payloadLen++]= config.system.PVDLevel;
-	_payloadBuf[_payloadLen++]= config.system.BOREnabled;
+	_payloadBuf[_payloadLen++]= 0x01;//config.system.BOREnabled;
 	_payloadBuf[_payloadLen++]= config.system.BORLevel;
 
 
@@ -166,17 +166,17 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 {
 	uint16_t _uint16;
 
-	_buffer[0]= (uint8_t) (config.diagnostic.nbiotSelfResetCount> 0xFF)? 0xFF: config.diagnostic.nbiotSelfResetCount;
-	_buffer[1]= (uint8_t) (config.diagnostic.mcuHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuHardfaultRebootCount;
+	_buffer[0]= (uint8_t) (config.diagnostic.rteNbModemSelfResetCount> 0xFF)? 0xFF: config.diagnostic.rteNbModemSelfResetCount;
+	_buffer[1]= (uint8_t) (config.diagnostic.rteHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.rteHardfaultRebootCount;
 	memcpy(_buffer+ 2, (uint8_t*)&(config.log.device.rte.logCount), 4);
 	_uint16= (uint16_t)config.nbiot.rteTransmitAttemptedCount;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
 	_uint16= (uint16_t)config.nbiot.rteTransmitFailedCount;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
 	_uint16= (uint16_t)config.nbiot.rteAttachCount;		memcpy(_buffer+ 10, (uint8_t*)&_uint16, 2);
 	_uint16= (uint16_t)config.nbiot.rteDisattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_uint16, 2);
-	_buffer[14]= (uint8_t) (config.diagnostic.vRefDippedCount> 0xFF)? 0xFF: config.diagnostic.vRefDippedCount;
-	_buffer[15]= (uint8_t) (config.diagnostic.mcuFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuFailsafeRebootCount;
-	_buffer[16]= (uint8_t) (config.diagnostic.mcuPVDRebootCount> 0xFF)? 0xFF: config.diagnostic.mcuPVDRebootCount;
-	_buffer[17]= (uint8_t) (config.diagnostic.mcuBORCount> 0xFF)? 0xFF: config.diagnostic.mcuBORCount;
+	_buffer[14]= (uint8_t) (config.diagnostic.rteVRefDippedCount> 0xFF)? 0xFF: config.diagnostic.rteVRefDippedCount;
+	_buffer[15]= (uint8_t) (config.diagnostic.rteFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.rteFailsafeRebootCount;
+	_buffer[16]= (uint8_t) (config.diagnostic.rtePVDRebootCount> 0xFF)? 0xFF: config.diagnostic.rtePVDRebootCount;
+	_buffer[17]= (uint8_t) (config.diagnostic.rteBORCount> 0xFF)? 0xFF: config.diagnostic.rteBORCount;
 	memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.rteErrorPatternCount), 4);
 	_buffer[22]= (uint8_t) (config.nbiot.rteSimNotDetectedCount> 0xFF)? 0xFF: config.nbiot.rteSimNotDetectedCount;
 
@@ -412,7 +412,7 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 				case 0x01:/*Reset Meter*/
 					if(0== _tlv.len)
 					{
-						MGT_Request(SOFT_REBOOT_MgtRequest);
+						SYS_Request(SOFT_REBOOT_SysRequest);
 					}
 					break;
 				case 0x02:/*Update Firmware*/

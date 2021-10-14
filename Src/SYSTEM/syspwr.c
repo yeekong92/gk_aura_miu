@@ -1,15 +1,15 @@
 /*
- * powermgt.c
+ * syspower.c
  *
  *  Created on: 5 Feb 2021
  *      Author: muhammad.ahmad@georgekent.net
  */
 
 #include "common.h"
-#include "mgtpower.h"
+#include "syspwr.h"
 #include "ioctrl.h"
 
-void MGTPWR_InitGPIO(void)
+void SYSPWR_InitGPIO(void)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
 	GPIO_InitStruct.Mode= LL_GPIO_MODE_ANALOG;
@@ -38,7 +38,7 @@ void MGTPWR_InitGPIO(void)
 	LL_GPIO_Init(GPIOH, &GPIO_InitStruct);
 }
 
-void MGTPWR_InitPower(void)
+void SYSPWR_InitPower(void)
 {
 	IOCTRL_MainPower_Init(true);
 
@@ -48,7 +48,7 @@ void MGTPWR_InitPower(void)
 	//IOCTRL_SEOnOff_Init(false);
 }
 
-void MGTPWR_InitStopMode(void)
+void SYSPWR_InitStopMode(void)
 {
 	LL_DBGMCU_DisableDBGStopMode();
 	//LL_DBGMCU_EnableDBGStopMode();
@@ -56,15 +56,16 @@ void MGTPWR_InitStopMode(void)
 	/*set in mgtclk*///LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
 }
 
-void MGTPWR_EnterStopMode2(void)
+void SYSPWR_EnterStopMode2(void)
 {
-	uint32_t _timestamp= MGT_GetTick();
+	uint32_t _timestamp= SYS_GetTick();
 
     LL_PWR_SetPowerMode(LL_PWR_MODE_STOP2); /* Enter STOP 2 mode */
     LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
     __WFI();/* Request Wait For Interrupt */
 
-	uint32_t _timestamp2= MGT_GetTick();
+	uint32_t _timestamp2= SYS_GetTick();
 	uint32_t _timestamp3= _timestamp2-_timestamp;
-	//DBG_Print("MGT Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+	if(_timestamp3> 1)
+	DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 }

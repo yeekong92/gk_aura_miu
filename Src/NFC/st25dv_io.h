@@ -11,8 +11,9 @@
 #include "stdbool.h"
 #include "st25dv.h"
 #include "main.h"
-#include "mgt.h"
 #include "utili.h"
+#include "sys.h"
+
 
 NFCTAG_Status_t ST25DV_IO_Init( void );
 NFCTAG_Status_t ST25DV_IO_DeInit( void );

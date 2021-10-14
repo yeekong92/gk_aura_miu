@@ -32,7 +32,7 @@ static void DIGISENSOR_PBMag_Init(void)
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
-	MGT_EnablePortClock(PWR_BY_MAG_GPIO_Port);
+	SYS_EnablePortClock(PWR_BY_MAG_GPIO_Port);
 
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 	LL_SYSCFG_SetEXTISource(PWR_BY_MAG_SYCFG_EXTI_Port, PWR_BY_MAG_SYCFG_EXTI_Line);
@@ -46,7 +46,7 @@ static void DIGISENSOR_PBMag_Init(void)
 	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
-	NVIC_SetPriority(PWR_BY_MAG_EXTI_IRQn, MGT_CFG_EXTI_PRIORITY);
+	NVIC_SetPriority(PWR_BY_MAG_EXTI_IRQn, SYS_CFG_EXTI_PRIORITY);
 	NVIC_EnableIRQ(PWR_BY_MAG_EXTI_IRQn);
 }
 
@@ -84,7 +84,7 @@ static void DIGISENSOR_TamperIn_Init(void)
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
-	MGT_EnablePortClock(TAMPER_IN_GPIO_Port);
+	SYS_EnablePortClock(TAMPER_IN_GPIO_Port);
 
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 	LL_SYSCFG_SetEXTISource(TAMPER_IN_SYCFG_EXTI_Port, TAMPER_IN_SYCFG_EXTI_Line);
@@ -98,7 +98,7 @@ static void DIGISENSOR_TamperIn_Init(void)
 	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
-	NVIC_SetPriority(TAMPER_IN_EXTI_IRQn, MGT_CFG_EXTI_PRIORITY);
+	NVIC_SetPriority(TAMPER_IN_EXTI_IRQn, SYS_CFG_EXTI_PRIORITY);
 	NVIC_EnableIRQ(TAMPER_IN_EXTI_IRQn);
 }
 
@@ -136,7 +136,7 @@ static void DIGISENSOR_RSTamper_Init(void)
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
-	MGT_EnablePortClock(RS_TAMPER_GPIO_Port);
+	SYS_EnablePortClock(RS_TAMPER_GPIO_Port);
 
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 	LL_SYSCFG_SetEXTISource(RS_TAMPER_SYCFG_EXTI_Port, RS_TAMPER_SYCFG_EXTI_Line);
@@ -150,7 +150,7 @@ static void DIGISENSOR_RSTamper_Init(void)
 	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_FALLING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
-	NVIC_SetPriority(RS_TAMPER_EXTI_IRQn, MGT_CFG_EXTI_PRIORITY);
+	NVIC_SetPriority(RS_TAMPER_EXTI_IRQn, SYS_CFG_EXTI_PRIORITY);
 	NVIC_EnableIRQ(RS_TAMPER_EXTI_IRQn);
 }
 

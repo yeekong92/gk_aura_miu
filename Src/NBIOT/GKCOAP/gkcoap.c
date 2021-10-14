@@ -94,26 +94,26 @@ static void GKCOAP_SetTimeout(uint32_t _miliseconds)
 {
 	if(0!= _miliseconds)
 	{
-		MGT_Sleep(NBIOT_GKCOAP_TaskId, _miliseconds);
+		SYS_Sleep(NBIOT_GKCOAP_TaskId, _miliseconds);
 	}
 }
 
 static bool GKCOAP_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(NBIOT_GKCOAP_TaskId));
+	return (true== SYS_IsAwake(NBIOT_GKCOAP_TaskId));
 }
 
 static void GKCOAP_Report_SetTimeout(uint32_t _miliseconds)
 {
 	if(0!= _miliseconds)
 	{
-		MGT_Sleep(NBIOT_GKCOAP_REPORT_TaskId, _miliseconds);
+		SYS_Sleep(NBIOT_GKCOAP_REPORT_TaskId, _miliseconds);
 	}
 }
 
 static bool GKCOAP_Report_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(NBIOT_GKCOAP_REPORT_TaskId));
+	return (true== SYS_IsAwake(NBIOT_GKCOAP_REPORT_TaskId));
 }
 
 void GKCOAP_Link_HardReset(void)

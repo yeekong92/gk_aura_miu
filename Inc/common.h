@@ -8,7 +8,7 @@
 #ifndef COMMON_H_
 #define COMMON_H_
 
-#include "mgt.h"
+#include "sys.h"
 #include "utili.h"
 #include "rtc.h"
 #include "cfg.h"

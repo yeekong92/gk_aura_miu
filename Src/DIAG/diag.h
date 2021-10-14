@@ -34,23 +34,23 @@ typedef enum
 	UNDEFINED_DiagEntry= 0,
 
 	/*Description: The software application flow information.
-	 *Format: SOFTWARE_FLOW_DiagEntry(1B)|time(4B)|MGT_TaskId_t(1B)|TaskFlowCode(2B) */
+	 *Format: SOFTWARE_FLOW_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|TaskFlowCode(2B) */
 	TASK_FLOW_DiagEntry,
 
 	/*Description: Error reported by any task/subtask.
-	 *Format: SOFTWARE_ERROR_DiagEntry(1B)|time(4B)|MGT_TaskId_t(1B)|TaskErrorCode(2B) */
+	 *Format: SOFTWARE_ERROR_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|TaskErrorCode(2B) */
 	TASK_ERROR_DiagEntry,
 
 	/*Description: Generic software application status/info to be reported.
-	 *Format: SOFTWARE_INFO_DiagEntry(1B)|time(4B)|MGT_TaskId_t(1B)|InfoMsgLen(1B)|InfoMsg(char[InfoMsgLen])*/
+	 *Format: SOFTWARE_INFO_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|InfoMsgLen(1B)|InfoMsg(char[InfoMsgLen])*/
 	TASK_INFO_DiagEntry,
 
 	/*Description: Data send out to LPUART TX.
-	 *Format: MCU_LPUART_TX_DiagEntry(1B)|time(4B)|MGT_TaskId_t(1B)|DataLen(1B)|Data(byte[DataLen])*/
+	 *Format: MCU_LPUART_TX_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|DataLen(1B)|Data(byte[DataLen])*/
 	MCU_LPUART_TX_DiagEntry,
 
 	/*Description: Data received  from LPUART RX.
-	 *Format: MCU_LPUART_RX_DiagEntry(1B)|time(4B)|MGT_TaskId_t(1B)|DataLen(1B)|Data(byte[DataLen])*/
+	 *Format: MCU_LPUART_RX_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|DataLen(1B)|Data(byte[DataLen])*/
 	MCU_LPUART_RX_DiagEntry,
 
 	/*Description: Average current recorded, periodic or when value changed.
@@ -58,11 +58,11 @@ typedef enum
 	BOARD_CURRENT_DiagEntry,
 
 	/*Description: Software activity on mcu input/output pins(i.e. turn on power, input pin changed etc).
-	 *Format: MCU_IOPIN_STATUS_DiagEntry(1B)|time(4B)|MGT_TaskId_t(1B)|Port(1B)|Pin(1B)|PinValue(1B)*/
+	 *Format: MCU_IOPIN_STATUS_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|Port(1B)|Pin(1B)|PinValue(1B)*/
 	MCU_IOPIN_STATUS_DiagEntry,
 
 	/*Description: Mcu interrupt request activity.
-	 *Format: MCU_IRQ_DiagEntry(1B)|time(4B)|MGT_TaskId_t(1B)|IRQn_Type(1B)|flag(1B)*/
+	 *Format: MCU_IRQ_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|IRQn_Type(1B)|flag(1B)*/
 	MCU_IRQ_DiagEntry,
 
 	/*Description: Sensors value recorded, periodic or when value changed.
@@ -79,8 +79,8 @@ uint16_t DIAG_GetByteCount(void);
 uint16_t DIAG_GetIndicesDifference(void);
 void DIAG_ClearReadOffset(void);
 void DIAG_Read(uint8_t *_outBuf, uint16_t _outBufLen, uint16_t *_bytesRead, uint16_t *_entryRead);
-void __DIAG_FLOW(MGT_TaskId_t _taskId, uint16_t _flowCode);
-void __DIAG_ERROR(MGT_TaskId_t _taskId, uint16_t _errorCode);
+void __DIAG_FLOW(SYS_TaskId_t _taskId, uint16_t _flowCode);
+void __DIAG_ERROR(SYS_TaskId_t _taskId, uint16_t _errorCode);
 void DIAG_Init(void);
 void DIAG_Task(void);
 uint8_t DIAG_TaskState(void);

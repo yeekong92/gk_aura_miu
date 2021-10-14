@@ -98,10 +98,10 @@
 #define CMD_WMBUS_BER_TEST_TAG			0x70
 //#define CMD_WMBUS_CHANNEL_PARAM_TAG		0x71/*removed*/
 #define CMD_WMBUS_MUTE_TAG				0x72
-#define CMD_MGT_INHIBIT_STOP_MODE_TAG	0x80
-#define CMD_MGT_REBOOT_TAG				0x81
-#define CMD_MGT_SHUTDOWN_TAG			0x82
-#define CMD_MGT_TURN_ON_TAG				0x83
+#define CMD_SYS_INHIBIT_STOP_MODE_TAG	0x80
+#define CMD_SYS_REBOOT_TAG				0x81
+#define CMD_SYS_SHUTDOWN_TAG			0x82
+#define CMD_SYS_TURN_ON_TAG				0x83
 #define CMD_RTC_CALIB_TAG				0x84
 #define CMD_RTC_BKP_REG_TAG				0x85
 #define CMD_FLASH_ERASE_EEPROM_TAG		0x86
@@ -111,7 +111,7 @@
 
 //new command starts here
 #define AURA_TAG_SENSOR_VALUES			0x00
-#define AURA_TAG_MGT					0x01
+#define AURA_TAG_SYS					0x01
 #define AURA_TAG_NBIOT_MODEM			0x02
 #define AURA_TAG_NBIOT_EXIT_FWU			0x03
 #define AURA_TAG_NBIOT_TESTMODE			0x04
@@ -120,7 +120,7 @@
 typedef enum
 {
 	SENSOR_TLVTags= 0,
-	MGT_TLVTags,
+	SYS_TLVTags,
 	NBIOT_TLVTags,
 	CFG_TLVTags,
 }MSG_TLVTAG_t;
@@ -131,9 +131,9 @@ typedef struct
 {
 	uint8_t *buffer;
 	uint16_t bufferLen;
-	MGT_TaskId_t taskId;
+	SYS_TaskId_t taskId;
 	bool sendResponse;
-	MGT_TaskId_t responseTaskId;
+	SYS_TaskId_t responseTaskId;
 }MSG_t;
 
 typedef struct
@@ -147,7 +147,7 @@ uint8_t 			MSG_Msg_Depth(void);
 ErrorStatus 		MSG_Msg_Enqueue(MSG_t _msg);
 MSG_t 		MSG_Msg_Dequeue(void);
 MSG_t 		MSG_Msg_Peek(void);
-MGT_TaskId_t 	MSG_Msg_TaskId_Peek(void);
+SYS_TaskId_t 	MSG_Msg_TaskId_Peek(void);
 
 void MSG_Init(void);
 void MSG_Task(void);

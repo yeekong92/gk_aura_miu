@@ -30,7 +30,7 @@ void TRACSENS_Init(PULSECNTR_CounterMode_t _mode)
 
 	eMode= _mode;
 
-	MGT_EnablePortClock(LPTIM1_IN1_GPIO_Port);
+	SYS_EnablePortClock(LPTIM1_IN1_GPIO_Port);
     GPIO_InitStruct.Pin = LPTIM1_IN1_Pin;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
@@ -39,7 +39,7 @@ void TRACSENS_Init(PULSECNTR_CounterMode_t _mode)
     GPIO_InitStruct.Alternate = LL_GPIO_AF_1;
     LL_GPIO_Init(LPTIM1_IN1_GPIO_Port, &GPIO_InitStruct);
 
-	MGT_EnablePortClock(LPTIM1_IN2_GPIO_Port);
+	SYS_EnablePortClock(LPTIM1_IN2_GPIO_Port);
     GPIO_InitStruct.Pin = LPTIM1_IN2_Pin;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
@@ -48,7 +48,7 @@ void TRACSENS_Init(PULSECNTR_CounterMode_t _mode)
     GPIO_InitStruct.Alternate = LL_GPIO_AF_1;
     LL_GPIO_Init(LPTIM1_IN2_GPIO_Port, &GPIO_InitStruct);
 
-    NVIC_SetPriority(LPTIM1_IRQn, MGT_CFG_PULSE_CNTR_PRIORITY); /* LPTIM1 interrupt Init */
+    NVIC_SetPriority(LPTIM1_IRQn, SYS_CFG_PULSE_CNTR_PRIORITY); /* LPTIM1 interrupt Init */
     NVIC_EnableIRQ(LPTIM1_IRQn);
 
 	LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM1_CLKSOURCE_LSE);

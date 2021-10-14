@@ -350,9 +350,9 @@ void DIAG_Read(uint8_t *_outBuf, uint16_t _outBufLen, uint16_t *_bytesRead, uint
 	*_entryRead= _entryCount;
 }
 
-//void DIAG_Out(Diag_t _diagType, MGT_TaskId_t _taskId, char* _msg)
+//void DIAG_Out(Diag_t _diagType, SYS_TaskId_t _taskId, char* _msg)
 //{
-////	uint32_t _tick= MGT_GetTick();
+////	uint32_t _tick= SYS_GetTick();
 ////
 ////	DBG_PrintByte('-');
 ////	DBG_PrintByte(_tick>> 24);
@@ -362,7 +362,7 @@ void DIAG_Read(uint8_t *_outBuf, uint16_t _outBufLen, uint16_t *_bytesRead, uint
 ////	DBG_PrintByte(_diagType| _taskId);
 //}
 
-void __DIAG_FLOW(MGT_TaskId_t _taskId, uint16_t _flowCode)
+void __DIAG_FLOW(SYS_TaskId_t _taskId, uint16_t _flowCode)
 {
 	DIAG_Entry_Begin(TASK_FLOW_DiagEntry);
 	DIAG_Entry_AppendByte((uint8_t) _taskId);
@@ -370,7 +370,7 @@ void __DIAG_FLOW(MGT_TaskId_t _taskId, uint16_t _flowCode)
 	DIAG_Entry_End();
 }
 
-void __DIAG_ERROR(MGT_TaskId_t _taskId, uint16_t _errorCode)
+void __DIAG_ERROR(SYS_TaskId_t _taskId, uint16_t _errorCode)
 {
 	DIAG_Entry_Begin(TASK_ERROR_DiagEntry);
 	DIAG_Entry_AppendByte((uint8_t) _taskId);
@@ -382,6 +382,8 @@ void DIAG_Init(void)
 {
 //	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 //	PWR_BackupAccessCmd(ENABLE);
+
+	//TODO:read RCC_CSR to check for BOR, PVD etc
 
 	if(0== ulBufferHead)
 	{

@@ -9,7 +9,7 @@
 #define INC_CONFIGURATION_H_
 
 #include "main.h"
-#include "mgt.h"
+#include "sys.h"
 #include "pulsecntr.h"
 #include "devicelog.h"
 #include "radiolog.h"
@@ -68,10 +68,9 @@ typedef struct __attribute__((aligned(8)))
 	/*operational parameters*/
 	uint32_t mcuFrequency;
 	CFG_Transmission_t transmissionType;
-	bool 	PVDEnabled;
-	uint8_t PVDLevel;
-	bool 	BOREnabled;
-	uint8_t BORLevel;
+	bool 	 PVDEnabled;
+	uint32_t PVDLevel;
+	uint32_t BORLevel;
 
 	/*variable to manage sectors for firmware update*/
 	uint8_t  programSector;
@@ -98,7 +97,7 @@ typedef struct __attribute__((aligned(8)))
 	/*operational flags*/
 	bool rtePowerEnabled;
 	bool rteStopModeDisabled;
-	MGT_MgtRequest_t rteMgtRequest;
+	SYS_SysRequest_t rteSysRequest;
 	bool rteIsNFCEHMode;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
@@ -140,6 +139,7 @@ typedef struct __attribute__((aligned(8)))
 		DEVICELOG_StartType_t startType;
 		DEVICELOG_StartMarker_t startMarker;
 		DEVICELOG_Rte_t rte;
+
 		uint8_t reserve[32];
 	}device;
 
@@ -147,13 +147,16 @@ typedef struct __attribute__((aligned(8)))
 	{
 		bool contextSaved;
 		bool logEnabled;
+
 		uint8_t reserve[32];
+
 		struct
 		{
 			uint32_t currentEEPROMAddress;
 			uint32_t logsInEEPROMFloorIndex;
 			uint32_t logsInEEPROMCeilingIndex;
 			uint32_t logCount;
+
 			uint8_t reserve[32];
 		}status;
 	}radio;
@@ -213,6 +216,7 @@ typedef struct __attribute__((aligned(8)))
 		uint32_t reportInterval_ms;
 		GKCOAP_ReportTrigger_t reportTriggerType;
 		uint32_t reportTriggerLogCount;
+
 		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 	}gkcoap;
 
@@ -227,7 +231,6 @@ typedef struct __attribute__((aligned(8)))
 		BC66LINK_LWM2M_Security_Mode_t securityMode;
 		uint8_t pskId[150];/*max 150 bytes*/
 		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
-
 		IPSOOBJ_Object_t obj[IPSOOBJ_TYPE_MAX];
 		LWOBJ_Obj_t lwObj[LWOBJ_OBJ_NAME_MAX];
 
@@ -319,14 +322,15 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
-	uint16_t mcuHardfaultRebootCount;
-	uint16_t mcuFailsafeRebootCount;
-	uint16_t mcuShutdownCount;
-	uint16_t mcuRebootCount;
-	uint16_t vRefDippedCount;
-	uint16_t nbiotSelfResetCount;
-	uint16_t mcuPVDRebootCount;
-	uint16_t mcuBORCount;
+
+	uint16_t rteHardfaultRebootCount;
+	uint16_t rteFailsafeRebootCount;
+	uint16_t rtePVDRebootCount;
+	uint16_t rteBORCount;
+	uint16_t rteShutdownCount;
+	uint16_t rteRebootCount;
+	uint16_t rteVRefDippedCount;
+	uint16_t rteNbModemSelfResetCount;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Diagnostic_t;

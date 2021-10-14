@@ -9,7 +9,7 @@
 #include "alarm.h"
 
 static ALARM_AlarmObject_t *pAlarm;
-static MGT_TaskState_t eTaskState= RUN_TaskState;
+static SYS_TaskState_t eTaskState= RUN_TaskState;
 static ALARM_AlarmOpState_t eState= RUN_AlarmOpState;
 
 static bool ALARM_Compare(ALARM_AlarmThreshold_t _thresholdType, float _value, float _threshold)
@@ -100,7 +100,7 @@ void ALARM_Task(void)
 					case IDLE_AlarmObjectState:
 						if(true== pAlarm[i].isArmed)
 						{
-							pAlarm[i].timestamp= MGT_GetTick();/*start sampling*/
+							pAlarm[i].timestamp= SYS_GetTick();/*start sampling*/
 							pAlarm[i].state= ARMED_AlarmObjectState;
 						}
 						break;
@@ -108,10 +108,10 @@ void ALARM_Task(void)
 					case ARMED_AlarmObjectState:
 						if(true== pAlarm[i].isArmed)/*if still, armed wait for debouncing*/
 						{
-							if((MGT_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].debouncePeriod_ms)
+							if((SYS_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].debouncePeriod_ms)
 							{
 								pAlarm[i].isActive= true;
-								pAlarm[i].timestamp= MGT_GetTick();
+								pAlarm[i].timestamp= SYS_GetTick();
 								pAlarm[i].state= ACTIVATED_AlarmObjectState;
 								//DBG_Print("pAlarm[%d] activated. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
 							}
@@ -123,7 +123,7 @@ void ALARM_Task(void)
 						break;
 
 					case ACTIVATED_AlarmObjectState:
-						if((MGT_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].stayActivePeriod_ms)/*check for stay active period*/
+						if((SYS_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].stayActivePeriod_ms)/*check for stay active period*/
 						{
 							SENSOR_ClearValue(pAlarm[i].sensor);
 							pAlarm[i].state= CLEARED_AlarmObjectState;
@@ -142,14 +142,14 @@ void ALARM_Task(void)
 		if(i++== MAX_Alarm)
 		{
 			i= 0;
-			MGT_Sleep(ALARM_TaskId, config.alarm.backOffPeriod_ms);
+			SYS_Sleep(ALARM_TaskId, config.alarm.backOffPeriod_ms);
 			eState= BACKOFF_AlarmOpState;
 			eTaskState= SLEEP_TaskState;
 		}
 	}
 	else if(BACKOFF_AlarmOpState== eState)
 	{
-		if(true== MGT_IsAwake(ALARM_TaskId))
+		if(true== SYS_IsAwake(ALARM_TaskId))
 		{
 			eState= RUN_AlarmOpState;
 			eTaskState= RUN_TaskState;

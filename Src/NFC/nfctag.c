@@ -137,7 +137,7 @@ void NFCTAG_GPOInit( void )
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
-	MGT_EnablePortClock(NFC_BUSY_GPIO_Port);
+	SYS_EnablePortClock(NFC_BUSY_GPIO_Port);
 
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 	LL_SYSCFG_SetEXTISource(NFC_BUSY_SYSCFG_EXTI_Port, NFC_BUSY_SYSCFG_EXTI_Line);
@@ -151,7 +151,7 @@ void NFCTAG_GPOInit( void )
 	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_FALLING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
-	NVIC_SetPriority(NFC_BUSY_EXTI_IRQn, MGT_CFG_EXTI_PRIORITY);
+	NVIC_SetPriority(NFC_BUSY_EXTI_IRQn, SYS_CFG_EXTI_PRIORITY);
 	NVIC_EnableIRQ(NFC_BUSY_EXTI_IRQn);
 }
 
@@ -296,12 +296,12 @@ NFCTAG_Status_t NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * const _p
 
 void NFCTAG_PowerPinSetTimeout(uint16_t _seconds)
 {
-	MGT_Sleep(NFC_TaskId, _seconds* 1000);
+	SYS_Sleep(NFC_TaskId, _seconds* 1000);
 }
 
 bool NFCTAG_PowerPinIsTimeout(void)
 {
-	return MGT_IsAwake(NFC_TaskId);
+	return SYS_IsAwake(NFC_TaskId);
 }
 
 void NFCTAG_Task(void)

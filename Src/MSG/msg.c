@@ -70,7 +70,7 @@ MSG_t MSG_Msg_Peek(void)
 	return _msg;
 }
 
-MGT_TaskId_t MSG_Msg_TaskId_Peek(void)
+SYS_TaskId_t MSG_Msg_TaskId_Peek(void)
 {
 	return eMsgQueue[ubMsgArrayTail].taskId;
 }
@@ -287,7 +287,7 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 						config.system.programLength= _fwLength;
 						config.system.programChecksum= _calculatedChecksum;
 						CFG_Store(&config);
-						MGT_Request(SOFT_REBOOT_MgtRequest);
+						SYS_Request(SOFT_REBOOT_SysRequest);
 
 						_respTlv.value[0]= 0;
 						_respTlv.len= 1;
@@ -589,14 +589,14 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 			case INFO_RTC_PARAM_TAG:
 				if(8== _tlv.len)
 				{
-					uint32_t _timestamp= MGT_GetTick();
+					uint32_t _timestamp= SYS_GetTick();
 
 					RTC_DateTime_Update(UTILI_BinToBCD(_tlv.value[0]), /*weekday*/
 										UTILI_BinToBCD(_tlv.value[1]), UTILI_BinToBCD(_tlv.value[2]), UTILI_BinToBCD(_tlv.value[3]),/*ddMMyy*/
 										UTILI_BinToBCD(_tlv.value[4]), UTILI_BinToBCD(_tlv.value[5]), UTILI_BinToBCD(_tlv.value[6]));/*hhmmss*/
 					config.system.utc= _tlv.value[7];
 
-					uint32_t _timestamp2= MGT_GetTick();
+					uint32_t _timestamp2= SYS_GetTick();
 					uint32_t _timestamp3= _timestamp2-_timestamp;
 					DBG_Print("Time to update RTC: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 				}
@@ -608,12 +608,14 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 			case INFO_DIAGNOSTIC_TAG:
 				if(12== _tlv.len)
 				{
-					memcpy(&config.diagnostic.mcuHardfaultRebootCount, &_tlv.value[0], 2);
-					memcpy(&config.diagnostic.mcuFailsafeRebootCount, &_tlv.value[2], 2);
-					memcpy(&config.diagnostic.mcuShutdownCount, &_tlv.value[4], 2);
-					memcpy(&config.diagnostic.mcuRebootCount, &_tlv.value[6], 2);
-					memcpy(&config.diagnostic.vRefDippedCount, &_tlv.value[8], 2);
-					memcpy(&config.diagnostic.nbiotSelfResetCount, &_tlv.value[10], 2);
+					memcpy(&config.diagnostic.rteHardfaultRebootCount, &_tlv.value[0], 2);
+					memcpy(&config.diagnostic.rteFailsafeRebootCount, &_tlv.value[2], 2);
+					memcpy(&config.diagnostic.rtePVDRebootCount, &_tlv.value[4], 2);
+					memcpy(&config.diagnostic.rteBORCount, &_tlv.value[6], 2);
+					memcpy(&config.diagnostic.rteShutdownCount, &_tlv.value[8], 2);
+					memcpy(&config.diagnostic.rteRebootCount, &_tlv.value[10], 2);
+					memcpy(&config.diagnostic.rteVRefDippedCount, &_tlv.value[8], 2);
+					memcpy(&config.diagnostic.rteNbModemSelfResetCount, &_tlv.value[10], 2);
 				}
 				else
 				{
@@ -696,10 +698,10 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 				memcpy(_respTlv.value+ _respTlv.len, config.nbiot.iccid, strlen(config.nbiot.iccid));_respTlv.len+= strlen(config.nbiot.iccid);
 				DBG_Print("#stat:msg_: _respTlv.len:%d >\r\n", _respTlv.len);
 				break;
-			case AURA_TAG_MGT:
-				if((0x01== _tlv.len)&& (MAX_MgtRequest> _tlv.value[0]))
+			case AURA_TAG_SYS:
+				if((0x01== _tlv.len)&& (MAX_SysRequest> _tlv.value[0]))
 				{
-					MGT_Request(0x00FF& _subTag);
+					SYS_Request(0x00FF& _subTag);
 				}
 				else
 				{
@@ -709,12 +711,12 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
  			case AURA_TAG_NBIOT_MODEM:
 				config.nbiot.modemMode= FW_UPDATE_ModemMode;
 				CFG_Store(&config);
-				MGT_Request(SOFT_REBOOT_MgtRequest);
+				SYS_Request(SOFT_REBOOT_SysRequest);
 				break;
 			case AURA_TAG_NBIOT_EXIT_FWU:
 				config.nbiot.modemMode= APPLICATION_ModemMode;
 				CFG_Store(&config);
-				MGT_Request(SOFT_REBOOT_MgtRequest);
+				SYS_Request(SOFT_REBOOT_SysRequest);
 				break;
 			case AURA_TAG_NBIOT_TESTMODE:
 				if(7== _tlv.len)

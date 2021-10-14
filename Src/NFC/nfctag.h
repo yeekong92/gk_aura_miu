@@ -12,7 +12,7 @@
 #include "st25dv_io.h"
 #include "stm32l4xx_hal.h"
 #include "main.h"
-#include "mgt.h"
+#include "sys.h"
 
 #define NDEF_DEMO_CC3_COMPLIANT_VALUE   ((uint8_t)0x5)
 #define NFCT5_MAGICNUMBER_E1_CCFILE		0xE1  /**<  Complete data area can be read by 1-byte block adrdess commands. */

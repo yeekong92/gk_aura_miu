@@ -34,7 +34,7 @@ void RTCWKUP_Init(void)
 	/*WKUP RTC interrupt Init */
 	LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_20);
 	LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_20);
-	NVIC_SetPriority(RTC_WKUP_IRQn, MGT_CFG_RTCWKUP_PRIORITY);
+	NVIC_SetPriority(RTC_WKUP_IRQn, SYS_CFG_RTCWKUP_PRIORITY);
 	NVIC_EnableIRQ(RTC_WKUP_IRQn);
 
 	RTCWKUP_SetMinPeriod();
@@ -104,31 +104,31 @@ static void RTCWKUP_RequestAwakeTick(uint32_t _requestMs)
 	}
 }
 
-bool RTCWKUP_IsAwake(MGT_TaskId_t _taskId)
+bool RTCWKUP_IsAwake(SYS_TaskId_t _taskId)
 {
 	uint64_t _currTick= RTC_GetTick_Milisecond();
 
-	if(_currTick>= (pMGT_TaskInfo[_taskId].sleepTimestamp+ pMGT_TaskInfo[_taskId].sleepPeriod))
+	if(_currTick>= (pSYS_TaskInfo[_taskId].sleepTimestamp+ pSYS_TaskInfo[_taskId].sleepPeriod))
 	{
 		return true;
 	}
 	else
 	{
-		RTCWKUP_RequestAwakeTick(pMGT_TaskInfo[_taskId].sleepPeriod- (_currTick- pMGT_TaskInfo[_taskId].sleepTimestamp));
+		RTCWKUP_RequestAwakeTick(pSYS_TaskInfo[_taskId].sleepPeriod- (_currTick- pSYS_TaskInfo[_taskId].sleepTimestamp));
 	}
 
 	__IO bool isBroken= false;
-	if(pMGT_TaskInfo[_taskId].sleepTimestamp> _currTick)
+	if(pSYS_TaskInfo[_taskId].sleepTimestamp> _currTick)
 	{
 		isBroken= true;
 	}
 	return false;
 }
 
-void RTCWKUP_Sleep(MGT_TaskId_t _taskId, uint32_t _periodMs)
+void RTCWKUP_Sleep(SYS_TaskId_t _taskId, uint32_t _periodMs)
 {
-	pMGT_TaskInfo[_taskId].sleepTimestamp= RTC_GetTick_Milisecond();
-	pMGT_TaskInfo[_taskId].sleepPeriod= _periodMs;
+	pSYS_TaskInfo[_taskId].sleepTimestamp= RTC_GetTick_Milisecond();
+	pSYS_TaskInfo[_taskId].sleepPeriod= _periodMs;
 	(void)RTCWKUP_IsAwake(_taskId); /*call once to initiate sleep*/
 }
 

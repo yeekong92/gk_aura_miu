@@ -6,11 +6,11 @@
  */
 
 #include "common.h"
-#include "mgtclock.h"
+#include "sysclk.h"
 
-void (*MGTCLK_InitWakeupClock)(void)= NULL;
+void (*SYSCLK_InitWakeupClock)(void)= NULL;
 
-void MGTCLK_WaitPLL(void)
+void SYSCLK_WaitPLL(void)
 {
 	//LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_MSI, LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2);
 	LL_RCC_PLL_Enable();
@@ -25,9 +25,9 @@ void MGTCLK_WaitPLL(void)
 	}
 }
 
-void MGTCLK_InitSystemClock(uint32_t _frequency)
+void SYSCLK_InitSystemClock(uint32_t _frequency)
 {
-	MGTCLK_t _clockType;
+	SYSCLK_t _clockType;
 	uint32_t _flashLatency;
 	uint32_t _msiRange;
 	uint32_t _ahbPrescaler= LL_RCC_SYSCLK_DIV_1;
@@ -37,28 +37,28 @@ void MGTCLK_InitSystemClock(uint32_t _frequency)
 	switch(_frequency)
 	{
 		case 80000000:/*PLL from msi, cant wakeup from stop2 mode properly*/
-			_clockType= MGTCLK_MSI_PLL;
+			_clockType= SYSCLK_MSI_PLL;
 			_flashLatency= LL_FLASH_LATENCY_4;
 			_apb1Prescaler= LL_RCC_APB1_DIV_2;/*i2c1 clock cannot use 80Mhz*, so we need to scale down.*/
-			MGTCLK_InitWakeupClock= MGTCLK_WaitPLL;
+			SYSCLK_InitWakeupClock= SYSCLK_WaitPLL;
 			break;
 
 		case 48000000:/*MSI highest range, able to wakeup from stop2 mode*/
-			_clockType= MGTCLK_MSI;
+			_clockType= SYSCLK_MSI;
 			_flashLatency= LL_FLASH_LATENCY_2;
 			_msiRange= LL_RCC_MSIRANGE_11;
 			_apb1Prescaler= LL_RCC_APB1_DIV_2;/*i2c1 clock cannot use 48Mhz*, so we need to scale down.*/
 			break;
 
 		case 16000000:/*HSI16, able to wakeup from stop2 mode*/
-			_clockType= MGTCLK_HSI16;
+			_clockType= SYSCLK_HSI16;
 			_flashLatency= LL_FLASH_LATENCY_0;
 			break;
 
 		default:/*MSI, able to wakeup from stop2 mode*/
 			_frequency= 4000000;
 		case 4000000:
-			_clockType= MGTCLK_MSI;
+			_clockType= SYSCLK_MSI;
 			_flashLatency= LL_FLASH_LATENCY_0;
 			_msiRange= LL_RCC_MSIRANGE_6;
 			break;
@@ -71,14 +71,14 @@ void MGTCLK_InitSystemClock(uint32_t _frequency)
 
   LL_PWR_SetRegulVoltageScaling(LL_PWR_REGU_VOLTAGE_SCALE1);
 
-  if((MGTCLK_MSI== _clockType)|| (MGTCLK_MSI_PLL== _clockType))
+  if((SYSCLK_MSI== _clockType)|| (SYSCLK_MSI_PLL== _clockType))
   {
 	  LL_RCC_MSI_Enable();
 	  while(LL_RCC_MSI_IsReady() != 1)/* Wait till MSI is ready */
 	  {
 	  }
 
-	  if(MGTCLK_MSI== _clockType)
+	  if(SYSCLK_MSI== _clockType)
 	  {
 		  LL_RCC_MSI_EnablePLLMode();
 		  LL_RCC_MSI_EnableRangeSelection();
@@ -90,7 +90,7 @@ void MGTCLK_InitSystemClock(uint32_t _frequency)
 		  {
 		  }
 	  }
-	  else if((MGTCLK_MSI_PLL== _clockType)&& (80000000== _frequency))/*TODO: generic PLL selection for other frequencies*/
+	  else if((SYSCLK_MSI_PLL== _clockType)&& (80000000== _frequency))/*TODO: generic PLL selection for other frequencies*/
 	  {
 		  /* Main PLL configuration and activation */
 		  LL_RCC_PLL_ConfigDomain_SYS(LL_RCC_PLLSOURCE_MSI, LL_RCC_PLLM_DIV_1, 40, LL_RCC_PLLR_DIV_2);

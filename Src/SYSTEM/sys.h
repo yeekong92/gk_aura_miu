@@ -1,0 +1,111 @@
+/*
+ * sys.h
+ *
+ *  Created on: 18 Dec 2020
+ *      Author: muhammad.ahmad@georgekent.net
+ */
+
+#ifndef INC_SYS_H_
+#define INC_SYS_H_
+
+#include "main.h"
+#include "sysclk.h"
+#include "syspwr.h"
+
+typedef enum
+{
+	NO_TASK_TaskId= 0,
+	M95M01_TaskId,
+	BC66_PHY_TaskId,
+	BC66_LINK_TaskId,
+	PULSE_CNTR_TaskId,
+	EXTI_TaskId,
+	METER_Log_TaskId,
+	NBIOT_TaskId,
+	NBIOT_GKCOAP_TaskId,/*this is actually a subtask*/
+	NBIOT_GKCOAP_REPORT_TaskId,/*this is actually a subtask of a subtask*/
+	NBIOT_GKCOAPPKT_TaskId,/*this is actually a subtask*/
+	NFC_TaskId,
+	RTC_TaskId,
+	MSG_TaskId,
+	WMBUS_TaskId,
+	DBG_TaskId,
+	SENSOR_TaskId,
+	FLOWSENSOR_TaskId,
+	MCUADC_TaskId,
+	DIAG_TaskId,
+	ALARM_TaskId,
+	MAX_TaskId
+}SYS_TaskId_t;
+
+typedef enum
+{
+	NONE_SysRequest= 0,
+	ENABLE_POWER_SysRequest,
+	DISABLE_POWER_SysRequest,
+	SOFT_REBOOT_SysRequest,
+	HARD_REBOOT_SysRequest,
+	SOFT_SHUTDOWN_SysRequest,
+	HARD_SHUTDOWN_SysRequest,
+	PVD_BOR_SHUTDOWN_SysRequest,
+	SWITCH_BANK_SysRequest,
+	ENABLE_STOP_MODE_SysRequest,
+	DISABLE_STOP_MODE_SysRequest,
+	DIV0_SysRequest,
+	MAX_SysRequest,
+}SYS_SysRequest_t;
+
+typedef enum
+{
+	/*make sure the state can be OR-ed to indicate higher priority state to not sleep*/
+	SLEEP_TaskState= 0b0,
+	BACKGROUND_RUN_TaskState= 0b1,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
+	RUN_TaskState= 0b11,
+}SYS_TaskState_t;
+
+typedef struct
+{
+	uint64_t sleepTimestamp;
+	uint32_t sleepPeriod;
+}SYS_TaskInfo_t;
+
+#define SYS_CFG_LPTIM2_PRIORITY		 		1
+#define SYS_CFG_PULSE_CNTR_PRIORITY 		0
+#define SYS_CFG_PVD_PRIORITY		 		0
+#define SYS_CFG_EXTI_PRIORITY 				2
+#define SYS_CFG_SENSOR_PRIORITY 			2
+#define SYS_CFG_SENSOR_DMA_PRIORITY 		3/*ADC DMA priority must be lower than ADC itself*/
+#define SYS_CFG_EEPROM_PRIORITY 			2
+#define SYS_CFG_NBIOT_PRIORITY	 			2
+#define SYS_CFG_WMBUS_PRIORITY				2
+#define SYS_CFG_NFC_PRIORITY 				2
+#define SYS_CFG_RTCALARM_PRIORITY			1
+#define SYS_CFG_RTCWKUP_PRIORITY			1
+#define SYS_CFG_SYSTIC_PRIORITY 			1
+
+#define SYS_CFG_EXTRA_AWAKE_CYCLE 			4/*This is important to be adjusted depending on task case statement after wakeup.
+ 	 	 	 	 	 	 	 	 	 	 	 For example, task bc66link(delay between csq) failed to proceed to next case because mcu immediately fell asleep after woke up.
+ 	 	 	 	 	 	 	 	 	 	 	 The task need at least 4 cycle to evaluate next case.*/
+
+extern SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
+
+uint32_t SYS_GetTick(void);
+bool SYS_IsAwake(SYS_TaskId_t _taskId);
+void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _periodMs);
+bool SYS_IsTimeout(SYS_TaskId_t _taskId);
+void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _periodMs);
+void SYS_Delay(uint32_t _periodMs);
+void SYS_EnablePortClock(GPIO_TypeDef *_gpioPort);
+const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId);
+void SYS_Request(SYS_SysRequest_t _request);
+ErrorStatus SYS_SaveContext(void);
+ErrorStatus SYS_SaveContext_Minimal(void);
+void SYS_FailureHandler();
+void SYS_FailureHandler_Critical(uint32_t _stack[]);
+void SYS_PVD_Init(bool _enable, uint32_t _pvdLevel);
+void SYS_BOR_Init(uint32_t _borLevel);
+void SYS_PreInit(void);
+void SYS_Init(void);
+void SYS_Task(void);
+
+#endif /* INC_SYS_H_ */

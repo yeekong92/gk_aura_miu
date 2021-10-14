@@ -166,7 +166,7 @@ void LOGGER_Task(void)
 				break;
 
     		default:
-    			MGT_FailureHandler();
+    			SYS_FailureHandler();
     			break;
     	}
     }

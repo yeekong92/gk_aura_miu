@@ -83,7 +83,7 @@ void BC66PHY_PowerState(BC66PHY_Power _state)
 			break;
 
 		default:
-			MGT_FailureHandler();
+			SYS_FailureHandler();
 			break;
 	}
 }
@@ -134,7 +134,7 @@ void BC66PHY_PowerUp(void)
 	BC66PHY_SetRxTxPinOD(false, false);
 	BC66PHY_PowerState(BC66PHY_POWER_SLEEP);
 	BC66PHY_PowerSignalPin(1);
-	MGT_Delay(500);/*500ms atleast*/
+	SYS_Delay(500);/*500ms atleast*/
 	BC66PHY_PowerSignalPin(0);
 }
 
@@ -153,14 +153,14 @@ void BC66PHY_Power_ExitPSM(void)
 void BC66PHY_Reset(void)
 {
 	BC66PHY_ResetPin(1);
-	MGT_Delay(50);/*50ms atleast*/
+	SYS_Delay(50);/*50ms atleast*/
 	BC66PHY_ResetPin(0);
 }
 
 void BC66PHY_ExitPSM(void)
 {
 	BC66PHY_PSMPin(1);
-	MGT_Delay(4);/*4ms atleast*/
+	SYS_Delay(4);/*4ms atleast*/
 	BC66PHY_PSMPin(0);
 }
 
@@ -173,13 +173,13 @@ static void BC66PHY_SetTimeout(uint16_t _seconds)
 {
 	if(0!= _seconds)
 	{
-		MGT_Sleep(BC66_PHY_TaskId, _seconds* 1000);
+		SYS_Sleep(BC66_PHY_TaskId, _seconds* 1000);
 	}
 }
 
 static bool BC66PHY_IsTimeout(void)
 {
-	return (true== MGT_IsAwake(BC66_PHY_TaskId));
+	return (true== SYS_IsAwake(BC66_PHY_TaskId));
 }
 
 ErrorStatus BC66PHY_PrepareRx(void)
@@ -349,7 +349,7 @@ void BC66PHY_Job(void)
 			BC66PHY_SetTimeout(eBC66Job.timeout);
 			if(NULL!= eBC66Job.txString)
 			{
-				MGT_Delay(20);/*sara-n2 good practice at least 20ms before transmission*/
+				SYS_Delay(20);/*sara-n2 good practice at least 20ms before transmission*/
 				LPUART1_Transmit(eBC66Job.txString);
 			}
 			eBC66Job.state= BC66PHY_STATE_TRANSMITTING;
@@ -358,7 +358,7 @@ void BC66PHY_Job(void)
 		case BC66PHY_STATE_TRANSMITTING:
 			if(false== LPUART1_IsTransmitInProgress())
 			{
-				MGT_Delay(20);/*sleep inhibition to avoid cmeerror*/
+				SYS_Delay(20);/*sleep inhibition to avoid cmeerror*/
 				eBC66Job.state= BC66PHY_STATE_RECEIVING;
 			}
 			else if(true== BC66PHY_IsTimeout())
@@ -436,7 +436,7 @@ bc66phy_job_resend:
 			break;
 
 		default:
-			MGT_FailureHandler();
+			SYS_FailureHandler();
 			break;
 	}
 }

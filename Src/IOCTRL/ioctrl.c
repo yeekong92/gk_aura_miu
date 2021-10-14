@@ -11,7 +11,7 @@ void IOCTRL_MainPower_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(PWR_EN_GPIO_Port);
+	SYS_EnablePortClock(PWR_EN_GPIO_Port);
 	IOCTRL_MainPower_Enable(_enable);/*to set default value*/
 	GPIO_InitStruct.Pin = PWR_EN_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -37,7 +37,7 @@ void IOCTRL_NFCPower_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(NFC_PWR_GPIO_Port);
+	SYS_EnablePortClock(NFC_PWR_GPIO_Port);
 	IOCTRL_NFCPower_Enable(_enable);/*to set default value*/
 	GPIO_InitStruct.Pin = NFC_PWR_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -69,7 +69,7 @@ void IOCTRL_RadioPower_Init(bool _enable)
 #if CFG_DEVICE_USE_RADIO_SW == 1
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(NB_PWR_EN_GPIO_Port);
+	SYS_EnablePortClock(NB_PWR_EN_GPIO_Port);
 	IOCTRL_RadioPower_Enable(_enable);
 	GPIO_InitStruct.Pin = NB_PWR_EN_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -98,7 +98,7 @@ void IOCTRL_RadioPowerBypass_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(NB_PWR_BYPASS_GPIO_Port);
+	SYS_EnablePortClock(NB_PWR_BYPASS_GPIO_Port);
 	IOCTRL_RadioPowerBypass_Enable(_enable);
 	GPIO_InitStruct.Pin = NB_PWR_BYPASS_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -124,7 +124,7 @@ void IOCTRL_RadioPowerSignal_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(NB_ONOFF_GPIO_Port);
+	SYS_EnablePortClock(NB_ONOFF_GPIO_Port);
 	IOCTRL_RadioPowerSignal_Enable(_enable);
 	GPIO_InitStruct.Pin = NB_ONOFF_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -150,7 +150,7 @@ void IOCTRL_RadioReset_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(NB_RESET_GPIO_Port);
+	SYS_EnablePortClock(NB_RESET_GPIO_Port);
 	IOCTRL_RadioReset_Enable(_enable);
 	GPIO_InitStruct.Pin = NB_RESET_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -179,7 +179,7 @@ void IOCTRL_RadioPSM_Init(bool _enable, IOCTRL_RadioPSMPin_t _type)
 	switch(_type)
 	{
 		case IOCTRL_RadioPSMPin_NBIOT:
-			MGT_EnablePortClock(NB_PSM_EINT_GPIO_Port);
+			SYS_EnablePortClock(NB_PSM_EINT_GPIO_Port);
 			IOCTRL_RadioPSM_Enable(_enable, IOCTRL_RadioPSMPin_NBIOT);
 			GPIO_InitStruct.Pin = NB_PSM_EINT_Pin;
 			GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -190,7 +190,7 @@ void IOCTRL_RadioPSM_Init(bool _enable, IOCTRL_RadioPSMPin_t _type)
 			break;
 
 		case IOCTRL_RadioPSMPin_RTCOUT:
-			MGT_EnablePortClock(NB_PSM_EINT_GPIO_Port);
+			SYS_EnablePortClock(NB_PSM_EINT_GPIO_Port);
 			IOCTRL_RadioPSM_Enable(_enable, IOCTRL_RadioPSMPin_RTCOUT);
 			GPIO_InitStruct.Pin = NB_PSM_EINT_Pin;
 			GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -242,7 +242,7 @@ void IOCTRL_SEOnOff_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(VBATT_ADC_GPIO_Port);
+	SYS_EnablePortClock(VBATT_ADC_GPIO_Port);
 	IOCTRL_SEOnOff_Enable(_enable);
 	GPIO_InitStruct.Pin = VBATT_ADC_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -268,7 +268,7 @@ void IOCTRL_SEReset_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(DAC1_OUT1_GPIO_Port);
+	SYS_EnablePortClock(DAC1_OUT1_GPIO_Port);
 	IOCTRL_SEReset_Enable(_enable);
 	GPIO_InitStruct.Pin = DAC1_OUT1_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
@@ -294,7 +294,7 @@ void IOCTRL_SIM_Init(void)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	MGT_EnablePortClock(SIM_DT_GPIO_Port);
+	SYS_EnablePortClock(SIM_DT_GPIO_Port);
 	GPIO_InitStruct.Pin = SIM_DT_Pin;
 	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
 	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
