@@ -283,6 +283,25 @@ void SYS_BOR_Init(uint32_t _borLevel)
 	}
 }
 
+void SYS_Watchdog_Init(uint32_t _counter, uint32_t _prescaler)
+{
+	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_WWDG);
+
+	NVIC_SetPriority(WWDG_IRQn, SYS_CFG_WATCHDOG_PRIORITY);
+	NVIC_EnableIRQ(WWDG_IRQn);
+
+	LL_WWDG_SetCounter(WWDG, _counter);
+	LL_WWDG_Enable(WWDG);
+	LL_WWDG_SetPrescaler(WWDG, _prescaler);
+	LL_WWDG_SetWindow(WWDG, _counter);
+	LL_WWDG_EnableIT_EWKUP(WWDG);
+}
+
+void SYS_Watchdog_Clear(void)
+{
+	LL_WWDG_SetCounter(WWDG, 0x7E);
+}
+
 void SYS_PreInit(void)
 {
 	if(SUCCESS== CFG_LoadSystem(&config))
@@ -303,9 +322,10 @@ void SYS_PreInit(void)
 	/* Configure the system clock */
 	SYSCLK_InitSystemClock(config.system.mcuFrequency);
 
-	/* Configure the PVD & BOR */
+	/* Configure the PVD, BOR and Watchdog */
 	SYS_PVD_Init(config.system.PVDEnabled, config.system.PVDLevel);
 	SYS_BOR_Init(config.system.BORLevel);
+	SYS_Watchdog_Init((uint32_t)config.system.watchdogCounter, config.system.watchdogPrescaler);
 
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
@@ -324,6 +344,8 @@ void SYS_Task(void)
 	 * We want to give the Task to check for next job before we sleep.*/
 
 	static uint8_t _extraCycle= SYS_CFG_EXTRA_AWAKE_CYCLE;
+
+	SYS_Watchdog_Clear();
 
 	if(
 			(0== _extraCycle--)

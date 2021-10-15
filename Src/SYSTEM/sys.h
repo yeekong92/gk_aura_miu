@@ -72,6 +72,7 @@ typedef struct
 #define SYS_CFG_LPTIM2_PRIORITY		 		1
 #define SYS_CFG_PULSE_CNTR_PRIORITY 		0
 #define SYS_CFG_PVD_PRIORITY		 		0
+#define SYS_CFG_WATCHDOG_PRIORITY	 		0
 #define SYS_CFG_EXTI_PRIORITY 				2
 #define SYS_CFG_SENSOR_PRIORITY 			2
 #define SYS_CFG_SENSOR_DMA_PRIORITY 		3/*ADC DMA priority must be lower than ADC itself*/
@@ -104,6 +105,8 @@ void SYS_FailureHandler();
 void SYS_FailureHandler_Critical(uint32_t _stack[]);
 void SYS_PVD_Init(bool _enable, uint32_t _pvdLevel);
 void SYS_BOR_Init(uint32_t _borLevel);
+void SYS_Watchdog_Init(uint32_t _counter, uint32_t _prescaler);
+void SYS_Watchdog_Clear(void);
 void SYS_PreInit(void);
 void SYS_Init(void);
 void SYS_Task(void);

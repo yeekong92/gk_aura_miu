@@ -71,6 +71,8 @@ typedef struct __attribute__((aligned(8)))
 	bool 	 PVDEnabled;
 	uint32_t PVDLevel;
 	uint32_t BORLevel;
+	uint8_t	 watchdogCounter;
+	uint32_t watchdogPrescaler;
 
 	/*variable to manage sectors for firmware update*/
 	uint8_t  programSector;
@@ -327,6 +329,7 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t rteFailsafeRebootCount;
 	uint16_t rtePVDRebootCount;
 	uint16_t rteBORCount;
+	uint16_t rteWatchdogRebootCount;
 	uint16_t rteShutdownCount;
 	uint16_t rteRebootCount;
 	uint16_t rteVRefDippedCount;
