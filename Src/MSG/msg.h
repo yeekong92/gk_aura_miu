@@ -119,11 +119,28 @@
 
 typedef enum
 {
-	SENSOR_TLVTags= 0,
-	SYS_TLVTags,
-	NBIOT_TLVTags,
-	CFG_TLVTags,
-}MSG_TLVTAG_t;
+	MICA_FLASH_GroupTLVTag= 0x00,
+	MICA_INFO_WRITE_GroupTLVTag= 0x01,
+	MICA_INFO_READ_GroupTLVTag= 0x11,
+	MICA_CMD_GroupTLVTag= 0x20,
+	AURA_GroupTLVTag= 0x30,
+}MSG_GroupTLVTag_t;
+
+typedef enum
+{
+	SYS_TLVTag= 0,
+	INFO_TLVTag,
+	LOG_TLVTag,
+	NBIOT_TLVTag,
+	PULSECNTR_TLVTag,
+	SENSORS_TLVTag,
+	ALARM_TLVTag,
+	DIAGNOSTIC_TLVTag,
+	FAILSAFE_TLVTag,
+	CFG_TLVTag,
+	DEVELOPER_TLVTag,
+	PRODUCTION_TLVTag,
+}MSG_TLVTag_t;
 
 #define WMBUS_REQ_LOG_TAG			0x72
 
@@ -138,7 +155,7 @@ typedef struct
 
 typedef struct
 {
-	uint8_t tag;
+	MSG_TLVTag_t tag;
 	uint8_t len;
 	uint8_t *value;
 }TLV_Typedef, *pTLV_Typedef;/*if modified, check padding*/
