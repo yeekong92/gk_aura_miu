@@ -18,17 +18,17 @@ static uint8_t ucCurrKeyNo= 0;
 
 void SECURE_Init(void)
 {
-	SECURE_KeyChange(0, config.system.key0, 16);
-	SECURE_KeyChange(1, config.system.key1, 16);
-	SECURE_KeyChange(2, config.system.key2, 16);
-	SECURE_KeyChange(3, config.system.key3, 16);
+	SECURE_KeyChange(0, config.system.key.master, 16);
+	SECURE_KeyChange(1, config.system.key.cfg.user, 16);
+	SECURE_KeyChange(2, config.system.key.opr.a, 16);
+	SECURE_KeyChange(3, config.system.key.opr.b, 16);
 }
 
 void SECURE_KeyChange(uint8_t _keyNo, uint8_t* _newKey, uint16_t _newKeySize)
 {
 	memcpy(&(pucV[_keyNo]), _newKey, _newKeySize);
-	uint8_t _hexstring[256];
-	DBG_Print("SECURE_KeyChange _keyNo:%d _newKey:%s.\r\n", _keyNo, UTILI_BytesToHexString(_newKey, _newKeySize, _hexstring));
+	//uint8_t _hexstring[256];
+	//DBG_Print("SECURE_KeyChange _keyNo:%d _newKey:%s.\r\n", _keyNo, UTILI_BytesToHexString(_newKey, _newKeySize, _hexstring));
 }
 
 void SECURE_KeyInit(uint8_t _keyNo)

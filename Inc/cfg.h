@@ -64,6 +64,7 @@ typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 	uint16_t configVersion;
+	bool useDefaultConfig;
 
 	/*operational parameters*/
 	uint32_t mcuFrequency;
@@ -91,10 +92,21 @@ typedef struct __attribute__((aligned(8)))
 	uint8_t utc;/*bin, multiplier of 15 minutes*/
 
 	/*encryption keys*/
-	uint8_t key0[16];/*key 0 is master key to read other key*/
-	uint8_t key1[16];/*key 1 is nfc key*/
-	uint8_t key2[16];/*reserved*/
-	uint8_t key3[16];/*reserved*/
+	struct
+	{
+		uint8_t master[16];/*master key: this key can be used to auth and overwrite other key*/
+		struct
+		{
+			uint8_t prod[16];/*production key*/
+			uint8_t dev[16]; /*developer key*/
+			uint8_t user[16];/*user key*/
+		}cfg;/*configuration key: for configuration, mainly via nfc/ir/bluetooth*/
+		struct
+		{
+			uint8_t a[256];/*key a: e.g. encrypt/ transcrypt key*/
+			uint8_t b[256];/*key b: e.g. decrypt key*/
+		}opr;/*operation key: for application usage*/
+	}key;
 
 	/*operational flags*/
 	bool rtePowerEnabled;
@@ -358,6 +370,15 @@ typedef struct
 	Failsafe_t failsafe;
 }Config_t;
 
+typedef enum
+{
+	GET_LENGTH_CfgTLVTag= 0,
+	READ_CfgTLVTag,
+	WRITE_CfgTLVTag,
+	RESET_TO_DEFAULT_CfgTLVTag,/*effective after reset*/
+	MAX_CfgTLVTag,
+}SENSOR_CFGTLVTag_t;
+
 extern Config_t config;
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
@@ -368,5 +389,6 @@ ErrorStatus CFG_EraseProgramSector(uint32_t _sectorStartAddress);
 ErrorStatus CFG_Store(Config_t *_cfg);
 ErrorStatus CFG_Load(Config_t *_cfg);
 ErrorStatus CFG_LoadSystem(Config_t *_cfg);
+ErrorStatus CFG_TLVRequest(TLV_t *_tlv);
 
 #endif /* INC_CONFIGURATION_H_ */

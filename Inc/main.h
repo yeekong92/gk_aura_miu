@@ -237,6 +237,15 @@ void Error_Handler(void);
 #define FUEL_GAUGE_ALRT_EXTI_Line 			LL_EXTI_LINE_15
 #define FUEL_GAUGE_ALRT_EXTI_IRQn 			EXTI15_10_IRQn
 
+typedef struct
+{
+	uint8_t t;	/*tag*/
+	uint8_t l;	/*request length*/
+	uint8_t *v;	/*request value*/
+	uint8_t rl; /*response length*/
+	uint8_t *rv;/*response value*/
+}TLV_t;
+
 #ifdef __cplusplus
 }
 #endif

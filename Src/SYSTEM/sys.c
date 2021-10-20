@@ -206,28 +206,6 @@ void SYS_FailureHandler_Critical(uint32_t _stack[])
 //	  }
 }
 
-void SYS_Request(SYS_SysRequest_t _request)
-{
-	switch(_request)
-	{
-		case ENABLE_POWER_SysRequest:
-			config.system.rtePowerEnabled= true;
-			break;
-		case DISABLE_POWER_SysRequest:
-			config.system.rtePowerEnabled= false;
-			break;
-		case ENABLE_STOP_MODE_SysRequest:
-			config.system.rteStopModeDisabled= false;
-			break;
-		case DISABLE_STOP_MODE_SysRequest:
-			config.system.rteStopModeDisabled= true;
-			break;
-		default:
-			config.system.rteSysRequest= _request;
-			break;
-	}
-}
-
 void SYS_PVD_Init(bool _enable, uint32_t _pvdLevel)
 {
 	if(true== _enable)
@@ -330,6 +308,47 @@ void SYS_PreInit(void)
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
 	//__DIAG__(DCODE_PREINIT_DONE);
+}
+
+ErrorStatus SYS_Request(SYS_SysRequest_t _request)
+{
+	ErrorStatus _status= SUCCESS;
+	switch(_request)
+	{
+		case ENABLE_POWER_SysRequest:
+			config.system.rtePowerEnabled= true;
+			break;
+		case DISABLE_POWER_SysRequest:
+			config.system.rtePowerEnabled= false;
+			break;
+		case ENABLE_STOP_MODE_SysRequest:
+			config.system.rteStopModeDisabled= false;
+			break;
+		case DISABLE_STOP_MODE_SysRequest:
+			config.system.rteStopModeDisabled= true;
+			break;
+		default:
+			_status= ERROR;
+			config.system.rteSysRequest= _request;
+			break;
+	}
+
+	return _status;
+}
+
+ErrorStatus SYS_TLVRequest(TLV_t *_tlv)
+{
+	ErrorStatus _status= SUCCESS;
+	_tlv->rl= 0;
+
+	switch(_tlv->t)
+	{
+		default:
+			_status= SYS_Request((SYS_SysRequest_t)_tlv->t);
+			break;
+	}
+
+	return _status;
 }
 
 void SYS_Init(void)

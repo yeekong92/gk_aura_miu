@@ -144,6 +144,8 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 	ErrorStatus  _status= SUCCESS;
 	char 		 *_stringLoc= NULL;
 
+	TLV_t _subTlv;
+
 	while(_tlvsIndex< _TLVsBufferLen)
 	{
 		_tlv.tag= 		(MSG_TLVTag_t)(_TLVsBuffer+ _tlvsIndex)[0];
@@ -153,6 +155,13 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 		_respTlv.len= 	(_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
 		_respTlv.value= (_respTLVsBuffer+ _respTlvsIndex)+ 2;
 
+		_subTlv.t= _tlv.value[0];
+		_subTlv.l= _tlv.value[1];
+		_subTlv.v=  &_tlv.value[2];
+		_subTlv.rl= 0;
+		_subTlv.rv= _respTlv.value;
+
+
 		/*_subTag comprises of TLV length + subtag, thus we can check length and subtag simultaneously*/
 		_subTag= MAKEWORD(_tlv.len, _tlv.value[0]);
 		_stringLoc= NULL;
@@ -160,70 +169,19 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 		switch(_tlv.tag)
 		{
 			case SYS_TLVTag:
-				if((0x01== _tlv.len)&& (MAX_SysRequest> _tlv.value[0]))
-				{
-					SYS_Request(0x00FF& _subTag);
-				}
-				else
-				{
-					_status= ERROR;
-				}
+				_status= SYS_TLVRequest(&_subTlv);
 				break;
 			case INFO_TLVTag:
 				break;
 			case LOG_TLVTag:
 				break;
 			case NBIOT_TLVTag:
-				switch(_subTag)
-				{
-					case 0x0100:/*get nbiot general info*/
-						_respTlv.len= 0;
-						memcpy(_respTlv.value+ _respTlv.len, sBC66Link.BC66Version, strlen((char *)sBC66Link.BC66Version));_respTlv.len+= strlen((char *)sBC66Link.BC66Version);
-						_respTlv.value[_respTlv.len++]= 0;
-						memcpy(_respTlv.value+ _respTlv.len, config.nbiot.imei, 	strlen(config.nbiot.imei));_respTlv.len+= strlen(config.nbiot.imei);
-						_respTlv.value[_respTlv.len++]= 0;
-						memcpy(_respTlv.value+ _respTlv.len, config.nbiot.iccid, 	strlen(config.nbiot.iccid));_respTlv.len+= strlen(config.nbiot.iccid);
-						_respTlv.value[_respTlv.len++]= 0;
-						_respTlv.value[_respTlv.len++]= sBC66Link.state;
-						_respTlv.value[_respTlv.len++]= IOCTRL_SIM_Detected();
-						_respTlv.value[_respTlv.len++]= sBC66Link.status.isConnected;
-						_respTlv.value[_respTlv.len++]= sBC66Link.status.inPSM;
-						_respTlv.value[_respTlv.len++]= (GKCOAP_Register_Completed()|| LWM2M_IsRegistered())? true: false;
-						break;
-					case 0x0201:/*modem mode*/
-						config.nbiot.modemMode= (NBIOT_ModemMode_t)_tlv.value[1];
-						CFG_Store(&config);
-						SYS_Request(SOFT_REBOOT_SysRequest);
-						break;
-					case 0x0702:/*modem signalling mode*/
-						{
-							uint32_t _channel;
-							memcpy(&_channel, &_tlv.value[2], 4);
-							BC66LINK_TestMode(_tlv.value[1], _channel, _tlv.value[6]);
-						}
-						break;
-					default:
-						_status= ERROR;
-						break;
-				}
+				_status= NBIOT_TLVRequest(&_subTlv);
 				break;
 			case PULSECNTR_TLVTag:
 				break;
 			case SENSORS_TLVTag:
-				switch(_subTag)
-				{
-					case 0x0100:/*get all sensors value*/
-						for(int i= 0; i< MAX_Sensor; i++)
-						{
-							float _value= SENSOR_GetValue(i);
-							memcpy(_respTlv.value+ (i* 4), (uint8_t *)&_value, 4);
-						}
-						_respTlv.len= (4* MAX_Sensor);
-						break;
-					default:
-						_status= ERROR;
-						break;
-				}
+				_status= SENSOR_TLVRequest(&_subTlv);
 				break;
 			case ALARM_TLVTag:
 				break;
@@ -232,74 +190,12 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 			case FAILSAFE_TLVTag:
 				break;
 			case CFG_TLVTag:
-				if((1== _tlv.len)&& (0== _tlv.value[0]))/*read length command*/
-				{
-					uint16_t _length= sizeof(Config_t);
-
-					memcpy(_respTlv.value+ 0, &_length, 2);
-					_respTlv.len= 2;
-				}
-				else if((5== _tlv.len)&& (1== _tlv.value[0]))/*read command*/
-				{
-					uint16_t _offset;
-					uint16_t _length;
-
-					memcpy(&_offset, &_tlv.value[1], 2);
-					memcpy(&_length, &_tlv.value[3], 2);
-
-					memcpy(_respTlv.value+ 0, ((uint8_t *)&config)+ _offset, _length);
-					_respTlv.len= _length;
-				}
-				else if((5< _tlv.len)&& (2== _tlv.value[0]))/*write command*/
-				{
-					uint16_t _offset;
-					uint16_t _length;
-
-					memcpy(&_offset, &_tlv.value[1], 2);
-					memcpy(&_length, &_tlv.value[3], 2);
-
-					if((_tlv.len- 5)!= _length)
-					{
-						_status= ERROR;
-						break;
-					}
-
-					memcpy(((uint8_t *)&config)+ _offset, _tlv.value+ 5, _length);
-					_respTlv.len= _length;
-				}
-				else
-				{
-					_status= ERROR;
-				}
+				_status= CFG_TLVRequest(&_subTlv);
 				break;
 			case DEVELOPER_TLVTag:
 				break;
 			case PRODUCTION_TLVTag:
 				break;
-//			case AURA_TAG_NBIOT_TESTMODE:
-//				if(7== _tlv.len)
-//				{
-//					if(0== _tlv.value[0])/*read*/
-//					{
-//						_status= ERROR;
-//					}
-//					else if(1== _tlv.value[0])/*write*/
-//					{
-//						uint32_t _channel;
-//
-//						memcpy(&_channel, &_tlv.value[2], 4);
-//						BC66LINK_TestMode(_tlv.value[1], _channel, _tlv.value[6]);
-//					}
-//					else
-//					{
-//						_status= ERROR;
-//					}
-//				}
-//				else
-//				{
-//					_status= ERROR;
-//				}
-//				break;
 			default:
 				_status= ERROR;
 				break;

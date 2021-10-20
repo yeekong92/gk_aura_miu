@@ -19,14 +19,15 @@ typedef enum
 
 typedef enum
 {
-	NONE_NbiotRequest= 0,
-	GET_OPR_INFO_NbiotRequest,
-	GET_RADIO_INFO_NbiotRequest,
-	REBOOT_MODEM_NbiotRequest,
-	MODEM_PIN_NbiotRequest,
-	MAX_NbiotRequest,
-}NBIOT_NbiotRequest_t;
+	GET_OPR_INFO_NbiotTLVTag,
+	GET_RADIO_INFO_NbiotTLVTag,
+	SET_MODEM_MODE_NbiotTLVTag,
+	REBOOT_MODEM_NbiotTLVTag,
+	MODEM_PIN_NbiotTLVTag,
+	MAX_NbiotTLVTag,
+}NBIOT_NbiotTLVTag_t;
 
+ErrorStatus NBIOT_TLVRequest(TLV_t *_tlv);
 void NBIOT_Init(void);
 void NBIOT_Task(void);
 uint8_t NBIOT_TaskState(void);

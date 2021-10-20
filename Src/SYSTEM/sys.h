@@ -57,6 +57,23 @@ typedef enum
 
 typedef enum
 {
+	NONE_SysTLVTag= 0,
+	ENABLE_POWER_SysTLVTag,
+	DISABLE_POWER_SysTLVTag,
+	SOFT_REBOOT_SysTLVTag,
+	HARD_REBOOT_SysTLVTag,
+	SOFT_SHUTDOWN_SysTLVTag,
+	HARD_SHUTDOWN_SysTLVTag,
+	PVD_BOR_SHUTDOWN_SysTLVTag,
+	SWITCH_BANK_SysTLVTag,
+	ENABLE_STOP_MODE_SysTLVTag,
+	DISABLE_STOP_MODE_SysTLVTag,
+	DIV0_SysTLVTag,
+	MAX_SysTLVTag,
+}SYS_SysTLVTag_t;
+
+typedef enum
+{
 	/*make sure the state can be OR-ed to indicate higher priority state to not sleep*/
 	SLEEP_TaskState= 0b0,
 	BACKGROUND_RUN_TaskState= 0b1,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
@@ -98,7 +115,7 @@ void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _periodMs);
 void SYS_Delay(uint32_t _periodMs);
 void SYS_EnablePortClock(GPIO_TypeDef *_gpioPort);
 const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId);
-void SYS_Request(SYS_SysRequest_t _request);
+ErrorStatus SYS_Request(SYS_SysRequest_t _request);
 ErrorStatus SYS_SaveContext(void);
 ErrorStatus SYS_SaveContext_Minimal(void);
 void SYS_FailureHandler();
@@ -108,6 +125,7 @@ void SYS_BOR_Init(uint32_t _borLevel);
 void SYS_Watchdog_Init(uint32_t _counter, uint32_t _prescaler);
 void SYS_Watchdog_Clear(void);
 void SYS_PreInit(void);
+ErrorStatus SYS_TLVRequest(TLV_t *_tlv);
 void SYS_Init(void);
 void SYS_Task(void);
 

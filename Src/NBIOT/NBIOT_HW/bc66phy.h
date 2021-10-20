@@ -108,6 +108,7 @@ void BC66PHY_PowerState(BC66PHY_Power _state);
 void BC66PHY_PowerSignalPin(uint8_t _state);
 void BC66PHY_ResetPin(uint8_t _state);
 void BC66PHY_PSMPin(uint8_t _state);
+bool BC66PHY_SIMDetected(void);
 void BC66PHY_PowerUp(void);
 void BC66PHY_Power_EnterPSM(void);
 void BC66PHY_Power_ExitPSM(void);

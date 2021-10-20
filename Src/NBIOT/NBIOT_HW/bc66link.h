@@ -611,6 +611,7 @@ void BC66LINK_StatusInit(void);
 void BC66LINK_Init(void);
 void BC66LINK_Enable(bool _enable);
 bool BC66LINK_IsEnable(void);
+bool BC66LINK_SIMIsPresent(void);
 bool BC66LINK_NetworkIsAvailable(void);
 bool BC66LINK_NetworkIsRegistered(void);
 bool BC66LINK_NetworkIsDenied(void);

@@ -18,6 +18,7 @@ static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t
 Config_t config= {
 		.system.checksum= 0x09abcdef,
 		.system.configVersion= CFG_CONFIG_VERSION,
+		.system.useDefaultConfig= false,
 		.system.mcuFrequency= 16000000, /*4000000 16000000 48000000 80000000*/
 		.system.transmissionType= NBIOT_Transmission,
 		.system.PVDEnabled= true,
@@ -37,10 +38,12 @@ Config_t config= {
 		.system.month= LL_RTC_MONTH_OCTOBER,
 		.system.year= 0x21,
 		.system.utc= ((8* 60)/ 15),/*UTC+8 in term of 15 minutes*/
-		.system.key0= CFG_KEYS_KEY0,
-		.system.key1= CFG_KEYS_KEY1,
-		.system.key2= CFG_KEYS_KEY2,
-		.system.key3= CFG_KEYS_KEY3,
+		.system.key.master= CFG_KEYS_KEY_MASTER,
+		.system.key.cfg.prod= CFG_KEYS_KEY_CFG_PROD,
+		.system.key.cfg.dev= CFG_KEYS_KEY_CFG_DEV,
+		.system.key.cfg.user= CFG_KEYS_KEY_CFG_USER,
+		.system.key.opr.a= CFG_KEYS_KEY_OPR_A,
+		.system.key.opr.b= CFG_KEYS_KEY_OPR_B,
 		.system.rtePowerEnabled= false,
 		.system.rteStopModeDisabled= false,
 		.system.rteSysRequest= NONE_SysRequest,
@@ -394,6 +397,13 @@ static uint16_t CFG_GetConfigVersion(uint32_t _eepromAddress)
 	return _configVersion;
 }
 
+static bool CFG_GetUseDefaultConfigFlag(uint32_t _eepromAddress)
+{
+	uint8_t _flag= *((__IO uint8_t*)(_eepromAddress+ 6));/*2 bytes len, 7th bytes from top*/
+
+	return (_flag== 0)? false: true;
+}
+
 static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
 {
 	ErrorStatus _status= SUCCESS;
@@ -577,6 +587,11 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	uint32_t _address= CFG_CONFIG_SECTOR_ADDR;
 	uint16_t _configVersion= CFG_GetConfigVersion(_address);
 
+	if(true== CFG_GetUseDefaultConfigFlag(_address))
+	{
+		return _status;
+	}
+
 	CFG_ReadStruct(_cfg, _address);
 
 	if(CFG_CONFIG_VERSION!= _configVersion)
@@ -654,5 +669,66 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 ErrorStatus CFG_LoadSystem(Config_t *_cfg)
 {
 	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	CFG_CONFIG_SECTOR_ADDR);
+}
+
+ErrorStatus CFG_TLVRequest(TLV_t *_tlv)
+{
+	ErrorStatus _status= SUCCESS;
+	_tlv->rl= 0;
+
+	switch(_tlv->t)
+	{
+		case GET_LENGTH_CfgTLVTag:
+			{
+				uint16_t _length= sizeof(Config_t);
+
+				memcpy(_tlv->rv+ 0, &_length, 2);
+				_tlv->rl= 2;
+			}
+			break;
+
+		case READ_CfgTLVTag:
+			{
+				uint16_t _offset;
+				uint16_t _length;
+
+				memcpy(&_offset, &_tlv->v[1], 2);
+				memcpy(&_length, &_tlv->v[3], 2);
+
+				memcpy(_tlv->rv+ 0, ((uint8_t *)&config)+ _offset, _length);
+				_tlv->rl= _length;
+			}
+			break;
+
+		case WRITE_CfgTLVTag:
+			{
+				uint16_t _offset;
+				uint16_t _length;
+
+				memcpy(&_offset, &_tlv->v[1], 2);
+				memcpy(&_length, &_tlv->v[3], 2);
+
+				if((_tlv->l- 5)!= _length)
+				{
+					_status= ERROR;
+				}
+				else
+				{
+					memcpy(((uint8_t *)&config)+ _offset, &_tlv->v[5], _length);
+				}
+			}
+			break;
+
+		case RESET_TO_DEFAULT_CfgTLVTag:
+			config.system.useDefaultConfig= true;
+			SYS_Request(SOFT_REBOOT_SysRequest);
+			break;
+
+		default:
+			_status= ERROR;
+			break;
+	}
+
+	return _status;
 }
 

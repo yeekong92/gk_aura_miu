@@ -159,6 +159,38 @@ void SENSORS_SetStatusCode(uint8_t _value)
 	//FLOWSENSOR_Leakage_SetFlag((0b10000000& _value)? true: false);
 }
 
+ErrorStatus SENSOR_TLVRequest(TLV_t *_tlv)
+{
+	ErrorStatus _status= SUCCESS;
+	_tlv->rl= 0;
+
+	switch(_tlv->t)
+	{
+		case GET_VALUE_SensorTLVTag:
+			{
+				float _value= SENSOR_GetValue(_tlv->v[0]);
+				memcpy(_tlv->rv, (uint8_t *)&_value, 4);
+				_tlv->rl+= sizeof(float);
+			}
+			break;
+
+		case GET_ALL_VALUES_SensorTLVTag:
+			for(int i= 0; i< MAX_Sensor; i++)
+			{
+				float _value= SENSOR_GetValue(i);
+				memcpy(_tlv->rv+ (i* 4), (uint8_t *)&_value, 4);
+				_tlv->rl+= sizeof(float);
+			}
+			break;
+
+		default:
+			_status= ERROR;
+			break;
+	}
+
+	return _status;
+}
+
 void SENSOR_Init(void)
 {
 	POSSENSOR_Init();

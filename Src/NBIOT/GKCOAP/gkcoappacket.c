@@ -653,16 +653,16 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 						switch(_keyNo)
 						{
 							case 0:
-								_keyPtr= &config.system.key0[0];
+								_keyPtr= &config.system.key.master[0];
 								break;
 							case 1:
-								_keyPtr= &config.system.key1[0];
+								_keyPtr= &config.system.key.cfg.user[0];
 								break;
 							case 2:
-								_keyPtr= &config.system.key2[0];
+								_keyPtr= &config.system.key.opr.a[0];
 								break;
 							case 3:
-								_keyPtr= &config.system.key3[0];
+								_keyPtr= &config.system.key.opr.b[0];
 								break;
 							default:
 								_keyPtr= 0;

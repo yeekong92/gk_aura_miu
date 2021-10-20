@@ -251,6 +251,11 @@ bool BC66LINK_IsEnable(void)
 	return sBC66Link.enable;
 }
 
+bool BC66LINK_SIMIsPresent(void)
+{
+	return BC66PHY_SIMDetected();
+}
+
 bool BC66LINK_NetworkIsAvailable(void)
 {
 	return ((99!= sBC66Link.status.rssi)&& (0!= sBC66Link.status.rssi))? true: false;
