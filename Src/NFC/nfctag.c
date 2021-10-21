@@ -14,7 +14,8 @@
 #include "security.h"
 
 __IO ITStatus NFCTAG_Interrupt_GPO= RESET;
-__IO uint8_t pucNfctagRxTxBuf[NFCTAG_RXTX_BUF_SIZE];
+__IO uint8_t pucNfctagRxBuf[NFCTAG_RXTX_BUF_SIZE];
+__IO uint8_t pucNfctagTxBuf[NFCTAG_RXTX_BUF_SIZE];
 
 void st25_error(NFCTAG_Status_t status)
 {
@@ -322,16 +323,48 @@ void NFCTAG_Task(void)
 		//if(NFCTAG_OK== St25Dv_i2c_ExtDrv.SetMBEN_Dyn()
 		//	)
 		{
+			/*Packet format:
+			* |msgLen(1-byte)|msg(n-byte)|checksum(2-byte)|compulsoryRandom(4-byte)|paddedRandom(m-byte)|
+			*
+			* Packet is in multiplication of 16 bytes for AES encryption.
+			* paddedRandom field is padded with random number to make multiplication of 16bytes packet.
+			* msgLen field describes the length of real msg only(without padding/random/checksum)
+			* checksum field correspond to checksum from msgLen to msg fields only
+			* so max useful msg bytes is 249 bytes
+			* */
 			MSG_t _msg= MSG_Msg_Dequeue();
-			uint16_t _bufferLen= _msg.bufferLen;
-			uint16_t _checksum= UTILI_GetChecksum(0x0000, _msg.buffer, _bufferLen);
-			_msg.buffer[_bufferLen++]= _checksum>> 8;
-			_msg.buffer[_bufferLen++]= _checksum>> 0;
+			if(_msg.bufferLen<= MSG_CFG_MAX_BUFFER_SIZE)
+			{
+				uint8_t _txLen= 0;
+				pucNfctagTxBuf[_txLen++]= _msg.bufferLen;
+				memcpy((uint8_t*)&(pucNfctagTxBuf[1]), _msg.buffer, _msg.bufferLen);
+				_txLen+= _msg.bufferLen;
+				uint16_t _checksum= UTILI_GetChecksum(0x0000, (uint8_t*)pucNfctagTxBuf, _txLen);
+				pucNfctagTxBuf[_txLen++]= _checksum>> 8;
+				pucNfctagTxBuf[_txLen++]= _checksum>> 0;
+				pucNfctagTxBuf[_txLen++]= (uint8_t)rand();
+				pucNfctagTxBuf[_txLen++]= (uint8_t)rand();
+				pucNfctagTxBuf[_txLen++]= (uint8_t)rand();
+				pucNfctagTxBuf[_txLen++]= (uint8_t)rand();
+				while(0!= (_txLen% 16))
+				{
+					pucNfctagTxBuf[_txLen++]= (uint8_t)rand();
+				}
 
-			_bufferLen+= (16- (_bufferLen% 16));/*pad the buffer*/
+				SECURE_ECB_Encrypt((uint8_t*)pucNfctagTxBuf, _txLen);
+				NFCTAG_Mailbox_Write((uint8_t*)pucNfctagTxBuf, _txLen);
+			}
 
-			SECURE_ECB_Encrypt((uint8_t *)_msg.buffer, _bufferLen);
-			NFCTAG_Mailbox_Write(_msg.buffer, _bufferLen);
+//			MSG_t _msg= MSG_Msg_Dequeue();
+//			uint16_t _bufferLen= _msg.bufferLen;
+//			uint16_t _checksum= UTILI_GetChecksum(0x0000, _msg.buffer, _bufferLen);
+//			_msg.buffer[_bufferLen++]= _checksum>> 8;
+//			_msg.buffer[_bufferLen++]= _checksum>> 0;
+//
+//			_bufferLen+= (16- (_bufferLen% 16));/*pad the buffer*/
+//
+//			SECURE_ECB_Encrypt((uint8_t *)_msg.buffer, _bufferLen);
+//			NFCTAG_Mailbox_Write(_msg.buffer, _bufferLen);
 		}
 	}
 
@@ -390,22 +423,51 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.rf_putMsg) //msg arrived in mailbox || msg placed in mailbox has been read
 	{
-		uint16_t _bufferLen;
+		/*Packet format:
+		* |msgLen(1-byte)|msg(n-byte)|checksum(2-byte)|compulsoryRandom(4-byte)|paddedRandom(m-byte)|
+		*
+		* Packet is in multiplication of 16 bytes for AES encryption.
+		* paddedRandom field is padded with random number to make multiplication of 16bytes packet.
+		* msgLen field describes the length of real msg only(without padding/random/checksum)
+		* checksum field correspond to checksum from msgLen to msg fields only
+		* so max useful msg bytes is 249 bytes
+		* */
+		uint16_t _mailLen;
+		NFCTAG_Mailbox_Read((uint8_t *)pucNfctagRxBuf, &_mailLen);
+		SECURE_ECB_Decrypt((uint8_t *)pucNfctagRxBuf, _mailLen);
+		uint8_t _msgLen= pucNfctagRxBuf[0];
 
-		NFCTAG_Mailbox_Read((uint8_t *)pucNfctagRxTxBuf, &_bufferLen);
-		SECURE_ECB_Decrypt((uint8_t *)pucNfctagRxTxBuf, _bufferLen);
-		_bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
-
-		if(0x00== (MAKEWORD(pucNfctagRxTxBuf[_bufferLen], pucNfctagRxTxBuf[_bufferLen+ 1])^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxTxBuf, _bufferLen)))
+		if(_msgLen<= MSG_CFG_MAX_BUFFER_SIZE)
 		{
-			MSG_t _msg= {0};
-			_msg.taskId= MSG_TaskId;
-			_msg.buffer= (uint8_t *)pucNfctagRxTxBuf;
-			_msg.bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
-			_msg.sendResponse= true;
-			_msg.responseTaskId= NFC_TaskId;
-			MSG_Msg_Enqueue(_msg);
+			uint16_t _checksum= MAKEWORD(pucNfctagRxBuf[1+ _msgLen], pucNfctagRxBuf[1+ _msgLen+ 1]);
+			if(0x00== (_checksum^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxBuf, 1+ _msgLen)))
+			{
+				MSG_t _msg= {0};
+				_msg.taskId= MSG_TaskId;
+				_msg.buffer= (uint8_t *)&pucNfctagRxBuf[1];
+				_msg.bufferLen= pucNfctagRxBuf[0];
+				_msg.sendResponse= true;
+				_msg.responseTaskId= NFC_TaskId;
+				MSG_Msg_Enqueue(_msg);
+			}
 		}
+
+//		uint16_t _bufferLen;
+//
+//		NFCTAG_Mailbox_Read((uint8_t *)pucNfctagRxTxBuf, &_bufferLen);
+//		SECURE_ECB_Decrypt((uint8_t *)pucNfctagRxTxBuf, _bufferLen);
+//		_bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
+//
+//		if(0x00== (MAKEWORD(pucNfctagRxTxBuf[_bufferLen], pucNfctagRxTxBuf[_bufferLen+ 1])^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxTxBuf, _bufferLen)))
+//		{
+//			MSG_t _msg= {0};
+//			_msg.taskId= MSG_TaskId;
+//			_msg.buffer= (uint8_t *)pucNfctagRxTxBuf;
+//			_msg.bufferLen= 1+ 1+ pucNfctagRxTxBuf[1];/*resize according to TLV len*/
+//			_msg.sendResponse= true;
+//			_msg.responseTaskId= NFC_TaskId;
+//			MSG_Msg_Enqueue(_msg);
+//		}
 	}
 
 	if(1== _gpoStatus.rf_getMsg)

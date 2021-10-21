@@ -23,7 +23,7 @@
 #define URI_ID_0x03                 	0x03
 #define NFCT5_VERSION_V1_0              0x40
 
-#define NFCTAG_RXTX_BUF_SIZE 512
+#define NFCTAG_RXTX_BUF_SIZE 256
 
 typedef struct
 {

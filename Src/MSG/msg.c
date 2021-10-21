@@ -8,9 +8,7 @@
 #include "common.h"
 #include "msg.h"
 
-static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen);
-
-__IO static MSG_t	eMsgQueue[MSG_MAX_MSG_ARRAY];
+__IO static MSG_t		eMsgQueue[MSG_CFG_MAX_MSG_ARRAY];
 __IO static uint16_t 	ubMsgIndex= 0;
 __IO static uint8_t 	ubMsgArrayHead= 0;
 __IO static uint8_t 	ubMsgArrayTail= 0;
@@ -25,7 +23,7 @@ uint8_t MSG_Msg_Depth(void)
 	}
 	else if(ubMsgArrayTail> ubMsgArrayHead)
 	{
-		return (MSG_MAX_MSG_ARRAY+ ubMsgArrayHead)- ubMsgArrayTail;
+		return (MSG_CFG_MAX_MSG_ARRAY+ ubMsgArrayHead)- ubMsgArrayTail;
 	}
 	else
 	{
@@ -35,10 +33,10 @@ uint8_t MSG_Msg_Depth(void)
 
 ErrorStatus MSG_Msg_Enqueue(MSG_t _msg)
 {
-	if(MSG_MAX_MSG_ARRAY> MSG_Msg_Depth())
+	if(MSG_CFG_MAX_MSG_ARRAY> MSG_Msg_Depth())
 	{
 		eMsgQueue[ubMsgArrayHead]= _msg;
-		ubMsgArrayHead= (ubMsgArrayHead+ 1)% MSG_MAX_MSG_ARRAY;
+		ubMsgArrayHead= (ubMsgArrayHead+ 1)% MSG_CFG_MAX_MSG_ARRAY;
 		//DBG_Print("MSG> ubMsgArrayHead: %d ubMsgArrayTail: %d \r\n", ubMsgArrayHead, ubMsgArrayTail);
 		return SUCCESS;
 	}
@@ -51,7 +49,7 @@ MSG_t MSG_Msg_Dequeue(void)
 	if(ubMsgArrayTail!= ubMsgArrayHead)
 	{
 		_msg= eMsgQueue[ubMsgArrayTail];
-		ubMsgArrayTail= (ubMsgArrayTail+ 1)% MSG_MAX_MSG_ARRAY;
+		ubMsgArrayTail= (ubMsgArrayTail+ 1)% MSG_CFG_MAX_MSG_ARRAY;
 	}
 	return _msg;
 }
@@ -83,105 +81,43 @@ void MSG_Task(void)
 	{
 		return;
 	}
+
 	eCurrMsg= MSG_Msg_Dequeue();
 
-	uint8_t *_reqPtr= eCurrMsg.buffer;
-	uint16_t _lenProcessed= 0;
-	uint8_t _replyBuffer[256];
-	uint8_t *_replyPtr= _replyBuffer;
-	uint16_t _replyLen= 0;
+	uint8_t *_pBuf= eCurrMsg.buffer;
+	uint8_t *_pBufMax= eCurrMsg.buffer+ eCurrMsg.bufferLen;
+	uint8_t _pResp[MSG_CFG_MAX_BUFFER_SIZE+ 50];/*add a bit buffer to avoid mem overflow*/
+	uint16_t _respLen= 0;
 
-	while(eCurrMsg.bufferLen> _lenProcessed)
+	while(_pBuf< _pBufMax)
 	{
-		uint8_t 	respBuffer[256];
-		uint16_t 	respBufferLen= 0;
-		ErrorStatus _status;
+		TLV_t _tlv= {
+				.Tg= _pBuf[0],
+				.t=  _pBuf[1],
+				.l=  _pBuf[2],
+				.v= &_pBuf[3],
+				.rl= 0,       /*this would be modified by the called xxx_TLVRequest()*/
+				.rv= &_pResp[_respLen+ 3]
+		};
 
-		_status= MSG_ProcessTlvs(&_reqPtr[MSG_TAG], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
+		_pBuf+= (3+ _tlv.l);
 
-		if(true== eCurrMsg.sendResponse)
-		{
-			uint16_t _respLen= 0;
-			_replyPtr[MSG_TAG]= _reqPtr[MSG_TAG];
-			_replyPtr[MSG_LEN]= respBufferLen+ 1;/*minus initial adddress*/;
-			_respLen= 1+ 1+ _replyPtr[MSG_LEN];
-			if(254< _respLen)/*reserve 2 bytes for crc*//*todo: clean this, this suppose to be agnostic*/
-			{
-				_replyPtr[MSG_LEN]= 1;
-				_respLen= 1+ 1+ 1;
-				_replyPtr[MSG_VALUE]= MSG_UNDEFINED_ERROR;
-			}
-			else
-			{
-				_replyPtr[MSG_VALUE]= (_status== SUCCESS)? MSG_NO_ERROR: MSG_UNDEFINED_ERROR;
-				memcpy(&_replyPtr[MSG_VALUE+ 1], respBuffer, respBufferLen);
-			}
-
-			_replyLen+= _respLen;
-			_replyPtr+= _replyLen;
-		}
-
-		_lenProcessed+= (1+ 1+ _reqPtr[MSG_LEN]);
-		_reqPtr+= _lenProcessed;
-	}
-
-	if(true== eCurrMsg.sendResponse)
-	{
-		memcpy(eCurrMsg.buffer, _replyBuffer, _replyLen);
-		eCurrMsg.bufferLen= _replyLen;
-		eCurrMsg.taskId= eCurrMsg.responseTaskId;
-		MSG_Msg_Enqueue(eCurrMsg);
-	}
-}
-
-static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen)
-{
-	TLV_Typedef  _tlv;
-	TLV_Typedef  _respTlv;
-	uint16_t 	 _tlvsIndex= 0;
-	uint16_t     _respTlvsIndex= 0;
-	uint16_t	 _subTag;
-	ErrorStatus  _status= SUCCESS;
-	char 		 *_stringLoc= NULL;
-
-	TLV_t _subTlv;
-
-	while(_tlvsIndex< _TLVsBufferLen)
-	{
-		_tlv.tag= 		(MSG_TLVTag_t)(_TLVsBuffer+ _tlvsIndex)[0];
-		_tlv.len= 		(_TLVsBuffer+ _tlvsIndex)[1];
-		_tlv.value=		(_TLVsBuffer+ _tlvsIndex)+ 2;
-		_respTlv.tag= 	(_respTLVsBuffer+ _respTlvsIndex)[0]= _tlv.tag;
-		_respTlv.len= 	(_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
-		_respTlv.value= (_respTLVsBuffer+ _respTlvsIndex)+ 2;
-
-		_subTlv.t= _tlv.value[0];
-		_subTlv.l= _tlv.value[1];
-		_subTlv.v=  &_tlv.value[2];
-		_subTlv.rl= 0;
-		_subTlv.rv= _respTlv.value;
-
-
-		/*_subTag comprises of TLV length + subtag, thus we can check length and subtag simultaneously*/
-		_subTag= MAKEWORD(_tlv.len, _tlv.value[0]);
-		_stringLoc= NULL;
-
-		switch(_tlv.tag)
+		switch(_tlv.Tg)
 		{
 			case SYS_TLVTag:
-				_status= SYS_TLVRequest(&_subTlv);
+				SYS_TLVRequest(&_tlv);
 				break;
 			case INFO_TLVTag:
 				break;
 			case LOG_TLVTag:
 				break;
 			case NBIOT_TLVTag:
-				_status= NBIOT_TLVRequest(&_subTlv);
+				NBIOT_TLVRequest(&_tlv);
 				break;
 			case PULSECNTR_TLVTag:
 				break;
 			case SENSORS_TLVTag:
-				_status= SENSOR_TLVRequest(&_subTlv);
+				SENSOR_TLVRequest(&_tlv);
 				break;
 			case ALARM_TLVTag:
 				break;
@@ -190,40 +126,185 @@ static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen
 			case FAILSAFE_TLVTag:
 				break;
 			case CFG_TLVTag:
-				_status= CFG_TLVRequest(&_subTlv);
+				CFG_TLVRequest(&_tlv);
 				break;
 			case DEVELOPER_TLVTag:
 				break;
 			case PRODUCTION_TLVTag:
 				break;
 			default:
-				_status= ERROR;
+				_tlv.rl= 1;
+				_tlv.rv[0]= ERROR;
 				break;
 		}
 
-		if(ERROR!= _status)
+		if(MSG_CFG_MAX_BUFFER_SIZE< (_respLen+ 3+ _tlv.rl))/*less than buffer size*/
 		{
-			_tlvsIndex+= (1+ 1+ _tlv.len);/*increment TLV buffer index*/
-			if(NULL!= _stringLoc)/*there is a string response that need to be copied*/
-			{
-				_respTlv.len= (uint8_t)strlen(_stringLoc);
-				memcpy(_respTlv.value, _stringLoc, _respTlv.len);
-			}
-			if(0!= _respTlv.len)/*we have response*/
-			{
-				(_respTLVsBuffer+ _respTlvsIndex)[1]= _respTlv.len;/*copy the len into our response TLV buffer*/
-				_respTlvsIndex+= (1+ 1+ _respTlv.len);/*increment resp TLV buffer index*/
-			}
+			_pResp[_respLen++]= _tlv.Tg;
+			_pResp[_respLen++]= _tlv.t;
+			_pResp[_respLen++]= _tlv.rl;
+			_respLen+= _tlv.rl;
 		}
 		else
 		{
-			break;/*error detected, soko madei neiiiii*/
+			break;/*more than supported buffer size*/
 		}
 	}
 
-	*_respTLVsBufferLen= _respTlvsIndex;
-	return _status;
+	if(true== eCurrMsg.sendResponse)
+	{
+		memcpy(eCurrMsg.buffer, _pResp, _respLen);
+		eCurrMsg.bufferLen= _respLen;
+		eCurrMsg.taskId= eCurrMsg.responseTaskId;
+		MSG_Msg_Enqueue(eCurrMsg);
+	}
 }
+//
+//static ErrorStatus MSG_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBufferLen, uint8_t *_respTLVsBuffer, uint16_t *_respTLVsBufferLen)
+//{
+//	TLV_Typedef  _tlv;
+//	TLV_Typedef  _respTlv;
+//	uint16_t 	 _tlvsIndex= 0;
+//	uint16_t     _respTlvsIndex= 0;
+//	ErrorStatus  _status= SUCCESS;
+//	char 		 *_stringLoc= NULL;
+//
+//	TLV_t _subTlv;
+//
+//	while(_tlvsIndex< _TLVsBufferLen)
+//	{
+//		_tlv.tag= 		(MSG_TLVTag_t)(_TLVsBuffer+ _tlvsIndex)[0];
+//		_tlv.len= 		(_TLVsBuffer+ _tlvsIndex)[1];
+//		_tlv.value=		(_TLVsBuffer+ _tlvsIndex)+ 2;
+//		_respTlv.tag= 	(_respTLVsBuffer+ _respTlvsIndex)[0]= _tlv.tag;
+//		_respTlv.len= 	(_respTLVsBuffer+ _respTlvsIndex)[1]= 0;
+//		_respTlv.value= (_respTLVsBuffer+ _respTlvsIndex)+ 2;
+//
+//		_subTlv.t= _tlv.value[0];
+//		_subTlv.l= _tlv.value[1];
+//		_subTlv.v=  &_tlv.value[2];
+//		_subTlv.rl= 0;
+//		_subTlv.rv= _respTlv.value;
+//
+//		/*_subTag comprises of TLV length + subtag, thus we can check length and subtag simultaneously*/
+//		_subTag= MAKEWORD(_tlv.len, _tlv.value[0]);
+//		_stringLoc= NULL;
+//
+//		switch(_tlv.tag)
+//		{
+//			case SYS_TLVTag:
+//				_status= SYS_TLVRequest(&_subTlv);
+//				break;
+//			case INFO_TLVTag:
+//				break;
+//			case LOG_TLVTag:
+//				break;
+//			case NBIOT_TLVTag:
+//				_status= NBIOT_TLVRequest(&_subTlv);
+//				break;
+//			case PULSECNTR_TLVTag:
+//				break;
+//			case SENSORS_TLVTag:
+//				_status= SENSOR_TLVRequest(&_subTlv);
+//				break;
+//			case ALARM_TLVTag:
+//				break;
+//			case DIAGNOSTIC_TLVTag:
+//				break;
+//			case FAILSAFE_TLVTag:
+//				break;
+//			case CFG_TLVTag:
+//				_status= CFG_TLVRequest(&_subTlv);
+//				break;
+//			case DEVELOPER_TLVTag:
+//				break;
+//			case PRODUCTION_TLVTag:
+//				break;
+//			default:
+//				_status= ERROR;
+//				break;
+//		}
+//
+//		if(ERROR!= _status)
+//		{
+//			_tlvsIndex+= (1+ 1+ _tlv.len);/*increment TLV buffer index*/
+//			if(NULL!= _stringLoc)/*there is a string response that need to be copied*/
+//			{
+//				_respTlv.len= (uint8_t)strlen(_stringLoc);
+//				memcpy(_respTlv.value, _stringLoc, _respTlv.len);
+//			}
+//			if(0!= _respTlv.len)/*we have response*/
+//			{
+//				(_respTLVsBuffer+ _respTlvsIndex)[1]= _respTlv.len;/*copy the len into our response TLV buffer*/
+//				_respTlvsIndex+= (1+ 1+ _respTlv.len);/*increment resp TLV buffer index*/
+//			}
+//		}
+//		else
+//		{
+//			break;/*error detected*/
+//		}
+//	}
+//
+//	*_respTLVsBufferLen= _respTlvsIndex;
+//	return _status;
+//}
+//
+//void MSG_Task2(void)
+//{
+//	if(false== ((0!= MSG_Msg_Depth())&& (MSG_TaskId== MSG_Msg_TaskId_Peek())))
+//	{
+//		return;
+//	}
+//	eCurrMsg= MSG_Msg_Dequeue();
+//
+//	uint8_t *_reqPtr= eCurrMsg.buffer;
+//	uint16_t _lenProcessed= 0;
+//	uint8_t _replyBuffer[256];
+//	uint8_t *_replyPtr= _replyBuffer;
+//	uint16_t _replyLen= 0;
+//
+//	while(eCurrMsg.bufferLen> _lenProcessed)
+//	{
+//		uint8_t 	respBuffer[256];
+//		uint16_t 	respBufferLen= 0;
+//		ErrorStatus _status;
+//
+//		_status= MSG_ProcessTlvs(&_reqPtr[MSG_TAG], _reqPtr[MSG_LEN], respBuffer, &respBufferLen);
+//
+//		if(true== eCurrMsg.sendResponse)
+//		{
+//			uint16_t _respLen= 0;
+//			_replyPtr[MSG_TAG]= _reqPtr[MSG_TAG];
+//			_replyPtr[MSG_LEN]= respBufferLen+ 1;/*minus initial adddress*/;
+//			_respLen= 1+ 1+ _replyPtr[MSG_LEN];
+//			if(254< _respLen)/*reserve 2 bytes for crc*//*todo: clean this, this suppose to be agnostic*/
+//			{
+//				_replyPtr[MSG_LEN]= 1;
+//				_respLen= 1+ 1+ 1;
+//				_replyPtr[MSG_VALUE]= MSG_UNDEFINED_ERROR;
+//			}
+//			else
+//			{
+//				_replyPtr[MSG_VALUE]= (_status== SUCCESS)? MSG_NO_ERROR: MSG_UNDEFINED_ERROR;
+//				memcpy(&_replyPtr[MSG_VALUE+ 1], respBuffer, respBufferLen);
+//			}
+//
+//			_replyLen+= _respLen;
+//			_replyPtr+= _replyLen;
+//		}
+//
+//		_lenProcessed+= (1+ 1+ _reqPtr[MSG_LEN]);
+//		_reqPtr+= _lenProcessed;
+//	}
+//
+//	if(true== eCurrMsg.sendResponse)
+//	{
+//		memcpy(eCurrMsg.buffer, _replyBuffer, _replyLen);
+//		eCurrMsg.bufferLen= _replyLen;
+//		eCurrMsg.taskId= eCurrMsg.responseTaskId;
+//		MSG_Msg_Enqueue(eCurrMsg);
+//	}
+//}
 
 uint8_t MSG_TaskState(void)
 {

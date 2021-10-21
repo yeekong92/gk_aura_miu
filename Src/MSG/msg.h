@@ -10,7 +10,8 @@
 
 #include "main.h"
 
-#define MSG_MAX_MSG_ARRAY	5
+#define MSG_CFG_MAX_BUFFER_SIZE		 	249/*due to limitation of nfc mailbox size and packet format*/
+#define MSG_CFG_MAX_MSG_ARRAY			5
 
 #define MSG_NO_ERROR	0
 #define MSG_LEN_ERROR	1

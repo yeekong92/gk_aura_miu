@@ -19,6 +19,7 @@ typedef enum
 
 typedef enum
 {
+	NONE_NbiotTLVTag= 0,
 	GET_OPR_INFO_NbiotTLVTag,
 	GET_RADIO_INFO_NbiotTLVTag,
 	SET_MODEM_MODE_NbiotTLVTag,

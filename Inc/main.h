@@ -239,6 +239,7 @@ void Error_Handler(void);
 
 typedef struct
 {
+	uint8_t Tg; /*group tag*/
 	uint8_t t;	/*tag*/
 	uint8_t l;	/*request length*/
 	uint8_t *v;	/*request value*/

@@ -372,7 +372,8 @@ typedef struct
 
 typedef enum
 {
-	GET_LENGTH_CfgTLVTag= 0,
+	NONE_CfgTLVTag= 0,
+	GET_LENGTH_CfgTLVTag,
 	READ_CfgTLVTag,
 	WRITE_CfgTLVTag,
 	RESET_TO_DEFAULT_CfgTLVTag,/*effective after reset*/
