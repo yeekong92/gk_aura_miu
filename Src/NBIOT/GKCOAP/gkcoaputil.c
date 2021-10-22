@@ -9,7 +9,7 @@
 #include "gkcoaputil.h"
 #include "gkcoappacket.h"
 #include "devicelog.h"
-#include "pulsecntr.h"
+#include "pulser.h"
 #include <time.h>
 
 void GKCOAPUTIL_DeviceToGKCoapLogs(uint8_t *_in, uint8_t *_out, uint16_t _count)
@@ -33,7 +33,7 @@ void GKCOAPUTIL_DeviceToGKCoapLogs(uint8_t *_in, uint8_t *_out, uint16_t _count)
 	    _coapLog.date= UTILI_BinToBCD(_timeinfo.tm_mday);
 		_coapLog.month= UTILI_BinToBCD(_timeinfo.tm_mon+ 1);
 		_coapLog.year= UTILI_BinToBCD(_timeinfo.tm_year- 100);
-		_uint32= PULSECNTR_ConvertToPulseValue(_deviceLog.meterReading);
+		_uint32= PULSER_ConvertToPulseValue(_deviceLog.meterReading);
 		memcpy(&(_coapLog.meterPulse), &_uint32, 4);
 		_coapLog.statusCode= SENSORS_GetStatusCode();/*TODO: populate accordingly*///_in[i].;
 		_coapLog.temperature= _deviceLog.temperature;

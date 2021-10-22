@@ -8,7 +8,7 @@
 #include "common.h"
 #include "nbiot.h"
 #include "ioctrl.h"
-#include "pulsecntr.h"
+#include "pulser.h"
 #include "logger.h"
 #include "sensor.h"
 #include "alarm.h"
@@ -22,8 +22,8 @@
 
 int main(void)
 {
-	/*for debug*///
-	//config.system.rteStopModeDisabled= true;
+	/*for debug*/
+	config.system.rteStopModeDisabled= true;
 	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	/*end for debug*/
 
@@ -42,8 +42,8 @@ int main(void)
 	DBG_Init();
 	NFCTAG_Init();
 
-	PULSECNTR_Init(TRACSENS_Mode);
-	PULSECNTR_Start();
+	PULSER_Init(TRACSENS_Mode);
+	PULSER_Start();
 
 	SENSOR_Init();
 	ALARM_Init();
@@ -59,7 +59,7 @@ int main(void)
 	{
 		DBG_Task();
 		NFCTAG_Task();
-		PULSECNTR_Task();
+		PULSER_Task();
 		SENSOR_Task();
 		ALARM_Task();
 		LOGGER_Task();

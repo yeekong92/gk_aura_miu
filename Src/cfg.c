@@ -44,23 +44,22 @@ Config_t config= {
 		.system.key.cfg.user= CFG_KEYS_KEY_CFG_USER,
 		.system.key.opr.a= CFG_KEYS_KEY_OPR_A,
 		.system.key.opr.b= CFG_KEYS_KEY_OPR_B,
+		.system.fwVersion= CFG_DEVICE_FIRMWARE_VERSION_FULL,
+		.system.hwVersion= CFG_DEVICE_HARDWARE_VERSION,
+		.system.mfcDate= EMPTY_STRING,
+		.system.uid= "00000001",
+		.system.serialNo= EMPTY_STRING,
+		.system.name= EMPTY_STRING,
+		.system.address= EMPTY_STRING,
+		.system.note= EMPTY_STRING,
+		.system.meterSerialNo= EMPTY_STRING,
+		.system.meterModel= 0,
+		.system.latitude= 0,
+		.system.longitude= 0,
 		.system.rtePowerEnabled= false,
 		.system.rteStopModeDisabled= false,
 		.system.rteSysRequest= NONE_SysRequest,
 		.system.rteIsNFCEHMode= false,
-
-		.info.fwVersion= CFG_DEVICE_FIRMWARE_VERSION_FULL,
-		.info.hwVersion= CFG_DEVICE_HARDWARE_VERSION,
-		.info.mfcDate= EMPTY_STRING,
-		.info.uid= "00000001",
-		.info.serialNo= EMPTY_STRING,
-		.info.name= EMPTY_STRING,
-		.info.address= EMPTY_STRING,
-		.info.note= EMPTY_STRING,
-		.info.meterSerialNo= EMPTY_STRING,
-		.info.meterModel= 0,
-		.info.latitude= 0,
-		.info.longitude= 0,
 
 		.log.device.contextSaved= false,
 		.log.device.logConfigured= false,
@@ -290,19 +289,19 @@ Config_t config= {
 				}
 		},
 
-		.pulseCntr.contextSaved= false,
-		.pulseCntr.mode= TRACSENS_Mode,
-		.pulseCntr.literPerPulse= 0.25,
-		.pulseCntr.enableErrorPatternCheck= true,
-		.pulseCntr.useCompensatedValue= false,
-		.pulseCntr.errorPatternConfirmationCount= 6,
-		.pulseCntr.rteOffsetPulse= 0,
-		.pulseCntr.rteLastPulse= 0,
-		.pulseCntr.rteErrorPatternCount= 0,
-		.pulseCntr.rteErrorPatternCompensationStarted= 0,
-		.pulseCntr.rteErrorPatternState= 0,
-		.pulseCntr.rteErrorPatternPreviousPulse= 0,
-		.pulseCntr.rteErrorPatternJustStarted= 0,
+		.pulser.contextSaved= false,
+		.pulser.mode= TRACSENS_Mode,
+		.pulser.literPerPulse= 0.25,
+		.pulser.enableErrorPatternCheck= true,
+		.pulser.useCompensatedValue= false,
+		.pulser.errorPatternConfirmationCount= 6,
+		.pulser.rteOffsetPulse= 0,
+		.pulser.rteLastPulse= 0,
+		.pulser.rteErrorPatternCount= 0,
+		.pulser.rteErrorPatternCompensationStarted= 0,
+		.pulser.rteErrorPatternState= 0,
+		.pulser.rteErrorPatternPreviousPulse= 0,
+		.pulser.rteErrorPatternJustStarted= 0,
 
 		.sensors.minADCSensorsBackOffPeriod= 30000,
 		.sensors.battery.RSense= 0.1,/*in ohm*/
@@ -431,10 +430,9 @@ static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 	/*CFG_ReadStruct won't overwrite buffer if checksum failed, thus if failed, default valuye is loaded.*/
 	DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
 	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
-	DBG_Print("Info_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_t), 		_eepromAddress); _eepromAddress+= sizeof(Info_t);
 	DBG_Print("Log_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
 	DBG_Print("Nbiot_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
-	DBG_Print("PulseCntr_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulseCntr), sizeof(PulseCntr_t), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_t);
+	DBG_Print("PulseCntr_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulser), sizeof(Pulser_t), 	_eepromAddress); _eepromAddress+= sizeof(Pulser_t);
 	DBG_Print("Sensors_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(Sensors_t), 		_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
 	DBG_Print("Alarm_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->alarm), 	sizeof(Alarm_t), 		_eepromAddress); _eepromAddress+= sizeof(Alarm_t);
 	DBG_Print("Diagnostic_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_t), 	_eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
@@ -567,10 +565,9 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 
 	_status= CFG_EraseConfigSector();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->info), 		sizeof(Info_t), 		_eepromAddress); _eepromAddress+= sizeof(Info_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulseCntr), 	sizeof(PulseCntr_t), 	_eepromAddress); _eepromAddress+= sizeof(PulseCntr_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulser), 	sizeof(Pulser_t), 	_eepromAddress); _eepromAddress+= sizeof(Pulser_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(Sensors_t), 		_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->alarm), 		sizeof(Alarm_t), 		_eepromAddress); _eepromAddress+= sizeof(Alarm_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(Diagnostic_t), 	_eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
@@ -631,8 +628,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	/*below are parameters that to be loaded not from EEPROM*/
 	_cfg->system.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
-	_cfg->info.fwVersion[strlen(CFG_DEVICE_FIRMWARE_VERSION_FULL)]= '\0';
-	_cfg->info.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
+	_cfg->system.fwVersion[strlen(CFG_DEVICE_FIRMWARE_VERSION_FULL)]= '\0';
+	_cfg->system.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
 #if BANK_NUMBER== 2
 	_cfg->system.programSector= CFG_PROGRAM_SECTOR_2;
@@ -671,10 +668,10 @@ ErrorStatus CFG_LoadSystem(Config_t *_cfg)
 	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	CFG_CONFIG_SECTOR_ADDR);
 }
 
-ErrorStatus CFG_TLVRequest(TLV_t *_tlv)
+void CFG_TLVRequest(TLV_t *_tlv)
 {
-	ErrorStatus _status= SUCCESS;
-	_tlv->rl= 0;
+	_tlv->rv[0]= SUCCESS;
+	_tlv->rl= 1;
 
 	switch(_tlv->t)
 	{
@@ -682,8 +679,8 @@ ErrorStatus CFG_TLVRequest(TLV_t *_tlv)
 			{
 				uint16_t _length= sizeof(Config_t);
 
-				memcpy(_tlv->rv+ 0, &_length, 2);
-				_tlv->rl= 2;
+				memcpy(_tlv->rv+ _tlv->rl, &_length, 2);
+				_tlv->rl+= 2;
 			}
 			break;
 
@@ -692,11 +689,11 @@ ErrorStatus CFG_TLVRequest(TLV_t *_tlv)
 				uint16_t _offset;
 				uint16_t _length;
 
-				memcpy(&_offset, &_tlv->v[1], 2);
-				memcpy(&_length, &_tlv->v[3], 2);
+				memcpy(&_offset, &(_tlv->v[0]), 2);
+				memcpy(&_length, &(_tlv->v[0]), 2);
 
-				memcpy(_tlv->rv+ 0, ((uint8_t *)&config)+ _offset, _length);
-				_tlv->rl= _length;
+				memcpy(_tlv->rv+ _tlv->rl, ((uint8_t *)&config)+ _offset, _length);
+				_tlv->rl+= _length;
 			}
 			break;
 
@@ -705,16 +702,16 @@ ErrorStatus CFG_TLVRequest(TLV_t *_tlv)
 				uint16_t _offset;
 				uint16_t _length;
 
-				memcpy(&_offset, &_tlv->v[1], 2);
-				memcpy(&_length, &_tlv->v[3], 2);
+				memcpy(&_offset, &(_tlv->v[0]), 2);
+				memcpy(&_length, &(_tlv->v[2]), 2);
 
-				if((_tlv->l- 5)!= _length)
+				if((_tlv->l- 4)!= _length)
 				{
-					_status= ERROR;
+					_tlv->rv[0]= ERROR;
 				}
 				else
 				{
-					memcpy(((uint8_t *)&config)+ _offset, &_tlv->v[5], _length);
+					memcpy(((uint8_t *)&config)+ _offset, &_tlv->v[4], _length);
 				}
 			}
 			break;
@@ -725,10 +722,8 @@ ErrorStatus CFG_TLVRequest(TLV_t *_tlv)
 			break;
 
 		default:
-			_status= ERROR;
+			_tlv->rv[0]= ERROR;
 			break;
 	}
-
-	return _status;
 }
 

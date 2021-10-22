@@ -28,7 +28,7 @@ typedef enum
 	MAX_NbiotTLVTag,
 }NBIOT_NbiotTLVTag_t;
 
-ErrorStatus NBIOT_TLVRequest(TLV_t *_tlv);
+void NBIOT_TLVRequest(TLV_t *_tlv);
 void NBIOT_Init(void);
 void NBIOT_Task(void);
 uint8_t NBIOT_TaskState(void);

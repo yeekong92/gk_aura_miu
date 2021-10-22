@@ -12,7 +12,7 @@
 #include "alarm.h"
 #include "logger.h"
 #include "nfctag.h"
-#include "pulsecntr.h"
+#include "pulser.h"
 #include "rtc.h"
 #include "rtcwkup.h"
 #include "msg.h"
@@ -301,9 +301,9 @@ void SYS_PreInit(void)
 	SYSCLK_InitSystemClock(config.system.mcuFrequency);
 
 	/* Configure the PVD, BOR and Watchdog */
-	SYS_PVD_Init(config.system.PVDEnabled, config.system.PVDLevel);
-	SYS_BOR_Init(config.system.BORLevel);
-	SYS_Watchdog_Init((uint32_t)config.system.watchdogCounter, config.system.watchdogPrescaler);
+	//SYS_PVD_Init(config.system.PVDEnabled, config.system.PVDLevel);
+	//SYS_BOR_Init(config.system.BORLevel);
+	//SYS_Watchdog_Init((uint32_t)config.system.watchdogCounter, config.system.watchdogPrescaler);
 
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
@@ -336,19 +336,154 @@ ErrorStatus SYS_Request(SYS_SysRequest_t _request)
 	return _status;
 }
 
-ErrorStatus SYS_TLVRequest(TLV_t *_tlv)
+void SYS_TLVRequest(TLV_t *_tlv)
 {
-	ErrorStatus _status= SUCCESS;
-	_tlv->rl= 0;
+	_tlv->rv[0]= SUCCESS;
+	_tlv->rl= 1;
 
 	switch(_tlv->t)
 	{
+		case NONE_SysTLVTag:
+		case ENABLE_POWER_SysTLVTag:
+		case DISABLE_POWER_SysTLVTag:
+		case SOFT_REBOOT_SysTLVTag:
+		case HARD_REBOOT_SysTLVTag:
+		case SOFT_SHUTDOWN_SysTLVTag:
+		case HARD_SHUTDOWN_SysTLVTag:
+		case PVD_BOR_SHUTDOWN_SysTLVTag:
+		case SWITCH_BANK_SysTLVTag:
+		case ENABLE_STOP_MODE_SysTLVTag:
+		case DISABLE_STOP_MODE_SysTLVTag:
+		case DIV0_SysTLVTag:
+			{
+				_tlv->rv[0]= SYS_Request((SYS_SysRequest_t)_tlv->t);
+			}
+			break;
+
+		case GET_INFO_SysTLVTag:
+			{
+				uint8_t _len= 0;
+				char *_string;
+				switch(_tlv->v[0])
+				{
+					case 0:
+						_string= config.system.fwVersion;
+						break;
+					case 1:
+						_string= config.system.hwVersion;
+						break;
+					case 2:
+						_string= config.system.mfcDate;
+						break;
+					case 3:
+						_string= config.system.uid;
+						break;
+					case 4:
+						_string= config.system.serialNo;
+						break;
+					case 5:
+						_string= config.system.name;
+						break;
+					case 6:
+						_string= config.system.address;
+						break;
+					case 7:
+						_string= config.system.note;
+						break;
+					case 8:
+						_string= config.system.meterSerialNo;
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+				_len= strlen(_string);
+				memcpy(_tlv->rv+ _tlv->rl, _string, _len);
+				_tlv->rl+= _len;
+			}
+			break;
+
+		case SET_INFO_SysTLVTag:
+			{
+				uint8_t _maxLen= 0;
+				uint8_t _len= 0;
+				char *_string;
+				switch(_tlv->v[0])
+				{
+					case 0:
+						_string= config.system.fwVersion;
+						_maxLen= CFG_FW_VERSION_LEN;
+						break;
+					case 1:
+						_string= config.system.hwVersion;
+						_maxLen= CFG_HW_VERSION_LEN;
+						break;
+					case 2:
+						_string= config.system.mfcDate;
+						_maxLen= CFG_MFC_DATE_LEN;
+						break;
+					case 3:
+						_string= config.system.uid;
+						_maxLen= CFG_UID_LEN;
+						break;
+					case 4:
+						_string= config.system.serialNo;
+						_maxLen= CFG_SERIAL_NO_LEN;
+						break;
+					case 5:
+						_string= config.system.name;
+						_maxLen= CFG_NAME_LEN;
+						break;
+					case 6:
+						_string= config.system.address;
+						_maxLen= CFG_ADDRESS_LEN;
+						break;
+					case 7:
+						_string= config.system.note;
+						_maxLen= CFG_NOTE_LEN;
+						break;
+					case 8:
+						_string= config.system.meterSerialNo;
+						_maxLen= CFG_SERIAL_NO_LEN;
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+				_len= strlen((char *)&(_tlv->v[1]));
+				_len= (_maxLen>= _len)? _len: _maxLen;
+				memcpy(_string, (char *)&(_tlv->v[1]), _len);
+				_string[_len]= '\0';
+			}
+			break;
+
+		case GET_METER_MODEL_SysTLVTag:
+			{
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.meterModel), 4);
+				_tlv->rl+= 4;
+			}
+			break;
+
+		case GET_LOCATION_SysTLVTag:
+			{
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.latitude), 4);
+				_tlv->rl+= 4;
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.longitude), 4);
+				_tlv->rl+= 4;
+			}
+			break;
+
+		case SET_LOCATION_SysTLVTag:
+			{
+				memcpy((uint8_t *)&(config.system.latitude), &( _tlv->v[1]), 4);
+				memcpy((uint8_t *)&(config.system.longitude), &( _tlv->v[5]), 4);
+			}
+			break;
+
 		default:
-			_status= SYS_Request((SYS_SysRequest_t)_tlv->t);
+			_tlv->rv[0]= ERROR;
 			break;
 	}
-
-	return _status;
 }
 
 void SYS_Init(void)
@@ -368,7 +503,7 @@ void SYS_Task(void)
 
 	if(
 			(0== _extraCycle--)
-			&&(SLEEP_TaskState== PULSECNTR_TaskState())
+			&&(SLEEP_TaskState== PULSER_TaskState())
 			&&(SLEEP_TaskState== NBIOT_TaskState())
 			&&(SLEEP_TaskState== SENSOR_TaskState())
 			&&(SLEEP_TaskState== ALARM_TaskState())

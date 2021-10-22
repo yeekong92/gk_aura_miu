@@ -37,6 +37,15 @@ typedef struct
 	void (*TransactionCompletedCb)(void);
 }LOGGER_Transaction_t;
 
+typedef enum
+{
+	NONE_LoggerTLVTag= 0,
+	GET_PERIODIC_LOG_LoggerTLVTag,
+	SET_PERIODIC_LOG_LoggerTLVTag,
+	GET_TAMPER_LOG_LoggerTLVTag,
+	SET_TAMPER_LOG_LoggerTLVTag,
+}LOGGER_LoggerTLVTag_t;
+
 #define LOGGER_CFG_MAX_TRX_QUEUE 	3
 #define LOGGER_CFG_EEPROM_TIMEOUT	1000
 #define LOGGER_CFG_MAX_RETRY_COUNT	2
@@ -50,6 +59,7 @@ void LOGGER_App_Radio(void);
 ErrorStatus LOGGER_Test(void);
 void LOGGER_SaveContext(void);
 void LOGGER_RestoreContext(void);
+void LOGGER_TLVRequest(TLV_t *_tlv);
 void LOGGER_Init(void);
 void LOGGER_Task(void);
 uint8_t LOGGER_TaskState(void);

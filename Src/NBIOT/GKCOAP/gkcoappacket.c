@@ -13,7 +13,7 @@
 #include "rtc.h"
 #include "msg.h"
 #include "security.h"
-#include "pulsecntr.h"
+#include "pulser.h"
 #include "sensor.h"
 
 static uint8_t pucBuffer[GKCOAPPKT_CFG_BUFFER_SIZE];
@@ -57,8 +57,8 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	uint32_t _payloadLen= 0;
 	uint8_t _packetVersion= (0xF0& config.nbiot.gkcoap.packetType);
 
-	memcpy(_payloadBuf+ _payloadLen, config.info.hwVersion, 5);_payloadLen+= 5;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.info.fwVersion[1]), 5);/*remove v infront*/_payloadLen+= 5;
+	memcpy(_payloadBuf+ _payloadLen, config.system.hwVersion, 5);_payloadLen+= 5;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.system.fwVersion[1]), 5);/*remove v infront*/_payloadLen+= 5;
 
 	uint32_t _uint32;
 	_uint32= config.nbiot.gkcoap.reportInterval_ms/ 1000;
@@ -67,10 +67,10 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	_uint32= LOGGERUTIL_TickInSeconds(LOGGERUTIL_GetLogTickType(), LOGGERUTIL_GetLogTickValue());
 	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
 
-	memcpy(_payloadBuf+ _payloadLen, &config.info.longitude, 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, &config.info.latitude, 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, &config.system.longitude, 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, &config.system.latitude, 4);_payloadLen+= 4;
 
-	_payloadBuf[_payloadLen++]= config.info.meterModel= UTILI_GetMeterModel(config.system.transmissionType, config.pulseCntr.literPerPulse, config.pulseCntr.mode, config.info.serialNo[5]);
+	_payloadBuf[_payloadLen++]= config.system.meterModel= UTILI_GetMeterModel(config.system.transmissionType, config.pulser.literPerPulse, config.pulser.mode, config.system.serialNo[5]);
 
 	_uint32= 0;
 	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
@@ -177,7 +177,7 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 	_buffer[15]= (uint8_t) (config.diagnostic.rteFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.rteFailsafeRebootCount;
 	_buffer[16]= (uint8_t) (config.diagnostic.rtePVDRebootCount> 0xFF)? 0xFF: config.diagnostic.rtePVDRebootCount;
 	_buffer[17]= (uint8_t) (config.diagnostic.rteBORCount> 0xFF)? 0xFF: config.diagnostic.rteBORCount;
-	memcpy(_buffer+ 18, (uint8_t*)&(config.pulseCntr.rteErrorPatternCount), 4);
+	memcpy(_buffer+ 18, (uint8_t*)&(config.pulser.rteErrorPatternCount), 4);
 	_buffer[22]= (uint8_t) (config.nbiot.rteSimNotDetectedCount> 0xFF)? 0xFF: config.nbiot.rteSimNotDetectedCount;
 
 	return 23;
@@ -198,7 +198,7 @@ uint32_t GKCOAPPKT_BuildReportingPacket(uint8_t _packetType, uint8_t _rssi, uint
 	{
 		/*change pulse count to liter*/
 		memcpy(&_pulseCount, &(_logPtr->meterPulse), 4);
-		_meterReading = PULSECNTR_ConvertToMeterReading(_pulseCount);
+		_meterReading = PULSER_ConvertToMeterReading(_pulseCount);
 		memcpy(&(_logPtr->meterPulse), &_meterReading, 4);
 	}
 
@@ -243,7 +243,7 @@ uint32_t GKCOAPPKT_BuildReportingPacket(uint8_t _packetType, uint8_t _rssi, uint
 		{
 			/*change pulse count to liter*/
 			memcpy(&_pulseCount, &(_logPtr->meterPulse), 4);
-			_meterReading = PULSECNTR_ConvertToMeterReading(_pulseCount);
+			_meterReading = PULSER_ConvertToMeterReading(_pulseCount);
 			memcpy(&(_logPtr->meterPulse), &_meterReading, 4);
 		}
 		if((0x10== _packetVersion)|| (0x20== _packetVersion)|| (0x30== _packetVersion)|| (0x40== _packetVersion))/*this version we compress to include temperature data*/

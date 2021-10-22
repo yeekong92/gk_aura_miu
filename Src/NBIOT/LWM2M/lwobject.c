@@ -174,7 +174,7 @@ float LWOBJ_SEW_GetPhysicalResourceValue(uint16_t _lwObjId)
 	switch(_lwObjId)
 	{
 		case 10266:
-			_value= PULSECNTR_Value()/ 1.0;/*convert to float*/
+			_value= PULSER_Value_Get()/ 1.0;/*convert to float*/
 			break;
 		case 10278:
 			_value= SENSOR_GetValue(INTERNAL_MAXTEMPERATURE_Sensor);

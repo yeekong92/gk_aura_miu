@@ -9,7 +9,7 @@
 #include "devicelog.h"
 #include "m95m01.h"
 #include "sensor.h"
-#include "pulsecntr.h"
+#include "pulser.h"
 #include "rtc.h"
 #include "rtcalarm.h"
 #include <time.h>
@@ -66,7 +66,7 @@ M95M01_Transaction_t 	*pM95M01ReadTrx= &eNoTrx;
 static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
 	_log->timestamp= time(NULL);
-	_log->meterReading= PULSECNTR_ValueInLiter();
+	_log->meterReading= PULSER_ValueInLiter_Get();
 	_log->pbmagCount= (SENSOR_GetValue(PBMAGCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(PBMAGCOUNT_Sensor));
 	_log->tamperInCount= (SENSOR_GetValue(TAMPERINCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(TAMPERINCOUNT_Sensor));
 	_log->rsTamperCount= (SENSOR_GetValue(RSTAMPERCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(RSTAMPERCOUNT_Sensor));

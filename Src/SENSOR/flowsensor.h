@@ -39,7 +39,7 @@ typedef struct
 	int32_t previousBackflowMarker;
 	uint32_t backflowValueMarker;
 	uint32_t currentBackflowValue;
-	PULSECNTR_CounterDirection_t previousDirection;
+	PULSER_CounterDirection_t previousDirection;
 	uint8_t backflowMaskBit;
 	bool backflowDetected;
 }FLOWSENSOR_Task_t;

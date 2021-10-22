@@ -449,7 +449,7 @@ void GKCOAP_Fota_App(void)
 				if((0== eGKCoap.sendStatus)&& (0== eGKCoap.responseStatus))
 				{
 					char _version[6];
-					memcpy(_version, (char *)&(config.info.fwVersion[1]), 5); /*format 2.9.3*/
+					memcpy(_version, (char *)&(config.system.fwVersion[1]), 5); /*format 2.9.3*/
 					_version[5]= '\0';
 
 					memcpy(eGKCoap.fota.version, eBc66Trx.coap.GKPost.rxData, 5);

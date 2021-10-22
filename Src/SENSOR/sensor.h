@@ -260,7 +260,7 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType);
 void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType);
 uint8_t SENSORS_GetStatusCode(void);
 void SENSORS_SetStatusCode(uint8_t _value);
-ErrorStatus SENSOR_TLVRequest(TLV_t *_tlv);
+void SENSOR_TLVRequest(TLV_t *_tlv);
 void SENSOR_Init(void);
 void SENSOR_Task(void);
 uint8_t SENSOR_TaskState(void);

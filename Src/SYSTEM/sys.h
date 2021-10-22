@@ -40,23 +40,6 @@ typedef enum
 
 typedef enum
 {
-	NONE_SysRequest= 0,
-	ENABLE_POWER_SysRequest,
-	DISABLE_POWER_SysRequest,
-	SOFT_REBOOT_SysRequest,
-	HARD_REBOOT_SysRequest,
-	SOFT_SHUTDOWN_SysRequest,
-	HARD_SHUTDOWN_SysRequest,
-	PVD_BOR_SHUTDOWN_SysRequest,
-	SWITCH_BANK_SysRequest,
-	ENABLE_STOP_MODE_SysRequest,
-	DISABLE_STOP_MODE_SysRequest,
-	DIV0_SysRequest,
-	MAX_SysRequest,
-}SYS_SysRequest_t;
-
-typedef enum
-{
 	NONE_SysTLVTag= 0,
 	ENABLE_POWER_SysTLVTag,
 	DISABLE_POWER_SysTLVTag,
@@ -69,8 +52,28 @@ typedef enum
 	ENABLE_STOP_MODE_SysTLVTag,
 	DISABLE_STOP_MODE_SysTLVTag,
 	DIV0_SysTLVTag,
-	MAX_SysTLVTag,
+	GET_INFO_SysTLVTag,
+	SET_INFO_SysTLVTag,
+	GET_METER_MODEL_SysTLVTag,
+	GET_LOCATION_SysTLVTag,
+	SET_LOCATION_SysTLVTag,
 }SYS_SysTLVTag_t;
+
+typedef enum
+{
+	NONE_SysRequest= NONE_SysTLVTag,
+	ENABLE_POWER_SysRequest= ENABLE_POWER_SysTLVTag,
+	DISABLE_POWER_SysRequest= DISABLE_POWER_SysTLVTag,
+	SOFT_REBOOT_SysRequest= SOFT_REBOOT_SysTLVTag,
+	HARD_REBOOT_SysRequest= HARD_REBOOT_SysTLVTag,
+	SOFT_SHUTDOWN_SysRequest= SOFT_SHUTDOWN_SysTLVTag,
+	HARD_SHUTDOWN_SysRequest= HARD_SHUTDOWN_SysTLVTag,
+	PVD_BOR_SHUTDOWN_SysRequest= PVD_BOR_SHUTDOWN_SysTLVTag,
+	SWITCH_BANK_SysRequest= SWITCH_BANK_SysTLVTag,
+	ENABLE_STOP_MODE_SysRequest= ENABLE_STOP_MODE_SysTLVTag,
+	DISABLE_STOP_MODE_SysRequest= DISABLE_STOP_MODE_SysTLVTag,
+	DIV0_SysRequest= DIV0_SysTLVTag
+}SYS_SysRequest_t;
 
 typedef enum
 {
@@ -125,7 +128,7 @@ void SYS_BOR_Init(uint32_t _borLevel);
 void SYS_Watchdog_Init(uint32_t _counter, uint32_t _prescaler);
 void SYS_Watchdog_Clear(void);
 void SYS_PreInit(void);
-ErrorStatus SYS_TLVRequest(TLV_t *_tlv);
+void SYS_TLVRequest(TLV_t *_tlv);
 void SYS_Init(void);
 void SYS_Task(void);
 

@@ -58,6 +58,16 @@ typedef enum
 	CLEARED_AlarmObjectState,
 }ALRAM_AlarmObjectState_t;
 
+typedef enum
+{
+	NONE_AlarmTLVTag= 0,
+	GET_BACKOFF_PERIOD_AlarmTLVTag,
+	SET_BACKOFF_PERIOD_AlarmTLVTag,
+	GET_OBJECT_AlarmTLVTag,
+	GET_ALL_OBJECTS_AlarmTLVTag,
+	SET_OBJECT_AlarmTLVTag,
+}ALARM_AlarmTLVTag_t;
+
 typedef struct
 {
 	bool enabled;

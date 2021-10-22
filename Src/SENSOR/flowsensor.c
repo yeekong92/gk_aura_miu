@@ -7,7 +7,7 @@
 
 #include "common.h"
 #include "flowsensor.h"
-#include "pulsecntr.h"
+#include "pulser.h"
 
 static void FLOWSENSOR_SetTimeout(uint32_t _ms);
 static bool FLOWSENSOR_IsTimeout(void);
@@ -63,8 +63,8 @@ float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type)
 
 static void FLOWSENSOR_DetectBackFlow(void)
 {
-	int32_t _currValue= PULSECNTR_Value();
-	PULSECNTR_CounterDirection_t _currDir=  PULSECNTR_Direction();
+	int32_t _currValue= PULSER_Value_Get();
+	PULSER_CounterDirection_t _currDir=  PULSER_Direction();
 	static uint32_t _prevBackflowValue= 0;
 	static uint32_t _remainingBackflowValue= 0;
 
@@ -167,10 +167,10 @@ void FLOWSENSOR_Init(void)
 	eFlowsensor.backflow= 0;
 	eFlowsensor.backflowMax= 0;
 	eFlowsensor.samplingTimeMultiplier= 1;/*default is 1*/
-	eFlowsensor.previousPulse= PULSECNTR_Value();
-	eFlowsensor.previousValue= PULSECNTR_Value();
-	eFlowsensor.previousBackflowMarker= PULSECNTR_Value();
-	eFlowsensor.previousDirection= PULSECNTR_Direction();
+	eFlowsensor.previousPulse= PULSER_Value_Get();
+	eFlowsensor.previousValue= PULSER_Value_Get();
+	eFlowsensor.previousBackflowMarker= PULSER_Value_Get();
+	eFlowsensor.previousDirection= PULSER_Direction();
 	eFlowsensor.backflowValueMarker= 0;
 	eFlowsensor.currentBackflowValue= 0;
 	eFlowsensor.backflowDetected= false;
@@ -193,7 +193,7 @@ void FLOWSENSOR_Task(void)
 	{
 		FLOWSENSOR_SetTimeout(eFlowsensor.samplingPeriod_ms);
 
-		int32_t _currentPulse= PULSECNTR_Value();
+		int32_t _currentPulse= PULSER_Value_Get();
 
 		eFlowsensor.flowrate= (_currentPulse- eFlowsensor.previousPulse)/ (eFlowsensor.samplingPeriod_ms/ 1000.0);
 

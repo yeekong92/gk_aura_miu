@@ -130,7 +130,6 @@ typedef enum
 typedef enum
 {
 	SYS_TLVTag= 0,
-	INFO_TLVTag,
 	LOG_TLVTag,
 	NBIOT_TLVTag,
 	PULSECNTR_TLVTag,

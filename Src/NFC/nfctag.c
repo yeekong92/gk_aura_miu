@@ -333,7 +333,7 @@ void NFCTAG_Task(void)
 			* so max useful msg bytes is 249 bytes
 			* */
 			MSG_t _msg= MSG_Msg_Dequeue();
-			if(_msg.bufferLen<= MSG_CFG_MAX_BUFFER_SIZE)
+			if(MSG_CFG_MAX_BUFFER_SIZE>= _msg.bufferLen)
 			{
 				uint8_t _txLen= 0;
 				pucNfctagTxBuf[_txLen++]= _msg.bufferLen;
@@ -437,7 +437,7 @@ void NFCTAG_Task(void)
 		SECURE_ECB_Decrypt((uint8_t *)pucNfctagRxBuf, _mailLen);
 		uint8_t _msgLen= pucNfctagRxBuf[0];
 
-		if(_msgLen<= MSG_CFG_MAX_BUFFER_SIZE)
+		if(MSG_CFG_MAX_BUFFER_SIZE>= _msgLen)
 		{
 			uint16_t _checksum= MAKEWORD(pucNfctagRxBuf[1+ _msgLen], pucNfctagRxBuf[1+ _msgLen+ 1]);
 			if(0x00== (_checksum^ UTILI_GetChecksum(0x0000,  (uint8_t *)pucNfctagRxBuf, 1+ _msgLen)))

@@ -112,13 +112,69 @@ void LOGGER_RestoreContext(void)
 {
 }
 
+void LOGGER_TLVRequest(TLV_t *_tlv)
+{
+	_tlv->rv[0]= SUCCESS;
+	_tlv->rl= 1;
+
+	switch(_tlv->t)
+	{
+		case GET_PERIODIC_LOG_LoggerTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= config.log.device.deviceLogEnabled;
+				_tlv->rv[_tlv->rl++]= (uint8_t)config.log.device.startType;
+				_tlv->rv[_tlv->rl++]= config.log.device.startMarker.date;
+				_tlv->rv[_tlv->rl++]= config.log.device.startMarker.hour;
+				_tlv->rv[_tlv->rl++]= config.log.device.startMarker.minute;
+				_tlv->rv[_tlv->rl++]= config.log.device.startMarker.second;
+				_tlv->rv[_tlv->rl++]= (uint8_t)config.log.device.tickType;
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.log.device.tickSize), 4);
+				_tlv->rl+= 4;
+			}
+			break;
+
+		case SET_PERIODIC_LOG_LoggerTLVTag:
+			{
+				config.log.device.deviceLogEnabled= _tlv->v[0];
+				config.log.device.startType= (DEVICELOG_StartType_t)_tlv->v[1];
+				config.log.device.startMarker.date= _tlv->v[2];
+				config.log.device.startMarker.hour= _tlv->v[3];
+				config.log.device.startMarker.minute= _tlv->v[4];
+				config.log.device.startMarker.second= _tlv->v[5];
+				config.log.device.tickType= (DEVICELOG_TickType_t)_tlv->v[6];
+				memcpy((uint8_t *)&(config.log.device.tickSize), &( _tlv->v[7]), 4);
+
+				DEVICELOG_EnablePeriodicLog(config.log.device.deviceLogEnabled);
+				DEVICELOG_StartLog(config.log.device.startType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
+			}
+			break;
+
+		case GET_TAMPER_LOG_LoggerTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= config.log.device.tamperLogEnabled;
+			}
+			break;
+
+		case SET_TAMPER_LOG_LoggerTLVTag:
+			{
+				config.log.device.tamperLogEnabled= _tlv->v[0];
+				DEVICELOG_EnableTamperLog(config.log.device.tamperLogEnabled);
+			}
+			break;
+
+		default:
+			_tlv->rv[0]= ERROR;
+			break;
+	}
+}
+
 void LOGGER_Init(void)
 {
 	DEVICELOG_Init();
 	//LOGGER_Test();
 
-	DEVICELOG_EnablePeriodicLog(true);
-	DEVICELOG_EnableTamperLog(true);
+	DEVICELOG_EnablePeriodicLog(config.log.device.deviceLogEnabled);
+	DEVICELOG_EnableTamperLog(config.log.device.tamperLogEnabled);
 
 	//RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0x00, .hour= 0xFF, .date= 0xFF};
 	//DEVICELOG_StartLog(Hour, 1, _startTime);

@@ -10,16 +10,15 @@
 #include "lwm2m.h"
 #include "gkcoap.h"
 
-ErrorStatus NBIOT_TLVRequest(TLV_t *_tlv)
+void NBIOT_TLVRequest(TLV_t *_tlv)
 {
-	ErrorStatus _status= SUCCESS;
-	_tlv->rl= 0;
+	_tlv->rv[0]= SUCCESS;
+	_tlv->rl= 1;
 
 	switch(_tlv->t)
 	{
 		case GET_OPR_INFO_NbiotTLVTag:
 			{
-				_tlv->rl= 0;
 				memcpy(_tlv->rv+ _tlv->rl, sBC66Link.BC66Version, strlen((char *)sBC66Link.BC66Version));
 				_tlv->rl+= strlen((char *)sBC66Link.BC66Version);
 				_tlv->rv[_tlv->rl++]= 0;
@@ -58,11 +57,9 @@ ErrorStatus NBIOT_TLVRequest(TLV_t *_tlv)
 			break;
 
 		default:
-			_status= ERROR;
+			_tlv->rv[0]= ERROR;
 			break;
 	}
-
-	return _status;
 }
 
 void NBIOT_Init(void)

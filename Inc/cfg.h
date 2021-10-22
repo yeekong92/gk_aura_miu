@@ -10,7 +10,7 @@
 
 #include "main.h"
 #include "sys.h"
-#include "pulsecntr.h"
+#include "pulser.h"
 #include "devicelog.h"
 #include "radiolog.h"
 #include "nbiot.h"
@@ -108,20 +108,6 @@ typedef struct __attribute__((aligned(8)))
 		}opr;/*operation key: for application usage*/
 	}key;
 
-	/*operational flags*/
-	bool rtePowerEnabled;
-	bool rteStopModeDisabled;
-	SYS_SysRequest_t rteSysRequest;
-	bool rteIsNFCEHMode;
-
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}System_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	/*pcb/electronics/meter info*/
 	char fwVersion		[CFG_FW_VERSION_LEN+ 1];
 	char hwVersion		[CFG_HW_VERSION_LEN+ 1];
 	char mfcDate		[CFG_MFC_DATE_LEN+ 1];
@@ -135,8 +121,14 @@ typedef struct __attribute__((aligned(8)))
 	float latitude;
 	float longitude;
 
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Info_t;
+	/*operational flags*/
+	bool rtePowerEnabled;
+	bool rteStopModeDisabled;
+	SYS_SysRequest_t rteSysRequest;
+	bool rteIsNFCEHMode;
+
+	uint8_t reserve[256];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}System_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -148,10 +140,10 @@ typedef struct __attribute__((aligned(8)))
 		bool logConfigured;
 		bool deviceLogEnabled;
 		bool tamperLogEnabled;
-		DEVICELOG_TickType_t tickType;
-		uint32_t tickSize;
 		DEVICELOG_StartType_t startType;
 		DEVICELOG_StartMarker_t startMarker;
+		DEVICELOG_TickType_t tickType;
+		uint32_t tickSize;
 		DEVICELOG_Rte_t rte;
 
 		uint8_t reserve[32];
@@ -259,7 +251,7 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t checksum;
 
 	bool contextSaved;
-	PULSECNTR_Mode_t mode;
+	PULSER_Mode_t mode;
 	float literPerPulse;
 	bool enableErrorPatternCheck;
 	bool useCompensatedValue;
@@ -274,7 +266,7 @@ typedef struct __attribute__((aligned(8)))
 	bool rteErrorPatternJustStarted;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}PulseCntr_t;
+}Pulser_t;
 
 typedef struct __attribute__((aligned(8)))
 {
@@ -360,10 +352,9 @@ typedef struct __attribute__((aligned(8)))
 typedef struct
 {
 	System_t system;
-	Info_t info;
 	Log_t log;
 	Nbiot_t nbiot;
-	PulseCntr_t pulseCntr;
+	Pulser_t pulser;
 	Sensors_t sensors;
 	Alarm_t alarm;
 	Diagnostic_t diagnostic;
@@ -378,7 +369,7 @@ typedef enum
 	WRITE_CfgTLVTag,
 	RESET_TO_DEFAULT_CfgTLVTag,/*effective after reset*/
 	MAX_CfgTLVTag,
-}SENSOR_CFGTLVTag_t;
+}CFG_CFGTLVTag_t;
 
 extern Config_t config;
 
@@ -390,6 +381,6 @@ ErrorStatus CFG_EraseProgramSector(uint32_t _sectorStartAddress);
 ErrorStatus CFG_Store(Config_t *_cfg);
 ErrorStatus CFG_Load(Config_t *_cfg);
 ErrorStatus CFG_LoadSystem(Config_t *_cfg);
-ErrorStatus CFG_TLVRequest(TLV_t *_tlv);
+void CFG_TLVRequest(TLV_t *_tlv);
 
 #endif /* INC_CONFIGURATION_H_ */
