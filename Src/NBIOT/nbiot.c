@@ -17,7 +17,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 
 	switch(_tlv->t)
 	{
-		case GET_OPR_INFO_NbiotTLVTag:
+		case GET_INFO_NbiotTLVTag:
 			{
 				memcpy(_tlv->rv+ _tlv->rl, sBC66Link.BC66Version, strlen((char *)sBC66Link.BC66Version));
 				_tlv->rl+= strlen((char *)sBC66Link.BC66Version);
@@ -28,8 +28,28 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				memcpy(_tlv->rv+ _tlv->rl, config.nbiot.iccid, strlen(config.nbiot.iccid));
 				_tlv->rl+= strlen(config.nbiot.iccid);
 				_tlv->rv[_tlv->rl++]= 0;
+			}
+			break;
+
+		case GET_CONFIG_NbiotTLVTag:
+			{
+			}
+			break;
+
+		case SET_CONFIG_NbiotTLVTag:
+			{
+			}
+			break;
+
+		case GET_NETWORK_INFO_NbiotTLVTag:
+			{
 				_tlv->rv[_tlv->rl++]= config.nbiot.modemMode;
 				_tlv->rv[_tlv->rl++]= sBC66Link.state;
+				_tlv->rv[_tlv->rl++]= BC66LINK_SIMIsPresent();
+				_tlv->rv[_tlv->rl++]= BC66LINK_NetworkIsAvailable();
+				_tlv->rv[_tlv->rl++]= BC66LINK_NetworkIsRegistered();
+				_tlv->rv[_tlv->rl++]= BC66LINK_NetworkIsDenied();
+				_tlv->rv[_tlv->rl++]= BC66LINK_TransmissionIsReady();
 				_tlv->rv[_tlv->rl++]= BC66LINK_SIMIsPresent();
 				_tlv->rv[_tlv->rl++]= sBC66Link.status.isConnected;
 				_tlv->rv[_tlv->rl++]= sBC66Link.status.inPSM;
@@ -37,23 +57,19 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
-		case GET_RADIO_INFO_NbiotTLVTag:
-			break;
-
 		case SET_MODEM_MODE_NbiotTLVTag:
-			BC66LINK_TestMode(false, 0, 0);/*exit RF signalling mode*/
-			config.nbiot.modemMode= (NBIOT_ModemMode_t)_tlv->v[0];
-			if(RF_SIGNALLING_ModemMode== config.nbiot.modemMode)
 			{
-				BC66LINK_TestMode(_tlv->v[1], (uint32_t)((uint32_t *)&_tlv->v[2]), _tlv->v[6]);
+				BC66LINK_TestMode(false, 0, 0);/*exit RF signalling mode*/
+				config.nbiot.modemMode= (NBIOT_ModemMode_t)_tlv->v[0];
+				if(RF_SIGNALLING_ModemMode== config.nbiot.modemMode)
+				{
+					BC66LINK_TestMode(_tlv->v[1], (uint32_t)((uint32_t *)&_tlv->v[2]), _tlv->v[6]);
+				}
+				SYS_Request(SOFT_REBOOT_SysRequest);
 			}
-			SYS_Request(SOFT_REBOOT_SysRequest);
 			break;
 
-		case REBOOT_MODEM_NbiotTLVTag:
-			break;
-
-		case MODEM_PIN_NbiotTLVTag:
+		case SET_MODEM_OPR_PARAMS_NbiotTLVTag:
 			break;
 
 		default:

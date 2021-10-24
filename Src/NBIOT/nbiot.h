@@ -20,11 +20,12 @@ typedef enum
 typedef enum
 {
 	NONE_NbiotTLVTag= 0,
-	GET_OPR_INFO_NbiotTLVTag,
-	GET_RADIO_INFO_NbiotTLVTag,
+	GET_INFO_NbiotTLVTag,
+	GET_CONFIG_NbiotTLVTag,
+	SET_CONFIG_NbiotTLVTag,
+	GET_NETWORK_INFO_NbiotTLVTag,
 	SET_MODEM_MODE_NbiotTLVTag,
-	REBOOT_MODEM_NbiotTLVTag,
-	MODEM_PIN_NbiotTLVTag,
+	SET_MODEM_OPR_PARAMS_NbiotTLVTag,
 	MAX_NbiotTLVTag,
 }NBIOT_NbiotTLVTag_t;
 

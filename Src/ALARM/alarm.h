@@ -87,6 +87,7 @@ typedef struct
 
 uint32_t ALARM_GetActiveBitmap(void);
 ALARM_AlarmObject_t ALARM_Get(ALARM_Alarm_t _type);
+void ALARM_TLVRequest(TLV_t *_tlv);
 void ALARM_Init(void);
 void ALARM_Task(void);
 uint8_t ALARM_TaskState(void);

@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "msg.h"
+#include "logger.h"
 
 __IO static MSG_t		eMsgQueue[MSG_CFG_MAX_MSG_ARRAY];
 __IO static uint16_t 	ubMsgIndex= 0;
@@ -120,6 +121,7 @@ void MSG_Task(void)
 				SENSOR_TLVRequest(&_tlv);
 				break;
 			case ALARM_TLVTag:
+				ALARM_TLVRequest(&_tlv);
 				break;
 			case DIAGNOSTIC_TLVTag:
 				break;

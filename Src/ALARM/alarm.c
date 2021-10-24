@@ -100,18 +100,18 @@ void ALARM_TLVRequest(TLV_t *_tlv)
 			{
 				int i= _tlv->v[0];
 
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].enabled;
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].sensor;
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].threshold1Type;
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.object[i].threshold1), 4);
+				_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].enabled;
+				_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].sensor;
+				_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].threshold1Type;
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pAlarm[i].threshold1), 4);
 				_tlv->rl+= 4;
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].threshold12Type;
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].threshold2Type;
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.object[i].threshold2), 4);
+				_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].threshold12Type;
+				_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].threshold2Type;
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pAlarm[i].threshold2), 4);
 				_tlv->rl+= 4;
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.object[i].debouncePeriod_ms), 4);
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pAlarm[i].debouncePeriod_ms), 4);
 				_tlv->rl+= 4;
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.object[i].stayActivePeriod_ms), 4);
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pAlarm[i].stayActivePeriod_ms), 4);
 				_tlv->rl+= 4;
 			}
 			break;
@@ -120,18 +120,18 @@ void ALARM_TLVRequest(TLV_t *_tlv)
 			{
 				for(int i= 0; i< MAX_Alarm; i++)
 				{
-					_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].enabled;
-					_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].sensor;
-					_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].threshold1Type;
-					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.object[i].threshold1), 4);
+					_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].enabled;
+					_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].sensor;
+					_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].threshold1Type;
+					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pAlarm[i].threshold1), 4);
 					_tlv->rl+= 4;
-					_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].threshold12Type;
-					_tlv->rv[_tlv->rl++]= (uint8_t)config.alarm.object[i].threshold2Type;
-					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.object[i].threshold2), 4);
+					_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].threshold12Type;
+					_tlv->rv[_tlv->rl++]= (uint8_t)pAlarm[i].threshold2Type;
+					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pAlarm[i].threshold2), 4);
 					_tlv->rl+= 4;
-					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.object[i].debouncePeriod_ms), 4);
+					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pAlarm[i].debouncePeriod_ms), 4);
 					_tlv->rl+= 4;
-					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.object[i].stayActivePeriod_ms), 4);
+					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pAlarm[i].stayActivePeriod_ms), 4);
 					_tlv->rl+= 4;
 				}
 			}
@@ -141,15 +141,15 @@ void ALARM_TLVRequest(TLV_t *_tlv)
 			{
 				int i= _tlv->v[0];
 
-				config.alarm.object[i].enabled= (bool)_tlv->v[1];
-				config.alarm.object[i].sensor= (SENSOR_Sensor_t)_tlv->v[2];
-				config.alarm.object[i].threshold1Type= (ALARM_AlarmThreshold_t)_tlv->v[3];
-				memcpy((uint8_t *)&(config.alarm.object[i].threshold1), &( _tlv->v[4]), 4);
-				config.alarm.object[i].threshold12Type= (ALARM_AlarmThreshold_t)_tlv->v[3];
-				config.alarm.object[i].threshold2Type= (ALARM_AlarmThreshold_t)_tlv->v[3];
-				memcpy((uint8_t *)&(config.alarm.object[i].threshold2), &( _tlv->v[4]), 4);
-				memcpy((uint8_t *)&(config.alarm.object[i].debouncePeriod_ms), &( _tlv->v[4]), 4);
-				memcpy((uint8_t *)&(config.alarm.object[i].stayActivePeriod_ms), &( _tlv->v[4]), 4);
+				pAlarm[i].enabled= (bool)_tlv->v[1];
+				pAlarm[i].sensor= (SENSOR_Sensor_t)_tlv->v[2];
+				pAlarm[i].threshold1Type= (ALARM_AlarmThreshold_t)_tlv->v[3];
+				memcpy((uint8_t *)&(pAlarm[i].threshold1), &( _tlv->v[4]), 4);
+				pAlarm[i].threshold12Type= (ALARM_AlarmThreshold_t)_tlv->v[3];
+				pAlarm[i].threshold2Type= (ALARM_AlarmThreshold_t)_tlv->v[3];
+				memcpy((uint8_t *)&(pAlarm[i].threshold2), &( _tlv->v[4]), 4);
+				memcpy((uint8_t *)&(pAlarm[i].debouncePeriod_ms), &( _tlv->v[4]), 4);
+				memcpy((uint8_t *)&(pAlarm[i].stayActivePeriod_ms), &( _tlv->v[4]), 4);
 			}
 			break;
 
