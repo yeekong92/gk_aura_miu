@@ -23,14 +23,15 @@
 
 #define CFG_CONFIG_VERSION 				0x0003 /*Please increment this when modifying config*/
 
-#define CFG_MCU_FLASH_SIZE				(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
-#define CFG_CONFIG_SECTOR_SIZE			(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
-#define CFG_PROGRAM_SECTOR_1			1
-#define CFG_PROGRAM_SECTOR_2			2
-#define CFG_PROGRAM_SECTOR_SIZE			((CFG_MCU_FLASH_SIZE- CFG_CONFIG_SECTOR_SIZE)/ 2)
-#define CFG_PROGRAM_SECTOR_1_ADDR  		(FLASH_BASE)/*start of flash address*/	 				/*ORIGIN = 0x8000000, LENGTH = 124K*/
-#define CFG_PROGRAM_SECTOR_2_ADDR 		(CFG_PROGRAM_SECTOR_1_ADDR+ CFG_PROGRAM_SECTOR_SIZE)	/*ORIGIN = 0x801F000, LENGTH = 124K*/
-#define CFG_CONFIG_SECTOR_ADDR			(CFG_PROGRAM_SECTOR_2_ADDR+ CFG_PROGRAM_SECTOR_SIZE)
+#define CFG_MCU_FLASH_SIZE				0x40000//(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
+#define CFG_PARTITION_CONFIG_SIZE		(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
+#define CFG_PARTITION_1					1
+#define CFG_PARTITION_2					2
+#define CFG_PARTITION_CONFIG			3
+#define CFG_PARTITION_SIZE				((CFG_MCU_FLASH_SIZE- CFG_PARTITION_CONFIG_SIZE)/ 2)
+#define CFG_PARTITION_1_ADDR  			(FLASH_BASE)/*start of flash address*/	 				/*ORIGIN = 0x8000000, LENGTH = 124K*/
+#define CFG_PARTITION_2_ADDR 			(CFG_PARTITION_1_ADDR+ CFG_PARTITION_SIZE)	/*ORIGIN = 0x801F000, LENGTH = 124K*/
+#define CFG_PARTITION_CONFIG_ADDR		(CFG_PARTITION_2_ADDR+ CFG_PARTITION_SIZE)
 
 #define CFG_FW_VERSION_LEN				35
 #define CFG_HW_VERSION_LEN				35
@@ -60,6 +61,28 @@ typedef enum
 	WMBUS_Transmission
 }CFG_Transmission_t;
 
+typedef enum
+{
+	BTLDR_APP_CFG_FlashType= 0,/*typically btldr, app & Config. App will not run during firmware update through bootloader.*/
+	APP1_APP2_CFG_FlashType,/*typically app_A,  app_B & Config. Different logical address, with embedded bootloader in each app.*/
+	APP1CFG1_APP2CFG2_FlashType,/*typically app_A & app_B. Same logical address.*/
+}CFG_FlashType_t;
+
+typedef enum
+{
+	NONE_FlashPartition= 0,
+	PARTITION_1_FlashPartition= CFG_PARTITION_1,
+	PARTITION_2_FlashPartition= CFG_PARTITION_2,
+	PARTITION_CONFIG_FlashPartition= CFG_PARTITION_CONFIG,
+}CFG_FlashPartition_t;
+
+typedef enum
+{
+	NONE_FlashBank= 0,
+	BANK_1_FlashBank,
+	BANK_2_FlashBank,
+}CFG_FlashBank_t;
+
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
@@ -76,10 +99,15 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t watchdogPrescaler;
 
 	/*variable to manage sectors for firmware update*/
-	uint8_t  programSector;
-	uint32_t programStartAddress;/*indicate which sector should we run the mcu program from*/
-	uint32_t programLength;
-	uint32_t programChecksum;
+	struct
+	{
+		CFG_FlashType_t type;
+		CFG_FlashPartition_t  partition;
+		uint32_t partitionStartAddress;/*indicate which sector should we run the mcu program from*/
+		uint32_t partitionLength;
+		uint32_t partitionChecksum;
+		uint8_t reserve[16];
+	}flash;
 
 	/*default date and time*/
 	uint8_t hours;/*bcd*/
@@ -368,6 +396,11 @@ typedef enum
 	READ_CfgTLVTag,
 	WRITE_CfgTLVTag,
 	RESET_TO_DEFAULT_CfgTLVTag,/*effective after reset*/
+	SAVE_CfgTLVTag,
+	GET_FLASH_INFO_CfgTLVTag,
+	ERASE_PARTITION_CfgTLVTag,
+	WRITE_FLASH_CfgTLVTag,
+	SWITCH_FLASH_CfgTLVTag,
 	MAX_CfgTLVTag,
 }CFG_CFGTLVTag_t;
 
@@ -376,8 +409,8 @@ extern Config_t config;
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
 uint32_t CFG_GetFWUChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len); /*TODO: change this to hardware checksum(faster)*/
 ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t _length);
-ErrorStatus CFG_EraseConfigSector(void);
-ErrorStatus CFG_EraseProgramSector(uint32_t _sectorStartAddress);
+ErrorStatus CFG_ErasePartition(CFG_FlashPartition_t _partition);
+bool CFG_IsInPartition(CFG_FlashPartition_t _partition, uint32_t _startAddress, uint16_t _length);
 ErrorStatus CFG_Store(Config_t *_cfg);
 ErrorStatus CFG_Load(Config_t *_cfg);
 ErrorStatus CFG_LoadSystem(Config_t *_cfg);

@@ -285,7 +285,7 @@ void SYS_PreInit(void)
 	if(SUCCESS== CFG_LoadSystem(&config))
 	{
 		//__DIAG__(DCODE_LOAD_SYS_CFG);
-		SYS_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
+		SYS_JumpToProgram(config.system.flash.partitionStartAddress, config.system.flash.partitionLength, config.system.flash.partitionChecksum);
     }
 
 	/* MCU Configuration--------------------------------------------------------*/
@@ -536,7 +536,7 @@ void SYS_Task(void)
 				break;
 			case SWITCH_BANK_SysRequest:
 				config.system.rteSysRequest= NONE_SysRequest;
-				SYS_JumpToProgram(config.system.programStartAddress, config.system.programLength, config.system.programChecksum);
+				SYS_JumpToProgram(config.system.flash.partitionStartAddress, config.system.flash.partitionLength, config.system.flash.partitionChecksum);
 				break;
 			default:
 				config.system.rteSysRequest= NONE_SysRequest;

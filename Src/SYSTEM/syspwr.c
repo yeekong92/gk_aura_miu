@@ -66,6 +66,5 @@ void SYSPWR_EnterStopMode2(void)
 
 	uint32_t _timestamp2= SYS_GetTick();
 	uint32_t _timestamp3= _timestamp2-_timestamp;
-	if(_timestamp3> 1)
-	DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+	//if(_timestamp3> 1) DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 }

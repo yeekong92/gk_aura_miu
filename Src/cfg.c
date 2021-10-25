@@ -26,10 +26,11 @@ Config_t config= {
 		.system.BORLevel= OB_BOR_LEVEL_2,
 		.system.watchdogCounter= 0x7E,
 		.system.watchdogPrescaler= LL_WWDG_PRESCALER_8,
-		.system.programSector= CFG_PROGRAM_SECTOR_1,
-		.system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR,
-		.system.programLength= 0x1F800,
-		.system.programChecksum= 0x00000000,
+		.system.flash.type= APP1_APP2_CFG_FlashType,
+		.system.flash.partition= PARTITION_1_FlashPartition,
+		.system.flash.partitionStartAddress= CFG_PARTITION_1_ADDR,
+		.system.flash.partitionLength= CFG_PARTITION_SIZE,
+		.system.flash.partitionChecksum= 0x00000000,
 		.system.hours= 0x00,
 		.system.minutes= 0x00,
 		.system.seconds= 0x00,
@@ -437,7 +438,7 @@ static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 	DBG_Print("Alarm_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->alarm), 	sizeof(Alarm_t), 		_eepromAddress); _eepromAddress+= sizeof(Alarm_t);
 	DBG_Print("Diagnostic_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_t), 	_eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
 	DBG_Print("Failsafe_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
-	DBG_Print("Used: %d out of %d bytes. Remaining: %d bytes.\r\n\r\n", _eepromAddress- CFG_CONFIG_SECTOR_ADDR, CFG_CONFIG_SECTOR_SIZE, CFG_CONFIG_SECTOR_SIZE- (_eepromAddress- CFG_CONFIG_SECTOR_ADDR));
+	DBG_Print("Used: %d out of %d bytes. Remaining: %d bytes.\r\n\r\n", _eepromAddress- CFG_PARTITION_CONFIG_ADDR, CFG_PARTITION_CONFIG_SIZE, CFG_PARTITION_CONFIG_SIZE- (_eepromAddress- CFG_PARTITION_CONFIG_ADDR));
 }
 
 static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
@@ -470,7 +471,7 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 
 ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t _length)
 {
-	HAL_StatusTypeDef _status;
+	HAL_StatusTypeDef _status= ERROR;
 
 	HAL_FLASH_Unlock();
 	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
@@ -504,45 +505,40 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 	return SUCCESS;
 }
 
-ErrorStatus CFG_EraseConfigSector(void)
+ErrorStatus CFG_ErasePartition(CFG_FlashPartition_t _partition)
 {
 	FLASH_EraseInitTypeDef _eraseInitStruct;
 	uint32_t _pageError= 0;
 
-	HAL_FLASH_Unlock();
-	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
 	_eraseInitStruct.TypeErase= FLASH_TYPEERASE_PAGES;
 	_eraseInitStruct.Banks= FLASH_BANK_1;/*only have one bank for stm32l431/433*/
-	_eraseInitStruct.Page= (CFG_CONFIG_SECTOR_ADDR- FLASH_BASE)/ FLASH_PAGE_SIZE;
-	_eraseInitStruct.NbPages= CFG_CONFIG_SECTOR_SIZE/ FLASH_PAGE_SIZE;
 
-	if(HAL_OK!= HAL_FLASHEx_Erase(&_eraseInitStruct, &_pageError))
+	switch(_partition)
 	{
-		HAL_FLASH_Lock();
-		return ERROR;
+		case PARTITION_1_FlashPartition:
+			_eraseInitStruct.Page= (CFG_PARTITION_1_ADDR- FLASH_BASE)/ FLASH_PAGE_SIZE;
+			_eraseInitStruct.NbPages= CFG_PARTITION_SIZE/ FLASH_PAGE_SIZE;
+			break;
+		case PARTITION_2_FlashPartition:
+			_eraseInitStruct.Page= (CFG_PARTITION_2_ADDR- FLASH_BASE)/ FLASH_PAGE_SIZE;
+			_eraseInitStruct.NbPages= CFG_PARTITION_SIZE/ FLASH_PAGE_SIZE;
+			break;
+		case PARTITION_CONFIG_FlashPartition:
+			_eraseInitStruct.Page= (CFG_PARTITION_CONFIG_ADDR- FLASH_BASE)/ FLASH_PAGE_SIZE;
+			_eraseInitStruct.NbPages= CFG_PARTITION_CONFIG_SIZE/ FLASH_PAGE_SIZE;
+			break;
+		default:
+			return ERROR;
 	}
 
-	HAL_FLASH_Lock();
-	return SUCCESS;
-}
-
-ErrorStatus CFG_EraseProgramSector(uint32_t _sectorStartAddress)
-{
-	FLASH_EraseInitTypeDef _eraseInitStruct;
-	uint32_t _pageError= 0;
-
-	HAL_FLASH_Unlock();
-	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
-	_eraseInitStruct.TypeErase= FLASH_TYPEERASE_PAGES;
-	_eraseInitStruct.Banks= FLASH_BANK_1;/*only have one bank for stm32l431/433*/
-	_eraseInitStruct.Page= (_sectorStartAddress- FLASH_BASE)/ FLASH_PAGE_SIZE;
-	_eraseInitStruct.NbPages= CFG_PROGRAM_SECTOR_SIZE/ FLASH_PAGE_SIZE;
-
-	DBG_Print("_sectorStartAddress: %d.\r\n", _sectorStartAddress);
+	DBG_Print("partition: %d.\r\n", _partition);
 	DBG_Print("_eraseInitStruct.TypeErase: %d.\r\n", _eraseInitStruct.TypeErase);
 	DBG_Print("_eraseInitStruct.Banks: %d.\r\n", _eraseInitStruct.Banks);
 	DBG_Print("_eraseInitStruct.Page: %d.\r\n", _eraseInitStruct.Page);
 	DBG_Print("_eraseInitStruct.NbPages: %d.\r\n", _eraseInitStruct.NbPages);
+
+	HAL_FLASH_Unlock();
+	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
 	if(HAL_OK!= HAL_FLASHEx_Erase(&_eraseInitStruct, &_pageError))
 	{
 		DBG_Print("HAL_FLASHEx_Erase Error.\r\n");
@@ -555,19 +551,50 @@ ErrorStatus CFG_EraseProgramSector(uint32_t _sectorStartAddress)
 	return SUCCESS;
 }
 
+bool CFG_IsInPartition(CFG_FlashPartition_t _partition, uint32_t _startAddress, uint16_t _length)
+{
+	uint32_t _endAddress= _startAddress+ _length;
+	uint32_t _partitionStart;
+	uint32_t _partitionEnd;
+
+	switch(_partition)
+	{
+		case PARTITION_1_FlashPartition:
+			_partitionStart= CFG_PARTITION_1_ADDR;
+			_partitionEnd= CFG_PARTITION_1_ADDR+ CFG_PARTITION_SIZE;
+			break;
+		case PARTITION_2_FlashPartition:
+			_partitionStart= CFG_PARTITION_2_ADDR;
+			_partitionEnd= CFG_PARTITION_2_ADDR+ CFG_PARTITION_SIZE;
+			break;
+		case PARTITION_CONFIG_FlashPartition:
+			_partitionStart= CFG_PARTITION_CONFIG_ADDR;
+			_partitionEnd= CFG_PARTITION_CONFIG_ADDR+ CFG_PARTITION_CONFIG_SIZE;
+			break;
+	}
+
+	if(((_startAddress>= _partitionStart)&& (_startAddress< _partitionEnd))
+		|| 	((_endAddress>= _endAddress)&& (_endAddress< _partitionEnd)))
+	{
+		return true;
+	}
+
+	return false;
+}
+
 ErrorStatus CFG_Store(Config_t *_cfg)
 {
 	ErrorStatus _status;
-	uint32_t _eepromAddress= CFG_CONFIG_SECTOR_ADDR;
+	uint32_t _eepromAddress= CFG_PARTITION_CONFIG_ADDR;
 
 	//IOCTRL_MainPower_Enable(true);/*IO_PINS_Power_Enable(true)*/;/*when writing to flash it's crucial to have the power on all the time*/
 	//LL_mDelay(5);/*untested delay supposedly for power stabilization. this delay is minor compared to writing to eeprom itself*/
 
-	_status= CFG_EraseConfigSector();
+	_status= CFG_ErasePartition(PARTITION_CONFIG_FlashPartition);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulser), 	sizeof(Pulser_t), 	_eepromAddress); _eepromAddress+= sizeof(Pulser_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulser), 		sizeof(Pulser_t), 		_eepromAddress); _eepromAddress+= sizeof(Pulser_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(Sensors_t), 		_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->alarm), 		sizeof(Alarm_t), 		_eepromAddress); _eepromAddress+= sizeof(Alarm_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(Diagnostic_t), 	_eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
@@ -581,7 +608,7 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 ErrorStatus CFG_Load(Config_t *_cfg)
 {
 	uint8_t _status= SUCCESS;
-	uint32_t _address= CFG_CONFIG_SECTOR_ADDR;
+	uint32_t _address= CFG_PARTITION_CONFIG_ADDR;
 	uint16_t _configVersion= CFG_GetConfigVersion(_address);
 
 	if(true== CFG_GetUseDefaultConfigFlag(_address))
@@ -632,11 +659,11 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->system.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
 #if BANK_NUMBER== 2
-	_cfg->system.programSector= CFG_PROGRAM_SECTOR_2;
-	_cfg->system.programStartAddress= CFG_PROGRAM_SECTOR_2_ADDR;
+	_cfg->system.flash.partition= CFG_PARTITION_2;
+	_cfg->system.flash.partitionStartAddress= CFG_PARTITION_2_ADDR;
 #else
-	_cfg->system.programSector= CFG_PROGRAM_SECTOR_1;
-	_cfg->system.programStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
+	_cfg->system.flash.partition= CFG_PARTITION_1;
+	_cfg->system.flash.partitionStartAddress= CFG_PARTITION_1_ADDR;
 #endif
 
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
@@ -652,6 +679,10 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.lwm2m.serverPort= 5784;/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 	_cfg->nbiot.lwm2m.lifetime= 60;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_PSK; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
+	/*config to help stranger on quectel forum*/
+	 memcpy(_cfg->nbiot.lwm2m.endpointName, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
+	 memcpy(_cfg->nbiot.lwm2m.pskId, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
+	 memcpy(_cfg->nbiot.lwm2m.psk, "10203040\0",strlen("10203040")+1);
 
 	_cfg->log.device.startMarker.date= 0xFF;
 	_cfg->log.device.startMarker.hour= 0xFF;
@@ -665,7 +696,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 ErrorStatus CFG_LoadSystem(Config_t *_cfg)
 {
-	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	CFG_CONFIG_SECTOR_ADDR);
+	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	CFG_PARTITION_CONFIG_ADDR);
 }
 
 void CFG_TLVRequest(TLV_t *_tlv)
@@ -686,11 +717,8 @@ void CFG_TLVRequest(TLV_t *_tlv)
 
 		case READ_CfgTLVTag:
 			{
-				uint16_t _offset;
-				uint16_t _length;
-
-				memcpy(&_offset, &(_tlv->v[0]), 2);
-				memcpy(&_length, &(_tlv->v[0]), 2);
+				uint16_t _offset= MAKEWORD(_tlv->v[0], _tlv->v[1]);
+				uint16_t _length= MAKEWORD(_tlv->v[2], _tlv->v[3]);
 
 				memcpy(_tlv->rv+ _tlv->rl, ((uint8_t *)&config)+ _offset, _length);
 				_tlv->rl+= _length;
@@ -699,11 +727,8 @@ void CFG_TLVRequest(TLV_t *_tlv)
 
 		case WRITE_CfgTLVTag:
 			{
-				uint16_t _offset;
-				uint16_t _length;
-
-				memcpy(&_offset, &(_tlv->v[0]), 2);
-				memcpy(&_length, &(_tlv->v[2]), 2);
+				uint16_t _offset= MAKEWORD(_tlv->v[0], _tlv->v[1]);
+				uint16_t _length= MAKEWORD(_tlv->v[2], _tlv->v[3]);
 
 				if((_tlv->l- 4)!= _length)
 				{
@@ -717,13 +742,81 @@ void CFG_TLVRequest(TLV_t *_tlv)
 			break;
 
 		case RESET_TO_DEFAULT_CfgTLVTag:
-			config.system.useDefaultConfig= true;
-			SYS_Request(SOFT_REBOOT_SysRequest);
+			{
+				config.system.useDefaultConfig= true;
+				SYS_Request(SOFT_REBOOT_SysRequest);
+			}
+			break;
+
+		case SAVE_CfgTLVTag:
+			{
+				_tlv->rv[0]= CFG_Store(&config);
+			}
+			break;
+
+		case GET_FLASH_INFO_CfgTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= (uint8_t)config.system.flash.type;
+				memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionStartAddress, 4);
+				_tlv->rl+= 4;
+				memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionLength, 4);
+				_tlv->rl+= 4;
+				memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionChecksum, 4);
+				_tlv->rl+= 4;
+			}
+			break;
+
+		case ERASE_PARTITION_CfgTLVTag:
+			{
+				if((CFG_FlashPartition_t)_tlv->v[0]== config.system.flash.partition)
+				{
+					_tlv->rv[0]= ERROR;
+				}
+				else
+				{
+					_tlv->rv[0]= CFG_ErasePartition((CFG_FlashPartition_t)_tlv->v[0]);
+				}
+			}
+			break;
+
+		case WRITE_FLASH_CfgTLVTag:
+			{
+				uint32_t _address= MAKELONG(_tlv->v[0], _tlv->v[1], _tlv->v[2], _tlv->v[3]);
+				uint16_t _length= MAKEWORD(_tlv->v[4], _tlv->v[5]);
+
+				if( (true== CFG_IsInPartition(config.system.flash.partition, _address, _length))
+						||(true== CFG_IsInPartition(PARTITION_CONFIG_FlashPartition, _address, _length))
+						)
+				{
+					_tlv->rv[0]= CFG_WriteProgram(_address, &( _tlv->v[6]), _length);
+				}
+			}
+			break;
+
+		case SWITCH_FLASH_CfgTLVTag:
+			{
+				CFG_FlashPartition_t _partitionToSwitch= (CFG_FlashPartition_t)_tlv->v[0];
+				uint32_t _startAddress= MAKELONG(_tlv->v[1], _tlv->v[2], _tlv->v[3], _tlv->v[4]);
+				uint32_t _length= MAKELONG(_tlv->v[5], _tlv->v[6], _tlv->v[7], _tlv->v[8]);
+				uint16_t _checksum= MAKEWORD(_tlv->v[9], _tlv->v[10]);
+
+				if((_partitionToSwitch== config.system.flash.partition)|| (0== _length))
+				{
+					_tlv->rv[0]= ERROR;
+				}
+				else
+				{
+					if(0!= (_checksum^ CFG_GetFWUChecksum(0x0000, (uint8_t *)_startAddress, _length)))
+					{
+						_tlv->rv[0]= ERROR;
+					}
+				}
+			}
 			break;
 
 		default:
-			_tlv->rv[0]= ERROR;
-			break;
+		_tlv->rv[0]= ERROR;
+		break;
 	}
 }
 

@@ -25,7 +25,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				switch(_tlv->v[0])
 				{
 					case 0:
-						_string= sBC66Link.BC66Version;
+						_string= (char*)sBC66Link.BC66Version;
 						break;
 					case 1:
 						_string= config.nbiot.imei;

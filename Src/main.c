@@ -23,8 +23,8 @@
 int main(void)
 {
 	/*for debug*/
-	//config.system.rteStopModeDisabled= false;
-	//CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
+	config.system.rteStopModeDisabled= true;
+	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	/*end for debug*/
 
 	DBG_Print("\r\n");
@@ -53,7 +53,7 @@ int main(void)
 
 	//SLS32AIA_Init();
 
-	DBG_Print("Running main at sector %d.\r\n", config.system.programSector);
+	DBG_Print("Running main at partition %d.\r\n", config.system.flash.partition);
 	DBG_Print("SysTick_Handler at  %d, count: %d \r\n", (uint32_t)&SysTick_Handler, HAL_GetTick());
 	while( 3)
 	{
