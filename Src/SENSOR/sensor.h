@@ -253,6 +253,7 @@ typedef enum
 	NONE_SensorTLVTag= 0,
 	GET_VALUE_SensorTLVTag,
 	GET_ALL_VALUES_SensorTLVTag,
+	CLEAR_VALUE_SensorTLVTag,
 	MAX_SensorTLVTag,
 }SENSOR_SensorTLVTag_t;
 

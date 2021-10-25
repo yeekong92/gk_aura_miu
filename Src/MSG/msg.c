@@ -117,7 +117,7 @@ void MSG_Task(void)
 			case PULSECNTR_TLVTag:
 				PULSER_TLVRequest(&_tlv);
 				break;
-			case SENSORS_TLVTag:
+			case SENSOR_TLVTag:
 				SENSOR_TLVRequest(&_tlv);
 				break;
 			case ALARM_TLVTag:

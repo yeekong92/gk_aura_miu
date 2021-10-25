@@ -19,15 +19,34 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 	{
 		case GET_INFO_NbiotTLVTag:
 			{
-				memcpy(_tlv->rv+ _tlv->rl, sBC66Link.BC66Version, strlen((char *)sBC66Link.BC66Version));
-				_tlv->rl+= strlen((char *)sBC66Link.BC66Version);
-				_tlv->rv[_tlv->rl++]= 0;
-				memcpy(_tlv->rv+ _tlv->rl, config.nbiot.imei, strlen(config.nbiot.imei));
-				_tlv->rl+= strlen(config.nbiot.imei);
-				_tlv->rv[_tlv->rl++]= 0;
-				memcpy(_tlv->rv+ _tlv->rl, config.nbiot.iccid, strlen(config.nbiot.iccid));
-				_tlv->rl+= strlen(config.nbiot.iccid);
-				_tlv->rv[_tlv->rl++]= 0;
+				uint8_t _len= 0;
+				char *_string;
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						_string= sBC66Link.BC66Version;
+						break;
+					case 1:
+						_string= config.nbiot.imei;
+						break;
+					case 2:
+						_string= config.nbiot.imsi;
+						break;
+					case 3:
+						_string= config.nbiot.iccid;
+						break;
+					case 4:
+						_string= config.nbiot.pdpAddress;
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+				_len= strlen(_string);
+				memcpy(_tlv->rv+ _tlv->rl, _string, _len);
+				_tlv->rl+= _len;
+				_tlv->rv[_tlv->rl++]= '\0';
 			}
 			break;
 

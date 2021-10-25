@@ -168,6 +168,8 @@ void SENSOR_TLVRequest(TLV_t *_tlv)
 	{
 		case GET_VALUE_SensorTLVTag:
 			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+
 				float _value= SENSOR_GetValue(_tlv->v[0]);
 				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&_value, 4);
 				_tlv->rl+= sizeof(float);
@@ -182,6 +184,12 @@ void SENSOR_TLVRequest(TLV_t *_tlv)
 					memcpy(_tlv->rv+ _tlv->rl+ (i* 4), (uint8_t *)&_value, 4);
 					_tlv->rl+= sizeof(float);
 				}
+			}
+			break;
+
+		case CLEAR_VALUE_SensorTLVTag:
+			{
+				SENSOR_ClearValue(_tlv->v[0]);
 			}
 			break;
 

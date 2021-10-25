@@ -364,6 +364,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			{
 				uint8_t _len= 0;
 				char *_string;
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
 				switch(_tlv->v[0])
 				{
 					case 0:
@@ -400,6 +401,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				_len= strlen(_string);
 				memcpy(_tlv->rv+ _tlv->rl, _string, _len);
 				_tlv->rl+= _len;
+				_tlv->rv[_tlv->rl++]= '\0';
 			}
 			break;
 
@@ -450,7 +452,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						_tlv->rv[0]= ERROR;
 						return;
 				}
-				_len= strlen((char *)&(_tlv->v[1]));
+				_len= _tlv->l - 1;
 				_len= (_maxLen>= _len)? _len: _maxLen;
 				memcpy(_string, (char *)&(_tlv->v[1]), _len);
 				_string[_len]= '\0';
