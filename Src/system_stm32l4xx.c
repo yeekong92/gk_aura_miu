@@ -125,7 +125,7 @@
      Internal SRAM. */
 /* #define VECT_TAB_SRAM */
 #if BANK_NUMBER== 2
-	#define VECT_TAB_OFFSET  (CFG_PROGRAM_SECTOR_2_ADDR- FLASH_BASE) /*!< Vector Table base offset field.
+	#define VECT_TAB_OFFSET  (CFG_PARTITION_2_ADDR- FLASH_BASE) /*!< Vector Table base offset field.
                                    This value must be a multiple of 0x200. */
 #else
 	#define VECT_TAB_OFFSET  0x00 /*!< Vector Table base offset field.

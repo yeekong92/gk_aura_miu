@@ -1,0 +1,3 @@
+ECLIPSE
+1) To build all configuration at once:
+	"In the Preferences Dialog (in "Window" menu on Windows, and on "Eclipse" on OS X), in the subtree C/C++ → Build, there is an option to select "Build All Configurations in Each Project""
