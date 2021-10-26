@@ -62,7 +62,7 @@ float PULSER_ConvertToMeterReading(uint32_t _pulseValue);
 int32_t PULSER_ConvertToPulseValue(float _meterReading);
 void PULSER_TLVRequest(TLV_t *_tlv);
 void PULSER_Init(PULSER_Mode_t _mode_t);
-void PULSRR_Task(void);
+void PULSER_Task(void);
 uint8_t PULSER_TaskState(void);
 
 
