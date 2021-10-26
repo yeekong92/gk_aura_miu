@@ -5,5 +5,10 @@ Pushd "%~dp0"
 ::srec_cat.exe aura-miu.hex -Intel aura-miu.hex -Intel -offset 0x00010000 -o aura-miu-128KB.hex -Intel -Output_Block_size=16
 ::srec_cat.exe aura-miu.hex -Intel aura-miu.hex -Intel -offset 0x00018000 -o aura-miu-192KB.hex -Intel -Output_Block_size=16
 ::xcopy /s /y ..\Debug\aura-miu.binary ..\Output
-srec_cat ..\Debug.p1\aura-miu.p1.hex -Intel ..\Debug.p2\aura-miu.p2.hex -Intel -o aura-miu-%1.hex -Intel -Output_Block_size=16
+if not exist %1 mkdir %1
+xcopy /s /y ..\Debug.p1\aura-miu.p1.hex %1
+ren "%1\aura-miu.p1.hex" "aura-miu-%1.p1.hex" 
+xcopy /s /y ..\Debug.p2\aura-miu.p2.hex %1
+ren "%1\aura-miu.p2.hex" "aura-miu-%1.p2.hex" 
+srec_cat ..\Debug.p1\aura-miu.p1.hex -Intel ..\Debug.p2\aura-miu.p2.hex -Intel -o %1\aura-miu-%1.hex -Intel -Output_Block_size=16
 popd
