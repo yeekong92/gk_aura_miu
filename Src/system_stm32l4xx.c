@@ -124,7 +124,7 @@
 /*!< Uncomment the following line if you need to relocate your vector Table in
      Internal SRAM. */
 /* #define VECT_TAB_SRAM */
-#if BANK_NUMBER== 2
+#if PARTITION== 2
 	#define VECT_TAB_OFFSET  (CFG_PARTITION_2_ADDR- FLASH_BASE) /*!< Vector Table base offset field.
                                    This value must be a multiple of 0x200. */
 #else

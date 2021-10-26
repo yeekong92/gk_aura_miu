@@ -175,7 +175,7 @@ static ErrorStatus MSG_FLASH_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLVsBuf
 	static 	bool 							_ucFlashErased= false;
 	__IO 	uint8_t 						_pulFlashBuffer[128];
 
-#if BANK_NUMBER== 2
+#if PARTITION== 2
 	uint8_t _alternateSector= 0;
 	uint32_t _alternateSectorStartAddress= CFG_PROGRAM_SECTOR_1_ADDR;
 #else
@@ -360,7 +360,7 @@ static ErrorStatus MSG_INFO_READ_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TLV
 				break;
 			case INFO_FLASH_BANK_NO_TAG:
 				{
-#if BANK_NUMBER== 2
+#if PARTITION== 2
 					_respTlv.value[0]= 1;
 #else
 					_respTlv.value[0]= 0;

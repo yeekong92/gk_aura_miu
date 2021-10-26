@@ -549,7 +549,7 @@ void GKCOAP_Fota_App(void)
 				if(eGKCoap.fota.currentPacket< eGKCoap.fota.totalPacket)
 				{
 					/*For aura, we combine bank1 and bank2 fw. Thus we get the intended half.*/
-#if BANK_NUMBER== 2
+#if PARTITION== 2
 					uint16_t _currentPactket= eGKCoap.fota.currentPacket;
 #else
 					uint16_t _currentPactket= eGKCoap.fota.currentPacket+  eGKCoap.fota.totalPacket;

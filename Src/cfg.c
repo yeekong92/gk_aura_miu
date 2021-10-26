@@ -45,7 +45,7 @@ Config_t config= {
 		.system.key.cfg.user= CFG_KEYS_KEY_CFG_USER,
 		.system.key.opr.a= CFG_KEYS_KEY_OPR_A,
 		.system.key.opr.b= CFG_KEYS_KEY_OPR_B,
-		.system.fwVersion= CFG_DEVICE_FIRMWARE_VERSION_FULL,
+		.system.fwVersion= CFG_DEVICE_FIRMWARE_VERSION,
 		.system.hwVersion= CFG_DEVICE_HARDWARE_VERSION,
 		.system.mfcDate= EMPTY_STRING,
 		.system.uid= "00000001",
@@ -655,14 +655,14 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	/*below are parameters that to be loaded not from EEPROM*/
 	_cfg->system.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
-	_cfg->system.fwVersion[strlen(CFG_DEVICE_FIRMWARE_VERSION_FULL)]= '\0';
+	_cfg->system.fwVersion[strlen(CFG_DEVICE_FIRMWARE_VERSION)]= '\0';
 	_cfg->system.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
-#if BANK_NUMBER== 2
-	_cfg->system.flash.partition= CFG_PARTITION_2;
+#if PARTITION== 2
+	_cfg->system.flash.partition= PARTITION_2_FlashPartition;
 	_cfg->system.flash.partitionStartAddress= CFG_PARTITION_2_ADDR;
 #else
-	_cfg->system.flash.partition= CFG_PARTITION_1;
+	_cfg->system.flash.partition= PARTITION_1_FlashPartition;
 	_cfg->system.flash.partitionStartAddress= CFG_PARTITION_1_ADDR;
 #endif
 
@@ -680,9 +680,9 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.lwm2m.lifetime= 60;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_PSK; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 	/*config to help stranger on quectel forum*/
-	 memcpy(_cfg->nbiot.lwm2m.endpointName, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
-	 memcpy(_cfg->nbiot.lwm2m.pskId, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
-	 memcpy(_cfg->nbiot.lwm2m.psk, "10203040\0",strlen("10203040")+1);
+//	 memcpy(_cfg->nbiot.lwm2m.endpointName, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
+//	 memcpy(_cfg->nbiot.lwm2m.pskId, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
+//	 memcpy(_cfg->nbiot.lwm2m.psk, "10203040\0",strlen("10203040")+1);
 
 	_cfg->log.device.startMarker.date= 0xFF;
 	_cfg->log.device.startMarker.hour= 0xFF;
@@ -809,6 +809,20 @@ void CFG_TLVRequest(TLV_t *_tlv)
 					if(0!= (_checksum^ CFG_GetFWUChecksum(0x0000, (uint8_t *)_startAddress, _length)))
 					{
 						_tlv->rv[0]= ERROR;
+					}
+					else
+					{
+						config.system.flash.partitionStartAddress= _startAddress;
+						config.system.flash.partitionLength= _length;
+						config.system.flash.partitionChecksum= _checksum;
+						if(ERROR== CFG_Store(&config))
+						{
+							_tlv->rv[0]= ERROR;
+						}
+						else
+						{
+							SYS_Request(SOFT_REBOOT_SysRequest);
+						}
 					}
 				}
 			}

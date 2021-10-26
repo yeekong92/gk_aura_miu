@@ -3,7 +3,6 @@
 	<name>aura-miu</name>
 	<comment></comment>
 	<projects>
-		<project>aura-miu</project>
 	</projects>
 	<buildSpec>
 		<buildCommand>
