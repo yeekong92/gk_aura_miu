@@ -45,7 +45,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 		case LWOBJ_RESOURCE_TYPE_OPAQUE:
 			switch(_lwObj->type)
 			{
-				case LWOBJ_TYPE_SEW_EVENT:
+				case SEW_EVENT_ObjType:
 				{
 					cbor_stream_t *cborstream= &sCborStream;
 					uint8_t *cborbuf= aCborBuffer;

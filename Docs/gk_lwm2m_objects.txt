@@ -4,45 +4,75 @@ The object allows customization of the activity's start/stop time and its freque
 Activity's data can also be recorded and queried by server. This flexible object is suitable for periodic sensor recording(i.e. water meter reading), output activation(i.e. street lights) or device status logging.
 
 	- ActivityName
-		- RW
-		- String	
-	- ActivityStartMask 
-		- RW
-		- String (FF and BCD )
-		- DD:MM:YY:HH:mm:ss
-	- ActivityStopMask 
-		- RW
-		- String (FF and BCD )
-		- DD:MM:YY:HH:mm:ss
-	- ActivityIdlePeriod 
-		- RW
-		- Integer
-	- ActivityAlertMask - this allows periodic alert to server.
-		- RW
-		- String (FF and BCD )
-		- DD:MM:YY:HH:mm:ss
-	- ActivityAlertPeriod 
-		- RW
-		- Integer
+		- R
+		- String
+			This is the activity's name or string reference declared by device. It cannot be modified externally.
+			Device can support multiple activities by declaring multiple instance of Periodic Activity object.
+	- ActivityDescription
+		- R
+		- String
+			This describes activity's operation including it's supported options and data returned.
+			Example:
+			MeterReading activity sample and returns current meter reading value when run. The default units can be set using following string options:
+			"-l" returns reading in liter
+			"-m3" returns reading in meter cube
+			"-p" returns the pulser counter value
 	- ActivityOption
 		- RW
-		- String
-	- ActivityRecordHeadIndex
+		- String	
+			This allows the activity to accept options or input parameters when run. The options, if supported, should be described using Activity Description resource.		
+	- Run Mask 
+		- RW
+		- String (BCD and --)
+		- YYYY:MM:DD:HH:mm:ss.SSS
+			This defines when to run/call the activity. To allow the activity to run at specific time and interval, the mask needs to adhere to following string format:
+			"YYYY/MM/DD HH:mm:ss.SSS"
+			YYYY = year, e.g 2021
+			MM = month, 01 to 12
+			DD = day, 01 to 31
+			HH = hour, 00 to 23
+			mm = minute, 00 to 59
+			ss = second, 00 to 59
+			SSS = milisecond, 000 to 999
+			Any of above can be replaced by character '-' for "don't care" masking.
+			Example:
+			1) "2021/10/27 20:18:01.000" the activity will run at exactly 20:18:01 on 2021/10/27, there will not be a second run after that.
+			2) "----/--/-- 20:18:01.000" the activity will run at exactly 20:18:01 everyday.
+			3) "----/--/-- --:--:--.000" the activity will run every second.
+			4) "----/--/-- --:--:--.---" the activity will run every milisecond.
+			5) "----/--/-- 20:--:00.000" the activity will run every minute from 8pm to 8.59pm everyday.
+			6) "----/--/01 00:00:00.000" the activity will run every 1st of the month at 12am.
+	- Stop Mask 
+		- RW
+		- String (BCD and --)
+		- YYYY:MM:DD:HH:mm:ss.SSS
+			This defines when to stop the activity. Similar to Run Mask resource, Stop Mask must adhere to following string format:
+			"YYYY/MM/DD HH:mm:ss.SSS"
+			Stop Mask is useful to control continuos-run activity. For example for street light application, it is possible to schedule on and off time everyday using Run Mask and Stop Mask resources.
+	- Alert Mask
+		- RW
+		- String (BCD and --)
+		- YYYY:MM:DD:HH:mm:ss.SSS
+			Alert Mask enable the device to flag alert flag in Status resource. When Status resource is made observable, this is then becomes a mechanism to periodically alert the server.
+			As per Run and Stop Mask, Alert Mask must adhere to following string format:
+			"YYYY/MM/DD HH:mm:ss.SSS"
+			Alert Mask is useful to signal server to dispatch accumulated activity recording/ logs. 
+	- HeadIndex
 		- RW
 		- Integer
-	- ActivityRecordTailIndex
+	- RecordTailIndex
 		- RW
 		- Integer
-	- ActivityRecordCurrentIndex
+	- RecordCurrentIndex
 		- RW
 		- Integer
-	- ActivityRecord
+	- Record
 		- R 
 		- Opaque
 	- ActivityStatus
 		- R (observable)
 		- Integer
-			- Idle		
+			- Idle/Stopped		
 			- Runnig
 			- Alert
 	- Start
@@ -55,42 +85,36 @@ The Data Monitoring object provides generic interface to set up data monitoring 
 The object allows up to 2 coditional checking on data and provide alert mechanism on condition met. 
 This flexible object is suitable for sensor data monitoring (i.e. over-temperature, water leakage, pipe burst)
 
-	- DataName
-		- RW
+	- MonitoringName
+		- R
 		- String	
-	- MonitoringStartMask 
-		- RW
-		- String (FF and BCD )
-		- DD:MM:YY:HH:mm:ss
-	- MonitoringStopMask 
-		- RW
-		- String (FF and BCD )
-		- DD:MM:YY:HH:mm:ss
+	- MonitoringDescription
+		- R
+		- String
 	- MonitoringOption
 		- RW
 		- String
+	- MonitoringStartMask 
+		- RW
+		- String (BCD and --)
+		- YYYY:MM:DD:HH:mm:ss.SSS
+	- MonitoringStopMask 
+		- RW
+		- String (BCD and --)
+		- YYYY:MM:DD:HH:mm:ss.SSS
 	- Data
 		- R
-		- Float
-	- DataDebouncePeriod 
+		- Opaque
+	- CompareDataA
+		- RW
+		- Opaque
+	- CompareOperatorA
 		- RW
 		- Integer
-	- DataSamplingPeriod 
+	- CompareDataB
 		- RW
-		- Integer
-	- ComparedDataA
-		- RW
-		- Float
-	- ComparedOperatorA
-		- RW
-		- Integer
-	- ComparedDataB
-		- RW
-		- Float
-	- ComparedOperatorB
-		- RW
-		- Integer
-	- ComparedOperatorAB
+		- Opaque
+	- CompareOperatorB
 		- RW
 		- Integer
 	- MonitoringStatus

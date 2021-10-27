@@ -242,7 +242,7 @@ Config_t config= {
 				},*/
 		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_WATERFLOWREADINGS]= {
-				.type= LWOBJ_TYPE_SEW_READING,
+				.type= SEW_READING_ObjType,
 				.id= 10266,
 				.version = 1.0,
 				.instance= 0,
@@ -266,7 +266,7 @@ Config_t config= {
 				}
 		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_HIGHTEMPERATUREALARAM]= {
-				.type= LWOBJ_TYPE_SEW_EVENT,
+				.type= SEW_EVENT_ObjType,
 				.id= 10278,
 				.version = 1.0,
 				.instance= 0,
@@ -287,6 +287,114 @@ Config_t config= {
 						{{6023, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 0},/*auto clear after delivery*/
 						{{6024, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 100},/*event code*/
 						{{6025, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
+				}
+		},
+		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_HIGHTEMPERATUREALARAM_B]= {
+				.type= SEW_EVENT_ObjType,
+				.id= 10278,
+				.version = 1.0,
+				.instance= 1,
+				.resourceCount= 13,
+				{
+						{{6011, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 1},/*event type*/
+						{{6012, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 1},/*isRealtime*/
+						{{6013, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 0},/*alarmIsTriggered*/
+						{{6014, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_FLOAT}, false, .value.f= 26.0},/*alarm threshold*/
+						{{6015, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*greater than or equal to*/
+						{{6016, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_FLOAT}, false, .value.f= 25.0},/*alarm clear threshold*/
+						{{6017, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 1},/*lesser than or equal to*/
+						//{{6018, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
+						//{{6019, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
+						{{6020, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{6021, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{6022, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},/*alarm clear*/
+						{{6023, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 0},/*auto clear after delivery*/
+						{{6024, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 100},/*event code*/
+						{{6025, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
+				}
+		},
+		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_PERIODIC_ACTIVITY_A]= {
+				.type= PERIODIC_ACTIVITY_ObjType,
+				.id= 10376,
+				.version = 1.0,
+				.instance= 0,
+				.resourceCount= 13,
+				{
+						{{10000, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "Get Meter Reading"},
+						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s=
+								"This activity returns meter reading with following options. "
+								"-l returns liter."
+								"-m returns meter cube."
+								"-p returns pulser counter value."},
+						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:--:00:00.000"},
+						{{10002, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= ""},
+						{{10003, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:00:00:00.000"},
+						{{10004, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10005, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10006, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10007, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
+						{{10008, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10009, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
+						{{10010, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
+				}
+		},
+		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_PERIODIC_ACTIVITY_B]= {
+				.type= PERIODIC_ACTIVITY_ObjType,
+				.id= 10376,
+				.version = 1.0,
+				.instance= 1,
+				.resourceCount= 13,
+				{
+						{{10000, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "Get Meter Reading"},
+						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s=
+								"This activity returns meter reading with following options. "
+								"-l returns liter."
+								"-m returns meter cube."
+								"-p returns pulser counter value."},
+						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:--:00:00.000"},
+						{{10002, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= ""},
+						{{10003, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:00:00:00.000"},
+						{{10004, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10005, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10006, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10007, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
+						{{10008, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10009, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
+						{{10010, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
+				}
+		},
+		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_DATA_MONITORING_A]= {
+				.type= PERIODIC_ACTIVITY_ObjType,
+				.id= 10377,
+				.version = 1.0,
+				.instance= 0,
+				.resourceCount= 13,
+				{
+						{{10000, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "Get Meter Reading"},
+						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s=
+								"This activity returns meter reading with following options. "
+								"-l returns liter."
+								"-m returns meter cube."
+								"-p returns pulser counter value."},
+						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:--:00:00.000"},
+						{{10002, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= ""},
+						{{10003, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:00:00:00.000"},
+						{{10004, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10005, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10006, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10007, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
+						{{10008, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10009, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
+						{{10010, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
+				}
+		},
+		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_DATA_MONITORING_B]= {
+				.type= PERIODIC_ACTIVITY_ObjType,
+				.id= 10377,
+				.version = 1.0,
+				.instance= 1,
+				.resourceCount= 13,
+				{
 				}
 		},
 

@@ -122,6 +122,7 @@ typedef enum
 //	LWOBJ_OBJ_NAME_WATERMETERHIGHPRESSUREALARM,
 //	LWOBJ_OBJ_NAME_WATERMETERLOWPRESSUREALARM,
 	LWOBJ_OBJ_NAME_HIGHTEMPERATUREALARAM,
+	LWOBJ_OBJ_NAME_HIGHTEMPERATUREALARAM_B,
 //	LWOBJ_OBJ_NAME_LOWTEMPERATUREALARM,
 //	LWOBJ_OBJ_NAME_WATERNETWORKLEAKALARM,
 //	LWOBJ_OBJ_NAME_LOWBATTERYALARM,
@@ -132,19 +133,25 @@ typedef enum
 //	LWOBJ_OBJ_NAME_VOLTAGETRANSCIENT,
 //	LWOBJ_OBJ_NAME_PRESSURETRANSCIENT,
 //	LWOBJ_OBJ_NAME_GASREADINGS,
+	LWOBJ_OBJ_NAME_PERIODIC_ACTIVITY_A,
+	LWOBJ_OBJ_NAME_PERIODIC_ACTIVITY_B,
+	LWOBJ_OBJ_NAME_DATA_MONITORING_A,
+	LWOBJ_OBJ_NAME_DATA_MONITORING_B,
 	LWOBJ_OBJ_NAME_MAX
 }LWOBJ_Obj_Name_t;
 
 typedef enum
 {
-	LWOBJ_TYPE_IPSO,
-	LWOBJ_TYPE_SEW_READING,
-	LWOBJ_TYPE_SEW_EVENT,
-}LWOBJ_Type_t;
+	IPSO_ObjType,
+	SEW_READING_ObjType,
+	SEW_EVENT_ObjType,
+	PERIODIC_ACTIVITY_ObjType,
+	DATA_MONITORING_ObjType,
+}LWOBJ_ObjType_t;
 
 typedef struct
 {
-	LWOBJ_Type_t type;
+	LWOBJ_ObjType_t type;
 	uint16_t id;
 	float version;
 	uint8_t resourceCount;
@@ -169,7 +176,7 @@ typedef struct
 typedef struct
 {
 	//LWOBJ_Obj_Name_t name;/*we use this to map the object to its attribute and resources*/
-	LWOBJ_Type_t type;
+	LWOBJ_ObjType_t type;
 	uint16_t id;
 	float version;
 	uint8_t instance;/*for bc66 max 4 instances*/
@@ -261,7 +268,7 @@ typedef struct
 //	LWOBJ_MAX
 //};
 
-LWOBJ_Value_Type_t LWOBJ_ReadResource(LWOBJ_Type_t _objType, uint16_t _resourceId);
+LWOBJ_Value_Type_t LWOBJ_ReadResource(LWOBJ_ObjType_t _objType, uint16_t _resourceId);
 void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj);
 LWOBJ_Value_Type_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId);
 
