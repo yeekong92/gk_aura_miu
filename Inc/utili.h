@@ -48,6 +48,8 @@ uint32_t UTILI_GetRandom(uint32_t _min, uint32_t _max);
 void UTILI_GetFloatString(float _floatValue, char *_floatString);
 uint8_t UTILI_BCDToBin(uint8_t _value);
 uint8_t UTILI_BinToBCD(uint8_t _value);
+uint8_t UTILI_DecimalCharToBCD(char _value);
+uint64_t UTILI_DecimalStringToBCD(char * _value, uint8_t _len);
 uint32_t UTILI_BCDAddition(uint32_t _value1, uint32_t _value2);
 uint32_t UTILI_BCDSubstraction(uint32_t _value1, uint32_t _value2);
 void UTILI_HexStringToBytes(uint8_t *_bytes, char *_hexStr, uint16_t _len);

@@ -320,22 +320,22 @@ Config_t config= {
 				.instance= 0,
 				.resourceCount= 13,
 				{
-						{{10000, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "Get Meter Reading"},
-						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s=
+						{{0, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "Get Meter Reading"},
+						{{1, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s=
 								"This activity returns meter reading with following options. "
 								"-l returns liter."
 								"-m returns meter cube."
 								"-p returns pulser counter value."},
-						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:--:00:00.000"},
-						{{10002, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= ""},
-						{{10003, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:00:00:00.000"},
-						{{10004, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10005, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10006, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10007, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
-						{{10008, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10009, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
-						{{10010, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
+						{{2, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "", .valueMaxLen= PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN},
+						{{3, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----/--/-- 00:00:00.000", .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
+						{{4, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----/--/-- 00:00:00.000", .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
+						{{5, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{6, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{7, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{8, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
+						{{9, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
+						{{10, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
+						{{11, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
 				}
 		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_PERIODIC_ACTIVITY_B]= {

@@ -106,6 +106,33 @@ uint8_t UTILI_BinToBCD(uint8_t _value)
 	return (uint8_t)((((_value) / 10U) << 4U) | ((_value) % 10U));
 }
 
+uint8_t UTILI_DecimalCharToBCD(char _value)
+{
+	if(('0'<= _value)&& ('9'>= _value))
+	{
+		return _value- 0x30;
+	}
+	else
+	{
+		return 0xF;
+	}
+}
+
+uint64_t UTILI_DecimalStringToBCD(char * _value, uint8_t _len)
+{
+	uint32_t _bcd= 0;
+
+	if(_len> 16)
+	{
+		_len= 16;
+	}
+
+	for(int i= 0; i< _len; i++)
+	{
+		_bcd|= UTILI_DecimalCharToBin(_value[(_len- 1)- i])<< (i* 4);
+	}
+}
+
 uint32_t UTILI_BCDAddition(uint32_t _value1, uint32_t _value2)
 {
 	/*refer http://homepage.divms.uiowa.edu/~jones/bcd/bcd.html*/

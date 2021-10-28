@@ -430,7 +430,45 @@ void LWOBJ_SEW_EVENT_Task(LWOBJ_Obj_t *pLwObj)
 
 void LWOBJ_PeriodicActivity_Task(LWOBJ_Obj_t *pLwObj)
 {
+	float _physicalResource= LWOBJ_SEW_GetPhysicalResourceValue(pLwObj->id);
+	uint32_t *_period= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6000);
+	uint32_t *_startOffset= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6001);
+	uint8_t **_utcOffset= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6002);
+	uint32_t _collectionStartTime= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6003);
+	uint32_t _oldestRecorded= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6004);
+	uint32_t _lastDelivered= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6005);
+	uint32_t _latestRecorded= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6006);
+	bool _midnightAligned= (bool *)LWOBJ_GetResourceValueReference(pLwObj, 6007);
+	///interval historical read 6008 (exe)
+	///interval historical read payload 6009 (opaque)
+	///interval change configuration 6010 (exe)
+	///start 6026 (exe)
+	///stop 6027 (exe)
+	uint32_t *_status= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6028);/*logstatus: 0b1 running, 0b0 stopped, 0b10 contain valid data, 0b00 no valid data, 0b100 error during data collection, 0b000 no error.*/
+	///latest payload 6029 (opaque)
 
+	switch(pLwObj->state)
+	{
+		case 0:/*not enabled*/
+			break;
+		case 1:
+			pLwObj->state= 2;
+			*_status= 0b1;/*running*/
+		case 2:/*enabled but waiting to start*/
+			if(UTILI_secondsSinceMidnight()== *_startOffset)
+			{
+				pLwObj->state= 3;
+			}
+			else
+			{
+				break;
+			}
+		case 3:/*started*/
+			*_status|= 0b10;/*contains valid data*/
+			break;
+		default:
+			break;
+	}
 }
 
 void LWOBJ_DataMonitoring_Task(LWOBJ_Obj_t *pLwObj)

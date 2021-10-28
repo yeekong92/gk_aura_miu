@@ -57,7 +57,10 @@ Activity's data can also be recorded and queried by server. This flexible object
 			As per Run and Stop Mask, Alert Mask must adhere to following string format:
 			"YYYY/MM/DD HH:mm:ss.SSS"
 			Alert Mask is useful to signal server to dispatch accumulated activity recording/ logs. 
-	- HeadIndex
+	- Record
+		- R 
+		- Opaque
+	- RecordHeadIndex
 		- RW
 		- Integer
 	- RecordTailIndex
@@ -66,11 +69,8 @@ Activity's data can also be recorded and queried by server. This flexible object
 	- RecordCurrentIndex
 		- RW
 		- Integer
-	- Record
-		- R 
-		- Opaque
 	- ActivityStatus
-		- R (observable)
+		- RW (observable)
 		- Integer
 			- Idle/Stopped		
 			- Runnig

@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?><!--Copyright 2021 George Kent (Malaysia) Berhad. 
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived
+from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+-->
+<LWM2M xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.openmobilealliance.org/tech/profiles/LWM2M.xsd">
+	<Object ObjectType="MODefinition">
+		<Name>Data Monitoring</Name>
+		<Description1><![CDATA[Generic interface to set up data monitoring like sensor/log data and mechanism to receive alerts.]]></Description1>
+		<ObjectID>10377</ObjectID>
+		<ObjectURN>urn:oma:lwm2m:x:10377:1.0</ObjectURN>
+		<LWM2MVersion>1.0</LWM2MVersion>
+		<ObjectVersion>1.0</ObjectVersion>
+		<MultipleInstances>Multiple</MultipleInstances>
+		<Mandatory>Optional</Mandatory>
+		<Resources>
+			<Item ID="0">
+				<Name>Monitoring Name</Name>
+				<Operations>R</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Mandatory</Mandatory>
+				<Type>String</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource is the Data Monitoring operation's name or string reference declared by device. It cannot be modified externally. Device can support multiple monitoring operation by declaring multiple instances of Data Monitoring object.]]>
+				</Description>
+			</Item>
+			<Item ID="1">
+				<Name>Monitoring Description</Name>
+				<Operations>R</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Mandatory</Mandatory>
+				<Type>String</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource describes the monitoring operation including data type and supported settings/options. For example data monitoring settings like sampling rate, debounced and active period can be defined.]]>
+				</Description>
+			</Item>
+			<Item ID="2">
+				<Name>Monitoring Settings</Name>
+				<Operations>RW</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Optional</Mandatory>
+				<Type>String</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource allows the monitoring operation to accept settings or operation options. The available settings, if supported, should be described using Monitoring Description resource.]]>
+				</Description>
+			</Item>
+			<Item ID="3">
+				<Name>Run Mask</Name>
+				<Operations>RW</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Mandatory</Mandatory>
+				<Type>String</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource defines when to run or start data monitoring operation. To allow the monitoring to run at specific time and interval, Run Mask needs to adhere to following string format:
+				"YYYY/MM/DD HH:mm:ss.SSS"
+				YYYY = year, e.g 2021
+				MM = month, 01 to 12
+				DD = day, 01 to 31
+				HH = hour, 00 to 23
+				mm = minute, 00 to 59
+				ss = second, 00 to 59
+				SSS = milisecond, 000 to 999
+				Any of the above can be replaced by character '-' for "don't care" masking.
+				Example:
+				1) "2021/10/27 20:18:01.000" monitoring will start at exactly 20:18:01 on 2021/10/27.
+				2) "----/--/-- 20:18:01.000" monitoring will start/run at exactly 20:18:01 everyday.
+				3) "----/--/-- --:--:--.000" monitoring will run every second.
+				4) "----/--/-- --:--:--.---" monitoring will run every milisecond.
+				5) "----/--/-- 20:--:00.000" monitoring will run every minute from 8pm to 8.59pm everyday.
+				6) "----/--/01 00:00:00.000" monitoring will start/run every 1st of the month at 12am.]]>
+				</Description>
+			</Item>
+			<Item ID="4">
+				<Name>Stop Mask</Name>
+				<Operations>RW</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Optional</Mandatory>
+				<Type>String</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource defines when to stop the monitoring. Similar to Run Mask resource, Stop Mask must adhere to following string format:
+				"YYYY/MM/DD HH:mm:ss.SSS"
+				Stop Mask is useful to schedule monitoring operation. For example monitoring can be scheduled to only run during night time everyday using Run and Stop Mask.  
+				]]>
+				</Description>
+			</Item>
+			<Item ID="5">
+				<Name>Data</Name>
+				<Operations>R</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Mandatory</Mandatory>
+				<Type>Opaque</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource contains the current value of actual data being monitored. The data is formatted in OMA-LwM2M CBOR encoded as following:
+				1. 8-bit integer value 2(OMA-LwM2M CBOR format).
+				2. Data Value
+				Data Value can be any type and described by CBOR type.]]>
+				</Description>
+			</Item>
+			<Item ID="6">
+				<Name>Reference A</Name>
+				<Operations>RW</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Mandatory</Mandatory>
+				<Type>Opaque</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource contains the value of reference data that is to be compared with Data resource in conjunction with Comparison A resource. The comparison result is flagged by Status resource. When Status resource is made observable, this effectively becomes a mechanism to signal the server on a hit.]]>
+				</Description>
+			</Item>
+			<Item ID="7">
+				<Name>Comparison A </Name>
+				<Operations>RW</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Mandatory</Mandatory>
+				<Type>Integer</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource represents the logical statement to compare Data resource against Reference A resource. The statements are encoded as following:
+				0 = No Comparison
+				1 = Data > Reference A
+				2 = Data >= Reference A
+				3 = Data < Reference A
+				4 = Data <= Reference A
+				5 = Data equals Reference A
+				6 = Data not equal Reference A]]>
+				</Description>
+			</Item>
+			<Item ID="8">
+				<Name>Reference B</Name>
+				<Operations>RW</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Mandatory</Mandatory>
+				<Type>Opaque</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource contains the value of reference data that is to be compared with Data resource in conjunction with Comparison B resource. The comparison result is flagged by Status resource. When Status resource is made observable, this effectively becomes a mechanism to signal the server on a hit.]]>
+				</Description>
+			</Item>
+			<Item ID="9">
+				<Name>Comparison B </Name>
+				<Operations>RW</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Optional</Mandatory>
+				<Type>Integer</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[This resource represents the logical statement to compare Data resource against Reference B resource. The statements are encoded as following:
+				0 = No Comparison
+				1 = Data > Reference B
+				2 = Data >= Reference B
+				3 = Data < Reference B
+				4 = Data <= Reference B
+				5 = Data equals Reference B
+				6 = Data not equal Reference B]]>
+				</Description>
+			</Item>
+			<Item ID="10">
+				<Name>Status</Name>
+				<Operations>RW</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Mandatory</Mandatory>
+				<Type>Integer</Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[Status is an integer containing bit flags described as per following:
+				bit 0 = 0(Data Monitoring stopped), 1(Data Monitoring is running)
+				bit 1 = 0(Comparison A statement is false), 1(Comparison A statement is true)
+				bit 2 = 0(Comparison B statement is false), 1(Comparison B statement is true)
+				other bits = unused]]>
+				</Description>
+			</Item>
+			<Item ID="11">
+				<Name>Start</Name>
+				<Operations>E</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Optional</Mandatory>
+				<Type></Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[Start is an executable resource that enable the running of this Data Monitoring object. If not present, the object running state is based on Start/Stop Mask resource.]]>
+				</Description>
+			</Item>
+			<Item ID="12">
+				<Name>Stop</Name>
+				<Operations>E</Operations>
+				<MultipleInstances>Single</MultipleInstances>
+				<Mandatory>Optional</Mandatory>
+				<Type></Type>
+				<RangeEnumeration></RangeEnumeration>
+				<Units></Units>
+				<Description><![CDATA[Stop is an executable resource that stops the running of this Data Monitoring object. If not present, the object running state is based on Start/Stop Mask resource.]]>
+				</Description>
+			</Item>
+		</Resources>
+		<Description2 />
+	</Object>
+</LWM2M>

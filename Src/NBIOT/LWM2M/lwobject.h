@@ -12,6 +12,7 @@
 #include "queue.h"
 #include "lwm2m.h"
 #include "cbor.h"
+#include "periodicactivity.h"
 
 #define LWOBJ_CFG_MAX_RESOURCE_COUNT						LWM2M_CFG_MAX_RESOURCE_COUNT/*in bc66 datahsheet max resource is 14, but we need 15. just try and error*/
 #define LWOBJ_CFG_SEW_READINGS_HISTORY_PAYLOAD_SIZE 		256
@@ -101,6 +102,7 @@ typedef struct
 	bool observe;
 	bool notify;
 	LWOBJ_Value_Type_t value;
+	uint16_t valueMaxLen;
 }LWOBJ_Resource_t;
 
 typedef enum
@@ -200,6 +202,11 @@ typedef struct
 			LWOBJ_Sew_Event_Record_t sewEvents[LWOBJ_CFG_LWOBJ_RECORD_COUNT];
 		};
 	}log;
+
+	union
+	{
+
+	}placeHolder;
 }LWOBJ_Obj_t;
 
 //typedef struct

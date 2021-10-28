@@ -243,13 +243,13 @@ time_t time(time_t *_timep)
 	uint32_t _hour= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC));
 	uint32_t _day= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC));
 	uint32_t _month= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC));
-	uint32_t _year= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC));
+	uint32_t _year= 2000+ UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC));
 
 	// Normalise to time.h library epoch time_t (normally Unix epoch)
 	struct tm _timeinfo;
 	_timeinfo.tm_mon= _month- 1 ;   // check assumption here Jan = 0 in tm
 	_timeinfo.tm_mday= _day ;
-	_timeinfo.tm_year= _year+ 100 ;  // check assumption here years start from 1900 in tm
+	_timeinfo.tm_year= _year- 1900;  // check assumption here years start from 1900 in tm
 	_timeinfo.tm_hour= _hour ;
 	_timeinfo.tm_min= _min;
 	_timeinfo.tm_sec= _sec;
