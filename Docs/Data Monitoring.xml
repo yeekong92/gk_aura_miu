@@ -200,25 +200,25 @@ POSSIBILITY OF SUCH DAMAGE.
 				</Description>
 			</Item>
 			<Item ID="11">
-				<Name>Start</Name>
+				<Name>Enable</Name>
 				<Operations>E</Operations>
 				<MultipleInstances>Single</MultipleInstances>
 				<Mandatory>Optional</Mandatory>
 				<Type></Type>
 				<RangeEnumeration></RangeEnumeration>
 				<Units></Units>
-				<Description><![CDATA[Start is an executable resource that enable the running of this Data Monitoring object. If not present, the object running state is based on Start/Stop Mask resource.]]>
+				<Description><![CDATA[Enable is an executable resource that enable the running of this Periodic Activity object. If not present, the object is by default enabled.]]>
 				</Description>
 			</Item>
 			<Item ID="12">
-				<Name>Stop</Name>
+				<Name>Disable</Name>
 				<Operations>E</Operations>
 				<MultipleInstances>Single</MultipleInstances>
 				<Mandatory>Optional</Mandatory>
 				<Type></Type>
 				<RangeEnumeration></RangeEnumeration>
 				<Units></Units>
-				<Description><![CDATA[Stop is an executable resource that stops the running of this Data Monitoring object. If not present, the object running state is based on Start/Stop Mask resource.]]>
+				<Description><![CDATA[Disable is an executable resource that stops the running of this Periodic Activity object. Disable resource must co-exist with Enable resource.]]>
 				</Description>
 			</Item>
 		</Resources>

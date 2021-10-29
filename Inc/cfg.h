@@ -265,7 +265,7 @@ typedef struct __attribute__((aligned(8)))
 		BC66LINK_LWM2M_Security_Mode_t securityMode;
 		uint8_t pskId[150];/*max 150 bytes*/
 		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
-		IPSOOBJ_Object_t obj[IPSOOBJ_TYPE_MAX];
+		//IPSOOBJ_Object_t obj[IPSOOBJ_TYPE_MAX];
 		LWOBJ_Obj_t lwObj[LWOBJ_OBJ_NAME_MAX];
 
 		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/

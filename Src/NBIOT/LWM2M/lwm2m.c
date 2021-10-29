@@ -417,16 +417,16 @@ void LWM2M_Task(void)
 	/*Check if we need to first Register.*/
 	if(IPSOOBJ_TYPE_MAX> _ipsoObjAddedCount)
 	{
-		eBc66Trx.lwm2mType= BC66LINK_LWM2M_ADD_OBJECT;
-		eBc66Trx.lwm2m.AddObject.objectId= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].id;
-		eBc66Trx.lwm2m.AddObject.instanceId= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].instance;
-		eBc66Trx.lwm2m.AddObject.noOfResource= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].resourceCount;
-		for(int i= 0; i< config.nbiot.lwm2m.obj[_ipsoObjAddedCount].resourceCount; i++)
-		{
-			eBc66Trx.lwm2m.AddObject.resourceId[i]= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].resource[i].id;
-		}
-
-		BC66LINK_Enqueue(&eBc66Trx);
+//		eBc66Trx.lwm2mType= BC66LINK_LWM2M_ADD_OBJECT;
+//		eBc66Trx.lwm2m.AddObject.objectId= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].id;
+//		eBc66Trx.lwm2m.AddObject.instanceId= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].instance;
+//		eBc66Trx.lwm2m.AddObject.noOfResource= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].resourceCount;
+//		for(int i= 0; i< config.nbiot.lwm2m.obj[_ipsoObjAddedCount].resourceCount; i++)
+//		{
+//			eBc66Trx.lwm2m.AddObject.resourceId[i]= config.nbiot.lwm2m.obj[_ipsoObjAddedCount].resource[i].id;
+//		}
+//
+//		BC66LINK_Enqueue(&eBc66Trx);
 	}
 	else if(LWOBJ_OBJ_NAME_MAX> _lwObjAddedCount)
 	{

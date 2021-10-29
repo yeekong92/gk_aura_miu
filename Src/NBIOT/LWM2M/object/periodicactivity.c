@@ -10,7 +10,7 @@
 #include "sensor.h"
 #include "periodicactivity.h"
 
-void PRACT_GetSettings(char *_resource, PRACT_Settings_t * _settings)
+void PRACT_DecodeSettings(char *_resource, PRACT_Settings_t * _settings)
 {
 	if(NULL!= strstr(_resource, "-m3"))
 	{
@@ -26,7 +26,7 @@ void PRACT_GetSettings(char *_resource, PRACT_Settings_t * _settings)
 	}
 }
 
-void PRACT_GetMask(char *_resource, PRACT_Mask_t *_mask)
+void PRACT_DecodeMask(char *_resource, PRACT_Mask_t *_mask)
 {
 	_mask->year= (uint16_t)UTILI_DecimalStringToBCD(strtok(_resource, "/"), 4);
 	_mask->month= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, "/"), 2);
@@ -86,7 +86,7 @@ void PRACT_SubstituteMask(uint8_t *_mask, uint8_t *_subs, uint8_t _len)
 	}
 }
 
-time_t PRACT_GetTime(PRACT_Mask_t _timeMask)
+time_t PRACT_DecodeTime(PRACT_Mask_t _timeMask)
 {
 	struct tm _timeinfo;
 	uint8_t _date, _month, _year, _hour, _minute, _second;
@@ -111,9 +111,9 @@ time_t PRACT_GetTime(PRACT_Mask_t _timeMask)
 	return mktime(&_timeinfo);// Convert to timestamp
 }
 
-time_t PRACT_GetNextTime(PRACT_Mask_t _timeMask)
+time_t PRACT_DecodeNextTime(PRACT_Mask_t _timeMask)
 {
-	time_t _time= PRACT_GetTime(_timeMask);
+	time_t _time= PRACT_DecodeTime(_timeMask);
 	time_t _additionalTime= 0;
 
 	if(0x0F== (0x0F& _timeMask.second))
@@ -151,13 +151,39 @@ time_t PRACT_GetNextTime(PRACT_Mask_t _timeMask)
 	else
 	{
 		struct tm _timeinfo= *(localtime(&_time));
-		if((0x0F== (0x0F& _timeMask.date))|| (0xF0== (0xF0& _timeMask.date)))
+
+		if(0x0F== (0x0F& _timeMask.date))/*this is the most tricky mask*/
 		{
-			if(_timeinfo.tm_mon< 12)
+			_timeinfo.tm_mon++;
+
+			if(0x00== (0xF0& _timeMask.date))
 			{
-				_timeinfo.tm_mon++;
+				if(9== _timeinfo.tm_mon)/*9 is october(10)*/
+				{
+					_timeinfo.tm_mon= 0;
+					_timeinfo.tm_year++;
+				}
 			}
-			else
+			else /*(0x10== (0xF0& _timeMask.date))*/
+			{
+				if(9< _timeinfo.tm_mon)/*9 is october(10)*/
+				{
+					_timeinfo.tm_mon= 9;
+				}
+				else if(12== _timeinfo.tm_mon)
+				{
+					_timeinfo.tm_mon= 9;
+					_timeinfo.tm_year++;
+				}
+			}
+
+			_additionalTime=  mktime(&_timeinfo)- _time;
+		}
+		else if((0x0F== (0x0F& _timeMask.date))|| (0xF0== (0xF0& _timeMask.date)))
+		{
+			_timeinfo.tm_mon++;
+
+			if(12== _timeinfo.tm_mon)
 			{
 				_timeinfo.tm_mon= 0;
 				_timeinfo.tm_year++;
@@ -190,55 +216,115 @@ time_t PRACT_GetNextTime(PRACT_Mask_t _timeMask)
 	return _time+ _additionalTime;
 }
 
-double PRACT_SecondsUntilMatched(PRACT_Mask_t _timeMask)
+int64_t PRACT_SecondsUntilMatched(int64_t _currTime, PRACT_Mask_t _timeMask)
 {
-	double _currTime= (double)time(NULL);
-	double _time= (double)PRACT_GetTime(_timeMask);
+	int64_t _time= (int64_t)PRACT_DecodeTime(_timeMask);
 	if(_currTime> _time)
 	{
-		_time= (double)PRACT_GetNextTime(_timeMask);
+		_time= (int64_t)PRACT_DecodeNextTime(_timeMask);
 	}
 
 	return _time- _currTime;
 }
 
+float PRACT_RunActivity(LWOBJ_Obj_t *pLwObj)
+{
+	float _record= -1;
+	switch(pLwObj->instance)
+	{
+		case METER_READING_Instance:
+			_record= PULSER_Value_Get()/ 1.0;/*convert to float*/
+			break;
+		case TEMPERATURE_Instance:
+			_record= SENSOR_GetValue(INTERNAL_MAXTEMPERATURE_Sensor);
+			break;
+		default:
+			break;
+	}
+	return _record;
+}
+
+void PRACT_StopActivity(LWOBJ_Obj_t *pLwObj)
+{
+}
+
+void PRACT_Init(LWOBJ_Obj_t *pLwObj)
+{
+	for(int i= 0; i< MAX_Instance; i++)
+	{
+		pLwObj->resource[NAME_Resource].value.s= PRACT_TEXT[i][0];
+		pLwObj->resource[NAME_Resource].valueMaxLen= sizeof(PRACT_TEXT[i][0]);
+		pLwObj->resource[DESC_Resource].value.s= PRACT_TEXT[i][1];
+		pLwObj->resource[DESC_Resource].valueMaxLen= sizeof(PRACT_TEXT[i][1]);
+		pLwObj->resource[SETTINGS_Resource].value.s= pLwObj->placeHolder.prAct.settings;
+		pLwObj->resource[RUN_MASK_Resource].value.s= pLwObj->placeHolder.prAct.runMask;
+		pLwObj->resource[STOP_MASK_Resource].value.s= pLwObj->placeHolder.prAct.stopMask;
+		pLwObj->resource[ALERT_MASK_Resource].value.s= pLwObj->placeHolder.prAct.alertMask;
+
+		QUEUE_FIFO_Init(&(pLwObj->rte.prAct.queue), (uint8_t *)(pLwObj->rte.prAct.records),
+				sizeof(PRACT_Record_t), PRACT_CFG_RECORD_RESOURCE_MAX_COUNT);
+	}
+}
+
 void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 {
-	float _physicalResource= LWOBJ_SEW_GetPhysicalResourceValue(pLwObj->id);
-	uint32_t *_period= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6000);
-	uint32_t *_startOffset= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6001);
-	uint8_t **_utcOffset= (uint8_t *)LWOBJ_GetResourceValueReference(pLwObj, 6002);
-	uint32_t _collectionStartTime= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6003);
-	uint32_t _oldestRecorded= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6004);
-	uint32_t _lastDelivered= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6005);
-	uint32_t _latestRecorded= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6006);
-	bool _midnightAligned= (bool *)LWOBJ_GetResourceValueReference(pLwObj, 6007);
-	///interval historical read 6008 (exe)
-	///interval historical read payload 6009 (opaque)
-	///interval change configuration 6010 (exe)
-	///start 6026 (exe)
-	///stop 6027 (exe)
-	uint32_t *_status= (uint32_t *)LWOBJ_GetResourceValueReference(pLwObj, 6028);/*logstatus: 0b1 running, 0b0 stopped, 0b10 contain valid data, 0b00 no valid data, 0b100 error during data collection, 0b000 no error.*/
-	///latest payload 6029 (opaque)
-
-	switch(pLwObj->state)
+	if(true== pLwObj->refreshRte)
 	{
-		case 0:/*not enabled*/
+		pLwObj->refreshRte= false;
+		PRACT_DecodeSettings(pLwObj->resource[SETTINGS_Resource].value.s, &(pLwObj->rte.prAct.settings));
+		PRACT_DecodeMask(pLwObj->resource[RUN_MASK_Resource].value.s, &(pLwObj->rte.prAct.runMask));
+		PRACT_DecodeMask(pLwObj->resource[STOP_MASK_Resource].value.s, &(pLwObj->rte.prAct.stopMask));
+		PRACT_DecodeMask(pLwObj->resource[ALERT_MASK_Resource].value.s, &(pLwObj->rte.prAct.alertMask));
+		pLwObj->rte.prAct.recordCurr= pLwObj->resource[ALERT_MASK_Resource].value.i;
+	}
+
+	switch(pLwObj->rte.prAct.state)
+	{
+		case 0:/*idle/ stopped*/
+			if(true== pLwObj->rte.prAct.enabled)
+			{
+				pLwObj->refreshRte= true;
+				pLwObj->rte.prAct.state= 1;
+			}
 			break;
 		case 1:
-			pLwObj->state= 2;
-			*_status= 0b1;/*running*/
+			{
+				pLwObj->rte.prAct.state= 2;
+				pLwObj->resource[STATUS_Resource].value.i= 0b1;/*running*/
+			}
 		case 2:/*enabled but waiting to start*/
-			if(UTILI_secondsSinceMidnight()== *_startOffset)
 			{
-				pLwObj->state= 3;
+				int64_t _currTime= (int64_t)time(NULL);
+				int64_t _runIn_s= PRACT_SecondsUntilMatched(_currTime, pLwObj->rte.prAct.runMask);
+				int64_t _stopIn_s= PRACT_SecondsUntilMatched(_currTime, pLwObj->rte.prAct.stopMask);
+				int64_t _alertIn_s= PRACT_SecondsUntilMatched(_currTime, pLwObj->rte.prAct.alertMask);
+
+				if(0== _runIn_s)
+				{
+					if(0!= _stopIn_s)
+					{
+						/*append record*/
+						PRACT_Record_t _record= {time(NULL), PRACT_RunActivity(pLwObj)};
+						QUEUE_FIFO_Push(&(pLwObj->log.queue), (void *)&_record);
+						pLwObj->resource[RECORD_HEAD_Resource].value.i++;
+						uint32_t _diff= pLwObj->resource[RECORD_HEAD_Resource].value.i- pLwObj->resource[RECORD_TAIL_Resource].value.i;
+						if(PRACT_CFG_RECORD_RESOURCE_MAX_COUNT< _diff)
+						{
+							pLwObj->resource[RECORD_TAIL_Resource].value.i++;
+						}
+					}
+				}
+
+				if(0== _stopIn_s)
+				{
+					PRACT_StopActivity(pLwObj);
+				}
+
+				if(0== _alertIn_s)
+				{
+					pLwObj->resource[STATUS_Resource].value.i|= 0b10;/*alert flag*/
+				}
 			}
-			else
-			{
-				break;
-			}
-		case 3:/*started*/
-			*_status|= 0b10;/*contains valid data*/
 			break;
 		default:
 			break;

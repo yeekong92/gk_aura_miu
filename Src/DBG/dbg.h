@@ -11,7 +11,7 @@
 #include "main.h"
 #include "printf.h"
 
-#define DBG_CFG_BUF_SIZE		5000//2400
+#define DBG_CFG_BUF_SIZE		512//2400
 #define DBG_CFG_SLEEP_DELAY_MS	1000
 
 void DBG_Init(void);

@@ -139,108 +139,108 @@ Config_t config= {
 		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_PSK, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 		.nbiot.lwm2m.pskId= "867997030045602",
 		.nbiot.lwm2m.psk= "00112233445566778899AABBCCDDEEFF",
-		.nbiot.lwm2m.obj[IPSOOBJ_TYPE_TEMPERATURE]= {
-				.id= 3303,
-				.version = 1.1,
-				.instance= 0,
-				.type= IPSOOBJ_TYPE_TEMPERATURE,
-				.resourceCount= 7,
-				.resource[0]= {
-						.id= 5700,
-						.type= IPSOOBJ_RESOURCE_TYPE_TEMPERATURE,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
-						.valueF= 0,
-				},
-				.resource[1]= {
-						.id= 5601,
-						.type= IPSOOBJ_RESOURCE_TYPE_MINTEMPERATURE,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
-						.valueF= 0,
-				},
-				.resource[2]= {
-						.id= 5602,
-						.type= IPSOOBJ_RESOURCE_TYPE_MAXTEMPERATURE,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
-						.valueF= 0,
-				},
-				.resource[3]= {
-						.id= 5603,
-						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
-						.valueF= -40,
-				},
-				.resource[4]= {
-						.id= 5604,
-						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
-						.valueF= 125,
-				},
-				.resource[5]= {
-						.id= 5701,
-						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_STRING,
-						.valueS= "C",
-				},
-				.resource[6]= {
-						.id= 5605,
-						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_EXECUTE,
-						.observe= false,
-						.valueE= IPSOOBJ_ResetMinMax,
-				},
-				/*.resource[7]= {
-						.id= 5750,
-						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READWRITE,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_STRING,
-						.valueS= "MCU Temperature",
-				},
-				.resource[8]= {
-						.id= 5518,
-						.type= IPSOOBJ_RESOURCE_TYPE_TIMESTAMP,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_INTEGER,
-						.valueI= 0,
-				},
-				.resource[9]= {
-						.id= 6050,
-						.type= IPSOOBJ_RESOURCE_TYPE_FRACTIMESTAMP,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
-						.valueI= 0,
-				},
-				.resource[10]= {
-						.id= 6042,
-						.type= IPSOOBJ_RESOURCE_TYPE_QUALITYINDICATOR,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_INTEGER,
-						.valueI= 0,
-				},
-				.resource[11]= {
-						.id= 6049,
-						.type= IPSOOBJ_RESOURCE_TYPE_QUALITYLEVEL,
-						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
-						.observe= false,
-						.dataType= IPSOOBJ_RESOURCE_DATATYPE_INTEGER,
-						.valueI= 0,
-				},*/
-		},
+//		.nbiot.lwm2m.obj[IPSOOBJ_TYPE_TEMPERATURE]= {
+//				.id= 3303,
+//				.version = 1.1,
+//				.instance= 0,
+//				.type= IPSOOBJ_TYPE_TEMPERATURE,
+//				.resourceCount= 7,
+//				.resource[0]= {
+//						.id= 5700,
+//						.type= IPSOOBJ_RESOURCE_TYPE_TEMPERATURE,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
+//						.valueF= 0,
+//				},
+//				.resource[1]= {
+//						.id= 5601,
+//						.type= IPSOOBJ_RESOURCE_TYPE_MINTEMPERATURE,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
+//						.valueF= 0,
+//				},
+//				.resource[2]= {
+//						.id= 5602,
+//						.type= IPSOOBJ_RESOURCE_TYPE_MAXTEMPERATURE,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
+//						.valueF= 0,
+//				},
+//				.resource[3]= {
+//						.id= 5603,
+//						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
+//						.valueF= -40,
+//				},
+//				.resource[4]= {
+//						.id= 5604,
+//						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
+//						.valueF= 125,
+//				},
+//				.resource[5]= {
+//						.id= 5701,
+//						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_STRING,
+//						.valueS= "C",
+//				},
+//				.resource[6]= {
+//						.id= 5605,
+//						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_EXECUTE,
+//						.observe= false,
+//						.valueE= IPSOOBJ_ResetMinMax,
+//				},
+//				/*.resource[7]= {
+//						.id= 5750,
+//						.type= IPSOOBJ_RESOURCE_TYPE_NONE,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READWRITE,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_STRING,
+//						.valueS= "MCU Temperature",
+//				},
+//				.resource[8]= {
+//						.id= 5518,
+//						.type= IPSOOBJ_RESOURCE_TYPE_TIMESTAMP,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_INTEGER,
+//						.valueI= 0,
+//				},
+//				.resource[9]= {
+//						.id= 6050,
+//						.type= IPSOOBJ_RESOURCE_TYPE_FRACTIMESTAMP,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_FLOAT,
+//						.valueI= 0,
+//				},
+//				.resource[10]= {
+//						.id= 6042,
+//						.type= IPSOOBJ_RESOURCE_TYPE_QUALITYINDICATOR,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_INTEGER,
+//						.valueI= 0,
+//				},
+//				.resource[11]= {
+//						.id= 6049,
+//						.type= IPSOOBJ_RESOURCE_TYPE_QUALITYLEVEL,
+//						.operation= IPSOOBJ_RESOURCE_OPERATION_READ,
+//						.observe= false,
+//						.dataType= IPSOOBJ_RESOURCE_DATATYPE_INTEGER,
+//						.valueI= 0,
+//				},*/
+//		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_WATERFLOWREADINGS]= {
 				.type= SEW_READING_ObjType,
 				.id= 10266,
@@ -289,30 +289,6 @@ Config_t config= {
 						{{6025, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
 				}
 		},
-		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_HIGHTEMPERATUREALARAM_B]= {
-				.type= SEW_EVENT_ObjType,
-				.id= 10278,
-				.version = 1.0,
-				.instance= 1,
-				.resourceCount= 13,
-				{
-						{{6011, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 1},/*event type*/
-						{{6012, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 1},/*isRealtime*/
-						{{6013, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 0},/*alarmIsTriggered*/
-						{{6014, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_FLOAT}, false, .value.f= 26.0},/*alarm threshold*/
-						{{6015, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},/*greater than or equal to*/
-						{{6016, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_FLOAT}, false, .value.f= 25.0},/*alarm clear threshold*/
-						{{6017, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 1},/*lesser than or equal to*/
-						//{{6018, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						//{{6019, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.e= NULL},
-						{{6020, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{6021, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{6022, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},/*alarm clear*/
-						{{6023, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_BOOLEAN}, false, .value.b= 0},/*auto clear after delivery*/
-						{{6024, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 100},/*event code*/
-						{{6025, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
-				}
-		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_PERIODIC_ACTIVITY_A]= {
 				.type= PERIODIC_ACTIVITY_ObjType,
 				.id= 10376,
@@ -338,61 +314,11 @@ Config_t config= {
 						{{11, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
 				}
 		},
-		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_PERIODIC_ACTIVITY_B]= {
-				.type= PERIODIC_ACTIVITY_ObjType,
-				.id= 10376,
-				.version = 1.0,
-				.instance= 1,
-				.resourceCount= 13,
-				{
-						{{10000, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "Get Meter Reading"},
-						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s=
-								"This activity returns meter reading with following options. "
-								"-l returns liter."
-								"-m returns meter cube."
-								"-p returns pulser counter value."},
-						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:--:00:00.000"},
-						{{10002, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= ""},
-						{{10003, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:00:00:00.000"},
-						{{10004, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10005, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10006, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10007, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
-						{{10008, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10009, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
-						{{10010, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
-				}
-		},
 		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_DATA_MONITORING_A]= {
 				.type= PERIODIC_ACTIVITY_ObjType,
 				.id= 10377,
 				.version = 1.0,
 				.instance= 0,
-				.resourceCount= 13,
-				{
-						{{10000, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "Get Meter Reading"},
-						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s=
-								"This activity returns meter reading with following options. "
-								"-l returns liter."
-								"-m returns meter cube."
-								"-p returns pulser counter value."},
-						{{10001, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:--:00:00.000"},
-						{{10002, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= ""},
-						{{10003, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----:--:--:00:00:00.000"},
-						{{10004, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10005, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10006, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10007, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_OPAQUE}, false, .value.o= NULL},
-						{{10008, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
-						{{10009, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
-						{{10010, LWOBJ_RESOURCE_OPERATION_EXECUTE, LWOBJ_RESOURCE_TYPE_NONE}, false, .value.e= LWOBJ_ExecuteResource},
-				}
-		},
-		.nbiot.lwm2m.lwObj[LWOBJ_OBJ_NAME_DATA_MONITORING_B]= {
-				.type= PERIODIC_ACTIVITY_ObjType,
-				.id= 10377,
-				.version = 1.0,
-				.instance= 1,
 				.resourceCount= 13,
 				{
 				}

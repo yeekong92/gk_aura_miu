@@ -272,33 +272,6 @@ void *LWOBJ_GetResourc(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId)
 	return (void *)&vDummy;
 }
 
-void LWOBJ_Init(void)
-{
-	for(int i= 0; i< LWOBJ_OBJ_NAME_MAX; i++)
-	{
-		switch(config.nbiot.lwm2m.lwObj[i].type)
-		{
-			case IPSO_ObjType:
-				break;
-
-			case SEW_READING_ObjType:
-				{
-					QUEUE_FIFO_Init(&(config.nbiot.lwm2m.lwObj[i].log.queue), (uint8_t *)(config.nbiot.lwm2m.lwObj[i].log.sewReadings),
-							sizeof(LWOBJ_Sew_Reading_Record_t), LWOBJ_CFG_LWOBJ_RECORD_COUNT);
-				}
-				break;
-
-			case SEW_EVENT_ObjType:
-				{
-					QUEUE_FIFO_Init(&(config.nbiot.lwm2m.lwObj[i].log.queue), (uint8_t *)(config.nbiot.lwm2m.lwObj[i].log.sewEvents),
-							sizeof(LWOBJ_Sew_Event_Record_t), LWOBJ_CFG_LWOBJ_RECORD_COUNT);
-				}
-				break;
-
-		}
-	}
-}
-
 void LWOBJ_IPSO_Task(LWOBJ_Obj_t *pLwObj)
 {
 
@@ -514,6 +487,45 @@ LWOBJ_Value_Type_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resource
 
 			}
 			break;
+	}
+}
+
+void LWOBJ_Init(void)
+{
+	for(int i= 0; i< LWOBJ_OBJ_NAME_MAX; i++)
+	{
+		switch(config.nbiot.lwm2m.lwObj[i].type)
+		{
+			case IPSO_ObjType:
+				break;
+
+			case SEW_READING_ObjType:
+				{
+					QUEUE_FIFO_Init(&(config.nbiot.lwm2m.lwObj[i].log.queue), (uint8_t *)(config.nbiot.lwm2m.lwObj[i].log.sewReadings),
+							sizeof(LWOBJ_Sew_Reading_Record_t), LWOBJ_CFG_LWOBJ_RECORD_COUNT);
+				}
+				break;
+
+			case SEW_EVENT_ObjType:
+				{
+					QUEUE_FIFO_Init(&(config.nbiot.lwm2m.lwObj[i].log.queue), (uint8_t *)(config.nbiot.lwm2m.lwObj[i].log.sewEvents),
+							sizeof(LWOBJ_Sew_Event_Record_t), LWOBJ_CFG_LWOBJ_RECORD_COUNT);
+				}
+				break;
+
+			case PERIODIC_ACTIVITY_ObjType:
+				{
+					PRACT_Init(&(config.nbiot.lwm2m.lwObj[i]));
+				}
+				break;
+
+			case DATA_MONITORING_ObjType:
+				{
+
+				}
+				break;
+
+		}
 	}
 }
 
