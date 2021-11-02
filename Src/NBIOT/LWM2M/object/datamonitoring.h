@@ -1,0 +1,98 @@
+/*
+ * datamonitoring.h
+ *
+ *  Created on: 2 Nov 2021
+ *      Author: muhammad.ahmad@georgekent.net
+ */
+
+#ifndef NBIOT_LWM2M_OBJECT_DATAMONITORING_H_
+#define NBIOT_LWM2M_OBJECT_DATAMONITORING_H_
+
+#include "main.h"
+#include "mask.h"
+
+#define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN	20
+#define DTMON_CFG_MASK_RESOURCE_LEN			MASK_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
+
+typedef enum
+{
+	BATTERY_DtmonInstance= 0,
+//	TILT_DtmonInstance,
+//	MAGNET_TAMPER_DtmonInstance,
+//	TAMPER_DtmonInstance,
+//	REVERSE_FLOW_DtmonInstance,
+//	LARGE_FLOW_DtmonInstance,
+//	NO_FLOW_DtmonInstance,
+	SMALL_FLOW_DtmonInstance,
+	MAX_DtmonInstance,
+}DTMON_DtmonInstance_t;
+
+typedef enum
+{
+	NAME_DtmonResource= 0,
+	DESC_DtmonResource,
+	SETTINGS_DtmonResource,
+	DATA_DtmonResource,
+	SAMPLING_MASK_DtmonResource,
+	REFERENCE_A_DtmonResource,
+	COMPARISON_A_DtmonResource,
+	REFERENCE_B_DtmonResource,
+	COMPARISON_B_DtmonResource,
+	REFERENCE_C_DtmonResource,
+	COMPARISON_C_DtmonResource,
+	STATUS_DtmonResource,
+	MAX_DtmonResource,
+}DTMON_DtmonResource_t;
+
+typedef enum
+{
+	DISABLED_DtmonState= 0,
+	ENABLED_DtmonState,
+	RUNNING_DtmonState,
+	MAX_DtmonState,
+}DTMON_DtmonState_t;
+
+typedef struct
+{
+	bool dummy;
+}DTMON_Settings_t;
+
+typedef struct
+{
+	float value;
+}DTMON_DtmonData_t;
+
+typedef enum
+{
+	NONE_DtmonComparison= 0,
+	DATA_GREATER_THAN_REF_DtmonComparison,
+	DATA_GREATER_THAN_OR_EQUAL_TO_REF_DtmonComparison,
+	DATA_LESS_THAN_REF_DtmonComparison,
+	DATA_LESS_THAN_OR_EQUAL_TO_REF_DtmonComparison,
+	DATA_EQUALS_TO_REF_DtmonComparison,
+	DATA_NOT_EQUAL_TO_REF_DtmonComparison,
+	MAX_DtmonComparison,
+}DTMON_DtmonComparison_t;
+
+typedef struct
+{
+	bool enabled;
+	bool refresh;
+	DTMON_DtmonState_t state;
+	DTMON_Settings_t settings;
+	MASK_DateTime_t samplingMask;
+}DTMON_Rte_t;
+
+typedef struct
+{
+	char settings[DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN];
+	char samplingMask[DTMON_CFG_MASK_RESOURCE_LEN];
+	uint8_t data[20];/*opaque*/
+	uint8_t referenceA[20];/*opaque*/
+	uint8_t referenceB[20];/*opaque*/
+	uint8_t referenceC[20];/*opaque*/
+}DTMON_PlaceHolder_t;
+
+extern const char *const *const DTMON_TEXT[];
+
+#endif /* NBIOT_LWM2M_OBJECT_DATAMONITORING_H_ */

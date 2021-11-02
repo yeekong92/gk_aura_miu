@@ -13,6 +13,7 @@
 #include "lwm2m.h"
 #include "cbor.h"
 #include "periodicactivity.h"
+#include "datamonitoring.h"
 
 #define LWOBJ_CFG_MAX_RESOURCE_COUNT						LWM2M_CFG_MAX_RESOURCE_COUNT/*in bc66 datahsheet max resource is 14, but we need 15. just try and error*/
 #define LWOBJ_CFG_SEW_READINGS_HISTORY_PAYLOAD_SIZE 		256
@@ -79,8 +80,8 @@ typedef enum
 
 typedef union
 {
-	const char *s;
-	char *o;
+	char *s;
+	uint8_t *o;
 	uint32_t i;
 	float f;
 	uint8_t b;
@@ -102,6 +103,7 @@ typedef struct
 	bool observe;
 	bool notify;
 	LWOBJ_Value_Type_t value;
+	uint16_t valueLen;
 	uint16_t valueMaxLen;
 }LWOBJ_Resource_t;
 
@@ -205,13 +207,13 @@ typedef struct
 	union
 	{
 		PRACT_Rte_t prAct;
+		DTMON_Rte_t dtMon;
 	}rte;
-
-	bool refreshRte;
 
 	union
 	{
 		PRACT_PlaceHolder_t prAct;
+		DTMON_PlaceHolder_t dtMon;
 	}placeHolder;
 
 }LWOBJ_Obj_t;

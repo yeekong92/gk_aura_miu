@@ -128,6 +128,8 @@
 extern "C" {
 #endif
 
+#define MODULE_CBOR_FLOAT
+
 /**
  * @brief Struct containing CBOR-encoded data
  *
