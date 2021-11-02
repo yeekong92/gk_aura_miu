@@ -53,14 +53,14 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 {
 	for(int i= 0; i< MAX_PractInstance; i++)
 	{
-		pLwObj->resource[NAME_PractResource].value.s= (char *)PRACT_TEXT[i][0];
+		pLwObj->resource[NAME_PractResource].value.string= (char *)PRACT_TEXT[i][0];
 		pLwObj->resource[NAME_PractResource].valueMaxLen= sizeof(PRACT_TEXT[i][0]);
-		pLwObj->resource[DESC_PractResource].value.s= (char *)PRACT_TEXT[i][1];
+		pLwObj->resource[DESC_PractResource].value.string= (char *)PRACT_TEXT[i][1];
 		pLwObj->resource[DESC_PractResource].valueMaxLen= sizeof(PRACT_TEXT[i][1]);
-		pLwObj->resource[SETTINGS_PractResource].value.s= pLwObj->placeHolder.prAct.settings;
-		pLwObj->resource[RUN_MASK_PractResource].value.s= pLwObj->placeHolder.prAct.runMask;
-		pLwObj->resource[STOP_MASK_PractResource].value.s= pLwObj->placeHolder.prAct.stopMask;
-		pLwObj->resource[ALERT_MASK_PractResource].value.s= pLwObj->placeHolder.prAct.alertMask;
+		pLwObj->resource[SETTINGS_PractResource].value.string= pLwObj->placeHolder.prAct.settings;
+		pLwObj->resource[RUN_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.runMask;
+		pLwObj->resource[STOP_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.stopMask;
+		pLwObj->resource[ALERT_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.alertMask;
 
 		QUEUE_FIFO_Init(&(pLwObj->rte.prAct.queue), (uint8_t *)(pLwObj->rte.prAct.records),
 				sizeof(PRACT_Record_t), PRACT_CFG_RECORD_RESOURCE_MAX_COUNT);
@@ -72,10 +72,10 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 	if(true== pLwObj->rte.prAct.refresh)
 	{
 		pLwObj->rte.prAct.refresh= false;
-		PRACT_DecodeSettings(pLwObj->resource[SETTINGS_PractResource].value.s, &(pLwObj->rte.prAct.settings));
-		MASK_Decode(pLwObj->resource[RUN_MASK_PractResource].value.s, &(pLwObj->rte.prAct.runMask));
-		MASK_Decode(pLwObj->resource[STOP_MASK_PractResource].value.s, &(pLwObj->rte.prAct.stopMask));
-		MASK_Decode(pLwObj->resource[ALERT_MASK_PractResource].value.s, &(pLwObj->rte.prAct.alertMask));
+		PRACT_DecodeSettings(pLwObj->resource[SETTINGS_PractResource].value.string, &(pLwObj->rte.prAct.settings));
+		MASK_Decode(pLwObj->resource[RUN_MASK_PractResource].value.string, &(pLwObj->rte.prAct.runMask));
+		MASK_Decode(pLwObj->resource[STOP_MASK_PractResource].value.string, &(pLwObj->rte.prAct.stopMask));
+		MASK_Decode(pLwObj->resource[ALERT_MASK_PractResource].value.string, &(pLwObj->rte.prAct.alertMask));
 	}
 
 	switch(pLwObj->rte.prAct.state)
@@ -104,12 +104,12 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 					{
 						/*append record*/
 						PRACT_Record_t _record= {time(NULL), PRACT_RunActivity(pLwObj)};
-						QUEUE_FIFO_Push(&(pLwObj->log.queue), (void *)&_record);
-						pLwObj->resource[RECORD_HEAD_PractResource].value.i++;
-						uint32_t _diff= pLwObj->resource[RECORD_HEAD_PractResource].value.i- pLwObj->resource[RECORD_TAIL_PractResource].value.i;
+						QUEUE_FIFO_Push(&(pLwObj->rte.prAct.queue), (void *)&_record);
+						pLwObj->resource[RECORD_HEAD_PractResource].value.integer++;
+						uint32_t _diff= pLwObj->resource[RECORD_HEAD_PractResource].value.integer- pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
 						if(PRACT_CFG_RECORD_RESOURCE_MAX_COUNT< _diff)
 						{
-							pLwObj->resource[RECORD_TAIL_PractResource].value.i++;
+							pLwObj->resource[RECORD_TAIL_PractResource].value.integer++;
 						}
 					}
 				}
@@ -121,7 +121,7 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 
 				if(0== _timeUntilAlert_s)
 				{
-					pLwObj->resource[STATUS_PractResource].value.i|= 0b1;/*alert flag*/
+					pLwObj->resource[STATUS_PractResource].value.integer|= 0b1;/*alert flag*/
 				}
 			}
 			break;

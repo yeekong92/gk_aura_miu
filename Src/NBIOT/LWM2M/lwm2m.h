@@ -11,7 +11,9 @@
 #include "main.h"
 #include "bc66link.h"
 
-#define LWM2M_CFG_MAX_RESOURCE_COUNT	14/*in bc66 datahsheet max resource is 14.*/
+#define LWM2M_CFG_MAX_OBJECT_COUNT		15/*bc66 limitation.*/
+#define LWM2M_CFG_MAX_INSTANCE_COUNT	4 /*bc66 limitation.*/
+#define LWM2M_CFG_MAX_RESOURCE_COUNT	14/*bc66 limitation.*/
 
 typedef struct
 {

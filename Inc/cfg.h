@@ -17,7 +17,6 @@
 #include "bc66link.h"
 #include "sensor.h"
 #include "alarm.h"
-#include "ipsoobject.h"
 #include "lwobject.h"
 #include "gkcoap.h"
 
@@ -155,7 +154,7 @@ typedef struct __attribute__((aligned(8)))
 	SYS_SysRequest_t rteSysRequest;
 	bool rteIsNFCEHMode;
 
-	uint8_t reserve[256];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	//uint8_t reserve[256];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }System_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -195,7 +194,7 @@ typedef struct __attribute__((aligned(8)))
 		}status;
 	}radio;
 
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Log_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -265,13 +264,12 @@ typedef struct __attribute__((aligned(8)))
 		BC66LINK_LWM2M_Security_Mode_t securityMode;
 		uint8_t pskId[150];/*max 150 bytes*/
 		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
-		//IPSOOBJ_Object_t obj[IPSOOBJ_TYPE_MAX];
-		LWOBJ_Obj_t lwObj[LWOBJ_OBJ_NAME_MAX];
+		LWOBJ_Obj_t lwObj[MAX_ObjName];
 
 		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 	}lwm2m;
 
-	uint8_t reserve[512];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	//uint8_t reserve[512];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Nbiot_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -293,7 +291,7 @@ typedef struct __attribute__((aligned(8)))
 	int32_t rteErrorPatternPreviousPulse;
 	bool rteErrorPatternJustStarted;
 
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Pulser_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -340,7 +338,7 @@ typedef struct __attribute__((aligned(8)))
 		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 	}position;
 
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Sensors_t;
 
 typedef struct __attribute__((aligned(8)))
@@ -367,7 +365,7 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t rteVRefDippedCount;
 	uint16_t rteNbModemSelfResetCount;
 
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Diagnostic_t;
 
 typedef struct __attribute__((aligned(8)))

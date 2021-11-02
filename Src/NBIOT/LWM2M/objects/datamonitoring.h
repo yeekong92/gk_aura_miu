@@ -23,7 +23,7 @@ typedef enum
 //	REVERSE_FLOW_DtmonInstance,
 //	LARGE_FLOW_DtmonInstance,
 //	NO_FLOW_DtmonInstance,
-	SMALL_FLOW_DtmonInstance,
+	LOW_FLOW_DtmonInstance,
 	MAX_DtmonInstance,
 }DTMON_DtmonInstance_t;
 

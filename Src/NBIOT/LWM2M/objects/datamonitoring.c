@@ -59,7 +59,7 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 //		case NO_FLOW_DtmonInstance:
 //			_data= SENSOR_GetValue(PIPE_FLOWRATE_Sensor);
 //			break;
-		case SMALL_FLOW_DtmonInstance:
+		case LOW_FLOW_DtmonInstance:
 			_data= SENSOR_GetValue(PIPE_SLOWFLOWRATE_Sensor);
 			break;
 		default:
@@ -102,18 +102,18 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 {
 	for(int i= 0; i< MAX_DtmonInstance; i++)
 	{
-		pLwObj->resource[NAME_DtmonResource].value.s= (char *)DTMON_TEXT[i][0];
+		pLwObj->resource[NAME_DtmonResource].value.string= (char *)DTMON_TEXT[i][0];
 		pLwObj->resource[NAME_DtmonResource].valueLen= sizeof(DTMON_TEXT[i][0]);
-		pLwObj->resource[DESC_DtmonResource].value.s= (char *)DTMON_TEXT[i][1];
+		pLwObj->resource[DESC_DtmonResource].value.string= (char *)DTMON_TEXT[i][1];
 		pLwObj->resource[DESC_DtmonResource].valueLen= sizeof(DTMON_TEXT[i][1]);
-		pLwObj->resource[SETTINGS_DtmonResource].value.s= pLwObj->placeHolder.dtMon.settings;
-		pLwObj->resource[SAMPLING_MASK_DtmonResource].value.s= pLwObj->placeHolder.dtMon.samplingMask;
-		pLwObj->resource[DATA_DtmonResource].value.o= pLwObj->placeHolder.dtMon.data;
-		pLwObj->resource[REFERENCE_A_DtmonResource].value.o= pLwObj->placeHolder.dtMon.referenceA;
+		pLwObj->resource[SETTINGS_DtmonResource].value.string= pLwObj->placeHolder.dtMon.settings;
+		pLwObj->resource[SAMPLING_MASK_DtmonResource].value.string= pLwObj->placeHolder.dtMon.samplingMask;
+		pLwObj->resource[DATA_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.data;
+		pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceA;
 		pLwObj->resource[REFERENCE_A_DtmonResource].valueLen= sizeof(pLwObj->placeHolder.dtMon.referenceA);
-		pLwObj->resource[REFERENCE_B_DtmonResource].value.o= pLwObj->placeHolder.dtMon.referenceB;
+		pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceB;
 		pLwObj->resource[REFERENCE_B_DtmonResource].valueLen= sizeof(pLwObj->placeHolder.dtMon.referenceB);
-		pLwObj->resource[REFERENCE_C_DtmonResource].value.o= pLwObj->placeHolder.dtMon.referenceC;
+		pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceC;
 		pLwObj->resource[REFERENCE_C_DtmonResource].valueLen= sizeof(pLwObj->placeHolder.dtMon.referenceC);
 	}
 }
@@ -123,8 +123,8 @@ void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 	if(pLwObj->rte.dtMon.refresh)
 	{
 		pLwObj->rte.dtMon.refresh= false;
-		DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.s, &(pLwObj->rte.dtMon.settings));
-		MASK_Decode(pLwObj->resource[SAMPLING_MASK_DtmonResource].value.s, &(pLwObj->rte.dtMon.samplingMask));
+		DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.string, &(pLwObj->rte.dtMon.settings));
+		MASK_Decode(pLwObj->resource[SAMPLING_MASK_DtmonResource].value.string, &(pLwObj->rte.dtMon.samplingMask));
 	}
 
 	switch(pLwObj->rte.dtMon.state)
@@ -148,25 +148,25 @@ void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 				if(0== _timeUntilSample_s)
 				{
 					float _data= DTMON_SampleData(pLwObj);
-					float _refA= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.o, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);
-					float _refB= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_B_DtmonResource].value.o, pLwObj->resource[REFERENCE_B_DtmonResource].valueLen);
-					float _refC= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_C_DtmonResource].value.o, pLwObj->resource[REFERENCE_C_DtmonResource].valueLen);
+					float _refA= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);
+					float _refB= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_B_DtmonResource].valueLen);
+					float _refC= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_C_DtmonResource].valueLen);
 
-					pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.o);
+					pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
 
-					if(true== DTMON_CompareData(_data, _refA, pLwObj->resource[COMPARISON_A_DtmonResource].value.i))
+					if(true== DTMON_CompareData(_data, _refA, pLwObj->resource[COMPARISON_A_DtmonResource].value.integer))
 					{
-						pLwObj->resource[STATUS_DtmonResource].value.i|= 0b1;
+						pLwObj->resource[STATUS_DtmonResource].value.integer|= 0b1;
 					}
 
-					if(true== DTMON_CompareData(_data, _refB, pLwObj->resource[COMPARISON_B_DtmonResource].value.i))
+					if(true== DTMON_CompareData(_data, _refB, pLwObj->resource[COMPARISON_B_DtmonResource].value.integer))
 					{
-						pLwObj->resource[STATUS_DtmonResource].value.i|= 0b10;
+						pLwObj->resource[STATUS_DtmonResource].value.integer|= 0b10;
 					}
 
-					if(true== DTMON_CompareData(_data, _refC, pLwObj->resource[COMPARISON_C_DtmonResource].value.i))
+					if(true== DTMON_CompareData(_data, _refC, pLwObj->resource[COMPARISON_C_DtmonResource].value.integer))
 					{
-						pLwObj->resource[STATUS_DtmonResource].value.i|= 0b100;
+						pLwObj->resource[STATUS_DtmonResource].value.integer|= 0b100;
 					}
 				}
 			}
