@@ -129,7 +129,7 @@ uint64_t UTILI_DecimalStringToBCD(char * _value, uint8_t _len)
 
 	for(int i= 0; i< _len; i++)
 	{
-		_bcd|= UTILI_DecimalCharToBin(_value[(_len- 1)- i])<< (i* 4);
+		_bcd|= UTILI_DecimalCharToBCD(_value[(_len- 1)- i])<< (i* 4);
 	}
 }
 

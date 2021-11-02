@@ -12,6 +12,8 @@
 #include "logger.h"
 #include "printf.h"
 #include "sensor.h"
+#include "periodicactivity.h"
+#include "datamonitoring.h"
 
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= BC66LINK_TRANSACTION_TYPE_LWM2M,

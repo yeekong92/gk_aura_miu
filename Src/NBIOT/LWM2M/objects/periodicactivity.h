@@ -85,6 +85,7 @@ typedef struct
 	char stopMask[PRACT_CFG_MASK_RESOURCE_LEN];
 	char alertMask[PRACT_CFG_MASK_RESOURCE_LEN];
 }PRACT_PlaceHolder_t;
+
 extern const char *const *const PRACT_TEXT[];
 
 #endif /* NBIOT_LWM2M_OBJECT_PERIODICACTIVITY_H_ */

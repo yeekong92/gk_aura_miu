@@ -296,15 +296,11 @@ Config_t config= {
 				.instance= 0,
 				.resourceCount= 13,
 				{
-						{{0, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "Get Meter Reading"},
-						{{1, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s=
-								"This activity returns meter reading with following options. "
-								"-l returns liter."
-								"-m returns meter cube."
-								"-p returns pulser counter value."},
-						{{2, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "", .valueMaxLen= PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN},
-						{{3, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----/--/-- 00:00:00.000", .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
-						{{4, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false, .value.s= "----/--/-- 00:00:00.000", .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
+						{{0, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false},
+						{{1, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false},
+						{{2, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false},
+						{{3, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false},
+						{{4, LWOBJ_RESOURCE_OPERATION_READ, LWOBJ_RESOURCE_TYPE_STRING}, false},
 						{{5, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
 						{{6, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},
 						{{7, LWOBJ_RESOURCE_OPERATION_READWRITE, LWOBJ_RESOURCE_TYPE_INTEGER}, false, .value.i= 0},

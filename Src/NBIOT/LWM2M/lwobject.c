@@ -521,7 +521,7 @@ void LWOBJ_Init(void)
 
 			case DATA_MONITORING_ObjType:
 				{
-
+					DTMON_Init(&(config.nbiot.lwm2m.lwObj[i]));
 				}
 				break;
 
@@ -548,13 +548,13 @@ void LWOBJ_Task(void)
 
 			case PERIODIC_ACTIVITY_ObjType:
 				{
-
+					PRACT_Task(&(config.nbiot.lwm2m.lwObj[i]));
 				}
 				break;
 
 			case DATA_MONITORING_ObjType:
 				{
-
+					DTMON_Task(&(config.nbiot.lwm2m.lwObj[i]));
 				}
 				break;
 
