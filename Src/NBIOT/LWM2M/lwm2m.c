@@ -115,6 +115,67 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 	}
 }
 
+void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, uint16_t _valueLen)
+{
+	switch(_lwObj->resource[_resourceNo].attr.type)
+	{
+		case STRING_ResourceType:
+			memcpy(_lwObj->resource[_resourceNo].value.string, _value, _valueLen);
+			_lwObj->resource[_resourceNo].valueLen= _valueLen;
+			break;
+		case OPAQUE_ResourceType:
+			memcpy(_lwObj->resource[_resourceNo].value.opaque, _value, _valueLen);
+			_lwObj->resource[_resourceNo].valueLen= _valueLen;
+			break;
+		case BOOLEAN_ResourceType:
+			_lwObj->resource[_resourceNo].value.boolean= (0== _value[0])?false: true;
+			break;
+		case INTEGER_ResourceType:
+			_lwObj->resource[_resourceNo].value.integer= 0;
+			for(int i= 0; i<_valueLen; i++)
+			{
+				_lwObj->resource[_resourceNo].value.integer|= (_value[((_valueLen- 1)- i)]<< (i* 8));
+			}
+			break;
+		case FLOAT_ResourceType:
+			{
+				uint8_t _temp[8]= {0};
+				double *_p= (double *)_temp;
+				for(int i= 0; i<_valueLen; i++)
+				{
+					_temp[i]= _value[(_valueLen- 1)- i];
+				}
+				_lwObj->resource[_resourceNo].value.single= (float)(*_p);
+			}
+			break;
+		case OBJLINK_ResourceType:
+			break;
+		case NONE_ResourceType:
+			break;
+	}
+}
+
+void LWM2M_WriteRequest(void *_param)
+{
+	if(eRequest.resourceIndex!= eRequest.resourceCount)/*still have unfinished business, ignore*/
+	{
+		return;
+	}
+
+	BC66LINK_LWM2M_Request_t *_request= (BC66LINK_LWM2M_Request_t *)_param;
+	eRequest.lwm2mType= BC66LINK_LWM2M_WRITE_RESPONSE;
+	eRequest.messageId= _request->messageId;
+	eRequest.objectId= _request->objectId;
+	eRequest.instanceId= _request->instanceId;
+	eRequest.resourceIndex= 0;
+	eRequest.resourceCount= 1;
+	eRequest.resourceIds[eRequest.resourceIndex]= _request->resourceId;
+	eRequest.valueType= _request->valueType;
+	eRequest.len= _request->len;
+	memcpy(eRequest.value, _request->value, _request->len);
+	eRequest.index= _request->index;
+}
+
 void LWM2M_ReadRequest(void *_param)
 {
 	if(eRequest.resourceIndex!= eRequest.resourceCount)/*still have unfinished business, ignore*/
@@ -165,6 +226,48 @@ void LWM2M_ExecuteRequest(void *_param)
 	eRequest.resourceIndex= 0;
 	eRequest.resourceCount= 1;
 	eRequest.resourceIds[eRequest.resourceIndex]= _request->resourceId;
+}
+
+void LWM2M_ProcessWriteRequest(void)
+{
+	eBc66Trx.lwm2m.WriteResponse.messageId= eRequest.messageId;
+	eBc66Trx.lwm2m.WriteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND;
+
+	for(int i= 0; i< MAX_ObjName; i++)
+	{
+		if(eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)
+		{
+			for(int j= 0; j< config.nbiot.lwm2m.lwObj[i].resourceCount; j++)
+			{
+				if(eRequest.resourceIds[eRequest.resourceIndex]== config.nbiot.lwm2m.lwObj[i].resource[j].attr.id)
+				{
+					if((READWRITE_ResourceOperation!= config.nbiot.lwm2m.lwObj[i].resource[j].attr.operation)
+							||((STRING_ResourceType== config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.len> config.nbiot.lwm2m.lwObj[i].resource[j].valueMaxLen))
+							||((OPAQUE_ResourceType== config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.len> config.nbiot.lwm2m.lwObj[i].resource[j].valueMaxLen))
+					  )
+					{
+						eBc66Trx.lwm2m.WriteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+						break;
+					}
+					else
+					{
+						LWM2M_WriteValues(&config.nbiot.lwm2m.lwObj[i], j, (char *) eRequest.value, eRequest.len);
+						eBc66Trx.lwm2m.ExecuteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CHANGED;
+						break;
+					}
+				}
+			}
+
+			break;
+		}
+	}
+
+	eBc66Trx.lwm2mType= eRequest.lwm2mType;
+	if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+	{
+		eRequest.resourceIndex++;
+	}
+
 }
 
 void LWM2M_ProcessReadRequest(void)
@@ -371,6 +474,7 @@ void LWM2M_Init(void)
 	LWOBJ_Init();
 
 	BC66LINK_Init();
+	BC66LINK_LWM2M_SetWriteRequestCallback(LWM2M_WriteRequest);
 	BC66LINK_LWM2M_SetReadRequestCallback(LWM2M_ReadRequest);
 	BC66LINK_LWM2M_SetObserveRequestCallback(LWM2M_ObserveRequest);
 	BC66LINK_LWM2M_SetExecuteRequestCallback(LWM2M_ExecuteRequest);
@@ -447,6 +551,9 @@ void LWM2M_Task(void)
 	{
 		switch(eRequest.lwm2mType)
 		{
+			case BC66LINK_LWM2M_WRITE_RESPONSE:
+				LWM2M_ProcessWriteRequest();
+				break;
 			case BC66LINK_LWM2M_READ_RESPONSE:
 				LWM2M_ProcessReadRequest();
 				break;

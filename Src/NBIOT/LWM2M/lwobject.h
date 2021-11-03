@@ -49,7 +49,7 @@ typedef union
 	char *string;
 	uint8_t *opaque;
 	uint32_t integer;
-	float single;
+	double single;
 	uint8_t boolean;
 	char *objlink;/*object link*/
 	void (*execute)(void *, ...);
@@ -75,7 +75,7 @@ typedef struct
 typedef enum
 {
 	PRACT_METER_READING_ObjName,
-//	PRACT_BATTERY_LEVEL_ObjName,
+	PRACT_BATTERY_LEVEL_ObjName,
 //	PRACT_NETWORK_STATUS_ObjName,
 //	PRACT_RESERVE_ObjName,
 //	DTMON_TAMPER_ObjName,

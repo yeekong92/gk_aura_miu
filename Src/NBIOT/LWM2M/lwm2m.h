@@ -14,6 +14,7 @@
 #define LWM2M_CFG_MAX_OBJECT_COUNT		15/*bc66 limitation.*/
 #define LWM2M_CFG_MAX_INSTANCE_COUNT	4 /*bc66 limitation.*/
 #define LWM2M_CFG_MAX_RESOURCE_COUNT	14/*bc66 limitation.*/
+#define LWM2M_CFG_MAX_REQUEST_VALUE_LEN	BC66LINK_CFG_LWM2M_WRITE_VALUE_MAX_LEN
 
 typedef struct
 {
@@ -26,7 +27,7 @@ typedef struct
 	uint32_t resourceIds[LWM2M_CFG_MAX_RESOURCE_COUNT];
 	uint32_t valueType;
 	uint32_t len;
-	uint32_t value;
+	uint8_t value[LWM2M_CFG_MAX_REQUEST_VALUE_LEN];
 	uint32_t index;
 	uint8_t flag;
 }LWM2M_LWM2M_Request_t;

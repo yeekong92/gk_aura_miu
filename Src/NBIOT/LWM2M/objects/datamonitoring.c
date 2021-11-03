@@ -102,19 +102,24 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 {
 	for(int i= 0; i< MAX_DtmonInstance; i++)
 	{
+		/*read only*/
 		pLwObj->resource[NAME_DtmonResource].value.string= (char *)DTMON_TEXT[i][0];
-		pLwObj->resource[NAME_DtmonResource].valueLen= sizeof(DTMON_TEXT[i][0]);
+		pLwObj->resource[NAME_DtmonResource].valueLen= 	sizeof(DTMON_TEXT[i][0]);
 		pLwObj->resource[DESC_DtmonResource].value.string= (char *)DTMON_TEXT[i][1];
 		pLwObj->resource[DESC_DtmonResource].valueLen= sizeof(DTMON_TEXT[i][1]);
+		/*read write*/
 		pLwObj->resource[SETTINGS_DtmonResource].value.string= pLwObj->placeHolder.dtMon.settings;
+		pLwObj->resource[SETTINGS_DtmonResource].valueMaxLen= DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN;
 		pLwObj->resource[SAMPLING_MASK_DtmonResource].value.string= pLwObj->placeHolder.dtMon.samplingMask;
+		pLwObj->resource[SAMPLING_MASK_DtmonResource].valueMaxLen= DTMON_CFG_MASK_RESOURCE_LEN;
 		pLwObj->resource[DATA_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.data;
+		pLwObj->resource[DATA_DtmonResource].valueMaxLen= DTMON_CFG_DATA_RESOURCE_LEN;
 		pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceA;
-		pLwObj->resource[REFERENCE_A_DtmonResource].valueLen= sizeof(pLwObj->placeHolder.dtMon.referenceA);
+		pLwObj->resource[REFERENCE_A_DtmonResource].valueMaxLen= DTMON_CFG_DATA_RESOURCE_LEN;
 		pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceB;
-		pLwObj->resource[REFERENCE_B_DtmonResource].valueLen= sizeof(pLwObj->placeHolder.dtMon.referenceB);
+		pLwObj->resource[REFERENCE_B_DtmonResource].valueMaxLen= DTMON_CFG_DATA_RESOURCE_LEN;
 		pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceC;
-		pLwObj->resource[REFERENCE_C_DtmonResource].valueLen= sizeof(pLwObj->placeHolder.dtMon.referenceC);
+		pLwObj->resource[REFERENCE_C_DtmonResource].valueMaxLen= DTMON_CFG_DATA_RESOURCE_LEN;
 	}
 }
 

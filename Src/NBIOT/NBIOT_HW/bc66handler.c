@@ -316,8 +316,8 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_request.resourceId= atoi(strtok(NULL, ","));
 					_request.valueType= atoi(strtok(NULL, ","));
 					_request.len= atoi(strtok(NULL, ","));
-					_request.value= atoi(strtok(NULL, ","));
-					_request.index= atoi(strtok(NULL, ","));
+					memset(_request.value, 0, 8);/*since bc66 doesn't reply fixed string, we just clear to default the values at 0*/
+					UTILI_HexStringToBytes(_request.value, strtok(NULL, ","), _request.len);/*return hex bytes regardless valueType.*/
 
 					if(NULL!= _sBC66Link->lwm2mCallback.WriteRequest)
 					{

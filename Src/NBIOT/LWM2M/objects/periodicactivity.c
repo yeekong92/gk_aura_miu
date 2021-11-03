@@ -53,14 +53,20 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 {
 	for(int i= 0; i< MAX_PractInstance; i++)
 	{
+		/*read only*/
 		pLwObj->resource[NAME_PractResource].value.string= (char *)PRACT_TEXT[i][0];
-		pLwObj->resource[NAME_PractResource].valueMaxLen= sizeof(PRACT_TEXT[i][0]);
+		pLwObj->resource[NAME_PractResource].valueLen= sizeof(PRACT_TEXT[i][0]);
 		pLwObj->resource[DESC_PractResource].value.string= (char *)PRACT_TEXT[i][1];
-		pLwObj->resource[DESC_PractResource].valueMaxLen= sizeof(PRACT_TEXT[i][1]);
+		pLwObj->resource[DESC_PractResource].valueLen= sizeof(PRACT_TEXT[i][1]);
+		/*read write*/
 		pLwObj->resource[SETTINGS_PractResource].value.string= pLwObj->placeHolder.prAct.settings;
+		pLwObj->resource[SETTINGS_PractResource].valueMaxLen= PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN;
 		pLwObj->resource[RUN_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.runMask;
+		pLwObj->resource[RUN_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 		pLwObj->resource[STOP_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.stopMask;
+		pLwObj->resource[STOP_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 		pLwObj->resource[ALERT_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.alertMask;
+		pLwObj->resource[ALERT_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 
 		QUEUE_FIFO_Init(&(pLwObj->rte.prAct.queue), (uint8_t *)(pLwObj->rte.prAct.records),
 				sizeof(PRACT_Record_t), PRACT_CFG_RECORD_RESOURCE_MAX_COUNT);

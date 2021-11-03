@@ -10,9 +10,10 @@
 
 #include "main.h"
 
-#define BC66LINK_CFG_BUF_SIZE 			5000
-#define BC66LINK_CFG_MAX_TRX_QUEUE 		1
-#define BC66LINK_CFG_DFT_BAUDRATE		9600
+#define BC66LINK_CFG_BUF_SIZE 						5000
+#define BC66LINK_CFG_MAX_TRX_QUEUE 					1
+#define BC66LINK_CFG_DFT_BAUDRATE					9600
+#define BC66LINK_CFG_LWM2M_WRITE_VALUE_MAX_LEN		1024
 
 typedef enum
 {
@@ -480,6 +481,12 @@ typedef struct
 {
 	uint32_t messageId;
 	BC66LINK_LWM2M_Request_Result_t	result;
+}BC66LINK_LWM2M_Write_Response_t;
+
+typedef struct
+{
+	uint32_t messageId;
+	BC66LINK_LWM2M_Request_Result_t	result;
 	uint32_t objectId;
 	uint32_t instanceId;
 	uint32_t resourceId;
@@ -529,6 +536,7 @@ typedef struct
 		BC66LINK_LWM2M_Register_t Register;
 		BC66LINK_LWM2M_Update_t Update;
 		BC66LINK_LWM2M_Add_Object_t AddObject;
+		BC66LINK_LWM2M_Write_Response_t WriteResponse;
 		BC66LINK_LWM2M_Read_Response_t ReadResponse;
 		BC66LINK_LWM2M_Observe_Response_t ObserveResponse;
 		BC66LINK_LWM2M_Execute_Response_t ExecuteResponse;
@@ -576,7 +584,7 @@ typedef struct
 	uint32_t resourceId;
 	uint32_t valueType;
 	uint32_t len;
-	uint32_t value;
+	uint8_t value[BC66LINK_CFG_LWM2M_WRITE_VALUE_MAX_LEN];
 	uint32_t index;
 	uint8_t flag;
 }BC66LINK_LWM2M_Request_t;
