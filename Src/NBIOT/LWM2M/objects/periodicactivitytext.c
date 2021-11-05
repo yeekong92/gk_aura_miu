@@ -12,14 +12,15 @@ const char *const *const PRACT_TEXT[]=
 {
     (const char*[]) {
     	"Get Meter Reading\0",
-    	"This activity returns meter reading with following options: "
-		"\r\n-l returns liter. "
-		"\r\n-m returns meter cube. "
-		"\r\n-p returns pulser counter value.\0",
+    	"This activity returns water meter reading (unit: m3, data type: Float).\0",
     },
     (const char*[]) {
-    	"Get Temperature\0",
-    	"This activity returns temperature.\0",
+    	"Get Battery Level\0",
+    	"This activity returns device's battery level (unit: V, data type: Float).\0",
+    },
+    (const char*[]) {
+    	"Get Network Log\0",
+    	"This activity returns network log.\0",
     },
 };
 

@@ -277,6 +277,10 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				char *_token= strtok(_URCMsg+ strlen("+QLWADDOBJ:"), ",");
 				_sBC66Link->urc.QLWADDOBJ[_sBC66Link->urc.QLWADDOBJCount++]= atoi(_token);
 			}
+			else if(NULL!= strstr(_URCMsg, "+QLWWRRSP:"))
+			{
+				_sBC66Link->urc.QLWWRRSP= (uint8_t)atoi(_URCMsg+ strlen("+QLWWRRSP:"));
+			}
 			else if(NULL!= strstr(_URCMsg, "+QLWRDRSP:"))
 			{
 				_sBC66Link->urc.QLWRDRSP= (uint8_t)atoi(_URCMsg+ strlen("+QLWRDRSP:"));

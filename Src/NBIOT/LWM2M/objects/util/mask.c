@@ -74,7 +74,7 @@ time_t MASK_DecodeTime(MASK_DateTime_t _mask)
 	uint8_t _date, _month, _year, _hour, _minute, _second;
 	uint16_t _fullYear;
 	RTC_DateTime_GetBCD(&_date, &_month, &_year, &_hour, &_minute, &_second);
-	_fullYear+= 2000;
+	_fullYear= (_year+ 0x2000);
 
 	MASK_SubstituteMask(&(_mask.month), &_month, 1);
 	MASK_SubstituteMask(&(_mask.date), &_date, 1);
@@ -83,12 +83,12 @@ time_t MASK_DecodeTime(MASK_DateTime_t _mask)
 	MASK_SubstituteMask(&(_mask.minute), &_minute, 1);
 	MASK_SubstituteMask(&(_mask.second), &_second, 1);
 
-	_timeinfo.tm_mon= _mask.month- 1;   // check assumption here Jan = 0 in tm
-	_timeinfo.tm_mday= _mask.date;
-	_timeinfo.tm_year= _mask.year- 1900;  // check assumption here years start from 1900 in tm
-	_timeinfo.tm_hour= _mask.hour;
-	_timeinfo.tm_min= _mask.minute;
-	_timeinfo.tm_sec= _mask.second;
+	_timeinfo.tm_mon= UTILI_BCDToBin(_mask.month)- 1;   // check assumption here Jan = 0 in tm
+	_timeinfo.tm_mday= UTILI_BCDToBin(_mask.date);
+	_timeinfo.tm_year= ((UTILI_BCDToBin(_mask.year>> 8)* 100)+ UTILI_BCDToBin(_mask.year))- 1900;  // check assumption here years start from 1900 in tm
+	_timeinfo.tm_hour= UTILI_BCDToBin(_mask.hour);
+	_timeinfo.tm_min= UTILI_BCDToBin(_mask.minute);
+	_timeinfo.tm_sec= UTILI_BCDToBin(_mask.second);
 
 	return mktime(&_timeinfo);// Convert to timestamp
 }

@@ -34,89 +34,10 @@ bool LWM2M_IsRegistered(void)
 cbor_stream_t sCborStream;
 uint8_t aCborBuffer[LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE];
 
-void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, uint16_t *_len)
-{
-	switch(_lwObj->resource[_resourceNo].attr.type)
-	{
-		case STRING_ResourceType:
-			sprintf(_buffer, "%s", _lwObj->resource[_resourceNo].value.string);
-			*_len= strlen(_buffer);
-			break;
-		case OPAQUE_ResourceType:
-			switch(_lwObj->type)
-			{
-//				case SEW_EVENT_ObjType:
-//				{
-//					cbor_stream_t *cborstream= &sCborStream;
-//					uint8_t *cborbuf= aCborBuffer;
-//					uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
-//
-//					cborbuf[0]= 2;//First character of the payload buffer is a binary constant value of 2(Represents OMA-LwM2M CBOR format)
-//					cborbuf++;
-//					_size--;
-//					cbor_init(&sCborStream, cborbuf, _size);
-//					uint16_t _count= _lwObj->log.queue.elementCount;
-//					int event_code = 1;
-//					int event_type = 2;
-//					if(1== _count)
-//					{
-//						LWOBJ_Sew_Event_Record_t *_record = (LWOBJ_Sew_Event_Record_t *) QUEUE_FIFO_Pop(&(_lwObj->log.queue));
-//						/*single header*/
-//						cbor_serialize_array(cborstream, 4);
-//						cbor_serialize_int(cborstream, event_code);
-//						cbor_serialize_int(cborstream, event_type);
-//						cbor_serialize_int64_t(cborstream, _record->timestamp);
-//						cbor_serialize_int(cborstream, _record->state);
-//					}
-//					else if(1< _count)
-//					{
-//						/*array header*/
-//						  cbor_serialize_array(cborstream, 3);
-//						  cbor_serialize_int(cborstream, event_code);
-//						  cbor_serialize_int(cborstream, event_type);
-//						  cbor_serialize_array(cborstream, _count);// Opening Definite Array of State Change Logs
-//
-//							for(int i= 0; i< _count; i++)
-//							{
-//								LWOBJ_Sew_Event_Record_t *_record = (LWOBJ_Sew_Event_Record_t *) QUEUE_FIFO_Pop(&(_lwObj->log.queue));
-//								cbor_serialize_array(cborstream, 3);
-//								cbor_serialize_int64_t(cborstream, _record->timestamp);
-//								cbor_serialize_int(cborstream, _record->state);
-//								cbor_serialize_int(cborstream, (uint16_t) _record->value);
-//							}
-//					}
-//					UTILI_BytesToHexString(aCborBuffer, cborstream->pos+ 1/*we set offset zero to 0x02*/, _buffer);
-//					*_len=  cborstream->pos+ 1;
-//				}
-//
-//				break;
-			default:
-				sprintf(_buffer, "02",  _lwObj->resource[_resourceNo].value.opaque);
-				*_len= strlen(_buffer)/ 2;
-				break;
-			}
-			break;
-		case BOOLEAN_ResourceType:
-			sprintf(_buffer, "%d", _lwObj->resource[_resourceNo].value.boolean);
-			*_len= strlen(_buffer);
-			break;
-		case INTEGER_ResourceType:
-			sprintf(_buffer, "%d", _lwObj->resource[_resourceNo].value.integer);
-			*_len= strlen(_buffer);
-			break;
-		case FLOAT_ResourceType:
-			sprintf(_buffer, "%f", _lwObj->resource[_resourceNo].value.single);
-			*_len= strlen(_buffer);
-			break;
-		case OBJLINK_ResourceType:
-			break;
-		case NONE_ResourceType:
-			break;
-	}
-}
-
 void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, uint16_t _valueLen)
 {
+	 _lwObj->written= true;
+
 	switch(_lwObj->resource[_resourceNo].attr.type)
 	{
 		case STRING_ResourceType:
@@ -149,7 +70,85 @@ void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, 
 			}
 			break;
 		case OBJLINK_ResourceType:
+		case NONE_ResourceType:
+			 _lwObj->written= false;
 			break;
+	}
+}
+
+void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, uint16_t *_len)
+{
+	*_len= 0;
+	switch(_lwObj->resource[_resourceNo].attr.type)
+	{
+		case STRING_ResourceType:
+			sprintf(_buffer, "%s", _lwObj->resource[_resourceNo].value.string);
+			*_len= strlen(_buffer);
+			break;
+
+		case OPAQUE_ResourceType:
+			switch(_lwObj->type)
+			{
+				case PRACT_ObjType:
+					switch(_resourceNo)
+					{
+						case RECORD_PractResource:
+						{
+							cbor_stream_t *cborstream= &sCborStream;
+							uint8_t *cborbuf= aCborBuffer;
+							uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
+							uint16_t _count= _lwObj->rte.prAct.queue.elementCount;
+
+							cbor_init(&sCborStream, cborbuf, _size);
+
+							for(int i= 0; i< _count; i++)
+							{
+								PRACT_Record_t *_record = (PRACT_Record_t *) QUEUE_FIFO_Pop(&(_lwObj->rte.prAct.queue));
+								cbor_serialize_array(cborstream, 2);
+								cbor_serialize_int(cborstream, _record->timestamp);
+								cbor_serialize_float(cborstream, _record->value);
+							}
+
+							UTILI_BytesToHexString(aCborBuffer, cborstream->pos+ 1/*we set offset zero to 0x02*/, _buffer);
+							*_len=  cborstream->pos+ 1;
+							break;
+						}
+					}
+					break;
+
+				case DTMON_ObjType:
+					switch(_resourceNo)
+					{
+						case DATA_DtmonResource:
+						case REFERENCE_A_DtmonResource:
+						case REFERENCE_B_DtmonResource:
+						case REFERENCE_C_DtmonResource:
+							UTILI_BytesToHexString(_lwObj->resource[_resourceNo].value.opaque, _lwObj->resource[_resourceNo].valueLen, _buffer);
+							*_len=  _lwObj->resource[_resourceNo].valueLen;
+							break;
+					}
+					break;
+			}
+			break;
+
+		case BOOLEAN_ResourceType:
+			sprintf(_buffer, "%d", _lwObj->resource[_resourceNo].value.boolean);
+			*_len= strlen(_buffer);
+			break;
+
+		case INTEGER_ResourceType:
+			sprintf(_buffer, "%d", _lwObj->resource[_resourceNo].value.integer);
+			*_len= strlen(_buffer);
+			break;
+
+		case FLOAT_ResourceType:
+			sprintf(_buffer, "%f", _lwObj->resource[_resourceNo].value.single);
+			*_len= strlen(_buffer);
+			break;
+
+		case OBJLINK_ResourceType:
+			break;
+
 		case NONE_ResourceType:
 			break;
 	}
@@ -235,7 +234,7 @@ void LWM2M_ProcessWriteRequest(void)
 
 	for(int i= 0; i< MAX_ObjName; i++)
 	{
-		if(eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)
+		if((eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)&& (eRequest.instanceId== config.nbiot.lwm2m.lwObj[i].instance))
 		{
 			for(int j= 0; j< config.nbiot.lwm2m.lwObj[i].resourceCount; j++)
 			{
@@ -286,7 +285,7 @@ process_read_request_restart:
 
 	for(int i= 0; i< MAX_ObjName; i++)
 	{
-		if(eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)
+		if((eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)&& (eRequest.instanceId== config.nbiot.lwm2m.lwObj[i].instance))
 		{
 			if(-1== eRequest.resourceIds[eRequest.resourceIndex])/*read all resource*/
 			{
@@ -349,7 +348,7 @@ process_observe_request_restart:
 
 	for(int i= 0; i< MAX_ObjName; i++)
 	{
-		if(eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)
+		if((eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)&& (eRequest.instanceId== config.nbiot.lwm2m.lwObj[i].instance))
 		{
 			if(-1== eRequest.resourceIds[eRequest.resourceIndex])/*read all resource*/
 			{
@@ -404,7 +403,7 @@ void LWM2M_ProcessExecuteRequest(void)
 
 	for(int i= 0; i< MAX_ObjName; i++)
 	{
-		if(eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)
+		if((eRequest.objectId== config.nbiot.lwm2m.lwObj[i].id)&& (eRequest.instanceId== config.nbiot.lwm2m.lwObj[i].instance))
 		{
 			for(int j= 0; j< config.nbiot.lwm2m.lwObj[i].resourceCount; j++)
 			{

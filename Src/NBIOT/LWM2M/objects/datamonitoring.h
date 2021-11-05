@@ -11,20 +11,19 @@
 #include "main.h"
 #include "mask.h"
 
-#define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN	20
-#define DTMON_CFG_MASK_RESOURCE_LEN			MASK_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
-#define DTMON_CFG_DATA_RESOURCE_LEN			20
+#define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN		20
+#define DTMON_CFG_SETTINGS_RESOURCE_DEFAULT		"-"
+#define DTMON_CFG_MASK_RESOURCE_LEN				MASK_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
+#define DTMON_CFG_MASK_RESOURCE_DEFAULT			"--/--/-- --:--:-0.000"
+#define DTMON_CFG_DATA_REF_RESOURCE_LEN			(1+ sizeof(float))
+#define DTMON_CFG_DATA_REF_RESOURCE_DEFAULT		{0xFA, 0x00, 0x00, 0x00, 0x00}/*float value 0.0*/
 
 typedef enum
 {
-	BATTERY_DtmonInstance= 0,
-//	TILT_DtmonInstance,
-//	MAGNET_TAMPER_DtmonInstance,
-//	TAMPER_DtmonInstance,
-//	REVERSE_FLOW_DtmonInstance,
-//	LARGE_FLOW_DtmonInstance,
-//	NO_FLOW_DtmonInstance,
+	TAMPER_DtmonInstance= 0,
+	BATTERY_CAPACITY_DtmonInstance,
 	LOW_FLOW_DtmonInstance,
+	REVERSE_FLOW_DtmonInstance,
 	MAX_DtmonInstance,
 }DTMON_DtmonInstance_t;
 
@@ -78,20 +77,20 @@ typedef enum
 typedef struct
 {
 	bool enabled;
-	bool refresh;
 	DTMON_DtmonState_t state;
 	DTMON_Settings_t settings;
 	MASK_DateTime_t samplingMask;
+	int64_t samplingTime;
 }DTMON_Rte_t;
 
 typedef struct
 {
 	char settings[DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN];
 	char samplingMask[DTMON_CFG_MASK_RESOURCE_LEN];
-	uint8_t data[20];/*opaque*/
-	uint8_t referenceA[20];/*opaque*/
-	uint8_t referenceB[20];/*opaque*/
-	uint8_t referenceC[20];/*opaque*/
+	uint8_t data[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceA[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceB[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceC[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
 }DTMON_PlaceHolder_t;
 
 extern const char *const *const DTMON_TEXT[];

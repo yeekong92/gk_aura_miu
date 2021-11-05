@@ -12,14 +12,16 @@
 #include "queue.h"
 #include "mask.h"
 
-#define PRACT_CFG_RECORD_RESOURCE_MAX_COUNT	64
-#define PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN	20
-#define PRACT_CFG_MASK_RESOURCE_LEN			MASK_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
+#define PRACT_CFG_RECORD_RESOURCE_MAX_COUNT		64
+#define PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN		20
+#define PRACT_CFG_SETTINGS_RESOURCE_DEFAULT		"-"
+#define PRACT_CFG_MASK_RESOURCE_LEN				MASK_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
 
 typedef enum
 {
 	METER_READING_PractInstance= 0,
-	TEMPERATURE_PractInstance,
+	BATTERY_LEVEL_PractInstance,
+	NETWORK_STATUS_PractInstance,
 	MAX_PractInstance,
 }PRACT_PractInstance_t;
 
@@ -68,7 +70,6 @@ typedef struct
 typedef struct
 {
 	bool enabled;
-	bool refresh;
 	QUEUE_FIFO_t queue;
 	PRACT_PractState_t state;
 	PRACT_Settings_t settings;

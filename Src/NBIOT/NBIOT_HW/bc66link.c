@@ -1828,11 +1828,54 @@ void BC66LINK_LWM2M_DeleteObject(void *_param)
 void BC66LINK_LWM2M_WriteResponse(void *_param)
 {
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-	_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
-	_trx->txSent= true;
-	_trx->rxReceived= true;
-	_trx->transactionInProgress= false;
-	_trx->transactionCompleted= true;
+
+	switch(_trx->state)
+	{
+		case 0:
+			BC66LINK_SetTimeout(_trx->timeout);
+
+		case 1:
+			sprintf((char *)pucBuffer, "AT+QLWWRRSP="
+					"%d,"/*messageId*/
+					"%d,"			/*result*/
+					"\r\n",
+					_trx->lwm2m.WriteResponse.messageId,
+					(uint8_t)_trx->lwm2m.WriteResponse.result
+					);
+
+			sBC66Link.urc.QLWWRRSP= 0xFF;
+			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+		break;
+
+		case 2:
+
+		case 3:
+			if((BC66LINK_LWM2M_WRITE_RESPONSE== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWWRRSP))
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
+				_trx->state= 4;
+			}
+			break;
+
+		case 4:
+			break;
+
+	}
 }
 
 void BC66LINK_LWM2M_ReadResponse(void *_param)
@@ -1854,7 +1897,7 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 					"%d,"			/*valueType*/
 					"%d,"			/*len*/
 					"%s,"			/*value*/
-					"%d"			/*len*/
+					"%d"			/*index*/
 					"\r\n",
 					_trx->lwm2m.ReadResponse.messageId,
 					(uint8_t)_trx->lwm2m.ReadResponse.result,

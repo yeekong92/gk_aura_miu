@@ -54,26 +54,28 @@ void LWOBJ_Init(void)
 
 void LWOBJ_Task(void)
 {
-	for(int i= 0; i< MAX_ObjName; i++)
+	static int _index= 0;
+
+	switch(config.nbiot.lwm2m.lwObj[_index].type)
 	{
-		switch(config.nbiot.lwm2m.lwObj[i].type)
-		{
-			case PRACT_ObjType:
-				{
-					PRACT_Task(&(config.nbiot.lwm2m.lwObj[i]));
-				}
-				break;
+		case PRACT_ObjType:
+			{
+				PRACT_Task(&(config.nbiot.lwm2m.lwObj[_index]));
+			}
+			break;
 
-			case DTMON_ObjType:
-				{
-					DTMON_Task(&(config.nbiot.lwm2m.lwObj[i]));
-				}
-				break;
+		case DTMON_ObjType:
+			{
+				DTMON_Task(&(config.nbiot.lwm2m.lwObj[_index]));
+			}
+			break;
 
-			default:
-				break;
-		}
+		default:
+			break;
 	}
+
+	_index++;
+	_index%= MAX_ObjName;
 }
 
 uint8_t LWOBJ_TaskState(void)

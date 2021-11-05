@@ -151,6 +151,7 @@ typedef struct
 		uint8_t QLWADDOBJCount;
 		uint8_t CSCON;
 		uint8_t IP[45];
+		uint8_t QLWWRRSP;
 		uint8_t QLWRDRSP;
 		uint8_t QLWOBSRSP;
 		uint8_t QLWEXERSP;

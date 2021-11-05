@@ -131,6 +131,8 @@ uint64_t UTILI_DecimalStringToBCD(char * _value, uint8_t _len)
 	{
 		_bcd|= UTILI_DecimalCharToBCD(_value[(_len- 1)- i])<< (i* 4);
 	}
+
+	return _bcd;
 }
 
 uint32_t UTILI_BCDAddition(uint32_t _value1, uint32_t _value2)

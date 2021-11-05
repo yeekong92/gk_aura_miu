@@ -17,10 +17,7 @@
 
 #define LWOBJ_CFG_MAX_OBJECT_COUNT							LWM2M_CFG_MAX_OBJECT_COUNT/*15, bc66 limitation.*/
 #define LWOBJ_CFG_MAX_INSTANCE_COUNT						LWM2M_CFG_MAX_INSTANCE_COUNT/*4, bc66 limitation.*/
-#define LWOBJ_CFG_MAX_RESOURCE_COUNT						LWM2M_CFG_MAX_RESOURCE_COUNT/*14, bc66 limitation.*/
-#define LWOBJ_CFG_SEW_READINGS_HISTORY_PAYLOAD_SIZE 		256
-#define LWOBJ_CFG_SEW_READINGS_LATEST_PAYLOAD_SIZE 			256
-#define LWOBJ_CFG_SEW_EVENT_LATEST_PAYLOAD_SIZE 			256
+#define LWOBJ_CFG_MAX_RESOURCE_COUNT						12//LWM2M_CFG_MAX_RESOURCE_COUNT/*14, bc66 limitation.*/
 #define LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE					(96* 10)
 #define LWOBJ_CFG_LWOBJ_RECORD_COUNT						8
 
@@ -67,6 +64,7 @@ typedef struct
 	LWOBJ_ResourceAttr_t attr;
 	bool observe;
 	bool notify;
+	bool written;
 	LWOBJ_ValueType_t value;
 	uint16_t valueLen;
 	uint16_t valueMaxLen;
@@ -76,11 +74,11 @@ typedef enum
 {
 	PRACT_METER_READING_ObjName,
 	PRACT_BATTERY_LEVEL_ObjName,
-//	PRACT_NETWORK_STATUS_ObjName,
+	PRACT_NETWORK_STATUS_ObjName,
 //	PRACT_RESERVE_ObjName,
-//	DTMON_TAMPER_ObjName,
-//	DTMON_BATTERY_CAPACITY_ObjName,
-//	DTMON_LOW_FLOW_ObjName,
+	DTMON_TAMPER_ObjName,
+	DTMON_BATTERY_CAPACITY_ObjName,
+	DTMON_LOW_FLOW_ObjName,
 	DTMON_REVERSE_FLOW_ObjName,
 	MAX_ObjName,
 }LWOBJ_ObjName_t;
@@ -89,6 +87,7 @@ typedef enum
 {
 	PRACT_ObjType,/*Periodic Activity*/
 	DTMON_ObjType,/*Data Monitoring*/
+	MAX_ObjType,/*Data Monitoring*/
 }LWOBJ_ObjType_t;
 
 typedef struct
@@ -109,6 +108,7 @@ typedef struct
 	uint8_t resourceCount;
 	LWOBJ_Resource_t resource[LWOBJ_CFG_MAX_RESOURCE_COUNT];
 	bool notify;/*this serves as global notify, meaning if this is set, all resource will be notified*/
+	bool written;/*this to flag when there is a resource written*/
 
 	union
 	{
