@@ -233,6 +233,8 @@ uint8_t LOGGER_TaskState(void)
 	return DEVICELOG_TaskState();
 }
 
+ErrorStatus LOGGER_Write()
+
 ErrorStatus LOGGER_Test(void)
 {
 	/*call this only once before program start to check eeprom*/
