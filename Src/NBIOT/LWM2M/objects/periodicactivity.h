@@ -33,6 +33,7 @@ typedef enum
 	RUN_MASK_PractResource,
 	STOP_MASK_PractResource,
 	ALERT_MASK_PractResource,
+	CLEAR_MASK_PractResource,
 	RECORD_PractResource,
 	RECORD_HEAD_PractResource,
 	RECORD_TAIL_PractResource,
@@ -76,6 +77,11 @@ typedef struct
 	MASK_DateTime_t runMask;
 	MASK_DateTime_t stopMask;
 	MASK_DateTime_t alertMask;
+	MASK_DateTime_t clearMask;
+	int64_t runTime;
+	int64_t stopTime;
+	int64_t alertTime;
+	int64_t clearTime;
 	PRACT_Record_t records[PRACT_CFG_RECORD_RESOURCE_MAX_COUNT];
 }PRACT_Rte_t;
 
@@ -85,6 +91,7 @@ typedef struct
 	char runMask[PRACT_CFG_MASK_RESOURCE_LEN];
 	char stopMask[PRACT_CFG_MASK_RESOURCE_LEN];
 	char alertMask[PRACT_CFG_MASK_RESOURCE_LEN];
+	char clearMask[PRACT_CFG_MASK_RESOURCE_LEN];
 }PRACT_PlaceHolder_t;
 
 extern const char *const *const PRACT_TEXT[];
