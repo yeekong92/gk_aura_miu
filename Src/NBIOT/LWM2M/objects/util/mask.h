@@ -21,7 +21,8 @@ typedef struct
 	uint16_t milisecond;
 }MASK_DateTime_t;
 
-void MASK_Decode(char *_stringMask, MASK_DateTime_t *_mask);
+uint64_t MASK_Decode(char *_stringMask);
+bool MASK_IsMatched(uint64_t *_data, uint64_t *_mask);
 bool MASK_BCDMatched(uint16_t _a, uint16_t _b, uint8_t _len);
 bool MASK_DateTimeMatched(MASK_DateTime_t _mask);
 void MASK_SubstituteMask(uint8_t *_mask, uint8_t *_subs, uint8_t _len);

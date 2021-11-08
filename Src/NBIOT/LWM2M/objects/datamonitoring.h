@@ -14,7 +14,7 @@
 #define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN		20
 #define DTMON_CFG_SETTINGS_RESOURCE_DEFAULT		"-"
 #define DTMON_CFG_MASK_RESOURCE_LEN				MASK_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
-#define DTMON_CFG_MASK_RESOURCE_DEFAULT			"--/--/-- --:--:-0.000"
+#define DTMON_CFG_MASK_RESOURCE_DEFAULT			"--/--/-- --:--:00.000"
 #define DTMON_CFG_DATA_REF_RESOURCE_LEN			(1+ sizeof(float))
 #define DTMON_CFG_DATA_REF_RESOURCE_DEFAULT		{0xFA, 0x00, 0x00, 0x00, 0x00}/*float value 0.0*/
 
@@ -79,8 +79,8 @@ typedef struct
 	bool enabled;
 	DTMON_DtmonState_t state;
 	DTMON_Settings_t settings;
-	MASK_DateTime_t samplingMask;
-	int64_t samplingTime;
+	uint64_t prevMask;
+	uint64_t samplingMask;
 }DTMON_Rte_t;
 
 typedef struct

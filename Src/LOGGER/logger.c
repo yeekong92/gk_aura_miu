@@ -24,7 +24,7 @@ LOGGER_Transaction_t 	*eLoggerTrxQueue[LOGGER_CFG_MAX_TRX_QUEUE];
 LOGGER_Transaction_t 	*eCurrentLoggerTrx= &eNoTrx;
 uint8_t 				ucLoggerTrxQueueDepth= 0;
 uint8_t 				ucLoggerTrxDequeueIndex= 0;
-M95M01_Transaction_t 	eM95M01Trx= { 			.timeout= LOGGER_CFG_EEPROM_TIMEOUT,
+M95M01_Transaction_t 	eM95M01Trx= { 			.timeout= LOGGER_CFG_EEPROM_TIMEOUT_MS,
 												.retryCounter= LOGGER_CFG_MAX_RETRY_COUNT,
 												.TransactionCompletedCb= NULL};
 DEVICELOG_Log_t 		eMeterLog;
@@ -102,6 +102,70 @@ uint32_t LOGGER_DeviceLog_GetPeriodicLogCount(void)
 uint32_t LOGGER_DeviceLog_GetTamperLogCount(void)
 {
 	return DEVICELOG_GetTamperLogCount();
+}
+
+ErrorStatus LOGGER_InitSync(LOGGER_SyncRte_t *_rte, uint8_t _partition, uint16_t _elementSize, uint16_t _elementMax)
+{
+	_rte->partition= _partition;
+	_rte->head= 0;
+	_rte->elementCount= 0;
+	_rte->elementSize= _elementSize;
+	_rte->elementMax= _elementMax;
+}
+
+ErrorStatus LOGGER_WriteSync(LOGGER_SyncRte_t *_rte, void *_element)
+{
+	M95M01_Transaction_t _M95M01Trx;
+
+	_M95M01Trx.type= M95M01_TYPE_WRITE;
+	_M95M01Trx.partition= _rte->partition;
+	_M95M01Trx.dataPtr= (uint8_t*)_element;
+	_M95M01Trx.dataLen= _rte->elementSize;
+	_M95M01Trx.dataAddress= _rte->head* _rte->elementSize;
+	_M95M01Trx.timeout= LOGGER_CFG_EEPROM_TIMEOUT_MS;
+	_M95M01Trx.retryCounter= LOGGER_CFG_MAX_RETRY_COUNT;
+	_M95M01Trx.TransactionCompletedCb= NULL;
+
+    while(ERROR== M95M01_Enqueue(&_M95M01Trx))
+    {
+		M95M01_Transaction();
+    }
+
+	while(false== _M95M01Trx.transactionCompleted)
+	{
+		M95M01_Transaction();
+	}
+
+    _rte->head= (_rte->head+ 1)% _rte->elementMax;
+    _rte->elementCount= (_rte->elementCount== _rte->elementMax)? _rte->elementMax: _rte->elementCount+ 1;
+
+	return SUCCESS;
+}
+
+ErrorStatus LOGGER_ReadSync(LOGGER_SyncRte_t *_rte, uint16_t _index, uint16_t _count,  uint8_t *_buf)
+{
+	M95M01_Transaction_t _M95M01Trx;
+
+	_M95M01Trx.type= M95M01_TYPE_READ;
+	_M95M01Trx.partition= _rte->partition;
+	_M95M01Trx.dataPtr= _buf;
+	_M95M01Trx.dataLen= _count* _rte->elementSize;
+	_M95M01Trx.dataAddress= _index* _rte->elementSize;
+	_M95M01Trx.timeout= LOGGER_CFG_EEPROM_TIMEOUT_MS;
+	_M95M01Trx.retryCounter= LOGGER_CFG_MAX_RETRY_COUNT;
+	_M95M01Trx.TransactionCompletedCb= NULL;
+
+    while(ERROR== M95M01_Enqueue(&_M95M01Trx))
+    {
+		M95M01_Transaction();
+    }
+
+	while(false== _M95M01Trx.transactionCompleted)
+	{
+		M95M01_Transaction();
+	}
+
+	return SUCCESS;
 }
 
 void LOGGER_SaveContext(void)
@@ -232,8 +296,6 @@ uint8_t LOGGER_TaskState(void)
 {
 	return DEVICELOG_TaskState();
 }
-
-ErrorStatus LOGGER_Write()
 
 ErrorStatus LOGGER_Test(void)
 {

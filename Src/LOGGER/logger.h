@@ -39,6 +39,15 @@ typedef struct
 	void (*TransactionCompletedCb)(void);
 }LOGGER_Transaction_t;
 
+typedef struct
+{
+	uint8_t partition;
+	uint16_t head;
+	uint16_t elementCount;
+	uint16_t elementMax;
+	uint16_t elementSize;
+}LOGGER_SyncRte_t;
+
 typedef enum
 {
 	NONE_LoggerTLVTag= 0,
@@ -48,9 +57,9 @@ typedef enum
 	SET_TAMPER_LOG_LoggerTLVTag,
 }LOGGER_LoggerTLVTag_t;
 
-#define LOGGER_CFG_MAX_TRX_QUEUE 	3
-#define LOGGER_CFG_EEPROM_TIMEOUT	1000
-#define LOGGER_CFG_MAX_RETRY_COUNT	2
+#define LOGGER_CFG_MAX_TRX_QUEUE 		3
+#define LOGGER_CFG_EEPROM_TIMEOUT_MS	500
+#define LOGGER_CFG_MAX_RETRY_COUNT		2
 
 uint8_t LOGGER_QueueDepth(void);
 ErrorStatus LOGGER_Enqueue(LOGGER_Transaction_t *_trx);
@@ -59,6 +68,9 @@ void LOGGER_Device_StartPeriodicLog(RTC_TickType_t _tickType, uint32_t _tickSize
 void LOGGER_Device_StartTamperLog(bool _start);
 void LOGGER_App_Radio(void);
 ErrorStatus LOGGER_Test(void);
+ErrorStatus LOGGER_InitSync(LOGGER_SyncRte_t *_rte, uint8_t _partition, uint16_t _elementSize, uint16_t _elementMax);
+ErrorStatus LOGGER_WriteSync(LOGGER_SyncRte_t *_rte, void *_element);
+ErrorStatus LOGGER_ReadSync(LOGGER_SyncRte_t *_rte, uint16_t _index, uint16_t _count,  uint8_t *_buf);
 void LOGGER_SaveContext(void);
 void LOGGER_RestoreContext(void);
 void LOGGER_TLVRequest(TLV_t *_tlv);

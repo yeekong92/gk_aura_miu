@@ -97,13 +97,19 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 							cbor_stream_t *cborstream= &sCborStream;
 							uint8_t *cborbuf= aCborBuffer;
 							uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
-							uint16_t _count= _lwObj->rte.prAct.queue.elementCount;
+							uint16_t _index= _lwObj->resource[RECORD_CURR_PractResource].value.integer;
+							uint16_t _count= _lwObj->resource[RECORD_HEAD_PractResource].value.integer- _index;
+							while((_count* sizeof(PRACT_Record_t))> 512)
+							{
+								_count--;
+							}
 
 							cbor_init(&sCborStream, cborbuf, _size);
 
 							for(int i= 0; i< _count; i++)
 							{
-								PRACT_Record_t *_record = (PRACT_Record_t *) QUEUE_FIFO_Pop(&(_lwObj->rte.prAct.queue));
+								PRACT_Record_t _record[1];
+								LOGGER_ReadSync(&(_lwObj->rte.prAct.log), _index+ i, 1, _record);
 								cbor_serialize_array(cborstream, 2);
 								cbor_serialize_int(cborstream, _record->timestamp);
 								cbor_serialize_float(cborstream, _record->value);

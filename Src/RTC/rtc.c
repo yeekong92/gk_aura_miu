@@ -179,39 +179,22 @@ void RTC_DateTime_GetBCD(uint8_t *_date, uint8_t *_month, uint8_t  *_year, uint8
 	}
 }
 
-void RTC_DateTime_GetBin(uint8_t *_date, uint8_t *_month, uint8_t  *_year, uint8_t *_hour, uint8_t *_minute, uint8_t *_second)
+uint64_t RTC_DateTime_GetBCDMask(void)
 {
+	uint64_t _datetime;
+	uint8_t *_pDateTime= (uint8_t *)(&_datetime);
+
 	RTC_WaitSync();
+	_pDateTime[0]= LL_RTC_DATE_GetYear(RTC);
+	_pDateTime[1]= LL_RTC_DATE_GetMonth(RTC);
+	_pDateTime[2]= LL_RTC_DATE_GetDay(RTC);
+	_pDateTime[3]= LL_RTC_TIME_GetHour(RTC);
+	_pDateTime[4]= LL_RTC_TIME_GetMinute(RTC);
+	_pDateTime[5]= LL_RTC_TIME_GetSecond(RTC);
+	_pDateTime[6]= 0x00;
+	_pDateTime[7]= 0x00;
 
-	if(NULL!= _date)
-	{
-		*_date= UTILI_BCDToBin( LL_RTC_DATE_GetDay(RTC));
-	}
-
-	if(NULL!= _month)
-	{
-		*_month= UTILI_BCDToBin( LL_RTC_DATE_GetMonth(RTC));
-	}
-
-	if(NULL!= _year)
-	{
-		*_year= UTILI_BCDToBin( LL_RTC_DATE_GetYear(RTC));
-	}
-
-	if(NULL!= _hour)
-	{
-		*_hour= UTILI_BCDToBin( LL_RTC_TIME_GetHour(RTC));
-	}
-
-	if(NULL!= _minute)
-	{
-		*_minute= UTILI_BCDToBin( LL_RTC_TIME_GetMinute(RTC));
-	}
-
-	if(NULL!= _second)
-	{
-		*_second= UTILI_BCDToBin( LL_RTC_TIME_GetSecond(RTC));
-	}
+	return _datetime;
 }
 
 void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second)

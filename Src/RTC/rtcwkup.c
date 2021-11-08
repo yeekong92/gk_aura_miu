@@ -72,6 +72,7 @@ static void RTCWKUP_SetMs(uint32_t _periodMs)
 	LL_RTC_WAKEUP_Disable(RTC);/* Disable wake up timer to modify it */
 	while(1!= LL_RTC_IsActiveFlag_WUTW(RTC))/* Wait until it is allow to modify wake up reload value */
 	{
+		//TODO: we hang here once !!!
 	}
 	LL_RTC_WAKEUP_SetAutoReload(RTC, _period);
 	LL_RTC_WAKEUP_SetClock(RTC, LL_RTC_WAKEUPCLOCK_DIV_16);

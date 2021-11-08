@@ -9,7 +9,7 @@
 #define NBIOT_LWM2M_OBJECT_PERIODICACTIVITY_H_
 
 #include "main.h"
-#include "queue.h"
+#include "logger.h"
 #include "mask.h"
 
 #define PRACT_CFG_RECORD_RESOURCE_MAX_COUNT		64
@@ -71,17 +71,14 @@ typedef struct
 typedef struct
 {
 	bool enabled;
-	QUEUE_FIFO_t queue;
+	LOGGER_SyncRte_t log;
 	PRACT_PractState_t state;
 	PRACT_Settings_t settings;
-	MASK_DateTime_t runMask;
-	MASK_DateTime_t stopMask;
-	MASK_DateTime_t alertMask;
-	MASK_DateTime_t clearMask;
-	int64_t runTime;
-	int64_t stopTime;
-	int64_t alertTime;
-	int64_t clearTime;
+	uint64_t prevMask;
+	uint64_t runMask;
+	uint64_t stopMask;
+	uint64_t alertMask;
+	uint64_t clearMask;
 	PRACT_Record_t records[PRACT_CFG_RECORD_RESOURCE_MAX_COUNT];
 }PRACT_Rte_t;
 

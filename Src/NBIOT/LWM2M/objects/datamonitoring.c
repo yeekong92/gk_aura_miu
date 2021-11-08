@@ -120,16 +120,24 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 
 void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 {
-	int64_t _currTime= (int64_t)time(NULL);
+	uint64_t _currMask= RTC_DateTime_GetBCDMask();
 
 	if(pLwObj->written)
 	{
 		pLwObj->written= false;
 		DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.string, &(pLwObj->rte.dtMon.settings));
-		MASK_Decode(pLwObj->resource[SAMPLING_MASK_DtmonResource].value.string, &(pLwObj->rte.dtMon.samplingMask));
+		pLwObj->rte.dtMon.samplingMask= MASK_Decode(pLwObj->resource[SAMPLING_MASK_DtmonResource].value.string);
 
-		int64_t _maskTime= (int64_t)MASK_DecodeTime(pLwObj->rte.dtMon.samplingMask);
-		pLwObj->rte.dtMon.samplingTime= (_maskTime>= _currTime)? _maskTime: (int64_t)MASK_DecodeNextTime(pLwObj->rte.dtMon.samplingMask);
+		pLwObj->rte.dtMon.prevMask= 0x00;/*reset*/
+	}
+
+	if(_currMask== pLwObj->rte.dtMon.prevMask)
+	{
+		return;
+	}
+	else
+	{
+		pLwObj->rte.dtMon.prevMask= _currMask;
 	}
 
 	switch(pLwObj->rte.dtMon.state)
@@ -149,10 +157,8 @@ void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 			}
 			break;
 		case RUNNING_DtmonState:
-			if(_currTime>= pLwObj->rte.dtMon.samplingTime)
+			if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.dtMon.samplingMask)))
 			{
-				pLwObj->rte.dtMon.samplingTime= (int64_t)MASK_DecodeNextTime(pLwObj->rte.dtMon.samplingMask);
-
 				DBG_Print("Dtmon Sampled\r\n");
 				float _data= DTMON_SampleData(pLwObj);
 				float _refA= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);

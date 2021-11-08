@@ -8,15 +8,51 @@
 #include "common.h"
 #include "mask.h"
 
-void MASK_Decode(char *_stringMask, MASK_DateTime_t *_mask)
+uint64_t MASK_Decode(char *_stringMask)
 {
-	_mask->year= (uint16_t)UTILI_DecimalStringToBCD(strtok(_stringMask, "/"), 4);
-	_mask->month= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, "/"), 2);
-	_mask->date= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, " "), 2);
-	_mask->hour= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, ":"), 2);
-	_mask->minute= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, ":"), 2);
-	_mask->second= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, "."), 2);
-	_mask->milisecond= (uint16_t)UTILI_DecimalStringToBCD(strtok(NULL, ""), 3);
+	char _string[MASK_CFG_MASK_STRING_SIZE];
+	uint64_t _datetime;
+	uint8_t *_pDateTime= (uint8_t *)(&_datetime);
+
+	memcpy(_string, _stringMask, MASK_CFG_MASK_STRING_SIZE);
+	_pDateTime[0]= (uint16_t)UTILI_DecimalStringToBCD(strtok(_string, "/"), 2);
+	_pDateTime[1]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, "/"), 2);
+	_pDateTime[2]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, " "), 2);
+	_pDateTime[3]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, ":"), 2);
+	_pDateTime[4]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, ":"), 2);
+	_pDateTime[5]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, "."), 2);
+	//_pDateTime[6]= (uint16_t)UTILI_DecimalStringToBCD(strtok(NULL, ""), 3);
+	_pDateTime[6]= 0x00;
+	_pDateTime[7]= 0x00;
+
+	return _datetime;
+}
+
+bool MASK_IsMatched(uint64_t *_data, uint64_t *_mask)
+{
+	uint8_t *_pData= (uint8_t *)_data;
+	uint8_t *_pMask= (uint8_t *)_mask;
+
+	for(int i= 0; i< 8; i++)
+	{
+		if(0x0F!= (_pMask[i]& 0x0F))
+		{
+			if((_pData[i]& 0x0F)!= (_pMask[i]& 0x0F))
+			{
+				return false;
+			}
+		}
+
+		if(0xF0!= (_pMask[i]& 0xF0))
+		{
+			if((_pData[i]& 0xF0)!= (_pMask[i]& 0xF0))
+			{
+				return false;
+			}
+		}
+	}
+
+	return true;
 }
 
 bool MASK_BCDMatched(uint16_t _a, uint16_t _b, uint8_t _len)
