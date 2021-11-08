@@ -127,6 +127,7 @@ void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 		pLwObj->written= false;
 		DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.string, &(pLwObj->rte.dtMon.settings));
 		MASK_Decode(pLwObj->resource[SAMPLING_MASK_DtmonResource].value.string, &(pLwObj->rte.dtMon.samplingMask));
+
 		int64_t _maskTime= (int64_t)MASK_DecodeTime(pLwObj->rte.dtMon.samplingMask);
 		pLwObj->rte.dtMon.samplingTime= (_maskTime>= _currTime)? _maskTime: (int64_t)MASK_DecodeNextTime(pLwObj->rte.dtMon.samplingMask);
 	}

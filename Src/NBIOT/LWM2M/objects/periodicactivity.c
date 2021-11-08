@@ -69,6 +69,8 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 	pLwObj->resource[STOP_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 	pLwObj->resource[ALERT_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.alertMask;
 	pLwObj->resource[ALERT_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
+	pLwObj->resource[CLEAR_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.clearMask;
+	pLwObj->resource[CLEAR_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 
 	QUEUE_FIFO_Init(&(pLwObj->rte.prAct.queue), (uint8_t *)(pLwObj->rte.prAct.records),
 			sizeof(PRACT_Record_t), PRACT_CFG_RECORD_RESOURCE_MAX_COUNT);
@@ -76,6 +78,8 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 
 void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 {
+	int64_t _currTime= (int64_t)time(NULL);
+
 	if(true== pLwObj->written)
 	{
 		pLwObj->written= false;
@@ -83,6 +87,18 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 		MASK_Decode(pLwObj->resource[RUN_MASK_PractResource].value.string, &(pLwObj->rte.prAct.runMask));
 		MASK_Decode(pLwObj->resource[STOP_MASK_PractResource].value.string, &(pLwObj->rte.prAct.stopMask));
 		MASK_Decode(pLwObj->resource[ALERT_MASK_PractResource].value.string, &(pLwObj->rte.prAct.alertMask));
+		MASK_Decode(pLwObj->resource[CLEAR_MASK_PractResource].value.string, &(pLwObj->rte.prAct.clearMask));
+
+		int64_t _maskTime;
+
+		_maskTime= (int64_t)MASK_DecodeTime(pLwObj->rte.prAct.runMask);
+		pLwObj->rte.prAct.runTime= (_maskTime>= _currTime)? _maskTime: (int64_t)MASK_DecodeNextTime(pLwObj->rte.prAct.runMask);
+		_maskTime= (int64_t)MASK_DecodeTime(pLwObj->rte.prAct.stopMask);
+		pLwObj->rte.prAct.stopTime= (_maskTime>= _currTime)? _maskTime: (int64_t)MASK_DecodeNextTime(pLwObj->rte.prAct.stopMask);
+		_maskTime= (int64_t)MASK_DecodeTime(pLwObj->rte.prAct.alertMask);
+		pLwObj->rte.prAct.alertTime= (_maskTime>= _currTime)? _maskTime: (int64_t)MASK_DecodeNextTime(pLwObj->rte.prAct.alertMask);
+		_maskTime= (int64_t)MASK_DecodeTime(pLwObj->rte.prAct.clearMask);
+		pLwObj->rte.prAct.clearTime= (_maskTime>= _currTime)? _maskTime: (int64_t)MASK_DecodeNextTime(pLwObj->rte.prAct.clearMask);
 	}
 
 	switch(pLwObj->rte.prAct.state)
@@ -96,20 +112,22 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 		case ENABLED_PractState:
 			{
 				pLwObj->rte.prAct.state= RUNNING_PractState;
+				pLwObj->written= true;/*to update the settings and mask*/
 			}
 		case RUNNING_PractState:
 			{
-				int64_t _currTime= (int64_t)time(NULL);
-				int64_t _timeUntilRun_s= MASK_GetRemainingTime(_currTime, pLwObj->rte.prAct.runMask);
-				int64_t _timeUntilStop_s= MASK_GetRemainingTime(_currTime, pLwObj->rte.prAct.stopMask);
-				int64_t _timeUntilAlert_s= MASK_GetRemainingTime(_currTime, pLwObj->rte.prAct.alertMask);
-
-				if(0== _timeUntilRun_s)
+				if(_currTime>= pLwObj->rte.prAct.runTime)
 				{
-					if(0!= _timeUntilStop_s)
+					DBG_Print("PrAct Run\r\n");
+					pLwObj->rte.prAct.runTime= (int64_t)MASK_DecodeNextTime(pLwObj->rte.prAct.runMask);
+
+					if(_currTime>= pLwObj->rte.prAct.stopTime)/*if runTime and stopTime coincide, stopTime take precedent*/
+					{
+					}
+					else
 					{
 						/*append record*/
-						PRACT_Record_t _record= {time(NULL), PRACT_RunActivity(pLwObj)};
+						PRACT_Record_t _record= {(uint32_t) _currTime, PRACT_RunActivity(pLwObj)};
 						QUEUE_FIFO_Push(&(pLwObj->rte.prAct.queue), (void *)&_record);
 						pLwObj->resource[RECORD_HEAD_PractResource].value.integer++;
 						uint32_t _diff= pLwObj->resource[RECORD_HEAD_PractResource].value.integer- pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
@@ -120,14 +138,25 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 					}
 				}
 
-				if(0== _timeUntilStop_s)
+				if(_currTime>= pLwObj->rte.prAct.stopTime)
 				{
+					DBG_Print("PrAct Stop\r\n");
+					pLwObj->rte.prAct.stopTime= (int64_t)MASK_DecodeNextTime(pLwObj->rte.prAct.stopMask);
 					PRACT_StopActivity(pLwObj);
 				}
 
-				if(0== _timeUntilAlert_s)
+				if(_currTime>= pLwObj->rte.prAct.alertTime)
 				{
+					DBG_Print("PrAct Alert\r\n");
+					pLwObj->rte.prAct.alertTime= (int64_t)MASK_DecodeNextTime(pLwObj->rte.prAct.alertMask);
 					pLwObj->resource[STATUS_PractResource].value.integer|= 0b1;/*alert flag*/
+				}
+
+				if(_currTime>= pLwObj->rte.prAct.clearTime)
+				{
+					DBG_Print("PrAct Clear\r\n");
+					pLwObj->rte.prAct.clearTime= (int64_t)MASK_DecodeNextTime(pLwObj->rte.prAct.clearMask);
+					pLwObj->resource[STATUS_PractResource].value.integer= 0x0;/*clear status*/
 				}
 			}
 			break;
