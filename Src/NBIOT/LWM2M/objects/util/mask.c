@@ -10,18 +10,15 @@
 
 uint64_t MASK_Decode(char *_stringMask)
 {
-	char _string[MASK_CFG_MASK_STRING_SIZE];
 	uint64_t _datetime;
 	uint8_t *_pDateTime= (uint8_t *)(&_datetime);
 
-	memcpy(_string, _stringMask, MASK_CFG_MASK_STRING_SIZE);
-	_pDateTime[0]= (uint16_t)UTILI_DecimalStringToBCD(strtok(_string, "/"), 2);
-	_pDateTime[1]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, "/"), 2);
-	_pDateTime[2]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, " "), 2);
-	_pDateTime[3]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, ":"), 2);
-	_pDateTime[4]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, ":"), 2);
-	_pDateTime[5]= (uint8_t)UTILI_DecimalStringToBCD(strtok(NULL, "."), 2);
-	//_pDateTime[6]= (uint16_t)UTILI_DecimalStringToBCD(strtok(NULL, ""), 3);
+	_pDateTime[0]= (uint8_t)UTILI_DecimalStringToBCD(_stringMask+ 0, 2);
+	_pDateTime[1]= (uint8_t)UTILI_DecimalStringToBCD(_stringMask+ 2, 2);
+	_pDateTime[2]= (uint8_t)UTILI_DecimalStringToBCD(_stringMask+ 4, 2);
+	_pDateTime[3]= (uint8_t)UTILI_DecimalStringToBCD(_stringMask+ 6, 2);
+	_pDateTime[4]= (uint8_t)UTILI_DecimalStringToBCD(_stringMask+ 8, 2);
+	_pDateTime[5]= (uint8_t)UTILI_DecimalStringToBCD(_stringMask+ 10, 2);
 	_pDateTime[6]= 0x00;
 	_pDateTime[7]= 0x00;
 

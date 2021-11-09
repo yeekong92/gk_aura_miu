@@ -13,7 +13,7 @@
 #define BC66LINK_CFG_BUF_SIZE 						5000
 #define BC66LINK_CFG_MAX_TRX_QUEUE 					1
 #define BC66LINK_CFG_DFT_BAUDRATE					9600
-#define BC66LINK_CFG_LWM2M_WRITE_VALUE_MAX_LEN		1024
+#define BC66LINK_CFG_LWM2M_RESPONSE_MAX_LEN			1024
 
 typedef enum
 {
@@ -585,7 +585,7 @@ typedef struct
 	uint32_t resourceId;
 	uint32_t valueType;
 	uint32_t len;
-	uint8_t value[BC66LINK_CFG_LWM2M_WRITE_VALUE_MAX_LEN];
+	uint8_t value[BC66LINK_CFG_LWM2M_RESPONSE_MAX_LEN];
 	uint32_t index;
 	uint8_t flag;
 }BC66LINK_LWM2M_Request_t;

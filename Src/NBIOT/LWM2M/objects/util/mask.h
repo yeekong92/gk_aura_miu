@@ -8,7 +8,7 @@
 #ifndef NBIOT_LWM2M_OBJECTS_UTIL_MASK_H_
 #define NBIOT_LWM2M_OBJECTS_UTIL_MASK_H_
 
-#define MASK_CFG_MASK_STRING_SIZE			23 /*"YYYY/MM/DD HH:mm:ss.SSS"*/
+#define MASK_CFG_MASK_STRING_SIZE			13 /*"YYMMDDHHmmss\0"*/
 
 typedef struct
 {

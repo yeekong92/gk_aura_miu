@@ -51,6 +51,7 @@ static void RTCWKUP_SetMinPeriod(void)
 
 static void RTCWKUP_SetMs(uint32_t _periodMs)
 {
+	__IO uint32_t _timeout= 500;
 	uint64_t _period= ((_periodMs* 32768UL)/ (16* 1000UL))- 1;
 	if(0xFFFF< _period)
 	{
@@ -70,9 +71,10 @@ static void RTCWKUP_SetMs(uint32_t _periodMs)
 	LL_RTC_DisableWriteProtection(RTC);
 
 	LL_RTC_WAKEUP_Disable(RTC);/* Disable wake up timer to modify it */
-	while(1!= LL_RTC_IsActiveFlag_WUTW(RTC))/* Wait until it is allow to modify wake up reload value */
+	while((0U!= _timeout)&& (1!= LL_RTC_IsActiveFlag_WUTW(RTC)))/* Wait until it is allow to modify wake up reload value */
 	{
 		//TODO: we hang here once !!!
+		_timeout-= (1U== LL_SYSTICK_IsActiveCounterFlag())? 1: 0;/*every systick*/
 	}
 	LL_RTC_WAKEUP_SetAutoReload(RTC, _period);
 	LL_RTC_WAKEUP_SetClock(RTC, LL_RTC_WAKEUPCLOCK_DIV_16);

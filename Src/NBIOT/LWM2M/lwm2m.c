@@ -20,7 +20,7 @@ __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.TransactionCompletedCb= NULL,
 };
 __IO static LOGGER_Transaction_t eLoggerTrx;
-__IO static char pucValueBuffer[512];
+__IO static char pucValueBuffer[LWM2M_CFG_MAX_REQUEST_VALUE_LEN];
 __IO static LWM2M_LWM2M_Request_t eRequest;
 
 static bool bIsRegistered= false;
@@ -30,9 +30,6 @@ bool LWM2M_IsRegistered(void)
 {
 	return bIsRegistered;
 }
-
-cbor_stream_t sCborStream;
-uint8_t aCborBuffer[LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE];
 
 void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, uint16_t _valueLen)
 {
@@ -94,29 +91,31 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 					{
 						case RECORD_PractResource:
 						{
-							cbor_stream_t *cborstream= &sCborStream;
-							uint8_t *cborbuf= aCborBuffer;
-							uint16_t _size= LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE;
+							uint8_t *_pBuf= _buffer;
+							cbor_stream_t _cborstream;
+							uint8_t _cborbuf[PRACT_CFG_RECORD_CBOR_BYTE_LEN];
 							uint16_t _index= _lwObj->resource[RECORD_CURR_PractResource].value.integer;
 							uint16_t _count= _lwObj->resource[RECORD_HEAD_PractResource].value.integer- _index;
-							while((_count* sizeof(PRACT_Record_t))> 512)
+							while((_count* PRACT_CFG_RECORD_CBOR_BYTE_LEN)> (BC66LINK_CFG_LWM2M_RESPONSE_MAX_LEN/ 2/*div by to since need to convert to hexstring*/))
 							{
 								_count--;
 							}
 
-							cbor_init(&sCborStream, cborbuf, _size);
-
+							*_len= 0;
 							for(int i= 0; i< _count; i++)
 							{
 								PRACT_Record_t _record[1];
 								LOGGER_ReadSync(&(_lwObj->rte.prAct.log), _index+ i, 1, _record);
-								cbor_serialize_array(cborstream, 2);
-								cbor_serialize_int(cborstream, _record->timestamp);
-								cbor_serialize_float(cborstream, _record->value);
-							}
 
-							UTILI_BytesToHexString(aCborBuffer, cborstream->pos+ 1/*we set offset zero to 0x02*/, _buffer);
-							*_len=  cborstream->pos+ 1;
+								cbor_init(&_cborstream, _cborbuf, PRACT_CFG_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
+								cbor_serialize_array(&_cborstream, 2);
+								cbor_serialize_int(&_cborstream, _record->timestamp);
+								cbor_serialize_float(&_cborstream, _record->value);
+
+								UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
+								_pBuf+= (_cborstream.pos* 2);
+								*_len+= _cborstream.pos;
+							}
 							break;
 						}
 					}
