@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-#define BC66LINK_CFG_BUF_SIZE 						5000
+#define BC66LINK_CFG_TX_BUF_SIZE 					(1024/*exaggerated size*/+ 1024/*lwm2m max response*/)
 #define BC66LINK_CFG_MAX_TRX_QUEUE 					1
 #define BC66LINK_CFG_DFT_BAUDRATE					9600
 #define BC66LINK_CFG_LWM2M_RESPONSE_MAX_LEN			1024

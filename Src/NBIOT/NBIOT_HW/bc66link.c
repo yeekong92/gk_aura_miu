@@ -52,7 +52,7 @@ static BC66LINK_Transaction_t	*eTrxQueue[BC66LINK_CFG_MAX_TRX_QUEUE];
 static BC66LINK_Transaction_t	*eCurrentTrx= &eNoTrx;
 static uint8_t 					ucTrxQueueDepth= 0;
 static uint8_t 					ucTrxDequeueIndex= 0;
-__IO char pucBuffer[BC66LINK_CFG_BUF_SIZE];
+__IO char pucTxBuffer[BC66LINK_CFG_TX_BUF_SIZE];
 BC66LINK_t sBC66Link={
 							.enable= true,
 					};
@@ -487,8 +487,8 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_SET_APN:
-			sprintf((char *)pucBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.nbiot.apn);/*set APN*/
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			sprintf((char *)pucTxBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.nbiot.apn);/*set APN*/
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			sBC66Link.state= BC66LINK_STATE_SET_BAND_LIST;
 			break;
 
@@ -554,11 +554,11 @@ void BC66LINK_Task(void)
 			}
 			else
 			{
-				sprintf((char *)pucBuffer, "AT+CPSMS=1,,,\""BYTE_TO_BINARY_PATTERN"\",\""BYTE_TO_BINARY_PATTERN"\"\r\n",
+				sprintf((char *)pucTxBuffer, "AT+CPSMS=1,,,\""BYTE_TO_BINARY_PATTERN"\",\""BYTE_TO_BINARY_PATTERN"\"\r\n",
 						BYTE_TO_BINARY(BC66UTIL_SecondsToGPRSTimer3(config.nbiot.periodicTau)),
 						BYTE_TO_BINARY(BC66UTIL_SecondsToGPRSTimer2(config.nbiot.activeTime)));
 
-				BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			}
 			sBC66Link.state= BC66LINK_STATE_SET_PAGING_EDRX;
 			break;
@@ -571,11 +571,11 @@ void BC66LINK_Task(void)
 			}
 			else
 			{
-				sprintf((char *)pucBuffer, "AT+CEDRXS=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
+				sprintf((char *)pucTxBuffer, "AT+CEDRXS=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
 						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)),
 						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToEDrx(config.nbiot.edrx)));
 
-				BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			}
 			sBC66Link.state= BC66LINK_STATE_SET_SLEEP_MODE;
 			break;
@@ -784,8 +784,8 @@ void BC66LINK_Task(void)
 				uint8_t _tempBuf2[3];
 				UTILI_BytesToHexString((uint8_t*)&(sBC66Link.testMode.channel), 4, _tempBuf1);
 				UTILI_BytesToHexString((uint8_t*)&(sBC66Link.testMode.dBm), 1, _tempBuf2);
-				sprintf((char *)pucBuffer, "AT*MCAL=\"NRF\",0,21,8,\"L%s000000%s\"\r\n", _tempBuf1, _tempBuf2);/*open single tone power*/
-				BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+				sprintf((char *)pucTxBuffer, "AT*MCAL=\"NRF\",0,21,8,\"L%s000000%s\"\r\n", _tempBuf1, _tempBuf2);/*open single tone power*/
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 				sBC66Link.testMode.currChannel= sBC66Link.testMode.channel;
 				sBC66Link.testMode.currDBm= sBC66Link.testMode.dBm;
 				sBC66Link.state= BC66LINK_STATE_CHECK_TEST_MODE;
@@ -964,7 +964,7 @@ void BC66LINK_COAP_Create(void *_param)
 		case 1:
 			if(BC66LINK_COAP_ENCRYPTION_PSK== _trx->coap.Create.mode)
 			{
-				sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucTxBuffer, "AT"
 						"+QCOAPCREATE="
 						"%d,"/*localport*/
 						"%d,"/*mode*/
@@ -979,7 +979,7 @@ void BC66LINK_COAP_Create(void *_param)
 			}
 			else
 			{
-				sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucTxBuffer, "AT"
 						"+QCOAPCREATE="
 						"%d,"/*localport*/
 						"%d"/*mode*/
@@ -989,7 +989,7 @@ void BC66LINK_COAP_Create(void *_param)
 						);
 			}
 
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1032,12 +1032,12 @@ void BC66LINK_COAP_Delete(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucTxBuffer, "AT"
 					"+QCOAPDEL"
 					"\r\n"
 					);
 
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1080,7 +1080,7 @@ void BC66LINK_COAP_AddResource(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucTxBuffer, "AT"
 					"+QCOAPADDRES="
 					"%d,"/*length*/
 					"%s,"/*resource*/
@@ -1089,7 +1089,7 @@ void BC66LINK_COAP_AddResource(void *_param)
 					_trx->coap.AddResource.resourceName
 					);
 
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1134,7 +1134,7 @@ void BC66LINK_COAP_ConfigHead(void *_param)
 		case 1:
 			if((2== _trx->coap.ConfigHead.mode)|| (5== _trx->coap.ConfigHead.mode))
 			{
-				sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucTxBuffer, "AT"
 						"+QCOAPHEAD=="
 						"%d,"/*mode*/
 						"%d,"/*msgid*/
@@ -1149,7 +1149,7 @@ void BC66LINK_COAP_ConfigHead(void *_param)
 			}
 			else
 			{
-				sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucTxBuffer, "AT"
 						"+QCOAPHEAD=="
 						"%d,"/*mode*/
 						"%d,"/*msgid*/
@@ -1161,7 +1161,7 @@ void BC66LINK_COAP_ConfigHead(void *_param)
 						);
 			}
 
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1204,20 +1204,20 @@ void BC66LINK_COAP_ConfigOption(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucTxBuffer, "AT"
 					"+QCOAPOPTION="
 					"%d",
 					_trx->coap.ConfigOption.optCount
 					);
-			uint32_t _strLen= strlen((char *)pucBuffer);
+			uint32_t _strLen= strlen((char *)pucTxBuffer);
 			for(int i= 0; i< _trx->coap.ConfigOption.optCount; i++)
 			{
-				sprintf((char *)(pucBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
-				_strLen= strlen((char *)pucBuffer);
+				sprintf((char *)(pucTxBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
+				_strLen= strlen((char *)pucTxBuffer);
 			}
-			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
 
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1260,7 +1260,7 @@ void BC66LINK_COAP_Send(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucTxBuffer, "AT"
 					"+QCOAPSEND="
 					"%d,"/*type*/
 					"%d,"/*method/rspCode*/
@@ -1273,7 +1273,7 @@ void BC66LINK_COAP_Send(void *_param)
 					_trx->coap.Send.port,
 					_trx->coap.Send.length
 					);
-			uint32_t _strLen= strlen((char *)pucBuffer);
+			uint32_t _strLen= strlen((char *)pucTxBuffer);
 			if(0== _trx->coap.Send.length)
 			{
 				_strLen--;/*remove the last ','*/
@@ -1282,15 +1282,15 @@ void BC66LINK_COAP_Send(void *_param)
 			{
 				for(int i= 0; i< _trx->coap.Send.length; i++)
 				{
-					sprintf((char *)(pucBuffer+ _strLen), "%02X", _trx->coap.Send.data[i]);
+					sprintf((char *)(pucTxBuffer+ _strLen), "%02X", _trx->coap.Send.data[i]);
 					_strLen+= 2;
 				}
 			}
-			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
 
 			sBC66Link.urc.QCOAPSEND= 0xFF;
 			sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1382,7 +1382,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			break;
 
 		case 2:
-			sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucTxBuffer, "AT"
 					"+QCOAPOPTION="
 					"%d,"
 					"%d,"
@@ -1392,7 +1392,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 					11,/*ConfigOption.optName= 11 as uri*/
 					_trx->coap.GKPost.uri);
 
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 3;
 			break;
 
@@ -1414,7 +1414,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 		{
 			totalLen= 30+ 2+ (4* 2)+ ((_trx->coap.GKPost.length+ 2)* 2)+ 2+ 2+ 2;
 			totalLen/= 2;
-			sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucTxBuffer, "AT"
 					"+QCOAPSEND="
 					"%d,"/*type*/
 					"%d,"/*method/rspCode*/
@@ -1427,18 +1427,18 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 					_trx->coap.GKPost.port,
 					totalLen//_trx->coap.GKPost.length
 					);
-			uint32_t _strLen= strlen((char *)pucBuffer);
+			uint32_t _strLen= strlen((char *)pucTxBuffer);
     		int j = _strLen;
 
     		/*append imei*/
 			for(int i= 0; i< 15; i++, j+=2)
 			{
-				sprintf((char *)(pucBuffer+ j), "%02X", _trx->coap.GKPost.imei[i]);
+				sprintf((char *)(pucTxBuffer+ j), "%02X", _trx->coap.GKPost.imei[i]);
 			}
 			_strLen+= 30;
 
 			/*append packet type*/
-			sprintf((char *)(pucBuffer+ j), "%02X", _trx->coap.GKPost.packetType);
+			sprintf((char *)(pucTxBuffer+ j), "%02X", _trx->coap.GKPost.packetType);
 			j+=2;
 			_strLen+= 2;
 
@@ -1453,11 +1453,11 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			_checksum= UTILI_GetChecksum(_checksum, (uint8_t*)(&encIVCounter), 4);
 			for(int i= 0; i< 4; i++, j+=2)
 			{
-				sprintf((char *)(pucBuffer+ j), "%02X", ((uint8_t*)(&encIVCounter))[i]);
+				sprintf((char *)(pucTxBuffer+ j), "%02X", ((uint8_t*)(&encIVCounter))[i]);
 			}
 			_strLen+= (4* 2);
 
-			uint8_t *_tempEncBuf= (uint8_t *)(pucBuffer+ j+ 2/*encCrc size*/+ _trx->coap.GKPost.length);/*temporary using last half of buffer(will be overwritten shortly with hex string)*/
+			uint8_t *_tempEncBuf= (uint8_t *)(pucTxBuffer+ j+ 2/*encCrc size*/+ _trx->coap.GKPost.length);/*temporary using last half of buffer(will be overwritten shortly with hex string)*/
 			memcpy(_tempEncBuf, _trx->coap.GKPost.data, _trx->coap.GKPost.length);
 			uint16_t _encCRC= UTILI_GetChecksum(0x00, _trx->coap.GKPost.data, _trx->coap.GKPost.length);/*append crc before encrypt to check after decrypt*/
 			_tempEncBuf[_trx->coap.GKPost.length]= (uint8_t)(_encCRC>> 8);
@@ -1467,29 +1467,29 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 			_checksum= UTILI_GetChecksum(_checksum, _tempEncBuf, _trx->coap.GKPost.length+ 2);/*packet checksum*/
 			for(int i= 0; i< _trx->coap.GKPost.length+ 2; i++, j+=2)
 			{
-				sprintf((char *)(pucBuffer+ j), "%02X", _tempEncBuf[i]);
+				sprintf((char *)(pucTxBuffer+ j), "%02X", _tempEncBuf[i]);
 			}
 			_strLen+= ((_trx->coap.GKPost.length+ 2)* 2);
 
 			/*append packet counter*/
 			packetCounter++;
 			_checksum= UTILI_GetChecksum(_checksum, &packetCounter, 1);
-			sprintf((char *)(pucBuffer+ j), "%02X", packetCounter);j+= 2;
+			sprintf((char *)(pucTxBuffer+ j), "%02X", packetCounter);j+= 2;
 			_strLen+= 2;
 			/*end append packet counter*/
 
 			/*append checksum*/
-			sprintf((char *)(pucBuffer+ j), "%02X", (uint8_t)(_checksum>> 8));j+= 2;
+			sprintf((char *)(pucTxBuffer+ j), "%02X", (uint8_t)(_checksum>> 8));j+= 2;
 			_strLen+= 2;
-			sprintf((char *)(pucBuffer+ j), "%02X", (uint8_t)(_checksum));j+= 2;
+			sprintf((char *)(pucTxBuffer+ j), "%02X", (uint8_t)(_checksum));j+= 2;
 			_strLen+= 2;
 
 			/*append new line*/
-			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
 
 			sBC66Link.urc.QCOAPSEND= 0xFF;
 			sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 5;
 		}
 		break;
@@ -1653,7 +1653,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 		case 6:
 			if(BC66LINK_LWM2M_SECURITY_MODE_PSK== _trx->lwm2m.Register.securityMode)
 			{
-				sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucTxBuffer, "AT"
 						"+QLWCONFIG=%d,"/*enableBootstrap*/
 						"\"%s\",\"%d\","/*serverIP, port*/
 						"\"%s\","		/*endpointName*/
@@ -1673,7 +1673,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 			}
 			else
 			{
-				sprintf((char *)pucBuffer, "AT"
+				sprintf((char *)pucTxBuffer, "AT"
 						"+QLWCONFIG=%d,"/*enableBootstrap*/
 						"\"%s\",\"%d\","/*serverIP, port*/
 						"\"%s\","		/*endpointName*/
@@ -1688,7 +1688,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 						);
 			}
 
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 7;
 		break;
 
@@ -1756,7 +1756,7 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT"
+			sprintf((char *)pucTxBuffer, "AT"
 					"+QLWADDOBJ=%d,"/*objectId*/
 					"%d,"			/*instanceId*/
 					"%d",			/*noOfResource*/
@@ -1764,15 +1764,15 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 					_trx->lwm2m.AddObject.instanceId,
 					_trx->lwm2m.AddObject.noOfResource
 					);
-			uint32_t _strLen= strlen((char *)pucBuffer);
+			uint32_t _strLen= strlen((char *)pucTxBuffer);
 			for(int i= 0; i<_trx->lwm2m.AddObject.noOfResource; i++)
 			{
-				sprintf((char *)(pucBuffer+ _strLen), ",%d", _trx->lwm2m.AddObject.resourceId[i]);
-				_strLen= strlen((char *)pucBuffer);
+				sprintf((char *)(pucTxBuffer+ _strLen), ",%d", _trx->lwm2m.AddObject.resourceId[i]);
+				_strLen= strlen((char *)pucTxBuffer);
 			}
-			sprintf((char *)(pucBuffer+ _strLen), "\r\n");
+			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
 
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1835,7 +1835,7 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT+QLWWRRSP="
+			sprintf((char *)pucTxBuffer, "AT+QLWWRRSP="
 					"%d,"/*messageId*/
 					"%d,"			/*result*/
 					"\r\n",
@@ -1844,7 +1844,7 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 					);
 
 			sBC66Link.urc.QLWWRRSP= 0xFF;
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1888,7 +1888,7 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT+QLWRDRSP="
+			sprintf((char *)pucTxBuffer, "AT+QLWRDRSP="
 					"%d,"/*messageId*/
 					"%d,"			/*result*/
 					"%d,"			/*objectId*/
@@ -1911,7 +1911,7 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 					);
 
 			sBC66Link.urc.QLWRDRSP= 0xFF;
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -1964,7 +1964,7 @@ void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT+QLWEXERSP="
+			sprintf((char *)pucTxBuffer, "AT+QLWEXERSP="
 					"%d,"/*messageId*/
 					"%d,"/*result*/
 					"\r\n",
@@ -1973,7 +1973,7 @@ void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 					);
 
 			sBC66Link.urc.QLWEXERSP= 0xFF;
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -2017,7 +2017,7 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT+QLWOBSRSP="
+			sprintf((char *)pucTxBuffer, "AT+QLWOBSRSP="
 					"%d,"/*messageId*/
 					"%d,"			/*result*/
 					"%d,"			/*objectId*/
@@ -2040,7 +2040,7 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 					);
 
 			sBC66Link.urc.QLWOBSRSP= 0xFF;
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
@@ -2093,7 +2093,7 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout);
 
 		case 1:
-			sprintf((char *)pucBuffer, "AT+QLWNOTIFY="
+			sprintf((char *)pucTxBuffer, "AT+QLWNOTIFY="
 					"%d,"			/*objectId*/
 					"%d,"			/*instanceId*/
 					"%d,"			/*resourceId*/
@@ -2116,7 +2116,7 @@ void BC66LINK_LWM2M_Notify(void *_param)
 					);
 
 			sBC66Link.urc.QLWNOTIFY= 0xFF;
-			BC66PHY_TxRxJob(pucBuffer, 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
