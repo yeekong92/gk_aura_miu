@@ -312,6 +312,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				else if(0== strcmp(_token, "write"))
 				{
 					BC66LINK_LWM2M_Request_t _request;
+					char *_hexString;
 
 					_sBC66Link->urc.QLWURC.write= true;
 					_request.messageId= atoi(strtok(NULL, ","));
@@ -320,8 +321,9 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_request.resourceId= atoi(strtok(NULL, ","));
 					_request.valueType= atoi(strtok(NULL, ","));
 					_request.len= atoi(strtok(NULL, ","));
-					memset(_request.value, 0, 8);/*since bc66 doesn't reply fixed string, we just clear to default the values at 0*/
-					UTILI_HexStringToBytes(_request.value, strtok(NULL, ","), _request.len);/*return hex bytes regardless valueType.*/
+					_hexString= strtok(NULL, ",");
+					_request.value= (uint8_t *)_hexString;/*can use back same buffer because the final size is reduced by have*/
+					UTILI_HexStringToBytes(_request.value, _hexString, _request.len);/*return hex bytes regardless valueType.*/
 
 					if(NULL!= _sBC66Link->lwm2mCallback.WriteRequest)
 					{

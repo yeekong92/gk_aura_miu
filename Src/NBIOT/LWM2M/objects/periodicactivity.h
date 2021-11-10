@@ -76,8 +76,9 @@ typedef struct
 	PRACT_PractState_t state;
 	PRACT_Settings_t settings;
 	int64_t prevTime;
-	int64_t nextRun_t;
-	int64_t clear_t;
+	int64_t startTime;/*this is use as reference when we are adjusting new Periodic Interval*/
+	int64_t nextRunTime;
+	int64_t clearTime;
 	uint64_t startMask;
 	uint64_t stopMask;
 	uint64_t alertMask;

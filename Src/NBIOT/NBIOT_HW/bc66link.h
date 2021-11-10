@@ -585,7 +585,7 @@ typedef struct
 	uint32_t resourceId;
 	uint32_t valueType;
 	uint32_t len;
-	uint8_t value[BC66LINK_CFG_LWM2M_RESPONSE_MAX_LEN];
+	uint8_t *value;
 	uint32_t index;
 	uint8_t flag;
 }BC66LINK_LWM2M_Request_t;

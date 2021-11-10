@@ -91,12 +91,12 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 					{
 						case RECORD_PractResource:
 						{
-							uint8_t *_pBuf= _buffer;
+							char *_pBuf= _buffer;
 							cbor_stream_t _cborstream;
 							uint8_t _cborbuf[PRACT_CFG_RECORD_CBOR_BYTE_LEN];
 							uint16_t _index= _lwObj->resource[RECORD_CURR_PractResource].value.integer;
 							uint16_t _count= _lwObj->resource[RECORD_HEAD_PractResource].value.integer- _index;
-							while((_count* PRACT_CFG_RECORD_CBOR_BYTE_LEN)> (BC66LINK_CFG_LWM2M_RESPONSE_MAX_LEN/ 2/*div by to since need to convert to hexstring*/))
+							while((_count* PRACT_CFG_RECORD_CBOR_BYTE_LEN)> (LWM2M_CFG_MAX_REQUEST_VALUE_LEN/ 2/*div by to since need to convert to hexstring*/))
 							{
 								_count--;
 							}
