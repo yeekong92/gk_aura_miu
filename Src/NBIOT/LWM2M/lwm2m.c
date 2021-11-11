@@ -116,6 +116,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 								_pBuf+= (_cborstream.pos* 2);
 								*_len+= _cborstream.pos;
 							}
+							_lwObj->resource[RECORD_CURR_PractResource].value.integer+= _count;
 							break;
 						}
 					}
@@ -132,6 +133,9 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 							*_len=  _lwObj->resource[_resourceNo].valueLen;
 							break;
 					}
+					break;
+
+				default:
 					break;
 			}
 			break;

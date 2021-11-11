@@ -56,7 +56,7 @@ void PRACT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	PRACT_DecodeSettings(pLwObj->resource[SETTINGS_PractResource].value.string, &(pLwObj->rte.prAct.settings));
 	pLwObj->rte.prAct.startMask= MASK_Decode(pLwObj->resource[START_MASK_PractResource].value.string);
 	pLwObj->rte.prAct.stopMask= MASK_Decode(pLwObj->resource[STOP_MASK_PractResource].value.string);
-	pLwObj->rte.prAct.alertMask= MASK_Decode(pLwObj->resource[ALERT_MASK_PractResource].value.string);
+	pLwObj->rte.prAct.dispatchMask= MASK_Decode(pLwObj->resource[DISPATCH_MASK_PractResource].value.string);
 
 	if(STOPPED_PractState< pLwObj->rte.prAct.state)
 	{
@@ -71,9 +71,13 @@ void PRACT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	}
 }
 
-void PRACT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
+void PRACT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
 {
-	if(true== pLwObj->resource[_resourceNo].observe)
+	if((false== _force) && (false== pLwObj->resource[_resourceNo].observe))
+	{
+		return;
+	}
+	else
 	{
 		pLwObj->resource[_resourceNo].notify= true;
 	}
@@ -95,8 +99,8 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 	pLwObj->resource[START_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 	pLwObj->resource[STOP_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.stopMask;
 	pLwObj->resource[STOP_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
-	pLwObj->resource[ALERT_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.alertMask;
-	pLwObj->resource[ALERT_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
+	pLwObj->resource[DISPATCH_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.alertMask;
+	pLwObj->resource[DISPATCH_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 
 	PRACT_RefreshResources(pLwObj);
 }
@@ -140,19 +144,19 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 				PRACT_Record_t _record= {(uint32_t) time(NULL), PRACT_RunActivity(pLwObj)};
 				LOGGER_WriteSync(&(pLwObj->rte.prAct.log), (void *)&_record);
 				pLwObj->resource[RECORD_HEAD_PractResource].value.integer++;
-				PRACT_NotifyResource(pLwObj, RECORD_PractResource);
-				PRACT_NotifyResource(pLwObj, RECORD_HEAD_PractResource);
+				PRACT_NotifyResource(pLwObj, RECORD_PractResource, false);
+				PRACT_NotifyResource(pLwObj, RECORD_HEAD_PractResource, false);
 
 				uint32_t _diff= pLwObj->resource[RECORD_HEAD_PractResource].value.integer- pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
 				if(PRACT_CFG_RECORD_RESOURCE_MAX_COUNT< _diff)
 				{
 					pLwObj->resource[RECORD_TAIL_PractResource].value.integer++;
-					PRACT_NotifyResource(pLwObj, RECORD_TAIL_PractResource);
+					PRACT_NotifyResource(pLwObj, RECORD_TAIL_PractResource, false);
 
 					if(pLwObj->resource[RECORD_CURR_PractResource].value.integer< pLwObj->resource[RECORD_TAIL_PractResource].value.integer)
 					{
 						pLwObj->resource[RECORD_CURR_PractResource].value.integer= pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
-						PRACT_NotifyResource(pLwObj, RECORD_CURR_PractResource);
+						PRACT_NotifyResource(pLwObj, RECORD_CURR_PractResource, false);
 					}
 				}
 			}
@@ -164,22 +168,10 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 				pLwObj->rte.prAct.state= STOPPED_PractState;
 			}
 
-			if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.prAct.alertMask)))
+			if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.prAct.dispatchMask)))
 			{
-				DBG_Print("PrAct Alert. \r\n");
-				pLwObj->resource[STATUS_PractResource].value.integer|= 0b1;/*raise alert flag*/
-				PRACT_NotifyResource(pLwObj, STATUS_PractResource);
-
-				pLwObj->rte.prAct.clearTime= _currTime+ pLwObj->resource[STATUS_PERIOD_PractResource].value.integer;
-			}
-
-			if(_currTime>= pLwObj->rte.prAct.clearTime)
-			{
-				DBG_Print("PrAct Clear. \r\n");
-				pLwObj->resource[STATUS_PractResource].value.integer&= (~(0b1));/*clear alert flag*/
-				PRACT_NotifyResource(pLwObj, STATUS_PractResource);
-
-				pLwObj->rte.prAct.clearTime= 0x7FFFFFFFFFFFFFFF;
+				DBG_Print("PrAct Dispatch. \r\n");
+				PRACT_NotifyResource(pLwObj, RECORD_CURR_PractResource, true);/*force notify Record resource*/
 			}
 			break;
 
