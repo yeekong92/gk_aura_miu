@@ -160,7 +160,6 @@ Config_t config= {
 						{.attr= {RECORD_CURR_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_PractResource, READ_ResourceOperation, OPAQUE_ResourceType}, .observe= false, .notify= false},
 				},
-				.notify= 0,
 				.rte.prAct.log.partition= M95M01_PARTITION_DEVICELOG,
 				.rte.prAct.log.head= 0,
 				.rte.prAct.log.elementCount= 0,
@@ -183,7 +182,7 @@ Config_t config= {
 						{{SETTINGS_DtmonResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
 						{{DATA_DtmonResource, READ_ResourceOperation, OPAQUE_ResourceType}, .observe= false, .notify= false},
 						{{SAMPLING_START_MASK_DtmonResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
-						{{SAMPLING_INTERVAL_DtmonResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
+						{{SAMPLING_INTERVAL_DtmonResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 10},
 						{{SAMPLING_STOP_MASK_DtmonResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
 						{{REFERENCE_A_DtmonResource, READWRITE_ResourceOperation, OPAQUE_ResourceType}, .observe= false, .notify= false},
 						{{COMPARISON_A_DtmonResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
@@ -193,10 +192,9 @@ Config_t config= {
 						{{COMPARISON_C_DtmonResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 						{{STATUS_DtmonResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 				},
-				.notify= 0,
 				.placeHolder.dtMon.settings= DTMON_CFG_SETTINGS_RESOURCE_DEFAULT,
-				.placeHolder.dtMon.samplingStartMask= DTMON_CFG_MASK_RESOURCE_DEFAULT,
-				.placeHolder.dtMon.samplingStopMask= DTMON_CFG_MASK_RESOURCE_DEFAULT,
+				.placeHolder.dtMon.samplingStartMask= DTMON_CFG_START_MASK_RESOURCE_DEFAULT,
+				.placeHolder.dtMon.samplingStopMask= DTMON_CFG_STOP_MASK_RESOURCE_DEFAULT,
 				.placeHolder.dtMon.referenceA= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
 				.placeHolder.dtMon.referenceB= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
 				.placeHolder.dtMon.referenceC= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
@@ -598,7 +596,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.lwm2m.enabled= true;
 	_cfg->nbiot.lwm2m.enableBootstrap= false;
 	_cfg->nbiot.lwm2m.serverPort= 5683;/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
-	_cfg->nbiot.lwm2m.lifetime= 60;
+	_cfg->nbiot.lwm2m.lifetime= 120;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 
 	/*config to help stranger on quectel forum*/

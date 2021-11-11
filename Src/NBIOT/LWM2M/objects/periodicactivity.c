@@ -71,6 +71,14 @@ void PRACT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	}
 }
 
+void PRACT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
+{
+	if(true== pLwObj->resource[_resourceNo].observe)
+	{
+		pLwObj->resource[_resourceNo].notify= true;
+	}
+}
+
 void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 {
 	int i= pLwObj->instance;
@@ -132,10 +140,20 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 				PRACT_Record_t _record= {(uint32_t) time(NULL), PRACT_RunActivity(pLwObj)};
 				LOGGER_WriteSync(&(pLwObj->rte.prAct.log), (void *)&_record);
 				pLwObj->resource[RECORD_HEAD_PractResource].value.integer++;
+				PRACT_NotifyResource(pLwObj, RECORD_PractResource);
+				PRACT_NotifyResource(pLwObj, RECORD_HEAD_PractResource);
+
 				uint32_t _diff= pLwObj->resource[RECORD_HEAD_PractResource].value.integer- pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
 				if(PRACT_CFG_RECORD_RESOURCE_MAX_COUNT< _diff)
 				{
 					pLwObj->resource[RECORD_TAIL_PractResource].value.integer++;
+					PRACT_NotifyResource(pLwObj, RECORD_TAIL_PractResource);
+
+					if(pLwObj->resource[RECORD_CURR_PractResource].value.integer< pLwObj->resource[RECORD_TAIL_PractResource].value.integer)
+					{
+						pLwObj->resource[RECORD_CURR_PractResource].value.integer= pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
+						PRACT_NotifyResource(pLwObj, RECORD_CURR_PractResource);
+					}
 				}
 			}
 
@@ -150,6 +168,8 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 			{
 				DBG_Print("PrAct Alert. \r\n");
 				pLwObj->resource[STATUS_PractResource].value.integer|= 0b1;/*raise alert flag*/
+				PRACT_NotifyResource(pLwObj, STATUS_PractResource);
+
 				pLwObj->rte.prAct.clearTime= _currTime+ pLwObj->resource[STATUS_PERIOD_PractResource].value.integer;
 			}
 
@@ -157,6 +177,8 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 			{
 				DBG_Print("PrAct Clear. \r\n");
 				pLwObj->resource[STATUS_PractResource].value.integer&= (~(0b1));/*clear alert flag*/
+				PRACT_NotifyResource(pLwObj, STATUS_PractResource);
+
 				pLwObj->rte.prAct.clearTime= 0x7FFFFFFFFFFFFFFF;
 			}
 			break;

@@ -8,6 +8,14 @@
 #include <bc66util.h>
 #include "common.h"
 
+uint32_t BC66UTIL_EncodeLwM2MLifetime(uint32_t _lifetime_s)
+{
+	if(_lifetime_s<= 30)
+	{
+		//return
+	}
+}
+
 void BC66UTIL_EncodeCPSMS(uint8_t pucNbiotBuffer[], RTC_TickType_t _tickType, uint32_t _transmissionTick, uint16_t _activeTime/*seconds*/)
 {
 	uint8_t //_periodicRAU= 0,/*coded as GPRS Timer 3 value*/

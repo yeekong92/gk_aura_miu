@@ -442,6 +442,8 @@ void LWM2M_ProcessNotify(void)
 		{
 			if(true== config.nbiot.lwm2m.lwObj[_i].resource[_j].notify)
 			{
+				config.nbiot.lwm2m.lwObj[_i].resource[_j].notify= false;
+
 				eBc66Trx.lwm2mType= BC66LINK_LWM2M_NOTIFY;
 				eBc66Trx.lwm2m.Notify.objectId= config.nbiot.lwm2m.lwObj[_i].id;
 				eBc66Trx.lwm2m.Notify.instanceId= config.nbiot.lwm2m.lwObj[_i].instance;
@@ -452,12 +454,7 @@ void LWM2M_ProcessNotify(void)
 				eBc66Trx.lwm2m.Notify.ack= 1;
 				eBc66Trx.lwm2m.Notify.raiFlag= 1;
 
-
-				if(eRequest.resourceIds[eRequest.resourceIndex]== config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.id)
-				{
-					eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_LWM2M_Value_Type_t)config.nbiot.lwm2m.lwObj[_i].resource[_j].attr.type;
-					LWM2M_FillValues(&config.nbiot.lwm2m.lwObj[_i], _j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.Notify.len));
-				}
+				LWM2M_FillValues(&config.nbiot.lwm2m.lwObj[_i], _j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.Notify.len));
 
 				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
 				{

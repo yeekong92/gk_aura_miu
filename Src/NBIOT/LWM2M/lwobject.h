@@ -107,7 +107,6 @@ typedef struct
 	uint8_t instance;
 	uint8_t resourceCount;
 	LWOBJ_Resource_t resource[LWOBJ_CFG_MAX_RESOURCE_COUNT];
-	bool notify;/*this serves as global notify, meaning if this is set, all resource will be notified*/
 	bool written;/*this to flag when there is a resource written*/
 
 	union
