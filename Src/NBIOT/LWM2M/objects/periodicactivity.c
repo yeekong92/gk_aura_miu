@@ -99,7 +99,7 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 	pLwObj->resource[START_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 	pLwObj->resource[STOP_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.stopMask;
 	pLwObj->resource[STOP_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
-	pLwObj->resource[DISPATCH_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.alertMask;
+	pLwObj->resource[DISPATCH_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.dispatchMask;
 	pLwObj->resource[DISPATCH_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 
 	PRACT_RefreshResources(pLwObj);
