@@ -119,7 +119,7 @@ uint64_t RTC_GetTick_100us(void)
 	return _timestamp;
 }
 
-uint64_t RTC_GetTick_Milisecond(void)
+uint64_t RTC_GetTick_ms(void)
 {
 	return RTC_GetTick_100us()/ 10UL;
 }
@@ -219,6 +219,8 @@ void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 /*refrenece: https://stackoverflow.com/questions/55297839/problem-with-time-function-in-embedded-application-with-c*/
 time_t time(time_t *_timep)
 {
+	return SYSCLK_GetTimestamp_s();
+
 	UTILI_WaitRTCSync();/*wait for sync*/
 
 	uint32_t _sec= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC));

@@ -23,7 +23,7 @@
 int main(void)
 {
 	/*for debug*/
-	config.system.rteStopModeDisabled= true;
+	config.system.rteStopModeDisabled= false;
 	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	/*end for debug*/
 
@@ -56,6 +56,7 @@ int main(void)
 	DBG_Print("Running main at partition %d.\r\n", config.system.flash.partition);
 	DBG_Print("Fw Vers: %s.\r\n", config.system.fwVersion);
 	DBG_Print("SysTick_Handler at  %d, count: %d \r\n", (uint32_t)&SysTick_Handler, HAL_GetTick());
+
 	while( 3)
 	{
 		DBG_Task();
@@ -66,7 +67,7 @@ int main(void)
 		LOGGER_Task();
 		NBIOT_Task();
 		MSG_Task();
-		DIAG_Task();
+		//DIAG_Task();
 		SYS_Task();
 	}
 }

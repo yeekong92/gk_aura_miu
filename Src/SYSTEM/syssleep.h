@@ -1,0 +1,26 @@
+/*
+ * syssleep.h
+ *
+ *  Created on: 2 Feb 2021
+ *      Author: muhammad.ahmad@georgekent.net
+ */
+
+#ifndef SYSTEM_SYSSLEEP_H_
+#define SYSTEM_SYSSLEEP_H_
+
+#include "main.h"
+#include "sys.h"
+
+#define SYSSLEEP_CFG_MIN_PERIOD				10
+#define SYSSLEEP_CFG_DEFAULT_NEXT_REQUEST	0x10000
+
+uint64_t SYSSLEEP_GetCurrRequest(void);
+uint64_t SYSSLEEP_GetNextRequest(void);
+void SYSSLEEP_Init(void);
+bool SYSSLEEP_IsAwake(SYS_TaskId_t _taskId);
+void SYSSLEEP_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
+void SYSSLEEP_EventCallback(void);
+void SYSSLEEP_Disable(void);
+
+
+#endif /* SYSTEM_SYSSLEEP_H_ */

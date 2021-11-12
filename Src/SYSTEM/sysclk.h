@@ -18,7 +18,12 @@ typedef enum
 	SYSCLKK_HSI16_PLL,
 }SYSCLK_t;
 
-void SYSCLK_InitSystemClock(uint32_t _frequency);
 extern void (*SYSCLK_InitWakeupClock)(void);
+
+void SYSCLK_InitSystemClock(uint32_t _frequency);
+uint32_t SYSCLK_GetTick_ms(void);
+uint64_t SYSCLK_GetTimestamp_ms(void);
+uint32_t SYSCLK_GetTimestamp_s(void);
+void SYSCLK_SyncTick(void);
 
 #endif /* SYSTEM_SYSCLK_H_ */

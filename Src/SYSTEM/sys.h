@@ -101,7 +101,7 @@ typedef struct
 #define SYS_CFG_WMBUS_PRIORITY				2
 #define SYS_CFG_NFC_PRIORITY 				2
 #define SYS_CFG_RTCALARM_PRIORITY			1
-#define SYS_CFG_RTCWKUP_PRIORITY			1
+#define SYS_CFG_SYSSLEEP_PRIORITY			1
 #define SYS_CFG_SYSTIC_PRIORITY 			1
 
 #define SYS_CFG_EXTRA_AWAKE_CYCLE 			4/*This is important to be adjusted depending on task case statement after wakeup.
@@ -110,12 +110,12 @@ typedef struct
 
 extern SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 
-uint32_t SYS_GetTick(void);
+uint32_t SYS_GetTick_ms(void);
 bool SYS_IsAwake(SYS_TaskId_t _taskId);
-void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _periodMs);
+void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
 bool SYS_IsTimeout(SYS_TaskId_t _taskId);
-void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _periodMs);
-void SYS_Delay(uint32_t _periodMs);
+void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _period_ms);
+void SYS_Delay(uint32_t _period_ms);
 void SYS_EnablePortClock(GPIO_TypeDef *_gpioPort);
 const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId);
 ErrorStatus SYS_Request(SYS_SysRequest_t _request);

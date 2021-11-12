@@ -14,7 +14,7 @@
 #include "nfctag.h"
 #include "pulser.h"
 #include "rtc.h"
-#include "rtcwkup.h"
+#include "syssleep.h"
 #include "msg.h"
 #include "bc66link.h"
 
@@ -54,35 +54,35 @@ static inline void SYS_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	}
 }
 
-uint32_t SYS_GetTick()
+uint32_t SYS_GetTick_ms()
 {
-	return RTC_GetTick_Milisecond();
+	return SYSCLK_GetTick_ms(); //RTC_GetTick_ms();
 }
 
 bool SYS_IsAwake(SYS_TaskId_t _taskId)
 {
-	return RTCWKUP_IsAwake(_taskId);
+	return SYSSLEEP_IsAwake(_taskId);
 }
 
-void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _periodMs)
+void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 {
-	RTCWKUP_Sleep(_taskId, _periodMs);
-	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", SYS_GetTaskIdName(_taskId), _periodMs, RTCWKUP_GetCurrRequest(), RTCWKUP_GetNextRequest());
+	SYSSLEEP_Sleep(_taskId, _period_ms);
+	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrRequest(), SYSSLEEP_GetNextRequest());
 }
 
 bool SYS_IsTimeout(SYS_TaskId_t _taskId)
 {
-	return RTCWKUP_IsAwake(_taskId);
+	return SYSSLEEP_IsAwake(_taskId);
 }
 
-void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _periodMs)
+void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _period_ms)
 {
-	RTCWKUP_Sleep(_taskId, _periodMs);
+	SYSSLEEP_Sleep(_taskId, _period_ms);
 }
 
-void SYS_Delay(uint32_t _periodMs)
+void SYS_Delay(uint32_t _period_ms)
 {
-	LL_mDelay(_periodMs);
+	LL_mDelay(_period_ms);
 }
 
 void SYS_EnablePortClock(GPIO_TypeDef *_gpioPort)
@@ -490,7 +490,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 void SYS_Init(void)
 {
-	RTCWKUP_Init();
+	SYSSLEEP_Init();
 }
 
 void SYS_Task(void)

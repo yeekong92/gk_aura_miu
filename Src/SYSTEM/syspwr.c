@@ -58,13 +58,16 @@ void SYSPWR_InitStopMode(void)
 
 void SYSPWR_EnterStopMode2(void)
 {
-	uint32_t _timestamp= SYS_GetTick();
+	uint32_t _timestamp= SYS_GetTick_ms();
 
     LL_PWR_SetPowerMode(LL_PWR_MODE_STOP2); /* Enter STOP 2 mode */
     LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
     __WFI();/* Request Wait For Interrupt */
 
-	uint32_t _timestamp2= SYS_GetTick();
+	SYSCLK_SyncTick();
+
+	uint32_t _timestamp2= SYS_GetTick_ms();
 	uint32_t _timestamp3= _timestamp2-_timestamp;
-	//if(_timestamp3> 1) DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+	//if(_timestamp3> 1)
+		DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 }

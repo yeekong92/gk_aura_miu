@@ -183,7 +183,7 @@ void ALARM_Task(void)
 					case IDLE_AlarmObjectState:
 						if(true== pAlarm[i].isArmed)
 						{
-							pAlarm[i].timestamp= SYS_GetTick();/*start sampling*/
+							pAlarm[i].timestamp= SYS_GetTick_ms();/*start sampling*/
 							pAlarm[i].state= ARMED_AlarmObjectState;
 						}
 						break;
@@ -191,10 +191,10 @@ void ALARM_Task(void)
 					case ARMED_AlarmObjectState:
 						if(true== pAlarm[i].isArmed)/*if still, armed wait for debouncing*/
 						{
-							if((SYS_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].debouncePeriod_ms)
+							if((SYS_GetTick_ms()- pAlarm[i].timestamp)>= pAlarm[i].debouncePeriod_ms)
 							{
 								pAlarm[i].isActive= true;
-								pAlarm[i].timestamp= SYS_GetTick();
+								pAlarm[i].timestamp= SYS_GetTick_ms();
 								pAlarm[i].state= ACTIVATED_AlarmObjectState;
 								//DBG_Print("pAlarm[%d] activated. StatusCode:%d\r\n", i, SENSORS_GetStatusCode());
 							}
@@ -206,7 +206,7 @@ void ALARM_Task(void)
 						break;
 
 					case ACTIVATED_AlarmObjectState:
-						if((SYS_GetTick()- pAlarm[i].timestamp)>= pAlarm[i].stayActivePeriod_ms)/*check for stay active period*/
+						if((SYS_GetTick_ms()- pAlarm[i].timestamp)>= pAlarm[i].stayActivePeriod_ms)/*check for stay active period*/
 						{
 							SENSOR_ClearValue(pAlarm[i].sensor);
 							pAlarm[i].state= CLEARED_AlarmObjectState;

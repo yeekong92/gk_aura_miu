@@ -70,7 +70,7 @@ static void SPI1_Transaction(void)
 	if(NULL!= eCurrentSpiTrx->CSPin)
 	{
 		eCurrentSpiTrx->CSPin(0);
-		UTILI_usDelay(200);/*at least 2us bt CS low and SCLK high for spirit1 module*/
+		UTILI_usDelay(200 +200);/*at least 2us bt CS low and SCLK high for spirit1 module*/
 	}
 	eCurrentSpiTrx->transactionCompleted= false;
 	eCurrentSpiTrx->transactionInProgress= true;
