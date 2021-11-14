@@ -59,6 +59,7 @@ Config_t config= {
 		.system.longitude= 0,
 		.system.rtePowerEnabled= false,
 		.system.rteStopModeDisabled= false,
+		.system.rteSysTick= 0,
 		.system.rteSysRequest= NONE_SysRequest,
 		.system.rteIsNFCEHMode= false,
 
@@ -244,6 +245,18 @@ Config_t config= {
 		.alarm.object[PIPE_LEAK_Alarm]= 	{true, PIPE_BACKFLOW_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
 		.alarm.object[PIPE_BACKFLOW_Alarm]= {true, INTERNAL_VOLTAGE_Sensor, 	ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
 
+		.diagnostic.rteLogHeadIndex= 0,
+		.diagnostic.rteLogTailIndex= 0,
+		.diagnostic.rteLogReadIndex= 0,
+		.diagnostic.rteHardfaultRebootCount= 0,
+		.diagnostic.rteFailsafeRebootCount= 0,
+		.diagnostic.rtePVDRebootCount= 0,
+		.diagnostic.rteBORCount= 0,
+		.diagnostic.rteWatchdogRebootCount= 0,
+		.diagnostic.rteShutdownCount= 0,
+		.diagnostic.rteRebootCount= 0,
+		.diagnostic.rteVRefDippedCount= 0,
+		.diagnostic.rteNbModemSelfResetCount= 0,
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)

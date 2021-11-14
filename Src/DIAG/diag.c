@@ -7,394 +7,131 @@
 
 #include "common.h"
 #include "diag.h"
-#include "time.h"
 
-static uint32_t ulStartTime= 0;
-static uint32_t ulEntryCount= 0;
-static uint32_t ulEntryFloor= 0;
-static uint16_t ulBufferHead= 0;
-static uint16_t ulBufferTail= 0;
-static uint8_t pucBuffer[DIAG_CFG_BUFFER_SIZE];
+__IO static uint8_t pucBuffer[DIAG_CFG_BUFFER_SIZE];
+__IO static uint8_t *pBuffer;
+__IO static uint8_t *pBufferMax;
 
-static bool bBufferOverflowed= false;
-static uint16_t uwReadOffset= 0;/*offset used when read is commerce from outside*/
-
-void DIAG_Entry_AppendByte(uint8_t _byte);
-void DIAG_Entry_AppendByteArray(uint8_t *_bytes, uint32_t _len);
-void DIAG_Entry_AppendUint16(uint16_t _value);
-void DIAG_Entry_AppendUint32(uint32_t _value);
-void DIAG_Entry_AppendFloat(float _value);
-void DIAG_Entry_AppendUint64(uint64_t _value);
-void DIAG_Entry_AppendTimestamp();
-void DIAG_Entry_Begin(DIAG_DiagEntry_t _msgType);
-void DIAG_Entry_End(void);
-static uint16_t DIAG_Entry_CopyBuffer(uint16_t _offset, uint8_t *_buf, uint16_t _bufLen);
-static bool DIAG_Entry_HeaderIsValid(uint16_t _offset);
-static uint16_t DIAG_Entry_GetLength(uint16_t _offset);
-static void DIAG_BufferNearFullHandler(void);
-static void DIAG_BufferOverflowHandler(void);
-static void DIAG_UnexpectedErrorHandler(DIAG_DiagErr_t _errorCode);
-
-void DIAG_Entry_AppendByte(uint8_t _byte)
+__inline static void DIAG_Adjust(void)
 {
-	pucBuffer[ulBufferTail++% DIAG_CFG_BUFFER_SIZE]= _byte;
-
-	bBufferOverflowed= (ulBufferTail== ulBufferHead)? true: false;
-}
-
-void DIAG_Entry_AppendByteArray(uint8_t *_bytes, uint32_t _len)
-{
-	for(uint32_t i= 0; i< _len; i++)
+	if(pBuffer>= pBufferMax)
 	{
-		DIAG_Entry_AppendByte(_bytes[i]);
+		uint32_t _overflowedLen= pBufferMax- pBuffer;
+		memcpy(pucBuffer, pBuffer- _overflowedLen, _overflowedLen);
+		pBuffer= pucBuffer+ _overflowedLen;
 	}
+	config.diagnostic.rteLogHeadIndex= pBuffer- pucBuffer;
 }
 
-void DIAG_Entry_AppendUint16(uint16_t _value)
+void DIAG_Code(uint16_t _dcode)
 {
-	DIAG_Entry_AppendByteArray((uint8_t *)&_value, 2);
+	*((uint32_t *) (pBuffer))= SYS_GetTick_ms();
+	*((uint16_t *) (pBuffer+ 4))= _dcode;
+	pBuffer+= 6;
+	config.diagnostic.rteLogHeadIndex+= 6;
+
+	DIAG_Adjust();
 }
 
-void DIAG_Entry_AppendUint32(uint32_t _value)
+void DIAG_Code_(uint16_t _dcode, uint32_t _value)
 {
-	DIAG_Entry_AppendByteArray((uint8_t *)&_value, 4);
+	_dcode|= 0b0100000000000000;
+	*((uint32_t *) (pBuffer))= SYS_GetTick_ms();
+	*((uint16_t *) (pBuffer+ 4))= _dcode;
+	*((uint32_t *) (pBuffer+ 6))= _value;
+	pBuffer+= 10;
+	config.diagnostic.rteLogHeadIndex+= 10;
+
+	DIAG_Adjust();
 }
 
-void DIAG_Entry_AppendFloat(float _value)
+uint16_t DIAG_Get(uint8_t *_buffer, uint16_t _maxLen)
 {
-	DIAG_Entry_AppendByteArray((uint8_t *)&_value, 4);
-}
-
-void DIAG_Entry_AppendUint64(uint64_t _value)
-{
-	DIAG_Entry_AppendByteArray((uint8_t *)&_value, 8);
-}
-
-void DIAG_Entry_AppendTimestamp()
-{
-	DIAG_Entry_AppendUint32(time(NULL));
-}
-
-void DIAG_Entry_Begin(DIAG_DiagEntry_t _msgType)
-{
-	DIAG_Entry_AppendByte((uint8_t) _msgType);
-	DIAG_Entry_AppendTimestamp();
-}
-
-void DIAG_Entry_End(void)
-{
-	ulEntryCount++;
-}
-
-static uint16_t DIAG_Entry_CopyBuffer(uint16_t _offset, uint8_t *_buf, uint16_t _bufLen)
-{
-	uint16_t _remainingBytes= DIAG_CFG_BUFFER_SIZE- _offset;
-
-	if(_bufLen> DIAG_CFG_BUFFER_SIZE)
+	uint32_t _availableLen= config.diagnostic.rteLogHeadIndex- config.diagnostic.rteLogTailIndex;
+	if(config.diagnostic.rteLogReadIndex< config.diagnostic.rteLogTailIndex)
 	{
-		_bufLen= DIAG_CFG_BUFFER_SIZE;
+		config.diagnostic.rteLogReadIndex= config.diagnostic.rteLogTailIndex;
 	}
 
-	_remainingBytes= (_bufLen> _remainingBytes)? _remainingBytes: _bufLen;
-	memcpy(_buf, pucBuffer+ _offset, _remainingBytes);
-	memcpy(_buf+ _remainingBytes, pucBuffer+ 0, _bufLen- _remainingBytes);
+	if(_maxLen> _availableLen)
+	{
+		_maxLen= _availableLen;
+	}
 
-	return _bufLen;
+	uint32_t _readIndex= config.diagnostic.rteLogReadIndex%  DIAG_CFG_MAX_LOG_SIZE;
+	uint32_t _lastIndex= _readIndex+ _maxLen;
+	if(_lastIndex> DIAG_CFG_MAX_LOG_SIZE)
+	{
+		memcpy(_buffer, pucBuffer+ _readIndex, DIAG_CFG_MAX_LOG_SIZE- _readIndex);
+		memcpy(_buffer+ (DIAG_CFG_MAX_LOG_SIZE- _readIndex), pucBuffer, _lastIndex- DIAG_CFG_MAX_LOG_SIZE);
+	}
+	else
+	{
+		memcpy(_buffer, pucBuffer+ _readIndex, _lastIndex);
+	}
+
+	return _maxLen;
 }
 
-static bool DIAG_Entry_HeaderIsValid(uint16_t _offset)
+void DIAG_Reset(void)
 {
-	bool _isValid= true;
-	uint8_t _header[6];
-	uint32_t _entryTime= 0;
+	config.diagnostic.rteLogHeadIndex= config.diagnostic.rteLogTailIndex= config.diagnostic.rteLogReadIndex= 0;
+}
 
-	DIAG_Entry_CopyBuffer(_offset, _header, 6);
-	switch(_header[0])
+void DIAG_TLVRequest(TLV_t *_tlv)
+{
+	_tlv->rv[0]= SUCCESS;
+	_tlv->rl= 1;
+
+	switch(_tlv->t)
 	{
-		case TASK_FLOW_DiagEntry:
-		case TASK_ERROR_DiagEntry:
-		case TASK_INFO_DiagEntry:
-		case MCU_LPUART_TX_DiagEntry:
-		case MCU_LPUART_RX_DiagEntry:
-		case MCU_IOPIN_STATUS_DiagEntry:
-		case MCU_IRQ_DiagEntry:
-			if(MAX_TaskId<= _header[5])
-			{
-				_isValid= false;
-			}
+		case RESET_DiagTLVTag:
+			DIAG_Reset();
 			break;
 
-		case BOARD_CURRENT_DiagEntry:
-			/*no meaningful 6th byte checking*/
-			break;
-
-		case SENSORS_STATUS_DiagEntry:
-			if(MAX_Sensor<= _header[5])
+		case GET_LOG_DiagTLVTag:
+			_tlv->rv[_tlv->rl++]= _tlv->v[0];
+			switch(_tlv->v[0])
 			{
-				_isValid= false;
+				case 0:
+					{
+						uint32_t _maxLen;
+						memcpy((uint8_t *)&(_maxLen), &( _tlv->v[1]), 4);
+						_tlv->rl+= DIAG_Get(_tlv->rv+ _tlv->rl, _maxLen);
+					}
+					break;
+				case 1:
+					break;
+				default:
+					_tlv->rv[0]= ERROR;
+					return;
 			}
 			break;
 
 		default:
-			_isValid= false;
+			_tlv->rv[0]= ERROR;
 			break;
 	}
-
-	memcpy(&_entryTime, _header+ 1, 4);
-	if(!((time(NULL)>= _entryTime)&& (ulStartTime<= _entryTime)))
-	{
-		_isValid= false;
-	}
-
-	return _isValid;
-}
-
-static uint16_t DIAG_Entry_GetLength(uint16_t _offset)
-{
-	uint16_t _length= 0;
-
-	switch(pucBuffer[_offset])
-	{
-		case TASK_FLOW_DiagEntry:
-			_length+= 8;
-			break;
-		case TASK_ERROR_DiagEntry:
-			_length+= 8;
-			break;
-		case TASK_INFO_DiagEntry:
-		case MCU_LPUART_TX_DiagEntry:
-		case MCU_LPUART_RX_DiagEntry:
-			{
-				uint16_t _lenOffset= (_offset+ 7)% DIAG_CFG_BUFFER_SIZE;
-				_length+= (7+ pucBuffer[_lenOffset]);
-			}
-			break;
-		case BOARD_CURRENT_DiagEntry:
-			_length+= 9;
-			break;
-		case MCU_IOPIN_STATUS_DiagEntry:
-			_length+= 9;
-			break;
-		case MCU_IRQ_DiagEntry:
-			_length+= 8;
-			break;
-		case SENSORS_STATUS_DiagEntry:
-			_length+= 10;
-			break;
-		default:
-			break;
-	}
-
-	return _length;
-}
-
-static void DIAG_BufferNearFullHandler(void)
-{
-	while(DIAG_CFG_BUFFER_LOW_THRESHOLD>= DIAG_GetIndicesDifference())
-	{
-		uint16_t _entryLen= DIAG_Entry_GetLength(pucBuffer[ulBufferTail]);
-		if(0== _entryLen)
-		{
-			DIAG_UnexpectedErrorHandler(UNEXPECTED_EMPTY_BYTES_DiagErr);
-			return;
-		}
-		ulBufferTail+= _entryLen;
-		ulBufferTail%= DIAG_CFG_BUFFER_SIZE;
-		ulEntryFloor++;
-	}
-}
-
-static void DIAG_BufferOverflowHandler(void)
-{
-	if(false== bBufferOverflowed)
-	{
-		return;
-	}
-	bBufferOverflowed= false;
-
-	/* When this handler is called, ulBufferHead had or is overcoming ulBufferTail.
-	 * This handler will set back ulBufferTail further away from ulBufferHead to have some buffer before next overflow.
-	 * The steps:
-	 * 1) offset ulBufferTail forward by DIAG_CFG_MAXIMUM_ENTRY_SIZE to have some buffer before next overflow.
-	 * 2) Adjust ulBufferTail forward byte by byte to find consecutive valid entries for validation.
-	 * 3) If failed, call DIAG_UnexpectedErrorHandler() to reset the buffer parameters.
-	 */
-
-	ulBufferTail= ulBufferHead+ DIAG_CFG_MAXIMUM_ENTRY_SIZE;
-	ulBufferTail%= DIAG_CFG_BUFFER_SIZE;
-
-	for(int i= 0; i< DIAG_CFG_MAXIMUM_ENTRY_SIZE; i++)/*we are expected to get at least one entry in DIAG_CFG_MAXIMUM_ENTRY_SIZE*/
-	{
-		uint16_t _entryOffset= ulBufferTail;
-		uint16_t _entriesFound= 0;
-
-		for(int j= 0; j< DIAG_CFG_VALIDATION_ENTRY_COUNT; j++)
-		{
-			if(true== DIAG_Entry_HeaderIsValid(_entryOffset)
-					&& (0!= DIAG_Entry_GetLength(pucBuffer[_entryOffset])))
-			{
-				_entriesFound++;
-				_entryOffset+=  DIAG_Entry_GetLength(pucBuffer[_entryOffset]);
-			}
-			else
-			{
-				break;
-			}
-
-		}
-
-		if(DIAG_CFG_VALIDATION_ENTRY_COUNT== _entriesFound)
-		{
-			return;/*succesful*/
-		}
-
-		/*check next byte for valid entry header*/
-		ulBufferTail++;
-		ulBufferTail%= DIAG_CFG_BUFFER_SIZE;
-	}
-
-	/*failed*/
-	DIAG_UnexpectedErrorHandler(FAILED_TO_VALIDATE_BUFFER_DiagErr);
-}
-
-static void DIAG_UnexpectedErrorHandler(DIAG_DiagErr_t _errorCode)
-{
-	/*reset all flags*/
-	ulStartTime= (uint32_t) time(NULL);
-	ulBufferHead= 0;
-	ulBufferTail= 0;
-
-	__DIAG_ERROR(DIAG_TaskId, (uint16_t)_errorCode);
-}
-
-uint16_t DIAG_GetHead(void)
-{
-	return ulBufferHead;
-}
-
-uint16_t DIAG_GetTail(void)
-{
-	return ulBufferTail;
-}
-
-uint16_t DIAG_GetEntryCount(void)
-{
-	return ulEntryCount- ulEntryFloor;
-}
-
-uint16_t DIAG_GetByteCount(void)
-{
-	if(ulBufferHead>= ulBufferTail)
-	{
-		return ulBufferHead- ulBufferTail;
-	}
-	else
-	{
-		return (DIAG_CFG_BUFFER_SIZE- ulBufferTail)+ ulBufferHead;
-	}
-}
-
-uint16_t DIAG_GetIndicesDifference(void)
-{
-	if(ulBufferHead>= ulBufferTail)
-	{
-		return (ulBufferHead- 0)+ (DIAG_CFG_BUFFER_SIZE- ulBufferTail);
-	}
-	else
-	{
-		return (ulBufferTail- ulBufferHead);
-	}
-}
-
-void DIAG_ClearReadOffset(void)
-{
-	uwReadOffset= ulBufferTail;
-}
-
-void DIAG_Read(uint8_t *_outBuf, uint16_t _outBufLen, uint16_t *_bytesRead, uint16_t *_entryRead)/*expensive operation*/
-{
-	uint16_t _entryCount= 0;
-	uint16_t _lengthRead= 0;
-
-	if(false== DIAG_Entry_HeaderIsValid(uwReadOffset))
-	{
-		uwReadOffset= ulBufferTail;/*the previous readOffset might have been overwritten*/
-	}
-
-	while(uwReadOffset< ulBufferHead)
-	{
-		uint16_t _entryLen= DIAG_Entry_GetLength(pucBuffer[uwReadOffset]);
-		if(0== _entryLen)
-		{
-			/*uwReadOffset still at invalid header*/
-			uwReadOffset= ulBufferTail;/*just reset uwReadOffset*/
-			break;
-		}
-		else
-		{
-			if((_lengthRead+ _entryLen)<= _outBufLen)
-			{
-				DIAG_Entry_CopyBuffer(uwReadOffset, _outBuf+ _lengthRead, _entryLen);
-				_lengthRead+= _entryLen;
-				uwReadOffset+= _entryLen;
-				_entryCount++;
-			}
-			else
-			{
-				break;
-			}
-		}
-	}
-
-	*_bytesRead= _lengthRead;
-	*_entryRead= _entryCount;
-}
-
-//void DIAG_Out(Diag_t _diagType, SYS_TaskId_t _taskId, char* _msg)
-//{
-////	uint32_t _tick= SYS_GetTick();
-////
-////	DBG_PrintByte('-');
-////	DBG_PrintByte(_tick>> 24);
-////	DBG_PrintByte(_tick>> 16);
-////	DBG_PrintByte(_tick>> 8);
-////	DBG_PrintByte(_tick);
-////	DBG_PrintByte(_diagType| _taskId);
-//}
-
-void __DIAG_FLOW(SYS_TaskId_t _taskId, uint16_t _flowCode)
-{
-	DIAG_Entry_Begin(TASK_FLOW_DiagEntry);
-	DIAG_Entry_AppendByte((uint8_t) _taskId);
-	DIAG_Entry_AppendUint16(_flowCode);
-	DIAG_Entry_End();
-}
-
-void __DIAG_ERROR(SYS_TaskId_t _taskId, uint16_t _errorCode)
-{
-	DIAG_Entry_Begin(TASK_ERROR_DiagEntry);
-	DIAG_Entry_AppendByte((uint8_t) _taskId);
-	DIAG_Entry_AppendUint16(_errorCode);
-	DIAG_Entry_End();
 }
 
 void DIAG_Init(void)
 {
-//	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
-//	PWR_BackupAccessCmd(ENABLE);
-
-	//TODO:read RCC_CSR to check for BOR, PVD etc
-
-	if(0== ulBufferHead)
-	{
-		ulStartTime= (uint32_t) time(NULL);
-	}
+	pBuffer= pucBuffer+ config.diagnostic.rteLogHeadIndex;
+	pBufferMax= pucBuffer+ DIAG_CFG_BUFFER_SIZE;
 }
 
 void DIAG_Task(void)
 {
-	DIAG_BufferNearFullHandler();
-	DIAG_BufferOverflowHandler();
+	if((config.diagnostic.rteLogHeadIndex- config.diagnostic.rteLogTailIndex)>= DIAG_CFG_BUFFER_SIZE)
+	{
+		config.diagnostic.rteLogTailIndex= config.diagnostic.rteLogHeadIndex- DIAG_CFG_BUFFER_SIZE;
+	}
+
+	if(true== SYS_IsAwake(DIAG_TaskId))
+	{
+		DIAG_CODE(PERIODIC_TIMESTAMP_DiagDCode);
+		SYS_Sleep(DIAG_TaskId, DIAG_PERIODIC_TIMESTAMP_INTERVAL_MS);
+	}
 }
 
 uint8_t DIAG_TaskState(void)

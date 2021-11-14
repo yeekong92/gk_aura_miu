@@ -404,7 +404,7 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 						_msg.buffer= pucBuffer;
 						_msg.bufferLen= _tlv.len;
 						_msg.sendResponse= true;
-						_msg.responseTaskId= NBIOT_GKCOAPPKT_TaskId;
+						_msg.responseTaskId= NBIOT_GKCOAP_PKT_TaskId;
 						MSG_Msg_Enqueue(_msg);
 						_msgEnqueued= true;
 					}

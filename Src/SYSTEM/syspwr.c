@@ -47,27 +47,3 @@ void SYSPWR_InitPower(void)
 	//IOCTRL_NFCPower_Init(false);
 	//IOCTRL_SEOnOff_Init(false);
 }
-
-void SYSPWR_InitStopMode(void)
-{
-	LL_DBGMCU_DisableDBGStopMode();
-	//LL_DBGMCU_EnableDBGStopMode();
-	//LL_DBGMCU_APB1_GRP1_FreezePeriph(LL_DBGMCU_APB1_GRP1_RTC_STOP);
-	/*set in mgtclk*///LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
-}
-
-void SYSPWR_EnterStopMode2(void)
-{
-	uint32_t _timestamp= SYS_GetTick_ms();
-
-    LL_PWR_SetPowerMode(LL_PWR_MODE_STOP2); /* Enter STOP 2 mode */
-    LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
-    __WFI();/* Request Wait For Interrupt */
-
-	SYSCLK_SyncTick();
-
-	uint32_t _timestamp2= SYS_GetTick_ms();
-	uint32_t _timestamp3= _timestamp2-_timestamp;
-	//if(_timestamp3> 1)
-		DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
-}

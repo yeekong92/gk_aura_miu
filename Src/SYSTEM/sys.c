@@ -66,7 +66,7 @@ bool SYS_IsAwake(SYS_TaskId_t _taskId)
 
 void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 {
-	SYSSLEEP_Sleep(_taskId, _period_ms);
+	SYSSLEEP_RequestSleep(_taskId, _period_ms);
 	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrRequest(), SYSSLEEP_GetNextRequest());
 }
 
@@ -77,7 +77,7 @@ bool SYS_IsTimeout(SYS_TaskId_t _taskId)
 
 void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _period_ms)
 {
-	SYSSLEEP_Sleep(_taskId, _period_ms);
+	SYSSLEEP_RequestSleep(_taskId, _period_ms);
 }
 
 void SYS_Delay(uint32_t _period_ms)
@@ -126,7 +126,7 @@ const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
 		case BC66_LINK_TaskId:
 			 return "BC66_Link";
 			 break;
-		case PULSE_CNTR_TaskId:
+		case PULSER_TaskId:
 			 return "Pulse_Cntr";
 			 break;
 		case EXTI_TaskId:
@@ -295,7 +295,6 @@ void SYS_PreInit(void)
 
 	SYSPWR_InitGPIO();
 	SYSPWR_InitPower();
-	SYSPWR_InitStopMode();
 
 	/* Configure the system clock */
 	SYSCLK_InitSystemClock(config.system.mcuFrequency);
@@ -545,7 +544,7 @@ void SYS_Task(void)
 
 		if(false== config.system.rteStopModeDisabled)
 		{
-			SYSPWR_EnterStopMode2();
+			SYSSLEEP_EnterSleep();
 		}
 
 		if(NULL!= SYSCLK_InitWakeupClock)
