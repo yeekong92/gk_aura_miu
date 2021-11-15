@@ -21,28 +21,6 @@ __IO static uint64_t ulCurrRequest= 0x10000;
 __IO static uint64_t ulCurrRequestTimestamp= 0;
 __IO static uint64_t ulNextRequest= 0x10000;
 
-uint64_t SYSSLEEP_GetCurrRequest(void)
-{
-	return ulCurrRequest;
-}
-uint64_t SYSSLEEP_GetNextRequest(void)
-{
-	return ulNextRequest;
-}
-
-void SYSSLEEP_Init(void)
-{
-	RTC_Init();
-
-	/*WKUP RTC interrupt Init */
-	LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_20);
-	LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_20);
-	NVIC_SetPriority(RTC_WKUP_IRQn, SYS_CFG_SYSSLEEP_PRIORITY);
-	NVIC_EnableIRQ(RTC_WKUP_IRQn);
-
-	SYSSLEEP_SetMinSleepPeriod_ms();
-}
-
 static void SYSSLEEP_SetMinSleepPeriod_ms(void)
 {
 	ulMinPeriod= SYSSLEEP_GetTick_ms();
@@ -128,11 +106,20 @@ bool SYSSLEEP_IsAwake(SYS_TaskId_t _taskId)
 	return false;
 }
 
-void SYSSLEEP_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
+void SYSSLEEP_RequestSleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 {
 	pSYS_TaskInfo[_taskId].sleepTimestamp= SYSSLEEP_GetTick_ms();
 	pSYS_TaskInfo[_taskId].sleepPeriod= _period_ms;
 	(void)SYSSLEEP_IsAwake(_taskId); /*call once to initiate sleep*/
+}
+
+uint64_t SYSSLEEP_GetCurrSleepRequest(void)
+{
+	return ulCurrRequest;
+}
+uint64_t SYSSLEEP_GetNextSleepRequest(void)
+{
+	return ulNextRequest;
 }
 
 void SYSSLEEP_EventCallback(void)
@@ -149,4 +136,39 @@ void SYSSLEEP_Disable(void)
 	LL_RTC_DisableWriteProtection(RTC);/* needed as RTC registers are write protected */
 	LL_RTC_WAKEUP_Disable(RTC);
 	LL_RTC_EnableWriteProtection(RTC);
+}
+
+void SYSSLEEP_Init(void)
+{
+	LL_DBGMCU_DisableDBGStopMode();
+	//LL_DBGMCU_EnableDBGStopMode();
+	//LL_DBGMCU_APB1_GRP1_FreezePeriph(LL_DBGMCU_APB1_GRP1_RTC_STOP);
+	/*set in mgtclk*///LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
+
+	RTC_Init();
+
+	/*WKUP RTC interrupt Init */
+	LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_20);
+	LL_EXTI_EnableRisingTrig_0_31(LL_EXTI_LINE_20);
+	NVIC_SetPriority(RTC_WKUP_IRQn, SYS_CFG_SYSSLEEP_PRIORITY);
+	NVIC_EnableIRQ(RTC_WKUP_IRQn);
+
+	SYSSLEEP_SetMinSleepPeriod_ms();
+}
+
+void SYSSLEEP_EnterSleep(void)
+{
+	uint32_t _timestamp= SYS_GetTick_ms();
+
+    LL_PWR_SetPowerMode(LL_PWR_MODE_STOP2); /* Enter STOP 2 mode */
+    LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
+    __WFI();/* Request Wait For Interrupt */
+
+    /*at this point we already woke up*/
+	SYSCLK_SyncTick();
+
+	uint32_t _timestamp2= SYS_GetTick_ms();
+	uint32_t _timestamp3= _timestamp2-_timestamp;
+	//if(_timestamp3> 1)
+		DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 }

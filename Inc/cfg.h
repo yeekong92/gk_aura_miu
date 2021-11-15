@@ -148,9 +148,10 @@ typedef struct __attribute__((aligned(8)))
 	float latitude;
 	float longitude;
 
-	/*operational flags*/
+	/*operational variable/ flags*/
 	bool rtePowerEnabled;
 	bool rteStopModeDisabled;
+	uint64_t rteSysTick;
 	SYS_SysRequest_t rteSysRequest;
 	bool rteIsNFCEHMode;
 
@@ -354,6 +355,10 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
+
+	uint32_t rteLogHeadIndex;
+	uint32_t rteLogTailIndex;
+	uint32_t rteLogReadIndex;
 
 	uint16_t rteHardfaultRebootCount;
 	uint16_t rteFailsafeRebootCount;

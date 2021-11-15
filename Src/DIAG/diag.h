@@ -11,76 +11,142 @@
 #include "main.h"
 #include "sensor.h"
 
-#define DIAG_CFG_BUFFER_SIZE				(0x4000- (4+ 4))/*SRAM2, 16K*/
-#define DIAG_CFG_MAXIMUM_ENTRY_SIZE			(7+ 256) /*e.g. TASK_INFO_DiagEntry*/
-#define DIAG_CFG_VALIDATION_ENTRY_COUNT		10/*expected consecutive count needed to validate the entries from unknown point in buffer*/
-#define DIAG_CFG_BUFFER_LOW_THRESHOLD		(DIAG_CFG_MAXIMUM_ENTRY_SIZE* 2)
+#define DIAG_CFG_MAX_ENTRY_SIZE				(10)
+#define DIAG_CFG_MAX_LOG_SIZE				((0x4000/ DIAG_CFG_MAX_ENTRY_SIZE))
+#define DIAG_CFG_BUFFER_SIZE				(DIAG_CFG_MAX_LOG_SIZE- DIAG_CFG_MAX_ENTRY_SIZE)/*SRAM2, 16K. We use one entry as overflow buffer*/
+#define DIAG_PERIODIC_TIMESTAMP_INTERVAL_MS	(40* 86400* 1000UL)
 
-typedef enum
-{
-	No_Error_DiagErr= 0,
-	FAILED_TO_VALIDATE_BUFFER_DiagErr= 1,
-	UNEXPECTED_EMPTY_BYTES_DiagErr= 2,
-}DIAG_DiagErr_t;
 
 /*DIAG Message packet format
  * 1) 4 byte time()
- * 2) 1 byte DiagMsg_t
- * 3) Message, format depends on DiagMsg_t (see below)
+ * 2) 2 bit  packet type 0b00:No value 0b01:Has value 0b10:RFU 0b11:RFU
+ * 3) 14 bit diag code <6bit: task id><8bit: code>
+ * 4) 4 bytes value (for packet type 0b01)
  * */
 
 typedef enum
 {
-	UNDEFINED_DiagEntry= 0,
+	START_NoTaskDCode= (0b00111111& NO_TASK_TaskId)<< 8,
+}DIAG_NoTaskDCode_t;
 
-	/*Description: The software application flow information.
-	 *Format: SOFTWARE_FLOW_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|TaskFlowCode(2B) */
-	TASK_FLOW_DiagEntry,
+typedef enum
+{
+	START_SysDCode= (0b00111111& SYS_TaskId)<< 8,
+}DIAG_SysDCode_t;
 
-	/*Description: Error reported by any task/subtask.
-	 *Format: SOFTWARE_ERROR_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|TaskErrorCode(2B) */
-	TASK_ERROR_DiagEntry,
+typedef enum
+{
+	START_M95M01DCode= (0b00111111& M95M01_TaskId)<< 8,
+}DIAG_M95M01DCode_t;
 
-	/*Description: Generic software application status/info to be reported.
-	 *Format: SOFTWARE_INFO_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|InfoMsgLen(1B)|InfoMsg(char[InfoMsgLen])*/
-	TASK_INFO_DiagEntry,
+typedef enum
+{
+	START_BC66PhyDCode= (0b00111111& BC66_PHY_TaskId)<< 8,
+}DIAG_BC66PhyDCode_t;
 
-	/*Description: Data send out to LPUART TX.
-	 *Format: MCU_LPUART_TX_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|DataLen(1B)|Data(byte[DataLen])*/
-	MCU_LPUART_TX_DiagEntry,
+typedef enum
+{
+	START_BC66LinkDCode= (0b00111111& BC66_LINK_TaskId)<< 8,
+}DIAG_BC66LinkDCode_t;
 
-	/*Description: Data received  from LPUART RX.
-	 *Format: MCU_LPUART_RX_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|DataLen(1B)|Data(byte[DataLen])*/
-	MCU_LPUART_RX_DiagEntry,
+typedef enum
+{
+	START_PulserDCode= (0b00111111& PULSER_TaskId)<< 8,
+}DIAG_PulserDCode_t;
 
-	/*Description: Average current recorded, periodic or when value changed.
-	 *Format: BOARD_CURRENT_DiagEntry(1B)|time(4B)|Current_100uA(4B)*/
-	BOARD_CURRENT_DiagEntry,
+typedef enum
+{
+	START_ExtiDCode= (0b00111111& EXTI_TaskId)<< 8,
+}DIAG_ExtiDCode_t;
 
-	/*Description: Software activity on mcu input/output pins(i.e. turn on power, input pin changed etc).
-	 *Format: MCU_IOPIN_STATUS_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|Port(1B)|Pin(1B)|PinValue(1B)*/
-	MCU_IOPIN_STATUS_DiagEntry,
+typedef enum
+{
+	START_MeterLogDCode= (0b00111111& METER_Log_TaskId)<< 8,
+}DIAG_MeterLogDCode_t;
 
-	/*Description: Mcu interrupt request activity.
-	 *Format: MCU_IRQ_DiagEntry(1B)|time(4B)|SYS_TaskId_t(1B)|IRQn_Type(1B)|flag(1B)*/
-	MCU_IRQ_DiagEntry,
+typedef enum
+{
+	START_NbiotDCode= (0b00111111& NBIOT_TaskId)<< 8,
+}DIAG_NbiotDCode_t;
 
-	/*Description: Sensors value recorded, periodic or when value changed.
-	 *Format: SENSORS_STATUS_DiagEntry(1B)|time(4B)|SENSOR_t(1B)|values(4B)*/
-	SENSORS_STATUS_DiagEntry,
+typedef enum
+{
+	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
+}DIAG_NbiotGkCoapDCode_t;
 
-	MAX_DiagEntry,
-}DIAG_DiagEntry_t;
+typedef enum
+{
+	START_NbiotGkCoapReportDCode= (0b00111111& NBIOT_GKCOAP_REPORT_TaskId)<< 8,
+}DIAG_NbiotGkCoapReportDCode_t;
 
-uint16_t DIAG_GetHead(void);
-uint16_t DIAG_GetTail(void);
-uint16_t DIAG_GetEntryCount(void);
-uint16_t DIAG_GetByteCount(void);
-uint16_t DIAG_GetIndicesDifference(void);
-void DIAG_ClearReadOffset(void);
-void DIAG_Read(uint8_t *_outBuf, uint16_t _outBufLen, uint16_t *_bytesRead, uint16_t *_entryRead);
-void __DIAG_FLOW(SYS_TaskId_t _taskId, uint16_t _flowCode);
-void __DIAG_ERROR(SYS_TaskId_t _taskId, uint16_t _errorCode);
+typedef enum
+{
+	START_NbiotGkCoapPktDCode= (0b00111111& NBIOT_GKCOAP_PKT_TaskId)<< 8,
+}DIAG_NbiotGkCoapPktDCode_t;
+
+typedef enum
+{
+	START_NFCDCode= (0b00111111& NFC_TaskId)<< 8,
+}DIAG_NFCDCode_t;
+
+typedef enum
+{
+	START_RTCDCode= (0b00111111& RTC_TaskId)<< 8,
+}DIAG_RTCDCode_t;
+
+typedef enum
+{
+	START_MSGDCode= (0b00111111& MSG_TaskId)<< 8,
+}DIAG_MSGDCode_t;
+
+typedef enum
+{
+	START_WMBUSDCode= (0b00111111& WMBUS_TaskId)<< 8,
+}DIAG_WMBUSDCode_t;
+
+typedef enum
+{
+	START_DbgDCode= (0b00111111& DBG_TaskId)<< 8,
+}DIAG_DbgDCode_t;
+
+typedef enum
+{
+	START_SensorDCode= (0b00111111& SENSOR_TaskId)<< 8,
+}DIAG_SensorDCode_t;
+
+typedef enum
+{
+	START_FlowSensorDCode= (0b00111111& FLOWSENSOR_TaskId)<< 8,
+}DIAG_FlowSensorDCode_t;
+
+typedef enum
+{
+	START_McuAdcDCode= (0b00111111& MCUADC_TaskId)<< 8,
+}DIAG_McuAdcDCode_t;
+
+typedef enum
+{
+	START_DiagDCode= (0b00111111& DIAG_TaskId)<< 8,
+	PERIODIC_TIMESTAMP_DiagDCode,
+}DIAG_DiagDCode_t;
+
+typedef enum
+{
+	START_AlarmDCode= (0b00111111& ALARM_TaskId)<< 8,
+}DIAG_AlarmDCode_t;
+
+typedef enum
+{
+	NONE_DiagTLVTag= 0,
+	RESET_DiagTLVTag,
+	GET_LOG_DiagTLVTag,
+}SYS_DiagTLVTag_t;
+
+void DIAG_Code(uint16_t _dcode);
+void DIAG_Code_(uint16_t _dcode, uint32_t _value);
+uint16_t DIAG_Get(uint8_t *_buffer, uint16_t _maxLen);
+void DIAG_Reset(void);
+void DIAG_TLVRequest(TLV_t *_tlv);
 void DIAG_Init(void);
 void DIAG_Task(void);
 uint8_t DIAG_TaskState(void);

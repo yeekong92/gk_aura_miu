@@ -14,13 +14,13 @@
 #define SYSSLEEP_CFG_MIN_PERIOD				10
 #define SYSSLEEP_CFG_DEFAULT_NEXT_REQUEST	0x10000
 
-uint64_t SYSSLEEP_GetCurrRequest(void);
-uint64_t SYSSLEEP_GetNextRequest(void);
-void SYSSLEEP_Init(void);
 bool SYSSLEEP_IsAwake(SYS_TaskId_t _taskId);
-void SYSSLEEP_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
+void SYSSLEEP_RequestSleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
+uint64_t SYSSLEEP_GetCurrSleepRequest(void);
+uint64_t SYSSLEEP_GetNextSleepRequest(void);
 void SYSSLEEP_EventCallback(void);
 void SYSSLEEP_Disable(void);
-
+void SYSSLEEP_Init(void);
+void SYSSLEEP_EnterSleep(void);
 
 #endif /* SYSTEM_SYSSLEEP_H_ */

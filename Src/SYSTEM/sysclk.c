@@ -8,8 +8,6 @@
 #include "common.h"
 #include "sysclk.h"
 
-__IO uint64_t SYSCLK_ullTick= 0;
-
 void (*SYSCLK_InitWakeupClock)(void)= NULL;
 
 void SYSCLK_WaitPLL(void)
@@ -154,34 +152,34 @@ void SYSCLK_InitSystemClock(uint32_t _frequency)
 
 void HAL_IncTick(void) /*overwrite __weak funct*/
 {
-	SYSCLK_ullTick++;
+	config.system.rteSysTick++;
 }
 
 uint32_t HAL_GetTick(void) /*overwrite __weak funct*/
 {
-	return (uint32_t)SYSCLK_ullTick;
+	return (uint32_t)config.system.rteSysTick;
 }
 
 uint32_t SYSCLK_GetTick_ms(void)
 {
 	return
-			(uint32_t)SYSCLK_ullTick;
+			(uint32_t)config.system.rteSysTick;
 			//RTC_GetTick_ms();
 }
 
 uint64_t SYSCLK_GetTimestamp_ms(void)
 {
-	return SYSCLK_ullTick;
+	return config.system.rteSysTick;
 }
 
 uint32_t SYSCLK_GetTimestamp_s(void)
 {
-	return (uint32_t)(SYSCLK_ullTick/ 1000);
+	return (uint32_t)(config.system.rteSysTick/ 1000);
 }
 
 void SYSCLK_SyncTick(void)
 {
-	SYSCLK_ullTick= RTC_GetTick_ms();
+	config.system.rteSysTick= RTC_GetTick_ms();
 }
 
 

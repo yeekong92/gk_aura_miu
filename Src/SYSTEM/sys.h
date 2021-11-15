@@ -15,16 +15,17 @@
 typedef enum
 {
 	NO_TASK_TaskId= 0,
+	SYS_TaskId,
 	M95M01_TaskId,
 	BC66_PHY_TaskId,
 	BC66_LINK_TaskId,
-	PULSE_CNTR_TaskId,
+	PULSER_TaskId,
 	EXTI_TaskId,
 	METER_Log_TaskId,
 	NBIOT_TaskId,
 	NBIOT_GKCOAP_TaskId,/*this is actually a subtask*/
 	NBIOT_GKCOAP_REPORT_TaskId,/*this is actually a subtask of a subtask*/
-	NBIOT_GKCOAPPKT_TaskId,/*this is actually a subtask*/
+	NBIOT_GKCOAP_PKT_TaskId,/*this is actually a subtask*/
 	NFC_TaskId,
 	RTC_TaskId,
 	MSG_TaskId,
