@@ -150,7 +150,7 @@ typedef struct __attribute__((aligned(8)))
 
 	/*operational variable/ flags*/
 	bool rtePowerEnabled;
-	bool rteStopModeDisabled;
+	bool rteDisableSleep;
 	uint64_t rteSysTick;
 	SYS_SysRequest_t rteSysRequest;
 	bool rteIsNFCEHMode;

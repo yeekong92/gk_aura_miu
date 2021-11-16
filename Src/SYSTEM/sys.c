@@ -67,7 +67,7 @@ bool SYS_IsAwake(SYS_TaskId_t _taskId)
 void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 {
 	SYSSLEEP_RequestSleep(_taskId, _period_ms);
-	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrRequest(), SYSSLEEP_GetNextRequest());
+	DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrSleepRequest(), SYSSLEEP_GetNextSleepRequest());
 }
 
 bool SYS_IsTimeout(SYS_TaskId_t _taskId)
@@ -321,10 +321,10 @@ ErrorStatus SYS_Request(SYS_SysRequest_t _request)
 			config.system.rtePowerEnabled= false;
 			break;
 		case ENABLE_STOP_MODE_SysRequest:
-			config.system.rteStopModeDisabled= false;
+			config.system.rteDisableSleep= false;
 			break;
 		case DISABLE_STOP_MODE_SysRequest:
-			config.system.rteStopModeDisabled= true;
+			config.system.rteDisableSleep= true;
 			break;
 		default:
 			_status= ERROR;
@@ -566,7 +566,7 @@ void SYS_Task(void)
 				break;
 		}
 
-		if(false== config.system.rteStopModeDisabled)
+		if(false== config.system.rteDisableSleep)
 		{
 			SYSSLEEP_EnterSleep();
 		}

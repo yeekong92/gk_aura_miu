@@ -124,6 +124,7 @@ void MSG_Task(void)
 				ALARM_TLVRequest(&_tlv);
 				break;
 			case DIAGNOSTIC_TLVTag:
+				DIAG_TLVRequest(&_tlv);
 				break;
 			case FAILSAFE_TLVTag:
 				break;

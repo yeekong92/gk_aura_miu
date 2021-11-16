@@ -58,7 +58,7 @@ Config_t config= {
 		.system.latitude= 0,
 		.system.longitude= 0,
 		.system.rtePowerEnabled= false,
-		.system.rteStopModeDisabled= false,
+		.system.rteDisableSleep= false,
 		.system.rteSysTick= 0,
 		.system.rteSysRequest= NONE_SysRequest,
 		.system.rteIsNFCEHMode= false,
@@ -165,9 +165,9 @@ Config_t config= {
 				.rte.prAct.log.elementMax= 0,
 				.rte.prAct.log.elementSize= sizeof(PRACT_Record_t),
 				.placeHolder.prAct.settings= PRACT_CFG_SETTINGS_RESOURCE_DEFAULT,
-				.placeHolder.prAct.startMask= "-----------5",
+				.placeHolder.prAct.startMask= "------000000",
 				.placeHolder.prAct.stopMask= "----01------",
-				.placeHolder.prAct.dispatchMask= "----------00",
+				.placeHolder.prAct.dispatchMask= "------000000",
 		},
 		.nbiot.lwm2m.lwObj[DTMON_BATTERY_CAPACITY_ObjName]= {
 				.type= DTMON_ObjType,
@@ -228,7 +228,7 @@ Config_t config= {
 		.sensors.position.intArmedThreshold= 0x36,//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
 		.sensors.position.intDisarmedThreshold= 0x1F,/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 
-		.alarm.backOffPeriod_ms= 1000,
+		.alarm.backOffPeriod_ms= 60000,
 		.alarm.object[PBMAGCOUNT_Alarm]= 	{true, PBMAGCOUNT_Sensor, 			ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
 		.alarm.object[TAMPERINCOUNT_Alarm]= {true, TAMPERINCOUNT_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
 		.alarm.object[RSTAMPERCOUNT_Alarm]= {true, RSTAMPERCOUNT_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
@@ -607,7 +607,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.lwm2m.enabled= true;
 	_cfg->nbiot.lwm2m.enableBootstrap= false;
 	_cfg->nbiot.lwm2m.serverPort= 5683;/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
-	_cfg->nbiot.lwm2m.lifetime= 120;
+	_cfg->nbiot.lwm2m.lifetime= 3600;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 
 	/*config to help stranger on quectel forum*/
@@ -621,6 +621,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->log.device.startMarker.second= 0xFF;
 	_cfg->log.device.tickType= HOUR_TickType;
 	_cfg->log.device.tickSize= 1;
+
+	_cfg->alarm.backOffPeriod_ms= 300000;
 
 	return _status;
 }
