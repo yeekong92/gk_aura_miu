@@ -362,15 +362,14 @@ void SYS_TLVRequest(TLV_t *_tlv)
 		case GET_DATETIME_SysTLVTag:
 			{
 				UTILI_WaitRTCSync();/*wait for sync*/
-				_tlv->rv[0]= UTILI_BCDToBin(LL_RTC_DATE_GetWeekDay(RTC) );//_date.WeekDay;
-				_tlv->rv[1]= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC) );//_date.Date;
-				_tlv->rv[2]= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC) );//_date.Month;
-				_tlv->rv[3]= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC) );//_date.Year;
-				_tlv->rv[4]= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC) );//_time.Hours;
-				_tlv->rv[5]= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC) );//_time.Minutes;
-				_tlv->rv[6]= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC) );//_time.Seconds;
-				_tlv->rv[7]= config.system.utc;//_time.Seconds;
-				_tlv->rl+= 8;
+				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_DATE_GetWeekDay(RTC) );//_date.WeekDay;
+				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC) );//_date.Date;
+				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC) );//_date.Month;
+				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC) );//_date.Year;
+				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_TIME_GetHour(RTC) );//_time.Hours;
+				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC) );//_time.Minutes;
+				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC) );//_time.Seconds;
+				_tlv->rv[_tlv->rl++]= config.system.utc;//_time.Seconds;
 			}
 			break;
 
