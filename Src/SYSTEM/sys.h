@@ -60,6 +60,14 @@ typedef enum
 	GET_METER_MODEL_SysTLVTag,
 	GET_LOCATION_SysTLVTag,
 	SET_LOCATION_SysTLVTag,
+	READ_CONFIG_SysTLVTag,
+	WRITE_CONFIG_SysTLVTag,
+	RESET_CONFIG_SysTLVTag,
+	SAVE_CONFIG_SysTLVTag,
+	ERASE_PARTITION_SysTLVTag,
+	WRITE_FLASH_SysTLVTag,
+	SWITCH_FLASH_SysTLVTag,
+	MAX_SysTLVTag,
 }SYS_SysTLVTag_t;
 
 typedef enum
@@ -130,6 +138,7 @@ void SYS_PVD_Init(bool _enable, uint32_t _pvdLevel);
 void SYS_BOR_Init(uint32_t _borLevel);
 void SYS_Watchdog_Init(uint32_t _counter, uint32_t _prescaler);
 void SYS_Watchdog_Clear(void);
+void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second);
 void SYS_PreInit(void);
 void SYS_TLVRequest(TLV_t *_tlv);
 void SYS_Init(void);

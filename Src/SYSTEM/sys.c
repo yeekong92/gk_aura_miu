@@ -280,6 +280,12 @@ void SYS_Watchdog_Clear(void)
 	LL_WWDG_SetCounter(WWDG, 0x7E);
 }
 
+void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second)
+{
+	RTC_DateTime_Update(_weekday, _date, _month, _year, _hour, _minute, _second);
+	SYSCLK_SyncTick();
+}
+
 void SYS_PreInit(void)
 {
 	if(SUCCESS== CFG_LoadSystem(&config))
@@ -375,17 +381,18 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case SET_DATETIME_SysTLVTag:
 			{
-				RTC_DateTime_Update(UTILI_BinToBCD(_tlv->v[0]), /*weekday*/
+				SYS_DateTime_Update(UTILI_BinToBCD(_tlv->v[0]), /*weekday*/
 									UTILI_BinToBCD(_tlv->v[1]), UTILI_BinToBCD(_tlv->v[2]), UTILI_BinToBCD(_tlv->v[3]),/*ddMMyy*/
 									UTILI_BinToBCD(_tlv->v[4]), UTILI_BinToBCD(_tlv->v[5]), UTILI_BinToBCD(_tlv->v[6]));/*hhmmss*/
 				config.system.utc= _tlv->v[7];
+				SYSCLK_SyncTick();
 			}
 			break;
 
 		case GET_INFO_SysTLVTag:
 			{
 				uint8_t _len= 0;
-				char *_string;
+				char *_string= NULL;
 				_tlv->rv[_tlv->rl++]= _tlv->v[0];
 				switch(_tlv->v[0])
 				{
@@ -416,14 +423,50 @@ void SYS_TLVRequest(TLV_t *_tlv)
 					case 8:
 						_string= config.system.meterSerialNo;
 						break;
+					case 9:
+						{
+							uint16_t _length= sizeof(Config_t);
+
+							memcpy(_tlv->rv+ _tlv->rl, &_length, 2);
+							_tlv->rl+= 2;
+							memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.configVersion), 4);
+							_tlv->rl+= 4;
+						}
+						break;
+					case 10:
+						_tlv->rv[_tlv->rl++]= (uint8_t)config.system.flash.type;
+						_tlv->rv[_tlv->rl++]= (uint8_t)config.system.flash.partition;
+						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionStartAddress, 4);
+						_tlv->rl+= 4;
+						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionLength, 4);
+						_tlv->rl+= 4;
+						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionChecksum, 4);
+						_tlv->rl+= 4;
+						break;
+					case 11:
+						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.latitude), 4);
+						_tlv->rl+= 4;
+						break;
+					case 12:
+						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.longitude), 4);
+						_tlv->rl+= 4;
+						break;
+					case 13:
+						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.meterModel), 4);
+						_tlv->rl+= 4;
+						break;
 					default:
 						_tlv->rv[0]= ERROR;
 						return;
 				}
-				_len= strlen(_string);
-				memcpy(_tlv->rv+ _tlv->rl, _string, _len);
-				_tlv->rl+= _len;
-				_tlv->rv[_tlv->rl++]= '\0';
+
+				if(NULL!= _string)
+				{
+					_len= strlen(_string);
+					memcpy(_tlv->rv+ _tlv->rl, _string, _len);
+					_tlv->rl+= _len;
+					_tlv->rv[_tlv->rl++]= '\0';
+				}
 			}
 			break;
 
@@ -431,12 +474,11 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			{
 				uint8_t _maxLen= 0;
 				uint8_t _len= 0;
-				char *_string;
+				char *_string= NULL;
 				switch(_tlv->v[0])
 				{
 					case 0:
-						_string= config.system.fwVersion;
-						_maxLen= CFG_FW_VERSION_LEN;
+						_tlv->rv[0]= ERROR;
 						break;
 					case 1:
 						_string= config.system.hwVersion;
@@ -470,30 +512,41 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						_string= config.system.meterSerialNo;
 						_maxLen= CFG_SERIAL_NO_LEN;
 						break;
+					case 9:
+						_tlv->rv[0]= ERROR;
+						break;
+					case 10:
+						_tlv->rv[0]= ERROR;
+						break;
+					case 11:
+						memcpy((uint8_t *)&(config.system.latitude), &( _tlv->v[1]), 4);
+						_tlv->rl+= 4;
+						break;
+					case 12:
+						memcpy((uint8_t *)&(config.system.longitude), &( _tlv->v[1]), 4);
+						_tlv->rl+= 4;
+						break;
+					case 13:
+						memcpy((uint8_t *)&(config.system.meterModel), &( _tlv->v[1]), 4);
+						_tlv->rl+= 4;
+						break;
 					default:
 						_tlv->rv[0]= ERROR;
-						return;
+						break;
 				}
-				_len= _tlv->l - 1;
-				_len= (_maxLen>= _len)? _len: _maxLen;
-				memcpy(_string, (char *)&(_tlv->v[1]), _len);
-				_string[_len]= '\0';
-			}
-			break;
 
-		case GET_METER_MODEL_SysTLVTag:
-			{
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.meterModel), 4);
-				_tlv->rl+= 4;
+				if(NULL!= _string)
+				{
+					_len= _tlv->l - 1;
+					_len= (_maxLen>= _len)? _len: _maxLen;
+					memcpy(_string, (char *)&(_tlv->v[1]), _len);
+					_string[_len]= '\0';
+				}
 			}
 			break;
 
 		case GET_LOCATION_SysTLVTag:
 			{
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.latitude), 4);
-				_tlv->rl+= 4;
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.longitude), 4);
-				_tlv->rl+= 4;
 			}
 			break;
 
@@ -501,6 +554,107 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			{
 				memcpy((uint8_t *)&(config.system.latitude), &( _tlv->v[1]), 4);
 				memcpy((uint8_t *)&(config.system.longitude), &( _tlv->v[5]), 4);
+			}
+			break;
+
+		case READ_CONFIG_SysTLVTag:
+			{
+				uint16_t _offset= MAKEWORD(_tlv->v[0], _tlv->v[1]);
+				uint16_t _length= MAKEWORD(_tlv->v[2], _tlv->v[3]);
+
+				memcpy(_tlv->rv+ _tlv->rl, ((uint8_t *)&config)+ _offset, _length);
+				_tlv->rl+= _length;
+			}
+			break;
+
+		case WRITE_CONFIG_SysTLVTag:
+			{
+				uint16_t _offset= MAKEWORD(_tlv->v[0], _tlv->v[1]);
+				uint16_t _length= MAKEWORD(_tlv->v[2], _tlv->v[3]);
+
+				if((_tlv->l- 4)!= _length)
+				{
+					_tlv->rv[0]= ERROR;
+				}
+				else
+				{
+					memcpy(((uint8_t *)&config)+ _offset, &_tlv->v[4], _length);
+				}
+			}
+			break;
+
+		case RESET_CONFIG_SysTLVTag:
+			{
+				config.system.useDefaultConfig= true;
+				SYS_Request(SOFT_REBOOT_SysRequest);
+			}
+			break;
+
+		case SAVE_CONFIG_SysTLVTag:
+			{
+				_tlv->rv[0]= CFG_Store(&config);
+			}
+			break;
+
+		case ERASE_PARTITION_SysTLVTag:
+			{
+				if((CFG_FlashPartition_t)_tlv->v[0]== config.system.flash.partition)
+				{
+					_tlv->rv[0]= ERROR;
+				}
+				else
+				{
+					_tlv->rv[0]= CFG_ErasePartition((CFG_FlashPartition_t)_tlv->v[0]);
+				}
+			}
+			break;
+
+		case WRITE_FLASH_SysTLVTag:
+			{
+				uint32_t _address= MAKELONG(_tlv->v[0], _tlv->v[1], _tlv->v[2], _tlv->v[3]);
+				uint16_t _length= MAKEWORD(_tlv->v[4], _tlv->v[5]);
+
+				if( (true== CFG_IsInPartition(config.system.flash.partition, _address, _length))
+						||(true== CFG_IsInPartition(PARTITION_CONFIG_FlashPartition, _address, _length))
+						)
+				{
+					_tlv->rv[0]= CFG_WriteProgram(_address, &( _tlv->v[6]), _length);
+				}
+			}
+			break;
+
+		case SWITCH_FLASH_SysTLVTag:
+			{
+				CFG_FlashPartition_t _partitionToSwitch= (CFG_FlashPartition_t)_tlv->v[0];
+				uint32_t _startAddress= MAKELONG(_tlv->v[1], _tlv->v[2], _tlv->v[3], _tlv->v[4]);
+				uint32_t _length= MAKELONG(_tlv->v[5], _tlv->v[6], _tlv->v[7], _tlv->v[8]);
+				uint16_t _checksum= MAKEWORD(_tlv->v[9], _tlv->v[10]);
+
+				if((_partitionToSwitch== config.system.flash.partition)|| (0== _length))
+				{
+					_tlv->rv[0]= ERROR;
+				}
+				else
+				{
+					if(0!= (_checksum^ CFG_GetFWUChecksum(0x0000, (uint8_t *)_startAddress, _length)))
+					{
+						_tlv->rv[0]= ERROR;
+					}
+					else
+					{
+						config.system.flash.partitionStartAddress= _startAddress;
+						config.system.flash.partitionLength= _length;
+						config.system.flash.partitionChecksum= _checksum;
+						if(ERROR== CFG_Store(&config))
+						{
+							_tlv->rv[0]= ERROR;
+						}
+						else
+						{
+							SYS_Request(SOFT_REBOOT_SysRequest);
+						}
+					}
+				}
 			}
 			break;
 

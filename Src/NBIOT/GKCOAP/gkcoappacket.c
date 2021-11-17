@@ -377,7 +377,7 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 			||((_serverSeconds< _localSeconds)&& ((_localSeconds- _serverSeconds)> 20))/*only changed when there is >20 sec difference*/
 	)
 	{
-		RTC_DateTime_Update(RTC_DateStruct.WeekDay, RTC_DateStruct.Day, RTC_DateStruct.Month, RTC_DateStruct.Year,
+		SYS_DateTime_Update(RTC_DateStruct.WeekDay, RTC_DateStruct.Day, RTC_DateStruct.Month, RTC_DateStruct.Year,
 				RTC_TimeStruct.Hours, RTC_TimeStruct.Minutes, RTC_TimeStruct.Seconds);
 	}
 

@@ -128,9 +128,6 @@ void MSG_Task(void)
 				break;
 			case FAILSAFE_TLVTag:
 				break;
-			case CFG_TLVTag:
-				CFG_TLVRequest(&_tlv);
-				break;
 			case DEVELOPER_TLVTag:
 				break;
 			case PRODUCTION_TLVTag:

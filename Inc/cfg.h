@@ -392,21 +392,6 @@ typedef struct
 	Failsafe_t failsafe;
 }Config_t;
 
-typedef enum
-{
-	NONE_CfgTLVTag= 0,
-	GET_LENGTH_CfgTLVTag,
-	READ_CfgTLVTag,
-	WRITE_CfgTLVTag,
-	RESET_TO_DEFAULT_CfgTLVTag,/*effective after reset*/
-	SAVE_CfgTLVTag,
-	GET_FLASH_INFO_CfgTLVTag,
-	ERASE_PARTITION_CfgTLVTag,
-	WRITE_FLASH_CfgTLVTag,
-	SWITCH_FLASH_CfgTLVTag,
-	MAX_CfgTLVTag,
-}CFG_CFGTLVTag_t;
-
 extern Config_t config;
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);

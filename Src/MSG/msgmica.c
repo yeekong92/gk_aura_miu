@@ -592,7 +592,7 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 				{
 					uint32_t _timestamp= SYS_GetTick();
 
-					RTC_DateTime_Update(UTILI_BinToBCD(_tlv.value[0]), /*weekday*/
+					SYS_DateTime_Update(UTILI_BinToBCD(_tlv.value[0]), /*weekday*/
 										UTILI_BinToBCD(_tlv.value[1]), UTILI_BinToBCD(_tlv.value[2]), UTILI_BinToBCD(_tlv.value[3]),/*ddMMyy*/
 										UTILI_BinToBCD(_tlv.value[4]), UTILI_BinToBCD(_tlv.value[5]), UTILI_BinToBCD(_tlv.value[6]));/*hhmmss*/
 					config.system.utc= _tlv.value[7];
