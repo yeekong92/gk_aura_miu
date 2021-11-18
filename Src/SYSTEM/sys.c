@@ -611,11 +611,13 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case WRITE_FLASH_SysTLVTag:
 			{
-				uint32_t _address= MAKELONG(_tlv->v[0], _tlv->v[1], _tlv->v[2], _tlv->v[3]);
-				uint16_t _length= MAKEWORD(_tlv->v[4], _tlv->v[5]);
+				uint32_t _offset= MAKELONG(_tlv->v[3], _tlv->v[2], _tlv->v[1], _tlv->v[0]);
+				uint16_t _length= MAKEWORD(_tlv->v[5], _tlv->v[4]);
+				uint32_t _address= (config.system.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2_ADDR: CFG_PARTITION_1_ADDR;
+				_address+= _offset;
 
-				if( (true== CFG_IsInPartition(config.system.flash.partition, _address, _length))
-						||(true== CFG_IsInPartition(PARTITION_CONFIG_FlashPartition, _address, _length))
+				if( (false== CFG_IsInPartition(config.system.flash.partition, _address, _length))
+						||(false== CFG_IsInPartition(PARTITION_CONFIG_FlashPartition, _address, _length))
 						)
 				{
 					_tlv->rv[0]= CFG_WriteProgram(_address, &( _tlv->v[6]), _length);
@@ -626,9 +628,9 @@ void SYS_TLVRequest(TLV_t *_tlv)
 		case SWITCH_FLASH_SysTLVTag:
 			{
 				CFG_FlashPartition_t _partitionToSwitch= (CFG_FlashPartition_t)_tlv->v[0];
-				uint32_t _startAddress= MAKELONG(_tlv->v[1], _tlv->v[2], _tlv->v[3], _tlv->v[4]);
-				uint32_t _length= MAKELONG(_tlv->v[5], _tlv->v[6], _tlv->v[7], _tlv->v[8]);
-				uint16_t _checksum= MAKEWORD(_tlv->v[9], _tlv->v[10]);
+				uint32_t _length= MAKELONG(_tlv->v[4], _tlv->v[3], _tlv->v[2], _tlv->v[1]);
+				uint16_t _checksum= MAKEWORD(_tlv->v[6], _tlv->v[5]);
+				uint32_t _startAddress= (_partitionToSwitch== CFG_PARTITION_1)? CFG_PARTITION_1_ADDR: CFG_PARTITION_2_ADDR;
 
 				if((_partitionToSwitch== config.system.flash.partition)|| (0== _length))
 				{
@@ -652,6 +654,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						else
 						{
 							SYS_Request(SOFT_REBOOT_SysRequest);
+							NVIC_SystemReset();/*TODO: proper handling*/
 						}
 					}
 				}

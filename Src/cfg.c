@@ -408,7 +408,9 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 
 	for(int i= 0; i< _length; i++)
 	{
-		_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, *(__IO uint64_t*)_writeBuffer);
+		__IO uint64_t _data;
+		memcpy(&_data, _writeBuffer, sizeof(uint64_t));
+		_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, _data);
 		_address+= 8;
 		_writeBuffer+= 8;
 		if(HAL_OK!= _status)
