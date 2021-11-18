@@ -22,13 +22,15 @@
 
 int main(void)
 {
-	/*for debug*/
-	config.system.rteDisableSleep= true;
-	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
-	/*end for debug*/
+//	/*for debug*/
+//	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
+//	/*end for debug*/
 
 	DBG_Print("\r\n");
  	SYS_PreInit();
+
+ 	/*for debug*/
+ 	config.system.rteDisableSleep= true;
 
 	CFG_Load(&config);
 	CFG_Store(&config);

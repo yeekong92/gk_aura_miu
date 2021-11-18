@@ -627,7 +627,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case SWITCH_FLASH_SysTLVTag:
 			{
-				CFG_FlashPartition_t _partitionToSwitch= (CFG_FlashPartition_t)_tlv->v[0];
+				CFG_FlashPartition_t _partitionToSwitch= (CFG_FlashPartition_t)(_tlv->v[0]);
 				uint32_t _length= MAKELONG(_tlv->v[4], _tlv->v[3], _tlv->v[2], _tlv->v[1]);
 				uint16_t _checksum= MAKEWORD(_tlv->v[6], _tlv->v[5]);
 				uint32_t _startAddress= (_partitionToSwitch== CFG_PARTITION_1)? CFG_PARTITION_1_ADDR: CFG_PARTITION_2_ADDR;
@@ -644,17 +644,40 @@ void SYS_TLVRequest(TLV_t *_tlv)
 					}
 					else
 					{
+						CFG_FlashPartition_t _prevPartition= config.system.flash.partition;
+						uint32_t _prevPartitionStartAddress= config.system.flash.partitionStartAddress;
+						uint32_t _prevPartitionpartitionLength= config.system.flash.partitionLength;
+						uint32_t _prevPartitionChecksum= config.system.flash.partitionChecksum;
+
+						config.system.flash.partition= _partitionToSwitch;
 						config.system.flash.partitionStartAddress= _startAddress;
 						config.system.flash.partitionLength= _length;
 						config.system.flash.partitionChecksum= _checksum;
 						if(ERROR== CFG_Store(&config))
 						{
+							config.system.flash.partition= _prevPartition;
+							config.system.flash.partitionStartAddress= _prevPartitionStartAddress;
+							config.system.flash.partitionLength= _prevPartitionpartitionLength;
+							config.system.flash.partitionChecksum= _prevPartitionChecksum;
 							_tlv->rv[0]= ERROR;
 						}
 						else
 						{
-							SYS_Request(SOFT_REBOOT_SysRequest);
-							NVIC_SystemReset();/*TODO: proper handling*/
+							if(SUCCESS== CFG_LoadSystem(&config))
+							{
+								SYS_Request(SOFT_REBOOT_SysRequest);
+								NVIC_SystemReset();/*TODO: proper handling*/
+							}
+							else
+							{
+//								config.system.flash.partition= _prevPartition;
+//								config.system.flash.partitionStartAddress= _prevPartitionStartAddress;
+//								config.system.flash.partitionLength= _prevPartitionpartitionLength;
+//								config.system.flash.partitionChecksum= _prevPartitionChecksum;
+								SYS_Request(SOFT_REBOOT_SysRequest);
+								NVIC_SystemReset();/*TODO: proper handling*/
+								_tlv->rv[0]= ERROR;
+							}
 						}
 					}
 				}

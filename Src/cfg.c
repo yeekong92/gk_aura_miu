@@ -371,9 +371,9 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
 
 	((uint32_t *)_struct)[0]= _checksumRam;
-	_length/= 8;/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
+	int _total= _length/= 8;/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
 
-	for(int i= 0; i< _length; i++)
+	for(int i= 0; i< _total; i++)
 	{
 		_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, *(__IO uint64_t*)_struct);
 		_address+= 8;
@@ -384,6 +384,12 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 			HAL_FLASH_Lock();
 			return ERROR;
 		}
+	}
+
+	if(CFG_GetChecksum((uint8_t*)(_address+ 4), _length- 4)!= _checksumRam)
+	{
+		HAL_FLASH_Lock();
+		return ERROR;
 	}
 
 	HAL_FLASH_Lock();

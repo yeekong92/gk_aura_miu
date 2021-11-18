@@ -15,5 +15,7 @@ if exist "%1\%1.p2.hex"  del /F "%1\%1.p2.hex"
 xcopy /s /y ..\..\Debug.p2\aura-miu.p2.hex "%1"
 ren "%1\aura-miu.p2.hex" "%1.p2.hex" 
 ..\srec_cat ..\..\Debug.p1\aura-miu.p1.hex -Intel ..\..\Debug.p2\aura-miu.p2.hex -Intel -o %1\%1.hex -Intel -Output_Block_size=16
-cat ..\..\Debug.p1\aura-miu.p1.hex ..\..\Debug.p2\aura-miu.p2.hex >>%1\%1.h2x
+
+if exist "%1\%1.h2x"  del /F "%1\%1.h2x" 
+type ..\..\Debug.p1\aura-miu.p1.hex ..\..\Debug.p2\aura-miu.p2.hex >>%1\%1.h2x
 popd
