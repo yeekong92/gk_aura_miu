@@ -371,11 +371,13 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
 
 	((uint32_t *)_struct)[0]= _checksumRam;
-	int _total= _length/= 8;/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
+	_length/= 8;/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
 
-	for(int i= 0; i< _total; i++)
+	for(int i= 0; i< _length; i++)
 	{
-		_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, *(__IO uint64_t*)_struct);
+		__IO uint64_t _data;
+		memcpy(&_data, _struct, sizeof(uint64_t));
+		_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, _data);
 		_address+= 8;
 		_struct+= 8;
 
@@ -384,12 +386,6 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 			HAL_FLASH_Lock();
 			return ERROR;
 		}
-	}
-
-	if(CFG_GetChecksum((uint8_t*)(_address+ 4), _length- 4)!= _checksumRam)
-	{
-		HAL_FLASH_Lock();
-		return ERROR;
 	}
 
 	HAL_FLASH_Lock();
@@ -460,11 +456,11 @@ ErrorStatus CFG_ErasePartition(CFG_FlashPartition_t _partition)
 			return ERROR;
 	}
 
-	DBG_Print("partition: %d.\r\n", _partition);
-	DBG_Print("_eraseInitStruct.TypeErase: %d.\r\n", _eraseInitStruct.TypeErase);
-	DBG_Print("_eraseInitStruct.Banks: %d.\r\n", _eraseInitStruct.Banks);
-	DBG_Print("_eraseInitStruct.Page: %d.\r\n", _eraseInitStruct.Page);
-	DBG_Print("_eraseInitStruct.NbPages: %d.\r\n", _eraseInitStruct.NbPages);
+//	DBG_Print("partition: %d.\r\n", _partition);
+//	DBG_Print("_eraseInitStruct.TypeErase: %d.\r\n", _eraseInitStruct.TypeErase);
+//	DBG_Print("_eraseInitStruct.Banks: %d.\r\n", _eraseInitStruct.Banks);
+//	DBG_Print("_eraseInitStruct.Page: %d.\r\n", _eraseInitStruct.Page);
+//	DBG_Print("_eraseInitStruct.NbPages: %d.\r\n", _eraseInitStruct.NbPages);
 
 	HAL_FLASH_Unlock();
 	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
@@ -500,10 +496,12 @@ bool CFG_IsInPartition(CFG_FlashPartition_t _partition, uint32_t _startAddress, 
 			_partitionStart= CFG_PARTITION_CONFIG_ADDR;
 			_partitionEnd= CFG_PARTITION_CONFIG_ADDR+ CFG_PARTITION_CONFIG_SIZE;
 			break;
+		default:
+			return false;
 	}
 
 	if(((_startAddress>= _partitionStart)&& (_startAddress< _partitionEnd))
-		|| 	((_endAddress>= _endAddress)&& (_endAddress< _partitionEnd)))
+		|| 	((_endAddress>= _partitionStart)&& (_endAddress< _partitionEnd)))
 	{
 		return true;
 	}

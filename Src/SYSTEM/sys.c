@@ -22,7 +22,7 @@ SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 
 static inline void SYS_JumpToProgram(uint32_t programStartAddress, uint32_t programLength, uint32_t programChecksum)
 {
-	uint32_t _calculatedChecksum;
+	__IO uint32_t _calculatedChecksum;
 
 	if((((uint32_t)&main)>= programStartAddress)&& (((uint32_t)&main)< (programStartAddress+ programLength)))
 	{
@@ -67,7 +67,7 @@ bool SYS_IsAwake(SYS_TaskId_t _taskId)
 void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 {
 	SYSSLEEP_RequestSleep(_taskId, _period_ms);
-	DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrSleepRequest(), SYSSLEEP_GetNextSleepRequest());
+	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrSleepRequest(), SYSSLEEP_GetNextSleepRequest());
 }
 
 bool SYS_IsTimeout(SYS_TaskId_t _taskId)
@@ -663,21 +663,8 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						}
 						else
 						{
-							if(SUCCESS== CFG_LoadSystem(&config))
-							{
-								SYS_Request(SOFT_REBOOT_SysRequest);
-								NVIC_SystemReset();/*TODO: proper handling*/
-							}
-							else
-							{
-//								config.system.flash.partition= _prevPartition;
-//								config.system.flash.partitionStartAddress= _prevPartitionStartAddress;
-//								config.system.flash.partitionLength= _prevPartitionpartitionLength;
-//								config.system.flash.partitionChecksum= _prevPartitionChecksum;
-								SYS_Request(SOFT_REBOOT_SysRequest);
-								NVIC_SystemReset();/*TODO: proper handling*/
-								_tlv->rv[0]= ERROR;
-							}
+							SYS_Request(SOFT_REBOOT_SysRequest);
+							NVIC_SystemReset();/*TODO: proper handling*/
 						}
 					}
 				}
