@@ -6,6 +6,7 @@
  */
 
 #include "common.h"
+#include "failsafe.h"
 #include "nbiot.h"
 #include "ioctrl.h"
 #include "pulser.h"
@@ -38,6 +39,7 @@ int main(void)
  	//config.system.rteDisableSleep= false;
 
 	SYS_Init();
+	FAILSAFE_Init();
 	RTC_Init();
 	DIAG_Init();
 	MSG_Init();

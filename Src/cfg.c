@@ -259,7 +259,7 @@ Config_t config= {
 		.diagnostic.rteNbModemSelfResetCount= 0,
 
 		.failsafe.periodicStoreInterval_s= 3600,
-		.failsafe.WDTTimeout_ms= 10000,//120000,
+		.failsafe.WDTTimeout_ms= 120000,
 		.failsafe.rteWDTCounter= 0,
 };
 
@@ -520,23 +520,14 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 	//IOCTRL_MainPower_Enable(true);/*IO_PINS_Power_Enable(true)*/;/*when writing to flash it's crucial to have the power on all the time*/
 	//LL_mDelay(5);/*untested delay supposedly for power stabilization. this delay is minor compared to writing to eeprom itself*/
 
-	SYS_Watchdog_Clear();
 	_status= CFG_ErasePartition(PARTITION_CONFIG_FlashPartition);
-	SYS_Watchdog_Clear();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
-	SYS_Watchdog_Clear();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
-	SYS_Watchdog_Clear();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
-	SYS_Watchdog_Clear();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulser), 		sizeof(Pulser_t), 		_eepromAddress); _eepromAddress+= sizeof(Pulser_t);
-	SYS_Watchdog_Clear();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(Sensors_t), 		_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
-	SYS_Watchdog_Clear();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->alarm), 		sizeof(Alarm_t), 		_eepromAddress); _eepromAddress+= sizeof(Alarm_t);
-	SYS_Watchdog_Clear();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(Diagnostic_t), 	_eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
-	SYS_Watchdog_Clear();
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
 
 	//IOCTRL_MainPower_Enable(config.misc.powerEnabled);/*IO_PINS_Power_Enable(config.misc.powerEnabled)*/;/*revert back to previous*/

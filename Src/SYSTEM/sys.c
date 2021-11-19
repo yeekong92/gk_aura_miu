@@ -206,80 +206,6 @@ void SYS_FailureHandler_Critical(uint32_t _stack[])
 //	  }
 }
 
-void SYS_PVD_Init(bool _enable, uint32_t _pvdLevel)
-{
-	if(true== _enable)
-	{
-		LL_EXTI_InitTypeDef EXTI_InitStruct;
-
-		LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
-		LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
-
-		EXTI_InitStruct.Line_0_31= LL_EXTI_LINE_16; /*PVD generate interrupt on this line*/
-		EXTI_InitStruct.LineCommand= ENABLE;
-		EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
-		EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;/*rising will give interrupt when voltage is dropping*/
-		LL_EXTI_Init(&EXTI_InitStruct);
-
-		NVIC_SetPriority(PVD_PVM_IRQn, SYS_CFG_PVD_PRIORITY);
-		NVIC_EnableIRQ(PVD_PVM_IRQn);
-
-		LL_PWR_SetPVDLevel(_pvdLevel);
-		LL_PWR_EnablePVD();
-	}
-	else
-	{
-		NVIC_DisableIRQ(PVD_PVM_IRQn);
-		LL_PWR_DisablePVD();
-	}
-}
-
-void SYS_BOR_Init(uint32_t _borLevel)
-{
-	FLASH_OBProgramInitTypeDef _config= {0};
-
-	HAL_FLASHEx_OBGetConfig(&_config );
-
-	if((FLASH_OPTR_BOR_LEV& _config.USERConfig)== _borLevel)
-	{
-		return;
-	}
-
-	if(ERROR== SYS_SaveContext_Minimal())
-	{
-		//return;/*no escape, must reboot*/
-	}
-
-	if(HAL_OK== HAL_FLASH_OB_Unlock())
-	{
-		_config.OptionType= OPTIONBYTE_USER;
-		_config.USERType= OB_USER_BOR_LEV;
-		_config.USERConfig= _borLevel;
-		HAL_FLASHEx_OBProgram(&_config);
-		//HAL_FLASH_OB_Lock();
-		HAL_FLASH_OB_Launch();/*this will reset the mcu*/
-	}
-}
-
-void SYS_Watchdog_Init(void)
-{
-	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_WWDG);
-
-	NVIC_SetPriority(WWDG_IRQn, SYS_CFG_WATCHDOG_PRIORITY);
-	NVIC_EnableIRQ(WWDG_IRQn);
-
-	LL_WWDG_SetCounter(WWDG, config.system.watchdogWindow);
-	LL_WWDG_Enable(WWDG);
-	LL_WWDG_SetPrescaler(WWDG, config.system.watchdogPrescaler);
-	LL_WWDG_SetWindow(WWDG, config.system.watchdogWindow);
-	LL_WWDG_EnableIT_EWKUP(WWDG);
-}
-
-void SYS_Watchdog_Clear(void)
-{
-	LL_WWDG_SetCounter(WWDG, config.system.watchdogWindow);
-}
-
 void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second)
 {
 	RTC_DateTime_Update(_weekday, _date, _month, _year, _hour, _minute, _second);
@@ -378,6 +304,9 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 		case STALL_SysRequest:
 			while(3);
 			break;
+		case PREPARE_REBOOT_SysRequest:
+			CFG_Store(&config);
+			break;
 		default:
 			config.system.rteSysRequest= NONE_SysRequest;
 			break;
@@ -404,6 +333,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 		case DISABLE_SLEEP_SysTLVTag:
 		case DIV0_SysTLVTag:
 		case STALL_SysTLVTag:
+		case PREPARE_REBOOT_SysTLVTag:
 			{
 				_tlv->rv[0]= SYS_Request((SYS_SysRequest_t)_tlv->t);
 			}
@@ -717,8 +647,6 @@ void SYS_Task(void)
 
 	static uint8_t _extraCycle= SYS_CFG_EXTRA_AWAKE_CYCLE;
 
-	SYS_Watchdog_Clear();
-
 	if(
 			(0== _extraCycle--)
 			&&(SLEEP_TaskState== PULSER_TaskState())
@@ -731,7 +659,7 @@ void SYS_Task(void)
 			&&(SLEEP_TaskState== DBG_TaskState())
 		)
 	{
-		FAILSAFE_ResetWDT();/*clear software watchdog in every sleep*/
+		FAILSAFE_SWDT_Clear();/*clear software watchdog in every sleep*/
 		SYS_ExecuteRequest(config.system.rteSysRequest);
 
 		if(false== config.system.rteDisableSleep)

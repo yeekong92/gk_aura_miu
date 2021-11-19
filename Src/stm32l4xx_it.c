@@ -78,13 +78,6 @@ void WWDG_IRQHandler(void)/*This function handles Window watchdog interrupt.*/
 {
 	if(LL_WWDG_IsActiveFlag_EWKUP(WWDG)!= RESET) /*PVD latched on exti line 16*/
 	{
-		SYS_Watchdog_Clear();/*we do reset ourself*/
-		config.diagnostic.rteWatchdogRebootCount++;
-	   __asm(
-				"MRS r0, MSP       \n"
-				"B SYS_FailureHandler_Critical\n"
-			 );
-
 	   LL_WWDG_ClearFlag_EWKUP(WWDG);
 	}
 }

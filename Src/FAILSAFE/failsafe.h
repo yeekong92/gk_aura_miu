@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-void FAILSAFE_ResetWDT(void);
+void FAILSAFE_SWDT_Clear(void);
 void FAILSAFE_TLVRequest(TLV_t *_tlv);
 void FAILSAFE_Init(void);
 void FAILSAFE_Task(void);
