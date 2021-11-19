@@ -29,11 +29,12 @@ int main(void)
 	DBG_Print("\r\n");
  	SYS_PreInit();
 
- 	/*for debug*/
- 	config.system.rteDisableSleep= true;
-
 	CFG_Load(&config);
 	CFG_Store(&config);
+
+ 	/*for debug*/
+ 	//config.system.rteDisableSleep= true;
+ 	config.system.rteDisableSleep= false;
 
 	SYS_Init();
 	RTC_Init();
@@ -44,14 +45,11 @@ int main(void)
 	DBG_Init();
 	NFCTAG_Init();
 
-	PULSER_Init(TRACSENS_Mode);
-	PULSER_Start();
-
-	SENSOR_Init();
-	ALARM_Init();
-
-	LOGGER_Init();
-	NBIOT_Init();
+	//PULSER_Init(TRACSENS_Mode);PULSER_Start();
+	//SENSOR_Init();
+	//ALARM_Init();
+	//LOGGER_Init();
+	//NBIOT_Init();
 
 	//SLS32AIA_Init();
 
@@ -63,11 +61,11 @@ int main(void)
 	{
 		DBG_Task();
 		NFCTAG_Task();
-		PULSER_Task();
-		SENSOR_Task();
-		ALARM_Task();
-		LOGGER_Task();
-		NBIOT_Task();
+		//PULSER_Task();
+		//SENSOR_Task();
+		//ALARM_Task();
+		//LOGGER_Task();
+		//NBIOT_Task();
 		MSG_Task();
 		//DIAG_Task();
 		SYS_Task();

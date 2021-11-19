@@ -333,7 +333,6 @@ ErrorStatus SYS_Request(SYS_SysRequest_t _request)
 			config.system.rteDisableSleep= true;
 			break;
 		default:
-			_status= ERROR;
 			config.system.rteSysRequest= _request;
 			break;
 	}
@@ -356,7 +355,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 		case SOFT_SHUTDOWN_SysTLVTag:
 		case HARD_SHUTDOWN_SysTLVTag:
 		case PVD_BOR_SHUTDOWN_SysTLVTag:
-		case SWITCH_BANK_SysTLVTag:
+		case SWITCH_PARTITION_SysTLVTag:
 		case ENABLE_STOP_MODE_SysTLVTag:
 		case DISABLE_STOP_MODE_SysTLVTag:
 		case DIV0_SysTLVTag:
@@ -644,28 +643,11 @@ void SYS_TLVRequest(TLV_t *_tlv)
 					}
 					else
 					{
-						CFG_FlashPartition_t _prevPartition= config.system.flash.partition;
-						uint32_t _prevPartitionStartAddress= config.system.flash.partitionStartAddress;
-						uint32_t _prevPartitionpartitionLength= config.system.flash.partitionLength;
-						uint32_t _prevPartitionChecksum= config.system.flash.partitionChecksum;
-
 						config.system.flash.partition= _partitionToSwitch;
 						config.system.flash.partitionStartAddress= _startAddress;
 						config.system.flash.partitionLength= _length;
 						config.system.flash.partitionChecksum= _checksum;
-						if(ERROR== CFG_Store(&config))
-						{
-							config.system.flash.partition= _prevPartition;
-							config.system.flash.partitionStartAddress= _prevPartitionStartAddress;
-							config.system.flash.partitionLength= _prevPartitionpartitionLength;
-							config.system.flash.partitionChecksum= _prevPartitionChecksum;
-							_tlv->rv[0]= ERROR;
-						}
-						else
-						{
-							SYS_Request(SOFT_REBOOT_SysRequest);
-							NVIC_SystemReset();/*TODO: proper handling*/
-						}
+						SYS_Request(SWITCH_PARTITION_SysRequest);
 					}
 				}
 			}
@@ -708,6 +690,7 @@ void SYS_Task(void)
 		{
 			case SOFT_REBOOT_SysRequest:
 				config.system.rteSysRequest= NONE_SysRequest;
+				CFG_Store(&config);
 				NVIC_SystemReset();
 				break;
 			case HARD_REBOOT_SysRequest:
@@ -716,15 +699,18 @@ void SYS_Task(void)
 				break;
 			case SOFT_SHUTDOWN_SysRequest:
 				config.system.rteSysRequest= NONE_SysRequest;
+				CFG_Store(&config);
 				break;
 			case HARD_SHUTDOWN_SysRequest:
 				config.system.rteSysRequest= NONE_SysRequest;
 				break;
 			case PVD_BOR_SHUTDOWN_SysRequest:
 				config.system.rteSysRequest= NONE_SysRequest;
+				CFG_Store(&config);
 				break;
-			case SWITCH_BANK_SysRequest:
+			case SWITCH_PARTITION_SysRequest:
 				config.system.rteSysRequest= NONE_SysRequest;
+				CFG_Store(&config);
 				SYS_JumpToProgram(config.system.flash.partitionStartAddress, config.system.flash.partitionLength, config.system.flash.partitionChecksum);
 				break;
 			default:

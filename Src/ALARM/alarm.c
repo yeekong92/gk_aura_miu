@@ -9,7 +9,7 @@
 #include "alarm.h"
 
 static ALARM_AlarmObject_t *pAlarm;
-static SYS_TaskState_t eTaskState= RUN_TaskState;
+static SYS_TaskState_t eTaskState= SLEEP_TaskState;
 static ALARM_AlarmOpState_t eState= RUN_AlarmOpState;
 
 static bool ALARM_Compare(ALARM_AlarmThreshold_t _thresholdType, float _value, float _threshold)
@@ -162,6 +162,7 @@ void ALARM_TLVRequest(TLV_t *_tlv)
 void ALARM_Init(void)
 {
 	pAlarm= config.alarm.object;
+	eTaskState= RUN_TaskState;
 }
 
 void ALARM_Task(void)
