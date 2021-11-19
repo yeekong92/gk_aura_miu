@@ -261,23 +261,23 @@ void SYS_BOR_Init(uint32_t _borLevel)
 	}
 }
 
-void SYS_Watchdog_Init(uint32_t _counter, uint32_t _prescaler)
+void SYS_Watchdog_Init(void)
 {
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_WWDG);
 
 	NVIC_SetPriority(WWDG_IRQn, SYS_CFG_WATCHDOG_PRIORITY);
 	NVIC_EnableIRQ(WWDG_IRQn);
 
-	LL_WWDG_SetCounter(WWDG, _counter);
+	LL_WWDG_SetCounter(WWDG, config.system.watchdogWindow);
 	LL_WWDG_Enable(WWDG);
-	LL_WWDG_SetPrescaler(WWDG, _prescaler);
-	LL_WWDG_SetWindow(WWDG, _counter);
+	LL_WWDG_SetPrescaler(WWDG, config.system.watchdogPrescaler);
+	LL_WWDG_SetWindow(WWDG, config.system.watchdogWindow);
 	LL_WWDG_EnableIT_EWKUP(WWDG);
 }
 
 void SYS_Watchdog_Clear(void)
 {
-	LL_WWDG_SetCounter(WWDG, 0x7E);
+	LL_WWDG_SetCounter(WWDG, config.system.watchdogWindow);
 }
 
 void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second)
@@ -308,7 +308,7 @@ void SYS_PreInit(void)
 	/* Configure the PVD, BOR and Watchdog */
 	//SYS_PVD_Init(config.system.PVDEnabled, config.system.PVDLevel);
 	//SYS_BOR_Init(config.system.BORLevel);
-	//SYS_Watchdog_Init((uint32_t)config.system.watchdogCounter, config.system.watchdogPrescaler);
+	//SYS_Watchdog_Init();
 
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
@@ -326,10 +326,10 @@ ErrorStatus SYS_Request(SYS_SysRequest_t _request)
 		case DISABLE_POWER_SysRequest:
 			config.system.rtePowerEnabled= false;
 			break;
-		case ENABLE_STOP_MODE_SysRequest:
+		case ENABLE_SLEEP_SysRequest:
 			config.system.rteDisableSleep= false;
 			break;
-		case DISABLE_STOP_MODE_SysRequest:
+		case DISABLE_SLEEP_SysRequest:
 			config.system.rteDisableSleep= true;
 			break;
 		default:
@@ -338,6 +338,50 @@ ErrorStatus SYS_Request(SYS_SysRequest_t _request)
 	}
 
 	return _status;
+}
+
+void SYS_ExecuteRequest(SYS_SysRequest_t _request)
+{
+	switch(_request)
+	{
+		case SOFT_REBOOT_SysRequest:
+			config.system.rteSysRequest= NONE_SysRequest;
+			CFG_Store(&config);
+			NVIC_SystemReset();
+			break;
+		case HARD_REBOOT_SysRequest:
+			config.system.rteSysRequest= NONE_SysRequest;
+			NVIC_SystemReset();
+			break;
+		case SOFT_SHUTDOWN_SysRequest:
+			config.system.rteSysRequest= NONE_SysRequest;
+			CFG_Store(&config);
+			break;
+		case HARD_SHUTDOWN_SysRequest:
+			config.system.rteSysRequest= NONE_SysRequest;
+			break;
+		case PVD_BOR_SHUTDOWN_SysRequest:
+			config.system.rteSysRequest= NONE_SysRequest;
+			CFG_Store(&config);
+			break;
+		case SWITCH_PARTITION_SysRequest:
+			config.system.rteSysRequest= NONE_SysRequest;
+			CFG_Store(&config);
+			SYS_JumpToProgram(config.system.flash.partitionStartAddress, config.system.flash.partitionLength, config.system.flash.partitionChecksum);
+			break;
+		case DIV0_SysRequest:
+			config.system.rteSysRequest= NONE_SysRequest;
+			SCB->CCR |= 0x10;/*enable DIV_0_TRP*/
+			__IO uint8_t _0= 0;
+			_0= 1/ _0;
+			break;
+		case STALL_SysRequest:
+			while(3);
+			break;
+		default:
+			config.system.rteSysRequest= NONE_SysRequest;
+			break;
+	}
 }
 
 void SYS_TLVRequest(TLV_t *_tlv)
@@ -356,9 +400,10 @@ void SYS_TLVRequest(TLV_t *_tlv)
 		case HARD_SHUTDOWN_SysTLVTag:
 		case PVD_BOR_SHUTDOWN_SysTLVTag:
 		case SWITCH_PARTITION_SysTLVTag:
-		case ENABLE_STOP_MODE_SysTLVTag:
-		case DISABLE_STOP_MODE_SysTLVTag:
+		case ENABLE_SLEEP_SysTLVTag:
+		case DISABLE_SLEEP_SysTLVTag:
 		case DIV0_SysTLVTag:
+		case STALL_SysTLVTag:
 			{
 				_tlv->rv[0]= SYS_Request((SYS_SysRequest_t)_tlv->t);
 			}
@@ -686,37 +731,8 @@ void SYS_Task(void)
 			&&(SLEEP_TaskState== DBG_TaskState())
 		)
 	{
-		switch(config.system.rteSysRequest)
-		{
-			case SOFT_REBOOT_SysRequest:
-				config.system.rteSysRequest= NONE_SysRequest;
-				CFG_Store(&config);
-				NVIC_SystemReset();
-				break;
-			case HARD_REBOOT_SysRequest:
-				config.system.rteSysRequest= NONE_SysRequest;
-				NVIC_SystemReset();
-				break;
-			case SOFT_SHUTDOWN_SysRequest:
-				config.system.rteSysRequest= NONE_SysRequest;
-				CFG_Store(&config);
-				break;
-			case HARD_SHUTDOWN_SysRequest:
-				config.system.rteSysRequest= NONE_SysRequest;
-				break;
-			case PVD_BOR_SHUTDOWN_SysRequest:
-				config.system.rteSysRequest= NONE_SysRequest;
-				CFG_Store(&config);
-				break;
-			case SWITCH_PARTITION_SysRequest:
-				config.system.rteSysRequest= NONE_SysRequest;
-				CFG_Store(&config);
-				SYS_JumpToProgram(config.system.flash.partitionStartAddress, config.system.flash.partitionLength, config.system.flash.partitionChecksum);
-				break;
-			default:
-				config.system.rteSysRequest= NONE_SysRequest;
-				break;
-		}
+		FAILSAFE_ResetWDT();/*clear software watchdog in every sleep*/
+		SYS_ExecuteRequest(config.system.rteSysRequest);
 
 		if(false== config.system.rteDisableSleep)
 		{

@@ -26,6 +26,7 @@ int main(void)
 //	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 //	/*end for debug*/
 
+	CFG_Store(&config);
 	DBG_Print("\r\n");
  	SYS_PreInit();
 
@@ -33,8 +34,8 @@ int main(void)
 	CFG_Store(&config);
 
  	/*for debug*/
- 	//config.system.rteDisableSleep= true;
- 	config.system.rteDisableSleep= false;
+ 	config.system.rteDisableSleep= true;
+ 	//config.system.rteDisableSleep= false;
 
 	SYS_Init();
 	RTC_Init();

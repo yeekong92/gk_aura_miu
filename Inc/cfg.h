@@ -94,7 +94,7 @@ typedef struct __attribute__((aligned(8)))
 	bool 	 PVDEnabled;
 	uint32_t PVDLevel;
 	uint32_t BORLevel;
-	uint8_t	 watchdogCounter;
+	uint32_t watchdogWindow;
 	uint32_t watchdogPrescaler;
 
 	/*variable to manage sectors for firmware update*/
@@ -376,6 +376,11 @@ typedef struct __attribute__((aligned(8)))
 typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
+
+	uint32_t periodicStoreInterval_s;
+	uint32_t WDTTimeout_ms;
+
+	uint32_t rteWDTCounter;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Failsafe_t;

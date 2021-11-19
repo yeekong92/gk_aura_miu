@@ -50,9 +50,10 @@ typedef enum
 	HARD_SHUTDOWN_SysTLVTag,
 	PVD_BOR_SHUTDOWN_SysTLVTag,
 	SWITCH_PARTITION_SysTLVTag,
-	ENABLE_STOP_MODE_SysTLVTag,
-	DISABLE_STOP_MODE_SysTLVTag,
+	ENABLE_SLEEP_SysTLVTag,
+	DISABLE_SLEEP_SysTLVTag,
 	DIV0_SysTLVTag,
+	STALL_SysTLVTag,
 	GET_DATETIME_SysTLVTag,
 	SET_DATETIME_SysTLVTag,
 	GET_INFO_SysTLVTag,
@@ -81,9 +82,10 @@ typedef enum
 	HARD_SHUTDOWN_SysRequest= HARD_SHUTDOWN_SysTLVTag,
 	PVD_BOR_SHUTDOWN_SysRequest= PVD_BOR_SHUTDOWN_SysTLVTag,
 	SWITCH_PARTITION_SysRequest= SWITCH_PARTITION_SysTLVTag,
-	ENABLE_STOP_MODE_SysRequest= ENABLE_STOP_MODE_SysTLVTag,
-	DISABLE_STOP_MODE_SysRequest= DISABLE_STOP_MODE_SysTLVTag,
-	DIV0_SysRequest= DIV0_SysTLVTag
+	ENABLE_SLEEP_SysRequest= ENABLE_SLEEP_SysTLVTag,
+	DISABLE_SLEEP_SysRequest= DISABLE_SLEEP_SysTLVTag,
+	DIV0_SysRequest= DIV0_SysTLVTag,
+	STALL_SysRequest= STALL_SysTLVTag
 }SYS_SysRequest_t;
 
 typedef enum
@@ -130,13 +132,14 @@ void SYS_Delay(uint32_t _period_ms);
 void SYS_EnablePortClock(GPIO_TypeDef *_gpioPort);
 const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId);
 ErrorStatus SYS_Request(SYS_SysRequest_t _request);
+void SYS_ExecuteRequest(SYS_SysRequest_t _request);
 ErrorStatus SYS_SaveContext(void);
 ErrorStatus SYS_SaveContext_Minimal(void);
 void SYS_FailureHandler();
 void SYS_FailureHandler_Critical(uint32_t _stack[]);
 void SYS_PVD_Init(bool _enable, uint32_t _pvdLevel);
 void SYS_BOR_Init(uint32_t _borLevel);
-void SYS_Watchdog_Init(uint32_t _counter, uint32_t _prescaler);
+void SYS_Watchdog_Init(void);
 void SYS_Watchdog_Clear(void);
 void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second);
 void SYS_PreInit(void);
