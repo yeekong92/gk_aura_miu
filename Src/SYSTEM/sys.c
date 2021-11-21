@@ -17,6 +17,7 @@
 #include "syssleep.h"
 #include "msg.h"
 #include "bc66link.h"
+#include "failsafe.h"
 
 SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 
@@ -670,7 +671,7 @@ void SYS_Task(void)
 			&&(SLEEP_TaskState== DBG_TaskState())
 		)
 	{
-		FAILSAFE_SWDT_Clear();/*clear software watchdog in every sleep*/
+		FAILSAFE_SWDG_Clear();/*clear software watchdog in every sleep*/
 		SYS_ExecuteRequest(config.system.rteSysRequest);
 
 		if(false== config.system.rteDisableSleep)

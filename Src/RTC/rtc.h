@@ -55,5 +55,6 @@ void RTC_WaitSync(void);
 void RTC_DateTime_GetBCD(uint8_t *_date, uint8_t *_month, uint8_t  *_year, uint8_t *_hour, uint8_t *_minute, uint8_t *_second);
 uint64_t RTC_DateTime_GetBCDMask(void);
 void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second);/*BCD*/
+void RTC_DateTime_UpdateConfig(void);
 
 #endif /* INC_RTC_H_ */

@@ -138,7 +138,7 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 			if(_currTime>= pLwObj->rte.prAct.nextRunTime)
 			{
 				DBG_Print("PrAct Run. \r\n");
-				while(pLwObj->rte.prAct.nextRunTime< _currTime)/*to cater to RTC changed*/
+				while(pLwObj->rte.prAct.nextRunTime<= _currTime)/*to cater to RTC changed*/
 				{
 					pLwObj->rte.prAct.nextRunTime+= pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
 				}

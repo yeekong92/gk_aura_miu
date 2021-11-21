@@ -68,6 +68,7 @@ void RTC_Init(void)
 	)
 	{
 		RTC_DateTime_Update(RTC_CFG_DFT_WEEKDAY, RTC_CFG_DFT_DAY, RTC_CFG_DFT_MONTH, RTC_CFG_DFT_YEAR, RTC_CFG_DFT_HOURS, RTC_CFG_DFT_MINUTES, RTC_CFG_DFT_SECONDS);
+		DBG_Print("ERROR: RTC Register not valid\r\n");
 	}
 }
 
@@ -213,6 +214,19 @@ void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 	LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
 
 	LL_RTC_BAK_SetRegister(RTC, RTC_CFG_BKP_REG, RTC_CFG_BKP_REG_VALUE);/*indication time had been set*/
+}
+
+void RTC_DateTime_UpdateConfig(void)
+{
+	UTILI_WaitRTCSync();/*wait for sync*/
+
+	config.system.seconds= LL_RTC_TIME_GetSecond(RTC);
+	config.system.minutes= LL_RTC_TIME_GetMinute(RTC);
+	config.system.hours= LL_RTC_TIME_GetHour(RTC);
+	config.system.weekday= LL_RTC_DATE_GetWeekDay(RTC);
+	config.system.day= LL_RTC_DATE_GetDay(RTC);
+	config.system.month= LL_RTC_DATE_GetMonth(RTC);
+	config.system.year= LL_RTC_DATE_GetYear(RTC);
 }
 
 /*override time()*/
