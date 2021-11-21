@@ -150,7 +150,7 @@ Config_t config= {
 						{.attr= {NAME_PractResource, READ_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
 						{.attr= {DESC_PractResource, READ_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
 						{.attr= {SETTINGS_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
-						{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 100},
+						{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 10},
 						{.attr= {RECORD_PractResource, READ_ResourceOperation, OPAQUE_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_HEAD_PractResource, READ_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_TAIL_PractResource, READ_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
@@ -165,7 +165,7 @@ Config_t config= {
 				.rte.prAct.log.elementMax= 0,
 				.rte.prAct.log.elementSize= sizeof(PRACT_Record_t),
 				.placeHolder.prAct.settings= PRACT_CFG_SETTINGS_RESOURCE_DEFAULT,
-				.placeHolder.prAct.startMask= "------000000",
+				.placeHolder.prAct.startMask= "------------",
 				.placeHolder.prAct.stopMask= "----01------",
 				.placeHolder.prAct.dispatchMask= "------000000",
 		},
@@ -181,7 +181,7 @@ Config_t config= {
 						{{SETTINGS_DtmonResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
 						{{DATA_DtmonResource, READ_ResourceOperation, OPAQUE_ResourceType}, .observe= false, .notify= false},
 						{{SAMPLING_START_MASK_DtmonResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
-						{{SAMPLING_INTERVAL_DtmonResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 100},
+						{{SAMPLING_INTERVAL_DtmonResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 10},
 						{{SAMPLING_STOP_MASK_DtmonResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
 						{{REFERENCE_A_DtmonResource, READWRITE_ResourceOperation, OPAQUE_ResourceType}, .observe= false, .notify= false},
 						{{COMPARISON_A_DtmonResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
@@ -259,7 +259,7 @@ Config_t config= {
 		.diagnostic.rteNbModemSelfResetCount= 0,
 
 		.failsafe.periodicStoreInterval_s= 3600,
-		.failsafe.WDTTimeout_ms= 120000,
+		.failsafe.SWDGTimeout_ms= 25000,/*IWDG will force reset maximum at about 32sec, SWDG must timeout before that so that we can save config */
 		.failsafe.rteSWDTCounter= 0,
 };
 

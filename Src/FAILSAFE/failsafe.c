@@ -10,11 +10,11 @@
 
 void HAL_SYSTICK_Callback(void) /*we use systick to detect software hang*/
 {
-	if(config.failsafe.WDTTimeout_ms== (++(config.failsafe.rteSWDTCounter)))
+	if(config.failsafe.SWDGTimeout_ms== (++(config.failsafe.rteSWDGCounter)))
 	{
 		if(true== config.system.rteDisableSleep)
 		{
-			config.failsafe.rteSWDTCounter= 0;
+			config.failsafe.rteSWDGCounter= 0;
 		}
 		else
 		{
@@ -23,17 +23,17 @@ void HAL_SYSTICK_Callback(void) /*we use systick to detect software hang*/
 	}
 }
 
-void FAILSAFE_SWDT_Init(void)
+void FAILSAFE_SWDG_Init(void)
 {
 
 }
 
-void FAILSAFE_SWDT_Clear(void)
+void FAILSAFE_SWDG_Clear(void)
 {
-	config.failsafe.rteSWDTCounter= 0;
+	config.failsafe.rteSWDGCounter= 0;
 }
 
-void FAILSAFE_IWDT_Init(void)
+void FAILSAFE_IWDG_Init(void)
 {
 	LL_IWDG_Enable(IWDG);
 	LL_IWDG_EnableWriteAccess(IWDG);
@@ -46,12 +46,12 @@ void FAILSAFE_IWDT_Init(void)
 	LL_IWDG_ReloadCounter(IWDG);
 }
 
-void FAILSAFE_IWDT_Clear(void)
+void FAILSAFE_IWDG_Clear(void)
 {
 	LL_IWDG_ReloadCounter(IWDG);
 }
 
-void FAILSAFE_WWDT_Init(void)
+void FAILSAFE_WWDG_Init(void)
 {
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_WWDG);
 
@@ -65,7 +65,7 @@ void FAILSAFE_WWDT_Init(void)
 	LL_WWDG_EnableIT_EWKUP(WWDG);
 }
 
-void FAILSAFE_WWDT_Clear(void)
+void FAILSAFE_WWDG_Clear(void)
 {
 	LL_WWDG_SetCounter(WWDG, config.system.watchdogWindow);
 }
@@ -182,13 +182,11 @@ void FAILSAFE_TLVRequest(TLV_t *_tlv)
 	}
 }
 
-static uint32_t _next;
-
 void FAILSAFE_Init(void)
 {
 	FAILSAFE_CheckResetType();
-	FAILSAFE_SWDT_Init();
-	FAILSAFE_IWDT_Init();
+	FAILSAFE_SWDG_Init();
+	FAILSAFE_IWDG_Init();
 	FAILSAFE_PVD_Init(config.system.PVDEnabled, config.system.PVDLevel);
 	//FAILSAFE_BOR_Init(config.system.BORLevel);
 }
@@ -196,7 +194,7 @@ void FAILSAFE_Init(void)
 void FAILSAFE_Task(void)
 {
 	/*do a periodic config store here*/
-	FAILSAFE_IWDT_Clear();
+	FAILSAFE_IWDG_Clear();
 }
 
 uint8_t FAILSAFE_TaskState(void)

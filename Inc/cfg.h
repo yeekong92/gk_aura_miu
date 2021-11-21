@@ -378,7 +378,7 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t checksum;
 
 	uint32_t periodicStoreInterval_s;
-	uint32_t WDTTimeout_ms;
+	uint32_t SWDGTimeout_ms;
 
 	uint32_t rteSWDTCounter;
 
