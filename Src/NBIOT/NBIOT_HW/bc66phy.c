@@ -488,10 +488,10 @@ uint8_t BC66PHY_TaskState(void)
 		|| (0!= BC66PHY_URCMsg_Depth())
 	  )
 	{
-		return true;
+		return RUN_TaskState;
 	}
 
-	return false;
+	return SLEEP_TaskState;
 }
 
 

@@ -126,14 +126,23 @@ ErrorStatus LOGGER_WriteSync(LOGGER_SyncRte_t *_rte, void *_element)
 	_M95M01Trx.retryCounter= LOGGER_CFG_MAX_RETRY_COUNT;
 	_M95M01Trx.TransactionCompletedCb= NULL;
 
+	uint64_t _timeout= 1500+ SYS_GetTimestamp_ms();
     while(ERROR== M95M01_Enqueue(&_M95M01Trx))
     {
 		M95M01_Transaction();
+		if(_timeout<= SYS_GetTimestamp_ms())
+		{
+			return ERROR;
+		}
     }
 
 	while(false== _M95M01Trx.transactionCompleted)
 	{
 		M95M01_Transaction();
+		if(_timeout<= SYS_GetTimestamp_ms())
+		{
+			return ERROR;
+		}
 	}
 
     _rte->head= (_rte->head+ 1)% _rte->elementMax;

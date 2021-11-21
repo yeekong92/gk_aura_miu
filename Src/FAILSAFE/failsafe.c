@@ -10,23 +10,45 @@
 
 void HAL_SYSTICK_Callback(void) /*we use systick to detect software hang*/
 {
-	if(config.failsafe.WDTTimeout_ms== (++(config.failsafe.rteWDTCounter)))
+	if(config.failsafe.WDTTimeout_ms== (++(config.failsafe.rteSWDTCounter)))
 	{
-		SYS_ExecuteRequest(SOFT_REBOOT_SysRequest);
+		if(true== config.system.rteDisableSleep)
+		{
+			config.failsafe.rteSWDTCounter= 0;
+		}
+		else
+		{
+			SYS_ExecuteRequest(SOFT_REBOOT_SysRequest);
+		}
 	}
+}
+
+void FAILSAFE_SWDT_Init(void)
+{
+
 }
 
 void FAILSAFE_SWDT_Clear(void)
 {
-	config.failsafe.rteWDTCounter= 0;
+	config.failsafe.rteSWDTCounter= 0;
 }
 
-void FAILSAFE_HWDT_Init(void)
+void FAILSAFE_IWDT_Init(void)
 {
+	LL_IWDG_Enable(IWDG);
+	LL_IWDG_EnableWriteAccess(IWDG);
+	LL_IWDG_SetPrescaler(IWDG, LL_IWDG_PRESCALER_256);
+	LL_IWDG_SetReloadCounter(IWDG, 0x0FFF);
+	while(1!= LL_IWDG_IsReady(IWDG))
+	{
+	}
+
+	LL_IWDG_ReloadCounter(IWDG);
 }
 
-void FAILSAFE_HWDT_Clear(void)
+void FAILSAFE_IWDT_Clear(void)
 {
+	LL_IWDG_ReloadCounter(IWDG);
 }
 
 void FAILSAFE_WWDT_Init(void)
@@ -101,6 +123,51 @@ void FAILSAFE_BOR_Init(uint32_t _borLevel)
 	}
 }
 
+void FAILSAFE_CheckResetType(void)
+{
+	if(1== LL_RCC_IsActiveFlag_FWRST())
+	{
+		DBG_Print("Reset Type: FIREWALL\r\n");
+	}
+
+	if(1== LL_RCC_IsActiveFlag_OBLRST())
+	{
+		DBG_Print("Reset Type: OPTION BYTES LOADER\r\n");
+	}
+
+	if(1== LL_RCC_IsActiveFlag_PINRST())
+	{
+		DBG_Print("Reset Type: NRST PIN\r\n");
+	}
+
+	if(1== LL_RCC_IsActiveFlag_BORRST())
+	{
+		DBG_Print("Reset Type: BOR\r\n");
+	}
+
+	if(1== LL_RCC_IsActiveFlag_SFTRST())
+	{
+		DBG_Print("Reset Type: SOFTWARE\r\n");
+	}
+
+	if(1== LL_RCC_IsActiveFlag_IWDGRST())
+	{
+		DBG_Print("Reset Type: IWDG\r\n");
+	}
+
+	if(1== LL_RCC_IsActiveFlag_WWDGRST())
+	{
+		DBG_Print("Reset Type: WWDG\r\n");
+	}
+
+	if(1== LL_RCC_IsActiveFlag_LPWRRST())
+	{
+		DBG_Print("Reset Type: LOW POWER\r\n");
+	}
+
+	LL_RCC_ClearResetFlags();
+}
+
 void FAILSAFE_TLVRequest(TLV_t *_tlv)
 {
 	_tlv->rv[0]= SUCCESS;
@@ -115,17 +182,21 @@ void FAILSAFE_TLVRequest(TLV_t *_tlv)
 	}
 }
 
+static uint32_t _next;
+
 void FAILSAFE_Init(void)
 {
+	FAILSAFE_CheckResetType();
+	FAILSAFE_SWDT_Init();
+	FAILSAFE_IWDT_Init();
 	FAILSAFE_PVD_Init(config.system.PVDEnabled, config.system.PVDLevel);
 	//FAILSAFE_BOR_Init(config.system.BORLevel);
-	FAILSAFE_HWDT_Init();
 }
 
 void FAILSAFE_Task(void)
 {
 	/*do a periodic config store here*/
-	FAILSAFE_HWDT_Clear();
+	FAILSAFE_IWDT_Clear();
 }
 
 uint8_t FAILSAFE_TaskState(void)

@@ -127,7 +127,7 @@ typedef enum
 typedef enum
 {
 	START_DiagDCode= (0b00111111& DIAG_TaskId)<< 8,
-	PERIODIC_TIMESTAMP_DiagDCode,
+	PERIODIC_TIMESTAMP_S_DiagDCode,
 }DIAG_DiagDCode_t;
 
 typedef enum

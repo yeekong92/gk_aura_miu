@@ -169,6 +169,7 @@ void SYSSLEEP_EnterSleep(void)
 
 	uint32_t _timestamp2= SYS_GetTick_ms();
 	uint32_t _timestamp3= _timestamp2-_timestamp;
-	//if(_timestamp3> 1)
-		//DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+
+//	DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+//	DBG_Print("Timestamp: %d sec\r\n", SYSCLK_GetTimestamp_s());
 }

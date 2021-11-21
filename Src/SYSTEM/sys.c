@@ -59,6 +59,16 @@ uint32_t SYS_GetTick_ms()
 	return SYSCLK_GetTick_ms(); //RTC_GetTick_ms();
 }
 
+uint64_t SYS_GetTimestamp_ms()
+{
+	return SYSCLK_GetTimestamp_ms();
+}
+
+uint32_t SYS_GetTimestamp_s()
+{
+	return SYSCLK_GetTimestamp_s();
+}
+
 bool SYS_IsAwake(SYS_TaskId_t _taskId)
 {
 	return SYSSLEEP_IsAwake(_taskId);
@@ -67,7 +77,8 @@ bool SYS_IsAwake(SYS_TaskId_t _taskId)
 void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 {
 	SYSSLEEP_RequestSleep(_taskId, _period_ms);
-	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu\r\n", SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrSleepRequest(), SYSSLEEP_GetNextSleepRequest());
+	DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu Timestamp: %d\r\n",
+			SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrSleepRequest(), SYSSLEEP_GetNextSleepRequest(),  SYSCLK_GetTimestamp_s());
 }
 
 bool SYS_IsTimeout(SYS_TaskId_t _taskId)
@@ -200,10 +211,8 @@ void SYS_FailureHandler(void)
 
 void SYS_FailureHandler_Critical(uint32_t _stack[])
 {
-//	  while (1)
-//	  {
-//		  MGT_HardFaultReboot(_stack[6]);/*pc at location 6*/
-//	  }
+	CFG_Store(&config);
+	NVIC_SystemReset();
 }
 
 void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second)
@@ -656,6 +665,8 @@ void SYS_Task(void)
 			&&(SLEEP_TaskState== LOGGER_TaskState())
 			&&(SLEEP_TaskState== NFCTAG_TaskState())
 			&&(SLEEP_TaskState== MSG_TaskState())
+			&&(SLEEP_TaskState== DIAG_TaskState())
+			&&(SLEEP_TaskState== FAILSAFE_TaskState())
 			&&(SLEEP_TaskState== DBG_TaskState())
 		)
 	{

@@ -59,12 +59,12 @@ void PVD_PVM_IRQHandler(void)/*This function handles PVD/PVM interrupt request.*
 {
 	if(LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_16)!= RESET) /*PVD latched on exti line 16*/
 	{
+		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_16);
 		config.diagnostic.rtePVDRebootCount++;
 	   __asm(
 				"MRS r0, MSP       \n"
 				"B SYS_FailureHandler_Critical\n"
 			 );
-		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_16);
 	}
 }
 

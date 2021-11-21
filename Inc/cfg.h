@@ -380,7 +380,7 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t periodicStoreInterval_s;
 	uint32_t WDTTimeout_ms;
 
-	uint32_t rteWDTCounter;
+	uint32_t rteSWDTCounter;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Failsafe_t;

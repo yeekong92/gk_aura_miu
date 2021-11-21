@@ -50,6 +50,7 @@ extern "C" {
 #include "stm32l4xx_ll_lpuart.h"
 #include "stm32l4xx_ll_crc.h"
 #include "stm32l4xx_ll_wwdg.h"
+#include "stm32l4xx_ll_iwdg.h"
 
 #include <string.h>
 #include <stdint.h>

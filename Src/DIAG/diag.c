@@ -129,7 +129,7 @@ void DIAG_Task(void)
 
 	if(true== SYS_IsAwake(DIAG_TaskId))
 	{
-		DIAG_CODE(PERIODIC_TIMESTAMP_DiagDCode);
+		DIAG_Code_(PERIODIC_TIMESTAMP_S_DiagDCode, SYS_GetTimestamp_s());
 		SYS_Sleep(DIAG_TaskId, DIAG_PERIODIC_TIMESTAMP_INTERVAL_MS);
 	}
 }

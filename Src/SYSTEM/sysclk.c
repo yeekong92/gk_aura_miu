@@ -171,7 +171,7 @@ uint32_t SYSCLK_GetTick_ms(void)
 
 uint64_t SYSCLK_GetTimestamp_ms(void)
 {
-	return /*config.system.*/rteSysTick;
+	return rteSysTick;
 }
 
 uint32_t SYSCLK_GetTimestamp_s(void)

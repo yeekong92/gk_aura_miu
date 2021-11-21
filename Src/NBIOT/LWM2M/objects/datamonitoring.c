@@ -180,7 +180,10 @@ void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 			if(_currTime>= pLwObj->rte.dtMon.nextSamplingTime)
 			{
 				DBG_Print("Dtmon Sampled\r\n");
-				pLwObj->rte.dtMon.nextSamplingTime+= pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;
+				while(pLwObj->rte.dtMon.nextSamplingTime< _currTime)/*to cater to RTC changed*/
+				{
+					pLwObj->rte.dtMon.nextSamplingTime+= pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;
+				}
 
 				float _data= DTMON_SampleData(pLwObj);
 				float _refA= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);

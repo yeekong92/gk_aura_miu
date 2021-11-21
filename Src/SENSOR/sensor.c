@@ -216,7 +216,7 @@ void SENSOR_Task(void)
 	BATTSENSOR_Task();
 	FLOWSENSOR_Task();
 
-//	if(true== MGT_IsAwake(Sensor_TaskId))
+//	if(true== SYS_IsAwake(SENSOR_TaskId))
 //	{
 //		uint16_t _x, _y, _z;
 //		POSSENSOR_XYZ_Get(&_x, &_y, &_z);
@@ -229,7 +229,7 @@ void SENSOR_Task(void)
 //		DBG_Print("-------------- IntTemp: %d C.\r\n", (int32_t)INTSENSOR_Temperature_Get());
 //		DBG_Print("-------------- X: %u , Y: %u , Z: %u .\r\n", _x, _y, _z);
 //		DBG_Print("------------------------------------\r\n");
-//		MGT_Sleep(Sensor_TaskId, 20000);
+//		SYS_Sleep(SENSOR_TaskId, 20000);
 //	}
 }
 
