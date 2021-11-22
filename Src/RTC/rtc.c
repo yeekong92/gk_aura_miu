@@ -33,8 +33,6 @@ void RTC_Init(void)
 	_isInitialized= true;
 
 	LL_RTC_InitTypeDef RTC_InitStruct;
-	LL_RTC_TimeTypeDef RTC_TimeStruct;
-	LL_RTC_DateTypeDef RTC_DateStruct;
 
 
 	/*Due diligent since RTC is a bit tricky. They might not even stop when reset.
@@ -47,10 +45,10 @@ void RTC_Init(void)
 	/* Peripheral clock enable */
 
 	LL_RCC_EnableRTC();
-	if(SUCCESS!= LL_RTC_DeInit(RTC)) /*De-Initializes the RTC registers to their default reset values, except RTC Clock source and RTC Backup Data*/
-	{
-		/* Initialization Error */
-	}
+//	if(SUCCESS!= LL_RTC_DeInit(RTC)) /*De-Initializes the RTC registers to their default reset values, except RTC Clock source and RTC Backup Data*/
+//	{
+//		/* Initialization Error */
+//	}
 
 	/**Initialize RTC and set the Time and Date*/
 	RTC_InitStruct.HourFormat= 		RTC_CFG_HOUR_FORMAT;
@@ -89,11 +87,10 @@ static uint16_t RTC_daysInYear(uint8_t _day, uint8_t _mon, uint16_t _year)
     return _days[_leap][_mon]+ _day;
 }
 
-uint64_t RTC_GetTick_100us(void)
+uint64_t RTC_GetTick_ms(void)
 {
 	UTILI_WaitRTCSync();/*wait for sync*/
 
-	/*TODO: optimize this if needed*/
 	__IO float _subseconds= (LL_RTC_GetSynchPrescaler(RTC)- LL_RTC_TIME_GetSubSecond(RTC))/ ((LL_RTC_GetSynchPrescaler(RTC)+ 1)/ 1.0);
 	uint32_t _sec= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC));
 	uint32_t _min= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC));
@@ -114,15 +111,10 @@ uint64_t RTC_GetTick_100us(void)
 	_timestamp-= (((_year-1)/100)* 86400);
 	_timestamp+= (((_year+299)/400)* 86400);
 
-	_timestamp*= 10000;/*seconds to 100us*/
-	_timestamp+= (_subseconds* 10000.0);/*seconds to 100us*/
+	_timestamp*= 1000;/*seconds to ms*/
+	_timestamp+= (_subseconds* 1000.0);/*seconds to ms*/
 
 	return _timestamp;
-}
-
-uint64_t RTC_GetTick_ms(void)
-{
-	return RTC_GetTick_100us()/ 10UL;
 }
 
 void RTC_WaitSync(void)
@@ -186,14 +178,14 @@ uint64_t RTC_DateTime_GetBCDMask(void)
 	uint8_t *_pDateTime= (uint8_t *)(&_datetime);
 
 	RTC_WaitSync();
-	_pDateTime[0]= LL_RTC_DATE_GetYear(RTC);
-	_pDateTime[1]= LL_RTC_DATE_GetMonth(RTC);
-	_pDateTime[2]= LL_RTC_DATE_GetDay(RTC);
-	_pDateTime[3]= LL_RTC_TIME_GetHour(RTC);
-	_pDateTime[4]= LL_RTC_TIME_GetMinute(RTC);
-	_pDateTime[5]= LL_RTC_TIME_GetSecond(RTC);
-	_pDateTime[6]= 0x00;
-	_pDateTime[7]= 0x00;
+	_pDateTime[7]= LL_RTC_DATE_GetYear(RTC);
+	_pDateTime[6]= LL_RTC_DATE_GetMonth(RTC);
+	_pDateTime[5]= LL_RTC_DATE_GetDay(RTC);
+	_pDateTime[4]= LL_RTC_TIME_GetHour(RTC);
+	_pDateTime[3]= LL_RTC_TIME_GetMinute(RTC);
+	_pDateTime[2]= LL_RTC_TIME_GetSecond(RTC);
+	_pDateTime[1]= 0x00;
+	_pDateTime[0]= 0x00;
 
 	return _datetime;
 }

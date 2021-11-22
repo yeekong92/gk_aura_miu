@@ -28,8 +28,11 @@ typedef struct
 }RTC_AlarmStartMarker_t;
 
 #define RTC_CFG_HOUR_FORMAT		LL_RTC_HOURFORMAT_24HOUR
-#define RTC_CFG_ASYNCH_PREDIV  	127//0
-#define RTC_CFG_SYNCH_PREDIV	255//32767
+/*for sub second granulity of 61us, use Async(0), Sync(32767). We need this for WMBUS. Less Async will incur more current btw.*/
+/*for sub second granulity of 1ms, use Async(31), Sync(1023). For non-wmbus, 1ms is more than enough.*/
+/*by default Async(127), Sync(255)*/
+#define RTC_CFG_ASYNCH_PREDIV  	31
+#define RTC_CFG_SYNCH_PREDIV	1023
 
 #define RTC_CFG_DFT_HOURS		config.system.hours
 #define RTC_CFG_DFT_MINUTES		config.system.minutes

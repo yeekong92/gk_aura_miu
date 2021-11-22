@@ -65,7 +65,7 @@ M95M01_Transaction_t 	*pM95M01ReadTrx= &eNoTrx;
 
 static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
-	_log->timestamp= time(NULL);
+	_log->timestamp= SYS_GetTimestamp_s();
 	_log->meterReading= PULSER_ValueInLiter_Get();
 	_log->pbmagCount= (SENSOR_GetValue(PBMAGCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(PBMAGCOUNT_Sensor));
 	_log->tamperInCount= (SENSOR_GetValue(TAMPERINCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(TAMPERINCOUNT_Sensor));

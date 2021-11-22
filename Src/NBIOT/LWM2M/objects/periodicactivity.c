@@ -61,13 +61,14 @@ void PRACT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	if(STOPPED_PractState< pLwObj->rte.prAct.state)
 	{
 		/*already running, we need to adjust nextRun time*/
-		int64_t _currTime= time(NULL);
+		int64_t _currTime= SYS_GetTimestamp_s();
 		uint32_t _interval= pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
 		pLwObj->rte.prAct.nextRunTime=  pLwObj->rte.prAct.startTime;
-		while(pLwObj->rte.prAct.nextRunTime< _currTime)
-		{
-			pLwObj->rte.prAct.nextRunTime+= _interval;
-		}
+
+		/*complex calculation to cater for RTC changed*/
+		uint32_t _multiplier= (_currTime/ pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer);
+		_multiplier+= (0== (_currTime% pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer))? 1: 2;
+		pLwObj->rte.prAct.nextRunTime= _multiplier* pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
 	}
 }
 
@@ -108,7 +109,7 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 {
 	uint64_t _currMask= RTC_DateTime_GetBCDMask();
-	int64_t _currTime= time(NULL);
+	int64_t _currTime= SYS_GetTimestamp_s();
 
 	if(_currTime== pLwObj->rte.prAct.prevTime)
 	{
@@ -138,13 +139,14 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 			if(_currTime>= pLwObj->rte.prAct.nextRunTime)
 			{
 				DBG_Print("PrAct Run. \r\n");
-				while(pLwObj->rte.prAct.nextRunTime<= _currTime)/*to cater to RTC changed*/
-				{
-					pLwObj->rte.prAct.nextRunTime+= pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
-				}
+
+				/*complex calculation to cater for RTC changed*/
+				uint32_t _multiplier= (_currTime/ pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer);
+				_multiplier+= (0== (_currTime% pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer))? 1: 2;
+				pLwObj->rte.prAct.nextRunTime= _multiplier* pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
 
 				/*append record*/
-				PRACT_Record_t _record= {(uint32_t) time(NULL), PRACT_RunActivity(pLwObj)};
+				PRACT_Record_t _record= {(uint32_t) SYS_GetTimestamp_s(), PRACT_RunActivity(pLwObj)};
 				LOGGER_WriteSync(&(pLwObj->rte.prAct.log), (void *)&_record);
 				pLwObj->resource[RECORD_HEAD_PractResource].value.integer++;
 				PRACT_NotifyResource(pLwObj, RECORD_PractResource, false);

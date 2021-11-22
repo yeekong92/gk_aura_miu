@@ -99,13 +99,14 @@ void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	if(STOPPED_DtmonState< pLwObj->rte.dtMon.state)
 	{
 		/*already running, we need to adjust nextSample time*/
-		int64_t _currTime= time(NULL);
+		int64_t _currTime= SYS_GetTimestamp_s();
 		uint32_t _interval= pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;
 		pLwObj->rte.dtMon.nextSamplingTime=  pLwObj->rte.dtMon.startSamplingTime;
-		while(pLwObj->rte.dtMon.nextSamplingTime< _currTime)
-		{
-			pLwObj->rte.dtMon.nextSamplingTime+= _interval;
-		}
+
+		/*complex calculation to cater for RTC changed*/
+		uint32_t _multiplier= (_currTime/ pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
+		_multiplier+= (0== (_currTime% pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer))? 1: 2;
+		pLwObj->rte.dtMon.nextSamplingTime= _multiplier* pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;
 	}
 }
 
@@ -150,7 +151,7 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 {
 	uint64_t _currMask= RTC_DateTime_GetBCDMask();
-	int64_t _currTime= time(NULL);
+	int64_t _currTime= SYS_GetTimestamp_s();
 
 	if(_currTime== pLwObj->rte.dtMon.prevTime)
 	{
@@ -180,10 +181,11 @@ void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 			if(_currTime>= pLwObj->rte.dtMon.nextSamplingTime)
 			{
 				DBG_Print("Dtmon Sampled\r\n");
-				while(pLwObj->rte.dtMon.nextSamplingTime<= _currTime)/*to cater to RTC changed*/
-				{
-					pLwObj->rte.dtMon.nextSamplingTime+= pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;
-				}
+
+				/*complex calculation to cater for RTC changed*/
+				uint32_t _multiplier= (_currTime/ pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
+				_multiplier+= (0== (_currTime% pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer))? 1: 2;
+				pLwObj->rte.dtMon.nextSamplingTime= _multiplier* pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;
 
 				float _data= DTMON_SampleData(pLwObj);
 				float _refA= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);

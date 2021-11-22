@@ -32,20 +32,20 @@ static void SYSSLEEP_SetMinSleepPeriod_ms(void)
 
 static void SYSSLEEP_SetSleepPeriod_ms(uint32_t _period_ms)
 {
-	uint64_t _period= ((_period_ms* 32768UL)/ (16* 1000UL))- 1;
-	if(0xFFFF< _period)
+	uint64_t _autoReloadValue= ((_period_ms* 32768UL)/ (16/*LL_RTC_WAKEUPCLOCK_DIV_16*/* 1000UL))- 1;
+	if(0xFFFF< _autoReloadValue)
 	{
-		_period= 0xFFFF;
+		_autoReloadValue= 0xFFFF;
 	}
 
 	/*TODO: scrutinize this as this was ported from L0 mcu*/
-	if(_period> (0x10000- 5))
+	if(_autoReloadValue> (0x10000- 5))
 	{
-		_period= (0x10000- 5); /*for 16Mhz, if we set more than (0x10000- 5), mcu might not go to sleep for (_period- 0xFFFF)*/
+		_autoReloadValue= (0x10000- 5); /*for 16Mhz, if we set more than (0x10000- 5), mcu might not go to sleep for (_period- 0xFFFF)*/
 	}
-	else if(4>= _period)
+	else if(4>= _autoReloadValue)
 	{
-		_period= 5;/*for div16, resolution is 488.28us, but minimum time base is 2*(488.28us), but on 4Mhz if we set less than 5, the mcu might not even wakeup. maybe timeout occur even while setting up the clock.*/
+		_autoReloadValue= 5;/*for div16, resolution is 488.28us, but minimum time base is 2*(488.28us), but on 4Mhz if we set less than 5, the mcu might not even wakeup. maybe timeout occur even while setting up the clock.*/
 	}
 
 	LL_RTC_DisableWriteProtection(RTC);
@@ -54,7 +54,7 @@ static void SYSSLEEP_SetSleepPeriod_ms(uint32_t _period_ms)
 	while(1!= LL_RTC_IsActiveFlag_WUTW(RTC))/* Wait until it is allow to modify wake up reload value */
 	{
 	}
-	LL_RTC_WAKEUP_SetAutoReload(RTC, _period);
+	LL_RTC_WAKEUP_SetAutoReload(RTC, _autoReloadValue);
 	LL_RTC_WAKEUP_SetClock(RTC, LL_RTC_WAKEUPCLOCK_DIV_16);
 	/* Enable wake up counter and wake up interrupt */
 	LL_RTC_WAKEUP_Enable(RTC);
@@ -96,12 +96,6 @@ bool SYSSLEEP_IsAwake(SYS_TaskId_t _taskId)
 	else
 	{
 		SYSSLEEP_RequestAwakeTick(pSYS_TaskInfo[_taskId].sleepPeriod- (_currTick- pSYS_TaskInfo[_taskId].sleepTimestamp));
-	}
-
-	__IO bool isBroken= false;
-	if(pSYS_TaskInfo[_taskId].sleepTimestamp> _currTick)
-	{
-		isBroken= true;
 	}
 	return false;
 }

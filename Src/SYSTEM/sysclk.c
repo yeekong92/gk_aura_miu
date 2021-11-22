@@ -131,25 +131,42 @@ void SYSCLK_InitSystemClock(uint32_t _frequency)
   LL_RCC_SetAPB2Prescaler(_apb2Prescaler);
   LL_SetSystemCoreClock(_frequency);
 
-  LL_PWR_EnableBkUpAccess();
+//  LL_PWR_EnableBkUpAccess();
+//  if(0== LL_RCC_LSE_IsReady())
+//  {
+//    LL_RCC_ForceBackupDomainReset();
+//    LL_RCC_ReleaseBackupDomainReset();
+//    LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
+//    LL_RCC_LSE_Enable();
+//    while(1!= LL_RCC_LSE_IsReady())
+//    {
+//    }
+//    LL_RCC_SetRTCClockSource(LL_RCC_RTC_CLKSOURCE_LSE);
+//
+//    LL_RCC_EnableRTC();
+//  }
+  /*These trio below enable by cubeMX will clear RTC during reset. so they're commented.*/
+  LL_PWR_EnableBkUpAccess();/*Access to RTC, RTC Backup and RCC CSR registers*/
+  while(0== LL_PWR_IsEnabledBkUpAccess())
+  {
+  }
+  //LL_RCC_ForceBackupDomainReset();
+  //LL_RCC_ReleaseBackupDomainReset();
   if(0== LL_RCC_LSE_IsReady())
   {
-    LL_RCC_ForceBackupDomainReset();
-    LL_RCC_ReleaseBackupDomainReset();
-    LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
-    LL_RCC_LSE_Enable();
-    while(1!= LL_RCC_LSE_IsReady())
-    {
-    }
-    LL_RCC_SetRTCClockSource(LL_RCC_RTC_CLKSOURCE_LSE);
-
-    LL_RCC_EnableRTC();
+	  LL_RCC_LSE_SetDriveCapability(LL_RCC_LSEDRIVE_LOW);
+	  LL_RCC_LSE_Enable();
+	  while(1!= LL_RCC_LSE_IsReady())
+	  {
+	  }
+	  LL_RCC_SetRTCClockSource(LL_RCC_RTC_CLKSOURCE_LSE);
+	  LL_RCC_EnableRTC();
   }
+
+  LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM1_CLKSOURCE_LSE);
 
   LL_RCC_SetI2CClockSource(LL_RCC_I2C1_CLKSOURCE_PCLK1);
   LL_RCC_SetI2CClockSource(LL_RCC_I2C2_CLKSOURCE_PCLK1);
-
-  SYSCLK_SyncTick();
 }
 
 void HAL_IncTick(void) /*overwrite __weak funct*/
