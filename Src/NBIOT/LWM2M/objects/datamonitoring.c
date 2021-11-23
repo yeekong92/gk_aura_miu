@@ -99,11 +99,9 @@ void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	if(STOPPED_DtmonState< pLwObj->rte.dtMon.state)
 	{
 		/*already running, we need to adjust nextSample time*/
-		int64_t _currTime= SYS_GetTimestamp_s();
-		uint32_t _interval= pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;
-		pLwObj->rte.dtMon.nextSamplingTime=  pLwObj->rte.dtMon.startSamplingTime;
 
 		/*complex calculation to cater for RTC changed*/
+		int64_t _currTime= SYS_GetTimestamp_s();
 		uint32_t _multiplier= (_currTime/ pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
 		_multiplier+= (0== (_currTime% pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer))? 1: 2;
 		pLwObj->rte.dtMon.nextSamplingTime= _multiplier* pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;

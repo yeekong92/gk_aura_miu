@@ -31,14 +31,15 @@ typedef enum
 	NAME_PractResource= 0,
 	DESC_PractResource,
 	SETTINGS_PractResource,
+	START_MASK_PractResource,
 	PERIODIC_INTERVAL_PractResource,
+	RUN_PERIOD_PractResource,
 	RECORD_PractResource,
 	RECORD_HEAD_PractResource,
 	RECORD_TAIL_PractResource,
-	RECORD_CURR_PractResource,
-	START_MASK_PractResource,
-	STOP_MASK_PractResource,
-	DISPATCH_MASK_PractResource,
+	RECORD_READ_PractResource,
+	RECORD_DISPATCH_START_MASK_PractResource,
+	RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource,
 	MAX_PractResource,
 }PRACT_PractResource_t;
 
@@ -76,18 +77,18 @@ typedef struct
 	int64_t prevTime;
 	int64_t startTime;/*this is use as reference when we are adjusting new Periodic Interval*/
 	int64_t nextRunTime;
+	int64_t stopTime;
 	int64_t clearTime;
 	uint64_t startMask;
-	uint64_t stopMask;
-	uint64_t dispatchMask;
+	uint64_t recordDispatchStartMask;
+	int64_t nextRecordDistpatchTime;
 }PRACT_Rte_t;
 
 typedef struct
 {
 	char settings[PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN];
 	char startMask[PRACT_CFG_MASK_RESOURCE_LEN];
-	char stopMask[PRACT_CFG_MASK_RESOURCE_LEN];
-	char dispatchMask[PRACT_CFG_MASK_RESOURCE_LEN];
+	char recordDispatchStartMask[PRACT_CFG_MASK_RESOURCE_LEN];
 }PRACT_PlaceHolder_t;
 
 extern const char *const *const PRACT_TEXT[];

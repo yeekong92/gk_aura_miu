@@ -55,17 +55,14 @@ void PRACT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 {
 	PRACT_DecodeSettings(pLwObj->resource[SETTINGS_PractResource].value.string, &(pLwObj->rte.prAct.settings));
 	pLwObj->rte.prAct.startMask= MASK_Decode(pLwObj->resource[START_MASK_PractResource].value.string);
-	pLwObj->rte.prAct.stopMask= MASK_Decode(pLwObj->resource[STOP_MASK_PractResource].value.string);
-	pLwObj->rte.prAct.dispatchMask= MASK_Decode(pLwObj->resource[DISPATCH_MASK_PractResource].value.string);
+	pLwObj->rte.prAct.recordDispatchStartMask= MASK_Decode(pLwObj->resource[RECORD_DISPATCH_START_MASK_PractResource].value.string);
 
 	if(STOPPED_PractState< pLwObj->rte.prAct.state)
 	{
-		/*already running, we need to adjust nextRun time*/
-		int64_t _currTime= SYS_GetTimestamp_s();
-		uint32_t _interval= pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
-		pLwObj->rte.prAct.nextRunTime=  pLwObj->rte.prAct.startTime;
+		/*already running, we need to adjust nextSample time*/
 
 		/*complex calculation to cater for RTC changed*/
+		int64_t _currTime= SYS_GetTimestamp_s();
 		uint32_t _multiplier= (_currTime/ pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer);
 		_multiplier+= (0== (_currTime% pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer))? 1: 2;
 		pLwObj->rte.prAct.nextRunTime= _multiplier* pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
@@ -98,10 +95,8 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 	pLwObj->resource[SETTINGS_PractResource].valueMaxLen= PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN;
 	pLwObj->resource[START_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.startMask;
 	pLwObj->resource[START_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
-	pLwObj->resource[STOP_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.stopMask;
-	pLwObj->resource[STOP_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
-	pLwObj->resource[DISPATCH_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.dispatchMask;
-	pLwObj->resource[DISPATCH_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
+	pLwObj->resource[RECORD_DISPATCH_START_MASK_PractResource].value.string= pLwObj->placeHolder.prAct.recordDispatchStartMask;
+	pLwObj->resource[RECORD_DISPATCH_START_MASK_PractResource].valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN;
 
 	PRACT_RefreshResources(pLwObj);
 }
@@ -134,6 +129,8 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 				break;
 			}
 			pLwObj->rte.prAct.startTime= pLwObj->rte.prAct.nextRunTime= _currTime;
+			pLwObj->rte.prAct.stopTime= pLwObj->rte.prAct.startTime+ pLwObj->resource[RUN_PERIOD_PractResource].value.integer;
+			pLwObj->rte.prAct.nextRecordDistpatchTime= 0;
 			pLwObj->rte.prAct.state= STARTED_PractState;
 		case STARTED_PractState:
 			if(_currTime>= pLwObj->rte.prAct.nextRunTime)
@@ -149,7 +146,7 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 				PRACT_Record_t _record= {(uint32_t) SYS_GetTimestamp_s(), PRACT_RunActivity(pLwObj)};
 				LOGGER_WriteSync(&(pLwObj->rte.prAct.log), (void *)&_record);
 				pLwObj->resource[RECORD_HEAD_PractResource].value.integer++;
-				PRACT_NotifyResource(pLwObj, RECORD_PractResource, false);
+				//PRACT_NotifyResource(pLwObj, RECORD_PractResource, false);
 				PRACT_NotifyResource(pLwObj, RECORD_HEAD_PractResource, false);
 
 				uint32_t _diff= pLwObj->resource[RECORD_HEAD_PractResource].value.integer- pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
@@ -158,30 +155,40 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 					pLwObj->resource[RECORD_TAIL_PractResource].value.integer++;
 					PRACT_NotifyResource(pLwObj, RECORD_TAIL_PractResource, false);
 
-					if(pLwObj->resource[RECORD_CURR_PractResource].value.integer< pLwObj->resource[RECORD_TAIL_PractResource].value.integer)
+					if(pLwObj->resource[RECORD_READ_PractResource].value.integer< pLwObj->resource[RECORD_TAIL_PractResource].value.integer)
 					{
-						pLwObj->resource[RECORD_CURR_PractResource].value.integer= pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
-						PRACT_NotifyResource(pLwObj, RECORD_CURR_PractResource, false);
+						pLwObj->resource[RECORD_READ_PractResource].value.integer= pLwObj->resource[RECORD_TAIL_PractResource].value.integer;
+						PRACT_NotifyResource(pLwObj, RECORD_READ_PractResource, false);
 					}
 				}
 			}
 
-			if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.prAct.stopMask)))
+			if(_currTime>= pLwObj->rte.prAct.stopTime)
 			{
 				DBG_Print("PrAct Stop. \r\n");
 				PRACT_StopActivity(pLwObj);
 				pLwObj->rte.prAct.state= STOPPED_PractState;
 			}
-
-			if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.prAct.dispatchMask)))
-			{
-				DBG_Print("PrAct Dispatch. \r\n");
-				PRACT_NotifyResource(pLwObj, RECORD_CURR_PractResource, true);/*force notify Record resource*/
-			}
 			break;
 
 		default:
 			break;
+	}
+
+	if(0== pLwObj->rte.prAct.nextRecordDistpatchTime)
+	{
+		if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.prAct.recordDispatchStartMask)))
+		{
+			DBG_Print("PrAct Start Dispatch. \r\n");
+			pLwObj->rte.prAct.nextRecordDistpatchTime= _currTime+ pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer;
+			PRACT_NotifyResource(pLwObj, RECORD_PractResource, true/*force for lw test*/);/*notify Record resource*/
+		}
+	}
+	else if(_currTime>= pLwObj->rte.prAct.nextRecordDistpatchTime)
+	{
+		DBG_Print("PrAct Dispatch. \r\n");
+		pLwObj->rte.prAct.nextRecordDistpatchTime+= pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer;
+		PRACT_NotifyResource(pLwObj, RECORD_PractResource, true/*force for lw test*/);/*force notify Record resource*/
 	}
 }
 

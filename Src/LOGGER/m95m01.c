@@ -561,7 +561,7 @@ static void M95M01_Transaction_Write(void)
             	eCurrentM95m01Trx->transactionInProgress= false;
             	eCurrentM95m01Trx->transactionCompleted= true;
 
-                DBG_Print("M95M01_WRITE_SUCCESS. \r\n");
+                //DBG_Print("M95M01_WRITE_SUCCESS. \r\n");
         	}
         	else
         	{

@@ -161,7 +161,7 @@ POSSIBILITY OF SUCH DAMAGE.
 				</Description>
 			</Item>
 			<Item ID="9">
-				<Name>Record Read Current Index</Name>
+				<Name>Record Read Index</Name>
 				<Operations>RW</Operations>
 				<MultipleInstances>Single</MultipleInstances>
 				<Mandatory>Optional</Mandatory>
@@ -172,7 +172,7 @@ POSSIBILITY OF SUCH DAMAGE.
 				</Description>
 			</Item>	
 			<Item ID="10">
-				<Name>Dispatch Start Mask</Name>
+				<Name>Record Dispatch Start Mask</Name>
 				<Operations>RW</Operations>
 				<MultipleInstances>Single</MultipleInstances>
 				<Mandatory>Optional</Mandatory>
@@ -185,14 +185,14 @@ POSSIBILITY OF SUCH DAMAGE.
 				</Description>
 			</Item>
 			<Item ID="11">
-				<Name>Dispatch Interval</Name>
+				<Name>Record Dispatch Interval</Name>
 				<Operations>RW</Operations>
 				<MultipleInstances>Single</MultipleInstances>
 				<Mandatory>Optional</Mandatory>
-				<Type>Interval</Type>
+				<Type>Integer</Type>
 				<RangeEnumeration></RangeEnumeration>
 				<Units></Units>
-				<Description><![CDATA[This resource represents the time interval between consecutive automatic Record dispatch. The next dispatch will run after Dispatch Interval resource value has elapsed.]]>
+				<Description><![CDATA[This resource represents the time interval between consecutive automatic Record dispatch. The next dispatch will run after Record Dispatch Interval resource value has elapsed.]]>
 				</Description>
 			</Item>
 		</Resources>
