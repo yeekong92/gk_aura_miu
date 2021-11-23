@@ -160,7 +160,7 @@ void BC66PHY_Reset(void)
 void BC66PHY_ExitPSM(void)
 {
 	BC66PHY_PSMPin(1);
-	SYS_Delay(4);/*4ms atleast*/
+	SYS_Delay(5);/*4ms atleast*/
 	BC66PHY_PSMPin(0);
 }
 

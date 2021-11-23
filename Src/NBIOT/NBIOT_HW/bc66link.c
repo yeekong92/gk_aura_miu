@@ -717,6 +717,8 @@ void BC66LINK_Task(void)
 							if(false== sBC66Link.status.isConnected)
 							{
 								/*In light sleep, wakeup using AT command.*/
+								DBG_Print("Exiting Light Sleep\r\n");
+								BC66PHY_ExitPSM();/*TODO: sometimes we need this even for light sleep*/
 								BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
 							}
 							else
@@ -1706,6 +1708,16 @@ void BC66LINK_LWM2M_Register(void *_param)
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
+				_trx->state= 9;
+			}
+			else if(1== sBC66Link.urc.QLWREG)/*lwm2m failed to register*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
 				_trx->state= 9;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/

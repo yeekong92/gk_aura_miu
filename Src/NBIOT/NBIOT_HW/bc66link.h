@@ -571,7 +571,7 @@ typedef struct
 	bool transactionCompleted;
 	bool txSent;
 	bool rxReceived;
-	uint16_t 	timeout;
+	uint32_t 	timeout;
 	BC66LINK_Transaction_Status status;
 	void (*TransactionProcess)(void *);
 	void (*TransactionCompletedCb)(void);

@@ -16,7 +16,7 @@
 
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= BC66LINK_TRANSACTION_TYPE_LWM2M,
-		.timeout= 20000,
+		.timeout= 200000,
 		.TransactionCompletedCb= NULL,
 };
 __IO static LOGGER_Transaction_t eLoggerTrx;

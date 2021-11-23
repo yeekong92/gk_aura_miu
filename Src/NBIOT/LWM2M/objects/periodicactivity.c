@@ -175,20 +175,29 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 			break;
 	}
 
+	bool _dispatch= false;
 	if(0== pLwObj->rte.prAct.nextRecordDistpatchTime)
 	{
 		if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.prAct.recordDispatchStartMask)))
 		{
-			DBG_Print("PrAct Start Dispatch. \r\n");
-			pLwObj->rte.prAct.nextRecordDistpatchTime= _currTime+ pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer;
-			PRACT_NotifyResource(pLwObj, RECORD_PractResource, true/*force for lw test*/);/*notify Record resource*/
+			_dispatch= true;
 		}
 	}
 	else if(_currTime>= pLwObj->rte.prAct.nextRecordDistpatchTime)
 	{
+		_dispatch= true;
+	}
+
+	if(true== _dispatch)
+	{
 		DBG_Print("PrAct Dispatch. \r\n");
-		pLwObj->rte.prAct.nextRecordDistpatchTime+= pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer;
-		PRACT_NotifyResource(pLwObj, RECORD_PractResource, true/*force for lw test*/);/*force notify Record resource*/
+
+		/*complex calculation to cater for RTC changed*/
+		uint32_t _multiplier= (_currTime/ pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer);
+		_multiplier+= (0== (_currTime% pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer))? 1: 2;
+		pLwObj->rte.prAct.nextRecordDistpatchTime= _multiplier* pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer;
+
+		PRACT_NotifyResource(pLwObj, RECORD_PractResource, true);/*force notify Record resource*/
 	}
 }
 
