@@ -98,7 +98,7 @@ uint64_t RTC_GetTick_ms(void)
 	uint32_t _day= UTILI_BCDToBin(LL_RTC_DATE_GetDay(RTC));
 	uint32_t _month= UTILI_BCDToBin(LL_RTC_DATE_GetMonth(RTC));
 	uint32_t _year= UTILI_BCDToBin(LL_RTC_DATE_GetYear(RTC));
-	uint32_t _daysInYear= RTC_daysInYear(_day, _month, 2000+ _year);
+	uint32_t _daysInYear= RTC_daysInYear(_day- 1, _month, 2000+ _year);
 	_year+= 100;
 
 	uint64_t  _timestamp;
@@ -225,8 +225,6 @@ void RTC_DateTime_UpdateConfig(void)
 /*refrenece: https://stackoverflow.com/questions/55297839/problem-with-time-function-in-embedded-application-with-c*/
 time_t time(time_t *_timep)
 {
-	return SYSCLK_GetTimestamp_s();
-
 	UTILI_WaitRTCSync();/*wait for sync*/
 
 	uint32_t _sec= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC));
