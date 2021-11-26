@@ -443,8 +443,6 @@ bc66phy_job_resend:
 
 void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry)
 {
-	DIAG_Code(AVECURRENT_UA_DiagDCode, SENSOR_GetValue(AVECURRENT_Sensor));
-
 	eBC66Job.state= BC66PHY_STATE_PREPARING;
 	eBC66Job.txString=  (char *)_txString;
 	eBC66Job.expectedRxCnt= _expectedRxCnt;
@@ -456,8 +454,6 @@ void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char *
 
 void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer)
 {
-	DIAG_Code(AVECURRENT_UA_DiagDCode, SENSOR_GetValue(AVECURRENT_Sensor));
-
 	eBC66Job.state= BC66PHY_STATE_PREPARING;
 	eBC66Job.txString=  (char *)_txString;
 	eBC66Job.expectedRxCnt= _expectedRxCnt;

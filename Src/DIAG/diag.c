@@ -86,7 +86,7 @@ uint16_t DIAG_Get(uint8_t *_buffer, uint16_t _count)
 		}
 		memcpy(_buffer+ (_popped* DIAG_CFG_ENTRY_SIZE), _element, DIAG_CFG_ENTRY_SIZE);
 	}
-
+	DBG_Print("Diag popped: %d.\r\n", _popped);
 	return _popped;
 }
 
@@ -112,7 +112,7 @@ void DIAG_TLVRequest(TLV_t *_tlv)
 			{
 				case 0:
 					{
-						_tlv->rl+= (DIAG_CFG_ENTRY_SIZE* DIAG_Get(_tlv->rv+ _tlv->rl, (249/ DIAG_CFG_ENTRY_SIZE)));
+						_tlv->rl+= (DIAG_CFG_ENTRY_SIZE* DIAG_Get(_tlv->rv+ _tlv->rl, (249/ DIAG_CFG_ENTRY_SIZE)- 2));
 					}
 					break;
 				case 1:

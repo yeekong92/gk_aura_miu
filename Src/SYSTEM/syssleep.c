@@ -154,6 +154,10 @@ void SYSSLEEP_EnterSleep(void)
 {
 	uint32_t _timestamp= SYS_GetTick_ms();
 
+//	if(ulCurrRequest>= 500)
+//		DIAG_Code(AVECURRENT_UA_DiagDCode, SENSOR_GetValue(AVECURRENT_Sensor));
+
+	//DIAG_Code(AVECURRENT_UA_DiagDCode, SENSOR_GetValue(AVECURRENT_Sensor));
     LL_PWR_SetPowerMode(LL_PWR_MODE_STOP2); /* Enter STOP 2 mode */
     LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
     __WFI();/* Request Wait For Interrupt */
@@ -164,6 +168,8 @@ void SYSSLEEP_EnterSleep(void)
 	uint32_t _timestamp2= SYS_GetTick_ms();
 	uint32_t _timestamp3= _timestamp2-_timestamp;
 
+	if(_timestamp3>= 500)
+		DIAG_Code(AVECURRENT_UA_DiagDCode, SENSOR_GetValue(AVECURRENT_Sensor));
 //	DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 //	DBG_Print("Timestamp: %d sec\r\n", SYSCLK_GetTimestamp_s());
 }
