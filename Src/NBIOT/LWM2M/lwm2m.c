@@ -552,7 +552,7 @@ void LWM2M_Task(void)
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
-	else if(false== bIsRegistered)
+	else if((false== bIsRegistered)|| (false== BC66LINK_LWM2MIsRegistered()))
 	{
 		eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
 		eBc66Trx.lwm2m.Register.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;

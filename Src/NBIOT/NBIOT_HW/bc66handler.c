@@ -188,6 +188,11 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				_sBC66Link->status.cmeErrorReceived= true;/*513 module not registered*/
 				_sBC66Link->status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEERROR:"));
 			}
+			else if(NULL!= strstr(_URCMsg, "+CMEEERROR"))/*babi quectel inconsistent spelling*/
+			{
+				_sBC66Link->status.cmeErrorReceived= true;/*513 module not registered*/
+				_sBC66Link->status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEERROR:"));
+			}
 			else if(NULL!= strstr(_URCMsg, "+CSCON:"))
 			{
 				_sBC66Link->status.isConnected= (atoi(_URCMsg+ strlen("+CSCON:"))== 0)? false: true;

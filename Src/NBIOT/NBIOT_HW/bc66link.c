@@ -215,6 +215,8 @@ void BC66LINK_StatusInit(void)
 //		sBC66Link.coapPort= config.info.coapPort2;
 //	}
 
+	sBC66Link.urc.QLWREG= 1;/*not registered*/
+
 	if(true== eCurrentTrx->transactionInProgress)/*sometime sara reset while transaction is still happening*/
 	{
 		eCurrentTrx->transactionInProgress= false;
@@ -287,6 +289,11 @@ bool BC66LINK_TransmissionIsReady(void)
 			(BC66LINK_STATE_WAIT_FOR_REQUEST== sBC66Link.state)
 			&&(true== BC66LINK_NetworkIsRegistered())
 			)? true: false;
+}
+
+bool BC66LINK_LWM2MIsRegistered(void)
+{
+	return (0== sBC66Link.urc.QLWREG)? true: false;
 }
 
 bool BC66LINK_IsInBackOff(void)
@@ -696,6 +703,17 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_WAIT_FOR_REQUEST:
+			if(true== sBC66Link.status.cmeErrorReceived)
+			{
+				switch(sBC66Link.status.cmeErrorType)
+				{
+					case 32:/*lwm2m Keep connecting error*/
+						BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);
+						sBC66Link.state= BC66LINK_STATE_DISABLE;
+						break;
+				}
+				break;
+			}
 			switch(sBC66Link.status.cereg.regStatus)/*we check network*/
 			{
 				case BC66LINK_NETWORK_REGISTERED_AS_HOME:

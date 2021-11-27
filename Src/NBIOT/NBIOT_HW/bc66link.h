@@ -625,6 +625,7 @@ bool BC66LINK_NetworkIsAvailable(void);
 bool BC66LINK_NetworkIsRegistered(void);
 bool BC66LINK_NetworkIsDenied(void);
 bool BC66LINK_TransmissionIsReady(void);
+bool BC66LINK_LWM2MIsRegistered(void);
 bool BC66LINK_IsInBackOff(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_Reset(void);
