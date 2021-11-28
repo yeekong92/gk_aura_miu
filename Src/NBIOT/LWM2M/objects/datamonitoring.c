@@ -94,7 +94,6 @@ void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 {
 	DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.string, &(pLwObj->rte.dtMon.settings));
 	pLwObj->rte.dtMon.samplingStartMask= MASK_Decode(pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string);
-	pLwObj->rte.dtMon.samplingStopMask= MASK_Decode(pLwObj->resource[SAMPLING_STOP_MASK_DtmonResource].value.string);
 
 	if(STOPPED_DtmonState< pLwObj->rte.dtMon.state)
 	{
@@ -105,6 +104,18 @@ void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 		uint32_t _multiplier= (_currTime/ pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
 		_multiplier+= (0== (_currTime% pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer))? 1: 2;
 		pLwObj->rte.dtMon.nextSamplingTime= _multiplier* pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer;
+	}
+}
+
+void DTMON_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
+{
+	if((false== _force) && (false== pLwObj->resource[_resourceNo].observe))
+	{
+		return;
+	}
+	else
+	{
+		pLwObj->resource[_resourceNo].notify= true;
 	}
 }
 
@@ -122,8 +133,6 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 	pLwObj->resource[SETTINGS_DtmonResource].valueMaxLen= DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN;
 	pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string= pLwObj->placeHolder.dtMon.samplingStartMask;
 	pLwObj->resource[SAMPLING_START_MASK_DtmonResource].valueMaxLen= DTMON_CFG_MASK_RESOURCE_LEN;
-	pLwObj->resource[SAMPLING_STOP_MASK_DtmonResource].value.string= pLwObj->placeHolder.dtMon.samplingStopMask;
-	pLwObj->resource[SAMPLING_STOP_MASK_DtmonResource].valueMaxLen= DTMON_CFG_MASK_RESOURCE_LEN;
 	pLwObj->resource[DATA_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.data;
 	pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
 	pLwObj->resource[DATA_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
@@ -142,7 +151,9 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 	if(STOPPED_DtmonState== pLwObj->rte.dtMon.state)
 	{
 		/*fill initial data*/
-		pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(DTMON_SampleData(pLwObj), pLwObj->resource[DATA_DtmonResource].value.opaque);
+		float _data= DTMON_SampleData(pLwObj);
+		pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
+		pLwObj->rte.dtMon.prevData= _data;
 	}
 }
 
@@ -174,6 +185,7 @@ void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 				break;
 			}
 			pLwObj->rte.dtMon.startSamplingTime= pLwObj->rte.dtMon.nextSamplingTime= _currTime;
+			pLwObj->rte.dtMon.stopSamplingTime= pLwObj->rte.dtMon.startSamplingTime+ pLwObj->resource[SAMPLING_RUN_PERIOD_DtmonResource].value.integer;
 			pLwObj->rte.dtMon.state= STARTED_PractState;
 		case STARTED_DtmonState:
 			if(_currTime>= pLwObj->rte.dtMon.nextSamplingTime)
@@ -192,26 +204,42 @@ void DTMON_Task(LWOBJ_Obj_t *pLwObj)
 
 				pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
 
+				if(_data!= pLwObj->rte.dtMon.prevData)
+				{
+					pLwObj->rte.dtMon.prevData= _data;
+					DTMON_NotifyResource(pLwObj, DATA_DtmonResource, false);
+				}
+
+				int _currResult= 0;
 				if(true== DTMON_CompareData(_data, _refA, pLwObj->resource[COMPARISON_A_DtmonResource].value.integer))
 				{
-					pLwObj->resource[STATUS_DtmonResource].value.integer|= 0b1;
+					_currResult|= 0b1;
 				}
 
 				if(true== DTMON_CompareData(_data, _refB, pLwObj->resource[COMPARISON_B_DtmonResource].value.integer))
 				{
-					pLwObj->resource[STATUS_DtmonResource].value.integer|= 0b10;
+					_currResult|= 0b10;
 				}
 
 				if(true== DTMON_CompareData(_data, _refC, pLwObj->resource[COMPARISON_C_DtmonResource].value.integer))
 				{
-					pLwObj->resource[STATUS_DtmonResource].value.integer|= 0b100;
+					_currResult|= 0b100;
+				}
+
+				if(_currResult!= pLwObj->rte.dtMon.prevResultValue)
+				{
+					pLwObj->rte.dtMon.prevResultValue= _currResult;
+					/*append result*/
+					DTMON_Result_t _result=  {(uint32_t) SYS_GetTimestamp_s(), _currResult};
+					LOGGER_WriteSync(&(pLwObj->rte.dtMon.log), (void *)&_result);
+					DTMON_NotifyResource(pLwObj, RESULTS_DtmonResource, false);
 				}
 			}
 
-			if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.dtMon.samplingStopMask)))
+			if(_currTime>= pLwObj->rte.dtMon.stopSamplingTime)
 			{
 				DBG_Print("Dtmon Stop. \r\n");
-				pLwObj->rte.dtMon.state= STOPPED_DtmonState;
+				pLwObj->rte.dtMon.state= STOPPED_PractState;
 			}
 			break;
 		default:

@@ -36,14 +36,14 @@ typedef enum
 	DATA_DtmonResource,
 	SAMPLING_START_MASK_DtmonResource,
 	SAMPLING_INTERVAL_DtmonResource,
-	SAMPLING_STOP_MASK_DtmonResource,
+	SAMPLING_RUN_PERIOD_DtmonResource,
 	REFERENCE_A_DtmonResource,
 	COMPARISON_A_DtmonResource,
 	REFERENCE_B_DtmonResource,
 	COMPARISON_B_DtmonResource,
 	REFERENCE_C_DtmonResource,
 	COMPARISON_C_DtmonResource,
-	STATUS_DtmonResource,
+	RESULTS_DtmonResource,
 	MAX_DtmonResource,
 }DTMON_DtmonResource_t;
 
@@ -78,21 +78,29 @@ typedef enum
 
 typedef struct
 {
+	uint32_t timestamp;
+	uint32_t value;
+}DTMON_Result_t;
+
+typedef struct
+{
 	bool enabled;
+	LOGGER_SyncRte_t log;
 	DTMON_DtmonState_t state;
 	DTMON_Settings_t settings;
 	uint64_t prevTime;
 	int64_t startSamplingTime;/*this is use as reference when we are adjusting new Periodic Interval*/
 	int64_t nextSamplingTime;
+	int64_t stopSamplingTime;
+	float prevData;
+	uint32_t prevResultValue;
 	uint64_t samplingStartMask;
-	uint64_t samplingStopMask;
 }DTMON_Rte_t;
 
 typedef struct
 {
 	char settings[DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN];
 	char samplingStartMask[DTMON_CFG_MASK_RESOURCE_LEN];
-	char samplingStopMask[DTMON_CFG_MASK_RESOURCE_LEN];
 	uint8_t data[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
 	uint8_t referenceA[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
 	uint8_t referenceB[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/

@@ -197,7 +197,7 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 		_multiplier+= (0== (_currTime% pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer))? 1: 2;
 		pLwObj->rte.prAct.nextRecordDistpatchTime= _multiplier* pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer;
 
-		PRACT_NotifyResource(pLwObj, RECORD_PractResource, true);/*force notify Record resource*/
+		PRACT_NotifyResource(pLwObj, RECORD_PractResource, false);
 	}
 }
 
