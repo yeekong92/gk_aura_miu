@@ -120,16 +120,14 @@ POSSIBILITY OF SUCH DAMAGE.
 				</Description>
 			</Item>
 			<Item ID="6">
-				<Name>Data Sampling Stop Mask</Name>
+				<Name>Data Sampling Run Period</Name>
 				<Operations>RW</Operations>
 				<MultipleInstances>Single</MultipleInstances>
 				<Mandatory>Optional</Mandatory>
 				<Type>String</Type>
 				<RangeEnumeration></RangeEnumeration>
 				<Units></Units>
-				<Description><![CDATA[This resource defines when to stop data sampling. Similar to Data Sampling Start Mask resource, Data Sampling Stop Mask must adhere to following string format:
-				"YYMMDDHHmmss".
-				Stop Mask, if used together with Start Mask enables data sampling only at specific interval, e.g. night time.]]>
+				<Description><![CDATA[This resource defines the period to run this data sampling. Data Sampling will stop when the Run Period has elapsed from the start time. Depending on the Data Sampling Start Mask's "don't care" field, sampling may re-start again.]]>
 				</Description>
 			</Item>		
 			<Item ID="7">
@@ -220,18 +218,25 @@ POSSIBILITY OF SUCH DAMAGE.
 				</Description>
 			</Item>
 			<Item ID="13">
-				<Name>Status</Name>
+				<Name>Monitoring Status</Name>
 				<Operations>RW</Operations>
 				<MultipleInstances>Single</MultipleInstances>
 				<Mandatory>Mandatory</Mandatory>
 				<Type>Integer</Type>
 				<RangeEnumeration></RangeEnumeration>
 				<Units></Units>
-				<Description><![CDATA[Status is an integer containing bit flags described as per following:
+				<Description><![CDATA[Monitoring Status resource is a serialised accumulation of comparison results of data and the references, represented by a read-only serialised Opaque (Binary).
+				This resource use CBOR format encoded as following: 
+				1. array(Result Index 1, Result Timestamp 1, Result Value 1)
+				2. array(Result Index 2, Result Timestamp 2, Result Value 2)
+				...
+				n. array(Result Index n, Result Timestamp n, Result Value n)				
+				Result Timestamp is a 32-bit integer representing the number of seconds since Jan 1st, 1970 in the UTC time zone. Result value is an integer containing bit flags described as per following:
 				bit 0 = 0(Comparison A statement is false), 1(Comparison A statement is true)
 				bit 1 = 0(Comparison B statement is false), 1(Comparison B statement is true)
 				bit 2 = 0(Comparison C statement is false), 1(Comparison C statement is true)
-				other bits = unused]]>
+				other bits = unused
+				Number of available results is up to device's implementation and maximum result that can be accumulated should be stated in Monitoring Description resource.]]>
 				</Description>
 			</Item>
 		</Resources>
