@@ -116,6 +116,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 
 								cbor_init(&_cborstream, _cborbuf, PRACT_CFG_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
 								cbor_serialize_array(&_cborstream, 2);
+								cbor_serialize_int(&_cborstream, _record->index);
 								cbor_serialize_int(&_cborstream, _record->timestamp);
 								cbor_serialize_float(&_cborstream, _record->value);
 
@@ -139,6 +140,36 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 							UTILI_BytesToHexString(_lwObj->resource[_resourceNo].value.opaque, _lwObj->resource[_resourceNo].valueLen, _buffer);
 							*_len=  _lwObj->resource[_resourceNo].valueLen;
 							break;
+
+						case RESULTS_DtmonResource:
+						{
+							char *_pBuf= _buffer;
+							cbor_stream_t _cborstream;
+							uint8_t _cborbuf[DTMON_CFG_RESULTS_CBOR_BYTE_LEN];
+							uint16_t _count= _lwObj->rte.dtMon.log.elementCount;
+							while((_count* DTMON_CFG_RESULTS_CBOR_BYTE_LEN)> (LWM2M_CFG_MAX_REQUEST_VALUE_LEN/ 2/*div by 2 since need to convert to hexstring*/))
+							{
+								_count--;
+							}
+
+							*_len= 0;
+							for(int i= 0; i< _count; i++)
+							{
+								DTMON_Result_t _result[1];
+								LOGGER_ReadSync(&(_lwObj->rte.dtMon.log), i, 1, _result);
+
+								cbor_init(&_cborstream, _cborbuf, DTMON_CFG_RESULTS_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
+								cbor_serialize_array(&_cborstream, 2);
+								cbor_serialize_int(&_cborstream, _result->index);
+								cbor_serialize_int(&_cborstream, _result->timestamp);
+								cbor_serialize_int(&_cborstream, _result->value);
+
+								UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
+								_pBuf+= (_cborstream.pos* 2);
+								*_len+= _cborstream.pos;
+							}
+							break;
+						}
 					}
 					break;
 
@@ -507,7 +538,7 @@ void LWM2M_Task(void)
 
 	LWOBJ_Task();
 
-	BC66LINK_Task();
+	//BC66LINK_Task();
 
 	if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress))
 	{

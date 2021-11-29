@@ -55,25 +55,35 @@ void LWOBJ_Init(void)
 void LWOBJ_Task(void)
 {
 	static int _index= 0;
+	uint32_t sleepTime= 0;
 
-	switch(config.nbiot.lwm2m.lwObj[_index].type)
+	if(true== SYS_IsAwake(NBIOT_LWM2M_TaskId))
 	{
-		case PRACT_ObjType:
-			{
-				PRACT_Task(&(config.nbiot.lwm2m.lwObj[_index]));
-			}
-			break;
+		__IO uint64_t _currMask= RTC_DateTime_GetBCDMask();
+		__IO int64_t _currTime= SYS_GetTimestamp_s();
 
-		case DTMON_ObjType:
-			{
-				DTMON_Task(&(config.nbiot.lwm2m.lwObj[_index]));
-			}
-			break;
+		for(_index= 0; _index< MAX_ObjName; _index++)
+		switch(config.nbiot.lwm2m.lwObj[_index].type)
+		{
+			case PRACT_ObjType:
+				{
+					PRACT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
+				}
+				break;
 
-		default:
-			break;
+			case DTMON_ObjType:
+				{
+					sleepTime= DTMON_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
+				}
+				break;
+
+			default:
+				break;
+		}
+
+		SYS_Sleep(NBIOT_LWM2M_TaskId, sleepTime*1000);
+		DBG_Print("NBIOT_LWM2M sleep: %d. \r\n", sleepTime* 1000);
 	}
-
 	_index++;
 	_index%= MAX_ObjName;
 }

@@ -54,18 +54,13 @@ void PRACT_StopActivity(LWOBJ_Obj_t *pLwObj)
 void PRACT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 {
 	PRACT_DecodeSettings(pLwObj->resource[SETTINGS_PractResource].value.string, &(pLwObj->rte.prAct.settings));
-	pLwObj->rte.prAct.startMask= MASK_Decode(pLwObj->resource[START_MASK_PractResource].value.string);
-	pLwObj->rte.prAct.recordDispatchStartMask= MASK_Decode(pLwObj->resource[RECORD_DISPATCH_START_MASK_PractResource].value.string);
+	pLwObj->rte.prAct.startMask= OBJUTIL_Mask_Decode(pLwObj->resource[START_MASK_PractResource].value.string);
+	pLwObj->rte.prAct.recordDispatchStartMask= OBJUTIL_Mask_Decode(pLwObj->resource[RECORD_DISPATCH_START_MASK_PractResource].value.string);
 
 	if(STOPPED_PractState< pLwObj->rte.prAct.state)
 	{
 		/*already running, we need to adjust nextSample time*/
-
-		/*complex calculation to cater for RTC changed*/
-		int64_t _currTime= SYS_GetTimestamp_s();
-		uint32_t _multiplier= (_currTime/ pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer);
-		_multiplier+= (0== (_currTime% pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer))? 1: 2;
-		pLwObj->rte.prAct.nextRunTime= _multiplier* pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
+		pLwObj->rte.prAct.nextRunTime= OBJUTIL_ComputeNextTime(SYS_GetTimestamp_s(), pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer);
 	}
 }
 
@@ -101,11 +96,8 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 	PRACT_RefreshResources(pLwObj);
 }
 
-void PRACT_Task(LWOBJ_Obj_t *pLwObj)
+void PRACT_Task(LWOBJ_Obj_t *pLwObj, int64_t _currTime, uint64_t _currMask)
 {
-	uint64_t _currMask= RTC_DateTime_GetBCDMask();
-	int64_t _currTime= SYS_GetTimestamp_s();
-
 	if(_currTime== pLwObj->rte.prAct.prevTime)
 	{
 		return;
@@ -124,7 +116,7 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 	switch(pLwObj->rte.prAct.state)
 	{
 		case STOPPED_PractState:
-			if(true!= MASK_IsMatched(&_currMask, &(pLwObj->rte.prAct.startMask)))
+			if(true!= OBJUTIL_Mask_IsMatched(&_currMask, &(pLwObj->rte.prAct.startMask)))
 			{
 				break;
 			}
@@ -136,14 +128,10 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 			if(_currTime>= pLwObj->rte.prAct.nextRunTime)
 			{
 				DBG_Print("PrAct Run. \r\n");
-
-				/*complex calculation to cater for RTC changed*/
-				uint32_t _multiplier= (_currTime/ pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer);
-				_multiplier+= (0== (_currTime% pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer))? 1: 2;
-				pLwObj->rte.prAct.nextRunTime= _multiplier* pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer;
+				pLwObj->rte.prAct.nextRunTime= OBJUTIL_ComputeNextTime(_currTime, pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer);
 
 				/*append record*/
-				PRACT_Record_t _record= {(uint32_t) SYS_GetTimestamp_s(), PRACT_RunActivity(pLwObj)};
+				PRACT_Record_t _record= {pLwObj->resource[RECORD_HEAD_PractResource].value.integer, (uint32_t) SYS_GetTimestamp_s(), PRACT_RunActivity(pLwObj)};
 				LOGGER_WriteSync(&(pLwObj->rte.prAct.log), (void *)&_record);
 				pLwObj->resource[RECORD_HEAD_PractResource].value.integer++;
 				//PRACT_NotifyResource(pLwObj, RECORD_PractResource, false);
@@ -178,7 +166,7 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 	bool _dispatch= false;
 	if(0== pLwObj->rte.prAct.nextRecordDistpatchTime)
 	{
-		if(true== MASK_IsMatched(&_currMask, &(pLwObj->rte.prAct.recordDispatchStartMask)))
+		if(true== OBJUTIL_Mask_IsMatched(&_currMask, &(pLwObj->rte.prAct.recordDispatchStartMask)))
 		{
 			_dispatch= true;
 		}
@@ -191,11 +179,7 @@ void PRACT_Task(LWOBJ_Obj_t *pLwObj)
 	if(true== _dispatch)
 	{
 		DBG_Print("PrAct Dispatch. \r\n");
-
-		/*complex calculation to cater for RTC changed*/
-		uint32_t _multiplier= (_currTime/ pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer);
-		_multiplier+= (0== (_currTime% pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer))? 1: 2;
-		pLwObj->rte.prAct.nextRecordDistpatchTime= _multiplier* pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer;
+		pLwObj->rte.prAct.nextRecordDistpatchTime= OBJUTIL_ComputeNextTime(_currTime, pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer);
 
 		PRACT_NotifyResource(pLwObj, RECORD_PractResource, false);
 	}

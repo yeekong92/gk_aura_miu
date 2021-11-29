@@ -9,13 +9,14 @@
 #define NBIOT_LWM2M_OBJECT_DATAMONITORING_H_
 
 #include "main.h"
-#include "mask.h"
+#include "objutil.h"
 
+#define DTMON_CFG_RESULTS_RESOURCE_MAX_COUNT	50
+#define DTMON_CFG_RESULTS_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t)+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t))
 #define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN		20
 #define DTMON_CFG_SETTINGS_RESOURCE_DEFAULT		"-"
-#define DTMON_CFG_MASK_RESOURCE_LEN				MASK_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
+#define DTMON_CFG_MASK_RESOURCE_LEN				OBJUTIL_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
 #define DTMON_CFG_START_MASK_RESOURCE_DEFAULT	"----------00"
-#define DTMON_CFG_STOP_MASK_RESOURCE_DEFAULT	"99----------"
 #define DTMON_CFG_DATA_REF_RESOURCE_LEN			(1+ sizeof(float))
 #define DTMON_CFG_DATA_REF_RESOURCE_DEFAULT		{0xFA, 0x00, 0x00, 0x00, 0x00}/*float value 0.0*/
 
@@ -78,6 +79,7 @@ typedef enum
 
 typedef struct
 {
+	uint32_t index;
 	uint32_t timestamp;
 	uint32_t value;
 }DTMON_Result_t;
@@ -93,6 +95,7 @@ typedef struct
 	int64_t nextSamplingTime;
 	int64_t stopSamplingTime;
 	float prevData;
+	uint32_t resultIndex;
 	uint32_t prevResultValue;
 	uint64_t samplingStartMask;
 }DTMON_Rte_t;

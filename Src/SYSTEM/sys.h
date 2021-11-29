@@ -26,6 +26,7 @@ typedef enum
 	NBIOT_GKCOAP_TaskId,/*this is actually a subtask*/
 	NBIOT_GKCOAP_REPORT_TaskId,/*this is actually a subtask of a subtask*/
 	NBIOT_GKCOAP_PKT_TaskId,/*this is actually a subtask*/
+	NBIOT_LWM2M_TaskId,/*this is actually a subtask*/
 	NFC_TaskId,
 	RTC_TaskId,
 	MSG_TaskId,

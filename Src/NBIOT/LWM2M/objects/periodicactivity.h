@@ -8,15 +8,15 @@
 #ifndef NBIOT_LWM2M_OBJECT_PERIODICACTIVITY_H_
 #define NBIOT_LWM2M_OBJECT_PERIODICACTIVITY_H_
 
+#include <objutil.h>
 #include "main.h"
 #include "logger.h"
-#include "mask.h"
 
 #define PRACT_CFG_RECORD_RESOURCE_MAX_COUNT		1000
+#define PRACT_CFG_RECORD_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+sizeof(float))
 #define PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN		12
 #define PRACT_CFG_SETTINGS_RESOURCE_DEFAULT		"-"
-#define PRACT_CFG_MASK_RESOURCE_LEN				MASK_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
-#define PRACT_CFG_RECORD_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(float))
+#define PRACT_CFG_MASK_RESOURCE_LEN				OBJUTIL_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
 
 typedef enum
 {
@@ -64,6 +64,7 @@ typedef struct
 
 typedef struct
 {
+	uint32_t index;
 	uint32_t timestamp;
 	float value;
 }PRACT_Record_t;

@@ -73,7 +73,7 @@ typedef struct
 typedef enum
 {
 //	PRACT_METER_READING_ObjName,
-	PRACT_BATTERY_LEVEL_ObjName,
+//	PRACT_BATTERY_LEVEL_ObjName,
 //	PRACT_NETWORK_STATUS_ObjName,
 //	PRACT_RESERVE_ObjName,
 //	DTMON_TAMPER_ObjName,

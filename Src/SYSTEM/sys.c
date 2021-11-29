@@ -156,6 +156,9 @@ const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
 		case NBIOT_GKCOAP_REPORT_TaskId:
 			 return "Nbiot_GKCOAP_REPORT";
 			 break;
+		case NBIOT_LWM2M_TaskId:
+			 return "Nbiot_LwM2M";
+			 break;
 		case NFC_TaskId:
 			 return "Nfc";
 			 break;

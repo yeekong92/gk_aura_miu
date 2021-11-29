@@ -36,6 +36,7 @@ typedef enum
 	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
 	START_NbiotGkCoapReportDCode= (0b00111111& NBIOT_GKCOAP_REPORT_TaskId)<< 8,
 	START_NbiotGkCoapPktDCode= (0b00111111& NBIOT_GKCOAP_PKT_TaskId)<< 8,
+	START_NbiotLwm2mCode= (0b00111111& NBIOT_LWM2M_TaskId)<< 8,
 	START_NFCDCode= (0b00111111& NFC_TaskId)<< 8,
 	START_RTCDCode= (0b00111111& RTC_TaskId)<< 8,
 	START_MSGDCode= (0b00111111& MSG_TaskId)<< 8,
