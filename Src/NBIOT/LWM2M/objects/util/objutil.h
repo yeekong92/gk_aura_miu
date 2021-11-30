@@ -25,7 +25,9 @@ typedef enum
 
 uint64_t OBJUTIL_Mask_Decode(char *_stringMask);
 bool OBJUTIL_Mask_IsMatched(uint64_t *_currMask, uint64_t *_mask);
-int64_t OBJUTIL_Mask_GetMatchedTime(uint64_t *_currMask, uint64_t *_mask);
+uint64_t OBJUTIL_Mask_Convert(time_t _time);
+time_t OBJUTIL_Mask_GetRemainingTime(time_t _currTime, uint64_t _currMask, uint64_t _mask);
+int64_t OBJUTIL_Mask_GetMatchedTime(int64_t _currTime, uint64_t *_currMask, uint64_t *_mask);
 bool OBJUTIL_Mask_BCDMatched(uint16_t _a, uint16_t _b, uint8_t _len);
 //bool OBJUTIL_Mask_DateTimeMatched(OBJUTIL_Mask_DateTime_t _mask);
 void OBJUTIL_Mask_SubstituteMask(uint8_t *_mask, uint8_t *_subs, uint8_t _len);

@@ -376,7 +376,7 @@ static bool UTILI_isLeapYear(uint16_t _year)
     return (((_year% 4)== 0)&& ((_year% 100)!= 0)) || ((_year% 400)== 0);
 }
 
-static uint16_t UTILI_daysInYear(uint8_t _day, uint8_t _mon, uint16_t _year)
+uint16_t UTILI_daysInYear(uint8_t _day, uint8_t _mon, uint16_t _year)
 {
     static const uint16_t _days[2][13]=
     {

@@ -59,8 +59,8 @@ void LWOBJ_Task(void)
 
 	if(true== SYS_IsAwake(NBIOT_LWM2M_TaskId))
 	{
-		__IO uint64_t _currMask= RTC_DateTime_GetBCDMask();
 		__IO int64_t _currTime= SYS_GetTimestamp_s();
+		__IO uint64_t _currMask= RTC_DateTime_GetBCDMask();
 
 		for(_index= 0; _index< MAX_ObjName; _index++)
 		switch(config.nbiot.lwm2m.lwObj[_index].type)
@@ -82,7 +82,7 @@ void LWOBJ_Task(void)
 		}
 
 		SYS_Sleep(NBIOT_LWM2M_TaskId, sleepTime*1000);
-		DBG_Print("NBIOT_LWM2M sleep: %d. \r\n", sleepTime* 1000);
+		DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", sleepTime);
 	}
 	_index++;
 	_index%= MAX_ObjName;

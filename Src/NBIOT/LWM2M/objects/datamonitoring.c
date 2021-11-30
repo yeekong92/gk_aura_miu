@@ -175,11 +175,11 @@ int64_t DTMON_Task(LWOBJ_Obj_t *pLwObj, int64_t _currTime, uint64_t _currMask)
 	{
 		case STOPPED_DtmonState:
 			{
-				int64_t _maskMatchedTime= OBJUTIL_Mask_GetMatchedTime(&_currMask, &(pLwObj->rte.dtMon.samplingStartMask));
+				time_t _remaingTime= OBJUTIL_Mask_GetRemainingTime(_currTime, _currMask, pLwObj->rte.dtMon.samplingStartMask);
 
-				if(0!= _maskMatchedTime)
+				if(0!= _remaingTime)
 				{
-					_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, _maskMatchedTime);
+					_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, _currTime+ _remaingTime);
 					break;
 				}
 			}
@@ -239,16 +239,8 @@ int64_t DTMON_Task(LWOBJ_Obj_t *pLwObj, int64_t _currTime, uint64_t _currMask)
 				DBG_Print("Dtmon Stop. \r\n");
 				pLwObj->rte.dtMon.state= STOPPED_DtmonState;
 
-				int64_t _maskMatchedTime= OBJUTIL_Mask_GetMatchedTime(&_currMask, &(pLwObj->rte.dtMon.samplingStartMask));
-
-				if(0!= _maskMatchedTime)
-				{
-					_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, _maskMatchedTime);
-				}
-				else
-				{
-					_sleepTime= 0;
-				}
+				/*dummy sleep*/
+				_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, _currTime+ 1);
 			}
 			else
 			{

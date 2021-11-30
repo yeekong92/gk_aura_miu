@@ -59,6 +59,7 @@ void UTILI_usDelay(uint32_t _value);
 uint8_t UTILI_GetMeterModel(CFG_Transmission_t _transmissionType, float _literPerPulse, PULSER_Mode_t _pulseCounterMode, char _band);
 uint16_t UTILI_GetChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len);
 uint8_t UTILI_GetCRC8(uint8_t _crc, uint8_t *_in, uint16_t _len);
+uint16_t UTILI_daysInYear(uint8_t _day, uint8_t _mon, uint16_t _year);
 void UTILI_WaitRTCSync(void);
 uint32_t UTILI_100usTimeStamp(void);
 uint32_t UTILI_100usTimDiffFromNow(uint32_t t0);
