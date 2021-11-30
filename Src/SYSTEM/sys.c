@@ -681,6 +681,10 @@ void SYS_Task(void)
 		{
 			SYSSLEEP_EnterSleep();
 		}
+		else
+		{
+			SYSCLK_SyncTick();
+		}
 
 		if(NULL!= SYSCLK_InitWakeupClock)
 		{

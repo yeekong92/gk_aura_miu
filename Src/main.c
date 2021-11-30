@@ -59,6 +59,7 @@ int main(void)
 	DBG_Print("\r\n\r\n----------------------------- PARTITION %d -----------------------------\r\n\r\n", config.system.flash.partition);
 	DBG_Print("Fw Vers: %s.\r\n", config.system.fwVersion);
 	DBG_Print("SysTick_Handler at  %d, count: %d \r\n", (uint32_t)&SysTick_Handler, HAL_GetTick());
+	//DBG_Print("sizeof(time_t): %d \r\n", sizeof(time_t));
 
 	while( 3)
 	{

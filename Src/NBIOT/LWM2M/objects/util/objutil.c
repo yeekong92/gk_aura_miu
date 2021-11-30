@@ -25,16 +25,16 @@ uint64_t OBJUTIL_Mask_Decode(char *_stringMask)
 	return _datetime;
 }
 
-bool OBJUTIL_Mask_IsMatched(uint64_t *_data, uint64_t *_mask)
+bool OBJUTIL_Mask_IsMatched(uint64_t *_currMask, uint64_t *_mask)
 {
-	uint8_t *_pData= (uint8_t *)_data;
+	uint8_t *_pCurr= (uint8_t *)_currMask;
 	uint8_t *_pMask= (uint8_t *)_mask;
 
 	for(int i= 0; i< 8; i++)
 	{
 		if(0x0F!= (_pMask[i]& 0x0F))
 		{
-			if((_pData[i]& 0x0F)!= (_pMask[i]& 0x0F))
+			if((_pCurr[i]& 0x0F)!= (_pMask[i]& 0x0F))
 			{
 				return false;
 			}
@@ -42,7 +42,7 @@ bool OBJUTIL_Mask_IsMatched(uint64_t *_data, uint64_t *_mask)
 
 		if(0xF0!= (_pMask[i]& 0xF0))
 		{
-			if((_pData[i]& 0xF0)!= (_pMask[i]& 0xF0))
+			if((_pCurr[i]& 0xF0)!= (_pMask[i]& 0xF0))
 			{
 				return false;
 			}
@@ -50,6 +50,152 @@ bool OBJUTIL_Mask_IsMatched(uint64_t *_data, uint64_t *_mask)
 	}
 
 	return true;
+}
+
+int64_t OBJUTIL_Mask_GetMatchedTime(uint64_t *_currMask, uint64_t *_mask)
+{
+	uint8_t *_pCurr= (uint8_t *)_currMask;
+	uint8_t *_pMask= (uint8_t *)_mask;
+	uint64_t _modifiedMask= *_mask;
+	uint8_t *_pModifiedMask= (uint8_t *)&_modifiedMask;
+	bool _isMatched= true;
+
+	for(int i= 0; i< 8; i++)
+	{
+		if(0x0F!= (_pModifiedMask[i]& 0x0F))
+		{
+			if((_pCurr[i]& 0x0F)!= (_pModifiedMask[i]& 0x0F))
+			{
+				_isMatched= false;
+			}
+		}
+		else
+		{
+			/*replace 'don't care' with current time*/
+			_pModifiedMask[i]&= 0xF0;
+			_pModifiedMask[i]|= (0x0F& _pCurr[i]);
+		}
+
+		if(0xF0!= (_pModifiedMask[i]& 0xF0))
+		{
+			if((_pCurr[i]& 0xF0)!= (_pModifiedMask[i]& 0xF0))
+			{
+				_isMatched= false;
+			}
+		}
+		else
+		{
+			/*replace 'don't care' with current time*/
+			_pModifiedMask[i]&= 0x0F;
+			_pModifiedMask[i]|= (0xF0& _pCurr[i]);
+		}
+	}
+
+	if(true== _isMatched)
+	{
+		return 0;
+	}
+
+	struct tm _timeinfo;
+
+	_timeinfo.tm_year= UTILI_BCDToBin(_pModifiedMask[YEAR_MaskIndex])+ 100;  // check assumption here years start from 1900 in tm
+	_timeinfo.tm_mon= UTILI_BCDToBin(_pModifiedMask[MONTH_MaskIndex])- 1;   // check assumption here Jan = 0 in tm
+	_timeinfo.tm_mday= UTILI_BCDToBin(_pModifiedMask[DATE_MaskIndex]);
+	_timeinfo.tm_hour= UTILI_BCDToBin(_pModifiedMask[HOUR_MaskIndex]);
+	_timeinfo.tm_min= UTILI_BCDToBin(_pModifiedMask[MINUTE_MaskIndex]);
+	_timeinfo.tm_sec= UTILI_BCDToBin(_pModifiedMask[SECOND_MaskIndex]);
+
+	time_t _time= mktime(&_timeinfo);// Convert to timestamp
+	time_t _additionalTime= 0;
+
+	if(0x0F== (0x0F& _pMask[2]))
+	{
+		_additionalTime= 1;
+	}
+	else if(0xF0== (0xF0& _pMask[2]))
+	{
+		_additionalTime= 10;
+	}
+	else if(0x0F== (0x0F& _pMask[3]))
+	{
+		_additionalTime= 60;
+	}
+	else if(0xF0== (0xF0& _pMask[3]))
+	{
+		_additionalTime= 600;
+	}
+	else if(0x0F== (0x0F& _pMask[4]))
+	{
+		_additionalTime= 3600;
+	}
+	else if(0xF0== (0xF0& _pMask[4]))
+	{
+		_additionalTime= 36000;
+	}
+	else if(0x0F== (0x0F& _pMask[5]))
+	{
+		_additionalTime= 86400;
+	}
+	else if(0xF0== (0xF0& _pMask[5]))
+	{
+		_additionalTime= 864000;
+	}
+	else
+	{
+		struct tm _timeinfo= *(localtime(&_time));
+
+		if(0x0F== (0x0F& _pMask[6]))/*this is the most tricky mask*/
+		{
+			_timeinfo.tm_mon++;
+
+			if(0x00== (0xF0& _pMask[6]))
+			{
+				if(9== _timeinfo.tm_mon)/*9 is october(10)*/
+				{
+					_timeinfo.tm_mon= 0;
+					_timeinfo.tm_year++;
+				}
+			}
+			else /*(0x10== (0xF0& _timeMask.date))*/
+			{
+				if(9< _timeinfo.tm_mon)/*9 is october(10)*/
+				{
+					_timeinfo.tm_mon= 9;
+				}
+				else if(12== _timeinfo.tm_mon)
+				{
+					_timeinfo.tm_mon= 9;
+					_timeinfo.tm_year++;
+				}
+			}
+
+			_additionalTime=  mktime(&_timeinfo)- _time;
+		}
+		else if((0x0F== (0x0F& _pMask[6]))|| (0xF0== (0xF0& _pMask[6])))
+		{
+			_timeinfo.tm_mon++;
+
+			if(12== _timeinfo.tm_mon)
+			{
+				_timeinfo.tm_mon= 0;
+				_timeinfo.tm_year++;
+			}
+
+			_additionalTime=  mktime(&_timeinfo)- _time;
+		}
+		else if(0x0F== (0x0F& _pMask[7]))
+		{
+			_timeinfo.tm_year++;
+			_additionalTime=  mktime(&_timeinfo)- _time;
+		}
+		else if(0xF0== (0xF0& _pMask[7]))
+		{
+			_timeinfo.tm_year+= 10;
+			_additionalTime=  mktime(&_timeinfo)- _time;
+		}
+	}
+
+	return (_time+ _additionalTime);
 }
 
 bool OBJUTIL_Mask_BCDMatched(uint16_t _a, uint16_t _b, uint8_t _len)
@@ -70,18 +216,18 @@ bool OBJUTIL_Mask_BCDMatched(uint16_t _a, uint16_t _b, uint8_t _len)
 	return true;
 }
 
-bool OBJUTIL_Mask_DateTimeMatched(OBJUTIL_Mask_DateTime_t _mask)
-{
-	uint8_t _date, _month, _year, _hour, _minute, _second;
-	RTC_DateTime_GetBCD(&_date, &_month, &_year, &_hour, &_minute, &_second);
-
-	return OBJUTIL_Mask_BCDMatched(_mask.year, 2000+ _year, 2)
-			&& OBJUTIL_Mask_BCDMatched(_mask.month, _month, 1)
-			&& OBJUTIL_Mask_BCDMatched(_mask.date, _date, 1)
-			&& OBJUTIL_Mask_BCDMatched(_mask.hour, _hour, 1)
-			&& OBJUTIL_Mask_BCDMatched(_mask.minute, _minute, 1)
-			&& OBJUTIL_Mask_BCDMatched(_mask.second, _second, 1);
-}
+//bool OBJUTIL_Mask_DateTimeMatched(OBJUTIL_Mask_DateTime_t _mask)
+//{
+//	uint8_t _date, _month, _year, _hour, _minute, _second;
+//	RTC_DateTime_GetBCD(&_date, &_month, &_year, &_hour, &_minute, &_second);
+//
+//	return OBJUTIL_Mask_BCDMatched(_mask.year, 2000+ _year, 2)
+//			&& OBJUTIL_Mask_BCDMatched(_mask.month, _month, 1)
+//			&& OBJUTIL_Mask_BCDMatched(_mask.date, _date, 1)
+//			&& OBJUTIL_Mask_BCDMatched(_mask.hour, _hour, 1)
+//			&& OBJUTIL_Mask_BCDMatched(_mask.minute, _minute, 1)
+//			&& OBJUTIL_Mask_BCDMatched(_mask.second, _second, 1);
+//}
 
 void OBJUTIL_Mask_SubstituteMask(uint8_t *_mask, uint8_t *_subs, uint8_t _len)
 {

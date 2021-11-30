@@ -154,7 +154,7 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 
 int64_t DTMON_Task(LWOBJ_Obj_t *pLwObj, int64_t _currTime, uint64_t _currMask)
 {
-	static int64_t _sleepTime= 0xFFFFFFFF;
+	int64_t _sleepTime= 0xffffffff;
 
 	if(_currTime== pLwObj->rte.dtMon.prevTime)
 	{
@@ -174,12 +174,16 @@ int64_t DTMON_Task(LWOBJ_Obj_t *pLwObj, int64_t _currTime, uint64_t _currMask)
 	switch(pLwObj->rte.dtMon.state)
 	{
 		case STOPPED_DtmonState:
-			if(true!= OBJUTIL_Mask_IsMatched(&_currMask, &(pLwObj->rte.dtMon.samplingStartMask)))
 			{
-				_sleepTime= 1;
-				break;
+				int64_t _maskMatchedTime= OBJUTIL_Mask_GetMatchedTime(&_currMask, &(pLwObj->rte.dtMon.samplingStartMask));
+
+				if(0!= _maskMatchedTime)
+				{
+					_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, _maskMatchedTime);
+					break;
+				}
 			}
-			_sleepTime= 0xFFFFFFFF;
+			_sleepTime= 0xffffffff;
 			pLwObj->rte.dtMon.startSamplingTime= pLwObj->rte.dtMon.nextSamplingTime= _currTime;
 			pLwObj->rte.dtMon.stopSamplingTime= pLwObj->rte.dtMon.startSamplingTime+ pLwObj->resource[SAMPLING_RUN_PERIOD_DtmonResource].value.integer;
 			pLwObj->rte.dtMon.state= STARTED_DtmonState;
@@ -234,6 +238,17 @@ int64_t DTMON_Task(LWOBJ_Obj_t *pLwObj, int64_t _currTime, uint64_t _currMask)
 			{
 				DBG_Print("Dtmon Stop. \r\n");
 				pLwObj->rte.dtMon.state= STOPPED_DtmonState;
+
+				int64_t _maskMatchedTime= OBJUTIL_Mask_GetMatchedTime(&_currMask, &(pLwObj->rte.dtMon.samplingStartMask));
+
+				if(0!= _maskMatchedTime)
+				{
+					_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, _maskMatchedTime);
+				}
+				else
+				{
+					_sleepTime= 0;
+				}
 			}
 			else
 			{
