@@ -538,7 +538,7 @@ void LWM2M_Task(void)
 
 	LWOBJ_Task();
 
-	//BC66LINK_Task();
+	BC66LINK_Task();
 
 	if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress))
 	{

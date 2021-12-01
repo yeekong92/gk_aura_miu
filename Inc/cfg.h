@@ -91,11 +91,6 @@ typedef struct __attribute__((aligned(8)))
 	/*operational parameters*/
 	uint32_t mcuFrequency;
 	CFG_Transmission_t transmissionType;
-	bool 	 PVDEnabled;
-	uint32_t PVDLevel;
-	uint32_t BORLevel;
-	uint32_t watchdogWindow;
-	uint32_t watchdogPrescaler;
 
 	/*variable to manage sectors for firmware update*/
 	struct
@@ -377,8 +372,17 @@ typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 
-	uint32_t periodicStoreInterval_s;
 	uint32_t SWDGTimeout_ms;
+	bool 	 IWDGEnable;
+	uint32_t IWDGPrescaler;
+	uint32_t IWDGReloadCounter;
+	bool 	 WWDGEnable;
+	uint32_t WWDGPrescaler;
+	uint32_t WWDGWindow;
+	bool 	 PVDEnable;
+	uint32_t PVDLevel;
+	uint32_t BORLevel;
+	uint32_t periodicStoreInterval_s;
 
 	uint32_t rteSWDGCounter;
 

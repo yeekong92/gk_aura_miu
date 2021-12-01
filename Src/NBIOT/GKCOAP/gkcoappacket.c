@@ -111,10 +111,10 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.restartDelay_ms), 4);_payloadLen+= 4;
 
-	_payloadBuf[_payloadLen++]= config.system.PVDEnabled;
-	_payloadBuf[_payloadLen++]= config.system.PVDLevel;
+	_payloadBuf[_payloadLen++]= config.failsafe.PVDEnable;
+	_payloadBuf[_payloadLen++]= config.failsafe.PVDLevel;
 	_payloadBuf[_payloadLen++]= 0x01;//config.system.BOREnabled;
-	_payloadBuf[_payloadLen++]= config.system.BORLevel;
+	_payloadBuf[_payloadLen++]= config.failsafe.BORLevel;
 
 
 	if((0x20== _packetVersion)|| (0x30== _packetVersion)|| (0x40== _packetVersion))

@@ -55,34 +55,39 @@ void LWOBJ_Init(void)
 void LWOBJ_Task(void)
 {
 	static int _index= 0;
-	uint32_t sleepTime= 0;
 
 	if(true== SYS_IsAwake(NBIOT_LWM2M_TaskId))
 	{
-		__IO int64_t _currTime= SYS_GetTimestamp_s();
-		__IO uint64_t _currMask= RTC_DateTime_GetBCDMask();
+		__IO time_t _currTime= SYS_GetTimestamp_s();
+		__IO uint64_t _currMask= OBJUTIL_Mask_Convert(_currTime);
+		time_t _sleepTime= OBJUTIL_CFG_MAX_SLEEP_TIME_S;
+		time_t _objSleepTime;
 
 		for(_index= 0; _index< MAX_ObjName; _index++)
-		switch(config.nbiot.lwm2m.lwObj[_index].type)
 		{
-			case PRACT_ObjType:
-				{
-					PRACT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
-				}
-				break;
+			switch(config.nbiot.lwm2m.lwObj[_index].type)
+			{
+				case PRACT_ObjType:
+					{
+						_objSleepTime= PRACT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
+					}
+					break;
 
-			case DTMON_ObjType:
-				{
-					sleepTime= DTMON_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
-				}
-				break;
+				case DTMON_ObjType:
+					{
+						_objSleepTime= DTMON_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
+					}
+					break;
 
-			default:
-				break;
+				default:
+					break;
+			}
+
+			_sleepTime= (_objSleepTime< _sleepTime)? _objSleepTime: _sleepTime;
 		}
 
-		SYS_Sleep(NBIOT_LWM2M_TaskId, sleepTime*1000);
-		DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", sleepTime);
+		SYS_Sleep(NBIOT_LWM2M_TaskId, _sleepTime*1000);
+		DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", _sleepTime);
 	}
 	_index++;
 	_index%= MAX_ObjName;

@@ -23,6 +23,7 @@ typedef enum
 	METER_READING_PractInstance= 0,
 	BATTERY_LEVEL_PractInstance,
 	NETWORK_STATUS_PractInstance,
+	RESERVE_STATUS_PractInstance,
 	MAX_PractInstance,
 }PRACT_PractInstance_t;
 
@@ -45,10 +46,19 @@ typedef enum
 
 typedef enum
 {
-	STOPPED_PractState= 0,
-	STARTED_PractState,
-	MAX_PractState,
-}PRACT_PractState_t;
+	STOPPED_PractRunState= 0,
+	WAIT_START_PractRunState,
+	STARTED_PractRunState,
+	MAX_PractRunState,
+}PRACT_PractRunState_t;
+
+typedef enum
+{
+	STOPPED_PractDispatchState= 0,
+	WAIT_START_PractDispatchState,
+	STARTED_PractDispatchState,
+	MAX_PractDispatchState,
+}PRACT_PractDispatchState_t;
 
 typedef enum
 {
@@ -73,16 +83,17 @@ typedef struct
 {
 	bool enabled;
 	LOGGER_SyncRte_t log;
-	PRACT_PractState_t state;
+	PRACT_PractRunState_t runState;
+	PRACT_PractDispatchState_t dispatchState;
 	PRACT_Settings_t settings;
-	int64_t prevTime;
-	int64_t startTime;/*this is use as reference when we are adjusting new Periodic Interval*/
-	int64_t nextRunTime;
-	int64_t stopTime;
-	int64_t clearTime;
+	time_t startTime;/*this is use as reference when we are adjusting new Periodic Interval*/
+	time_t nextRunTime;
+	time_t stopTime;
+	time_t clearTime;
 	uint64_t startMask;
 	uint64_t recordDispatchStartMask;
-	int64_t nextRecordDistpatchTime;
+	time_t recordDistpatchStartTime;/*this is use as reference when we are adjusting new Periodic Interval*/
+	time_t nextRecordDistpatchTime;
 }PRACT_Rte_t;
 
 typedef struct

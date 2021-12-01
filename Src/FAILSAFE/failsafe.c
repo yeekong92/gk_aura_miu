@@ -35,10 +35,15 @@ void FAILSAFE_SWDG_Clear(void)
 
 void FAILSAFE_IWDG_Init(void)
 {
+	if(false== config.failsafe.IWDGEnable)
+	{
+		return;
+	}
+
 	LL_IWDG_Enable(IWDG);
 	LL_IWDG_EnableWriteAccess(IWDG);
-	LL_IWDG_SetPrescaler(IWDG, LL_IWDG_PRESCALER_256);
-	LL_IWDG_SetReloadCounter(IWDG, 0x0FFF);
+	LL_IWDG_SetPrescaler(IWDG, config.failsafe.IWDGPrescaler);
+	LL_IWDG_SetReloadCounter(IWDG, config.failsafe.IWDGReloadCounter);
 	while(1!= LL_IWDG_IsReady(IWDG))
 	{
 	}
@@ -53,26 +58,39 @@ void FAILSAFE_IWDG_Clear(void)
 
 void FAILSAFE_WWDG_Init(void)
 {
+	if(false== config.failsafe.WWDGEnable)
+	{
+		return;
+	}
+
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_WWDG);
 
 	NVIC_SetPriority(WWDG_IRQn, SYS_CFG_WATCHDOG_PRIORITY);
 	NVIC_EnableIRQ(WWDG_IRQn);
 
-	LL_WWDG_SetCounter(WWDG, config.system.watchdogWindow);
+	LL_WWDG_SetCounter(WWDG, config.failsafe.WWDGWindow);
 	LL_WWDG_Enable(WWDG);
-	LL_WWDG_SetPrescaler(WWDG, config.system.watchdogPrescaler);
-	LL_WWDG_SetWindow(WWDG, config.system.watchdogWindow);
+	LL_WWDG_SetPrescaler(WWDG, config.failsafe.WWDGPrescaler);
+	LL_WWDG_SetWindow(WWDG, config.failsafe.WWDGWindow);
 	LL_WWDG_EnableIT_EWKUP(WWDG);
 }
 
 void FAILSAFE_WWDG_Clear(void)
 {
-	LL_WWDG_SetCounter(WWDG, config.system.watchdogWindow);
+	LL_WWDG_SetCounter(WWDG, config.failsafe.WWDGWindow);
 }
 
-void FAILSAFE_PVD_Init(bool _enable, uint32_t _pvdLevel)
+void FAILSAFE_PVD_Init(void)
 {
-	if(true== _enable)
+	if(false== config.failsafe.PVDEnable)
+	{
+		LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
+		LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
+
+		NVIC_DisableIRQ(PVD_PVM_IRQn);
+		LL_PWR_DisablePVD();
+	}
+	else
 	{
 		LL_EXTI_InitTypeDef EXTI_InitStruct;
 
@@ -88,23 +106,18 @@ void FAILSAFE_PVD_Init(bool _enable, uint32_t _pvdLevel)
 		NVIC_SetPriority(PVD_PVM_IRQn, SYS_CFG_PVD_PRIORITY);
 		NVIC_EnableIRQ(PVD_PVM_IRQn);
 
-		LL_PWR_SetPVDLevel(_pvdLevel);
+		LL_PWR_SetPVDLevel(config.failsafe.PVDLevel);
 		LL_PWR_EnablePVD();
-	}
-	else
-	{
-		NVIC_DisableIRQ(PVD_PVM_IRQn);
-		LL_PWR_DisablePVD();
 	}
 }
 
-void FAILSAFE_BOR_Init(uint32_t _borLevel)
+void FAILSAFE_BOR_Init(void)
 {
 	FLASH_OBProgramInitTypeDef _config= {0};
 
 	HAL_FLASHEx_OBGetConfig(&_config );
 
-	if((FLASH_OPTR_BOR_LEV& _config.USERConfig)== _borLevel)
+	if((FLASH_OPTR_BOR_LEV& _config.USERConfig)== config.failsafe.BORLevel)
 	{
 		return;
 	}
@@ -116,7 +129,7 @@ void FAILSAFE_BOR_Init(uint32_t _borLevel)
 	{
 		_config.OptionType= OPTIONBYTE_USER;
 		_config.USERType= OB_USER_BOR_LEV;
-		_config.USERConfig= _borLevel;
+		_config.USERConfig= config.failsafe.BORLevel;
 		HAL_FLASHEx_OBProgram(&_config);
 		//HAL_FLASH_OB_Lock();
 		HAL_FLASH_OB_Launch();/*this will reset the mcu*/
@@ -187,8 +200,9 @@ void FAILSAFE_Init(void)
 	FAILSAFE_CheckResetType();
 	FAILSAFE_SWDG_Init();
 	FAILSAFE_IWDG_Init();
-	FAILSAFE_PVD_Init(config.system.PVDEnabled, config.system.PVDLevel);
-	//FAILSAFE_BOR_Init(config.system.BORLevel);
+	FAILSAFE_WWDG_Init();
+	FAILSAFE_PVD_Init();
+	//FAILSAFE_BOR_Init();
 }
 
 void FAILSAFE_Task(void)

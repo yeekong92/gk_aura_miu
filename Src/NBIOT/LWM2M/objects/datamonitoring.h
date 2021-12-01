@@ -51,6 +51,7 @@ typedef enum
 typedef enum
 {
 	STOPPED_DtmonState= 0,
+	WAIT_START_DtmonState,
 	STARTED_DtmonState,
 	MAX_DtmonState,
 }DTMON_DtmonState_t;
@@ -90,10 +91,9 @@ typedef struct
 	LOGGER_SyncRte_t log;
 	DTMON_DtmonState_t state;
 	DTMON_Settings_t settings;
-	uint64_t prevTime;
-	int64_t startSamplingTime;/*this is use as reference when we are adjusting new Periodic Interval*/
-	int64_t nextSamplingTime;
-	int64_t stopSamplingTime;
+	time_t startSamplingTime;/*this is use as reference when we are adjusting new Periodic Interval*/
+	time_t nextSamplingTime;
+	time_t stopSamplingTime;
 	float prevData;
 	uint32_t resultIndex;
 	uint32_t prevResultValue;
