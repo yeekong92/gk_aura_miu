@@ -307,6 +307,8 @@ bool NFCTAG_PowerPinIsTimeout(void)
 
 void NFCTAG_Task(void)
 {
+	static time_t _timestamp;
+
 	static uint8_t _failedCounter= 0;
 	if(true== NFCTAG_PowerPinIsTimeout())
 	{
@@ -353,6 +355,10 @@ void NFCTAG_Task(void)
 
 				SECURE_ECB_Encrypt((uint8_t*)pucNfctagTxBuf, _txLen);
 				NFCTAG_Mailbox_Write((uint8_t*)pucNfctagTxBuf, _txLen);
+
+				time_t _timestamp2= SYS_GetTick_ms();
+				time_t _timestamp3= _timestamp2-_timestamp;
+				DBG_Print("NFCTag TX after %d ms \r\n", (uint32_t)_timestamp3);
 			}
 
 //			MSG_t _msg= MSG_Msg_Dequeue();
@@ -372,6 +378,7 @@ void NFCTAG_Task(void)
 	{
 		return;
 	}
+	DBG_Print("NFCTag NFCTAG_Interrupt_GPO \r\n");
 
 	NFCTAG_Interrupt_GPO= RESET;
 	NFCTAG_PowerPinSetTimeout(5);
@@ -418,11 +425,13 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.rf_interrupt)
 	{
+		DBG_Print("NFCTag rf_interrupt \r\n");
 		NFCTAG_PowerPinSetTimeout(5);
 	}
 
 	if(1== _gpoStatus.rf_putMsg) //msg arrived in mailbox || msg placed in mailbox has been read
 	{
+		DBG_Print("NFCTag rf_putMsg \r\n");
 		/*Packet format:
 		* |msgLen(1-byte)|msg(n-byte)|checksum(2-byte)|compulsoryRandom(4-byte)|paddedRandom(m-byte)|
 		*
@@ -449,6 +458,9 @@ void NFCTAG_Task(void)
 				_msg.sendResponse= true;
 				_msg.responseTaskId= NFC_TaskId;
 				MSG_Msg_Enqueue(_msg);
+
+				_timestamp= SYS_GetTick_ms();
+				DBG_Print("NFCTag RX\r\n");
 			}
 		}
 
@@ -472,10 +484,12 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.rf_getMsg)
 	{
+		DBG_Print("NFCTag rf_getMsg \r\n");
 	}
 
 	if(1== _gpoStatus.field_rising)//temp
 	{
+		DBG_Print("NFCTag field_rising \r\n");
 #if ENABLE_NFCTAG_NDEF == 1
 		if(false== NFCTAG_NDEF_IsLocked())
 		{
@@ -488,7 +502,7 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.field_falling)
 	{
-
+		DBG_Print("NFCTag field_falling \r\n");
 	}
   }
 

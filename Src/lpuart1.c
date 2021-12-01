@@ -8,6 +8,8 @@
 #include "common.h"
 #include "lpuart1.h"
 
+#define DBG_PrintByte(x)
+
 static void LPUART1_Start(uint32_t _baudrate);
 
 __IO static bool bTxInProgress= false;
