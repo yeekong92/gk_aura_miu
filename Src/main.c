@@ -23,15 +23,16 @@
 
 int main(void)
 {
+	//DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
 	/*for debug*/
 	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	/*end for debug*/
 
-	DBG_Print("\r\n");
- 	SYS_PreInit();
+	//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
+ 	SYS_PreInit();//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 
-	CFG_Load(&config);
-	CFG_Store(&config);
+	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
+	CFG_Store(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 
  	/*for debug*/
  	config.system.rteDisableSleep= false;
@@ -56,9 +57,9 @@ int main(void)
 
 	//SLS32AIA_Init();
 
-	DBG_Print("\r\n\r\n----------------------------- PARTITION %d -----------------------------\r\n\r\n", config.system.flash.partition);
 	DBG_Print("Fw Vers: %s.\r\n", config.system.fwVersion);
 	DBG_Print("SysTick_Handler at  %d, count: %d \r\n", (uint32_t)&SysTick_Handler, HAL_GetTick());
+	DBG_Print("\r\n----------------------------- PARTITION %d -----------------------------\r\n", config.flash.partition);
 	//DBG_Print("sizeof(time_t): %d \r\n", sizeof(time_t));
 
 	while( 3)

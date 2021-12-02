@@ -25,7 +25,10 @@ static inline void SYS_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 {
 	__IO uint32_t _calculatedChecksum;
 
-	if((((uint32_t)&main)>= programStartAddress)&& (((uint32_t)&main)< (programStartAddress+ programLength)))
+	if(
+			((((uint32_t)&main)>= programStartAddress)&& (((uint32_t)&main)< (programStartAddress+ programLength)))
+			|| (programLength> CFG_MCU_FLASH_SIZE)
+		)
 	{
 		/*no need to jump*/
 		DBG_Print("Staying in address %d.\r\n", programStartAddress);
@@ -230,7 +233,7 @@ void SYS_PreInit(void)
 	if(SUCCESS== CFG_LoadSystem(&config))
 	{
 		//__DIAG__(DCODE_LOAD_SYS_CFG);
-		SYS_JumpToProgram(config.system.flash.partitionStartAddress, config.system.flash.partitionLength, config.system.flash.partitionChecksum);
+		SYS_JumpToProgram(config.flash.partitionStartAddress, config.flash.partitionLength, config.flash.partitionChecksum);
     }
 
 	/* MCU Configuration--------------------------------------------------------*/
@@ -285,11 +288,13 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 	{
 		case SOFT_REBOOT_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
+			config.failsafe.rteSwResetFlags|= SYSTEM_SwReset;
 			CFG_Store(&config);
 			NVIC_SystemReset();
 			break;
 		case HARD_REBOOT_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
+			config.failsafe.rteSwResetFlags|= SYSTEM_SwReset;
 			NVIC_SystemReset();
 			break;
 		case SOFT_SHUTDOWN_SysRequest:
@@ -306,7 +311,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 		case SWITCH_PARTITION_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
 			CFG_Store(&config);
-			SYS_JumpToProgram(config.system.flash.partitionStartAddress, config.system.flash.partitionLength, config.system.flash.partitionChecksum);
+			SYS_JumpToProgram(config.flash.partitionStartAddress, config.flash.partitionLength, config.flash.partitionChecksum);
 			break;
 		case DIV0_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
@@ -416,18 +421,18 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 							memcpy(_tlv->rv+ _tlv->rl, &_length, 2);
 							_tlv->rl+= 2;
-							memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.configVersion), 4);
+							memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.flash.configVersion), 4);
 							_tlv->rl+= 4;
 						}
 						break;
 					case 10:
-						_tlv->rv[_tlv->rl++]= (uint8_t)config.system.flash.type;
-						_tlv->rv[_tlv->rl++]= (uint8_t)config.system.flash.partition;
-						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionStartAddress, 4);
+						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.type;
+						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.partition;
+						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.flash.partitionStartAddress, 4);
 						_tlv->rl+= 4;
-						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionLength, 4);
+						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.flash.partitionLength, 4);
 						_tlv->rl+= 4;
-						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.system.flash.partitionChecksum, 4);
+						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.flash.partitionChecksum, 4);
 						_tlv->rl+= 4;
 						break;
 					case 11:
@@ -572,7 +577,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case RESET_CONFIG_SysTLVTag:
 			{
-				config.system.useDefaultConfig= true;
+				config.flash.useDefaultConfig= true;
 				SYS_Request(SOFT_REBOOT_SysRequest);
 			}
 			break;
@@ -585,7 +590,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case ERASE_PARTITION_SysTLVTag:
 			{
-				if((CFG_FlashPartition_t)_tlv->v[0]== config.system.flash.partition)
+				if((CFG_FlashPartition_t)_tlv->v[0]== config.flash.partition)
 				{
 					_tlv->rv[0]= ERROR;
 				}
@@ -600,10 +605,10 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			{
 				uint32_t _offset= MAKELONG(_tlv->v[3], _tlv->v[2], _tlv->v[1], _tlv->v[0]);
 				uint16_t _length= MAKEWORD(_tlv->v[5], _tlv->v[4]);
-				uint32_t _address= (config.system.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2_ADDR: CFG_PARTITION_1_ADDR;
+				uint32_t _address= (config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2_ADDR: CFG_PARTITION_1_ADDR;
 				_address+= _offset;
 
-				if( (false== CFG_IsInPartition(config.system.flash.partition, _address, _length))
+				if( (false== CFG_IsInPartition(config.flash.partition, _address, _length))
 						||(false== CFG_IsInPartition(PARTITION_CONFIG_FlashPartition, _address, _length))
 						)
 				{
@@ -619,7 +624,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				uint16_t _checksum= MAKEWORD(_tlv->v[6], _tlv->v[5]);
 				uint32_t _startAddress= (_partitionToSwitch== CFG_PARTITION_1)? CFG_PARTITION_1_ADDR: CFG_PARTITION_2_ADDR;
 
-				if((_partitionToSwitch== config.system.flash.partition)|| (0== _length))
+				if((_partitionToSwitch== config.flash.partition)|| (0== _length))
 				{
 					_tlv->rv[0]= ERROR;
 				}
@@ -631,10 +636,10 @@ void SYS_TLVRequest(TLV_t *_tlv)
 					}
 					else
 					{
-						config.system.flash.partition= _partitionToSwitch;
-						config.system.flash.partitionStartAddress= _startAddress;
-						config.system.flash.partitionLength= _length;
-						config.system.flash.partitionChecksum= _checksum;
+						config.flash.partition= _partitionToSwitch;
+						config.flash.partitionStartAddress= _startAddress;
+						config.flash.partitionLength= _length;
+						config.flash.partitionChecksum= _checksum;
 						SYS_Request(SWITCH_PARTITION_SysRequest);
 					}
 				}

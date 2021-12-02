@@ -13,6 +13,8 @@
 #include "msg.h"
 #include "security.h"
 
+#define DBG_Print(...)
+
 __IO ITStatus NFCTAG_Interrupt_GPO= RESET;
 __IO uint8_t pucNfctagRxBuf[NFCTAG_RXTX_BUF_SIZE];
 __IO uint8_t pucNfctagTxBuf[NFCTAG_RXTX_BUF_SIZE];
@@ -350,7 +352,7 @@ void NFCTAG_Task(void)
 
 				time_t _timestamp2= SYS_GetTick_ms();
 				time_t _timestamp3= _timestamp2-_timestamp;
-				//DBG_Print("NFCTag TX after %d ms \r\n", (uint32_t)_timestamp3);
+				DBG_Print("NFCTag TX after %d ms \r\n", (uint32_t)_timestamp3);
 				_timestamp= SYS_GetTick_ms();
 			}
 
@@ -376,7 +378,7 @@ void NFCTAG_Task(void)
 			NFCTAG_PowerPinSet(0);
 			time_t _timestamp2= SYS_GetTick_ms();
 			time_t _timestamp3= _timestamp2-_timestamp;
-			//DBG_Print("NFCTag power off after %d ms \r\n", (uint32_t)_timestamp3);
+			DBG_Print("NFCTag power off after %d ms \r\n", (uint32_t)_timestamp3);
 		}
 	}
 
@@ -384,7 +386,7 @@ void NFCTAG_Task(void)
 	{
 		return;
 	}
-	//DBG_Print("NFCTag NFCTAG_Interrupt_GPO \r\n");
+	DBG_Print("NFCTag NFCTAG_Interrupt_GPO \r\n");
 
 	NFCTAG_Interrupt_GPO= RESET;
 	NFCTAG_PowerPinSetTimeout(5);
@@ -431,13 +433,13 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.rf_interrupt)
 	{
-		//DBG_Print("NFCTag rf_interrupt \r\n");
+		DBG_Print("NFCTag rf_interrupt \r\n");
 		NFCTAG_PowerPinSetTimeout(5);
 	}
 
 	if(1== _gpoStatus.rf_putMsg) //msg arrived in mailbox || msg placed in mailbox has been read
 	{
-		//DBG_Print("NFCTag rf_putMsg \r\n");
+		DBG_Print("NFCTag rf_putMsg \r\n");
 		/*Packet format:
 		* |msgLen(1-byte)|msg(n-byte)|checksum(2-byte)|compulsoryRandom(4-byte)|paddedRandom(m-byte)|
 		*
@@ -466,7 +468,7 @@ void NFCTAG_Task(void)
 				MSG_Msg_Enqueue(_msg);
 
 				_timestamp= SYS_GetTick_ms();
-				//DBG_Print("NFCTag RX\r\n");
+				DBG_Print("NFCTag RX\r\n");
 			}
 		}
 
@@ -490,12 +492,12 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.rf_getMsg)
 	{
-		//DBG_Print("NFCTag rf_getMsg \r\n");
+		DBG_Print("NFCTag rf_getMsg \r\n");
 	}
 
 	if(1== _gpoStatus.field_rising)//temp
 	{
-		//DBG_Print("NFCTag field_rising \r\n");
+		DBG_Print("NFCTag field_rising \r\n");
 #if ENABLE_NFCTAG_NDEF == 1
 		if(false== NFCTAG_NDEF_IsLocked())
 		{
@@ -508,7 +510,7 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.field_falling)
 	{
-		//DBG_Print("NFCTag field_falling \r\n");
+		DBG_Print("NFCTag field_falling \r\n");
 	}
   }
 

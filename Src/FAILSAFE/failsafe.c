@@ -8,16 +8,19 @@
 #include "common.h"
 #include "failsafe.h"
 
+uint32_t ulSWDGCounter= 0;
+
 void HAL_SYSTICK_Callback(void) /*we use systick to detect software hang*/
 {
-	if(config.failsafe.SWDGTimeout_ms== (++(config.failsafe.rteSWDGCounter)))
+	if(config.failsafe.SWDGTimeout_ms== (++(ulSWDGCounter)))
 	{
 		if(true== config.system.rteDisableSleep)
 		{
-			config.failsafe.rteSWDGCounter= 0;
+			ulSWDGCounter= 0;
 		}
 		else
 		{
+			config.failsafe.rteSwResetFlags|= SWDG_SwReset;
 			SYS_ExecuteRequest(SOFT_REBOOT_SysRequest);
 		}
 	}
@@ -30,7 +33,7 @@ void FAILSAFE_SWDG_Init(void)
 
 void FAILSAFE_SWDG_Clear(void)
 {
-	config.failsafe.rteSWDGCounter= 0;
+	ulSWDGCounter= 0;
 }
 
 void FAILSAFE_IWDG_Init(void)
@@ -160,7 +163,16 @@ void FAILSAFE_CheckResetType(void)
 
 	if(1== LL_RCC_IsActiveFlag_SFTRST())
 	{
-		DBG_Print("Reset Type: SOFTWARE\r\n");
+		if(0!= (NMI_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: NMI\r\n");}
+		if(0!= (HARDFAULT_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: HARDFAULT\r\n");}
+		if(0!= (MEMANAGE_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: MEMANAGE\r\n");}
+		if(0!= (BUSFAULT_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: BUSFAULT\r\n");}
+		if(0!= (USAGEFAULT_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: USAGEFAULT\r\n");}
+		if(0!= (SVC_HANDLER_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: SVC_HANDLER\r\n");}
+		if(0!= (DEBUG_MON_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: DEBUG_MON\r\n");}
+		if(0!= (PENDSV_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
+		if(0!= (SWDG_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");}
+		if(0!= (SYSTEM_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: SYSTEM\r\n");}
 	}
 
 	if(1== LL_RCC_IsActiveFlag_IWDGRST())

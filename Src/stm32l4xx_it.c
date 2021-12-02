@@ -10,49 +10,85 @@ void SYS_FailureHandler_Critical(uint32_t _stack[]);
 
 void NMI_Handler(void)/*This function handles Non maskable interrupt.*/
 {
-	NVIC_SystemReset();/*TODO: proper handling for flash ecc error(trigger nmi interrupt, usually happen during large config read, i.e info config)*/
+	config.failsafe.rteSwResetFlags|= NMI_SwReset;
+   __asm(
+			"MRS r0, MSP       \n"
+			"B SYS_FailureHandler_Critical\n"
+		 );
 }
 
 
 void HardFault_Handler(void)/*This function handles Hard fault interrupt.*/
 {
-	NVIC_SystemReset();/*TODO: proper handling*/
+	config.failsafe.rteSwResetFlags|= HARDFAULT_SwReset;
+   __asm(
+			"MRS r0, MSP       \n"
+			"B SYS_FailureHandler_Critical\n"
+		 );
 }
 
 
 void MemManage_Handler(void)/*This function handles Memory management fault.*/
 {
-	NVIC_SystemReset();/*TODO: proper handling*/
+	config.failsafe.rteSwResetFlags|= MEMANAGE_SwReset;
+   __asm(
+			"MRS r0, MSP       \n"
+			"B SYS_FailureHandler_Critical\n"
+		 );
 }
 
 
 void BusFault_Handler(void)/*brief This function handles Prefetch fault, memory access fault.*/
 {
-	NVIC_SystemReset();/*TODO: proper handling*/
+	config.failsafe.rteSwResetFlags|= BUSFAULT_SwReset;
+   __asm(
+			"MRS r0, MSP       \n"
+			"B SYS_FailureHandler_Critical\n"
+		 );
 }
 
 
 void UsageFault_Handler(void)/*brief This function handles Undefined instruction or illegal state.*/
 {
-	NVIC_SystemReset();/*TODO: proper handling*/
+	config.failsafe.rteSwResetFlags|= USAGEFAULT_SwReset;
+   __asm(
+			"MRS r0, MSP       \n"
+			"B SYS_FailureHandler_Critical\n"
+		 );
 }
 
 
 void SVC_Handler(void)/*This function handles System service call via SWI instruction.*/
 {
+	config.failsafe.rteSwResetFlags|= SVC_HANDLER_SwReset;
+   __asm(
+			"MRS r0, MSP       \n"
+			"B SYS_FailureHandler_Critical\n"
+		 );
 }
 
 
 void DebugMon_Handler(void)/*This function handles Debug monitor.*/
 {
+	config.failsafe.rteSwResetFlags|= DEBUG_MON_SwReset;
+   __asm(
+			"MRS r0, MSP       \n"
+			"B SYS_FailureHandler_Critical\n"
+		 );
 }
 
 
 void PendSV_Handler(void)/*This function handles Pendable request for system service.*/
 {
-	/* PendSV is used to trigger the start of contect switching in RTOS.
+	config.failsafe.rteSwResetFlags|= PENDSV_SwReset;
+   __asm(
+			"MRS r0, MSP       \n"
+			"B SYS_FailureHandler_Critical\n"
+		 );
+	/* PendSV is used to trigger the start of context switching in RTOS.
 	 * Normally, Systick would schedule context switching, but context switching should not start before serving all the interrupt.
-	 * Thus PendSV is used to signal start of context switching.*/
+	 * Thus PendSV is used to signal start of context switching.
+	 * PendSV is the lowest priority interrupt by hardware design*/
 }
 
 void PVD_PVM_IRQHandler(void)/*This function handles PVD/PVM interrupt request.*/
@@ -60,7 +96,6 @@ void PVD_PVM_IRQHandler(void)/*This function handles PVD/PVM interrupt request.*
 	if(LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_16)!= RESET) /*PVD latched on exti line 16*/
 	{
 		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_16);
-		config.diagnostic.rtePVDRebootCount++;
 	   __asm(
 				"MRS r0, MSP       \n"
 				"B SYS_FailureHandler_Critical\n"

@@ -15,5 +15,6 @@
 #include "cfg_device.h"
 #include "dbg.h"
 #include "diag.h"
+#include "failsafe.h"
 
 #endif /* COMMON_H_ */

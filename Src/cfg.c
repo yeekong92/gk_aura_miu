@@ -16,16 +16,17 @@ static void 		CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress);
 static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
 
 Config_t config= {
+		.flash.configVersion= CFG_CONFIG_VERSION,
+		.flash.useDefaultConfig= false,
+		.flash.type= APP1_APP2_CFG_FlashType,
+		.flash.partition= PARTITION_1_FlashPartition,
+		.flash.partitionStartAddress= CFG_PARTITION_1_ADDR,
+		.flash.partitionLength= CFG_PARTITION_SIZE,
+		.flash.partitionChecksum= 0x00000000,
+
 		.system.checksum= 0x09abcdef,
-		.system.configVersion= CFG_CONFIG_VERSION,
-		.system.useDefaultConfig= false,
 		.system.mcuFrequency= 16000000, /*4000000 16000000 48000000 80000000*/
 		.system.transmissionType= NBIOT_Transmission,
-		.system.flash.type= APP1_APP2_CFG_FlashType,
-		.system.flash.partition= PARTITION_1_FlashPartition,
-		.system.flash.partitionStartAddress= CFG_PARTITION_1_ADDR,
-		.system.flash.partitionLength= CFG_PARTITION_SIZE,
-		.system.flash.partitionChecksum= 0x00000000,
 		.system.hours= 0x00,
 		.system.minutes= 0x00,
 		.system.seconds= 0x00,
@@ -462,7 +463,7 @@ Config_t config= {
 		.failsafe.PVDLevel= PWR_PVDLEVEL_4,
 		.failsafe.BORLevel= OB_BOR_LEVEL_2,
 		.failsafe.periodicStoreInterval_s= 3600,
-		.failsafe.rteSWDGCounter= 0,
+		.failsafe.rteSwResetFlags= 0,
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)
@@ -556,7 +557,7 @@ static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint
 static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 {
 	/*CFG_ReadStruct won't overwrite buffer if checksum failed, thus if failed, default valuye is loaded.*/
-	DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
+	DBG_Print("Flash_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->flash), 	sizeof(Flash_t), 		_eepromAddress); _eepromAddress+= sizeof(Flash_t);
 	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
 	DBG_Print("Log_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
 	DBG_Print("Nbiot_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
@@ -677,7 +678,7 @@ ErrorStatus CFG_ErasePartition(CFG_FlashPartition_t _partition)
 	}
 
 	HAL_FLASH_Lock();
-	DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
+	//DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
 	return SUCCESS;
 }
 
@@ -723,6 +724,7 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 	//LL_mDelay(5);/*untested delay supposedly for power stabilization. this delay is minor compared to writing to eeprom itself*/
 
 	_status= CFG_ErasePartition(PARTITION_CONFIG_FlashPartition);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->flash), 		sizeof(Flash_t), 		_eepromAddress); _eepromAddress+= sizeof(Flash_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
@@ -733,6 +735,7 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
 
 	//IOCTRL_MainPower_Enable(config.misc.powerEnabled);/*IO_PINS_Power_Enable(config.misc.powerEnabled)*/;/*revert back to previous*/
+	//LL_mDelay(2000);
 
 	return _status;
 }
@@ -741,9 +744,9 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 {
 	uint8_t _status= SUCCESS;
 	uint32_t _address= CFG_PARTITION_CONFIG_ADDR;
-	uint16_t _configVersion= CFG_GetConfigVersion(_address);
+	uint16_t _configVersion= config.flash.configVersion;
 
-	if(true== CFG_GetUseDefaultConfigFlag(_address))
+	if(true== config.flash.useDefaultConfig)
 	{
 		return _status;
 	}
@@ -786,24 +789,24 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	}
 
 	/*below are parameters that to be loaded not from EEPROM*/
-	_cfg->system.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
+	_cfg->flash.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
 	_cfg->system.fwVersion[strlen(CFG_DEVICE_FIRMWARE_VERSION)]= '\0';
 	_cfg->system.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
 
 #if PARTITION== 2
-	_cfg->system.flash.partition= PARTITION_2_FlashPartition;
-	_cfg->system.flash.partitionStartAddress= CFG_PARTITION_2_ADDR;
+	_cfg->flash.partition= PARTITION_2_FlashPartition;
+	_cfg->flash.partitionStartAddress= CFG_PARTITION_2_ADDR;
 #else
-	_cfg->system.flash.partition= PARTITION_1_FlashPartition;
-	_cfg->system.flash.partitionStartAddress= CFG_PARTITION_1_ADDR;
+	_cfg->flash.partition= PARTITION_1_FlashPartition;
+	_cfg->flash.partitionStartAddress= CFG_PARTITION_1_ADDR;
 #endif
 
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
 	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
 	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
 
-	_cfg->nbiot.gkcoap.enabled= false;
-	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(12);
+	_cfg->nbiot.gkcoap.enabled= true;
+	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(1);
 	_cfg->nbiot.gkcoap.packetType= 0x32;
 
 //	_cfg->nbiot.lwm2m.enabled= true;
@@ -815,7 +818,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	memcpy(_cfg->nbiot.lwm2m.serverIP, "demo.gkmetering.com\0", strlen("demo.gkmetering.com")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "leshan.eclipseprojects.io\0", strlen("leshan.eclipseprojects.io")+ 1);
 	memcpy(_cfg->nbiot.lwm2m.endpointName, "mub_urn:imei:867997030045602\0", strlen("mub_urn:imei:867997030045602")+ 1);
-	_cfg->nbiot.lwm2m.enabled= true;
+	_cfg->nbiot.lwm2m.enabled= false;
 	_cfg->nbiot.lwm2m.enableBootstrap= false;
 	_cfg->nbiot.lwm2m.serverPort= 5683;/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 	_cfg->nbiot.lwm2m.lifetime= 3600;
@@ -828,8 +831,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	_cfg->log.device.startMarker.date= 0xFF;
 	_cfg->log.device.startMarker.hour= 0xFF;
-	_cfg->log.device.startMarker.minute= 0xFF;
-	_cfg->log.device.startMarker.second= 0xFF;
+	_cfg->log.device.startMarker.minute= 0x00;
+	_cfg->log.device.startMarker.second= 0x00;
 	_cfg->log.device.tickType= HOUR_TickType;
 	_cfg->log.device.tickSize= 1;
 
@@ -840,5 +843,5 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 ErrorStatus CFG_LoadSystem(Config_t *_cfg)
 {
-	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 	CFG_PARTITION_CONFIG_ADDR);
+	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->flash), 	sizeof(Flash_t), 	CFG_PARTITION_CONFIG_ADDR);
 }

@@ -88,20 +88,24 @@ typedef struct __attribute__((aligned(8)))
 	uint16_t configVersion;
 	bool useDefaultConfig;
 
+	/*variable to manage sectors for firmware update*/
+	CFG_FlashType_t type;
+	CFG_FlashPartition_t  partition;
+	uint32_t partitionStartAddress;/*indicate which sector should we run the mcu program from*/
+	uint32_t partitionLength;
+	uint32_t partitionChecksum;
+	uint8_t reserve[16];
+
+	//uint8_t reserve[256];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}Flash_t;
+
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+
 	/*operational parameters*/
 	uint32_t mcuFrequency;
 	CFG_Transmission_t transmissionType;
-
-	/*variable to manage sectors for firmware update*/
-	struct
-	{
-		CFG_FlashType_t type;
-		CFG_FlashPartition_t  partition;
-		uint32_t partitionStartAddress;/*indicate which sector should we run the mcu program from*/
-		uint32_t partitionLength;
-		uint32_t partitionChecksum;
-		uint8_t reserve[16];
-	}flash;
 
 	/*default date and time*/
 	uint8_t hours;/*bcd*/
@@ -384,13 +388,14 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t BORLevel;
 	uint32_t periodicStoreInterval_s;
 
-	uint32_t rteSWDGCounter;
+	uint32_t rteSwResetFlags;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Failsafe_t;
 
 typedef struct
 {
+	Flash_t flash;
 	System_t system;
 	Log_t log;
 	Nbiot_t nbiot;
