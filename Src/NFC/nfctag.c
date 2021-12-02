@@ -308,15 +308,7 @@ bool NFCTAG_PowerPinIsTimeout(void)
 void NFCTAG_Task(void)
 {
 	static time_t _timestamp;
-
 	static uint8_t _failedCounter= 0;
-	if(true== NFCTAG_PowerPinIsTimeout())
-	{
-		if(1== NFCTAG_PowerPinGet())
-		{
-			NFCTAG_PowerPinSet(0);
-		}
-	}
 
 	if((0!= MSG_Msg_Depth())&& (NFC_TaskId== MSG_Msg_TaskId_Peek()))
 	{
@@ -358,7 +350,8 @@ void NFCTAG_Task(void)
 
 				time_t _timestamp2= SYS_GetTick_ms();
 				time_t _timestamp3= _timestamp2-_timestamp;
-				DBG_Print("NFCTag TX after %d ms \r\n", (uint32_t)_timestamp3);
+				//DBG_Print("NFCTag TX after %d ms \r\n", (uint32_t)_timestamp3);
+				_timestamp= SYS_GetTick_ms();
 			}
 
 //			MSG_t _msg= MSG_Msg_Dequeue();
@@ -374,11 +367,24 @@ void NFCTAG_Task(void)
 		}
 	}
 
+	/*Power pin timeout need to be placed after NFC tx because
+	 * message task might update the RTC and this prematurely timeout.*/
+	if(true== NFCTAG_PowerPinIsTimeout())
+	{
+		if(1== NFCTAG_PowerPinGet())
+		{
+			NFCTAG_PowerPinSet(0);
+			time_t _timestamp2= SYS_GetTick_ms();
+			time_t _timestamp3= _timestamp2-_timestamp;
+			//DBG_Print("NFCTag power off after %d ms \r\n", (uint32_t)_timestamp3);
+		}
+	}
+
 	if(RESET== NFCTAG_Interrupt_GPO)
 	{
 		return;
 	}
-	DBG_Print("NFCTag NFCTAG_Interrupt_GPO \r\n");
+	//DBG_Print("NFCTag NFCTAG_Interrupt_GPO \r\n");
 
 	NFCTAG_Interrupt_GPO= RESET;
 	NFCTAG_PowerPinSetTimeout(5);
@@ -425,13 +431,13 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.rf_interrupt)
 	{
-		DBG_Print("NFCTag rf_interrupt \r\n");
+		//DBG_Print("NFCTag rf_interrupt \r\n");
 		NFCTAG_PowerPinSetTimeout(5);
 	}
 
 	if(1== _gpoStatus.rf_putMsg) //msg arrived in mailbox || msg placed in mailbox has been read
 	{
-		DBG_Print("NFCTag rf_putMsg \r\n");
+		//DBG_Print("NFCTag rf_putMsg \r\n");
 		/*Packet format:
 		* |msgLen(1-byte)|msg(n-byte)|checksum(2-byte)|compulsoryRandom(4-byte)|paddedRandom(m-byte)|
 		*
@@ -460,7 +466,7 @@ void NFCTAG_Task(void)
 				MSG_Msg_Enqueue(_msg);
 
 				_timestamp= SYS_GetTick_ms();
-				DBG_Print("NFCTag RX\r\n");
+				//DBG_Print("NFCTag RX\r\n");
 			}
 		}
 
@@ -484,12 +490,12 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.rf_getMsg)
 	{
-		DBG_Print("NFCTag rf_getMsg \r\n");
+		//DBG_Print("NFCTag rf_getMsg \r\n");
 	}
 
 	if(1== _gpoStatus.field_rising)//temp
 	{
-		DBG_Print("NFCTag field_rising \r\n");
+		//DBG_Print("NFCTag field_rising \r\n");
 #if ENABLE_NFCTAG_NDEF == 1
 		if(false== NFCTAG_NDEF_IsLocked())
 		{
@@ -502,7 +508,7 @@ void NFCTAG_Task(void)
 
 	if(1== _gpoStatus.field_falling)
 	{
-		DBG_Print("NFCTag field_falling \r\n");
+		//DBG_Print("NFCTag field_falling \r\n");
 	}
   }
 
