@@ -218,7 +218,7 @@ void SYS_FailureHandler(void)
 
 void SYS_FailureHandler_Critical(uint32_t _stack[])
 {
-	CFG_Store(&config);
+	//CFG_Store(&config);
 	NVIC_SystemReset();
 }
 

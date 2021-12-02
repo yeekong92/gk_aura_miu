@@ -23,19 +23,25 @@
 
 int main(void)
 {
-	//DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
+	DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
+//	DBG_Print("CFG_MCU_FLASH_SIZE: %d.\r\n", CFG_MCU_FLASH_SIZE);
+//	DBG_Print("CFG_PARTITION_SIZE: %d.\r\n", CFG_PARTITION_SIZE);
+//	DBG_Print("CFG_PARTITION_CONFIG_SIZE: %d.\r\n", CFG_PARTITION_CONFIG_SIZE);
+//	DBG_Print("CFG_PARTITION_1_ADDR: %d.\r\n", CFG_PARTITION_1_ADDR);
+//	DBG_Print("CFG_PARTITION_2_ADDR: %d.\r\n", CFG_PARTITION_2_ADDR);
+//	DBG_Print("CFG_PARTITION_CONFIG_ADDR: %d.\r\n", CFG_PARTITION_CONFIG_ADDR);
+
 	/*for debug*/
-	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
+//	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	/*end for debug*/
 
 	//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
  	SYS_PreInit();//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 
 	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
-	CFG_Store(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 
  	/*for debug*/
- 	config.system.rteDisableSleep= false;
+ 	config.system.rteDisableSleep= true;
  	/*end for debug*/
 
 	SYS_Init();
@@ -61,6 +67,8 @@ int main(void)
 	DBG_Print("SysTick_Handler at  %d, count: %d \r\n", (uint32_t)&SysTick_Handler, HAL_GetTick());
 	DBG_Print("\r\n----------------------------- PARTITION %d -----------------------------\r\n", config.flash.partition);
 	//DBG_Print("sizeof(time_t): %d \r\n", sizeof(time_t));
+
+	CFG_Store(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 
 	while( 3)
 	{

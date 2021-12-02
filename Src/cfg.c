@@ -541,9 +541,13 @@ static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint
 	if(_checksumRead== _checksumCalculated)/*check sum is correct*/
 	{
 		DBG_PrintLine("Checksum OK(%d bytes).", _length);
-		for(int i= 0; i< _length; i++)
+//		for(int i= 0; i< _length; i++)
+//		{
+//			_struct[i]= *((__IO uint8_t*)(_address+ (i)));
+//		};
+		for(int i= 0; i< _length; i+= 8)
 		{
-			_struct[i]= *((__IO uint8_t*)(_address+ (i)));
+			memcpy(_struct+ i, (uint64_t*)(_address+ i), 8);
 		}
 	}
 	else
@@ -557,7 +561,7 @@ static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint
 static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 {
 	/*CFG_ReadStruct won't overwrite buffer if checksum failed, thus if failed, default valuye is loaded.*/
-	DBG_Print("Flash_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->flash), 	sizeof(Flash_t), 		_eepromAddress); _eepromAddress+= sizeof(Flash_t);
+	DBG_Print("Flash_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->flash), 	sizeof(Flash_t), 		_eepromAddress); _eepromAddress+= sizeof(Flash_t);
 	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
 	DBG_Print("Log_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
 	DBG_Print("Nbiot_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
@@ -590,6 +594,7 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 
 		if(HAL_OK!= _status)
 		{
+			DBG_Print("CFG_WriteStruct: error, _address: %d\r\n", _address);
 			HAL_FLASH_Lock();
 			return ERROR;
 		}
@@ -678,7 +683,7 @@ ErrorStatus CFG_ErasePartition(CFG_FlashPartition_t _partition)
 	}
 
 	HAL_FLASH_Lock();
-	//DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
+	DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
 	return SUCCESS;
 }
 
