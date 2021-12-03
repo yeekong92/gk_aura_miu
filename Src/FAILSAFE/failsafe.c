@@ -14,16 +14,24 @@ void HAL_SYSTICK_Callback(void) /*we use systick to detect software hang*/
 {
 	if(config.failsafe.SWDGTimeout_ms== (++(ulSWDGCounter)))
 	{
-		if(true== config.system.rteDisableSleep)
-		{
-			ulSWDGCounter= 0;
-		}
-		else
-		{
-			config.failsafe.rteSwResetFlags|= SWDG_SwReset;
-			SYS_ExecuteRequest(SOFT_REBOOT_SysRequest);
-		}
+		config.failsafe.rteResetFlags|= SWDG_Reset;
+		CFG_Store(&config);
+		SYS_Reset(NULL);
 	}
+}
+
+void FAILSAFE_CFG_Check(void)
+{
+	if((config.flash.failsafeWordA!= FAILSAVE_CFG_WORD_A)|| (config.failsafe.failsafeWordB!= FAILSAVE_CFG_WORD_B))
+	{
+		config.failsafe.rteResetFlags|= FS_CORR_CFG_Reset;
+		SYS_Reset(NULL);
+	}
+}
+
+bool FAILSAFE_CFG_IsCorrupted(void)
+{
+	return (0!= (FS_CORR_CFG_Reset& LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg)))? true: false;
 }
 
 void FAILSAFE_SWDG_Init(void)
@@ -139,58 +147,94 @@ void FAILSAFE_BOR_Init(void)
 	}
 }
 
-void FAILSAFE_CheckResetType(void)
+void FAILSAFE_Reset_Check(void)
 {
 	if(1== LL_RCC_IsActiveFlag_FWRST())
 	{
+		config.failsafe.rteResetFlags|= FIREWALL_Reset;
 		DBG_Print("Reset Type: FIREWALL\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_OBLRST())
 	{
+		config.failsafe.rteResetFlags|= OB_LOAD_Reset;
 		DBG_Print("Reset Type: OPTION BYTES LOADER\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_PINRST())
 	{
+		config.failsafe.rteResetFlags|= NRST_PIN_Reset;
 		DBG_Print("Reset Type: NRST PIN\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_BORRST())
 	{
+		config.failsafe.rteResetFlags|= BOR_Reset;
 		DBG_Print("Reset Type: BOR\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_SFTRST())
 	{
-		if(0!= (NMI_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: NMI\r\n");}
-		if(0!= (HARDFAULT_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: HARDFAULT\r\n");}
-		if(0!= (MEMANAGE_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: MEMANAGE\r\n");}
-		if(0!= (BUSFAULT_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: BUSFAULT\r\n");}
-		if(0!= (USAGEFAULT_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: USAGEFAULT\r\n");}
-		if(0!= (SVC_HANDLER_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: SVC_HANDLER\r\n");}
-		if(0!= (DEBUG_MON_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: DEBUG_MON\r\n");}
-		if(0!= (PENDSV_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
-		if(0!= (SWDG_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");}
-		if(0!= (SYSTEM_SwReset& config.failsafe.rteSwResetFlags)){DBG_Print("Reset Type: SOFTWARE: SYSTEM\r\n");}
+		/*other reset*/
 	}
 
 	if(1== LL_RCC_IsActiveFlag_IWDGRST())
 	{
+		config.failsafe.rteResetFlags|= IWDG_Reset;
 		DBG_Print("Reset Type: IWDG\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_WWDGRST())
 	{
+		config.failsafe.rteResetFlags|= WWDG_Reset;
 		DBG_Print("Reset Type: WWDG\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_LPWRRST())
 	{
+		config.failsafe.rteResetFlags|= LOW_POWER_Reset;
 		DBG_Print("Reset Type: LOW POWER\r\n");
 	}
 
 	LL_RCC_ClearResetFlags();
+}
+
+void FAILSAFE_Reset_Log(void)
+{
+	uint32_t _PC= LL_RTC_BAK_GetRegister(RTC, FS_RST_PC_BKPReg);
+	uint32_t _flags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
+	uint32_t _timestamp= LL_RTC_BAK_GetRegister(RTC, FS_RST_TIMESTAMP_BKPReg);
+
+	for(int i= 0; i< sizeof(uint32_t); i++)
+	{
+		uint32_t _flag= (_flags& (0b1<< i));
+		if(0!= _flag)
+		{
+			config.failsafe.resetLog[config.failsafe.rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].PC= _PC;
+			config.failsafe.resetLog[config.failsafe.rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].flag= _flag;
+			config.failsafe.resetLog[config.failsafe.rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].timestamp= _timestamp;
+			config.failsafe.rteResetLogCounter++;
+		}
+	}
+
+	if(0!= (NMI_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: NMI\r\n");}
+	if(0!= (HARDFAULT_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: HARDFAULT\r\n");}
+	if(0!= (MEMANAGE_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: MEMANAGE\r\n");}
+	if(0!= (BUSFAULT_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: BUSFAULT\r\n");}
+	if(0!= (USAGEFAULT_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: USAGEFAULT\r\n");}
+	if(0!= (SVC_HANDLER_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SVC_HANDLER\r\n");}
+	if(0!= (DEBUG_MON_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: DEBUG_MON\r\n");}
+	if(0!= (PENDSV_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
+	if(0!= (SWDG_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");}
+	if(0!= (USER_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
+	if(0!= (FWU_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
+	if(0!= (FS_CORR_CFG_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FS_CORR_CFG\r\n");}
+
+	/*reset*/
+	config.failsafe.rteResetFlags= 0;
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, 0);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, 0);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, 0);
 }
 
 void FAILSAFE_TLVRequest(TLV_t *_tlv)
@@ -209,7 +253,9 @@ void FAILSAFE_TLVRequest(TLV_t *_tlv)
 
 void FAILSAFE_Init(void)
 {
-	FAILSAFE_CheckResetType();
+	FAILSAFE_CFG_Check();
+	FAILSAFE_Reset_Check();
+	FAILSAFE_Reset_Log();
 	FAILSAFE_SWDG_Init();
 	FAILSAFE_IWDG_Init();
 	FAILSAFE_WWDG_Init();

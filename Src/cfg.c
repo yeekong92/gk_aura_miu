@@ -23,6 +23,7 @@ Config_t config= {
 		.flash.partitionStartAddress= CFG_PARTITION_1_ADDR,
 		.flash.partitionLength= CFG_PARTITION_SIZE,
 		.flash.partitionChecksum= 0x00000000,
+		.flash.failsafeWordA= FAILSAVE_CFG_WORD_A,
 
 		.system.checksum= 0x09abcdef,
 		.system.mcuFrequency= 16000000, /*4000000 16000000 48000000 80000000*/
@@ -452,7 +453,8 @@ Config_t config= {
 		.diagnostic.rteVRefDippedCount= 0,
 		.diagnostic.rteNbModemSelfResetCount= 0,
 
-		.failsafe.SWDGTimeout_ms= 25000,/*IWDG will force reset maximum at about 32sec, SWDG must timeout before that so that we can save config */
+		.failsafe.failsafeWordB= FAILSAVE_CFG_WORD_B,
+		.failsafe.SWDGTimeout_ms= 25000,//25000,/*IWDG will force reset maximum at about 32sec, SWDG must timeout before that so that we can save config */
 		.failsafe.IWDGEnable= true,
 		.failsafe.IWDGPrescaler= LL_IWDG_PRESCALER_256,
 		.failsafe.IWDGReloadCounter= 0x0FFF,
@@ -463,7 +465,9 @@ Config_t config= {
 		.failsafe.PVDLevel= PWR_PVDLEVEL_4,
 		.failsafe.BORLevel= OB_BOR_LEVEL_2,
 		.failsafe.periodicStoreInterval_s= 3600,
-		.failsafe.rteSwResetFlags= 0,
+		.failsafe.resetLog= {0},
+		.failsafe.rteResetLogCounter= 0,
+		.failsafe.rteResetFlags= 0,
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)
@@ -534,6 +538,12 @@ static bool CFG_GetUseDefaultConfigFlag(uint32_t _eepromAddress)
 
 static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
 {
+	if(true== FAILSAFE_CFG_IsCorrupted())
+	{
+ 		DBG_Print("Config Corrupted.\r\n");
+		return ERROR;
+	}
+
 	ErrorStatus _status= SUCCESS;
 	uint32_t _checksumRead= ((uint32_t*)_address)[0];
 	uint32_t _checksumCalculated= CFG_GetChecksum((uint8_t*)(_address+ 4), _length- 4);
@@ -811,7 +821,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
 
 	_cfg->nbiot.gkcoap.enabled= true;
-	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(1);
+	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_MILISECONDS(5);
 	_cfg->nbiot.gkcoap.packetType= 0x32;
 
 //	_cfg->nbiot.lwm2m.enabled= true;
@@ -834,11 +844,12 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //	 memcpy(_cfg->nbiot.lwm2m.pskId, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
 //	 memcpy(_cfg->nbiot.lwm2m.psk, "10203040\0",strlen("10203040")+1);
 
+	_cfg->log.device.deviceLogEnabled= true;
 	_cfg->log.device.startMarker.date= 0xFF;
 	_cfg->log.device.startMarker.hour= 0xFF;
 	_cfg->log.device.startMarker.minute= 0x00;
 	_cfg->log.device.startMarker.second= 0x00;
-	_cfg->log.device.tickType= HOUR_TickType;
+	_cfg->log.device.tickType= MINUTE_TickType;
 	_cfg->log.device.tickSize= 1;
 
 	_cfg->alarm.backOffPeriod_ms= 300000;

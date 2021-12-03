@@ -42,6 +42,42 @@ typedef enum
 
 typedef enum
 {
+	FS_RST_PC_BKPReg= LL_RTC_BKP_DR0,/*failsafe reset program counter*/
+	FS_RST_FLAGS_BKPReg= LL_RTC_BKP_DR1,/*failsafe reset flags(type(s))*/
+	FS_RST_TIMESTAMP_BKPReg= LL_RTC_BKP_DR2,/*failsafe reset timestamp*/
+	RTC_SYNC_BKPReg= LL_RTC_BKP_DR3, /*RTC sync word*/
+	PULSER_CNT_BKPReg= LL_RTC_BKP_DR4,/*current pulser counter value*/
+//	_BKPReg= LL_RTC_BKP_DR5,
+//	_BKPReg= LL_RTC_BKP_DR6,
+//	_BKPReg= LL_RTC_BKP_DR7,
+//	_BKPReg= LL_RTC_BKP_DR8,
+//	_BKPReg= LL_RTC_BKP_DR9,
+//	_BKPReg= LL_RTC_BKP_DR10,
+//	_BKPReg= LL_RTC_BKP_DR11,
+//	_BKPReg= LL_RTC_BKP_DR12,
+//	_BKPReg= LL_RTC_BKP_DR13,
+//	_BKPReg= LL_RTC_BKP_DR14,
+//	_BKPReg= LL_RTC_BKP_DR15,
+//	_BKPReg= LL_RTC_BKP_DR16,
+//	_BKPReg= LL_RTC_BKP_DR17,
+//	_BKPReg= LL_RTC_BKP_DR18,
+//	_BKPReg= LL_RTC_BKP_DR19,
+//	_BKPReg= LL_RTC_BKP_DR20,
+//	_BKPReg= LL_RTC_BKP_DR21,
+//	_BKPReg= LL_RTC_BKP_DR22,
+//	_BKPReg= LL_RTC_BKP_DR23,
+//	_BKPReg= LL_RTC_BKP_DR24,
+//	_BKPReg= LL_RTC_BKP_DR25,
+//	_BKPReg= LL_RTC_BKP_DR26,
+//	_BKPReg= LL_RTC_BKP_DR27,
+//	_BKPReg= LL_RTC_BKP_DR28,
+//	_BKPReg= LL_RTC_BKP_DR29,
+//	_BKPReg= LL_RTC_BKP_DR30,
+//	_BKPReg= LL_RTC_BKP_DR31,
+}SYS_BKPReg_t;
+
+typedef enum
+{
 	NONE_SysTLVTag= 0,
 	ENABLE_POWER_SysTLVTag,
 	DISABLE_POWER_SysTLVTag,
@@ -140,7 +176,8 @@ ErrorStatus SYS_Request(SYS_SysRequest_t _request);
 void SYS_ExecuteRequest(SYS_SysRequest_t _request);
 ErrorStatus SYS_SaveContext(void);
 ErrorStatus SYS_SaveContext_Minimal(void);
-void SYS_FailureHandler();
+void SYS_Reset(uint32_t _PC);
+void SYS_FailureHandler(void);
 void SYS_FailureHandler_Critical(uint32_t _stack[]);
 void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second);
 void SYS_PreInit(void);

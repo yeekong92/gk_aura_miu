@@ -11,7 +11,7 @@
 #include "ioctrl.h"
 #include "batterysensor.h"
 
-//#define DBG_PrintByte(x)
+#define DBG_PrintByte(x)
 
 static void BC66PHY_SetTimeout(uint16_t _seconds);
 static bool BC66PHY_IsTimeout(void);

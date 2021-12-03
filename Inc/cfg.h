@@ -19,6 +19,7 @@
 #include "alarm.h"
 #include "lwobject.h"
 #include "gkcoap.h"
+#include "failsafe.h"
 
 #define CFG_CONFIG_VERSION 				0x0003 /*Please increment this when modifying config*/
 
@@ -94,6 +95,7 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t partitionStartAddress;/*indicate which sector should we run the mcu program from*/
 	uint32_t partitionLength;
 	uint32_t partitionChecksum;
+	uint16_t failsafeWordA;
 	uint8_t reserve[16];
 
 	//uint8_t reserve[256];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
@@ -376,6 +378,7 @@ typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 
+	uint16_t failsafeWordB;
 	uint32_t SWDGTimeout_ms;
 	bool 	 IWDGEnable;
 	uint32_t IWDGPrescaler;
@@ -388,7 +391,9 @@ typedef struct __attribute__((aligned(8)))
 	uint32_t BORLevel;
 	uint32_t periodicStoreInterval_s;
 
-	uint32_t rteSwResetFlags;
+	FAILSAVE_ResetInfo_t resetLog[FAILSAVE_CFG_RESET_LOG_COUNT];
+	uint16_t rteResetLogCounter;
+	uint32_t rteResetFlags;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Failsafe_t;

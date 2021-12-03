@@ -12,18 +12,39 @@
 
 typedef enum
 {
-	NMI_SwReset= 		0b1,
-	HARDFAULT_SwReset= 	0b10,
-	MEMANAGE_SwReset= 	0b100,
-	BUSFAULT_SwReset= 	0b1000,
-	USAGEFAULT_SwReset=	0b10000,
-	SVC_HANDLER_SwReset=0b100000,
-	DEBUG_MON_SwReset= 	0b1000000,
-	PENDSV_SwReset= 	0b10000000,
-	SWDG_SwReset= 		0b100000000,/*software watchdog*/
-	SYSTEM_SwReset=		0b1000000000,/*user request*/
-}FAILSAVE_SwReset_t;
+	NMI_Reset= 			0b1,
+	HARDFAULT_Reset= 	0b10,
+	MEMANAGE_Reset= 	0b100,
+	BUSFAULT_Reset= 	0b1000,
+	USAGEFAULT_Reset=	0b10000,
+	SVC_HANDLER_Reset=	0b100000,
+	DEBUG_MON_Reset= 	0b1000000,
+	PENDSV_Reset= 		0b10000000,
+	SWDG_Reset= 		0b100000000,/*software watchdog*/
+	USER_Reset=			0b1000000000,/*user reset*/
+	FWU_Reset=			0b10000000000,/*firmware upgrade reset*/
+	FS_CORR_CFG_Reset=	0b100000000000,/*failsafe stored config corrupted*/
+	FIREWALL_Reset=		0b1000000000000,
+	OB_LOAD_Reset=		0b10000000000000,
+	NRST_PIN_Reset=		0b100000000000000,
+	BOR_Reset=			0b1000000000000000,
+	IWDG_Reset=			0b10000000000000000,
+	WWDG_Reset=			0b100000000000000000,
+	LOW_POWER_Reset=	0b1000000000000000000,
+}FAILSAVE_Reset_t;
 
+typedef struct
+{
+	uint32_t PC;
+	uint32_t flag;
+	uint32_t timestamp;
+}FAILSAVE_ResetInfo_t;
+
+#define FAILSAVE_CFG_RESET_LOG_COUNT	16
+#define FAILSAVE_CFG_WORD_A				0xB4B1
+#define FAILSAVE_CFG_WORD_B				0x8A81
+
+bool FAILSAFE_CFG_IsCorrupted(void);
 void FAILSAFE_SWDT_Clear(void);
 void FAILSAFE_TLVRequest(TLV_t *_tlv);
 void FAILSAFE_Init(void);

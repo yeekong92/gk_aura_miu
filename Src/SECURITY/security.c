@@ -38,8 +38,8 @@ void SECURE_KeyInit(uint8_t _keyNo)
 		ucCurrKeyNo= _keyNo;
 	    AES_init_ctx(&ctx, pucV[_keyNo]);
 	    bSecureElemInitialized= 1;
-		uint8_t _hexstring[256];
-		DBG_Print("SECURE_KeyInit _keyNo:%d _key:%s.\r\n", _keyNo, UTILI_BytesToHexString(pucV[_keyNo], 16, _hexstring));
+
+		//DBG_Print("SECURE_KeyInit _keyNo:%d _key:%s.\r\n", _keyNo, UTILI_BytesToHexString(pucV[_keyNo], 16, NULL));
 	}
 }
 

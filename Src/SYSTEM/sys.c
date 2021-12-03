@@ -211,6 +211,20 @@ ErrorStatus SYS_SaveContext_Minimal(void)
 
 }
 
+__STATIC_INLINE void SYS_PreReset(uint32_t _PC)
+{
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, _PC);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, config.failsafe.rteResetFlags);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
+	LL_RTC_BAK_SetRegister(RTC, PULSER_CNT_BKPReg, PULSER_Value_Get());
+}
+
+void SYS_Reset(uint32_t _PC)
+{
+	SYS_PreReset(_PC);
+	NVIC_SystemReset();
+}
+
 void SYS_FailureHandler(void)
 {
 
@@ -218,7 +232,17 @@ void SYS_FailureHandler(void)
 
 void SYS_FailureHandler_Critical(uint32_t _stack[])
 {
-	//CFG_Store(&config);
+	CFG_Store(&config);
+	SYS_Reset(_stack[6]);/*pc at location 6*/
+}
+
+void SYS_FailureHandler_MidCritical(uint32_t _stack[])
+{
+	SYS_Reset(_stack[6]);/*pc at location 6*/
+}
+
+void SYS_FailureHandler_HyperCritical(uint32_t _stack[])
+{
 	NVIC_SystemReset();
 }
 
@@ -288,13 +312,13 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 	{
 		case SOFT_REBOOT_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
-			config.failsafe.rteSwResetFlags|= SYSTEM_SwReset;
+			config.failsafe.rteResetFlags|= USER_Reset;
 			CFG_Store(&config);
-			NVIC_SystemReset();
+			SYS_Reset(NULL);
 			break;
 		case HARD_REBOOT_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
-			config.failsafe.rteSwResetFlags|= SYSTEM_SwReset;
+			config.failsafe.rteResetFlags|= USER_Reset;
 			NVIC_SystemReset();
 			break;
 		case SOFT_SHUTDOWN_SysRequest:
@@ -310,7 +334,9 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			break;
 		case SWITCH_PARTITION_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
+			config.failsafe.rteResetFlags|= FWU_Reset;
 			CFG_Store(&config);
+			SYS_PreReset(NULL);
 			SYS_JumpToProgram(config.flash.partitionStartAddress, config.flash.partitionLength, config.flash.partitionChecksum);
 			break;
 		case DIV0_SysRequest:
@@ -655,6 +681,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 void SYS_Init(void)
 {
 	SYSSLEEP_Init();
+	config.system.rteSysRequest= NONE_SysRequest;
 }
 
 void SYS_Task(void)

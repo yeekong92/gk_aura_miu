@@ -58,7 +58,7 @@ void RTC_Init(void)
 
 	UTILI_WaitRTCSync();/*wait for sync*/
 	/**Initialize RTC and set the Time and Date, if not initialized yet*/
-	if((RTC_CFG_BKP_REG_VALUE!= LL_RTC_BAK_GetRegister(RTC, RTC_CFG_BKP_REG))
+	if((RTC_CFG_SYNC_WORD!= LL_RTC_BAK_GetRegister(RTC, RTC_SYNC_BKPReg))
 			||(
 					(0x00== LL_RTC_TIME_GetHour(RTC))&& (0x00== LL_RTC_TIME_GetMinute(RTC))/*&& (0x00== LL_RTC_TIME_GetSecond(RTC))*/
 					&& (0x00== LL_RTC_DATE_GetYear(RTC))&& (0x01== LL_RTC_DATE_GetMonth(RTC))&& (0x01== LL_RTC_DATE_GetDay(RTC))
@@ -205,7 +205,7 @@ void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 	LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct);
 	LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
 
-	LL_RTC_BAK_SetRegister(RTC, RTC_CFG_BKP_REG, RTC_CFG_BKP_REG_VALUE);/*indication time had been set*/
+	LL_RTC_BAK_SetRegister(RTC, RTC_SYNC_BKPReg, RTC_CFG_SYNC_WORD);/*indication time had been set*/
 }
 
 void RTC_DateTime_UpdateConfig(void)

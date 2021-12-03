@@ -27,6 +27,7 @@ typedef struct
   uint8_t date;
 }RTC_AlarmStartMarker_t;
 
+#define RTC_CFG_SYNC_WORD				0xB4B1
 #define RTC_CFG_HOUR_FORMAT		LL_RTC_HOURFORMAT_24HOUR
 /*for sub second granulity of 61us, use Async(0), Sync(32767). We need this for WMBUS. Less Async will incur more current btw.*/
 /*for sub second granulity of 1ms, use Async(31), Sync(1023). For non-wmbus, 1ms is more than enough.*/
@@ -41,15 +42,6 @@ typedef struct
 #define RTC_CFG_DFT_DAY			config.system.day
 #define RTC_CFG_DFT_MONTH		config.system.month
 #define RTC_CFG_DFT_YEAR		config.system.year
-
-#define RTC_CFG_BKP_REG					LL_RTC_BKP_DR0
-#define RTC_CFG_BKP_REG_PULSECNTR		LL_RTC_BKP_DR1
-#define RTC_CFG_BACKUP_REG_PC			LL_RTC_BKP_DR2/*PC value when latest hardfault happened*/
-#define RTC_CFG_BACKUP_REG_RESET		LL_RTC_BKP_DR3/*MSword is failsave count, LSW is hardfault count*/
-#define RTC_CFG_BACKUP_REG_OTHER		LL_RTC_BKP_DR4
-
-#define RTC_CFG_BKP_REG_VALUE			0x32F2
-#define RTC_CFG_NVIC_WKUP_PRIORITY		0x00
 
 void RTC_Init(void);
 uint64_t RTC_GetTick_100us(void);

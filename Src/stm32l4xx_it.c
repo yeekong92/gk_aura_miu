@@ -10,17 +10,17 @@ void SYS_FailureHandler_Critical(uint32_t _stack[]);
 
 void NMI_Handler(void)/*This function handles Non maskable interrupt.*/
 {
-	config.failsafe.rteSwResetFlags|= NMI_SwReset;
-   __asm(
-			"MRS r0, MSP       \n"
-			"B SYS_FailureHandler_Critical\n"
-		 );
+//	config.failsafe.rteResetFlags|= NMI_Reset;
+//   __asm(
+//			"MRS r0, MSP       \n"
+//			"B SYS_FailureHandler_Critical\n"
+//		 );
 }
 
 
 void HardFault_Handler(void)/*This function handles Hard fault interrupt.*/
 {
-	config.failsafe.rteSwResetFlags|= HARDFAULT_SwReset;
+	config.failsafe.rteResetFlags|= HARDFAULT_Reset;
    __asm(
 			"MRS r0, MSP       \n"
 			"B SYS_FailureHandler_Critical\n"
@@ -30,61 +30,61 @@ void HardFault_Handler(void)/*This function handles Hard fault interrupt.*/
 
 void MemManage_Handler(void)/*This function handles Memory management fault.*/
 {
-	config.failsafe.rteSwResetFlags|= MEMANAGE_SwReset;
-   __asm(
-			"MRS r0, MSP       \n"
-			"B SYS_FailureHandler_Critical\n"
-		 );
+//	config.failsafe.rteResetFlags|= MEMANAGE_Reset;
+//   __asm(
+//			"MRS r0, MSP       \n"
+//			"B SYS_FailureHandler_Critical\n"
+//		 );
 }
 
 
 void BusFault_Handler(void)/*brief This function handles Prefetch fault, memory access fault.*/
 {
-	config.failsafe.rteSwResetFlags|= BUSFAULT_SwReset;
-   __asm(
-			"MRS r0, MSP       \n"
-			"B SYS_FailureHandler_Critical\n"
-		 );
+//	config.failsafe.rteResetFlags|= BUSFAULT_Reset;
+//   __asm(
+//			"MRS r0, MSP       \n"
+//			"B SYS_FailureHandler_Critical\n"
+//		 );
 }
 
 
 void UsageFault_Handler(void)/*brief This function handles Undefined instruction or illegal state.*/
 {
-	config.failsafe.rteSwResetFlags|= USAGEFAULT_SwReset;
-   __asm(
-			"MRS r0, MSP       \n"
-			"B SYS_FailureHandler_Critical\n"
-		 );
+//	config.failsafe.rteResetFlags|= USAGEFAULT_Reset;
+//   __asm(
+//			"MRS r0, MSP       \n"
+//			"B SYS_FailureHandler_Critical\n"
+//		 );
 }
 
 
 void SVC_Handler(void)/*This function handles System service call via SWI instruction.*/
 {
-	config.failsafe.rteSwResetFlags|= SVC_HANDLER_SwReset;
-   __asm(
-			"MRS r0, MSP       \n"
-			"B SYS_FailureHandler_Critical\n"
-		 );
+//	config.failsafe.rteResetFlags|= SVC_HANDLER_Reset;
+//   __asm(
+//			"MRS r0, MSP       \n"
+//			"B SYS_FailureHandler_Critical\n"
+//		 );
 }
 
 
 void DebugMon_Handler(void)/*This function handles Debug monitor.*/
 {
-	config.failsafe.rteSwResetFlags|= DEBUG_MON_SwReset;
-   __asm(
-			"MRS r0, MSP       \n"
-			"B SYS_FailureHandler_Critical\n"
-		 );
+//	config.failsafe.rteResetFlags|= DEBUG_MON_Reset;
+//   __asm(
+//			"MRS r0, MSP       \n"
+//			"B SYS_FailureHandler_Critical\n"
+//		 );
 }
 
 
 void PendSV_Handler(void)/*This function handles Pendable request for system service.*/
 {
-	config.failsafe.rteSwResetFlags|= PENDSV_SwReset;
-   __asm(
-			"MRS r0, MSP       \n"
-			"B SYS_FailureHandler_Critical\n"
-		 );
+//	config.failsafe.rteResetFlags|= PENDSV_Reset;
+//   __asm(
+//			"MRS r0, MSP       \n"
+//			"B SYS_FailureHandler_Critical\n"
+//		 );
 	/* PendSV is used to trigger the start of context switching in RTOS.
 	 * Normally, Systick would schedule context switching, but context switching should not start before serving all the interrupt.
 	 * Thus PendSV is used to signal start of context switching.
@@ -352,10 +352,10 @@ __IO extern ITStatus DIGISENSOR_PBMag_Interrupt;
 __IO extern ITStatus MAX17260_Interrupt_ALRT;
 void EXTI15_10_IRQHandler(void)/*This function handles external lines 10 to 15 interrupt request.*/
 {
-	DBG_Print("------------------------------EXTI15_10_IRQHandler---------------------------------------------- \r\n");
+	//DBG_Print("------------------------------EXTI15_10_IRQHandler---------------------------------------------- \r\n");
 	if(LL_EXTI_IsActiveFlag_0_31(FUEL_GAUGE_ALRT_EXTI_Line)!= RESET)
 	{
-		DBG_Print("------------------------------MAX17260_Interrupt_ALRT---------------------------------------------- \r\n");
+		//DBG_Print("------------------------------MAX17260_Interrupt_ALRT---------------------------------------------- \r\n");
 		LL_EXTI_ClearFlag_0_31(FUEL_GAUGE_ALRT_EXTI_Line);
 		MAX17260_Interrupt_ALRT= SET;
 	}

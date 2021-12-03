@@ -718,6 +718,7 @@ void GKCOAP_Init(void)
 	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
 	GKCOAP_Report_SetTimeout(GKCOPA_CFG_REPORT_INTERVAL);
+	DEVICELOG_StartLog(NOTSTARTED_StartType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
 }
 
 void GKCOAP_Task(void)
