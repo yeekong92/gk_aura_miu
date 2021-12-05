@@ -111,6 +111,25 @@ typedef enum
 
 typedef enum
 {
+	FW_VERSION_InfoTLVTag= 0,
+	HW_VERSION_InfoTLVTag,
+	BOARD_ID_InfoTLVTag,
+	MFC_DATE_InfoTLVTag,
+	UID_InfoTLVTag,
+	SERIAL_NO_InfoTLVTag,
+	NAME_InfoTLVTag,
+	ADDRESS_InfoTLVTag,
+	NOTE_InfoTLVTag,
+	METER_SERIAL_NO_InfoTLVTag,
+	CONFIG_InfoTLVTag,
+	FLASH_InfoTLVTag,
+	LATLONG_InfoTLVTag,
+	METER_MODEL_InfoTLVTag,
+	MAX_InfoTLVTag,
+}SYS_SysInfo_t;
+
+typedef enum
+{
 	NONE_SysRequest= NONE_SysTLVTag,
 	ENABLE_POWER_SysRequest= ENABLE_POWER_SysTLVTag,
 	DISABLE_POWER_SysRequest= DISABLE_POWER_SysTLVTag,

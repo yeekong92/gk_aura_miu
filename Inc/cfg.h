@@ -21,7 +21,7 @@
 #include "gkcoap.h"
 #include "failsafe.h"
 
-#define CFG_CONFIG_VERSION 				0x0003 /*Please increment this when modifying config*/
+#define CFG_CONFIG_VERSION 				0x0004 /*Please increment this when modifying config*/
 
 #define CFG_MCU_FLASH_SIZE				0x40000//(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_PARTITION_CONFIG_SIZE		(6* FLASH_PAGE_SIZE)//(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -35,6 +35,7 @@
 
 #define CFG_FW_VERSION_LEN				35
 #define CFG_HW_VERSION_LEN				35
+#define CFG_BOARD_ID_LEN				35 /*yyyyddmm*/
 #define CFG_MFC_DATE_LEN				8 /*yyyyddmm*/
 #define CFG_SERIAL_NO_LEN				35
 #define CFG_UID_LEN						35/*uid can be imei for nbiot or rf uid for wmbus*/
@@ -138,6 +139,7 @@ typedef struct __attribute__((aligned(8)))
 
 	char fwVersion		[CFG_FW_VERSION_LEN+ 1];
 	char hwVersion		[CFG_HW_VERSION_LEN+ 1];
+	char boardId		[CFG_BOARD_ID_LEN+ 1];
 	char mfcDate		[CFG_MFC_DATE_LEN+ 1];
 	char uid			[CFG_UID_LEN+ 1];/*uid can be imei for nbiot or rf uid for wmbus*/
 	char serialNo		[CFG_SERIAL_NO_LEN+ 1];

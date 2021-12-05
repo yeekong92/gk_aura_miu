@@ -414,34 +414,37 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				_tlv->rv[_tlv->rl++]= _tlv->v[0];
 				switch(_tlv->v[0])
 				{
-					case 0:
+					case FW_VERSION_InfoTLVTag:
 						_string= config.system.fwVersion;
 						break;
-					case 1:
+					case HW_VERSION_InfoTLVTag:
 						_string= config.system.hwVersion;
 						break;
-					case 2:
+					case BOARD_ID_InfoTLVTag:
+						_string= config.system.boardId;
+						break;
+					case MFC_DATE_InfoTLVTag:
 						_string= config.system.mfcDate;
 						break;
-					case 3:
+					case UID_InfoTLVTag:
 						_string= config.system.uid;
 						break;
-					case 4:
+					case SERIAL_NO_InfoTLVTag:
 						_string= config.system.serialNo;
 						break;
-					case 5:
+					case NAME_InfoTLVTag:
 						_string= config.system.name;
 						break;
-					case 6:
+					case ADDRESS_InfoTLVTag:
 						_string= config.system.address;
 						break;
-					case 7:
+					case NOTE_InfoTLVTag:
 						_string= config.system.note;
 						break;
-					case 8:
+					case METER_SERIAL_NO_InfoTLVTag:
 						_string= config.system.meterSerialNo;
 						break;
-					case 9:
+					case CONFIG_InfoTLVTag:
 						{
 							uint16_t _length= sizeof(Config_t);
 
@@ -451,7 +454,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 							_tlv->rl+= 4;
 						}
 						break;
-					case 10:
+					case FLASH_InfoTLVTag:
 						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.type;
 						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.partition;
 						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.flash.partitionStartAddress, 4);
@@ -461,15 +464,12 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.flash.partitionChecksum, 4);
 						_tlv->rl+= 4;
 						break;
-					case 11:
+					case LATLONG_InfoTLVTag:
 						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.latitude), 4);
-						_tlv->rl+= 4;
+						memcpy(_tlv->rv+ _tlv->rl+ 4, (uint8_t *)&(config.system.longitude), 4);
+						_tlv->rl+= 8;
 						break;
-					case 12:
-						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.longitude), 4);
-						_tlv->rl+= 4;
-						break;
-					case 13:
+					case METER_MODEL_InfoTLVTag:
 						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.system.meterModel), 4);
 						_tlv->rl+= 4;
 						break;
@@ -495,58 +495,57 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				char *_string= NULL;
 				switch(_tlv->v[0])
 				{
-					case 0:
+					case FW_VERSION_InfoTLVTag:
 						_tlv->rv[0]= ERROR;
 						break;
-					case 1:
+					case HW_VERSION_InfoTLVTag:
 						_string= config.system.hwVersion;
 						_maxLen= CFG_HW_VERSION_LEN;
 						break;
-					case 2:
+					case BOARD_ID_InfoTLVTag:
+						_string= config.system.boardId;
+						_maxLen= CFG_MFC_DATE_LEN;
+						break;
+					case MFC_DATE_InfoTLVTag:
 						_string= config.system.mfcDate;
 						_maxLen= CFG_MFC_DATE_LEN;
 						break;
-					case 3:
+					case UID_InfoTLVTag:
 						_string= config.system.uid;
 						_maxLen= CFG_UID_LEN;
 						break;
-					case 4:
+					case SERIAL_NO_InfoTLVTag:
 						_string= config.system.serialNo;
 						_maxLen= CFG_SERIAL_NO_LEN;
 						break;
-					case 5:
+					case NAME_InfoTLVTag:
 						_string= config.system.name;
 						_maxLen= CFG_NAME_LEN;
 						break;
-					case 6:
+					case ADDRESS_InfoTLVTag:
 						_string= config.system.address;
 						_maxLen= CFG_ADDRESS_LEN;
 						break;
-					case 7:
+					case NOTE_InfoTLVTag:
 						_string= config.system.note;
 						_maxLen= CFG_NOTE_LEN;
 						break;
-					case 8:
+					case METER_SERIAL_NO_InfoTLVTag:
 						_string= config.system.meterSerialNo;
 						_maxLen= CFG_SERIAL_NO_LEN;
 						break;
-					case 9:
+					case CONFIG_InfoTLVTag:
 						_tlv->rv[0]= ERROR;
 						break;
-					case 10:
+					case FLASH_InfoTLVTag:
 						_tlv->rv[0]= ERROR;
 						break;
-					case 11:
+					case LATLONG_InfoTLVTag:
 						memcpy((uint8_t *)&(config.system.latitude), &( _tlv->v[1]), 4);
-						_tlv->rl+= 4;
+						memcpy((uint8_t *)&(config.system.longitude), &( _tlv->v[5]), 4);
 						break;
-					case 12:
-						memcpy((uint8_t *)&(config.system.longitude), &( _tlv->v[1]), 4);
-						_tlv->rl+= 4;
-						break;
-					case 13:
+					case METER_MODEL_InfoTLVTag:
 						memcpy((uint8_t *)&(config.system.meterModel), &( _tlv->v[1]), 4);
-						_tlv->rl+= 4;
 						break;
 					default:
 						_tlv->rv[0]= ERROR;
@@ -709,14 +708,20 @@ void SYS_Task(void)
 		FAILSAFE_SWDG_Clear();/*clear software watchdog in every sleep*/
 		SYS_ExecuteRequest(config.system.rteSysRequest);
 
+
+		uint32_t _timestamp= SYS_GetTick_ms(), _timestamp2, _timestamp3;
 		if(false== config.system.rteDisableSleep)
 		{
 			SYSSLEEP_EnterSleep();
 		}
-		else
-		{
-			SYSCLK_SyncTick();
-		}
+		_timestamp2= SYS_GetTick_ms();
+		_timestamp3= _timestamp2-_timestamp;
+		if(_timestamp3>= 500)
+			DIAG_Code(AVECURRENT_UA_DiagDCode, SENSOR_GetValue(AVECURRENT_Sensor));
+	//	DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
+	//	DBG_Print("Timestamp: %d sec\r\n", SYSCLK_GetTimestamp_s());
+
+		SYSCLK_SyncTick();
 
 		if(NULL!= SYSCLK_InitWakeupClock)
 		{

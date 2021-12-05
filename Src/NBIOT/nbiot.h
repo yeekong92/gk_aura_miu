@@ -29,6 +29,16 @@ typedef enum
 	MAX_NbiotTLVTag,
 }NBIOT_NbiotTLVTag_t;
 
+typedef enum
+{
+	MODEM_VERSION_NbiotInfo= 0,
+	IMEI_NbiotInfo,
+	IMSI_NbiotInfo,
+	ICCID_NbiotInfo,
+	PDP_ADDRESS_NbiotInfo,
+	MAX_NbiotInfo,
+}NBIOT_NbiotInfo_t;
+
 void NBIOT_TLVRequest(TLV_t *_tlv);
 void NBIOT_Init(void);
 void NBIOT_Task(void);
