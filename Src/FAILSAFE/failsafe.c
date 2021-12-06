@@ -227,6 +227,7 @@ void FAILSAFE_Reset_Log(void)
 	if(0!= (PENDSV_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
 	if(0!= (SWDG_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");}
 	if(0!= (USER_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
+	if(0!= (SHUTDOWN_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");}
 	if(0!= (FWU_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
 	if(0!= (FS_CORR_CFG_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FS_CORR_CFG\r\n");}
 

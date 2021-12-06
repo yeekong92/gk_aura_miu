@@ -21,7 +21,7 @@
 #include "gkcoap.h"
 #include "failsafe.h"
 
-#define CFG_CONFIG_VERSION 				0x0004 /*Please increment this when modifying config*/
+#define CFG_CONFIG_VERSION 				0x0005 /*Please increment this when modifying config*/
 
 #define CFG_MCU_FLASH_SIZE				0x40000//(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_PARTITION_CONFIG_SIZE		(6* FLASH_PAGE_SIZE)//(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -152,11 +152,11 @@ typedef struct __attribute__((aligned(8)))
 	float longitude;
 
 	/*operational variable/ flags*/
-	bool rtePowerEnabled;
 	bool rteDisableSleep;
 	uint64_t rteSysTick;
 	SYS_SysRequest_t rteSysRequest;
 	bool rteIsNFCEHMode;
+	time_t rteHardShutdownTime;
 
 	//uint8_t reserve[256];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }System_t;

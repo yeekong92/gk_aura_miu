@@ -8,10 +8,6 @@
 #include "common.h"
 #include "digitalsensor.h"
 
-static void DIGISENSOR_PBMag_Init(void);
-static void DIGISENSOR_TamperIn_Init(void);
-static void DIGISENSOR_RSTamper_Init(void);
-
 __IO ITStatus DIGISENSOR_PBMag_Interrupt= RESET;
 __IO ITStatus DIGISENSOR_TamperIn_Interrupt= RESET;
 __IO ITStatus DIGISENSOR_RSTamper_Interrupt= RESET;
@@ -28,7 +24,7 @@ static bool bPBMagFlag= false;/*this flag has to be manuallay cleared*/
 static bool bTamperInFlag= false;/*this flag has to be manuallay cleared*/
 static bool bRSTamperFlag= false;/*this flag has to be manuallay cleared*/
 
-static void DIGISENSOR_PBMag_Init(void)
+void DIGISENSOR_PBMag_Init(void)
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
@@ -48,6 +44,18 @@ static void DIGISENSOR_PBMag_Init(void)
 
 	NVIC_SetPriority(PWR_BY_MAG_EXTI_IRQn, SYS_CFG_EXTI_PRIORITY);
 	NVIC_EnableIRQ(PWR_BY_MAG_EXTI_IRQn);
+}
+
+bool DIGISENSOR_PBMag_IsActive(void)
+{
+	return (false== LL_GPIO_IsInputPinSet(PWR_BY_MAG_GPIO_Port, PWR_BY_MAG_Pin));
+}
+
+void DIGISENSOR_PBMag_WaitActive(void)
+{
+	while(true== DIGISENSOR_PBMag_IsActive())/*wait until magnet switch is lifted*/
+	{
+	}
 }
 
 uint32_t DIGISENSOR_PBMag_GetCount(void)
@@ -80,7 +88,7 @@ void DIGISENSOR_PBMag_SetFlag(bool _flag)
 	bPBMagFlag= _flag;
 }
 
-static void DIGISENSOR_TamperIn_Init(void)
+void DIGISENSOR_TamperIn_Init(void)
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 
@@ -132,7 +140,7 @@ void DIGISENSOR_TamperIN_SetFlag(bool _flag)
 	bTamperInFlag= _flag;
 }
 
-static void DIGISENSOR_RSTamper_Init(void)
+void DIGISENSOR_RSTamper_Init(void)
 {
 	LL_EXTI_InitTypeDef EXTI_InitStruct;
 

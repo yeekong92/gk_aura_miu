@@ -60,6 +60,12 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
+		case RESET_MODEM_NbiotTLVTag:
+			{
+				BC66LINK_Reset();
+			}
+			break;
+
 		case GET_NETWORK_INFO_NbiotTLVTag:
 			{
 				_tlv->rv[_tlv->rl++]= config.nbiot.modemMode;
@@ -84,7 +90,6 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				{
 					BC66LINK_TestMode(_tlv->v[1], (uint32_t)((uint32_t *)&_tlv->v[2]), _tlv->v[6]);
 				}
-				SYS_Request(SOFT_REBOOT_SysRequest);
 			}
 			break;
 

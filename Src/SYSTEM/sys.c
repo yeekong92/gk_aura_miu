@@ -18,6 +18,7 @@
 #include "msg.h"
 #include "bc66link.h"
 #include "failsafe.h"
+#include "ioctrl.h"
 
 SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 
@@ -287,10 +288,10 @@ ErrorStatus SYS_Request(SYS_SysRequest_t _request)
 	switch(_request)
 	{
 		case ENABLE_POWER_SysRequest:
-			config.system.rtePowerEnabled= true;
+			IOCTRL_MainPower_Enable(true);
 			break;
 		case DISABLE_POWER_SysRequest:
-			config.system.rtePowerEnabled= false;
+			IOCTRL_MainPower_Enable(false);
 			break;
 		case ENABLE_SLEEP_SysRequest:
 			config.system.rteDisableSleep= false;
@@ -323,10 +324,18 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			break;
 		case SOFT_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
+			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
 			CFG_Store(&config);
+			SYS_PreReset(NULL);
+			IOCTRL_MainPower_Enable(false);
+			NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case HARD_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
+			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
+			SYS_PreReset(NULL);
+			IOCTRL_MainPower_Enable(false);
+			NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case PVD_BOR_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
@@ -671,6 +680,14 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
+		case HARD_SHUTDOWN_TIME_SysTLVTag:
+			{
+				time_t _period_s;
+				memcpy((uint8_t *)&(_period_s), &( _tlv->v[0]), 4);
+				config.system.rteHardShutdownTime= SYS_GetTimestamp_s()+ _period_s;
+			}
+			break;
+
 		default:
 			_tlv->rv[0]= ERROR;
 			break;
@@ -681,6 +698,7 @@ void SYS_Init(void)
 {
 	SYSSLEEP_Init();
 	config.system.rteSysRequest= NONE_SysRequest;
+	config.system.rteHardShutdownTime= 0;
 }
 
 void SYS_Task(void)
@@ -690,6 +708,14 @@ void SYS_Task(void)
 	 * We want to give the Task to check for next job before we sleep.*/
 
 	static uint8_t _extraCycle= SYS_CFG_EXTRA_AWAKE_CYCLE;
+
+	if(0!= config.system.rteHardShutdownTime)/*Cautiounary measure to auto shutdown after production test*/
+	{
+		if(SYS_GetTimestamp_s()>= config.system.rteHardShutdownTime)
+		{
+			SYS_ExecuteRequest(HARD_SHUTDOWN_SysRequest);
+		}
+	}
 
 	if(
 			(0== _extraCycle--)

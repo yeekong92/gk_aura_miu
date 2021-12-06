@@ -54,11 +54,11 @@ Config_t config= {
 		.system.meterModel= 0,
 		.system.latitude= 0,
 		.system.longitude= 0,
-		.system.rtePowerEnabled= false,
 		.system.rteDisableSleep= false,
 		.system.rteSysTick= 0,
 		.system.rteSysRequest= NONE_SysRequest,
 		.system.rteIsNFCEHMode= false,
+		.system.rteHardShutdownTime= 0,
 
 		.log.device.contextSaved= false,
 		.log.device.logConfigured= false,
@@ -821,7 +821,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
 
 	_cfg->nbiot.gkcoap.enabled= true;
-	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_MILISECONDS(5);
+	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(1);
 	_cfg->nbiot.gkcoap.packetType= 0x32;
 
 //	_cfg->nbiot.lwm2m.enabled= true;
@@ -849,7 +849,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->log.device.startMarker.hour= 0xFF;
 	_cfg->log.device.startMarker.minute= 0x00;
 	_cfg->log.device.startMarker.second= 0x00;
-	_cfg->log.device.tickType= MINUTE_TickType;
+	_cfg->log.device.tickType= HOUR_TickType;
 	_cfg->log.device.tickSize= 1;
 
 	_cfg->alarm.backOffPeriod_ms= 300000;

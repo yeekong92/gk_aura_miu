@@ -8,6 +8,7 @@
 #include "common.h"
 #include "syspwr.h"
 #include "ioctrl.h"
+#include "digitalsensor.h"
 
 void SYSPWR_InitGPIO(void)
 {
@@ -46,4 +47,13 @@ void SYSPWR_InitPower(void)
 	//IOCTRL_RadioPowerBypass_Init(false);/*never set to 1 when RadioPower is off, cos the pin will suck current*/
 	//IOCTRL_NFCPower_Init(false);
 	//IOCTRL_SEOnOff_Init(false);
+
+	uint32_t _flags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
+	if((0== _flags)|| (0!= (SHUTDOWN_Reset& _flags)))
+	{
+		/*power enable latched if only powered by magnet/reboot(not nfc powered)*/
+		DIGISENSOR_PBMag_Init();
+		IOCTRL_MainPower_Enable(DIGISENSOR_PBMag_IsActive());
+		DIGISENSOR_PBMag_WaitActive();
+	}
 }

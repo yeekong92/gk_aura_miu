@@ -22,15 +22,16 @@ typedef enum
 	PENDSV_Reset= 		0b10000000,
 	SWDG_Reset= 		0b100000000,/*software watchdog*/
 	USER_Reset=			0b1000000000,/*user reset*/
-	FWU_Reset=			0b10000000000,/*firmware upgrade reset*/
-	FS_CORR_CFG_Reset=	0b100000000000,/*failsafe stored config corrupted*/
-	FIREWALL_Reset=		0b1000000000000,
-	OB_LOAD_Reset=		0b10000000000000,
-	NRST_PIN_Reset=		0b100000000000000,
-	BOR_Reset=			0b1000000000000000,
-	IWDG_Reset=			0b10000000000000000,
-	WWDG_Reset=			0b100000000000000000,
-	LOW_POWER_Reset=	0b1000000000000000000,
+	SHUTDOWN_Reset=		0b10000000000,/*user shutdown*/
+	FWU_Reset=			0b100000000000,/*firmware upgrade reset*/
+	FS_CORR_CFG_Reset=	0b1000000000000,/*failsafe stored config corrupted*/
+	FIREWALL_Reset=		0b10000000000000,
+	OB_LOAD_Reset=		0b100000000000000,
+	NRST_PIN_Reset=		0b1000000000000000,
+	BOR_Reset=			0b10000000000000000,
+	IWDG_Reset=			0b100000000000000000,
+	WWDG_Reset=			0b1000000000000000000,
+	LOW_POWER_Reset=	0b10000000000000000000,
 }FAILSAVE_Reset_t;
 
 typedef struct
@@ -45,7 +46,7 @@ typedef struct
 #define FAILSAVE_CFG_WORD_B				0x8A81
 
 bool FAILSAFE_CFG_IsCorrupted(void);
-void FAILSAFE_SWDT_Clear(void);
+void FAILSAFE_SWDG_Clear(void);
 void FAILSAFE_TLVRequest(TLV_t *_tlv);
 void FAILSAFE_Init(void);
 void FAILSAFE_Task(void);
