@@ -571,18 +571,6 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
-		case GET_LOCATION_SysTLVTag:
-			{
-			}
-			break;
-
-		case SET_LOCATION_SysTLVTag:
-			{
-				memcpy((uint8_t *)&(config.system.latitude), &( _tlv->v[1]), 4);
-				memcpy((uint8_t *)&(config.system.longitude), &( _tlv->v[5]), 4);
-			}
-			break;
-
 		case READ_CONFIG_SysTLVTag:
 			{
 				uint16_t _offset= MAKEWORD(_tlv->v[0], _tlv->v[1]);
@@ -685,6 +673,28 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				time_t _period_s;
 				memcpy((uint8_t *)&(_period_s), &( _tlv->v[0]), 4);
 				config.system.rteHardShutdownTime= SYS_GetTimestamp_s()+ _period_s;
+			}
+			break;
+
+		case SET_RTC_OUTPUT_SysTLVTag:
+			{
+				_tlv->rv[_tlv->rl]= _tlv->v[0];
+				LL_RTC_DisableWriteProtection(RTC);/* needed as RTC registers are write protected */
+				switch(_tlv->v[0])
+				{
+					case 0:
+					{
+						IOCTRL_RadioPSM_Init(false, IOCTRL_RadioPSMPin_RTCOUT);
+					}
+					break;
+
+					case 1:
+					{
+						IOCTRL_RadioPSM_Init(true, IOCTRL_RadioPSMPin_RTCOUT);	/*will output 512Hz*/
+					}
+					break;
+				}
+				LL_RTC_EnableWriteProtection(RTC);
 			}
 			break;
 
