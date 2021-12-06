@@ -40,7 +40,7 @@ int main(void)
 	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 
  	/*for debug*/
- 	config.system.rteDisableSleep= false;
+	config.system.rteDisableSleep= false;
  	/*end for debug*/
 
 	SYS_Init();
