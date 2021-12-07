@@ -75,7 +75,6 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				_tlv->rv[_tlv->rl++]= BC66LINK_NetworkIsRegistered();
 				_tlv->rv[_tlv->rl++]= BC66LINK_NetworkIsDenied();
 				_tlv->rv[_tlv->rl++]= BC66LINK_TransmissionIsReady();
-				_tlv->rv[_tlv->rl++]= BC66LINK_SIMIsPresent();
 				_tlv->rv[_tlv->rl++]= sBC66Link.status.isConnected;
 				_tlv->rv[_tlv->rl++]= sBC66Link.status.inPSM;
 				_tlv->rv[_tlv->rl++]= (GKCOAP_Register_Completed()|| LWM2M_IsRegistered())? true: false;

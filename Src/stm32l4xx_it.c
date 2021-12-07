@@ -298,6 +298,7 @@ void LPUART1_IRQHandler(void)/*This function handles LPUART1 interrupt request.*
 __IO extern ITStatus LIS2DH12_Interrupt_INT2;
 void EXTI0_IRQHandler(void)/*This function handles external lines 0 interrupt request.*/
 {
+	DBG_Print("------------------------------MEMS_INT2_EXTI_Line---------------------------------------------- \r\n");
 	if(LL_EXTI_IsActiveFlag_0_31(MEMS_INT2_EXTI_Line)!= RESET)
 	{
 		LL_EXTI_ClearFlag_0_31(MEMS_INT2_EXTI_Line);
@@ -309,6 +310,7 @@ void EXTI0_IRQHandler(void)/*This function handles external lines 0 interrupt re
 __IO extern ITStatus LIS2DH12_Interrupt_INT1;
 void EXTI1_IRQHandler(void)/*This function handles external lines 1 interrupt request.*/
 {
+	DBG_Print("------------------------------MEMS_INT1_EXTI_Line---------------------------------------------- \r\n");
 	if(LL_EXTI_IsActiveFlag_0_31(MEMS_INT1_EXTI_Line)!= RESET)
 	{
 		LL_EXTI_ClearFlag_0_31(MEMS_INT1_EXTI_Line);

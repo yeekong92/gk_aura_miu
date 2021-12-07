@@ -15,7 +15,7 @@
 #else
 	#define CFG_DEVICE_BANK_NO			 	"P1"
 #endif
-#define CFG_DEVICE_HARDWARE_VERSION 		"NBIoT Version 2"
+#define CFG_DEVICE_HARDWARE_VERSION 		"NB-MAIN-01U1"
 
 #define CFG_DEVICE_USE_RADIO_SW				0/*only for a couple of initial prototype boards that has radio switch configuration*/
 
