@@ -21,7 +21,7 @@
 #include "gkcoap.h"
 #include "failsafe.h"
 
-#define CFG_CONFIG_VERSION 				0x0005 /*Please increment this when modifying config*/
+#define CFG_CONFIG_VERSION 				0x0006 /*Please increment this when modifying config*/
 
 #define CFG_MCU_FLASH_SIZE				0x40000//(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_PARTITION_CONFIG_SIZE		(6* FLASH_PAGE_SIZE)//(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/

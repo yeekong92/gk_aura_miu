@@ -14,6 +14,7 @@
 #include "cbor.h"
 #include "periodicactivity.h"
 #include "datamonitoring.h"
+#include "softwaremgt.h"
 
 #define LWOBJ_CFG_MAX_OBJECT_COUNT							LWM2M_CFG_MAX_OBJECT_COUNT/*15, bc66 limitation.*/
 #define LWOBJ_CFG_MAX_INSTANCE_COUNT						LWM2M_CFG_MAX_INSTANCE_COUNT/*4, bc66 limitation.*/
@@ -72,19 +73,21 @@ typedef struct
 
 typedef enum
 {
+//	SOFTWARE_MANAGEMENT_ObjName,
 	PRACT_METER_READING_ObjName,
-	PRACT_BATTERY_LEVEL_ObjName,
-	PRACT_NETWORK_STATUS_ObjName,
-	PRACT_RESERVE_ObjName,
-	DTMON_TAMPER_ObjName,
-	DTMON_BATTERY_CAPACITY_ObjName,
-	DTMON_LOW_FLOW_ObjName,
-	DTMON_REVERSE_FLOW_ObjName,
+//	PRACT_BATTERY_LEVEL_ObjName,
+//	PRACT_NETWORK_STATUS_ObjName,
+//	PRACT_RESERVE_ObjName,
+//	DTMON_TAMPER_ObjName,
+//	DTMON_BATTERY_CAPACITY_ObjName,
+//	DTMON_LOW_FLOW_ObjName,
+//	DTMON_REVERSE_FLOW_ObjName,
 	MAX_ObjName,
 }LWOBJ_ObjName_t;
 
 typedef enum
 {
+	SW_MGT_ObjType,/*Software Management*/
 	PRACT_ObjType,/*Periodic Activity*/
 	DTMON_ObjType,/*Data Monitoring*/
 	MAX_ObjType,/*Data Monitoring*/

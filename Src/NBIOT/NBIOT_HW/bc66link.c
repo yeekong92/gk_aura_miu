@@ -1669,8 +1669,13 @@ void BC66LINK_LWM2M_Register(void *_param)
 //			BC66PHY_TxRxJob("AT+QLWDELOBJ=10377\r\n", 1, rx_OK, 5, 2);
 //			_trx->state= 6;
 //			break;
+//
+//		case 6:
+//			BC66PHY_TxRxJob("AT+QLWDELOBJ=9\r\n", 1, rx_OK, 5, 2);
+//			_trx->state= 20;
+//			break;
 
-		case 6:
+		case 20:
 			if(BC66LINK_LWM2M_SECURITY_MODE_PSK== _trx->lwm2m.Register.securityMode)
 			{
 				sprintf((char *)pucTxBuffer, "AT"
@@ -1709,16 +1714,16 @@ void BC66LINK_LWM2M_Register(void *_param)
 			}
 
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 7;
+			_trx->state= 21;
 		break;
 
-		case 7:
+		case 21:
 			sBC66Link.urc.QLWREG= 0xFF;/*unset the indication of registration*/
 			BC66PHY_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
-			_trx->state= 8;
+			_trx->state= 22;
 			break;
 
-		case 8:
+		case 22:
 			if(0== sBC66Link.urc.QLWREG)/*lwm2m successfully registered*/
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
@@ -1726,7 +1731,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
-				_trx->state= 9;
+				_trx->state= 23;
 			}
 			else if(1== sBC66Link.urc.QLWREG)/*lwm2m failed to register*/
 			{
@@ -1736,7 +1741,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 9;
+				_trx->state= 23;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
 			{
@@ -1746,11 +1751,11 @@ void BC66LINK_LWM2M_Register(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 9;
+				_trx->state= 23;
 			}
 			break;
 
-		case 9:
+		case 23:
 			break;
 
 	}

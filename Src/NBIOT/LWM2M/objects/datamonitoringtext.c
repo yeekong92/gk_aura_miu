@@ -6,7 +6,7 @@
  */
 
 #include "common.h"
-#include "periodicactivity.h"
+#include "datamonitoring.h"
 
 const char *const *const DTMON_TEXT[]=
 {

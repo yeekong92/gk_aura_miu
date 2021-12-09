@@ -22,6 +22,10 @@ const char *const *const PRACT_TEXT[]=
     	"Get Network Log\0",
     	"This activity returns network log.\0",
     },
+    (const char*[]) {
+    	"Reserved\0",
+    	"This activity is reserved for future use.\0",
+    },
 };
 
 
