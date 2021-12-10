@@ -80,6 +80,7 @@ void LWOBJ_Task(void)
 					break;
 
 				default:
+					_objSleepTime= OBJUTIL_CFG_MAX_SLEEP_TIME_S;
 					break;
 			}
 

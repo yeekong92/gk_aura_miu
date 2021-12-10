@@ -466,7 +466,13 @@ void BC66LINK_Task(void)
 
 		case BC66LINK_STATE_DISABLE_ECHO:
 			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
-			sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;
+			sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;//BC66LINK_STATE_FACTORY_RESET;
+			break;
+
+		case BC66LINK_STATE_FACTORY_RESET:
+			//BC66PHY_TxRxJob("AT+QCFG=\"nvrestore\",0\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QPRTPARA=3\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.state= BC66LINK_STATE_FWU;
 			break;
 
 		case BC66LINK_STATE_FWU:
@@ -502,6 +508,7 @@ void BC66LINK_Task(void)
 		case BC66LINK_STATE_SET_BAND_LIST:
 			BC66PHY_TxRxJob("AT+QBANDSL=1,3,8,5,20\r\n", 1, rx_OK, 5, 2);/*Set B8,B5 and B20 as the preferred bands to be searched.*/
 			//BC66PHY_TxRxJob("AT+QBANDSL=1,1,8\r\n", 1, rx_OK, 5, 2);/*Set B8bas the preferred band to be searched.*/
+			//BC66PHY_TxRxJob("AT+QBANDSL=1,2,8,5\r\n", 1, rx_OK, 5, 2);/*Set B8bas the preferred band to be searched.*/
 			sBC66Link.state= BC66LINK_STATE_SOFT_RESET;
 			break;
 
