@@ -159,7 +159,7 @@ time_t PRACT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				DBG_Print("PrAct Stop. \r\n");
 				PRACT_StopActivity(pLwObj);
 				pLwObj->rte.prAct.runState= STOPPED_PractRunState;
-				_sleepTime= 0;/*to immediately start next cycle to check for start condition*/
+				_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;/*to immediately start next cycle to check for start condition*/
 			}
 			_sleepTime= OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.prAct.stopTime);
 			break;

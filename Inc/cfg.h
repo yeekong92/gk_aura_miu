@@ -55,6 +55,7 @@
 
 #define UNINIT_STRING 					""
 #define EMPTY_STRING 					""
+#define NAME_STRING 					"GKM AURA MIU"
 
 typedef enum
 {

@@ -1524,7 +1524,10 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 		case 5:
 
 		case 6:
-			if(/*(0== sBC66Link.urc.QCOAPSEND)&& */(203== sBC66Link.urc.QCOAPURC.rsp.rspCode))/*lwm2m successfully registered*/
+			if(/*(0== sBC66Link.urc.QCOAPSEND)&& */
+					(203== sBC66Link.urc.QCOAPURC.rsp.rspCode)/*valid*/
+					|| (205== sBC66Link.urc.QCOAPURC.rsp.rspCode)/*content*/
+					)
 			{
 				if(0!= sBC66Link.urc.QCOAPURC.rsp.len)
 				{

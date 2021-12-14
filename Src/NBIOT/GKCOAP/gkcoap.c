@@ -69,6 +69,23 @@ typedef struct
 		char version[16];
 	}fota;
 
+	struct
+	{
+		GKCOAP_FotaState_t state;
+		GKCOAP_FotaState_t prevState;
+		bool isRequested;
+		bool isCompleted;
+		bool isOnGoing;
+		uint8_t retryCount;
+		uint16_t currentPacket;
+		uint16_t totalPacket;
+		uint16_t flashWriteTotal;
+		uint16_t flashWriteCount;
+		uint32_t flashWrittenBytes;
+		uint16_t flashChecksum;
+		char version[16];
+	}swmgt;
+
 }GKCOAP_t;
 
 GKCOAP_t eGKCoap= {
@@ -814,25 +831,25 @@ void GKCOAP_Task(void)
 		DBG_Print("GKCOAP_Report_Request.\r\n");
 	}
 
-	/*todo: temporary for esd test*/
-	static uint8_t _prevStatusCode= 0;
-	uint8_t _currStatusCode= SENSORS_GetStatusCode();
-	if(_currStatusCode!= _prevStatusCode)
-	{
-		if(_currStatusCode> _prevStatusCode)/*only care for new flag set, not cleared*/
-		{
-			 if(LOGGER_DeviceLog_GetLogCount()> eGKCoap.report.noOfLogsReported)
-			 {
-				GKCOAP_Report_Request();
-				DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
-				_prevStatusCode= _currStatusCode;
-			 }
-		}
-		else
-		{
-			_prevStatusCode= _currStatusCode;
-		}
-	}
+//	/*todo: temporary for esd test*/
+//	static uint8_t _prevStatusCode= 0;
+//	uint8_t _currStatusCode= SENSORS_GetStatusCode();
+//	if(_currStatusCode!= _prevStatusCode)
+//	{
+//		if(_currStatusCode> _prevStatusCode)/*only care for new flag set, not cleared*/
+//		{
+//			 if(LOGGER_DeviceLog_GetLogCount()> eGKCoap.report.noOfLogsReported)
+//			 {
+//				GKCOAP_Report_Request();
+//				DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
+//				_prevStatusCode= _currStatusCode;
+//			 }
+//		}
+//		else
+//		{
+//			_prevStatusCode= _currStatusCode;
+//		}
+//	}
 }
 
 uint8_t GKCOAP_TaskState(void)

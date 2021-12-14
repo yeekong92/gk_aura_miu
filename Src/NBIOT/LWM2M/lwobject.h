@@ -87,10 +87,10 @@ typedef enum
 
 typedef enum
 {
-	SW_MGT_ObjType,/*Software Management*/
+	SWMGT_ObjType,/*Software Management*/
 	PRACT_ObjType,/*Periodic Activity*/
 	DTMON_ObjType,/*Data Monitoring*/
-	MAX_ObjType,/*Data Monitoring*/
+	MAX_ObjType,
 }LWOBJ_ObjType_t;
 
 typedef struct
@@ -116,12 +116,14 @@ typedef struct
 	{
 		PRACT_Rte_t prAct;
 		DTMON_Rte_t dtMon;
+		SWMGT_Rte_t swMgt;
 	}rte;
 
 	union
 	{
 		PRACT_PlaceHolder_t prAct;
 		DTMON_PlaceHolder_t dtMon;
+		SWMGT_PlaceHolder_t swMgt;
 	}placeHolder;
 
 }LWOBJ_Obj_t;

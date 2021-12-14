@@ -10,6 +10,7 @@
 
 #define OBJUTIL_CFG_MASK_STRING_SIZE			13 /*"YYMMDDHHmmss\0"*/
 #define OBJUTIL_CFG_MAX_SLEEP_TIME_S			86400
+#define OBJUTIL_CFG_MIN_SLEEP_TIME_S			1
 
 typedef enum
 {

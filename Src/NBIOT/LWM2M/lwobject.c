@@ -13,6 +13,12 @@ LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceI
 {
 	switch(pLwObj->type)
 	{
+		case SWMGT_ObjType:
+		{
+
+		}
+		break;
+
 		case PRACT_ObjType:
 		{
 
@@ -30,12 +36,23 @@ LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceI
 	}
 }
 
+void LWOBJ_WakeupTask(void)
+{
+	SYS_Sleep(NBIOT_LWM2M_TaskId, 0);
+}
+
 void LWOBJ_Init(void)
 {
 	for(int i= 0; i< MAX_ObjName; i++)
 	{
 		switch(config.nbiot.lwm2m.lwObj[i].type)
 		{
+			case SWMGT_ObjType:
+				{
+					SWMGT_Init(&(config.nbiot.lwm2m.lwObj[i]));
+				}
+				break;
+
 			case PRACT_ObjType:
 				{
 					PRACT_Init(&(config.nbiot.lwm2m.lwObj[i]));
@@ -47,7 +64,6 @@ void LWOBJ_Init(void)
 					DTMON_Init(&(config.nbiot.lwm2m.lwObj[i]));
 				}
 				break;
-
 		}
 	}
 }
@@ -67,6 +83,12 @@ void LWOBJ_Task(void)
 		{
 			switch(config.nbiot.lwm2m.lwObj[_index].type)
 			{
+				case SWMGT_ObjType:
+					{
+						_objSleepTime= SWMGT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
+					}
+					break;
+
 				case PRACT_ObjType:
 					{
 						_objSleepTime= PRACT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);

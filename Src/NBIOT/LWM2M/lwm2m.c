@@ -41,6 +41,7 @@ void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, 
 		case STRING_ResourceType:
 			memcpy(_lwObj->resource[_resourceNo].value.string, _value, _valueLen);
 			_lwObj->resource[_resourceNo].valueLen= _valueLen;
+			DBG_Print("String: %s. \r\n", _lwObj->resource[_resourceNo].value.string);
 			break;
 		case OPAQUE_ResourceType:
 			memcpy(_lwObj->resource[_resourceNo].value.opaque, _value, _valueLen);
@@ -322,6 +323,7 @@ void LWM2M_ProcessWriteRequest(void)
 		eRequest.resourceIndex++;
 	}
 
+	LWOBJ_WakeupTask();/*wakeup to process newly written data*/
 }
 
 void LWM2M_ProcessReadRequest(void)
