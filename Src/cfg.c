@@ -158,7 +158,6 @@ Config_t config= {
 						{.attr= {DEACTIVATE_SwMgtResource, EXECUTE_ResourceOperation, NONE_ResourceType}, .observe= false, .notify= false},
 						{.attr= {ACTIVATION_STATE_SwMgtResource, READ_ResourceOperation, BOOLEAN_ResourceType}, .observe= false, .notify= false},
 				},
-				.rte.swMgt.swUpdate.state= Idle_SwUpdateState,
 				.placeHolder.swMgt.uri= "",
 		},
 		.nbiot.lwm2m.lwObj[PRACT_METER_READING_ObjName]= {
@@ -678,8 +677,10 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 ErrorStatus CFG_ErasePartition(CFG_FlashPartition_t _partition)
 {
 	FLASH_EraseInitTypeDef _eraseInitStruct;
+	uint8_t _retry= 3;
 	uint32_t _pageError= 0;
 
+cfg_erase_partition_retry:
 	_eraseInitStruct.TypeErase= FLASH_TYPEERASE_PAGES;
 	_eraseInitStruct.Banks= FLASH_BANK_1;/*only have one bank for stm32l431/433*/
 
@@ -713,6 +714,10 @@ ErrorStatus CFG_ErasePartition(CFG_FlashPartition_t _partition)
 	{
 		DBG_Print("HAL_FLASHEx_Erase Error.\r\n");
 		HAL_FLASH_Lock();
+		if(0!= --_retry)
+		{
+			goto cfg_erase_partition_retry;
+		}
 		return ERROR;
 	}
 

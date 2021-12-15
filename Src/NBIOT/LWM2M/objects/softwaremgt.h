@@ -76,26 +76,23 @@ typedef struct
 
 typedef enum
 {
-	Idle_SwUpdateState= 0,
-	GET_INFO_SwUpdateState,
-	CHECK_INFO_SwUpdateState,
-	FLASH_INIT_SwUpdateState,
-	FLASH_INIT_CHECK_SwUpdateState,
-	GET_PACKET_SwUpdateState,
-	PROCESS_PACKET_SwUpdateState,
-	FLASH_WRITE_SwUpdateState,
-	FLASH_WRITE_CHECK_SwUpdateState,
-	UPDATE_SwUpdateState,
-	BACKOFF_SwUpdateState,
-	FAILED_SwUpdateState,
-	COMPLETE_SwUpdateState,
-	MAX_SwUpdateState
-}SWGT_SwUpdateState_t;
+	IDLE_SwDownloadState= 0,
+	GET_INFO_SwDownloadState,
+	CHECK_INFO_SwDownloadState,
+	ERASE_PARTITION_SwDownloadState,
+	GET_PACKET_SwDownloadState,
+	STORE_PACKET_SwDownloadState,
+	DOWNLOADED_SwDownloadState,
+	BACKOFF_SwDownloadState,
+	FAILED_SwDownloadState,
+	COMPLETE_SwDownloadState,
+	MAX_SwDownloadState
+}SWGT_SwDownloadState_t;
 
 typedef struct
 {
-	SWGT_SwUpdateState_t state;
-	SWGT_SwUpdateState_t prevState;
+	SWGT_SwDownloadState_t state;
+	SWGT_SwDownloadState_t prevState;
 	bool isRequested;
 	bool isCompleted;
 	bool isOnGoing;

@@ -11,15 +11,18 @@
 #include "lwobject.h"
 #include "sensor.h"
 #include "softwaremgt.h"
+#include "msg.h"
 
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= BC66LINK_TRANSACTION_TYPE_COAP,
-		.timeout= 60000,
+		.timeout= 20000,
 		.TransactionCompletedCb= NULL,
 };
 __IO static uint8_t pucBuffer[1024];
 char cFwVersion[35];
-uint32_t ulPacketLen;
+uint32_t ulTotalPacket;
+uint32_t ulCurrPacket;
+uint32_t ulPacketSize;
 char cIPAddr[255];
 uint16_t wPort;
 char cURI[255];
@@ -28,6 +31,7 @@ static uint8_t ucCoapCreateRetry= 0;
 uint8_t ucConfigOptionStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucSendStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucResponseStatus;/*0= success, 1= failed, 0xFF= pending*/
+time_t tTimestamp;
 
 void SWMGT_Link_HardReset(void)
 {
@@ -121,7 +125,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 		SWMGT_RefreshResources(pLwObj);
 	}
 
-	if(Idle_SwUpdateState!= pLwObj->rte.swMgt.swUpdate.state)
+	if(IDLE_SwDownloadState!= pLwObj->rte.swMgt.swUpdate.state)
 	{
 		if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress))
 		{
@@ -185,19 +189,33 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					_token= strtok(NULL, "\0");
 					cURI[0]= '/';
 					memcpy(cURI+ 1, _token, strlen(_token));
-
-					pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= DOWNLOAD_STARTED_SwMgtUpdateState;
-					pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= DOWNLOADING_SwMgtUpdateResult;
-					_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;
-					DBG_Print("SwMgt download started. \r\n");
+					tTimestamp= SYS_GetTimestamp_s()+ 5;
 				}
 				pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
 			}
+
+			if(0!= tTimestamp)/*backoff, sometimes we received repetitive coap message*/
+			{
+				if(SYS_GetTimestamp_s()>= tTimestamp)
+				{
+					pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= DOWNLOAD_STARTED_SwMgtUpdateState;
+					pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= DOWNLOADING_SwMgtUpdateResult;
+
+					DBG_Print("SwMgt download started. \r\n");
+					pLwObj->rte.swMgt.swUpdate.state= IDLE_SwDownloadState;
+					_sleepTime= 0;
+				}
+				else
+				{
+					_sleepTime= tTimestamp- SYS_GetTimestamp_s();
+				}
+			}
 			break;
 		case DOWNLOAD_STARTED_SwMgtUpdateState:
+			_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;
 			switch(pLwObj->rte.swMgt.swUpdate.state)
 			{
-				case Idle_SwUpdateState:
+				case IDLE_SwDownloadState:
 					pLwObj->rte.swMgt.swUpdate.isRequested= false;
 					pLwObj->rte.swMgt.swUpdate.isCompleted= false;
 					pLwObj->rte.swMgt.swUpdate.retryCount= 0;
@@ -218,12 +236,11 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						{
 							ucSendStatus= 0xFF;/*pending*/
 							ucResponseStatus= 0xFF;/*pending*/
-							pLwObj->rte.swMgt.swUpdate.state= GET_INFO_SwUpdateState;
+							pLwObj->rte.swMgt.swUpdate.state= GET_INFO_SwDownloadState;
 						}
 					}
-					_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;
 					break;
-				case GET_INFO_SwUpdateState:
+				case GET_INFO_SwDownloadState:
 					{
 						uint16_t _len= SWMGT_PopulateSwUpdatePacket(0, 0, NULL, (uint8_t *)pucBuffer);
 						eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
@@ -241,12 +258,11 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						{
 							ucSendStatus= 0xFF;/*pending*/
 							ucResponseStatus= 0xFF;/*pending*/
-							pLwObj->rte.swMgt.swUpdate.state= CHECK_INFO_SwUpdateState;
+							pLwObj->rte.swMgt.swUpdate.state= CHECK_INFO_SwDownloadState;
 						}
-						_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;
 					}
 					break;
-				case CHECK_INFO_SwUpdateState:
+				case CHECK_INFO_SwDownloadState:
 					{
 						if((0== ucSendStatus)&& (0== ucResponseStatus))
 						{
@@ -255,53 +271,120 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							uint16_t _size= strlen((char *)(eBc66Trx.coap.GKPost.rxData));
 							memcpy(_version, (char *)(config.system.fwVersion), strlen((char *)(config.system.fwVersion)));
 							memcpy(cFwVersion, eBc66Trx.coap.GKPost.rxData, _size);
-							memcpy(ulPacketLen, eBc66Trx.coap.GKPost.rxData+ _size+ 1, 4);
+							memcpy(&ulTotalPacket, eBc66Trx.coap.GKPost.rxData+ _size+ 1, 4);
+							memcpy(&ulPacketSize, eBc66Trx.coap.GKPost.rxData+ _size+ 1+ 4, 4);
 
 							if(0!= strcmp(_version, cFwVersion))
 							{
 								DBG_Print("GKCOAP Fota version:%s.\r\n", cFwVersion);
-								pLwObj->rte.swMgt.swUpdate.state= FLASH_INIT_SwUpdateState;
+								pLwObj->rte.swMgt.swUpdate.state= ERASE_PARTITION_SwDownloadState;
 							}
 							else
 							{
-								pLwObj->rte.swMgt.swUpdate.state= COMPLETE_SwUpdateState;/*no update required*/
+								pLwObj->rte.swMgt.swUpdate.state= COMPLETE_SwDownloadState;/*no update required*/
 							}
 						}
 						else if((1== ucSendStatus)|| (1== ucResponseStatus))
 						{
-							DBG_Print("swMGT failed!");
+							DBG_Print("swMGT get info failed!");
 							if(3> ucCoapCreateRetry)
 							{
-								pLwObj->rte.swMgt.swUpdate.state= GET_INFO_SwUpdateState;
+								pLwObj->rte.swMgt.swUpdate.state= GET_INFO_SwDownloadState;
 								ucCoapCreateRetry++;
-								_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;
 							}
 							else
 							{
-								pLwObj->rte.swMgt.swUpdate.state= FAILED_SwUpdateState;
+								pLwObj->rte.swMgt.swUpdate.state= FAILED_SwDownloadState;
 							}
 						}
 					}
 					break;
-				case FLASH_INIT_SwUpdateState:
+				case ERASE_PARTITION_SwDownloadState:
+					{
+						TLV_t _tlv;
+						uint8_t _v[1];
+						uint8_t _rv[1];
+						_tlv.Tg= SYS_TLVTag;
+						_tlv.t= ERASE_PARTITION_SysTLVTag;
+						_tlv.v= _v;
+						_tlv.rv= _rv;
+						_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
+						SYS_TLVRequest(&_tlv);
+						pLwObj->rte.swMgt.swUpdate.state= (SUCCESS== _tlv.rv[0])?GET_PACKET_SwDownloadState: FAILED_SwDownloadState;
+						ulCurrPacket= 0;
+					}
 					break;
-				case FLASH_INIT_CHECK_SwUpdateState:
+				case GET_PACKET_SwDownloadState:
+					{
+						DBG_Print("Get_Packet_FotaState.\r\n");
+						if(ulCurrPacket< ulTotalPacket)
+						{
+							uint16_t _len= SWMGT_PopulateSwUpdatePacket(1, ulCurrPacket, cFwVersion, (uint8_t *)pucBuffer);
+							eBc66Trx.coap.GKPost.length= _len;
+							eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
+							eBc66Trx.coap.GKPost.rxLength= 0;
+							eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
+
+							if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+							{
+								ucSendStatus= 0xFF;/*pending*/
+								ucResponseStatus= 0xFF;/*pending*/
+								pLwObj->rte.swMgt.swUpdate.state= STORE_PACKET_SwDownloadState;
+							}
+						}
+						else
+						{
+							pLwObj->rte.swMgt.swUpdate.state= DOWNLOADED_SwDownloadState;
+						}
+					}
 					break;
-				case GET_PACKET_SwUpdateState:
+				case STORE_PACKET_SwDownloadState:
+					if((0== ucSendStatus)&& (0== ucResponseStatus))
+					{
+						uint32_t _offset= ulCurrPacket* ulPacketSize;
+						uint16_t _length= (uint16_t)ulPacketSize;
+						memmove(pucBuffer+ 6, pucBuffer, ulPacketSize);/*shift to make room for other param*/
+						memcpy(pucBuffer, &_offset, 4);
+						memcpy(pucBuffer+ 4, &_length, 2);
+
+						TLV_t _tlv;
+						uint8_t _rv[1];
+						_tlv.Tg= SYS_TLVTag;
+						_tlv.t= WRITE_FLASH_SysTLVTag;
+						_tlv.v= pucBuffer;
+						_tlv.rv= _rv;
+						SYS_TLVRequest(&_tlv);
+						if(SUCCESS== _tlv.rv[0])
+						{
+							pLwObj->rte.swMgt.swUpdate.state= GET_PACKET_SwDownloadState;
+							ulCurrPacket++;
+						}
+						else
+						{
+							pLwObj->rte.swMgt.swUpdate.state= FAILED_SwDownloadState;
+						}
+					}
+					else if((1== ucSendStatus)|| (1== ucResponseStatus))
+					{
+						DBG_Print("swMGT get packet failed!");
+						if(3> ucCoapCreateRetry)
+						{
+							pLwObj->rte.swMgt.swUpdate.state= GET_PACKET_SwDownloadState;
+							ucCoapCreateRetry++;
+						}
+						else
+						{
+							pLwObj->rte.swMgt.swUpdate.state= FAILED_SwDownloadState;
+						}
+					}
 					break;
-				case PROCESS_PACKET_SwUpdateState:
+				case DOWNLOADED_SwDownloadState:
 					break;
-				case FLASH_WRITE_SwUpdateState:
+				case BACKOFF_SwDownloadState:
 					break;
-				case FLASH_WRITE_CHECK_SwUpdateState:
+				case FAILED_SwDownloadState:
 					break;
-				case UPDATE_SwUpdateState:
-					break;
-				case BACKOFF_SwUpdateState:
-					break;
-				case FAILED_SwUpdateState:
-					break;
-				case COMPLETE_SwUpdateState:
+				case COMPLETE_SwDownloadState:
 					break;
 				default:
 					break;

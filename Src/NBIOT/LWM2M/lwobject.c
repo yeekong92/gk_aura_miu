@@ -72,7 +72,7 @@ void LWOBJ_Task(void)
 {
 	static int _index= 0;
 
-	if(true== SYS_IsAwake(NBIOT_LWM2M_TaskId))
+	//if(true== SYS_IsAwake(NBIOT_LWM2M_TaskId))
 	{
 		__IO time_t _currTime= SYS_GetTimestamp_s();
 		__IO uint64_t _currMask= OBJUTIL_Mask_Convert(_currTime);
@@ -110,7 +110,7 @@ void LWOBJ_Task(void)
 		}
 
 		SYS_Sleep(NBIOT_LWM2M_TaskId, _sleepTime*1000);
-		DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", _sleepTime);
+		//DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", _sleepTime);
 	}
 	_index++;
 	_index%= MAX_ObjName;
