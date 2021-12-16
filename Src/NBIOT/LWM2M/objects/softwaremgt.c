@@ -74,7 +74,7 @@ uint16_t SWMGT_PopulateSwUpdatePacket(uint8_t _type, uint32_t _currPacket, char 
 			_payloadBuf[_payloadLen++]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
 			break;
 
-		case 1:/*get data*/
+		case 1:/*get packet*/
 			_payloadBuf[_payloadLen++]= _type;/*request type: get data*/
 			_payloadBuf[_payloadLen++]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
 			memcpy(_payloadBuf+ _payloadLen, _version, strlen(_version));
@@ -366,7 +366,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					}
 					else if((1== ucSendStatus)|| (1== ucResponseStatus))
 					{
-						DBG_Print("swMGT get packet failed!");
+						DBG_Print("STORE_PACKET failed!");
 						if(3> ucCoapCreateRetry)
 						{
 							pLwObj->rte.swMgt.swUpdate.state= GET_PACKET_SwDownloadState;

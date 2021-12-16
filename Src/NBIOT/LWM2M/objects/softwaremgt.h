@@ -112,4 +112,19 @@ typedef struct
 	SWGT_SwUpdate_t swUpdate;
 }SWMGT_Rte_t;
 
+//typedef struct
+//{
+//	bool enabled;
+//	SWGT_SwDlState_t dlState;
+//	char uri[CFG_NBIOT_URI_LEN];
+//	char cIPAddr[CFG_NBIOT_IP_LEN];
+//	char firmwareVersion[CFG_FW_VERSION_LEN];
+//	uint16_t port;
+//	uint32_t totalPacket;
+//	uint32_t currPacket;
+//	uint32_t packetSize;
+//	uint16_t port;
+//	uint8_t retryCount;
+//}SWMGT_Rte_t;
+
 #endif /* NBIOT_LWM2M_OBJECTS_SOFTWAREMGT_H_ */
