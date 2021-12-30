@@ -282,48 +282,70 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 			break;
 
 		case GET_PULSE_PulserTLVTag:
+		{
+			_tlv->rv[_tlv->rl++]= _tlv->v[0];
+			switch(_tlv->v[0])
 			{
-				if((0== _tlv->l)|| (0== _tlv->v[0]))
-				{
-					float _reading= PULSER_ValueInLiter_Get();
-					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(_reading), 4);
-					_tlv->rl+= 4;
-				}
-				else
-				{
-					int32_t _counter= PULSER_Value_Get();
-					memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(_counter), 4);
-					_tlv->rl+= 4;
-				}
+				case 0:
+					{
+						float _reading= PULSER_ValueInLiter_Get();
+						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(_reading), 4);
+						_tlv->rl+= 4;
+					}
+					break;
+				case 1:
+					{
+						int32_t _counter= PULSER_Value_Get();
+						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(_counter), 4);
+						_tlv->rl+= 4;
+					}
+					break;
+				default:
+					_tlv->rv[0]= ERROR;
+					break;
 			}
-			break;
+		}
+		break;
 
 		case SET_PULSE_PulserTLVTag:
-			if(0== _tlv->v[0])
+		{
+			_tlv->rv[_tlv->rl++]= _tlv->v[0];
+			switch(_tlv->v[0])
 			{
-				float _reading;
-				memcpy((uint8_t *)&(_reading), &( _tlv->v[1]), 4);
-				PULSER_ValueInLiter_Set(_reading);
+				case 0:
+					{
+						float _reading;
+						memcpy((uint8_t *)&(_reading), &( _tlv->v[1]), 4);
+						PULSER_ValueInLiter_Set(_reading);
+					}
+					break;
+				case 1:
+					{
+						float _adjustment;
+						memcpy((uint8_t *)&(_adjustment), &( _tlv->v[1]), 4);
+						PULSER_ValueInLiter_Set(PULSER_ValueInLiter_Get()+ _adjustment);
+					}
+					break;
+				case 2:
+					{
+						int32_t _counter;
+						memcpy((uint8_t *)&(_counter), &( _tlv->v[1]), 4);
+						PULSER_Value_Set(_counter);
+					}
+					break;
+				case 3:
+					{
+						int32_t _adjustment;
+						memcpy((uint8_t *)&(_adjustment), &( _tlv->v[1]), 4);
+						PULSER_Value_Set(PULSER_Value_Get()+ _adjustment);
+					}
+					break;
+				default:
+					_tlv->rv[0]= ERROR;
+					break;
 			}
-			else if(1== _tlv->v[0])
-			{
-				float _adjustment;
-				memcpy((uint8_t *)&(_adjustment), &( _tlv->v[1]), 4);
-				PULSER_ValueInLiter_Set(PULSER_ValueInLiter_Get()+ _adjustment);
-			}
-			else if(2== _tlv->v[0])
-			{
-				int32_t _counter;
-				memcpy((uint8_t *)&(_counter), &( _tlv->v[1]), 4);
-				PULSER_Value_Set(_counter);
-			}
-			else if(3== _tlv->v[0])
-			{
-				int32_t _adjustment;
-				memcpy((uint8_t *)&(_adjustment), &( _tlv->v[1]), 4);
-				PULSER_Value_Set(PULSER_Value_Get()+ _adjustment);
-			}
-			break;
+		}
+		break;
 
 		default:
 			_tlv->rv[0]= ERROR;

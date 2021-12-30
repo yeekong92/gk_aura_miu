@@ -87,7 +87,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				config.nbiot.modemMode= (NBIOT_ModemMode_t)_tlv->v[0];
 				if(RF_SIGNALLING_ModemMode== config.nbiot.modemMode)
 				{
-					BC66LINK_TestMode(_tlv->v[1], (uint32_t)((uint32_t *)&_tlv->v[2]), _tlv->v[6]);
+					BC66LINK_TestMode(_tlv->v[1],  MAKELONG(_tlv->v[5], _tlv->v[4], _tlv->v[3], _tlv->v[2]), _tlv->v[6]);
 				}
 			}
 			break;
