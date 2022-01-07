@@ -7,7 +7,7 @@
 					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="alpha"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
-					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="1.7"/>
+					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="1.8"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
 				</macros>
 				<externalSettings/>
@@ -204,7 +204,7 @@
 					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="alpha"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
-					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="1.7"/>
+					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="1.8"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
 				</macros>
 				<externalSettings/>
