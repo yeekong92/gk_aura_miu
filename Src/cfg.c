@@ -19,8 +19,14 @@ Config_t config= {
 		.flash.configVersion= CFG_CONFIG_VERSION,
 		.flash.useDefaultConfig= false,
 		.flash.type= APP1_APP2_CFG_FlashType,
+
+#if PARTITION== 2
+		.flash.partition= PARTITION_2_FlashPartition,
+		.flash.partitionStartAddress= CFG_PARTITION_2_ADDR,
+#else
 		.flash.partition= PARTITION_1_FlashPartition,
 		.flash.partitionStartAddress= CFG_PARTITION_1_ADDR,
+#endif
 		.flash.partitionLength= CFG_PARTITION_SIZE,
 		.flash.partitionChecksum= 0x00000000,
 		.flash.failsafeWordA= FAILSAVE_CFG_WORD_A,
@@ -834,8 +840,12 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	/*below are parameters that to be loaded not from EEPROM*/
 	_cfg->flash.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
-	_cfg->system.fwVersion[strlen(CFG_DEVICE_FIRMWARE_VERSION)]= '\0';
-	_cfg->system.hwVersion[strlen(CFG_DEVICE_HARDWARE_VERSION)]= '\0';
+	uint16_t _len= strlen(CFG_DEVICE_FIRMWARE_VERSION);
+	memcpy(_cfg->system.fwVersion, CFG_DEVICE_FIRMWARE_VERSION, _len);
+	_cfg->system.fwVersion[_len]= '\0';
+	_len= strlen(CFG_DEVICE_HARDWARE_VERSION);
+	memcpy(_cfg->system.hwVersion, CFG_DEVICE_HARDWARE_VERSION, _len);
+	_cfg->system.hwVersion[_len]= '\0';
 
 #if PARTITION== 2
 	_cfg->flash.partition= PARTITION_2_FlashPartition;

@@ -22,6 +22,22 @@
 
 SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 
+static inline void SYS_JumpToMain(uint32_t programStartAddress)
+{
+	typedef void(*pMainApp)(void);
+	pMainApp mainApplication;
+	uint32_t mainAppAddr =  (uint32_t)programStartAddress;
+	uint32_t mainAppStack = (uint32_t)*((uint32_t*)mainAppAddr);
+	mainApplication = (pMainApp)*(uint32_t*)(mainAppAddr + 4); // Corrected!!!
+
+	__disable_irq();
+	__set_MSP(mainAppStack);
+	SCB->VTOR = mainAppAddr;
+	__enable_irq();
+
+	mainApplication();
+}
+
 static inline void SYS_JumpToProgram(uint32_t programStartAddress, uint32_t programLength, uint32_t programChecksum)
 {
 	__IO uint32_t _calculatedChecksum;
@@ -42,19 +58,7 @@ static inline void SYS_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	    /*jump if the CRC is valid*/
 	    if(_calculatedChecksum== programChecksum)
 	    {
-
-			typedef void(*pMainApp)(void);
-			pMainApp mainApplication;
-			uint32_t mainAppAddr =  (uint32_t)programStartAddress;
-			uint32_t mainAppStack = (uint32_t)*((uint32_t*)mainAppAddr);
-			mainApplication = (pMainApp)*(uint32_t*)(mainAppAddr + 4); // Corrected!!!
-
-			__disable_irq();
-			__set_MSP(mainAppStack);
-			SCB->VTOR = mainAppAddr;
-			__enable_irq();
-
-			mainApplication();
+	    	SYS_JumpToMain(programStartAddress);
 	    }
 	}
 }
@@ -223,7 +227,16 @@ __STATIC_INLINE void SYS_PreReset(uint32_t _PC)
 void SYS_Reset(uint32_t _PC)
 {
 	SYS_PreReset(_PC);
-	NVIC_SystemReset();
+	SYS_SystemReset();//NVIC_SystemReset();
+}
+
+void SYS_SystemReset(void)
+{
+#if PARTITION== 2
+		SYS_JumpToMain(CFG_PARTITION_2_ADDR);
+#else
+		SYS_JumpToMain(CFG_PARTITION_1_ADDR);
+#endif
 }
 
 void SYS_FailureHandler(void)
@@ -244,7 +257,7 @@ void SYS_FailureHandler_MidCritical(uint32_t _stack[])
 
 void SYS_FailureHandler_HyperCritical(uint32_t _stack[])
 {
-	NVIC_SystemReset();
+	SYS_SystemReset();//NVIC_SystemReset();
 }
 
 void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second)
@@ -320,7 +333,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 		case HARD_REBOOT_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= USER_Reset;
-			NVIC_SystemReset();
+			SYS_SystemReset();//NVIC_SystemReset();
 			break;
 		case SOFT_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
@@ -328,14 +341,14 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			CFG_Store(&config);
 			SYS_PreReset(NULL);
 			IOCTRL_MainPower_Enable(false);
-			NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
+			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case HARD_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
 			SYS_PreReset(NULL);
 			IOCTRL_MainPower_Enable(false);
-			NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
+			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case PVD_BOR_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
