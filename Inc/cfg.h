@@ -264,11 +264,11 @@ typedef struct __attribute__((aligned(8)))
 		bool enableBootstrap;
 		char serverIP[150];/*max 150 bytes*/
 		uint16_t serverPort;
-		uint8_t endpointName[150];/*max 150 bytes*/
+		char endpointName[150];/*max 150 bytes*/
 		uint16_t lifetime;
 		BC66LINK_LWM2M_Security_Mode_t securityMode;
-		uint8_t pskId[150];/*max 150 bytes*/
-		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
+		char pskId[150];/*max 150 bytes*/
+		char psk[256];/*max 256 bytes, must be even and hex string*/
 		LWOBJ_Obj_t lwObj[MAX_ObjName];
 
 		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/

@@ -35,7 +35,7 @@ time_t tTimestamp;
 
 void SWMGT_Link_HardReset(void)
 {
-	BC66LINK_Reset();
+	BC66LINK_ResetModem();
 }
 
 void SWMGT_Response(void *_param)

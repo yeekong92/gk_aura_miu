@@ -629,6 +629,7 @@ bool BC66LINK_TransmissionIsReady(void);
 bool BC66LINK_LWM2MIsRegistered(void);
 bool BC66LINK_IsInBackOff(void);
 void BC66LINK_SaveContext(void);
+void BC66LINK_ResetModem(void);
 void BC66LINK_Reset(void);
 void BC66LINK_CancelTransaction(void);
 void BC66LINK_TestMode(bool _enable, uint32_t _channel, uint8_t _dbm);

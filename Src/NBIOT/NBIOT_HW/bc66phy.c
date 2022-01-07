@@ -140,6 +140,14 @@ void BC66PHY_PowerUp(void)
 	BC66PHY_PowerSignalPin(0);
 }
 
+void BC66PHY_PowerDown(void)
+{
+	BC66PHY_PowerState(BC66PHY_POWER_SLEEP);
+	BC66PHY_PowerSignalPin(1);
+	BC66PHY_ResetPin(1);
+	SYS_Delay(20);
+}
+
 void BC66PHY_Power_EnterPSM(void)
 {
 	BC66PHY_PowerState(BC66PHY_POWER_SLEEP);

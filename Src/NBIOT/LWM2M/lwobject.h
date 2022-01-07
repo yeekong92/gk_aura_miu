@@ -66,9 +66,9 @@ typedef struct
 	bool observe;
 	bool notify;
 	bool written;
-	LWOBJ_ValueType_t value;
-	uint16_t valueLen;
 	uint16_t valueMaxLen;
+	uint16_t valueLen;
+	LWOBJ_ValueType_t value;
 }LWOBJ_Resource_t;
 
 typedef enum

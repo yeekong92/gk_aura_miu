@@ -647,3 +647,29 @@ uint32_t UTILI_secondsSinceMidnight(void)
 
 	return (uint32_t) difftime(mktime(&_midnight), _now);
 }
+
+uint16_t UTILI_Array_Copy(uint8_t *_dest, uint8_t *_source, uint16_t _len)
+{
+	memcpy(_dest, _source, _len);
+	return _len;
+}
+
+uint16_t UTILI_Array_CopyString(uint8_t *_dest, char *_source)
+{
+	return UTILI_Array_Copy(_dest, (uint8_t *)_source, strlen(_source));
+}
+
+uint16_t UTILI_Array_Copy16(uint8_t *_dest, uint16_t _source)
+{
+	return UTILI_Array_Copy(_dest, &_source, 2);
+}
+
+uint16_t UTILI_Array_Copy32(uint8_t *_dest, uint32_t _source)
+{
+	return UTILI_Array_Copy(_dest, &_source, 4);
+}
+
+uint16_t UTILI_Array_Copy64(uint8_t *_dest, uint32_t _source)
+{
+	return UTILI_Array_Copy(_dest, &_source, 8);
+}

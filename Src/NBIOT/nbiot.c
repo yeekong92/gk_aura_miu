@@ -62,7 +62,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 
 		case RESET_MODEM_NbiotTLVTag:
 			{
-				BC66LINK_Reset();
+				BC66LINK_ResetModem();
 			}
 			break;
 
@@ -89,7 +89,62 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				{
 					BC66LINK_TestMode(_tlv->v[1],  MAKELONG(_tlv->v[5], _tlv->v[4], _tlv->v[3], _tlv->v[2]), _tlv->v[6]);
 				}
+				BC66LINK_Reset();/*compulsory reset*/
 			}
+			break;
+
+		case GET_LWM2M_CONFIG_NbiotTLVTag:
+			{
+				LWOBJ_Obj_t *_obj;
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						_tlv->rv[_tlv->rl++]= config.nbiot.lwm2m.enabled;
+						_tlv->rv[_tlv->rl++]= config.nbiot.lwm2m.enableBootstrap;
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.serverIP);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.serverPort);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.endpointName);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.lifetime);
+						_tlv->rv[_tlv->rl++]= config.nbiot.lwm2m.securityMode;
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.pskId);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.psk);
+						break;
+					case 1:
+						_obj= &config.nbiot.lwm2m.lwObj[_tlv->v[1]];
+						_tlv->rv[_tlv->rl++]= _obj->type;
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->id);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, _obj->version);
+						_tlv->rl+= _obj->instance;
+						_tlv->rl+= _obj->resourceCount;
+						for(int i= 0; i<= _obj->resourceCount; i++)
+						{
+							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->resource[i].attr.id);
+							_tlv->rl+= _obj->resource[i].attr.operation;
+							_tlv->rl+= _obj->resource[i].attr.type;
+							_tlv->rl+= _obj->resource[i].observe;
+							_tlv->rl+= _obj->resource[i].notify;
+							_tlv->rl+= _obj->resource[i].written;
+							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->resource[i].valueLen);
+							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->resource[i].valueMaxLen);
+							if(STRING_ResourceType== _obj->resource[i].attr.type)
+							{
+								_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, _obj->resource[i].value.string);
+							}
+							else
+							{
+								_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, _obj->resource[i].value.opaque, sizeof(LWOBJ_ValueType_t));
+							}
+						}
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+			}
+			break;
+
+		case SET_LWM2M_CONFIG_NbiotTLVTag:
 			break;
 
 		case SET_MODEM_OPR_PARAMS_NbiotTLVTag:

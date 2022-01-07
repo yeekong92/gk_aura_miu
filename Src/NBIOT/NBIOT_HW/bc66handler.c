@@ -326,9 +326,11 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_request.resourceId= atoi(strtok(NULL, ","));
 					_request.valueType= atoi(strtok(NULL, ","));
 					_request.len= atoi(strtok(NULL, ","));
-					_hexString= strtok(NULL, ",");
-					_request.value= (uint8_t *)_hexString;/*can use back same buffer because the final size is reduced by have*/
-					UTILI_HexStringToBytes(_request.value, _hexString, _request.len);/*return hex bytes regardless valueType.*/
+					_request.value= strtok(NULL, ",");
+					if(2== _request.valueType)/*if value type is opaque, convert hexstring to bytes*/
+					{
+						UTILI_HexStringToBytes(_request.value, _request.value, _request.len);/*can use back same buffer because the final size is reduced by have*/
+					}
 
 					if(NULL!= _sBC66Link->lwm2mCallback.WriteRequest)
 					{

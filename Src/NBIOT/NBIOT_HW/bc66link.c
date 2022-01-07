@@ -306,9 +306,23 @@ void BC66LINK_SaveContext(void)
 
 }
 
-void BC66LINK_Reset(void)
+void BC66LINK_ResetModem(void)
 {
 	BC66PHY_Reset();
+}
+
+void BC66LINK_Reset(void)
+{
+	/*Unintended reset occur*/
+	while(true== BC66PHY_IsTxInProgress())
+	{
+
+	}
+	BC66LINK_CancelTransaction();
+	BC66LINK_SaveContext();/*save previous tx/rx time*/
+	sBC66Link.state= BC66LINK_STATE_RESET;
+	BC66PHY_ResetJob();
+	BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 }
 
 void BC66LINK_CancelTransaction(void)
@@ -358,20 +372,29 @@ void BC66LINK_Task(void)
 		case BC66LINK_STATE_RESET:
 			BC66LINK_StatusInit();
 			BC66PHY_PrepareRx();//receive interrupt
-			BC66PHY_PowerUp();
-			BC66PHY_Power_EnterPSM();/*turn of dc-dc converter*/
-			BC66PHY_Reset();
-			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
-			if(FW_UPDATE_ModemMode== config.nbiot.modemMode)
+			if(EMULATION_ModemMode== config.nbiot.modemMode)
 			{
-				BC66PHY_SetRxTxPinOD(true, true);
-				DBG_Print("#stat:nb__: FWU mode >\r\n");
-				sBC66Link.state= BC66LINK_STATE_FWU;
+				BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 0);/*force power down*/
+				sBC66Link.state= BC66LINK_STATE_CHECK_ECHO;
 			}
-			else if(APPLICATION_ModemMode== config.nbiot.modemMode)
+			else
 			{
-				sBC66Link.state= BC66LINK_STATE_WAIT_RESET;
-				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				BC66PHY_PowerUp();
+				BC66PHY_Power_EnterPSM();/*turn of dc-dc converter*/
+				BC66PHY_Reset();
+				sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
+
+				if(FW_UPDATE_ModemMode== config.nbiot.modemMode)
+				{
+					BC66PHY_SetRxTxPinOD(true, true);
+					DBG_Print("#stat:nb__: FWU mode >\r\n");
+					sBC66Link.state= BC66LINK_STATE_FWU;
+				}
+				else if(APPLICATION_ModemMode== config.nbiot.modemMode)
+				{
+					sBC66Link.state= BC66LINK_STATE_WAIT_RESET;
+					BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				}
 			}
 			break;
 

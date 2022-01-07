@@ -14,7 +14,8 @@ typedef enum
 {
 	APPLICATION_ModemMode= 0,/*normal application mode*/
 	FW_UPDATE_ModemMode,/*when modem need to do firmware mode*/
-	RF_SIGNALLING_ModemMode, /*RF singnalling compliancy test*/
+	RF_SIGNALLING_ModemMode, /*RF signalling compliancy test*/
+	EMULATION_ModemMode, /*LPUART connect to PC emulator*/
 }NBIOT_ModemMode_t;
 
 typedef enum
@@ -27,6 +28,8 @@ typedef enum
 	RESET_MODEM_NbiotTLVTag,
 	SET_MODEM_MODE_NbiotTLVTag,
 	SET_MODEM_OPR_PARAMS_NbiotTLVTag,
+	GET_LWM2M_CONFIG_NbiotTLVTag,
+	SET_LWM2M_CONFIG_NbiotTLVTag,
 	MAX_NbiotTLVTag,
 }NBIOT_NbiotTLVTag_t;
 
