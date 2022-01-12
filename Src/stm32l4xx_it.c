@@ -6,8 +6,12 @@
 /*           Cortex-M4 Processor Interruption and Exception Handlers          */
 /******************************************************************************/
 
-void SYS_FailureHandler_Critical(uint32_t _stack[]);
-
+void SYS_FailureHandler_Critical();
+#define SYS_FailureHandler_Critical_ASM()		\
+   __asm volatile(								\
+			"MRS r0, MSP       \n"				\
+			"B SYS_FailureHandler_Critical\n"	\
+		 	 	 	 	 	 	 	 	 	 	)
 
 typedef struct __attribute__((packed)) ContextStateFrame {
   uint32_t r0;
@@ -20,26 +24,26 @@ typedef struct __attribute__((packed)) ContextStateFrame {
   uint32_t xpsr;
 } sContextStateFrame;
 
-#define HALT_IF_DEBUGGING()                              \
+#define IT_HaltIfDebugging_ASM()                         \
   do {                                                   \
     if ((*(volatile uint32_t *)0xE000EDF0) & (1 << 0)) { \
       __asm("bkpt 1");                                   \
     }                                                    \
   } while (0)
 
-#define HARDFAULT_HANDLING_ASM(_x)               \
+#define IT_FailureHandler_ASM(_x)                \
   __asm volatile(                                \
       "tst lr, #4 \n"                            \
       "ite eq \n"                                \
       "mrseq r0, msp \n"                         \
       "mrsne r0, psp \n"                         \
-      "b my_fault_handler_c \n"                  \
+      "b IT_FailureHandler \n"                   \
                                                  )
 
-
 __attribute__((optimize("O0")))
-void my_fault_handler_c(sContextStateFrame *frame) {
-  //HALT_IF_DEBUGGING();
+void IT_FailureHandler(sContextStateFrame *frame) {
+	config.failsafe.rtePC= frame->return_address;
+  //IT_HaltIfDebugging_ASM();
 
   // Logic for dealing with the exception. Typically:
   //  - log the fault which occurred for postmortem analysis
@@ -63,8 +67,8 @@ void my_fault_handler_c(sContextStateFrame *frame) {
   if (faulted_from_exception || non_usage_fault_occurred) {
     // For any fault within an ISR or non-usage faults let's reboot the system
     volatile uint32_t *aircr = (volatile uint32_t *)0xE000ED0C;
-    *aircr = (0x05FA << 16) | 0x1 << 2;
-    while (1) { } // should be unreachable
+    //blocked by muhd *aircr = (0x05FA << 16) | 0x1 << 2;
+    //blocked by muhd while (1) { } // should be unreachable
   }
 
   // If it's just a usage fault, let's "recover"
@@ -82,82 +86,57 @@ void my_fault_handler_c(sContextStateFrame *frame) {
 
 void NMI_Handler(void)/*This function handles Non maskable interrupt.*/
 {
-//	config.failsafe.rteResetFlags|= NMI_Reset;
-//   __asm(
-//			"MRS r0, MSP       \n"
-//			"B SYS_FailureHandler_Critical\n"
-//		 );
+	config.failsafe.rteResetFlags|= NMI_Reset;
+	//IT_FailureHandler_ASM();
 }
 
 
 void HardFault_Handler(void)/*This function handles Hard fault interrupt.*/
 {
 	config.failsafe.rteResetFlags|= HARDFAULT_Reset;
-	HARDFAULT_HANDLING_ASM();
-   __asm(
-			"MRS r0, MSP       \n"
-			"B SYS_FailureHandler_Critical\n"
-		 );
+	IT_FailureHandler_ASM();
 }
 
 
 void MemManage_Handler(void)/*This function handles Memory management fault.*/
 {
-//	config.failsafe.rteResetFlags|= MEMANAGE_Reset;
-//   __asm(
-//			"MRS r0, MSP       \n"
-//			"B SYS_FailureHandler_Critical\n"
-//		 );
+	config.failsafe.rteResetFlags|= MEMANAGE_Reset;
+	//IT_FailureHandler_ASM();
 }
 
 
 void BusFault_Handler(void)/*brief This function handles Prefetch fault, memory access fault.*/
 {
-//	config.failsafe.rteResetFlags|= BUSFAULT_Reset;
-//   __asm(
-//			"MRS r0, MSP       \n"
-//			"B SYS_FailureHandler_Critical\n"
-//		 );
+	config.failsafe.rteResetFlags|= BUSFAULT_Reset;
+	//IT_FailureHandler_ASM();
 }
 
 
 void UsageFault_Handler(void)/*brief This function handles Undefined instruction or illegal state.*/
 {
-//	config.failsafe.rteResetFlags|= USAGEFAULT_Reset;
-//   __asm(
-//			"MRS r0, MSP       \n"
-//			"B SYS_FailureHandler_Critical\n"
-//		 );
+	config.failsafe.rteResetFlags|= USAGEFAULT_Reset;
+	//IT_FailureHandler_ASM();
 }
 
 
 void SVC_Handler(void)/*This function handles System service call via SWI instruction.*/
 {
-//	config.failsafe.rteResetFlags|= SVC_HANDLER_Reset;
-//   __asm(
-//			"MRS r0, MSP       \n"
-//			"B SYS_FailureHandler_Critical\n"
-//		 );
+	config.failsafe.rteResetFlags|= SVC_HANDLER_Reset;
+	//IT_FailureHandler_ASM();
 }
 
 
 void DebugMon_Handler(void)/*This function handles Debug monitor.*/
 {
-//	config.failsafe.rteResetFlags|= DEBUG_MON_Reset;
-//   __asm(
-//			"MRS r0, MSP       \n"
-//			"B SYS_FailureHandler_Critical\n"
-//		 );
+	config.failsafe.rteResetFlags|= DEBUG_MON_Reset;
+	//IT_FailureHandler_ASM();
 }
 
 
 void PendSV_Handler(void)/*This function handles Pendable request for system service.*/
 {
 //	config.failsafe.rteResetFlags|= PENDSV_Reset;
-//   __asm(
-//			"MRS r0, MSP       \n"
-//			"B SYS_FailureHandler_Critical\n"
-//		 );
+//	IT_FailureHandler_ASM();
 	/* PendSV is used to trigger the start of context switching in RTOS.
 	 * Normally, Systick would schedule context switching, but context switching should not start before serving all the interrupt.
 	 * Thus PendSV is used to signal start of context switching.
@@ -169,18 +148,33 @@ void PVD_PVM_IRQHandler(void)/*This function handles PVD/PVM interrupt request.*
 	if(LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_16)!= RESET) /*PVD latched on exti line 16*/
 	{
 		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_16);
-	   __asm(
-				"MRS r0, MSP       \n"
-				"B SYS_FailureHandler_Critical\n"
-			 );
+		config.failsafe.rteResetFlags|= PVD_PVM_Reset;
+		IT_FailureHandler_ASM();
 	}
 }
 
+extern uint32_t FAILSAFE_ulSWDGCounter;
+extern uint64_t SYSCLK_rteSysTick;
 void SysTick_Handler(void)/*This function handles System tick timer.*/
 {
-	HAL_IncTick();
-	HAL_SYSTICK_IRQHandler();
+	/*
+	 * IMPORTANT !!
+	 * don't simply this handler.
+	 * to use, IT_FailureHandler_ASM we CANNOT have other function call
+	 * inside this handler (or use inline function)!!
+	 *
+	 * */
+	SYSCLK_rteSysTick++;
+
+	if(config.failsafe.SWDGTimeout_ms!= (++(FAILSAFE_ulSWDGCounter)))
+	{
+		return;
+	}
+	FAILSAFE_ulSWDGCounter= 0;
+	config.failsafe.rteResetFlags|= SWDG_Reset;
+	IT_FailureHandler_ASM();
 }
+
 
 void WWDG_IRQHandler(void)/*This function handles Window watchdog interrupt.*/
 {

@@ -8,16 +8,16 @@
 #include "common.h"
 #include "failsafe.h"
 
-uint32_t ulSWDGCounter= 0;
+uint32_t FAILSAFE_ulSWDGCounter= 0;
 
-void HAL_SYSTICK_Callback(void) /*we use systick to detect software hang*/
+bool FAILSAFE_SWDGTimeout(void) /*we use systick to detect software hang*/
 {
-	if(config.failsafe.SWDGTimeout_ms== (++(ulSWDGCounter)))
+	if(config.failsafe.SWDGTimeout_ms== (++(FAILSAFE_ulSWDGCounter)))
 	{
-		config.failsafe.rteResetFlags|= SWDG_Reset;
-		CFG_Store(&config);
-		SYS_Reset(NULL);
+		FAILSAFE_SWDG_Clear();
+		return true;
 	}
+	return false;
 }
 
 void FAILSAFE_CFG_Check(void)
@@ -25,7 +25,7 @@ void FAILSAFE_CFG_Check(void)
 	if((config.flash.failsafeWordA!= FAILSAVE_CFG_WORD_A)|| (config.failsafe.failsafeWordB!= FAILSAVE_CFG_WORD_B))
 	{
 		config.failsafe.rteResetFlags|= FS_CORR_CFG_Reset;
-		SYS_Reset(NULL);
+		SYS_Reset();
 	}
 }
 
@@ -41,7 +41,7 @@ void FAILSAFE_SWDG_Init(void)
 
 void FAILSAFE_SWDG_Clear(void)
 {
-	ulSWDGCounter= 0;
+	FAILSAFE_ulSWDGCounter= 0;
 }
 
 void FAILSAFE_IWDG_Init(void)
@@ -205,7 +205,7 @@ void FAILSAFE_Reset_Log(void)
 	uint32_t _flags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
 	uint32_t _timestamp= LL_RTC_BAK_GetRegister(RTC, FS_RST_TIMESTAMP_BKPReg);
 
-	for(int i= 0; i< sizeof(uint32_t); i++)
+	for(int i= 0; i< 32; i++)
 	{
 		uint32_t _flag= (_flags& (0b1<< i));
 		if(0!= _flag)
@@ -214,6 +214,10 @@ void FAILSAFE_Reset_Log(void)
 			config.failsafe.resetLog[config.failsafe.rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].flag= _flag;
 			config.failsafe.resetLog[config.failsafe.rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].timestamp= _timestamp;
 			config.failsafe.rteResetLogCounter++;
+			if(FAILSAVE_CFG_RESET_LOG_COUNT== config.failsafe.rteResetLogCounter)
+			{
+				break;
+			}
 		}
 	}
 
@@ -230,6 +234,7 @@ void FAILSAFE_Reset_Log(void)
 	if(0!= (SHUTDOWN_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");}
 	if(0!= (FWU_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
 	if(0!= (FS_CORR_CFG_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FS_CORR_CFG\r\n");}
+	if(0!= (PVD_PVM_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: PVD_PVM\r\n");}
 
 	/*reset*/
 	config.failsafe.rteResetFlags= 0;

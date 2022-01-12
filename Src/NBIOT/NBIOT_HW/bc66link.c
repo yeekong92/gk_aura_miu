@@ -525,9 +525,10 @@ void BC66LINK_Task(void)
 		case BC66LINK_STATE_SET_APN:
 			sprintf((char *)pucTxBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.nbiot.apn);/*set APN*/
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			sBC66Link.state= BC66LINK_STATE_SET_BAND_LIST;
+			sBC66Link.state= BC66LINK_STATE_SOFT_RESET;//BC66LINK_STATE_SET_BAND_LIST;
 			break;
 
+			/*replaced by AT_QBAND after cfun=1. untested. instructed by LW*/
 		case BC66LINK_STATE_SET_BAND_LIST:
 			BC66PHY_TxRxJob("AT+QBANDSL=1,3,8,5,20\r\n", 1, rx_OK, 5, 2);/*Set B8,B5 and B20 as the preferred bands to be searched.*/
 			//BC66PHY_TxRxJob("AT+QBANDSL=1,1,8\r\n", 1, rx_OK, 5, 2);/*Set B8bas the preferred band to be searched.*/
@@ -648,8 +649,16 @@ void BC66LINK_Task(void)
 			else
 			{
 				BC66PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay*///for CFUN to power up
-				sBC66Link.state= BC66LINK_STATE_CHECK_SIM_READY;
+				sBC66Link.state= BC66LINK_STATE_SET_BAND;
 			}
+			break;
+
+		case BC66LINK_STATE_SET_BAND:
+			//BC66PHY_TxRxJob("AT+QBAND=1,3\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QBAND=5,5,8,18,19,20\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QBAND=6,3,5,8,18,19,20\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QBAND=6,8,3,5,18,19,20\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.state= BC66LINK_STATE_CHECK_SIM_READY;
 			break;
 
 		case BC66LINK_STATE_CHECK_SIM_READY:

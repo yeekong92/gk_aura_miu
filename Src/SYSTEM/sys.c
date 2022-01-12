@@ -216,17 +216,17 @@ ErrorStatus SYS_SaveContext_Minimal(void)
 
 }
 
-__STATIC_INLINE void SYS_PreReset(uint32_t _PC)
+__STATIC_INLINE void SYS_PreReset(void)
 {
-	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, _PC);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, config.failsafe.rtePC);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, config.failsafe.rteResetFlags);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
 	LL_RTC_BAK_SetRegister(RTC, PULSER_CNT_BKPReg, PULSER_Value_Get());
 }
 
-void SYS_Reset(uint32_t _PC)
+void SYS_Reset(void)
 {
-	SYS_PreReset(_PC);
+	SYS_PreReset();
 	SYS_SystemReset();//NVIC_SystemReset();
 }
 
@@ -244,18 +244,18 @@ void SYS_FailureHandler(void)
 
 }
 
-void SYS_FailureHandler_Critical(uint32_t _stack[])
+void SYS_FailureHandler_Critical(void)
 {
 	CFG_Store(&config);
-	SYS_Reset(_stack[6]);/*pc at location 6*/
+	SYS_Reset();
 }
 
-void SYS_FailureHandler_MidCritical(uint32_t _stack[])
+void SYS_FailureHandler_MidCritical(void)
 {
-	SYS_Reset(_stack[6]);/*pc at location 6*/
+	SYS_Reset();
 }
 
-void SYS_FailureHandler_HyperCritical(uint32_t _stack[])
+void SYS_FailureHandler_HyperCritical(void)
 {
 	SYS_SystemReset();//NVIC_SystemReset();
 }
@@ -328,7 +328,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= USER_Reset;
 			CFG_Store(&config);
-			SYS_Reset(NULL);
+			SYS_Reset();
 			break;
 		case HARD_REBOOT_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
@@ -339,14 +339,14 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
 			CFG_Store(&config);
-			SYS_PreReset(NULL);
+			SYS_PreReset();
 			IOCTRL_MainPower_Enable(false);
 			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case HARD_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
-			SYS_PreReset(NULL);
+			SYS_PreReset();
 			IOCTRL_MainPower_Enable(false);
 			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
@@ -358,7 +358,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= FWU_Reset;
 			CFG_Store(&config);
-			SYS_PreReset(NULL);
+			SYS_PreReset();
 			SYS_JumpToProgram(config.flash.partitionStartAddress, config.flash.partitionLength, config.flash.partitionChecksum);
 			break;
 		case DIV0_SysRequest:

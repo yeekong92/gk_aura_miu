@@ -10,7 +10,7 @@
 
 void (*SYSCLK_InitWakeupClock)(void)= NULL;
 
-uint64_t rteSysTick= 0;
+uint64_t SYSCLK_rteSysTick= 0;
 
 void SYSCLK_WaitPLL(void)
 {
@@ -156,34 +156,34 @@ void SYSCLK_InitSystemClock(uint32_t _frequency)
 
 void HAL_IncTick(void) /*overwrite __weak funct*/
 {
-	/*config.system.*/rteSysTick++;
+	/*config.system.*/SYSCLK_rteSysTick++;
 }
 
 uint32_t HAL_GetTick(void) /*overwrite __weak funct*/
 {
-	return (uint32_t)/*config.system.*/rteSysTick;
+	return (uint32_t)/*config.system.*/SYSCLK_rteSysTick;
 }
 
 uint32_t SYSCLK_GetTick_ms(void)
 {
 	return
-			(uint32_t)/*config.system.*/rteSysTick;
+			(uint32_t)/*config.system.*/SYSCLK_rteSysTick;
 			//RTC_GetTick_ms();
 }
 
 uint64_t SYSCLK_GetTimestamp_ms(void)
 {
-	return rteSysTick;
+	return SYSCLK_rteSysTick;
 }
 
 uint32_t SYSCLK_GetTimestamp_s(void)
 {
-	return (uint32_t)(/*config.system.*/rteSysTick/ 1000);
+	return (uint32_t)(/*config.system.*/SYSCLK_rteSysTick/ 1000);
 }
 
 void SYSCLK_SyncTick(void)
 {
-	/*config.system.*/rteSysTick= RTC_GetTick_ms();
+	/*config.system.*/SYSCLK_rteSysTick= RTC_GetTick_ms();
 }
 
 

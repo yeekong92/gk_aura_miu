@@ -21,7 +21,7 @@
 #include "gkcoap.h"
 #include "failsafe.h"
 
-#define CFG_CONFIG_VERSION 				0x0006 /*Please increment this when modifying config*/
+#define CFG_CONFIG_VERSION 				0x0007 /*Please increment this when modifying config*/
 
 #define CFG_MCU_FLASH_SIZE				0x40000//(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_PARTITION_CONFIG_SIZE		(6* FLASH_PAGE_SIZE)//(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
@@ -396,6 +396,7 @@ typedef struct __attribute__((aligned(8)))
 
 	FAILSAVE_ResetInfo_t resetLog[FAILSAVE_CFG_RESET_LOG_COUNT];
 	uint16_t rteResetLogCounter;
+	uint32_t rtePC;
 	uint32_t rteResetFlags;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/

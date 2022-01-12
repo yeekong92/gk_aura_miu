@@ -491,11 +491,12 @@ Config_t config= {
 		.failsafe.WWDGPrescaler= LL_WWDG_PRESCALER_8,
 		.failsafe.WWDGWindow= 0x7E,
 		.failsafe.PVDEnable= true,
-		.failsafe.PVDLevel= PWR_PVDLEVEL_4,
-		.failsafe.BORLevel= OB_BOR_LEVEL_2,
+		.failsafe.PVDLevel= PWR_PVDLEVEL_1,
+		.failsafe.BORLevel= OB_BOR_LEVEL_1,
 		.failsafe.periodicStoreInterval_s= 3600,
 		.failsafe.resetLog= {0},
 		.failsafe.rteResetLogCounter= 0,
+		.failsafe.rtePC= 0,
 		.failsafe.rteResetFlags= 0,
 };
 
@@ -856,7 +857,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 #endif
 
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
-	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
+	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(15)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
 	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
 
 	_cfg->nbiot.gkcoap.enabled= false;
@@ -869,7 +870,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //	_cfg->nbiot.lwm2m.lifetime= 60;
 //	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_PSK; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 
-	memcpy(_cfg->nbiot.lwm2m.serverIP, "demo.gkmetering.com\0", strlen("demo.gkmetering.com")+ 1);
+	memcpy(_cfg->nbiot.lwm2m.serverIP, "223.25.247.73\0", strlen("gktest.ddns.net")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "leshan.eclipseprojects.io\0", strlen("leshan.eclipseprojects.io")+ 1);
 	memcpy(_cfg->nbiot.lwm2m.endpointName, "mub_urn:imei:867997030045602\0", strlen("mub_urn:imei:867997030045602")+ 1);
 	_cfg->nbiot.lwm2m.enabled= true;
