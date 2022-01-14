@@ -40,7 +40,7 @@ int main(void)
 	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 
  	/*for debug*/
-	//config.system.rteDisableSleep= true;
+	config.system.rteDisableSleep= true;
 	IOCTRL_MainPower_Enable(true);
  	/*end for debug*/
 
@@ -83,10 +83,6 @@ int main(void)
 		DIAG_Task();
 		FAILSAFE_Task();
 		SYS_Task();
-		if(DIGISENSOR_PBMag_IsActive())
-		{
-			SYS_FailureHandler_Critical();
-		}
 	}
 }
 
