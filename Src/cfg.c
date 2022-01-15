@@ -871,13 +871,13 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_PSK; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 
 	memcpy(_cfg->nbiot.lwm2m.serverIP, "223.25.247.73\0", strlen("223.25.247.73")+ 1);
-	//memcpy(_cfg->nbiot.lwm2m.serverIP, "110.79.132.202\0", strlen("110.79.132.202")+ 1);
+	//memcpy(_cfg->nbiot.lwm2m.serverIP, "113.210.22.117\0", strlen("113.210.22.117")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "leshan.eclipseprojects.io\0", strlen("leshan.eclipseprojects.io")+ 1);
 	memcpy(_cfg->nbiot.lwm2m.endpointName, "mub_urn:imei:867997030045602\0", strlen("mub_urn:imei:867997030045602")+ 1);
 	_cfg->nbiot.lwm2m.enabled= true;
 	_cfg->nbiot.lwm2m.enableBootstrap= false;
-	_cfg->nbiot.lwm2m.serverPort= 36001;//36001;/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
-	_cfg->nbiot.lwm2m.lifetime= 20;//3600;
+	_cfg->nbiot.lwm2m.serverPort= 36002;//36001;/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
+	_cfg->nbiot.lwm2m.lifetime= 120;//3600;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 
 	/*config to help stranger on quectel forum*/

@@ -93,7 +93,10 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
-		case GET_LWM2M_CONFIG_NbiotTLVTag:
+		case SET_MODEM_OPR_PARAMS_NbiotTLVTag:
+			break;
+
+		case LWM2M_GET_CONFIG_NbiotTLVTag:
 			{
 				LWOBJ_Obj_t *_obj;
 				_tlv->rv[_tlv->rl++]= _tlv->v[0];
@@ -109,6 +112,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rv[_tlv->rl++]= config.nbiot.lwm2m.securityMode;
 						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.pskId);
 						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.psk);
+						_tlv->rv[_tlv->rl++]= MAX_ObjName;
 						break;
 					case 1:
 						_obj= &config.nbiot.lwm2m.lwObj[_tlv->v[1]];
@@ -144,10 +148,24 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
-		case SET_LWM2M_CONFIG_NbiotTLVTag:
+		case LWM2M_SET_CONFIG_NbiotTLVTag:
 			break;
 
-		case SET_MODEM_OPR_PARAMS_NbiotTLVTag:
+		case LWM2M_REQUEST_NbiotTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						LWM2M_RequestRegister();
+						break;
+					case 1:
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+			}
 			break;
 
 		default:

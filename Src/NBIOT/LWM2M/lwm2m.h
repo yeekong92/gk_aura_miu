@@ -33,6 +33,7 @@ typedef struct
 }LWM2M_LWM2M_Request_t;
 
 bool LWM2M_IsRegistered(void);
+void LWM2M_RequestRegister(void);
 void LWM2M_Init(void);
 void LWM2M_Task(void);
 uint8_t LWM2M_TaskState(void);

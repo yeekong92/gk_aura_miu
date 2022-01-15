@@ -24,12 +24,18 @@ __IO static LOGGER_Transaction_t eLoggerTrx;
 __IO static char pucValueBuffer[LWM2M_CFG_MAX_REQUEST_VALUE_LEN];
 __IO static LWM2M_LWM2M_Request_t eRequest;
 
+static bool bIsConfigured= false;
 static bool bIsRegistered= false;
+static bool bRegisterIsRequested= true;
 
-/*temp*/
 bool LWM2M_IsRegistered(void)
 {
 	return bIsRegistered;
+}
+
+void LWM2M_RequestRegister(void)
+{
+	bRegisterIsRequested= true;
 }
 
 void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, uint16_t _valueLen)
@@ -299,6 +305,7 @@ void LWM2M_ProcessWriteRequest(void)
 					if(((READWRITE_ResourceOperation!= config.nbiot.lwm2m.lwObj[i].resource[j].attr.operation)&& (WRITE_ResourceOperation!= config.nbiot.lwm2m.lwObj[i].resource[j].attr.operation))
 							||((STRING_ResourceType== config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.len> config.nbiot.lwm2m.lwObj[i].resource[j].valueMaxLen))
 							||((OPAQUE_ResourceType== config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.len> config.nbiot.lwm2m.lwObj[i].resource[j].valueMaxLen))
+							||(((LWOBJ_ResourceType_t)eRequest.valueType)!= config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)
 					  )
 					{
 						eBc66Trx.lwm2m.WriteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
@@ -551,14 +558,27 @@ void LWM2M_Task(void)
 	if(true== eBc66Trx.transactionCompleted)
 	{
 		eBc66Trx.transactionCompleted= false;
-		if((BC66LINK_LWM2M_REGISTER== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+
+		if((BC66LINK_LWM2M_CONFIGURE== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
 		{
-			bIsRegistered= true;
+			bIsConfigured= true;
 		}
 		else if((BC66LINK_LWM2M_ADD_OBJECT== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
 		{
 			if(_isIpso) _ipsoObjAddedCount++;
 			else _lwObjAddedCount++;
+		}
+		else if((BC66LINK_LWM2M_REGISTER== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+		{
+			bIsRegistered= true;
+			if(true== bRegisterIsRequested)
+			{
+				bRegisterIsRequested= false;
+			}
+		}
+		else if((BC66LINK_LWM2M_DEREGISTER== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+		{
+			bIsRegistered= false;
 		}
 	}
 
@@ -586,19 +606,34 @@ void LWM2M_Task(void)
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}
-	else if((false== bIsRegistered)|| (false== BC66LINK_LWM2MIsRegistered()))
+	else if(false== bIsConfigured)
 	{
-		eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
-		eBc66Trx.lwm2m.Register.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;
-		eBc66Trx.lwm2m.Register.serverIP= config.nbiot.lwm2m.serverIP;
-		eBc66Trx.lwm2m.Register.serverPort= config.nbiot.lwm2m.serverPort;
-		eBc66Trx.lwm2m.Register.endpointName= config.nbiot.lwm2m.endpointName;
-		eBc66Trx.lwm2m.Register.lifetime= config.nbiot.lwm2m.lifetime;
-		eBc66Trx.lwm2m.Register.securityMode= config.nbiot.lwm2m.securityMode;
-		eBc66Trx.lwm2m.Register.pskId= config.nbiot.lwm2m.pskId;
-		eBc66Trx.lwm2m.Register.psk= config.nbiot.lwm2m.psk;
+		eBc66Trx.lwm2mType= BC66LINK_LWM2M_CONFIGURE;
+		eBc66Trx.lwm2m.Configure.enableBootstrap= config.nbiot.lwm2m.enableBootstrap;
+		eBc66Trx.lwm2m.Configure.serverIP= config.nbiot.lwm2m.serverIP;
+		eBc66Trx.lwm2m.Configure.serverPort= config.nbiot.lwm2m.serverPort;
+		eBc66Trx.lwm2m.Configure.endpointName= config.nbiot.lwm2m.endpointName;
+		eBc66Trx.lwm2m.Configure.lifetime= config.nbiot.lwm2m.lifetime;
+		eBc66Trx.lwm2m.Configure.securityMode= config.nbiot.lwm2m.securityMode;
+		eBc66Trx.lwm2m.Configure.pskId= config.nbiot.lwm2m.pskId;
+		eBc66Trx.lwm2m.Configure.psk= config.nbiot.lwm2m.psk;
 
 		BC66LINK_Enqueue(&eBc66Trx);
+	}
+	else if(true== bRegisterIsRequested)
+	{
+		if((false== bIsRegistered)|| (false== BC66LINK_LWM2MIsRegistered()))/*haven't register*/
+		{
+			eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
+
+			BC66LINK_Enqueue(&eBc66Trx);
+		}
+		else/*have registered, user request re-register*/
+		{
+			eBc66Trx.lwm2mType= BC66LINK_LWM2M_DEREGISTER;
+
+			BC66LINK_Enqueue(&eBc66Trx);
+		}
 	}
 	else if(eRequest.resourceIndex!= eRequest.resourceCount)/*still have unfinished business, ignore*/
 	{

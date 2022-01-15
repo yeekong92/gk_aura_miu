@@ -277,6 +277,10 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			{
 				_sBC66Link->urc.QLWREG= (uint8_t)atoi(_URCMsg+ strlen("+QLWREG:"));
 			}
+			else if(NULL!= strstr(_URCMsg, "+QLWDEREG:"))
+			{
+				_sBC66Link->urc.QLWDEREG= (uint8_t)atoi(_URCMsg+ strlen("+QLWDEREG:"));
+			}
 			else if(NULL!= strstr(_URCMsg, "+QLWADDOBJ:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QLWADDOBJ:"), ",");
@@ -327,7 +331,8 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_request.valueType= atoi(strtok(NULL, ","));
 					_request.len= atoi(strtok(NULL, ","));
 					_request.value= strtok(NULL, ",");
-					if(2== _request.valueType)/*if value type is opaque, convert hexstring to bytes*/
+					DBG_Print("_request.valueType: %d.\r\n", _request.valueType);
+					if(BC66LINK_LWM2M_VALUE_TYPE_OPAQUE== _request.valueType)/*if value type is opaque, convert hexstring to bytes*/
 					{
 						UTILI_HexStringToBytes(_request.value, _request.value, _request.len);/*can use back same buffer because the final size is reduced by have*/
 					}

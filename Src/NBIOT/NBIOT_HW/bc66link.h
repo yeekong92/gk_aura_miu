@@ -149,6 +149,7 @@ typedef struct
 		}QCOAPURC;
 
 		uint8_t QLWREG;
+		uint8_t QLWDEREG;
 		uint32_t QLWADDOBJ[15];/*max 15 objects*/
 		uint8_t QLWADDOBJCount;
 		uint8_t CSCON;
@@ -275,7 +276,8 @@ typedef enum
 
 typedef enum
 {
-	BC66LINK_LWM2M_REGISTER= 0,
+	BC66LINK_LWM2M_CONFIGURE= 0,
+	BC66LINK_LWM2M_REGISTER,
 	BC66LINK_LWM2M_UPDATE,
 	BC66LINK_LWM2M_DEREGISTER,
 	BC66LINK_LWM2M_ADD_OBJECT,
@@ -464,7 +466,7 @@ typedef struct
 	BC66LINK_LWM2M_Security_Mode_t securityMode;
 	uint8_t *pskId;/*max 150 bytes*/
 	uint8_t *psk;/*max 256bytes, must be even and hex string*/
-}BC66LINK_LWM2M_Register_t;
+}BC66LINK_LWM2M_Configure_t;
 
 typedef struct
 {
@@ -536,7 +538,7 @@ typedef struct
 {
 	union
 	{
-		BC66LINK_LWM2M_Register_t Register;
+		BC66LINK_LWM2M_Configure_t Configure;
 		BC66LINK_LWM2M_Update_t Update;
 		BC66LINK_LWM2M_Add_Object_t AddObject;
 		BC66LINK_LWM2M_Write_Response_t WriteResponse;
@@ -585,7 +587,7 @@ typedef struct
 	uint32_t objectId;
 	uint32_t instanceId;
 	uint32_t resourceId;
-	uint32_t valueType;
+	BC66LINK_LWM2M_Value_Type_t valueType;
 	uint32_t len;
 	uint8_t *value;
 	uint32_t index;
@@ -636,7 +638,6 @@ void BC66LINK_CancelTransaction(void);
 void BC66LINK_TestMode(bool _enable, uint32_t _channel, uint8_t _dbm);
 void BC66LINK_Task(void);
 void BC66LINK_ProcessRequest(void);
-void BC66LINK_LWM2M_Register(void *_param);
 uint8_t BC66LINK_SyncRssi(void);
 uint8_t BC66LINK_GetRssi(void);
 void BC66LINK_TurnOff(void);
