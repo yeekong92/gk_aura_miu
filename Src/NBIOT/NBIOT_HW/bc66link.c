@@ -1870,12 +1870,15 @@ void BC66LINK_LWM2M_Deregister(void *_param)
 					);
 
 			sBC66Link.urc.QLWDEREG= 0xFF;
+			sBC66Link.status.cmeErrorReceived= false;
+			sBC66Link.status.cmeErrorType= 0;
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
 
 		case 2:
-			if(0== sBC66Link.urc.QLWDEREG)/*lwm2m successfully de-registered*/
+			if(((true== sBC66Link.status.cmeErrorReceived)&& (4== sBC66Link.status.cmeErrorType)) /*not register error*/
+				||(0== sBC66Link.urc.QLWDEREG))/*lwm2m successfully de-registered*/
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 				_trx->txSent= true;
@@ -2010,6 +2013,8 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 					);
 
 			sBC66Link.urc.QLWWRRSP= 0xFF;
+			sBC66Link.status.cmeErrorReceived= false;
+			sBC66Link.status.cmeErrorType= 0;
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
@@ -2024,6 +2029,16 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType)) /*parameter value error*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
@@ -2077,6 +2092,8 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 					);
 
 			sBC66Link.urc.QLWRDRSP= 0xFF;
+			sBC66Link.status.cmeErrorReceived= false;
+			sBC66Link.status.cmeErrorType= 0;
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
@@ -2100,6 +2117,16 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType)) /*parameter value error*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
@@ -2139,6 +2166,8 @@ void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 					);
 
 			sBC66Link.urc.QLWEXERSP= 0xFF;
+			sBC66Link.status.cmeErrorReceived= false;
+			sBC66Link.status.cmeErrorType= 0;
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
@@ -2153,6 +2182,16 @@ void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType)) /*parameter value error*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
@@ -2206,6 +2245,8 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 					);
 
 			sBC66Link.urc.QLWOBSRSP= 0xFF;
+			sBC66Link.status.cmeErrorReceived= false;
+			sBC66Link.status.cmeErrorType= 0;
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
@@ -2229,6 +2270,16 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType)) /*parameter value error*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
@@ -2282,6 +2333,8 @@ void BC66LINK_LWM2M_Notify(void *_param)
 					);
 
 			sBC66Link.urc.QLWNOTIFY= 0xFF;
+			sBC66Link.status.cmeErrorReceived= false;
+			sBC66Link.status.cmeErrorType= 0;
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 2;
 		break;
@@ -2305,6 +2358,17 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
+				_trx->state= 4;
+			}
+			else if(((BC66LINK_LWM2M_NOTIFY== _trx->lwm2mType)&& (1== sBC66Link.urc.QLWNOTIFY))
+					||	((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType))) /*parameter value error*/
+			{
+				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
+				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/

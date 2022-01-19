@@ -47,32 +47,19 @@ void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, 
 		case STRING_ResourceType:
 			memcpy(_lwObj->resource[_resourceNo].value.string, _value, _valueLen);
 			_lwObj->resource[_resourceNo].valueLen= _valueLen;
-			DBG_Print("String: %s. \r\n", _lwObj->resource[_resourceNo].value.string);
 			break;
 		case OPAQUE_ResourceType:
 			memcpy(_lwObj->resource[_resourceNo].value.opaque, _value, _valueLen);
 			_lwObj->resource[_resourceNo].valueLen= _valueLen;
 			break;
 		case BOOLEAN_ResourceType:
-			_lwObj->resource[_resourceNo].value.boolean= (0== _value[0])?false: true;
+			_lwObj->resource[_resourceNo].value.boolean= (0== atoi(_value))?false: true;
 			break;
 		case INTEGER_ResourceType:
-			_lwObj->resource[_resourceNo].value.integer= 0;
-			for(int i= 0; i<_valueLen; i++)
-			{
-				_lwObj->resource[_resourceNo].value.integer|= (_value[((_valueLen- 1)- i)]<< (i* 8));
-			}
+			_lwObj->resource[_resourceNo].value.integer= atoi(_value);
 			break;
 		case FLOAT_ResourceType:
-			{
-				uint8_t _temp[8]= {0};
-				double *_p= (double *)_temp;
-				for(int i= 0; i<_valueLen; i++)
-				{
-					_temp[i]= _value[(_valueLen- 1)- i];
-				}
-				_lwObj->resource[_resourceNo].value.single= (float)(*_p);
-			}
+			_lwObj->resource[_resourceNo].value.single= atof(_value);
 			break;
 		case OBJLINK_ResourceType:
 		case NONE_ResourceType:
@@ -123,7 +110,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 								LOGGER_ReadSync(&(_lwObj->rte.prAct.log), _index+ i, 1, _record);
 
 								cbor_init(&_cborstream, _cborbuf, PRACT_CFG_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
-								cbor_serialize_array(&_cborstream, 2);
+								cbor_serialize_array(&_cborstream, 3);
 								cbor_serialize_int(&_cborstream, _record->index);
 								cbor_serialize_int(&_cborstream, _record->timestamp);
 								cbor_serialize_float(&_cborstream, _record->value);
@@ -132,7 +119,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 								_pBuf+= (_cborstream.pos* 2);
 								*_len+= _cborstream.pos;
 							}
-							_lwObj->resource[RECORD_READ_PractResource].value.integer+= _count;
+							_lwObj->rte.prAct.recordDispatched= _count;
 							break;
 						}
 					}
@@ -512,6 +499,8 @@ void LWM2M_ProcessNotify(void)
 				eBc66Trx.lwm2m.Notify.index= 0;
 				eBc66Trx.lwm2m.Notify.ack= 1;
 				eBc66Trx.lwm2m.Notify.raiFlag= 1;
+				eBc66Trx.lwm2m.Notify.objectIndex= _i;
+				eBc66Trx.lwm2m.Notify.resourceIndex= _j;
 
 				LWM2M_FillValues(&config.nbiot.lwm2m.lwObj[_i], _j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.Notify.len));
 
@@ -527,6 +516,41 @@ void LWM2M_ProcessNotify(void)
 	_i= 0;
 
 	return;
+}
+
+void LWM2M_NotifyCallbacks(bool _isSuccessful, LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)
+{
+	switch(_lwObj->type)
+	{
+		case PRACT_ObjType:
+			switch(_resourceNo)
+			{
+				case RECORD_PractResource:
+					if(true== _isSuccessful)
+					{
+						/*increment Read index*/
+						_lwObj->resource[RECORD_READ_PractResource].value.integer+= _lwObj->rte.prAct.recordDispatched;
+						_lwObj->rte.prAct.recordDispatched= 0;
+					}
+					break;
+			}
+			break;
+
+		case DTMON_ObjType:
+			switch(_resourceNo)
+			{
+				case DATA_DtmonResource:
+				case REFERENCE_A_DtmonResource:
+				case REFERENCE_B_DtmonResource:
+				case REFERENCE_C_DtmonResource:
+				case RESULTS_DtmonResource:
+					break;
+			}
+			break;
+
+		default:
+			break;
+	}
 }
 
 void LWM2M_Init(void)
@@ -579,6 +603,12 @@ void LWM2M_Task(void)
 		else if((BC66LINK_LWM2M_DEREGISTER== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
 		{
 			bIsRegistered= false;
+		}
+		else if(BC66LINK_LWM2M_NOTIFY== eBc66Trx.lwm2mType)
+		{
+			LWM2M_NotifyCallbacks((BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? true: false,
+					&(config.nbiot.lwm2m.lwObj[eBc66Trx.lwm2m.Notify.objectIndex]),
+					eBc66Trx.lwm2m.Notify.resourceIndex);
 		}
 	}
 

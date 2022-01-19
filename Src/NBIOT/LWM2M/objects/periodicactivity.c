@@ -60,11 +60,30 @@ void PRACT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	pLwObj->rte.prAct.startMask= OBJUTIL_Mask_Decode(pLwObj->resource[START_MASK_PractResource].value.string);
 	pLwObj->rte.prAct.recordDispatchStartMask= OBJUTIL_Mask_Decode(pLwObj->resource[RECORD_DISPATCH_START_MASK_PractResource].value.string);
 
-	if(STOPPED_PractRunState< pLwObj->rte.prAct.runState)
+	if(WAIT_START_PractRunState< pLwObj->rte.prAct.runState)
 	{
 		/*already running, we need to adjust next run time*/
 		pLwObj->rte.prAct.nextRunTime= OBJUTIL_ComputeNextTime(SYS_GetTimestamp_s(), pLwObj->rte.prAct.startTime, pLwObj->resource[PERIODIC_INTERVAL_PractResource].value.integer);
+		DBG_Print(">>>>>>>>>>>>>>>> rte.prAct.nextRunTime: %s", asctime(localtime(&(pLwObj->rte.prAct.nextRunTime))));
 	}
+	else
+	{
+		/*re-start*/
+		pLwObj->rte.prAct.runState= STOPPED_PractRunState;
+	}
+
+	if(WAIT_START_PractDispatchState< pLwObj->rte.prAct.dispatchState)
+	{
+		/*already running, we need to adjust next dispatch time*/
+		pLwObj->rte.prAct.nextRecordDistpatchTime= OBJUTIL_ComputeNextTime(SYS_GetTimestamp_s(), pLwObj->rte.prAct.recordDistpatchStartTime, pLwObj->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer);
+		DBG_Print(">>>>>>>>>>>>>>>> rte.prAct.nextRecordDistpatchTime: %s", asctime(localtime(&(pLwObj->rte.prAct.nextRecordDistpatchTime))));
+	}
+	else
+	{
+		/*re-start*/
+		pLwObj->rte.prAct.dispatchState= STOPPED_PractDispatchState;
+	}
+
 }
 
 void PRACT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
@@ -77,6 +96,13 @@ void PRACT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
 	{
 		pLwObj->resource[_resourceNo].notify= true;
 	}
+}
+
+void PRACT_NotifySuccessCallback(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
+{
+
+	void (*notifySuccessCb)(void *, ...);
+	uint32_t notifySuccessParam;
 }
 
 void PRACT_Init(LWOBJ_Obj_t *pLwObj)
@@ -114,6 +140,7 @@ time_t PRACT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 		case STOPPED_PractRunState:
 			pLwObj->rte.prAct.startTime= OBJUTIL_Mask_GetMatchedTime(_currTime, _currMask, pLwObj->rte.prAct.startMask);
 			pLwObj->rte.prAct.runState= WAIT_START_PractRunState;
+			DBG_Print(">>>>>>>>>>>>>>>> rte.prAct.startTime: %s", asctime(localtime(&(pLwObj->rte.prAct.startTime))));
 
 		case WAIT_START_PractRunState:
 			if(_currTime< pLwObj->rte.prAct.startTime)
@@ -124,6 +151,9 @@ time_t PRACT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			pLwObj->rte.prAct.nextRunTime= pLwObj->rte.prAct.startTime;
 			pLwObj->rte.prAct.stopTime= pLwObj->rte.prAct.startTime+ pLwObj->resource[RUN_PERIOD_PractResource].value.integer;
 			pLwObj->rte.prAct.runState= STARTED_PractRunState;
+
+			DBG_Print(">>>>>>>>>>>>>>>> rte.prAct.nextRunTime: %s", asctime(localtime(&(pLwObj->rte.prAct.nextRunTime))));
+			DBG_Print(">>>>>>>>>>>>>>>> rte.prAct.stopTime: %s", asctime(localtime(&(pLwObj->rte.prAct.stopTime))));
 
 		case STARTED_PractRunState:
 			if(_currTime>= pLwObj->rte.prAct.nextRunTime)

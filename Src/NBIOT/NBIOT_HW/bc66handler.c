@@ -191,7 +191,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			else if(NULL!= strstr(_URCMsg, "+CMEEERROR"))/*babi quectel inconsistent spelling*/
 			{
 				_sBC66Link->status.cmeErrorReceived= true;/*513 module not registered*/
-				_sBC66Link->status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEERROR:"));
+				_sBC66Link->status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEEERROR:"));
 			}
 			else if(NULL!= strstr(_URCMsg, "+CSCON:"))
 			{
@@ -331,7 +331,6 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_request.valueType= atoi(strtok(NULL, ","));
 					_request.len= atoi(strtok(NULL, ","));
 					_request.value= strtok(NULL, ",");
-					DBG_Print("_request.valueType: %d.\r\n", _request.valueType);
 					if(BC66LINK_LWM2M_VALUE_TYPE_OPAQUE== _request.valueType)/*if value type is opaque, convert hexstring to bytes*/
 					{
 						UTILI_HexStringToBytes(_request.value, _request.value, _request.len);/*can use back same buffer because the final size is reduced by have*/

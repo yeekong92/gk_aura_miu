@@ -94,6 +94,7 @@ typedef struct
 	uint64_t recordDispatchStartMask;
 	time_t recordDistpatchStartTime;/*this is use as reference when we are adjusting new Periodic Interval*/
 	time_t nextRecordDistpatchTime;
+	uint32_t recordDispatched;
 }PRACT_Rte_t;
 
 typedef struct
