@@ -98,16 +98,14 @@ void PRACT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
 	}
 }
 
-void PRACT_NotifySuccessCallback(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
-{
-
-	void (*notifySuccessCb)(void *, ...);
-	uint32_t notifySuccessParam;
-}
-
 void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 {
 	int i= pLwObj->instance;
+
+	for(int i= 0; i< pLwObj->resourceCount; i++)
+	{
+		pLwObj->resource[i].observe= false;
+	}
 
 	/*read only*/
 	pLwObj->resource[NAME_PractResource].value.string= (char *)PRACT_TEXT[i][0];

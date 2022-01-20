@@ -341,6 +341,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			CFG_Store(&config);
 			SYS_PreReset();
 			IOCTRL_MainPower_Enable(false);
+			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
 			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case HARD_SHUTDOWN_SysRequest:
@@ -348,6 +349,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
 			SYS_PreReset();
 			IOCTRL_MainPower_Enable(false);
+			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
 			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case PVD_BOR_SHUTDOWN_SysRequest:

@@ -10,9 +10,13 @@
 
 void DBG_Putc(void* _p, char _c);
 
-static uint16_t ucDbgHead= 0;
-static uint16_t ucDbgTail= 0;
-static uint8_t  pucDbgBuf[DBG_CFG_BUF_SIZE];
+static uint16_t ucDbgHead[2]= {0, 0};
+static uint16_t ucDbgTail[2]= {0, 0};
+static uint8_t  pucDbgBuf[2][DBG_CFG_BUF_SIZE];
+
+static char pcChannelMarker[]= "<dbg#0>";
+static char *cChannel;
+static uint8_t cChannelInd;
 
 void DBG_Init(void)
 {
@@ -47,6 +51,9 @@ void DBG_Init(void)
 	while((!(LL_USART_IsActiveFlag_TEACK(USART1))) || (!(LL_USART_IsActiveFlag_REACK(USART1))))
 	{
 	}
+
+	cChannel= pcChannelMarker+ 5;
+	cChannelInd= 0;
 }
 
 void DBG_Sleep(void)
@@ -60,14 +67,14 @@ void DBG_Awake(void)
 	//LL_GPIO_SetAFPin_8_15(USART1_TX_GPIO_Port, USART1_TX_Pin, LL_GPIO_AF_7);
 }
 
-__INLINE void DBG_PrintByte(uint8_t _byte)
-{
-	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= _byte;
-}
-
 void _putchar(char character)/*override funtion for printf_*/
 {
-	pucDbgBuf[ucDbgTail++% DBG_CFG_BUF_SIZE]= character;
+	pucDbgBuf[0][ucDbgTail[0]++% DBG_CFG_BUF_SIZE]= character;
+}
+
+__INLINE void DBG_PrintByte(uint8_t _byte)
+{
+	pucDbgBuf[1][ucDbgTail[1]++% DBG_CFG_BUF_SIZE]= _byte;
 }
 
 uint32_t ticks= 10000;
@@ -76,18 +83,62 @@ uint32_t _timestamp= 0, _timestamp2, _timestamp3;
 void DBG_Task(void)
 {
 	static uint8_t _dbgIsAwake= true;
+	bool _sendData= false;
+	uint8_t _data;
 
 	if(true== LL_USART_IsActiveFlag_TC(USART1))
 	{
-		if(ucDbgHead!= ucDbgTail)
+		if(false== _dbgIsAwake)
+		{
+			_dbgIsAwake= true;
+			DBG_Awake();
+		}
+
+		if(7!= cChannelInd)
+		{
+			_data= pcChannelMarker[cChannelInd++];
+			_sendData= true;
+		}
+		else
+		{
+			switch(*cChannel)
+			{
+				case '0':
+					if(ucDbgHead[0]!= ucDbgTail[0])
+					{
+						_data=  pucDbgBuf[0][ucDbgHead[0]++% DBG_CFG_BUF_SIZE];
+						_sendData= true;
+					}
+					else if(ucDbgHead[1]!= ucDbgTail[1])
+					{
+						*cChannel= '1';
+						cChannelInd= 0;
+					}
+					break;
+
+				case '1':
+					if(ucDbgHead[1]!= ucDbgTail[1])
+					{
+						_data=  pucDbgBuf[1][ucDbgHead[1]++% DBG_CFG_BUF_SIZE];
+						_sendData= true;
+					}
+					else if(ucDbgHead[0]!= ucDbgTail[0])
+					{
+						*cChannel= '0';
+						cChannelInd= 0;
+					}
+					break;
+			}
+		}
+
+		if(true== _sendData)
 		{
 			if(false== _dbgIsAwake)
 			{
 				_dbgIsAwake= true;
 				DBG_Awake();
 			}
-
-			LL_USART_TransmitData8(USART1, pucDbgBuf[ucDbgHead++% DBG_CFG_BUF_SIZE]);
+			LL_USART_TransmitData8(USART1, _data);
 		}
 		else
 		{
@@ -96,38 +147,6 @@ void DBG_Task(void)
 				_dbgIsAwake= false;
 				DBG_Sleep();
 			}
-
-//			if(true== SYS_IsAwake(Dbg_TaskId))
-//			{
-//				_timestamp2= SYS_GetTick();
-//				_timestamp3= _timestamp2-_timestamp;
-//				DBG_Print("DBG Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
-//				SYS_Sleep(Dbg_TaskId, ticks);
-//				ticks+= 1000;
-//				_timestamp= SYS_GetTick();
-//			}
-		}
-	}
-}
-
-void DBG_Flush(void)
-{
-	static uint8_t _dbgIsAwake= true;
-
-	while(ucDbgHead!= ucDbgTail)
-	{
-		if(true== LL_USART_IsActiveFlag_TC(USART1))
-		{
-			if(ucDbgHead!= ucDbgTail)
-			{
-				if(false== _dbgIsAwake)
-				{
-					_dbgIsAwake= true;
-					DBG_Awake();
-				}
-
-				LL_USART_TransmitData8(USART1, pucDbgBuf[ucDbgHead++% DBG_CFG_BUF_SIZE]);
-			}
 		}
 	}
 }
@@ -135,7 +154,10 @@ void DBG_Flush(void)
 SYS_TaskState_t DBG_TaskState(void)
 {
 	if((false== LL_USART_IsActiveFlag_TC(USART1))
-		|| (ucDbgHead!= ucDbgTail))
+		|| (7!= cChannelInd)
+		|| (ucDbgHead[0]!= ucDbgTail[0])
+		|| (ucDbgHead[1]!= ucDbgTail[1])
+		)
 	{
 		return RUN_TaskState;
 	}

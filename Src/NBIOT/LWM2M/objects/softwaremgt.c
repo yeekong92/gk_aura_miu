@@ -15,7 +15,7 @@
 
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= BC66LINK_TRANSACTION_TYPE_COAP,
-		.timeout= 20000,
+		.timeout_ms= 20000,
 		.TransactionCompletedCb= NULL,
 };
 __IO static uint8_t pucBuffer[1024];

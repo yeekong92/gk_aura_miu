@@ -122,6 +122,11 @@ void FAILSAFE_PVD_Init(void)
 	}
 }
 
+void FAILSAFE_PVD_DeInit(void)
+{
+	LL_PWR_DisablePVD();
+}
+
 void FAILSAFE_BOR_Init(void)
 {
 	FLASH_OBProgramInitTypeDef _config= {0};

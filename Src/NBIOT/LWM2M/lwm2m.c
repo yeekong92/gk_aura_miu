@@ -17,7 +17,7 @@
 
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= BC66LINK_TRANSACTION_TYPE_LWM2M,
-		.timeout= 200000,
+		.timeout_ms= 40000,
 		.TransactionCompletedCb= NULL,
 };
 __IO static LOGGER_Transaction_t eLoggerTrx;
@@ -38,7 +38,7 @@ void LWM2M_RequestRegister(void)
 	bRegisterIsRequested= true;
 }
 
-void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, uint16_t _valueLen)
+void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, LWOBJ_ResourceType_t _valueType, char *_value, uint16_t _valueLen)
 {
 	 _lwObj->written= true;
 
@@ -53,13 +53,44 @@ void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_value, 
 			_lwObj->resource[_resourceNo].valueLen= _valueLen;
 			break;
 		case BOOLEAN_ResourceType:
-			_lwObj->resource[_resourceNo].value.boolean= (0== atoi(_value))?false: true;
+			if(OPAQUE_ResourceType== _valueType)
+			{
+				_lwObj->resource[_resourceNo].value.boolean= (0== _value[0])?false: true;
+			}
+			else
+			{
+				_lwObj->resource[_resourceNo].value.boolean= (0== atoi(_value))? false: true;
+			}
 			break;
 		case INTEGER_ResourceType:
-			_lwObj->resource[_resourceNo].value.integer= atoi(_value);
+			if(OPAQUE_ResourceType== _valueType)
+			{
+				_lwObj->resource[_resourceNo].value.integer= 0;
+				for(int i= 0; i<_valueLen; i++)
+				{
+					_lwObj->resource[_resourceNo].value.integer|= (_value[((_valueLen- 1)- i)]<< (i* 8));
+				}
+			}
+			else
+			{
+				_lwObj->resource[_resourceNo].value.integer= atoi(_value);
+			}
 			break;
 		case FLOAT_ResourceType:
-			_lwObj->resource[_resourceNo].value.single= atof(_value);
+			if(OPAQUE_ResourceType== _valueType)
+			{
+				uint8_t _temp[8]= {0};
+				double *_p= (double *)_temp;
+				for(int i= 0; i<_valueLen; i++)
+				{
+					_temp[i]= _value[(_valueLen- 1)- i];
+				}
+				_lwObj->resource[_resourceNo].value.single= (float)(*_p);
+			}
+			else
+			{
+				_lwObj->resource[_resourceNo].value.single= atof(_value);
+			}
 			break;
 		case OBJLINK_ResourceType:
 		case NONE_ResourceType:
@@ -290,17 +321,17 @@ void LWM2M_ProcessWriteRequest(void)
 				if(eRequest.resourceIds[eRequest.resourceIndex]== config.nbiot.lwm2m.lwObj[i].resource[j].attr.id)
 				{
 					if(((READWRITE_ResourceOperation!= config.nbiot.lwm2m.lwObj[i].resource[j].attr.operation)&& (WRITE_ResourceOperation!= config.nbiot.lwm2m.lwObj[i].resource[j].attr.operation))
-							||((STRING_ResourceType== config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.len> config.nbiot.lwm2m.lwObj[i].resource[j].valueMaxLen))
-							||((OPAQUE_ResourceType== config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.len> config.nbiot.lwm2m.lwObj[i].resource[j].valueMaxLen))
-							||(((LWOBJ_ResourceType_t)eRequest.valueType)!= config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)
-					  )
+							|| ((STRING_ResourceType== config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.len> config.nbiot.lwm2m.lwObj[i].resource[j].valueMaxLen))
+							|| ((OPAQUE_ResourceType== config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.len> config.nbiot.lwm2m.lwObj[i].resource[j].valueMaxLen))
+							|| ((eRequest.valueType!= config.nbiot.lwm2m.lwObj[i].resource[j].attr.type)&& (eRequest.valueType!= OPAQUE_ResourceType))
+					)
 					{
 						eBc66Trx.lwm2m.WriteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
 						break;
 					}
 					else
 					{
-						LWM2M_WriteValues(&config.nbiot.lwm2m.lwObj[i], j, (char *) eRequest.value, eRequest.len);
+						LWM2M_WriteValues(&config.nbiot.lwm2m.lwObj[i], j, eRequest.valueType, (char *) eRequest.value, eRequest.len);
 						eBc66Trx.lwm2m.ExecuteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CHANGED;
 						break;
 					}
@@ -518,7 +549,21 @@ void LWM2M_ProcessNotify(void)
 	return;
 }
 
-void LWM2M_NotifyCallbacks(bool _isSuccessful, LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)
+void LWM2M_ClearObserve(void)
+{
+	for(int i= 0; i< MAX_ObjName; i++)
+	{
+		for(int j= 0; j< config.nbiot.lwm2m.lwObj[i].resourceCount; j++)
+		{
+			config.nbiot.lwm2m.lwObj[i].resource[j].observe= false;
+			config.nbiot.lwm2m.lwObj[i].resource[j].notify= false;
+		}
+	}
+
+	return;
+}
+
+void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)
 {
 	switch(_lwObj->type)
 	{
@@ -550,6 +595,12 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, LWOBJ_Obj_t *_lwObj, uint16_t _re
 
 		default:
 			break;
+	}
+
+	if(9== _ackStatus)
+	{
+		/*we need to reset observe flag*/
+		_lwObj->resource[_resourceNo].observe= false;
 	}
 }
 
@@ -606,7 +657,7 @@ void LWM2M_Task(void)
 		}
 		else if(BC66LINK_LWM2M_NOTIFY== eBc66Trx.lwm2mType)
 		{
-			LWM2M_NotifyCallbacks((BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? true: false,
+			LWM2M_NotifyCallbacks((BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? true: false, eBc66Trx.lwm2m.Notify.ackStatus,
 					&(config.nbiot.lwm2m.lwObj[eBc66Trx.lwm2m.Notify.objectIndex]),
 					eBc66Trx.lwm2m.Notify.resourceIndex);
 		}
@@ -654,6 +705,7 @@ void LWM2M_Task(void)
 	{
 		if((false== bIsRegistered)|| (false== BC66LINK_LWM2MIsRegistered()))/*haven't register*/
 		{
+			LWM2M_ClearObserve();/*observe/notify are not supposed to run on new registration*/
 			eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
 
 			BC66LINK_Enqueue(&eBc66Trx);

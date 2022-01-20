@@ -177,14 +177,14 @@ Config_t config= {
 						{.attr= {DESC_PractResource, READ_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
 						{.attr= {SETTINGS_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
 						{.attr= {START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
-						{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 10},
-						{.attr= {RUN_PERIOD_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 61},
+						{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 60},
+						{.attr= {RUN_PERIOD_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 3600},
 						{.attr= {RECORD_PractResource, READ_ResourceOperation, OPAQUE_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_HEAD_PractResource, READ_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_TAIL_PractResource, READ_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_READ_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
-						{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 65},
+						{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 3600},
 				},
 				.rte.prAct.log.partition= M95M01_PARTITION_DEVICELOG,
 				.rte.prAct.log.head= 0,
@@ -192,8 +192,8 @@ Config_t config= {
 				.rte.prAct.log.elementMax= PRACT_CFG_RECORD_RESOURCE_MAX_COUNT,
 				.rte.prAct.log.elementSize= sizeof(PRACT_Record_t),
 				.placeHolder.prAct.settings= PRACT_CFG_SETTINGS_RESOURCE_DEFAULT,
-				.placeHolder.prAct.startMask= "---------200",
-				.placeHolder.prAct.recordDispatchStartMask= "---------200",
+				.placeHolder.prAct.startMask= "--------0000",
+				.placeHolder.prAct.recordDispatchStartMask= "--------0000",
 		},
 //		.nbiot.lwm2m.lwObj[PRACT_BATTERY_LEVEL_ObjName]= {
 //				.type= PRACT_ObjType,
@@ -858,7 +858,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
 	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(15)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
-	_cfg->nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(12);
+	_cfg->nbiot.restartDelay_ms= MINUTE_TO_MILISECONDS(1);//HOUR_TO_MILISECONDS(12);
 
 	_cfg->nbiot.gkcoap.enabled= false;
 	_cfg->nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(1);
@@ -873,10 +873,10 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	memcpy(_cfg->nbiot.lwm2m.serverIP, "223.25.247.73\0", strlen("223.25.247.73")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "113.210.22.117\0", strlen("113.210.22.117")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "leshan.eclipseprojects.io\0", strlen("leshan.eclipseprojects.io")+ 1);
-	memcpy(_cfg->nbiot.lwm2m.endpointName, "mub_urn:imei:867997030045602\0", strlen("mub_urn:imei:867997030045602")+ 1);
+	memcpy(_cfg->nbiot.lwm2m.endpointName, "mux_urn:imei:SMK_SAMPLE_1___\0", strlen("mux_urn:imei:867997030045602")+ 1);
 	_cfg->nbiot.lwm2m.enabled= true;
 	_cfg->nbiot.lwm2m.enableBootstrap= false;
-	_cfg->nbiot.lwm2m.serverPort= 36002;//36001;/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
+	_cfg->nbiot.lwm2m.serverPort= 5683;/*36002 36001 5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 	_cfg->nbiot.lwm2m.lifetime= 120;//3600;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 

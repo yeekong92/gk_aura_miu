@@ -46,6 +46,7 @@ typedef struct
 #define FAILSAVE_CFG_WORD_A				0xB4B1
 #define FAILSAVE_CFG_WORD_B				0x8A81
 
+void FAILSAFE_PVD_DeInit(void);
 bool FAILSAFE_CFG_IsCorrupted(void);
 void FAILSAFE_SWDG_Clear(void);
 void FAILSAFE_TLVRequest(TLV_t *_tlv);

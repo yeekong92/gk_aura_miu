@@ -168,8 +168,11 @@ typedef struct
 			bool execute;
 			bool observe;
 			uint8_t bs_finished;
-			uint8_t report;
-			uint8_t report_ack;
+			bool report;
+			bool report_ack;
+			uint32_t report_messageId;
+			uint8_t report_ack_status;
+			uint32_t report_ack_messageId;
 			uint8_t lwstatus;
 			uint8_t lifetime_changed;
 			uint8_t binding_changed;
@@ -534,6 +537,7 @@ typedef struct
 	uint8_t raiFlag;
 	uint8_t objectIndex;/*for own reference, not used by bc66*/
 	uint8_t resourceIndex;/*for own reference, not used by bc66*/
+	uint8_t ackStatus
 }BC66LINK_LWM2M_Notify_t;
 
 typedef struct
@@ -577,10 +581,11 @@ typedef struct
 	bool transactionCompleted;
 	bool txSent;
 	bool rxReceived;
-	uint32_t 	timeout;
+	uint32_t 	timeout_ms;
 	BC66LINK_Transaction_Status status;
 	void (*TransactionProcess)(void *);
 	void (*TransactionCompletedCb)(void);
+	BC66LINK_t *link;
 }BC66LINK_Transaction_t;
 
 typedef struct

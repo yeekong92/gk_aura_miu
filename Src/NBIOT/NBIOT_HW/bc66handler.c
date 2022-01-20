@@ -387,6 +387,17 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						_sBC66Link->lwm2mCallback.ObserveRequest((void *) (&_request));
 					}
 				}
+				else if(0== strcmp(_token, "report_ack"))
+				{
+					_sBC66Link->urc.QLWURC.report_ack= true;
+					_sBC66Link->urc.QLWURC.report_ack_status= atoi(strtok(NULL, ","));
+					_sBC66Link->urc.QLWURC.report_ack_messageId= atoi(strtok(NULL, ","));
+				}
+				else if(0== strcmp(_token, "report"))
+				{
+					_sBC66Link->urc.QLWURC.report= true;
+					_sBC66Link->urc.QLWURC.report_messageId= atoi(strtok(NULL, ","));
+				}
 			}
 
 			BC66PHY_URCMsg_Dequeue();
