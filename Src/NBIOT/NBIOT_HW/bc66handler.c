@@ -109,6 +109,11 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				_sBC66Link->status.cereg.activeTime= BC66UTIL_GPRSTimer2ToSeconds(_sBC66Link->status.cereg.activeTime_raw);
 				_sBC66Link->status.cereg.periodicTau= BC66UTIL_GPRSTimer3ToSeconds(_sBC66Link->status.cereg.periodicTau_raw);
 			}
+			else if(NULL!= strstr(_URCMsg, "+IP:"))
+			{
+				char *_token= strtok(_URCMsg+ strlen("+IP:"), ",");
+				strcpy(_sBC66Link->status.ip, _token);
+			}
 			else if(NULL!= strstr(_URCMsg, "+CSQ:"))//+CSQ: 28,99
 			{
 				char *_token= strtok(_URCMsg+ strlen("+CSQ:"), ",");
@@ -385,6 +390,18 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					if(NULL!= _sBC66Link->lwm2mCallback.ObserveRequest)
 					{
 						_sBC66Link->lwm2mCallback.ObserveRequest((void *) (&_request));
+					}
+				}
+				else if(0== strcmp(_token, "recovered"))
+				{
+					_sBC66Link->status.inPSMRecovering= false;
+					BC66LINK_LWM2M_Recovery_t _recovery;
+
+					_recovery.state= atoi(strtok(NULL, ","));
+
+					if(NULL!= _sBC66Link->lwm2mCallback.Recovery)
+					{
+						_sBC66Link->lwm2mCallback.Recovery((void *) (&_recovery));
 					}
 				}
 				else if(0== strcmp(_token, "report_ack"))

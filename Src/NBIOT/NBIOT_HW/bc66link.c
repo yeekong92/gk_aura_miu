@@ -161,6 +161,21 @@ void BC66LINK_LWM2M_SetObserveRequestCallback(void (*ObserveRequest)(void *))
 	sBC66Link.lwm2mCallback.ObserveRequest= ObserveRequest;
 }
 
+void BC66LINK_LWM2M_SetRecoveryCallback(void (*Recovery)(void *))
+{
+	sBC66Link.lwm2mCallback.Recovery= Recovery;
+}
+
+void BC66LINK_ClearIP(void)
+{
+	sBC66Link.status.ip[0]= '\0';
+}
+
+bool BC66LINK_IPIsAssigned(void)
+{
+	return (sBC66Link.status.ip[0]!= '\0')? true: false;
+}
+
 void BC66LINK_StatusInit(void)
 {
 	/*enable is init one time only when declared.*///sBC66Link.enable= false;
@@ -169,6 +184,7 @@ void BC66LINK_StatusInit(void)
 	sBC66Link.status.bResetExpected= false;/*we use this to rule out unintended bc66 reset*/
 	sBC66Link.status.isConnected= false;
 	sBC66Link.status.inPSM= false;
+	sBC66Link.status.inPSMRecovering= false;
 
 	sBC66Link.testMode.enable= false;
 	sBC66Link.testMode.ongoing= false;
@@ -242,6 +258,7 @@ void BC66LINK_Init(void)
 	BC66PHY_ResetPin(0);
 
 	BC66LINK_StatusInit();
+	BC66LINK_ClearIP();
 }
 
 void BC66LINK_Enable(bool _enable)
@@ -765,9 +782,11 @@ void BC66LINK_Task(void)
 						{
 							/*In deep sleep, wakeup using PSM_EINT pin and immediate AT command.*/
 							DBG_Print("Exiting PSM\r\n");
+							BC66LINK_ClearIP();
 							BC66PHY_ExitPSM();
 							BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
 							sBC66Link.status.inPSM= false;
+							sBC66Link.status.inPSMRecovering= true;
 							break;
 						}
 						else
@@ -802,7 +821,14 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_PROCESS_REQUEST:
-			BC66LINK_ProcessRequest();
+			if(false== sBC66Link.status.inPSMRecovering)
+			{
+				BC66LINK_ProcessRequest();
+			}
+			else
+			{
+				BC66PHY_TxRxJob(NULL, 5, rx_OK, 1, 0);/*emulate delay*///TODO: determine delay
+			}
 			break;
 
 		case BC66LINK_STATE_DISABLE:
@@ -1721,8 +1747,12 @@ void BC66LINK_LWM2M_Configure(void *_param)
 //			BC66PHY_TxRxJob("AT+QLWDELOBJ=9\r\n", 1, rx_OK, 5, 2);
 //			_trx->state= 20;
 //			break;
-
 		case 20:
+			BC66PHY_TxRxJob("AT+QLWCFG?\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 21;
+			break;
+
+		case 21:
 			if(BC66LINK_LWM2M_SECURITY_MODE_PSK== _trx->lwm2m.Configure.securityMode)
 			{
 				sprintf((char *)pucTxBuffer, "AT"
@@ -1761,10 +1791,10 @@ void BC66LINK_LWM2M_Configure(void *_param)
 			}
 
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 21;
+			_trx->state= 22;
 		break;
 
-		case 21:
+		case 22:
 			if(BC66PHY_STATUS_SUCCESS== BC66PHY_GetJobStatus())
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
@@ -1772,7 +1802,7 @@ void BC66LINK_LWM2M_Configure(void *_param)
 				_trx->rxReceived= true;
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
-				_trx->state= 22;
+				_trx->state= 23;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
 			{
@@ -1782,11 +1812,11 @@ void BC66LINK_LWM2M_Configure(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 22;
+				_trx->state= 23;
 			}
 			break;
 
-		case 22:
+		case 23:
 			break;
 
 	}
@@ -2344,7 +2374,9 @@ void BC66LINK_LWM2M_Notify(void *_param)
 		case 2:
 
 		case 3:
-			if((true== sBC66Link.urc.QLWURC.report_ack)&& (0== sBC66Link.urc.QLWURC.report_ack_status))
+
+			if(0== sBC66Link.urc.QLWNOTIFY)
+			//if((true== sBC66Link.urc.QLWURC.report_ack)&& (0== sBC66Link.urc.QLWURC.report_ack_status))
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 				_trx->txSent= true;

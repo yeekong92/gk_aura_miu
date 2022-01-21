@@ -108,6 +108,7 @@ typedef struct
 		bool bResetExpected;/*we use this to rule out unintended bc66 reset*/
 		bool isConnected;
 		bool inPSM;
+		bool inPSMRecovering;
 
 		struct
 		{
@@ -131,6 +132,7 @@ typedef struct
 			uint32_t periodicTau;
 		}cereg;
 
+		char ip[150];/*max 150 bytes*/
 	}status;
 
 	struct
@@ -242,6 +244,7 @@ typedef struct
 		void (*ReadRequest)(void *);
 		void (*ExecuteRequest)(void *);
 		void (*ObserveRequest)(void *);
+		void (*Recovery)(void *);
 	}lwm2mCallback;
 
 	struct
@@ -600,6 +603,11 @@ typedef struct
 	uint32_t index;
 	uint8_t flag;
 }BC66LINK_LWM2M_Request_t;
+
+typedef struct
+{
+	uint8_t state;
+}BC66LINK_LWM2M_Recovery_t;
 
 extern BC66LINK_t sBC66Link;
 

@@ -662,7 +662,7 @@ static void M95M01_Transaction_Read(void)
             	eCurrentM95m01Trx->transactionInProgress= false;
             	eCurrentM95m01Trx->transactionCompleted= true;
 
-                DBG_Print("M95M01_READ_SUCCESS. \r\n");
+                //DBG_Print("M95M01_READ_SUCCESS. \r\n");
         	}
         	else
         	{

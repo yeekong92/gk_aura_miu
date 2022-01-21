@@ -28,6 +28,19 @@ static bool bIsConfigured= false;
 static bool bIsRegistered= false;
 static bool bRegisterIsRequested= true;
 
+void LWM2M_Recovery(void *_param)
+{
+	BC66LINK_LWM2M_Recovery_t *_recovery= (BC66LINK_LWM2M_Recovery_t *)_param;
+
+	DBG_Print("LWM2M Recovery.\r\n");
+
+	if(1== _recovery->state)/*fail, need to re-register*/
+	{
+		LWM2M_RequestRegister();
+		DBG_Print("LWM2M Recovery triggered.\r\n");
+	}
+}
+
 bool LWM2M_IsRegistered(void)
 {
 	return bIsRegistered;
@@ -529,7 +542,7 @@ void LWM2M_ProcessNotify(void)
 				eBc66Trx.lwm2m.Notify.value= (char *)pucValueBuffer;
 				eBc66Trx.lwm2m.Notify.index= 0;
 				eBc66Trx.lwm2m.Notify.ack= 1;
-				eBc66Trx.lwm2m.Notify.raiFlag= 1;
+				eBc66Trx.lwm2m.Notify.raiFlag= 2;
 				eBc66Trx.lwm2m.Notify.objectIndex= _i;
 				eBc66Trx.lwm2m.Notify.resourceIndex= _j;
 
@@ -613,6 +626,7 @@ void LWM2M_Init(void)
 	BC66LINK_LWM2M_SetReadRequestCallback(LWM2M_ReadRequest);
 	BC66LINK_LWM2M_SetObserveRequestCallback(LWM2M_ObserveRequest);
 	BC66LINK_LWM2M_SetExecuteRequestCallback(LWM2M_ExecuteRequest);
+	BC66LINK_LWM2M_SetRecoveryCallback(LWM2M_Recovery);
 }
 
 void LWM2M_Task(void)
