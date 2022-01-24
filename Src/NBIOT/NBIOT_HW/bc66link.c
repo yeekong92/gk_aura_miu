@@ -2339,7 +2339,12 @@ void BC66LINK_LWM2M_Notify(void *_param)
 		case 0:
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
-		case 1:
+//		case 1:
+//			BC66PHY_TxRxJob("AT+QLWUPDATE=1,0\r\n", 1, rx_OK, 5, 1);
+//			_trx->state= 2;
+//			break;
+
+		case 2:
 			sprintf((char *)pucTxBuffer, "AT+QLWNOTIFY="
 					"%d,"			/*objectId*/
 					"%d,"			/*instanceId*/
@@ -2368,12 +2373,12 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			sBC66Link.urc.QLWURC.report_ack= false;
 			sBC66Link.urc.QLWURC.report_ack_status= 0xFF;
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 20, 1);
-			_trx->state= 2;
+			_trx->state= 3;
 		break;
 
-		case 2:
-
 		case 3:
+
+		case 4:
 
 			if(0== sBC66Link.urc.QLWNOTIFY)
 			//if((true== sBC66Link.urc.QLWURC.report_ack)&& (0== sBC66Link.urc.QLWURC.report_ack_status))
@@ -2384,7 +2389,7 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
-				_trx->state= 4;
+				_trx->state= 5;
 			}
 			else if((1== sBC66Link.urc.QLWNOTIFY)
 					|| ((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType))/*parameter value error*/
@@ -2398,7 +2403,7 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->transactionCompleted= true;
 				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 4;
+				_trx->state= 5;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
 			{
@@ -2409,11 +2414,11 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->transactionCompleted= true;
 				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 4;
+				_trx->state= 5;
 			}
 			break;
 
-		case 4:
+		case 5:
 			break;
 
 	}
