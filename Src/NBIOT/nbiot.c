@@ -117,6 +117,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						break;
 					case 1:
 						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
+						_tlv->rv[_tlv->rl++]= _tlv->v[1];
 						_tlv->rv[_tlv->rl++]= _obj->type;
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->id);
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, _obj->version);
@@ -126,6 +127,8 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 					case 2:
 						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
 						_rsc= &(_obj->resource[_tlv->v[2]]);
+						_tlv->rv[_tlv->rl++]= _tlv->v[1];
+						_tlv->rv[_tlv->rl++]= _tlv->v[2];
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _rsc->attr.id);
 						_tlv->rv[_tlv->rl++]= _rsc->attr.operation;
 						_tlv->rv[_tlv->rl++]= _rsc->attr.type;
@@ -137,6 +140,10 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						if(STRING_ResourceType== _rsc->attr.type)
 						{
 							_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, _rsc->value.string);
+						}
+						else if(OPAQUE_ResourceType== _rsc->attr.type)
+						{
+							_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, _rsc->value.opaque, valueLen);
 						}
 						else
 						{
