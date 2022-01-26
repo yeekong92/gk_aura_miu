@@ -811,6 +811,7 @@ void BC66LINK_Task(void)
 					break;
 				case BC66LINK_NETWORK_UNREGISTERED:/*when sim card is lifted after connect, this will happen*/
 				case BC66LINK_NETWORK_REGISTRATION_DENIED:/*not sure what will cause this*/
+					break;/*TODO: this is only experimental to check for autoconnect. remove/handle accordingly*/
 				default:
 					/*when network remove our profile this case could happen, so we simply reset sara*/
 					BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
@@ -1840,11 +1841,6 @@ void BC66LINK_LWM2M_Register(void *_param)
 		case 2:
 			if(0== sBC66Link.urc.QLWREG)/*lwm2m successfully registered*/
 			{
-				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				_trx->state= 3;
 			}
 			else if(1== sBC66Link.urc.QLWREG)/*lwm2m failed to register*/
@@ -1855,7 +1851,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 3;
+				_trx->state= 4;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
 			{
@@ -1865,11 +1861,20 @@ void BC66LINK_LWM2M_Register(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 3;
+				_trx->state= 4;
 			}
 			break;
 
 		case 3:
+			BC66PHY_TxRxJob("AT+QLWUPDATE=1,1\r\n", 1, rx_OK, 5, 1);
+			_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+			_trx->txSent= true;
+			_trx->rxReceived= true;
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+			_trx->state= 4;
+			break;
+		case 4:
 			break;
 
 	}

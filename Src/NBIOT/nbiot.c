@@ -99,6 +99,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 		case LWM2M_GET_CONFIG_NbiotTLVTag:
 			{
 				LWOBJ_Obj_t *_obj;
+				LWOBJ_Resource_t *_rsc;
 				_tlv->rv[_tlv->rl++]= _tlv->v[0];
 				switch(_tlv->v[0])
 				{
@@ -115,30 +116,31 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rv[_tlv->rl++]= MAX_ObjName;
 						break;
 					case 1:
-						_obj= &config.nbiot.lwm2m.lwObj[_tlv->v[1]];
+						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
 						_tlv->rv[_tlv->rl++]= _obj->type;
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->id);
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, _obj->version);
-						_tlv->rl+= _obj->instance;
-						_tlv->rl+= _obj->resourceCount;
-						for(int i= 0; i<= _obj->resourceCount; i++)
+						_tlv->rv[_tlv->rl++]= _obj->instance;
+						_tlv->rv[_tlv->rl++]= _obj->resourceCount;
+						break;
+					case 2:
+						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
+						_rsc= &(_obj->resource[_tlv->v[2]]);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _rsc->attr.id);
+						_tlv->rv[_tlv->rl++]= _rsc->attr.operation;
+						_tlv->rv[_tlv->rl++]= _rsc->attr.type;
+						_tlv->rv[_tlv->rl++]= _rsc->observe;
+						_tlv->rv[_tlv->rl++]= _rsc->notify;
+						_tlv->rv[_tlv->rl++]= _rsc->written;
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _rsc->valueLen);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _rsc->valueMaxLen);
+						if(STRING_ResourceType== _rsc->attr.type)
 						{
-							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->resource[i].attr.id);
-							_tlv->rl+= _obj->resource[i].attr.operation;
-							_tlv->rl+= _obj->resource[i].attr.type;
-							_tlv->rl+= _obj->resource[i].observe;
-							_tlv->rl+= _obj->resource[i].notify;
-							_tlv->rl+= _obj->resource[i].written;
-							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->resource[i].valueLen);
-							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->resource[i].valueMaxLen);
-							if(STRING_ResourceType== _obj->resource[i].attr.type)
-							{
-								_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, _obj->resource[i].value.string);
-							}
-							else
-							{
-								_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, _obj->resource[i].value.opaque, sizeof(LWOBJ_ValueType_t));
-							}
+							_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, _rsc->value.string);
+						}
+						else
+						{
+							_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, _rsc->value.opaque, sizeof(LWOBJ_ValueType_t));
 						}
 						break;
 					default:
