@@ -588,8 +588,8 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case READ_CONFIG_SysTLVTag:
 			{
-				uint16_t _offset= MAKEWORD(_tlv->v[0], _tlv->v[1]);
-				uint16_t _length= MAKEWORD(_tlv->v[2], _tlv->v[3]);
+				uint16_t _offset= MAKEWORD(_tlv->v[1], _tlv->v[0]);
+				uint16_t _length= MAKEWORD(_tlv->v[3], _tlv->v[2]);
 
 				memcpy(_tlv->rv+ _tlv->rl, ((uint8_t *)&config)+ _offset, _length);
 				_tlv->rl+= _length;
@@ -598,8 +598,8 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case WRITE_CONFIG_SysTLVTag:
 			{
-				uint16_t _offset= MAKEWORD(_tlv->v[0], _tlv->v[1]);
-				uint16_t _length= MAKEWORD(_tlv->v[2], _tlv->v[3]);
+				uint16_t _offset= MAKEWORD(_tlv->v[1], _tlv->v[0]);
+				uint16_t _length= MAKEWORD(_tlv->v[3], _tlv->v[2]);
 
 				if((_tlv->l- 4)!= _length)
 				{

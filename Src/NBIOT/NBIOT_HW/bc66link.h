@@ -540,7 +540,7 @@ typedef struct
 	uint8_t raiFlag;
 	uint8_t objectIndex;/*for own reference, not used by bc66*/
 	uint8_t resourceIndex;/*for own reference, not used by bc66*/
-	uint8_t ackStatus
+	uint8_t ackStatus;
 }BC66LINK_LWM2M_Notify_t;
 
 typedef struct

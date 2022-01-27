@@ -76,7 +76,10 @@ uint32_t UTILI_secondsSinceMidnight(void);
 uint16_t UTILI_Array_Copy(uint8_t *_dest, uint8_t *_source, uint16_t _len);
 uint16_t UTILI_Array_CopyString(uint8_t *_dest, char *_source);
 uint16_t UTILI_Array_Copy16(uint8_t *_dest, uint16_t _source);
+uint16_t UTILI_Array_Copy16_Ptr(uint8_t *_dest, uint8_t *_source);
 uint16_t UTILI_Array_Copy32(uint8_t *_dest, uint32_t _source);
+uint16_t UTILI_Array_Copy32_Ptr(uint8_t *_dest, uint8_t *_source);
 uint16_t UTILI_Array_Copy64(uint8_t *_dest, uint32_t _source);
+uint16_t UTILI_Array_Copy64_Ptr(uint8_t *_dest, uint8_t *_source);
 
 #endif /* UTILI_H_ */

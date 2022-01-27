@@ -664,12 +664,27 @@ uint16_t UTILI_Array_Copy16(uint8_t *_dest, uint16_t _source)
 	return UTILI_Array_Copy(_dest, &_source, 2);
 }
 
+uint16_t UTILI_Array_Copy16_Ptr(uint8_t *_dest, uint8_t *_source)
+{
+	return UTILI_Array_Copy(_dest, _source, 2);
+}
+
 uint16_t UTILI_Array_Copy32(uint8_t *_dest, uint32_t _source)
 {
 	return UTILI_Array_Copy(_dest, &_source, 4);
 }
 
+uint16_t UTILI_Array_Copy32_Ptr(uint8_t *_dest, uint8_t *_source)
+{
+	return UTILI_Array_Copy(_dest, _source, 4);
+}
+
 uint16_t UTILI_Array_Copy64(uint8_t *_dest, uint32_t _source)
 {
 	return UTILI_Array_Copy(_dest, &_source, 8);
+}
+
+uint16_t UTILI_Array_Copy64_Ptr(uint8_t *_dest, uint8_t *_source)
+{
+	return UTILI_Array_Copy(_dest, _source, 8);
 }

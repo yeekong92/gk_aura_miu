@@ -137,17 +137,20 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rv[_tlv->rl++]= _rsc->written;
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _rsc->valueLen);
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _rsc->valueMaxLen);
-						if(STRING_ResourceType== _rsc->attr.type)
+						_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, (uint8_t*)&(_rsc->value), sizeof(LWOBJ_ValueType_t));
+						break;
+					case 3:
+						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
+						_rsc= &(_obj->resource[_tlv->v[2]]);
+						uint16_t _offset= MAKEWORD(_tlv->v[4], _tlv->v[3]);
+						uint16_t _length= MAKEWORD(_tlv->v[6], _tlv->v[5]);
+						_tlv->rv[_tlv->rl++]= _tlv->v[1];
+						_tlv->rv[_tlv->rl++]= _tlv->v[2];
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _offset);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _length);
+						if((STRING_ResourceType== _rsc->attr.type)|| (OPAQUE_ResourceType== _rsc->attr.type))
 						{
-							_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, _rsc->value.string);
-						}
-						else if(OPAQUE_ResourceType== _rsc->attr.type)
-						{
-							_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, _rsc->value.opaque, valueLen);
-						}
-						else
-						{
-							_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, _rsc->value.opaque, sizeof(LWOBJ_ValueType_t));
+							_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, (_rsc->value.opaque)+ _offset, _length);
 						}
 						break;
 					default:
@@ -158,6 +161,65 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			break;
 
 		case LWM2M_SET_CONFIG_NbiotTLVTag:
+			{
+				LWOBJ_Obj_t *_obj;
+				LWOBJ_Resource_t *_rsc;
+				uint16_t _index= 1;
+				_tlv->rv[_tlv->rl]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						config.nbiot.lwm2m.enabled= _tlv->v[_index++];
+						config.nbiot.lwm2m.enableBootstrap= _tlv->v[_index++];
+						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.serverIP, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(config.nbiot.lwm2m.serverPort, _tlv->v+ _index);
+						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.endpointName, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(config.nbiot.lwm2m.lifetime, _tlv->v+ _index);
+						config.nbiot.lwm2m.securityMode= _tlv->v[_index++];
+						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.pskId, _tlv->v+ _index);
+						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.psk, _tlv->v+ _index);
+						break;
+					case 1:
+						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[_index++]]);
+						_tlv->rv[_tlv->rl++]= _tlv->v[1];
+						_obj->type= _tlv->v[_index++];
+						_index+= UTILI_Array_Copy16_Ptr(&(_obj->id), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(_obj->version), _tlv->v+ _index);
+						_obj->instance= _tlv->v[_index++];
+						_obj->resourceCount= _tlv->v[_index++];
+						break;
+					case 2:
+						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[_index++]]);
+						_rsc= &(_obj->resource[_tlv->v[_index++]]);
+						_tlv->rv[_tlv->rl++]= _tlv->v[1];
+						_tlv->rv[_tlv->rl++]= _tlv->v[2];
+						_index+= UTILI_Array_Copy16_Ptr(&(_rsc->attr.id), _tlv->v+ _index);
+						_rsc->attr.operation= _tlv->v[_index++];
+						_rsc->attr.type= _tlv->v[_index++];
+						_rsc->observe= _tlv->v[_index++];
+						_rsc->notify= _tlv->v[_index++];
+						_rsc->written= _tlv->v[_index++];
+						_index+= UTILI_Array_Copy16_Ptr(&(_rsc->valueLen), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(_rsc->valueMaxLen), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy((uint8_t*)&(_rsc->value), _tlv->v+ _index, sizeof(LWOBJ_ValueType_t));
+						break;
+					case 3:
+						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
+						_rsc= &(_obj->resource[_tlv->v[2]]);
+						uint16_t _offset= MAKEWORD(_tlv->v[4], _tlv->v[3]);
+						uint16_t _length= MAKEWORD(_tlv->v[6], _tlv->v[5]);
+						_tlv->rv[_tlv->rl++]= _tlv->v[1];
+						_tlv->rv[_tlv->rl++]= _tlv->v[2];
+						if((STRING_ResourceType== _rsc->attr.type)|| (OPAQUE_ResourceType== _rsc->attr.type))
+						{
+							_index+= UTILI_Array_Copy((_rsc->value.opaque)+ _offset, _tlv->v+ _index, _length);
+						}
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+			}
 			break;
 
 		case LWM2M_REQUEST_NbiotTLVTag:
