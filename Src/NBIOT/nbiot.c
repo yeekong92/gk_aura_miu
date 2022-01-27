@@ -172,9 +172,9 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						config.nbiot.lwm2m.enabled= _tlv->v[_index++];
 						config.nbiot.lwm2m.enableBootstrap= _tlv->v[_index++];
 						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.serverIP, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(config.nbiot.lwm2m.serverPort, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.lwm2m.serverPort), _tlv->v+ _index);
 						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.endpointName, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(config.nbiot.lwm2m.lifetime, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.lwm2m.lifetime), _tlv->v+ _index);
 						config.nbiot.lwm2m.securityMode= _tlv->v[_index++];
 						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.pskId, _tlv->v+ _index);
 						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.psk, _tlv->v+ _index);
