@@ -213,6 +213,10 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						if((STRING_ResourceType== _rsc->attr.type)|| (OPAQUE_ResourceType== _rsc->attr.type))
 						{
 							_index+= UTILI_Array_Copy((_rsc->value.opaque)+ _offset, _tlv->v+ _index, _length);
+							if((_rsc->valueLen)< (_offset + _length))
+							{
+								_rsc->valueLen=  (_offset + _length);
+							}
 						}
 						break;
 					default:
