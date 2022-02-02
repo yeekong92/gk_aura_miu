@@ -201,7 +201,10 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_rsc->written= _tlv->v[_index++];
 						_index+= UTILI_Array_Copy16_Ptr(&(_rsc->valueLen), _tlv->v+ _index);
 						_index+= UTILI_Array_Copy16_Ptr(&(_rsc->valueMaxLen), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy((uint8_t*)&(_rsc->value), _tlv->v+ _index, sizeof(LWOBJ_ValueType_t));
+						if((STRING_ResourceType!= _rsc->attr.type)&& (OPAQUE_ResourceType!= _rsc->attr.type))
+						{
+							_index+= UTILI_Array_Copy((uint8_t*)&(_rsc->value), _tlv->v+ _index, sizeof(LWOBJ_ValueType_t));
+						}
 						break;
 					case 3:
 						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);

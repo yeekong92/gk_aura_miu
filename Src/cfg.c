@@ -184,7 +184,7 @@ Config_t config= {
 						{.attr= {RECORD_TAIL_PractResource, READ_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_READ_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false},
 						{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .notify= false},
-						{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 240},
+						{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .observe= false, .notify= false, .value.integer= 2400},
 				},
 				.rte.prAct.log.partition= M95M01_PARTITION_DEVICELOG,
 				.rte.prAct.log.head= 0,
