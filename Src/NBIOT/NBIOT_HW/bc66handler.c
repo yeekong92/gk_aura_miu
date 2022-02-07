@@ -108,6 +108,11 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				_sBC66Link->status.cereg.periodicTau_raw= strtol(_marker+ 1, &_marker, 2);
 				_sBC66Link->status.cereg.activeTime= BC66UTIL_GPRSTimer2ToSeconds(_sBC66Link->status.cereg.activeTime_raw);
 				_sBC66Link->status.cereg.periodicTau= BC66UTIL_GPRSTimer3ToSeconds(_sBC66Link->status.cereg.periodicTau_raw);
+
+				if(BC66LINK_NETWORK_REGISTRATION_DENIED== _sBC66Link->status.cereg.regStatus)
+				{
+					sBC66Link.status.regDeniedCount++;
+				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+IP:"))
 			{

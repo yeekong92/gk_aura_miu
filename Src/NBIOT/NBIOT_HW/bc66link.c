@@ -202,7 +202,9 @@ void BC66LINK_StatusInit(void)
 //	sBC66Link.status.rssiQueryReceived= false;
 	sBC66Link.status.csqAttemptCount= 0;
 //	sBC66Link.status.ceregAttemptCount= 0;
-//	sBC66Link.status.isAttached= false;
+	sBC66Link.status.regDeniedCount= 0;
+	//	sBC66Link.status.isAttached= false;
+
 //
 //	sBC66Link.status.eDrx.actType= 0;
 //	sBC66Link.status.eDrx.requested= 0;
@@ -293,12 +295,14 @@ bool BC66LINK_NetworkIsRegistered(void)
 			)? true: false;
 }
 
-bool BC66LINK_NetworkIsDenied(void)
+uint8_t BC66LINK_RegistrationStatus(void)
 {
-	return (
-			(BC66LINK_NETWORK_REGISTRATION_DENIED== sBC66Link.status.cereg.regStatus)
-			&&(true== BC66LINK_NetworkIsAvailable())
-			)? true: false;
+	return sBC66Link.status.cereg.regStatus;
+}
+
+uint8_t BC66LINK_NetworkDeniedCount(void)
+{
+	return sBC66Link.status.regDeniedCount;
 }
 
 bool BC66LINK_TransmissionIsReady(void)
@@ -754,6 +758,7 @@ void BC66LINK_Task(void)
 				if(0!= sBC66Link.status.csqAttemptCount)
 				{
 					sBC66Link.status.csqAttemptCount= 0;
+					sBC66Link.status.regDeniedCount= 0;
 				}
 				sBC66Link.state= BC66LINK_STATE_WAIT_FOR_REQUEST;
 			}

@@ -101,6 +101,7 @@ typedef struct
 		bool rssiQueryReceived;
 		uint16_t csqAttemptCount;
 		uint8_t ceregAttemptCount;
+		uint8_t regDeniedCount;
 		bool isAttached;
 		bool resetPending;
 
@@ -642,7 +643,8 @@ bool BC66LINK_IsEnable(void);
 bool BC66LINK_SIMIsPresent(void);
 bool BC66LINK_NetworkIsAvailable(void);
 bool BC66LINK_NetworkIsRegistered(void);
-bool BC66LINK_NetworkIsDenied(void);
+uint8_t BC66LINK_RegistrationStatus();
+uint8_t BC66LINK_NetworkDeniedCount(void);
 bool BC66LINK_TransmissionIsReady(void);
 bool BC66LINK_LWM2MIsRegistered(void);
 bool BC66LINK_IsInBackOff(void);

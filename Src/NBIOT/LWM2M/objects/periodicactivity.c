@@ -102,11 +102,6 @@ void PRACT_Init(LWOBJ_Obj_t *pLwObj)
 {
 	int i= pLwObj->instance;
 
-	for(int i= 0; i< pLwObj->resourceCount; i++)
-	{
-		pLwObj->resource[i].observe= false;
-	}
-
 	/*read only*/
 	pLwObj->resource[NAME_PractResource].value.string= (char *)PRACT_TEXT[i][0];
 	pLwObj->resource[NAME_PractResource].valueLen= strlen(PRACT_TEXT[i][0]);

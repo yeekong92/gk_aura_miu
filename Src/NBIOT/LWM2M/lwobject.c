@@ -65,6 +65,11 @@ void LWOBJ_Init(void)
 				}
 				break;
 		}
+
+		for(int j= 0; j< config.nbiot.lwm2m.lwObj[i].resourceCount; j++)
+		{
+			config.nbiot.lwm2m.lwObj[i].resource[j].observe= false;
+		}
 	}
 }
 
