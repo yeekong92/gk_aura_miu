@@ -155,6 +155,8 @@ ErrorStatus LOGGER_ReadSync(LOGGER_SyncRte_t *_rte, uint16_t _index, uint16_t _c
 {
 	M95M01_Transaction_t _M95M01Trx;
 
+	_index%= _rte->elementMax;
+
 	_M95M01Trx.type= M95M01_TYPE_READ;
 	_M95M01Trx.partition= _rte->partition;
 	_M95M01Trx.dataPtr= _buf;

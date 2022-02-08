@@ -427,7 +427,6 @@ void SYS_TLVRequest(TLV_t *_tlv)
 									UTILI_BinToBCD(_tlv->v[1]), UTILI_BinToBCD(_tlv->v[2]), UTILI_BinToBCD(_tlv->v[3]),/*ddMMyy*/
 									UTILI_BinToBCD(_tlv->v[4]), UTILI_BinToBCD(_tlv->v[5]), UTILI_BinToBCD(_tlv->v[6]));/*hhmmss*/
 				config.system.utc= _tlv->v[7];
-				SYSCLK_SyncTick();
 			}
 			break;
 

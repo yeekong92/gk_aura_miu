@@ -12,19 +12,28 @@ const char *const *const PRACT_TEXT[]=
 {
     (const char*[]) {
     	"Get Meter Reading\0",
-    	"This activity returns water meter reading (unit: m3, data type: Float).\0",
+    	"This activity returns water meter reading.\r\n"
+    	"Data type: Float\r\n"
+		"Unit: m3"
+    	".\0",
     },
     (const char*[]) {
-    	"Get Battery Level\0",
-    	"This activity returns device's battery level (unit: V, data type: Float).\0",
+    	"Get Device Status\0",
+    	"This activity returns device's status.\r\n"
+		"Data type: Opaque\r\n"
+		"Opaque Data: Refer Manufacturer"
+    	"\0",
     },
     (const char*[]) {
-    	"Get Network Log\0",
-    	"This activity returns network log.\0",
+    	"Get Modem Status\0",
+    	"This activity returns modem status."
+		"Data type: Opaque\r\n"
+		"Opaque Data: Refer Manufacturer"
+    	"\0",
     },
     (const char*[]) {
-    	"Reserved\0",
-    	"This activity is reserved for future use.\0",
+    	"Execute Custom Command\0",
+    	"This activity is executes custom command supplied by option resource.\0",
     },
 };
 
