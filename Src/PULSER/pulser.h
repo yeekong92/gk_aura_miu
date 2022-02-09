@@ -50,9 +50,6 @@ typedef enum
 	SET_PULSE_PulserTLVTag,
 }PULSER_PulserTLVTag_t;
 
-void PULSER_SaveContext(void);
-void PULSER_Start(void);
-void PULSER_Stop(void);
 uint32_t PULSER_Value_Get(void);
 void PULSER_Value_Set(int32_t _value);
 float PULSER_ValueInLiter_Get(void);
@@ -61,6 +58,8 @@ PULSER_CounterDirection_t PULSER_Direction(void);
 float PULSER_ConvertToMeterReading(uint32_t _pulseValue);
 int32_t PULSER_ConvertToPulseValue(float _meterReading);
 void PULSER_TLVRequest(TLV_t *_tlv);
+void PULSER_Save(void);
+void PULSER_Restore(void);
 void PULSER_Init(PULSER_Mode_t _mode_t);
 void PULSER_Task(void);
 uint8_t PULSER_TaskState(void);

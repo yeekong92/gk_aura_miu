@@ -53,6 +53,7 @@ void TRACSENS_Init(PULSER_CounterMode_t _mode)
 
 	LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM1_CLKSOURCE_LSE);
     LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_LPTIM1);
+    LL_LPTIM_DeInit(LPTIM1);/*force lptim reset. p/s register wont reset when we do soft reboot without MCU reset*/
     LL_LPTIM_SetClockSource(LPTIM1, LL_LPTIM_CLK_SOURCE_INTERNAL);
     LL_LPTIM_SetPrescaler(LPTIM1, LL_LPTIM_PRESCALER_DIV1);
     LL_LPTIM_SetPolarity(LPTIM1, LL_LPTIM_OUTPUT_POLARITY_REGULAR);
@@ -123,13 +124,14 @@ void TRACSENS_StartCounting()
     //LPTIM_FeedExternalClock();/*needed when using external clock in counter mode*/
 
     /*this is needed during power up as we always get extra pulse a bit while after start counting*/
-	//UTILI_usDelay((true== config.misc.isReboot)? 30: 250);/*reboot needs shorter delay somehow*/
-	//UTILI_usDelay(20);
+	UTILI_usDelay(1);/*when reboot, we get extra pulse*/
 
 	do/* 2 consecutive readings need to be the same*/
     {
     	lCntrErrorReading= LL_LPTIM_GetCounter(LPTIM1);
     }while(LL_LPTIM_GetCounter(LPTIM1)!= lCntrErrorReading);
+
+	//DBG_Print("lCntrErrorReading: %d.\r\n", lCntrErrorReading);
 }
 
 void TRACSENS_CompareCallback(void)
@@ -204,7 +206,7 @@ void TRACSENS_ChangedToDownErrorHandling(void)
 		if(false== config.pulser.rteErrorPatternCompensationStarted)
 		{
 			config.pulser.rteErrorPatternCount= 0;/*we need consecutive error pattern to mark the meter as erroneous that we can handle*/
-			DBG_Print("#stat:mag2: errorPatternCountCleared >\r\n");
+			//DBG_Print("#stat:mag2: errorPatternCountCleared >\r\n");
 		}
 	}
 	if(NONE_CounterErrorState== config.pulser.rteErrorPatternState)
@@ -228,7 +230,7 @@ void TRACSENS_ChangedToDownErrorHandling(void)
 		if((false== config.pulser.rteErrorPatternCompensationStarted)&& (config.pulser.errorPatternConfirmationCount<= config.pulser.rteErrorPatternCount))
 		{
 			config.pulser.rteErrorPatternCompensationStarted= true;
-			DBG_Print("#stat:mag2: errorPatternCompensationStarted > \r\n");
+			//DBG_Print("#stat:mag2: errorPatternCompensationStarted > \r\n");
 		}
 		config.pulser.rteErrorPatternState= BWD_EXPECTING_FWD_CounterErrorState;
 	}
@@ -283,7 +285,7 @@ uint32_t TRACSENS_GetValue(void)
 
 	_value-= lCntrErrorReading;
 
-	_value+= (config.pulser.rteOffsetPulse);
+	_value+= (config.pulser.rteOffsetValue);
 
 	if((true== config.pulser.useCompensatedValue)&& (true== config.pulser.enableErrorPatternCheck)&& (true== config.pulser.rteErrorPatternCompensationStarted))
 	{
@@ -298,7 +300,7 @@ uint32_t TRACSENS_GetValue(void)
 void TRACSENS_SetValue(int32_t _value)
 {
 	_value-= TRACSENS_GetValue();
-	config.pulser.rteOffsetPulse+= _value;
+	config.pulser.rteOffsetValue+= _value;
 }
 
 PULSER_CounterDirection_t TRACSENS_GetDirection(void)

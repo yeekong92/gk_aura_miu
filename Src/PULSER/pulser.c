@@ -11,101 +11,6 @@
 
 static PULSER_Mode_t ePulserMode= TRACSENS_Mode;
 
-void PULSER_SaveContext(void)
-{
-}
-
-void PULSER_Start(void)
-{
-	switch(ePulserMode)
-	{
-		case REED_SW_Mode:
-			break;
-
-		case ELSTER_PR6_Mode:
-		case ELSTER_PR7_Mode:
-			break;
-
-		case LCSENSE_Mode:
-			//LCSENSE_StartCounting();
-			break;
-
-		case TRACSENSw_Mode:
-		case TRACSENS_Mode:
-		case TRACSENSi_Mode:
-			TRACSENS_StartCounting();
-			break;
-
-		case MAGSENSE1_Mode:
-			break;
-
-		default:
-			break;
-	}
-
-	if(true== config.pulser.contextSaved)
-	{
-//		/*TODO: revisit this*/
-//		config.pulser.contextSaved= false;
-//
-//		int32_t _pulseValueToSet;
-//		if(0!= LL_RTC_BAK_GetRegister(RTC, CONFIG_BKP_REG_PULSECNTR))
-//		{
-//			_pulseValueToSet= LL_RTC_BAK_GetRegister(RTC, CONFIG_BKP_REG_PULSECNTR);
-//			LL_RTC_BAK_SetRegister(RTC,CONFIG_BKP_REG_PULSECNTR, 0);
-//		}
-//		else
-//		{
-//			_pulseValueToSet= config.pulser.lastPulse;
-//		}
-//		config.pulser.lastPulse= 0;
-//		_pulseValueToSet-= PULSER_Value();
-//		config.pulser.offsetPulse+= _pulseValueToSet;
-//
-//		ulPreviousPulse= PULSER_Value();
-	}
-	else
-	{
-//		config.misc.initialMeterReading= 0;/*since we sync pulse value with meter reading, initial meter&pulse reading should be zero*/
-//		config.misc.initialPulseReading= 0;
-//		config.pulser.offsetPulse= 0;
-//		config.pulser.lastPulse= 0;
-//		config.pulser.rate= 0;
-//		config.pulser.slowRate= 0;
-//		config.pulser.minRate= 0;
-//		config.pulser.maxRate= 0;
-//		config.pulser.backwardPulse= 0;
-//		ulPreviousPulse= 0;
-	}
-}
-
-void PULSER_Stop(void)
-{
-	switch(ePulserMode)
-	{
-		case REED_SW_Mode:
-			break;
-
-		case ELSTER_PR6_Mode:
-		case ELSTER_PR7_Mode:
-			break;
-
-		case LCSENSE_Mode:
-			break;
-
-		case TRACSENSw_Mode:
-		case TRACSENS_Mode:
-		case TRACSENSi_Mode:
-			break;
-
-		case MAGSENSE1_Mode:
-			break;
-
-		default:
-			break;
-	}
-}
-
 uint32_t PULSER_Value_Get(void)
 {
 	uint32_t _pulseValue= 0;
@@ -156,6 +61,7 @@ void PULSER_Value_Set(int32_t _value)
 		case TRACSENS_Mode:
 		case TRACSENSi_Mode:
 			TRACSENS_SetValue(_value);
+			LL_RTC_BAK_SetRegister(RTC, PULSER_VALUE_BKPReg, _value);
 			break;
 
 		case MAGSENSE1_Mode:
@@ -353,6 +259,32 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 	}
 }
 
+void PULSER_Save(void)
+{
+	LL_RTC_BAK_SetRegister(RTC, PULSER_VALUE_BKPReg, PULSER_Value_Get());
+	LL_RTC_BAK_SetRegister(RTC, PULSER_ERRPATT_CNT_BKPReg, config.pulser.rteErrorPatternCount);/*this also need to be saved at the very last minute*/
+}
+
+void PULSER_Restore(void)
+{
+	uint32_t _pulserValue= LL_RTC_BAK_GetRegister(RTC, PULSER_VALUE_BKPReg);
+	uint32_t _errPatternCount= LL_RTC_BAK_GetRegister(RTC, PULSER_ERRPATT_CNT_BKPReg);
+
+	if(0!= _pulserValue)
+	{
+		config.pulser.rteLastSavedValue= _pulserValue;
+		LL_RTC_BAK_SetRegister(RTC, PULSER_VALUE_BKPReg, 0);
+	}
+
+	if(0!= _errPatternCount)
+	{
+		config.pulser.rteErrorPatternCount= _errPatternCount;
+		LL_RTC_BAK_SetRegister(RTC, PULSER_ERRPATT_CNT_BKPReg, 0);
+	}
+
+	PULSER_Value_Set(config.pulser.rteLastSavedValue);
+}
+
 void PULSER_Init(PULSER_Mode_t _mode)
 {
 	switch(_mode)
@@ -374,11 +306,13 @@ void PULSER_Init(PULSER_Mode_t _mode)
 		case TRACSENS_Mode:
 			ePulserMode= TRACSENS_Mode;
 			TRACSENS_Init(NORMAL_CounterMode);
+			TRACSENS_StartCounting();
 			break;
 
 		case TRACSENSi_Mode:
 			ePulserMode= TRACSENSi_Mode;
 			TRACSENS_Init(INVERT_CounterMode);
+			TRACSENS_StartCounting();
 			break;
 
 		case MAGSENSE1_Mode:
@@ -388,6 +322,8 @@ void PULSER_Init(PULSER_Mode_t _mode)
 		default:
 			break;
 	}
+
+	PULSER_Restore();
 }
 
 void PULSER_Task(void)
@@ -416,18 +352,16 @@ void PULSER_Task(void)
 			break;
 	}
 
-//	if(true== MGT_IsAwake(Pulse_Cntr_TaskId))
+//	if(true== SYS_IsAwake(PULSER_TaskId))
 //	{
-//		uint16_t _x, _y, _z;
 //		DBG_Print("\r\n------------------------------------\r\n");
 //		DBG_Print("-------------- Pulse: %d .\r\n", PULSER_Value_Get());
 //		DBG_Print("------------------------------------\r\n");
-//		MGT_Sleep(Pulse_Cntr_TaskId, 3000);
+//		SYS_Sleep(PULSER_TaskId, 3000);
 //	}
-
 }
 
 uint8_t PULSER_TaskState(void)
 {
-	return false;
+	return SLEEP_TaskState;
 }
