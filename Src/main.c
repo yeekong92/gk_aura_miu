@@ -69,9 +69,9 @@ int main(void)
 		DBG_Task();
 		NFCTAG_Task();
 		PULSER_Task();
-		//SENSOR_Task();
-		//ALARM_Task();
-		//LOGGER_Task();
+		SENSOR_Task();
+		ALARM_Task();
+		LOGGER_Task();
 		NBIOT_Task();
 		MSG_Task();
 		DIAG_Task();

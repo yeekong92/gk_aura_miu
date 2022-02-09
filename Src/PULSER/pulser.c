@@ -352,13 +352,13 @@ void PULSER_Task(void)
 			break;
 	}
 
-	if(true== SYS_IsAwake(PULSER_TaskId))
-	{
-		DBG_Print("\r\n------------------------------------\r\n");
-		DBG_Print("-------------- Pulse: %d .\r\n", PULSER_Value_Get());
-		DBG_Print("------------------------------------\r\n");
-		SYS_Sleep(PULSER_TaskId, 3000);
-	}
+//	if(true== SYS_IsAwake(PULSER_TaskId))
+//	{
+//		DBG_Print("\r\n------------------------------------\r\n");
+//		DBG_Print("-------------- Pulse: %d .\r\n", PULSER_Value_Get());
+//		DBG_Print("------------------------------------\r\n");
+//		SYS_Sleep(PULSER_TaskId, 3000);
+//	}
 }
 
 uint8_t PULSER_TaskState(void)
