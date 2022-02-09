@@ -174,7 +174,7 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 		case STOPPED_DtmonState:
 			pLwObj->rte.dtMon.startSamplingTime= OBJUTIL_Mask_GetMatchedTime(_currTime, _currMask, pLwObj->rte.dtMon.samplingStartMask);
 			pLwObj->rte.dtMon.state= WAIT_START_DtmonState;
-			DBG_Print("dtMon.startSamplingTime: %s\r\n", asctime(localtime(&(pLwObj->rte.dtMon.startSamplingTime))));
+			//DBG_Print("dtMon.startSamplingTime: %s\r\n", asctime(localtime(&(pLwObj->rte.dtMon.startSamplingTime))));
 
 		case WAIT_START_DtmonState:
 			if(_currTime< pLwObj->rte.dtMon.startSamplingTime)

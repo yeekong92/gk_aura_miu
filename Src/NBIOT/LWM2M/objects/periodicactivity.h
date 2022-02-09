@@ -11,19 +11,33 @@
 #include <objutil.h>
 #include "main.h"
 #include "logger.h"
+#include "failsafe.h"
 
-#define PRACT_CFG_RECORD_RESOURCE_MAX_COUNT		1000
-#define PRACT_CFG_RECORD_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+sizeof(float))
-#define PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN		12
-#define PRACT_CFG_SETTINGS_RESOURCE_DEFAULT		"-"
-#define PRACT_CFG_MASK_RESOURCE_LEN				OBJUTIL_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
+#define PRACT_CFG_MASK_RESOURCE_LEN					OBJUTIL_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
+
+#define PRACT_CFG_0_RECORD_RESOURCE_MAX_COUNT		1000
+#define PRACT_CFG_0_RECORD_VALUE_LEN				(4+ 1+ 2)/*meter reading, temperature, status word*/
+#define PRACT_CFG_0_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+sizeof(float) + 1+sizeof(uint32_t) + 1+sizeof(uint32_t)
+#define PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN		1
+#define PRACT_CFG_0_SETTINGS_RESOURCE_DEFAULT		"-"
+
+#define PRACT_CFG_1_RECORD_RESOURCE_MAX_COUNT		1
+#define PRACT_CFG_1_RECORD_VALUE_LEN				256
+#define PRACT_CFG_1_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+PRACT_CFG_1_RECORD_VALUE_LEN
+#define PRACT_CFG_1_SETTINGS_RESOURCE_MAX_LEN		1
+#define PRACT_CFG_1_SETTINGS_RESOURCE_DEFAULT		"-"
+
+#define PRACT_CFG_2_RECORD_RESOURCE_MAX_COUNT		1
+#define PRACT_CFG_2_RECORD_VALUE_LEN				256
+#define PRACT_CFG_2_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+PRACT_CFG_2_RECORD_VALUE_LEN
+#define PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN		512
+#define PRACT_CFG_2_SETTINGS_RESOURCE_DEFAULT		""
 
 typedef enum
 {
-	METER_READING_PractInstance= 0,
-	BATTERY_LEVEL_PractInstance,
-	NETWORK_STATUS_PractInstance,
-	RESERVE_STATUS_PractInstance,
+	GET_READING_PractInstance= 0,
+	GET_STATUS_PractInstance,
+	QUERY_PractInstance,
 	MAX_PractInstance,
 }PRACT_PractInstance_t;
 
@@ -60,24 +74,39 @@ typedef enum
 	MAX_PractDispatchState,
 }PRACT_PractDispatchState_t;
 
-typedef enum
+typedef struct
 {
-	LITER_MeterReadingType= 0,
-	M3_MeterReadingType,
-	PULSER_COUNT_MeterReadingType,
-}PRACT_MeterReadingType_t;
+
+}PRACT_GetReadingSettings_t;
 
 typedef struct
 {
-	PRACT_MeterReadingType_t mtrReadingType;
+	PRACT_GetReadingSettings_t getReading;
 }PRACT_Settings_t;
 
 typedef struct
 {
 	uint32_t index;
 	uint32_t timestamp;
-	float value;
-}PRACT_Record_t;
+	float meterReading;
+	int8_t temperature;
+	uint16_t alarmStatus;
+}PRACT_GetReadingRecord_t;
+
+typedef struct
+{
+	uint32_t index;
+	uint32_t timestamp;
+	FAILSAVE_ResetInfo_t resetLog[FAILSAVE_CFG_RESET_LOG_COUNT];
+}PRACT_GetStatusRecord_t;
+
+typedef struct
+{
+	uint32_t index;
+	uint32_t timestamp;
+	uint16_t datalen;
+	uint8_t data[256];
+}PRACT_QueryRecord_t;
 
 typedef struct
 {
@@ -99,7 +128,7 @@ typedef struct
 
 typedef struct
 {
-	char settings[PRACT_CFG_SETTINGS_RESOURCE_MAX_LEN];
+	char settings[PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN];
 	char startMask[PRACT_CFG_MASK_RESOURCE_LEN];
 	char recordDispatchStartMask[PRACT_CFG_MASK_RESOURCE_LEN];
 }PRACT_PlaceHolder_t;

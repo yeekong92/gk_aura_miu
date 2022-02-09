@@ -46,9 +46,9 @@ typedef enum
 	FS_RST_FLAGS_BKPReg= LL_RTC_BKP_DR1,/*failsafe reset flags(type(s))*/
 	FS_RST_TIMESTAMP_BKPReg= LL_RTC_BKP_DR2,/*failsafe reset timestamp*/
 	RTC_SYNC_BKPReg= LL_RTC_BKP_DR3, /*RTC sync word*/
-	PULSER_CNT_BKPReg= LL_RTC_BKP_DR4,/*current pulser counter value*/
-//	_BKPReg= LL_RTC_BKP_DR5,
-//	_BKPReg= LL_RTC_BKP_DR6,
+	PULSER_VALUE_BKPReg= LL_RTC_BKP_DR4,/*current pulser value*/
+	PULSER_ERRPATT_CNT_BKPReg= LL_RTC_BKP_DR5,/*pulser error pattern count (for tracsens)*/
+	PULSER_CNTR_DIR_BKPReg= LL_RTC_BKP_DR6,/*pulser counter direction(for tracsens)*/
 //	_BKPReg= LL_RTC_BKP_DR7,
 //	_BKPReg= LL_RTC_BKP_DR8,
 //	_BKPReg= LL_RTC_BKP_DR9,
@@ -201,6 +201,7 @@ void SYS_FailureHandler_Critical(void);
 void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second);
 void SYS_PreInit(void);
 void SYS_TLVRequest(TLV_t *_tlv);
+void SYS_Save(void);
 void SYS_Init(void);
 void SYS_Task(void);
 

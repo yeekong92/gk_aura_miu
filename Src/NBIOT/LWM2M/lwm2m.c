@@ -139,33 +139,76 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 						{
 							char *_pBuf= _buffer;
 							cbor_stream_t _cborstream;
-							uint8_t _cborbuf[PRACT_CFG_RECORD_CBOR_BYTE_LEN];
 							uint16_t _index= _lwObj->resource[RECORD_READ_PractResource].value.integer;
 							uint16_t _count= _lwObj->resource[RECORD_HEAD_PractResource].value.integer- _index;
-							while((_count* PRACT_CFG_RECORD_CBOR_BYTE_LEN)> (LWM2M_CFG_MAX_REQUEST_VALUE_LEN/ 2/*div by to since need to convert to hexstring*/))
+
+							switch(_lwObj->instance)
 							{
-								_count--;
+								case GET_READING_PractInstance:
+									{
+
+										uint8_t _cborbuf[PRACT_CFG_0_RECORD_CBOR_BYTE_LEN];
+										while((_count* PRACT_CFG_0_RECORD_CBOR_BYTE_LEN)> (LWM2M_CFG_MAX_REQUEST_VALUE_LEN/ 2/*div by to since need to convert to hexstring*/))
+										{
+											_count--;
+										}
+
+										*_len= 0;
+										for(int i= 0; i< _count; i++)
+										{
+											PRACT_GetReadingRecord_t _record[1];
+											LOGGER_ReadSync(&(_lwObj->rte.prAct.log), _index+ i, 1, _record);
+
+											cbor_init(&_cborstream, _cborbuf, PRACT_CFG_0_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
+											cbor_serialize_array(&_cborstream, 5);
+											cbor_serialize_int(&_cborstream, _record->index);
+											cbor_serialize_int(&_cborstream, _record->timestamp);
+											cbor_serialize_float(&_cborstream, _record->meterReading);
+											cbor_serialize_int(&_cborstream, (uint32_t)(_record->temperature));
+											cbor_serialize_int(&_cborstream, (uint32_t)(_record->alarmStatus));
+
+											UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
+											_pBuf+= (_cborstream.pos* 2);
+											*_len+= _cborstream.pos;
+										}
+										_lwObj->rte.prAct.recordDispatched= _count;
+									}
+									break;
+
+								case GET_STATUS_PractInstance:
+									{
+										uint8_t _cborbuf[PRACT_CFG_1_RECORD_CBOR_BYTE_LEN];
+										while((_count* PRACT_CFG_1_RECORD_CBOR_BYTE_LEN)> (LWM2M_CFG_MAX_REQUEST_VALUE_LEN/ 2/*div by to since need to convert to hexstring*/))
+										{
+											_count--;
+										}
+
+										*_len= 0;
+										for(int i= 0; i< _count; i++)
+										{
+											PRACT_GetStatusRecord_t _record[1];
+											uint8_t _recordHeaderSize= sizeof(uint32_t)+ sizeof(uint32_t);
+											LOGGER_ReadSync(&(_lwObj->rte.prAct.log), _index+ i, 1, _record);
+
+											cbor_init(&_cborstream, _cborbuf, PRACT_CFG_1_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
+											cbor_serialize_array(&_cborstream, 3);
+											cbor_serialize_int(&_cborstream, _record->index);
+											cbor_serialize_int(&_cborstream, _record->timestamp);
+											cbor_serialize_byte_stringl(&_cborstream, ((const char *)_record)+ _recordHeaderSize, sizeof(PRACT_GetStatusRecord_t)- _recordHeaderSize);
+
+											UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
+											_pBuf+= (_cborstream.pos* 2);
+											*_len+= _cborstream.pos;
+										}
+										_lwObj->rte.prAct.recordDispatched= _count;
+									}
+									break;
+
+								default:
+									break;
 							}
-
-							*_len= 0;
-							for(int i= 0; i< _count; i++)
-							{
-								PRACT_Record_t _record[1];
-								LOGGER_ReadSync(&(_lwObj->rte.prAct.log), _index+ i, 1, _record);
-
-								cbor_init(&_cborstream, _cborbuf, PRACT_CFG_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
-								cbor_serialize_array(&_cborstream, 3);
-								cbor_serialize_int(&_cborstream, _record->index);
-								cbor_serialize_int(&_cborstream, _record->timestamp);
-								cbor_serialize_float(&_cborstream, _record->value);
-
-								UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
-								_pBuf+= (_cborstream.pos* 2);
-								*_len+= _cborstream.pos;
-							}
-							_lwObj->rte.prAct.recordDispatched= _count;
-							break;
 						}
+						break;
 					}
 					break;
 

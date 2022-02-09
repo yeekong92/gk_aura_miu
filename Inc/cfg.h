@@ -281,15 +281,14 @@ typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 
-	bool contextSaved;
 	PULSER_Mode_t mode;
 	float literPerPulse;
 	bool enableErrorPatternCheck;
 	bool useCompensatedValue;
 	uint16_t errorPatternConfirmationCount;
 
-	int32_t rteOffsetPulse;
-	int32_t rteLastPulse;
+	int32_t rteOffsetValue;
+	int32_t rteLastSavedValue;
 	uint32_t rteErrorPatternCount;
 	bool rteErrorPatternCompensationStarted;
 	uint8_t rteErrorPatternState;

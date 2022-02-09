@@ -206,27 +206,9 @@ const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
 	 }
 }
 
-ErrorStatus SYS_SaveContext(void)
-{
-
-}
-
-ErrorStatus SYS_SaveContext_Minimal(void)
-{
-
-}
-
-__STATIC_INLINE void SYS_PreReset(void)
-{
-	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, config.failsafe.rtePC);
-	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, config.failsafe.rteResetFlags);
-	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
-	LL_RTC_BAK_SetRegister(RTC, PULSER_CNT_BKPReg, PULSER_Value_Get());
-}
-
 void SYS_Reset(void)
 {
-	SYS_PreReset();
+	SYS_Save();
 	SYS_SystemReset();//NVIC_SystemReset();
 }
 
@@ -339,7 +321,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
 			CFG_Store(&config);
-			SYS_PreReset();
+			SYS_Save();
 			IOCTRL_MainPower_Enable(false);
 			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
 			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
@@ -347,7 +329,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 		case HARD_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
-			SYS_PreReset();
+			SYS_Save();
 			IOCTRL_MainPower_Enable(false);
 			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
 			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
@@ -360,7 +342,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= FWU_Reset;
 			CFG_Store(&config);
-			SYS_PreReset();
+			SYS_Save();
 			SYS_JumpToProgram(config.flash.partitionStartAddress, config.flash.partitionLength, config.flash.partitionChecksum);
 			break;
 		case DIV0_SysRequest:
@@ -716,6 +698,12 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			_tlv->rv[0]= ERROR;
 			break;
 	}
+}
+
+void SYS_Save(void)
+{
+	FAILSAFE_Save();
+	PULSER_Save();
 }
 
 void SYS_Init(void)

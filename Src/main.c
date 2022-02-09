@@ -24,20 +24,15 @@
 int main(void)
 {
 	DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
-//	DBG_Print("CFG_MCU_FLASH_SIZE: %d.\r\n", CFG_MCU_FLASH_SIZE);
-//	DBG_Print("CFG_PARTITION_SIZE: %d.\r\n", CFG_PARTITION_SIZE);
-//	DBG_Print("CFG_PARTITION_CONFIG_SIZE: %d.\r\n", CFG_PARTITION_CONFIG_SIZE);
-//	DBG_Print("CFG_PARTITION_1_ADDR: %d.\r\n", CFG_PARTITION_1_ADDR);
-//	DBG_Print("CFG_PARTITION_2_ADDR: %d.\r\n", CFG_PARTITION_2_ADDR);
-//	DBG_Print("CFG_PARTITION_CONFIG_ADDR: %d.\r\n", CFG_PARTITION_CONFIG_ADDR);
 
 	/*for debug*/
-	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
+	//CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	/*end for debug*/
 
 	//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 	SYS_PreInit();//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
+	PULSER_Init(config.pulser.mode);
 
  	/*for debug*/
 	config.system.rteDisableSleep= true;
@@ -55,7 +50,6 @@ int main(void)
 	DBG_Init();
 	NFCTAG_Init();
 
-	PULSER_Init(TRACSENS_Mode);PULSER_Start();
 	SENSOR_Init();
 	ALARM_Init();
 	LOGGER_Init();
@@ -75,9 +69,9 @@ int main(void)
 		DBG_Task();
 		NFCTAG_Task();
 		PULSER_Task();
-		SENSOR_Task();
-		ALARM_Task();
-		LOGGER_Task();
+		//SENSOR_Task();
+		//ALARM_Task();
+		//LOGGER_Task();
 		NBIOT_Task();
 		MSG_Task();
 		DIAG_Task();

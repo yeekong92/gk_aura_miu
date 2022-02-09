@@ -262,6 +262,13 @@ void FAILSAFE_TLVRequest(TLV_t *_tlv)
 	}
 }
 
+void FAILSAFE_Save(void)
+{
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, config.failsafe.rtePC);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, config.failsafe.rteResetFlags);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
+}
+
 void FAILSAFE_Init(void)
 {
 	FAILSAFE_CFG_Check();

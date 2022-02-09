@@ -162,7 +162,6 @@ void ALARM_TLVRequest(TLV_t *_tlv)
 void ALARM_Init(void)
 {
 	pAlarm= config.alarm.object;
-	eTaskState= RUN_TaskState;
 }
 
 void ALARM_Task(void)
@@ -229,6 +228,10 @@ void ALARM_Task(void)
 			SYS_Sleep(ALARM_TaskId, config.alarm.backOffPeriod_ms);
 			eState= BACKOFF_AlarmOpState;
 			eTaskState= SLEEP_TaskState;
+		}
+		else
+		{
+			eTaskState= RUN_TaskState;
 		}
 	}
 	else if(BACKOFF_AlarmOpState== eState)
