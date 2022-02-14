@@ -631,9 +631,9 @@ void BC66LINK_Task(void)
 			}
 			else
 			{
-				sprintf((char *)pucTxBuffer, "AT+CEDRXS=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
-						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)),
-						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToEDrx(config.nbiot.edrx)));
+				sprintf((char *)pucTxBuffer, "AT+QEDRXCFG=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
+						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToEDrx(config.nbiot.edrx)),
+						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)));
 
 				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			}
@@ -760,9 +760,19 @@ void BC66LINK_Task(void)
 					sBC66Link.status.csqAttemptCount= 0;
 					sBC66Link.status.regDeniedCount= 0;
 				}
-				sBC66Link.state= BC66LINK_STATE_WAIT_FOR_REQUEST;
+				sBC66Link.state= BC66LINK_STATE_GET_TIME;
 			}
 			BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+			break;
+
+		case BC66LINK_STATE_SET_TIME_ZONE:
+			BC66PHY_TxRxJob("AT+CTZU=3\r\n", 1, rx_OK, 1, 2);/*update Local time to RTC*/
+			sBC66Link.state= BC66LINK_STATE_GET_TIME;
+			break;
+
+		case BC66LINK_STATE_GET_TIME:
+			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 0);
+			sBC66Link.state= BC66LINK_STATE_WAIT_FOR_REQUEST;
 			break;
 
 		case BC66LINK_STATE_WAIT_FOR_REQUEST:
@@ -1044,7 +1054,7 @@ void BC66LINK_ProcessRequest(void)
 			eCurrentTrx->TransactionCompletedCb();
 		}
 		eCurrentTrx= &eNoTrx;
-		sBC66Link.state= BC66LINK_STATE_WAIT_FOR_REQUEST;
+		sBC66Link.state= BC66LINK_STATE_GET_TIME;//BC66LINK_STATE_WAIT_FOR_REQUEST;
 	}
 }
 

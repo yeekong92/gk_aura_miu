@@ -57,6 +57,8 @@ typedef enum
 	BC66LINK_STATE_CHECK_DEVICE_ATTACHMENT,/*135*/
 	BC66LINK_STATE_WAIT_FOR_ENABLE,
 	BC66LINK_STATE_WAIT_FOR_REQUEST,
+	BC66LINK_STATE_SET_TIME_ZONE,
+	BC66LINK_STATE_GET_TIME,
 	BC66LINK_STATE_PROCESS_REQUEST,
 	BC66LINK_STATE_DISABLE,
 	BC66LINK_STATE_DISABLE_POWER,
@@ -132,6 +134,17 @@ typedef struct
 			uint32_t activeTime;
 			uint32_t periodicTau;
 		}cereg;
+
+		struct
+		{
+			uint8_t year;
+			uint8_t month;
+			uint8_t day;
+			uint8_t hour;
+			uint8_t minute;
+			uint8_t second;
+			int8_t gmt;
+		}time;
 
 		char ip[150];/*max 150 bytes*/
 	}status;

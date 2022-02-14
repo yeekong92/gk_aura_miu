@@ -242,9 +242,10 @@ void SYS_FailureHandler_HyperCritical(void)
 	SYS_SystemReset();//NVIC_SystemReset();
 }
 
-void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second)
+void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second, uint8_t _utc)
 {
 	RTC_DateTime_Update(_weekday, _date, _month, _year, _hour, _minute, _second);
+	config.system.utc= _utc;
 	SYSCLK_SyncTick();
 }
 
@@ -407,8 +408,8 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			{
 				SYS_DateTime_Update(UTILI_BinToBCD(_tlv->v[0]), /*weekday*/
 									UTILI_BinToBCD(_tlv->v[1]), UTILI_BinToBCD(_tlv->v[2]), UTILI_BinToBCD(_tlv->v[3]),/*ddMMyy*/
-									UTILI_BinToBCD(_tlv->v[4]), UTILI_BinToBCD(_tlv->v[5]), UTILI_BinToBCD(_tlv->v[6]));/*hhmmss*/
-				config.system.utc= _tlv->v[7];
+									UTILI_BinToBCD(_tlv->v[4]), UTILI_BinToBCD(_tlv->v[5]), UTILI_BinToBCD(_tlv->v[6]),/*hhmmss*/
+									_tlv->v[7]);/*utc*/
 			}
 			break;
 
@@ -752,14 +753,14 @@ void SYS_Task(void)
 		{
 			SYSSLEEP_EnterSleep();
 		}
+		SYSCLK_SyncTick();
+
 		_timestamp2= SYS_GetTick_ms();
 		_timestamp3= _timestamp2-_timestamp;
 		if(_timestamp3>= 500)
 			DIAG_Code(AVECURRENT_UA_DiagDCode, SENSOR_GetValue(AVECURRENT_Sensor));
 	//	DBG_Print("SYS Slept for: %d ms (%u - %u).\r\n", _timestamp3, _timestamp2, _timestamp);
 	//	DBG_Print("Timestamp: %d sec\r\n", SYSCLK_GetTimestamp_s());
-
-		SYSCLK_SyncTick();
 
 		if(NULL!= SYSCLK_InitWakeupClock)
 		{

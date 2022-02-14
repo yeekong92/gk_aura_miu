@@ -52,11 +52,72 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 
 		case GET_CONFIG_NbiotTLVTag:
 			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.activeTime);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.periodicTau);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.edrx);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.pagingTime);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.delayBetweenCSQ_s);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.maximumCSQRetry);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.restartDelay_ms);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.maxUnknwonFailureAllowed);
+						break;
+					case 1:
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteActiveTime);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rtePeriodicTau);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteEdrx);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rtePagingTime);
+						break;
+					case 2:
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteTransmitAttemptedCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteTransmitFailedCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteAttachCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteDisattachCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteSimNotDetectedCount);
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
 			}
 			break;
 
 		case SET_CONFIG_NbiotTLVTag:
 			{
+				uint16_t _index= 1;
+				_tlv->rv[_tlv->rl]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.activeTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.periodicTau), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.edrx), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.pagingTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.delayBetweenCSQ_s), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.maximumCSQRetry), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.restartDelay_ms), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.maxUnknwonFailureAllowed), _tlv->v+ _index);
+						break;
+					case 1:
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteActiveTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rtePeriodicTau), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteEdrx), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rtePagingTime), _tlv->v+ _index);
+						break;
+					case 2:
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteTransmitAttemptedCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteTransmitFailedCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteAttachCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteDisattachCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteSimNotDetectedCount), _tlv->v+ _index);
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
 			}
 			break;
 

@@ -124,6 +124,44 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				char *_token= strtok(_URCMsg+ strlen("+CSQ:"), ",");
 				_sBC66Link->status.rssi = atoi(_token);
 			}
+			else if(NULL!= strstr(_URCMsg, "+QCCLK:"))/*+QCCLK: 22/02/14,03:26:03+32*/
+			{
+				bool _isPositiveGMT= ('+'== _URCMsg[24])? true: false;
+				char *_token= strtok(_URCMsg+ strlen("+QCCLK:"), "/");
+				_sBC66Link->status.time.year= atoi(_token);
+				_sBC66Link->status.time.month= atoi(strtok(NULL, "/"));
+				_sBC66Link->status.time.day= atoi(strtok(NULL, ","));
+				_sBC66Link->status.time.hour= atoi(strtok(NULL, ":"));
+				_sBC66Link->status.time.minute= atoi(strtok(NULL, ":"));
+				if(true== _isPositiveGMT)
+				{
+					_sBC66Link->status.time.second= atoi(strtok(NULL, "+"));
+					_sBC66Link->status.time.gmt= atoi(strtok(NULL, ","));
+				}
+				else
+				{
+					_sBC66Link->status.time.second= atoi(strtok(NULL, "-"));
+					_sBC66Link->status.time.gmt= (-1* atoi(strtok(NULL, ",")));
+				}
+
+				struct tm _timeinfo;
+				time_t _epochTime;
+				_timeinfo.tm_mon= _sBC66Link->status.time.month- 1 ;   // check assumption here Jan = 0 in tm
+				_timeinfo.tm_mday= _sBC66Link->status.time.day ;
+				_timeinfo.tm_year= _sBC66Link->status.time.year+ 100;  // check assumption here years start from 1900 in tm
+				_timeinfo.tm_hour= _sBC66Link->status.time.hour ;
+				_timeinfo.tm_min= _sBC66Link->status.time.minute;
+				_timeinfo.tm_sec= _sBC66Link->status.time.second;
+				_epochTime= mktime(&_timeinfo);
+				_epochTime+= _sBC66Link->status.time.gmt* 15* 60; /*15 mins to sec*/
+				_timeinfo= *(localtime(&_epochTime));\
+
+				SYS_DateTime_Update(0, /*weekday*/
+									UTILI_BinToBCD(_timeinfo.tm_mday), UTILI_BinToBCD(_timeinfo.tm_mon+ 1), UTILI_BinToBCD(_timeinfo.tm_year- 100),/*ddMMyy*/
+									UTILI_BinToBCD(_timeinfo.tm_hour), UTILI_BinToBCD(_timeinfo.tm_min), UTILI_BinToBCD(_timeinfo.tm_sec),/*hhmmss*/
+									_sBC66Link->status.time.gmt);/*UTC*/
+
+			}
 			else if(NULL!= strstr(_URCMsg, "+QENG:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QENG:"), ",");
@@ -197,6 +235,14 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			{
 				_sBC66Link->status.cmeErrorReceived= true;/*513 module not registered*/
 				_sBC66Link->status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEERROR:"));
+				switch(_sBC66Link->status.cmeErrorType)
+				{
+					case 10:
+					case 13:
+						config.nbiot.rteSimNotDetectedCount++;
+						break;
+				}
+				DIAG_Code(CME_ERROR_NbiotDCode, (_sBC66Link->state<< 16)| _sBC66Link->status.cmeErrorType);
 			}
 			else if(NULL!= strstr(_URCMsg, "+CMEEERROR"))/*babi quectel inconsistent spelling*/
 			{

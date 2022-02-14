@@ -33,6 +33,7 @@ typedef enum
 	START_ExtiDCode= (0b00111111& EXTI_TaskId)<< 8,
 	START_MeterLogDCode= (0b00111111& METER_Log_TaskId)<< 8,
 	START_NbiotDCode= (0b00111111& NBIOT_TaskId)<< 8,
+		CME_ERROR_NbiotDCode,
 	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
 	START_NbiotGkCoapReportDCode= (0b00111111& NBIOT_GKCOAP_REPORT_TaskId)<< 8,
 	START_NbiotGkCoapPktDCode= (0b00111111& NBIOT_GKCOAP_PKT_TaskId)<< 8,
@@ -43,11 +44,11 @@ typedef enum
 	START_WMBUSDCode= (0b00111111& WMBUS_TaskId)<< 8,
 	START_DbgDCode= (0b00111111& DBG_TaskId)<< 8,
 	START_SensorDCode= (0b00111111& SENSOR_TaskId)<< 8,
-	AVECURRENT_UA_DiagDCode,
+		AVECURRENT_UA_DiagDCode,
 	START_FlowSensorDCode= (0b00111111& FLOWSENSOR_TaskId)<< 8,
 	START_McuAdcDCode= (0b00111111& MCUADC_TaskId)<< 8,
 	START_DiagDCode= (0b00111111& DIAG_TaskId)<< 8,
-	PERIODIC_TIMESTAMP_S_DiagDCode,
+		PERIODIC_TIMESTAMP_S_DiagDCode,
 	START_AlarmDCode= (0b00111111& ALARM_TaskId)<< 8,
 }DIAG_DCode_t;
 

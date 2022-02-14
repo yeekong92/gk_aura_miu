@@ -100,7 +100,7 @@ Config_t config= {
 		.nbiot.modemMode= APPLICATION_ModemMode,
 		.nbiot.activeTime= 20,/*rrc drop experiment no need edrx 120,*/
 		.nbiot.periodicTau= (3600* 24),/*one day*/
-		.nbiot.edrx= 81920,
+		.nbiot.edrx= 20480,
 		.nbiot.pagingTime= 2560,
 		.nbiot.delayBetweenCSQ_s= 2,
 		.nbiot.maximumCSQRetry= 210,
@@ -814,10 +814,10 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	memcpy(_cfg->nbiot.lwm2m.serverIP, "223.25.247.73\0", strlen("223.25.247.73")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "113.210.22.117\0", strlen("113.210.22.117")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "leshan.eclipseprojects.io\0", strlen("leshan.eclipseprojects.io")+ 1);
-	memcpy(_cfg->nbiot.lwm2m.endpointName, "mux_urn:imei:SMK_SAMPLE_2___\0", strlen("mux_urn:imei:867997030045602")+ 1);
+	memcpy(_cfg->nbiot.lwm2m.endpointName, "mux_urn:imei:SMK_SAMPLE_3___\0", strlen("mux_urn:imei:867997030045602")+ 1);
 	_cfg->nbiot.lwm2m.enabled= true;
 	_cfg->nbiot.lwm2m.enableBootstrap= false;
-	_cfg->nbiot.lwm2m.serverPort= 36003;/*36002 36001 5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
+	_cfg->nbiot.lwm2m.serverPort= 36002;/*36002 36001 5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 	_cfg->nbiot.lwm2m.lifetime= 3600;//3600;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 

@@ -594,8 +594,8 @@ static ErrorStatus MSG_INFO_WRITE_ProcessTlvs(uint8_t *_TLVsBuffer, uint16_t _TL
 
 					SYS_DateTime_Update(UTILI_BinToBCD(_tlv.value[0]), /*weekday*/
 										UTILI_BinToBCD(_tlv.value[1]), UTILI_BinToBCD(_tlv.value[2]), UTILI_BinToBCD(_tlv.value[3]),/*ddMMyy*/
-										UTILI_BinToBCD(_tlv.value[4]), UTILI_BinToBCD(_tlv.value[5]), UTILI_BinToBCD(_tlv.value[6]));/*hhmmss*/
-					config.system.utc= _tlv.value[7];
+										UTILI_BinToBCD(_tlv.value[4]), UTILI_BinToBCD(_tlv.value[5]), UTILI_BinToBCD(_tlv.value[6]),/*hhmmss*/
+										_tlv.value[7]);/*utc*/
 
 					uint32_t _timestamp2= SYS_GetTick();
 					uint32_t _timestamp3= _timestamp2-_timestamp;
