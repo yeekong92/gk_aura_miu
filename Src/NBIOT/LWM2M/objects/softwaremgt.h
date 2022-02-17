@@ -10,6 +10,7 @@
 
 #include "main.h"
 #include "objutil.h"
+#include "lwresource.h"
 
 #define SWMGT_CFG_URI_MAX_LEN		255
 
@@ -69,11 +70,6 @@ typedef enum
 	ENABLED_SwMgtInstance,
 }SWMGT_SwMgtActivationState_t;
 
-typedef struct
-{
-	char uri[SWMGT_CFG_URI_MAX_LEN];
-}SWMGT_PlaceHolder_t;
-
 typedef enum
 {
 	IDLE_SwDownloadState= 0,
@@ -112,19 +108,11 @@ typedef struct
 	SWGT_SwUpdate_t swUpdate;
 }SWMGT_Rte_t;
 
-//typedef struct
-//{
-//	bool enabled;
-//	SWGT_SwDlState_t dlState;
-//	char uri[CFG_NBIOT_URI_LEN];
-//	char cIPAddr[CFG_NBIOT_IP_LEN];
-//	char firmwareVersion[CFG_FW_VERSION_LEN];
-//	uint16_t port;
-//	uint32_t totalPacket;
-//	uint32_t currPacket;
-//	uint32_t packetSize;
-//	uint16_t port;
-//	uint8_t retryCount;
-//}SWMGT_Rte_t;
+typedef struct
+{
+	LWOBJ_Resource_t resource[MAX_SwMgtResource];
+	SWMGT_Rte_t rte;
+	char uri[SWMGT_CFG_URI_MAX_LEN];
+}SWMGT_ResourceHolder_t;
 
 #endif /* NBIOT_LWM2M_OBJECTS_SOFTWAREMGT_H_ */

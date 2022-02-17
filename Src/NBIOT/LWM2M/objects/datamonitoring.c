@@ -92,26 +92,26 @@ bool DTMON_CompareData(float _data, float _reference, DTMON_DtmonComparison_t _c
 
 void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 {
-	DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.string, &(pLwObj->rte.dtMon.settings));
-	pLwObj->rte.dtMon.samplingStartMask= OBJUTIL_Mask_Decode(pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string);
+	DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.string, &(pLwObj->rte.dtMon->settings));
+	pLwObj->rte.dtMon->samplingStartMask= OBJUTIL_Mask_Decode(pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string);
 
-	if(WAIT_START_DtmonState< pLwObj->rte.dtMon.state)
+	if(WAIT_START_DtmonState< pLwObj->rte.dtMon->state)
 	{
 		/*already running, we need to adjust nextSample time*/
-		pLwObj->rte.dtMon.nextSamplingTime= OBJUTIL_ComputeNextTime(SYS_GetTimestamp_s(), pLwObj->rte.dtMon.startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
+		pLwObj->rte.dtMon->nextSamplingTime= OBJUTIL_ComputeNextTime(SYS_GetTimestamp_s(), pLwObj->rte.dtMon->startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
 	}
 	else
 	{
 		/*re-start*/
-		pLwObj->rte.dtMon.state= STOPPED_DtmonState;
+		pLwObj->rte.dtMon->state= STOPPED_DtmonState;
 	}
 
-	if(STOPPED_DtmonState== pLwObj->rte.dtMon.state)
+	if(STOPPED_DtmonState== pLwObj->rte.dtMon->state)
 	{
 		/*fill initial data*/
 		float _data= DTMON_SampleData(pLwObj);
 		pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
-		pLwObj->rte.dtMon.prevData= _data;
+		pLwObj->rte.dtMon->prevData= _data;
 	}
 }
 
@@ -137,24 +137,24 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 	pLwObj->resource[DESC_DtmonResource].value.string= (char *)DTMON_TEXT[i][1];
 	pLwObj->resource[DESC_DtmonResource].valueLen= sizeof(DTMON_TEXT[i][1]);
 	/*read write*/
-	pLwObj->resource[SETTINGS_DtmonResource].value.string= pLwObj->placeHolder.dtMon.settings;
-	pLwObj->resource[SETTINGS_DtmonResource].valueLen= strlen(pLwObj->placeHolder.dtMon.settings);
-	pLwObj->resource[SETTINGS_DtmonResource].valueMaxLen= DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN;
-	pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string= pLwObj->placeHolder.dtMon.samplingStartMask;
-	pLwObj->resource[SAMPLING_START_MASK_DtmonResource].valueLen= strlen(pLwObj->placeHolder.dtMon.samplingStartMask);
-	pLwObj->resource[SAMPLING_START_MASK_DtmonResource].valueMaxLen= DTMON_CFG_MASK_RESOURCE_LEN;
-	pLwObj->resource[DATA_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.data;
-	pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
-	pLwObj->resource[DATA_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
-	pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceA;
-	pLwObj->resource[REFERENCE_A_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
-	pLwObj->resource[REFERENCE_A_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
-	pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceB;
-	pLwObj->resource[REFERENCE_B_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
-	pLwObj->resource[REFERENCE_B_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
-	pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceC;
-	pLwObj->resource[REFERENCE_C_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
-	pLwObj->resource[REFERENCE_C_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+//	pLwObj->resource[SETTINGS_DtmonResource].value.string= pLwObj->placeHolder.dtMon.settings;
+//	pLwObj->resource[SETTINGS_DtmonResource].valueLen= strlen(pLwObj->placeHolder.dtMon.settings);
+//	pLwObj->resource[SETTINGS_DtmonResource].valueMaxLen= DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN;
+//	pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string= pLwObj->placeHolder.dtMon.samplingStartMask;
+	pLwObj->resource[SAMPLING_START_MASK_DtmonResource].valueLen= strlen(pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string);
+//	pLwObj->resource[SAMPLING_START_MASK_DtmonResource].valueMaxLen= DTMON_CFG_MASK_RESOURCE_LEN;
+//	pLwObj->resource[DATA_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.data;
+//	pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+//	pLwObj->resource[DATA_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+//	pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceA;
+//	pLwObj->resource[REFERENCE_A_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+//	pLwObj->resource[REFERENCE_A_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+//	pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceB;
+//	pLwObj->resource[REFERENCE_B_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+//	pLwObj->resource[REFERENCE_B_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+//	pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque= pLwObj->placeHolder.dtMon.referenceC;
+//	pLwObj->resource[REFERENCE_C_DtmonResource].valueLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+//	pLwObj->resource[REFERENCE_C_DtmonResource].valueMaxLen= DTMON_CFG_DATA_REF_RESOURCE_LEN;
 
 	DTMON_RefreshResources(pLwObj);
 }
@@ -169,27 +169,27 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 		DTMON_RefreshResources(pLwObj);
 	}
 
-	switch(pLwObj->rte.dtMon.state)
+	switch(pLwObj->rte.dtMon->state)
 	{
 		case STOPPED_DtmonState:
-			pLwObj->rte.dtMon.startSamplingTime= OBJUTIL_Mask_GetMatchedTime(_currTime, _currMask, pLwObj->rte.dtMon.samplingStartMask);
-			pLwObj->rte.dtMon.state= WAIT_START_DtmonState;
-			//DBG_Print("dtMon.startSamplingTime: %s\r\n", asctime(localtime(&(pLwObj->rte.dtMon.startSamplingTime))));
+			pLwObj->rte.dtMon->startSamplingTime= OBJUTIL_Mask_GetMatchedTime(_currTime, _currMask, pLwObj->rte.dtMon->samplingStartMask);
+			pLwObj->rte.dtMon->state= WAIT_START_DtmonState;
+			//DBG_Print("dtMon.startSamplingTime: %s\r\n", asctime(localtime(&(pLwObj->rte.dtMon->startSamplingTime))));
 
 		case WAIT_START_DtmonState:
-			if(_currTime< pLwObj->rte.dtMon.startSamplingTime)
+			if(_currTime< pLwObj->rte.dtMon->startSamplingTime)
 			{
-				_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon.startSamplingTime);
+				_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->startSamplingTime);
 				break;
 			}
-			pLwObj->rte.dtMon.nextSamplingTime= pLwObj->rte.dtMon.startSamplingTime;
-			pLwObj->rte.dtMon.stopSamplingTime= pLwObj->rte.dtMon.startSamplingTime+ pLwObj->resource[SAMPLING_RUN_PERIOD_DtmonResource].value.integer;
-			pLwObj->rte.dtMon.state= STARTED_DtmonState;
+			pLwObj->rte.dtMon->nextSamplingTime= pLwObj->rte.dtMon->startSamplingTime;
+			pLwObj->rte.dtMon->stopSamplingTime= pLwObj->rte.dtMon->startSamplingTime+ pLwObj->resource[SAMPLING_RUN_PERIOD_DtmonResource].value.integer;
+			pLwObj->rte.dtMon->state= STARTED_DtmonState;
 
 		case STARTED_DtmonState:
-			if(_currTime>= pLwObj->rte.dtMon.nextSamplingTime)
+			if(_currTime>= pLwObj->rte.dtMon->nextSamplingTime)
 			{
-				pLwObj->rte.dtMon.nextSamplingTime= OBJUTIL_ComputeNextTime(_currTime, pLwObj->rte.dtMon.startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
+				pLwObj->rte.dtMon->nextSamplingTime= OBJUTIL_ComputeNextTime(_currTime, pLwObj->rte.dtMon->startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
 				DBG_Print("Dtmon Sampled\r\n");// currTime: %llu _currMask: %llu\r\n", _currTime, _currMask);
 
 				float _data= DTMON_SampleData(pLwObj);
@@ -199,9 +199,9 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 
 				pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
 
-				if(_data!= pLwObj->rte.dtMon.prevData)
+				if(_data!= pLwObj->rte.dtMon->prevData)
 				{
-					pLwObj->rte.dtMon.prevData= _data;
+					pLwObj->rte.dtMon->prevData= _data;
 					DTMON_NotifyResource(pLwObj, DATA_DtmonResource, false);
 				}
 
@@ -221,26 +221,26 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					_currResult|= 0b100;
 				}
 
-				if(_currResult!= pLwObj->rte.dtMon.prevResultValue)
+				if(_currResult!= pLwObj->rte.dtMon->prevResultValue)
 				{
-					pLwObj->rte.dtMon.prevResultValue= _currResult;
+					pLwObj->rte.dtMon->prevResultValue= _currResult;
 					/*append result*/
-					DTMON_Result_t _result=  {pLwObj->rte.dtMon.resultIndex, (uint32_t) SYS_GetTimestamp_s(), _currResult};
-					LOGGER_WriteSync(&(pLwObj->rte.dtMon.log), (void *)&_result);
-					pLwObj->rte.dtMon.resultIndex++;
+					DTMON_Result_t _result=  {pLwObj->rte.dtMon->resultIndex, (uint32_t) SYS_GetTimestamp_s(), _currResult};
+					LOGGER_WriteSync(&(pLwObj->rte.dtMon->log), (void *)&_result);
+					pLwObj->rte.dtMon->resultIndex++;
 					DTMON_NotifyResource(pLwObj, RESULTS_DtmonResource, false);
 				}
 			}
-			_sleepTime= OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon.nextSamplingTime);
+			_sleepTime= OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->nextSamplingTime);
 
 
-			if(_currTime>= pLwObj->rte.dtMon.stopSamplingTime)
+			if(_currTime>= pLwObj->rte.dtMon->stopSamplingTime)
 			{
 				DBG_Print("Dtmon Stop. \r\n");
-				pLwObj->rte.dtMon.state= STOPPED_DtmonState;
+				pLwObj->rte.dtMon->state= STOPPED_DtmonState;
 				_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;/*to immediately start next cycle to check for start condition*/
 			}
-			_sleepTime= OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon.stopSamplingTime);
+			_sleepTime= OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->stopSamplingTime);
 
 			break;
 		default:

@@ -270,6 +270,9 @@ typedef struct __attribute__((aligned(8)))
 		char pskId[150];/*max 150 bytes*/
 		char psk[256];/*max 256 bytes, must be even and hex string*/
 		LWOBJ_Obj_t lwObj[MAX_ObjName];
+		SWMGT_ResourceHolder_t swmgt;
+		PRACT_ResourceHolder_t pract;
+		DTMON_ResourceHolder_t dtmon;
 
 		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 	}lwm2m;

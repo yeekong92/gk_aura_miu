@@ -109,8 +109,7 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 	pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer= ENABLED_SwMgtInstance;/*this firmware is the software, thus this would forever be enabled.*/
 
 	/*write*/
-	pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string= pLwObj->placeHolder.swMgt.uri;
-	pLwObj->resource[PACKAGE_URI_SwMgtResource].valueMaxLen= SWMGT_CFG_URI_MAX_LEN;
+	pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= strlen(pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string);
 
 	SWMGT_RefreshResources(pLwObj);
 }
@@ -125,7 +124,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 		SWMGT_RefreshResources(pLwObj);
 	}
 
-	if(IDLE_SwDownloadState!= pLwObj->rte.swMgt.swUpdate.state)
+	if(IDLE_SwDownloadState!= pLwObj->rte.swMgt->swUpdate.state)
 	{
 		if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress))
 		{
@@ -202,7 +201,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= DOWNLOADING_SwMgtUpdateResult;
 
 					DBG_Print("SwMgt download started. \r\n");
-					pLwObj->rte.swMgt.swUpdate.state= IDLE_SwDownloadState;
+					pLwObj->rte.swMgt->swUpdate.state= IDLE_SwDownloadState;
 					_sleepTime= 0;
 				}
 				else
@@ -213,16 +212,16 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			break;
 		case DOWNLOAD_STARTED_SwMgtUpdateState:
 			_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;
-			switch(pLwObj->rte.swMgt.swUpdate.state)
+			switch(pLwObj->rte.swMgt->swUpdate.state)
 			{
 				case IDLE_SwDownloadState:
-					pLwObj->rte.swMgt.swUpdate.isRequested= false;
-					pLwObj->rte.swMgt.swUpdate.isCompleted= false;
-					pLwObj->rte.swMgt.swUpdate.retryCount= 0;
-					pLwObj->rte.swMgt.swUpdate.isOnGoing= false;
-					pLwObj->rte.swMgt.swUpdate.currentPacket= 0;
-					pLwObj->rte.swMgt.swUpdate.flashWrittenBytes= 0x00;
-					pLwObj->rte.swMgt.swUpdate.flashChecksum= 0x0000;
+					pLwObj->rte.swMgt->swUpdate.isRequested= false;
+					pLwObj->rte.swMgt->swUpdate.isCompleted= false;
+					pLwObj->rte.swMgt->swUpdate.retryCount= 0;
+					pLwObj->rte.swMgt->swUpdate.isOnGoing= false;
+					pLwObj->rte.swMgt->swUpdate.currentPacket= 0;
+					pLwObj->rte.swMgt->swUpdate.flashWrittenBytes= 0x00;
+					pLwObj->rte.swMgt->swUpdate.flashChecksum= 0x0000;
 
 					if(false== bCoapCreateDone)
 					{
@@ -236,7 +235,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						{
 							ucSendStatus= 0xFF;/*pending*/
 							ucResponseStatus= 0xFF;/*pending*/
-							pLwObj->rte.swMgt.swUpdate.state= GET_INFO_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= GET_INFO_SwDownloadState;
 						}
 					}
 					break;
@@ -258,7 +257,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						{
 							ucSendStatus= 0xFF;/*pending*/
 							ucResponseStatus= 0xFF;/*pending*/
-							pLwObj->rte.swMgt.swUpdate.state= CHECK_INFO_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= CHECK_INFO_SwDownloadState;
 						}
 					}
 					break;
@@ -277,11 +276,11 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							if(0!= strcmp(_version, cFwVersion))
 							{
 								DBG_Print("GKCOAP Fota version:%s.\r\n", cFwVersion);
-								pLwObj->rte.swMgt.swUpdate.state= ERASE_PARTITION_SwDownloadState;
+								pLwObj->rte.swMgt->swUpdate.state= ERASE_PARTITION_SwDownloadState;
 							}
 							else
 							{
-								pLwObj->rte.swMgt.swUpdate.state= COMPLETE_SwDownloadState;/*no update required*/
+								pLwObj->rte.swMgt->swUpdate.state= COMPLETE_SwDownloadState;/*no update required*/
 							}
 						}
 						else if((1== ucSendStatus)|| (1== ucResponseStatus))
@@ -289,12 +288,12 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							DBG_Print("swMGT get info failed!");
 							if(3> ucCoapCreateRetry)
 							{
-								pLwObj->rte.swMgt.swUpdate.state= GET_INFO_SwDownloadState;
+								pLwObj->rte.swMgt->swUpdate.state= GET_INFO_SwDownloadState;
 								ucCoapCreateRetry++;
 							}
 							else
 							{
-								pLwObj->rte.swMgt.swUpdate.state= FAILED_SwDownloadState;
+								pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
 							}
 						}
 					}
@@ -310,7 +309,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						_tlv.rv= _rv;
 						_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
 						SYS_TLVRequest(&_tlv);
-						pLwObj->rte.swMgt.swUpdate.state= (SUCCESS== _tlv.rv[0])?GET_PACKET_SwDownloadState: FAILED_SwDownloadState;
+						pLwObj->rte.swMgt->swUpdate.state= (SUCCESS== _tlv.rv[0])?GET_PACKET_SwDownloadState: FAILED_SwDownloadState;
 						ulCurrPacket= 0;
 					}
 					break;
@@ -329,12 +328,12 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							{
 								ucSendStatus= 0xFF;/*pending*/
 								ucResponseStatus= 0xFF;/*pending*/
-								pLwObj->rte.swMgt.swUpdate.state= STORE_PACKET_SwDownloadState;
+								pLwObj->rte.swMgt->swUpdate.state= STORE_PACKET_SwDownloadState;
 							}
 						}
 						else
 						{
-							pLwObj->rte.swMgt.swUpdate.state= DOWNLOADED_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= DOWNLOADED_SwDownloadState;
 						}
 					}
 					break;
@@ -356,12 +355,12 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						SYS_TLVRequest(&_tlv);
 						if(SUCCESS== _tlv.rv[0])
 						{
-							pLwObj->rte.swMgt.swUpdate.state= GET_PACKET_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
 							ulCurrPacket++;
 						}
 						else
 						{
-							pLwObj->rte.swMgt.swUpdate.state= FAILED_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
 						}
 					}
 					else if((1== ucSendStatus)|| (1== ucResponseStatus))
@@ -369,12 +368,12 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						DBG_Print("STORE_PACKET failed!");
 						if(3> ucCoapCreateRetry)
 						{
-							pLwObj->rte.swMgt.swUpdate.state= GET_PACKET_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
 							ucCoapCreateRetry++;
 						}
 						else
 						{
-							pLwObj->rte.swMgt.swUpdate.state= FAILED_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
 						}
 					}
 					break;

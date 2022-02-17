@@ -8,8 +8,9 @@
 #ifndef NBIOT_LWM2M_OBJECT_PERIODICACTIVITY_H_
 #define NBIOT_LWM2M_OBJECT_PERIODICACTIVITY_H_
 
-#include <objutil.h>
 #include "main.h"
+#include "objutil.h"
+#include "lwresource.h"
 #include "logger.h"
 #include "failsafe.h"
 
@@ -19,19 +20,19 @@
 #define PRACT_CFG_0_RECORD_VALUE_LEN				(4+ 1+ 2)/*meter reading, temperature, status word*/
 #define PRACT_CFG_0_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+sizeof(float) + 1+sizeof(uint32_t) + 1+sizeof(uint32_t)
 #define PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN		1
-#define PRACT_CFG_0_SETTINGS_RESOURCE_DEFAULT		"-"
+#define PRACT_CFG_0_SETTINGS_RESOURCE_DEFAULT		0
 
 #define PRACT_CFG_1_RECORD_RESOURCE_MAX_COUNT		1
 #define PRACT_CFG_1_RECORD_VALUE_LEN				256
 #define PRACT_CFG_1_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+PRACT_CFG_1_RECORD_VALUE_LEN
 #define PRACT_CFG_1_SETTINGS_RESOURCE_MAX_LEN		1
-#define PRACT_CFG_1_SETTINGS_RESOURCE_DEFAULT		"-"
+#define PRACT_CFG_1_SETTINGS_RESOURCE_DEFAULT		0
 
 #define PRACT_CFG_2_RECORD_RESOURCE_MAX_COUNT		1
 #define PRACT_CFG_2_RECORD_VALUE_LEN				256
 #define PRACT_CFG_2_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+PRACT_CFG_2_RECORD_VALUE_LEN
-#define PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN		512
-#define PRACT_CFG_2_SETTINGS_RESOURCE_DEFAULT		""
+#define PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN		256
+#define PRACT_CFG_2_SETTINGS_RESOURCE_DEFAULT		0
 
 typedef enum
 {
@@ -76,16 +77,6 @@ typedef enum
 
 typedef struct
 {
-
-}PRACT_GetReadingSettings_t;
-
-typedef struct
-{
-	PRACT_GetReadingSettings_t getReading;
-}PRACT_Settings_t;
-
-typedef struct
-{
 	uint32_t index;
 	uint32_t timestamp;
 	float meterReading;
@@ -114,7 +105,6 @@ typedef struct
 	LOGGER_SyncRte_t log;
 	PRACT_PractRunState_t runState;
 	PRACT_PractDispatchState_t dispatchState;
-	PRACT_Settings_t settings;
 	time_t startTime;/*this is use as reference when we are adjusting new Periodic Interval*/
 	time_t nextRunTime;
 	time_t stopTime;
@@ -128,10 +118,14 @@ typedef struct
 
 typedef struct
 {
-	char settings[PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN];
-	char startMask[PRACT_CFG_MASK_RESOURCE_LEN];
-	char recordDispatchStartMask[PRACT_CFG_MASK_RESOURCE_LEN];
-}PRACT_PlaceHolder_t;
+	LWOBJ_Resource_t resource[MAX_PractInstance][MAX_PractResource];
+	PRACT_Rte_t rte[MAX_PractInstance];
+	uint8_t practSetting0[PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN];
+	uint8_t practSetting1[PRACT_CFG_1_SETTINGS_RESOURCE_MAX_LEN];
+	uint8_t practSetting2[PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN];
+	char startMask[MAX_PractInstance][PRACT_CFG_MASK_RESOURCE_LEN];
+	char recordDispatchStartMask[MAX_PractInstance][PRACT_CFG_MASK_RESOURCE_LEN];
+}PRACT_ResourceHolder_t;
 
 extern const char *const *const PRACT_TEXT[];
 

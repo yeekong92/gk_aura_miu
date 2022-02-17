@@ -157,7 +157,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 										for(int i= 0; i< _count; i++)
 										{
 											PRACT_GetReadingRecord_t _record[1];
-											LOGGER_ReadSync(&(_lwObj->rte.prAct.log), _index+ i, 1, _record);
+											LOGGER_ReadSync(&(_lwObj->rte.prAct->log), _index+ i, 1, _record);
 
 											cbor_init(&_cborstream, _cborbuf, PRACT_CFG_0_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
 											cbor_serialize_array(&_cborstream, 5);
@@ -171,7 +171,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											_pBuf+= (_cborstream.pos* 2);
 											*_len+= _cborstream.pos;
 										}
-										_lwObj->rte.prAct.recordDispatched= _count;
+										_lwObj->rte.prAct->recordDispatched= _count;
 									}
 									break;
 
@@ -188,7 +188,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 										{
 											PRACT_GetStatusRecord_t _record[1];
 											uint8_t _recordHeaderSize= sizeof(uint32_t)+ sizeof(uint32_t);
-											LOGGER_ReadSync(&(_lwObj->rte.prAct.log), _index+ i, 1, _record);
+											LOGGER_ReadSync(&(_lwObj->rte.prAct->log), _index+ i, 1, _record);
 
 											cbor_init(&_cborstream, _cborbuf, PRACT_CFG_1_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
 											cbor_serialize_array(&_cborstream, 3);
@@ -200,7 +200,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											_pBuf+= (_cborstream.pos* 2);
 											*_len+= _cborstream.pos;
 										}
-										_lwObj->rte.prAct.recordDispatched= _count;
+										_lwObj->rte.prAct->recordDispatched= _count;
 									}
 									break;
 
@@ -228,7 +228,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 							char *_pBuf= _buffer;
 							cbor_stream_t _cborstream;
 							uint8_t _cborbuf[DTMON_CFG_RESULTS_CBOR_BYTE_LEN];
-							uint16_t _count= _lwObj->rte.dtMon.log.elementCount;
+							uint16_t _count= _lwObj->rte.dtMon->log.elementCount;
 							while((_count* DTMON_CFG_RESULTS_CBOR_BYTE_LEN)> (LWM2M_CFG_MAX_REQUEST_VALUE_LEN/ 2/*div by 2 since need to convert to hexstring*/))
 							{
 								_count--;
@@ -238,7 +238,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 							for(int i= 0; i< _count; i++)
 							{
 								DTMON_Result_t _result[1];
-								LOGGER_ReadSync(&(_lwObj->rte.dtMon.log), i, 1, _result);
+								LOGGER_ReadSync(&(_lwObj->rte.dtMon->log), i, 1, _result);
 
 								cbor_init(&_cborstream, _cborbuf, DTMON_CFG_RESULTS_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
 								cbor_serialize_array(&_cborstream, 2);
@@ -630,8 +630,8 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 					if(true== _isSuccessful)
 					{
 						/*increment Read index*/
-						_lwObj->resource[RECORD_READ_PractResource].value.integer+= _lwObj->rte.prAct.recordDispatched;
-						_lwObj->rte.prAct.recordDispatched= 0;
+						_lwObj->resource[RECORD_READ_PractResource].value.integer+= _lwObj->rte.prAct->recordDispatched;
+						_lwObj->rte.prAct->recordDispatched= 0;
 					}
 					break;
 			}

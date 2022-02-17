@@ -10,6 +10,7 @@
 
 #include "main.h"
 #include "objutil.h"
+#include "lwresource.h"
 
 #define DTMON_CFG_RESULTS_RESOURCE_MAX_COUNT	50
 #define DTMON_CFG_RESULTS_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t)+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t))
@@ -102,13 +103,15 @@ typedef struct
 
 typedef struct
 {
-	char settings[DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN];
-	char samplingStartMask[DTMON_CFG_MASK_RESOURCE_LEN];
-	uint8_t data[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
-	uint8_t referenceA[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
-	uint8_t referenceB[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
-	uint8_t referenceC[DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
-}DTMON_PlaceHolder_t;
+	LWOBJ_Resource_t resource[MAX_DtmonInstance][MAX_DtmonResource];
+	DTMON_Rte_t rte[MAX_DtmonInstance];
+	uint8_t settings[MAX_DtmonInstance][DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN];/*opaque*/
+	char samplingStartMask[MAX_DtmonInstance][DTMON_CFG_MASK_RESOURCE_LEN];
+	uint8_t data[MAX_DtmonInstance][DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceA[MAX_DtmonInstance][DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceB[MAX_DtmonInstance][DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceC[MAX_DtmonInstance][DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
+}DTMON_ResourceHolder_t;
 
 extern const char *const *const DTMON_TEXT[];
 
