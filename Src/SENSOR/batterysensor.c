@@ -45,9 +45,63 @@ static void BATTSENSOR_SetCoulombCounter(void)
 	MAX17260_Register_WriteSingle(CONFIG, _value);
 }
 
+static void BATTSENSOR_LWInit(void)
+{
+	uint16_t _HibCFG;
+
+	MAX17260_Register_ReadSingle(HIB_CFG, &_HibCFG);
+
+	/*exit hibernate mode sequence*/
+	MAX17260_Register_WriteSingle(SOFT_WAKEUP, 0x90);
+	MAX17260_Register_WriteSingle(HIB_CFG, 0x00);
+	MAX17260_Register_WriteSingle(SOFT_WAKEUP, 0x00);
+
+	MAX17260_Register_WriteSingle(DESIGN_CAP, 0x7FF8);
+	MAX17260_Register_WriteSingle(I_CHG_TERM, 0x1900);
+	MAX17260_Register_WriteSingle(V_EMPTY, 0x783F);
+	MAX17260_Register_WriteSingle(LEARN_CFG, 0x44F6);
+	MAX17260_Register_WriteSingle(FILTER_CFG, 0xCEA4);
+	MAX17260_Register_WriteSingle(C_OFF, 0xFFFF);
+	MAX17260_Register_WriteSingle(C_GAIN, 0x0400);
+	MAX17260_Register_WriteSingle(FULL_CAP, 0x9474);
+	MAX17260_Register_WriteSingle(R_CELL, 0x0290);
+	MAX17260_Register_WriteSingle(TIMER, 0x0000);
+	MAX17260_Register_WriteSingle(TIMER_H, 0x0000);
+	MAX17260_Register_WriteSingle(CONFIG, 0x2210);
+	MAX17260_Register_WriteSingle(CONFIG2, 0x0658);
+	MAX17260_Register_WriteSingle(MODEL_CFG, 0x8000);
+	MAX17260_Register_WriteSingle(HIB_CFG, 0x8F0C);
+}
+
 void BATTSENSOR_OverflowCallback(void)
 {
 	ulCapacityMultiplier++;
+}
+
+bool BATTSENSOR_IsPOR(void)
+{
+	uint16_t _value;
+
+	MAX17260_Register_ReadSingle(STATUS, &_value);
+
+	return ((_value& 0b10)!= 0)? true: false;
+}
+
+void BATTSENSOR_ClearPOR(void)
+{
+	uint16_t _value;
+
+	MAX17260_Register_ReadSingle(STATUS, &_value);
+	MAX17260_Register_WriteSingle(STATUS, _value& (~(0b10)));
+}
+
+bool BATTSENSOR_IsDataNotReady(void)
+{
+	uint16_t _value;
+
+	MAX17260_Register_ReadSingle(F_STAT, &_value);
+
+	return ((_value& 0b1)!= 0)? true: false;
 }
 
 uint32_t BATTSENSOR_GetQH(void)
@@ -153,10 +207,23 @@ float BATTSENSOR_GetAvgTemperature(void)
 	return (_value* _oneUnit);
 }
 
+
+void BATTSENSOR_Hibernate(bool _enable, BATTSENSOR_BattSensorGain_t _gain)
+{
+	MAX17260_Register_WriteSingle(HIB_CFG, (true== _enable)? 0x8F0C: 0x810C);
+	MAX17260_Register_WriteSingle(HIB_CFG, (LOW_BattSensorGain== _gain)? 0x02BC: 0x0400);
+}
+
 void BATTSENSOR_Init(void)
 {
 	MAX17260_Init();
-	BATTSENSOR_SetCoulombCounter();
+	if(true== BATTSENSOR_IsPOR())
+	{
+		UTILI_WaitUntil(false, BATTSENSOR_IsDataNotReady(), 1000);
+		//BATTSENSOR_SetCoulombCounter();
+		BATTSENSOR_LWInit();
+		BATTSENSOR_ClearPOR();
+	}
 }
 
 void BATTSENSOR_Task(void)

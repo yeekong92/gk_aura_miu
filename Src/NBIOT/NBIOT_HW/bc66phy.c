@@ -76,13 +76,11 @@ void BC66PHY_PowerState(BC66PHY_Power _state)
 	{
 		case BC66PHY_POWER_DISABLED:
 		case BC66PHY_POWER_SLEEP:
-			IOCTRL_RadioPower_Enable(true);
-			IOCTRL_RadioPowerBypass_Enable(true);
+			SYS_EnableModemPower(false);
 			break;
 
 		case BC66PHY_POWER_ACTIVE:
-			IOCTRL_RadioPower_Enable(true);
-			IOCTRL_RadioPowerBypass_Enable(false);
+			SYS_EnableModemPower(true);
 			break;
 
 		default:

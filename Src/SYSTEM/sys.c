@@ -105,6 +105,12 @@ void SYS_Delay(uint32_t _period_ms)
 	LL_mDelay(_period_ms);
 }
 
+void SYS_EnableModemPower(bool _enable)
+{
+	SYSPWR_EnableModem(_enable);
+	SENSOR_HibernateBattSensor(!_enable);/*adjust fuel gauge gain according to expected power consumed*/
+}
+
 void SYS_EnablePortClock(GPIO_TypeDef *_gpioPort)
 {
 	switch((uint32_t)_gpioPort)

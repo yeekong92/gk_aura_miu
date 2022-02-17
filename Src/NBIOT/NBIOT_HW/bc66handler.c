@@ -82,17 +82,20 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_sBC66Link->status.cpsmsIsEnabled= true;
 				}
 			}
-			else if(NULL!= strstr(_URCMsg, "+CEDRXRDP:"))
+			else if(NULL!= strstr(_URCMsg, "+CEDRXP:"))
 			{
-//				char* _paramString = _URCMsg+ strlen("+CEDRXRDP:");
-//				char* _marker;
-//				_sBC66Link->status.eDrx.actType = strtol(_paramString, &_marker, 10);
-//				if(5== _sBC66Link->status.eDrx.actType )
-//				{
-//					_sBC66Link->status.eDrx.requested= BC66UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
-//					_sBC66Link->status.eDrx.provided= BC66UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
-//					_sBC66Link->status.eDrx.pagingTime= BC66UTIL_PagingTimeToMiliseconds(strtol(_marker+ 2, &_marker, 2));/*in miliseconds*/
-//				}
+				char* _paramString = _URCMsg+ strlen("+CEDRXP:");
+				char* _marker;
+				_sBC66Link->status.eDrx.actType = strtol(_paramString, &_marker, 10);
+				if(5== _sBC66Link->status.eDrx.actType )
+				{
+					_sBC66Link->status.eDrx.requested= BC66UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
+					_sBC66Link->status.eDrx.provided= BC66UTIL_EDrxToMiliseconds(strtol(_marker+ 1, &_marker, 2));
+					_sBC66Link->status.eDrx.pagingTime= BC66UTIL_PagingTimeToMiliseconds(strtol(_marker+ 1, &_marker, 2));/*in miliseconds*/
+
+					config.nbiot.rteEdrx= _sBC66Link->status.eDrx.provided;
+					config.nbiot.rtePagingTime= _sBC66Link->status.eDrx.pagingTime;
+				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+CEREG:"))
 			{
@@ -108,6 +111,9 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				_sBC66Link->status.cereg.periodicTau_raw= strtol(_marker+ 1, &_marker, 2);
 				_sBC66Link->status.cereg.activeTime= BC66UTIL_GPRSTimer2ToSeconds(_sBC66Link->status.cereg.activeTime_raw);
 				_sBC66Link->status.cereg.periodicTau= BC66UTIL_GPRSTimer3ToSeconds(_sBC66Link->status.cereg.periodicTau_raw);
+
+				config.nbiot.rteActiveTime= _sBC66Link->status.cereg.activeTime;
+				config.nbiot.rtePeriodicTau= _sBC66Link->status.cereg.periodicTau;
 
 				if(BC66LINK_NETWORK_REGISTRATION_DENIED== _sBC66Link->status.cereg.regStatus)
 				{

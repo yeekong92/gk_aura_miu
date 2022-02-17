@@ -189,6 +189,7 @@ void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
 bool SYS_IsTimeout(SYS_TaskId_t _taskId);
 void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _period_ms);
 void SYS_Delay(uint32_t _period_ms);
+void SYS_EnableModemPower(bool _enable);
 void SYS_EnablePortClock(GPIO_TypeDef *_gpioPort);
 const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId);
 ErrorStatus SYS_Request(SYS_SysRequest_t _request);

@@ -12,7 +12,6 @@
 
 void SYSPWR_InitGPIO(void);
 void SYSPWR_InitPower(void);
-void SYSPWR_InitStopMode(void);
-void SYSPWR_EnterStopMode2(void);
+void SYSPWR_EnableModem(bool _enable);
 
 #endif /* SYS_SYSPWR_H_ */

@@ -75,6 +75,7 @@ typedef enum {
         CONVG_CFG = 0x49,
         VF_REM_CAP,
         QH = 0x4D,
+		SOFT_WAKEUP = 0x60,
         STATUS_2 = 0xB0,
         POWER,
         ID_USER_MEM2,

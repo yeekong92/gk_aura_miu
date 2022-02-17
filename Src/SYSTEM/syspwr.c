@@ -57,3 +57,17 @@ void SYSPWR_InitPower(void)
 		DIGISENSOR_PBMag_WaitActive();
 	}
 }
+
+void SYSPWR_EnableModem(bool _enable)
+{
+	if(true== _enable)
+	{
+		IOCTRL_RadioPower_Enable(true);
+		IOCTRL_RadioPowerBypass_Enable(false);
+	}
+	else
+	{
+		IOCTRL_RadioPower_Enable(true);
+		IOCTRL_RadioPowerBypass_Enable(true);
+	}
+}

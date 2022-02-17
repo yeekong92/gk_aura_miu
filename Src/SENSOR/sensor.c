@@ -159,6 +159,11 @@ void SENSORS_SetStatusCode(uint8_t _value)
 	//FLOWSENSOR_Leakage_SetFlag((0b10000000& _value)? true: false);
 }
 
+void SENSOR_HibernateBattSensor(bool _true)
+{
+	BATTSENSOR_Hibernate(_true, (true== _true)? LOW_BattSensorGain: HIGH_BattSensorGain);
+}
+
 void SENSOR_TLVRequest(TLV_t *_tlv)
 {
 	_tlv->rv[0]= SUCCESS;

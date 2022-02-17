@@ -81,5 +81,6 @@ uint16_t UTILI_Array_Copy32(uint8_t *_dest, uint32_t _source);
 uint16_t UTILI_Array_Copy32_Ptr(uint8_t *_dest, uint8_t *_source);
 uint16_t UTILI_Array_Copy64(uint8_t *_dest, uint32_t _source);
 uint16_t UTILI_Array_Copy64_Ptr(uint8_t *_dest, uint8_t *_source);
+#define UTILI_WaitUntil(_bool, _func, _timeout_ms) {uint32_t _ts0= SYS_GetTick_ms(); while(_bool!= _func){if((SYS_GetTick_ms()- _ts0)> _timeout_ms){break;}}}
 
 #endif /* UTILI_H_ */

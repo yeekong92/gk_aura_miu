@@ -631,7 +631,7 @@ void BC66LINK_Task(void)
 			}
 			else
 			{
-				sprintf((char *)pucTxBuffer, "AT+QEDRXCFG=1,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
+				sprintf((char *)pucTxBuffer, "AT+QEDRXCFG=2,5,\""NIBBLE_TO_BINARY_PATTERN"\",\""NIBBLE_TO_BINARY_PATTERN"\"\r\n",
 						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToEDrx(config.nbiot.edrx)),
 						NIBBLE_TO_BINARY(BC66UTIL_MilisecondsToPagingTime(config.nbiot.pagingTime)));
 

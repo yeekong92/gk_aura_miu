@@ -261,6 +261,7 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType);
 void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType);
 uint8_t SENSORS_GetStatusCode(void);
 void SENSORS_SetStatusCode(uint8_t _value);
+void SENSOR_HibernateBattSensor(bool _true);
 void SENSOR_TLVRequest(TLV_t *_tlv);
 void SENSOR_Init(void);
 void SENSOR_Task(void);
