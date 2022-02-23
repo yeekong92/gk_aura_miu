@@ -7,15 +7,14 @@
 
 #include "common.h"
 #include "pulser.h"
-#include "tracsens.h"
 
-static PULSER_Mode_t ePulserMode= TRACSENS_Mode;
+PULSER_t *pConfig;
 
 uint32_t PULSER_Value_Get(void)
 {
 	uint32_t _pulseValue= 0;
 
-	switch(ePulserMode)
+	switch(pConfig->mode)
 	{
 		case REED_SW_Mode:
 			break;
@@ -45,7 +44,7 @@ uint32_t PULSER_Value_Get(void)
 
 void PULSER_Value_Set(int32_t _value)
 {
-	switch(ePulserMode)
+	switch(pConfig->mode)
 	{
 		case REED_SW_Mode:
 			break;
@@ -86,7 +85,7 @@ PULSER_CounterDirection_t PULSER_Direction(void)
 {
 	PULSER_CounterDirection_t _dir= FORWARD_CounterDirection;
 
-	switch(ePulserMode)
+	switch(pConfig->mode)
 	{
 		case REED_SW_Mode:
 			break;
@@ -117,14 +116,14 @@ PULSER_CounterDirection_t PULSER_Direction(void)
 float PULSER_ConvertToMeterReading(uint32_t _pulseValue)
 {
 	int32_t _pulse= (int32_t)(_pulseValue);
-	float _readingInLiter= _pulse* config.pulser.literPerPulse;
+	float _readingInLiter= _pulse* pConfig->weight_liter;
 
 	return _readingInLiter;
 }
 
 int32_t PULSER_ConvertToPulseValue(float _meterReading)
 {
-	int32_t _pulseValue= (int32_t)(_meterReading/ config.pulser.literPerPulse);
+	int32_t _pulseValue= (int32_t)(_meterReading/ pConfig->weight_liter);
 
 	return _pulseValue;
 }
@@ -138,52 +137,52 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 	{
 		case GET_PARAMS_PulserTLVTag:
 			{
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.pulser.mode;
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.pulser.literPerPulse), 4);
+				_tlv->rv[_tlv->rl++]= (uint8_t)pConfig->mode;
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pConfig->weight_liter), 4);
 				_tlv->rl+= 4;
 			}
 			break;
 
 		case SET_PARAMS_PulserTLVTag:
 			{
-				config.pulser.mode= (PULSER_Mode_t)_tlv->v[0];
-				memcpy((uint8_t *)&(config.pulser.literPerPulse), &( _tlv->v[1]), 4);
+				pConfig->mode= (PULSER_Mode_t)_tlv->v[0];
+				memcpy((uint8_t *)&(pConfig->weight_liter), &( _tlv->v[1]), 4);
 			}
 			break;
 
 		case GET_ERRPATT_PARAMS_PulserTLVTag:
 			{
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.pulser.enableErrorPatternCheck;
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.pulser.useCompensatedValue;
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.pulser.errorPatternConfirmationCount), 2);
+				_tlv->rv[_tlv->rl++]= (uint8_t)pConfig->tracsens.enableErrorPatternCheck;
+				_tlv->rv[_tlv->rl++]= (uint8_t)pConfig->tracsens.useCompensatedValue;
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pConfig->tracsens.errorPatternConfirmationCount), 2);
 				_tlv->rl+= 2;
 			}
 			break;
 
 		case SET_ERRPATT_PARAMS_PulserTLVTag:
 			{
-				config.pulser.enableErrorPatternCheck= (bool)_tlv->v[0];
-				config.pulser.useCompensatedValue= (bool)_tlv->v[1];
-				memcpy((uint8_t *)&(config.pulser.errorPatternConfirmationCount), &( _tlv->v[2]), 2);
+				pConfig->tracsens.enableErrorPatternCheck= (bool)_tlv->v[0];
+				pConfig->tracsens.useCompensatedValue= (bool)_tlv->v[1];
+				memcpy((uint8_t *)&(pConfig->tracsens.errorPatternConfirmationCount), &( _tlv->v[2]), 2);
 			}
 			break;
 
 		case GET_ERRPATT_COUNT_PulserTLVTag:
 			{
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.pulser.rteErrorPatternCount), 4);
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pConfig->tracsens.rteErrorPatternCount), 4);
 				_tlv->rl+= 4;
 			}
 			break;
 
 		case SET_ERRPATT_COUNT_PulserTLVTag:
 			{
-				memcpy((uint8_t *)&(config.pulser.rteErrorPatternCount), &( _tlv->v[0]), 4);
+				memcpy((uint8_t *)&(pConfig->tracsens.rteErrorPatternCount), &( _tlv->v[0]), 4);
 			}
 			break;
 
 		case SET_ERRPATT_USE_COMPENSATED_VALUE_PulserTLVTag:
 			{
-				config.pulser.useCompensatedValue= (bool)_tlv->v[0];
+				pConfig->tracsens.useCompensatedValue= (bool)_tlv->v[0];
 			}
 			break;
 
@@ -262,7 +261,7 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 void PULSER_Save(void)
 {
 	LL_RTC_BAK_SetRegister(RTC, PULSER_VALUE_BKPReg, PULSER_Value_Get());
-	LL_RTC_BAK_SetRegister(RTC, PULSER_ERRPATT_CNT_BKPReg, config.pulser.rteErrorPatternCount);/*this also need to be saved at the very last minute*/
+	LL_RTC_BAK_SetRegister(RTC, PULSER_ERRPATT_CNT_BKPReg, pConfig->tracsens.rteErrorPatternCount);/*this also need to be saved at the very last minute*/
 }
 
 void PULSER_Restore(void)
@@ -272,51 +271,61 @@ void PULSER_Restore(void)
 
 	if(0!= _pulserValue)
 	{
-		config.pulser.rteLastSavedValue= _pulserValue;
+		pConfig->tracsens.rteLastSavedValue= _pulserValue;
 		LL_RTC_BAK_SetRegister(RTC, PULSER_VALUE_BKPReg, 0);
 	}
 
 	if(0!= _errPatternCount)
 	{
-		config.pulser.rteErrorPatternCount= _errPatternCount;
+		pConfig->tracsens.rteErrorPatternCount= _errPatternCount;
 		LL_RTC_BAK_SetRegister(RTC, PULSER_ERRPATT_CNT_BKPReg, 0);
 	}
 
-	PULSER_Value_Set(config.pulser.rteLastSavedValue);
+	PULSER_Value_Set(pConfig->tracsens.rteLastSavedValue);
 }
 
-void PULSER_Init(PULSER_Mode_t _mode)
+void PULSER_Init(PULSER_t *_config)
 {
-	switch(_mode)
+	bool _initConfig= false;
+
+	pConfig= _config;
+
+	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(PULSER_t), CFG_CONFIG_ADDRESS_PULSER))
+	{
+		_initConfig= true;
+		pConfig->mode= TRACSENS_Mode;
+		pConfig->weight_liter= 0.25;
+	}
+
+	switch(pConfig->version)/*config migration*/
+	{
+		case 0x01:
+			/*no break in-between*/
+		default:
+			pConfig->version= PULSER_CFG_VERSION;
+			break;
+	}
+
+	switch(pConfig->mode)
 	{
 		case REED_SW_Mode:
-			ePulserMode= REED_SW_Mode;
 			break;
 
 		case ELSTER_PR6_Mode:
 		case ELSTER_PR7_Mode:
-			ePulserMode= ELSTER_PR6_Mode;
 			break;
 
 		case LCSENSE_Mode:
-			ePulserMode= LCSENSE_Mode;
 			break;
 
 		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:
 		case TRACSENS_Mode:
-			ePulserMode= TRACSENS_Mode;
-			TRACSENS_Init(NORMAL_CounterMode);
-			TRACSENS_StartCounting();
-			break;
-
 		case TRACSENSi_Mode:
-			ePulserMode= TRACSENSi_Mode;
-			TRACSENS_Init(INVERT_CounterMode);
+			TRACSENS_Init(&(pConfig->tracsens), _initConfig);
 			TRACSENS_StartCounting();
 			break;
 
 		case MAGSENSE1_Mode:
-			ePulserMode= MAGSENSE1_Mode;
 			break;
 
 		default:
@@ -328,7 +337,7 @@ void PULSER_Init(PULSER_Mode_t _mode)
 
 void PULSER_Task(void)
 {
-	switch(ePulserMode)
+	switch(pConfig->mode)
 	{
 		case REED_SW_Mode:
 			break;

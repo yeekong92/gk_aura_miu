@@ -13,6 +13,7 @@
 
 static void LOGGER_EndTransaction(bool _transactionStatusOK);
 
+static LOG_t *pConfig;
 static LOGGER_Transaction_t	eNoTrx= {			.transactionType= TRANSACTION_TYPE_DEVICELOG_READ,
 												.logBuffer= NULL,
 												.logIndex= 0,
@@ -196,44 +197,44 @@ void LOGGER_TLVRequest(TLV_t *_tlv)
 	{
 		case GET_PERIODIC_LOG_LoggerTLVTag:
 			{
-				_tlv->rv[_tlv->rl++]= config.log.device.deviceLogEnabled;
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.log.device.startType;
-				_tlv->rv[_tlv->rl++]= config.log.device.startMarker.date;
-				_tlv->rv[_tlv->rl++]= config.log.device.startMarker.hour;
-				_tlv->rv[_tlv->rl++]= config.log.device.startMarker.minute;
-				_tlv->rv[_tlv->rl++]= config.log.device.startMarker.second;
-				_tlv->rv[_tlv->rl++]= (uint8_t)config.log.device.tickType;
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.log.device.tickSize), 4);
+				_tlv->rv[_tlv->rl++]= pConfig->device.deviceLogEnabled;
+				_tlv->rv[_tlv->rl++]= (uint8_t)pConfig->device.startType;
+				_tlv->rv[_tlv->rl++]= pConfig->device.startMarker.date;
+				_tlv->rv[_tlv->rl++]= pConfig->device.startMarker.hour;
+				_tlv->rv[_tlv->rl++]= pConfig->device.startMarker.minute;
+				_tlv->rv[_tlv->rl++]= pConfig->device.startMarker.second;
+				_tlv->rv[_tlv->rl++]= (uint8_t)pConfig->device.tickType;
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pConfig->device.tickSize), 4);
 				_tlv->rl+= 4;
 			}
 			break;
 
 		case SET_PERIODIC_LOG_LoggerTLVTag:
 			{
-				config.log.device.deviceLogEnabled= _tlv->v[0];
-				config.log.device.startType= (DEVICELOG_StartType_t)_tlv->v[1];
-				config.log.device.startMarker.date= _tlv->v[2];
-				config.log.device.startMarker.hour= _tlv->v[3];
-				config.log.device.startMarker.minute= _tlv->v[4];
-				config.log.device.startMarker.second= _tlv->v[5];
-				config.log.device.tickType= (DEVICELOG_TickType_t)_tlv->v[6];
-				memcpy((uint8_t *)&(config.log.device.tickSize), &( _tlv->v[7]), 4);
+				pConfig->device.deviceLogEnabled= _tlv->v[0];
+				pConfig->device.startType= (DEVICELOG_StartType_t)_tlv->v[1];
+				pConfig->device.startMarker.date= _tlv->v[2];
+				pConfig->device.startMarker.hour= _tlv->v[3];
+				pConfig->device.startMarker.minute= _tlv->v[4];
+				pConfig->device.startMarker.second= _tlv->v[5];
+				pConfig->device.tickType= (DEVICELOG_TickType_t)_tlv->v[6];
+				memcpy((uint8_t *)&(pConfig->device.tickSize), &( _tlv->v[7]), 4);
 
-				DEVICELOG_EnablePeriodicLog(config.log.device.deviceLogEnabled);
-				DEVICELOG_StartLog(config.log.device.startType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
+				DEVICELOG_EnablePeriodicLog(pConfig->device.deviceLogEnabled);
+				DEVICELOG_StartLog(pConfig->device.startType, pConfig->device.tickType, pConfig->device.tickSize, pConfig->device.startMarker);
 			}
 			break;
 
 		case GET_TAMPER_LOG_LoggerTLVTag:
 			{
-				_tlv->rv[_tlv->rl++]= config.log.device.tamperLogEnabled;
+				_tlv->rv[_tlv->rl++]= pConfig->device.tamperLogEnabled;
 			}
 			break;
 
 		case SET_TAMPER_LOG_LoggerTLVTag:
 			{
-				config.log.device.tamperLogEnabled= _tlv->v[0];
-				DEVICELOG_EnableTamperLog(config.log.device.tamperLogEnabled);
+				pConfig->device.tamperLogEnabled= _tlv->v[0];
+				DEVICELOG_EnableTamperLog(pConfig->device.tamperLogEnabled);
 			}
 			break;
 
@@ -243,19 +244,53 @@ void LOGGER_TLVRequest(TLV_t *_tlv)
 	}
 }
 
-void LOGGER_Init(void)
+void LOGGER_Init(LOG_t *_config)
 {
+	pConfig= _config;
+
+	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(LOG_t), CFG_CONFIG_ADDRESS_LOG))
+	{
+		pConfig->device.contextSaved= false;
+		pConfig->device.logConfigured= false;
+		pConfig->device.deviceLogEnabled= false;
+		pConfig->device.tamperLogEnabled= false;
+		pConfig->device.tickType= HOUR_TickType;
+		pConfig->device.tickSize= 1;
+		pConfig->device.startType= WAITSTARTTIME_StartType;
+		pConfig->device.startMarker.second= 0x00;/*in BCD*/
+		pConfig->device.startMarker.minute= 0x00;/*in BCD*/
+		pConfig->device.startMarker.hour= 0x00;/*in BCD*/
+		pConfig->device.startMarker.date= 0xFF;/*in BCD*/
+		pConfig->device.rte.nextTick= 1;
+		pConfig->device.rte.currentEEPROMAddress= 0;
+		pConfig->device.rte.logsInEEPROMFloorIndex= 0;
+		pConfig->device.rte.logsInEEPROMCeilingIndex= 0;
+		pConfig->device.rte.logCount= 0;
+		pConfig->device.rte.periodicLogCount= 0;
+		pConfig->device.rte.tamperLogCount= 0;
+		pConfig->device.rte.currentLogTimestamp= 0;
+	}
+
+	switch(pConfig->version)/*config migration*/
+	{
+		case 0x01:
+		/*no break in-between*/
+		default:
+			pConfig->version= LOGGER_CFG_VERSION;
+			break;
+	}
+
 	DEVICELOG_Init();
 	//LOGGER_Test();
 
-	DEVICELOG_EnablePeriodicLog(config.log.device.deviceLogEnabled);
-	DEVICELOG_EnableTamperLog(config.log.device.tamperLogEnabled);
+	DEVICELOG_EnablePeriodicLog(pConfig->device.deviceLogEnabled);
+	DEVICELOG_EnableTamperLog(pConfig->device.tamperLogEnabled);
 
 	//RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0x00, .hour= 0xFF, .date= 0xFF};
 	//DEVICELOG_StartLog(Hour, 1, _startTime);
 	//RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0xFF, .hour= 0xFF, .date= 0xFF};
 	//DEVICELOG_StartLog(Second, 30, _startTime);
-	DEVICELOG_StartLog(NOTSTARTED_StartType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
+	DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->device.tickType, pConfig->device.tickSize, pConfig->device.startMarker);
 }
 
 void LOGGER_Task(void)
@@ -315,9 +350,9 @@ ErrorStatus LOGGER_Test(void)
 	uint8_t _logBufferDefault[1* sizeof(DEVICELOG_Log_t)];
 	uint8_t _logBufferWrite[1* sizeof(DEVICELOG_Log_t)];
 	uint8_t _logBufferRead[1* sizeof(DEVICELOG_Log_t)];
-	uint32_t _logsInEEPROMCeilingIndex= config.log.device.rte.logsInEEPROMCeilingIndex;
+	uint32_t _logsInEEPROMCeilingIndex= pConfig->device.rte.logsInEEPROMCeilingIndex;
 
-	config.log.device.rte.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
+	pConfig->device.rte.logsInEEPROMCeilingIndex= 2;/*emulate no log in RAM*/
 
 	/*1. read default data*/
 	_trx.logIndex= 0;
@@ -353,7 +388,7 @@ ErrorStatus LOGGER_Test(void)
 	{
 		if(_logBufferRead[i]!= _logBufferWrite[i])
 		{
-			config.log.device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+			pConfig->device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 			DBG_Print("LOGGER_Test_ERROR. \r\n");
 			return ERROR;
 		}
@@ -368,7 +403,7 @@ ErrorStatus LOGGER_Test(void)
 		LOGGER_Task();/*sue me for doing this here :p*/
 	}
 
-	config.log.device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
+	pConfig->device.rte.logsInEEPROMCeilingIndex= _logsInEEPROMCeilingIndex;
 
 	DBG_Print("LOGGER_Test_SUCCESS. \r\n");
 	return SUCCESS;

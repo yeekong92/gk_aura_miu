@@ -8,6 +8,7 @@
 #include "common.h"
 #include "alarm.h"
 
+static ALARM_t *pConfig;
 static ALARM_AlarmObject_t *pAlarm;
 static SYS_TaskState_t eTaskState= SLEEP_TaskState;
 static ALARM_AlarmOpState_t eState= RUN_AlarmOpState;
@@ -85,14 +86,14 @@ void ALARM_TLVRequest(TLV_t *_tlv)
 	{
 		case GET_BACKOFF_PERIOD_AlarmTLVTag:
 			{
-				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.alarm.backOffPeriod_ms), 4);
+				memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pConfig->backOffPeriod_ms), 4);
 				_tlv->rl+= 4;
 			}
 			break;
 
 		case SET_BACKOFF_PERIOD_AlarmTLVTag:
 			{
-				memcpy((uint8_t *)&(config.alarm.backOffPeriod_ms), &( _tlv->v[0]), 4);
+				memcpy((uint8_t *)&(pConfig->backOffPeriod_ms), &( _tlv->v[0]), 4);
 			}
 			break;
 
@@ -159,9 +160,51 @@ void ALARM_TLVRequest(TLV_t *_tlv)
 	}
 }
 
-void ALARM_Init(void)
+void ALARM_Init(ALARM_t *_config)
 {
-	pAlarm= config.alarm.object;
+	pConfig= _config;
+
+	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(ALARM_t), CFG_CONFIG_ADDRESS_ALARM))
+	{
+		pConfig->backOffPeriod_ms= 60000;
+		pConfig->object[PBMAGCOUNT_Alarm].sensor= 	PBMAGCOUNT_Sensor;
+		pConfig->object[TAMPERINCOUNT_Alarm].sensor= TAMPERINCOUNT_Sensor;
+		pConfig->object[RSTAMPERCOUNT_Alarm].sensor= RSTAMPERCOUNT_Sensor;
+		pConfig->object[VOLTAGE_Alarm].sensor= 		INTERNAL_VOLTAGE_Sensor;
+		pConfig->object[TEMPERATURE_Alarm].sensor= 	INTERNAL_TEMPERATURE_Sensor;
+		pConfig->object[CELLCAPACITY_Alarm].sensor= CELLCAPACITY_Sensor;
+		pConfig->object[AVECURRENT_Alarm].sensor= 	AVECURRENT_Sensor;
+		pConfig->object[POSITION_X_Alarm].sensor= 	POSITION_X_Sensor;
+		pConfig->object[POSITION_Y_Alarm].sensor= 	POSITION_Y_Sensor;
+		pConfig->object[POSITION_Z_Alarm].sensor= 	POSITION_Z_Sensor;
+		pConfig->object[TILTCOUNT_Alarm].sensor= 	TILTCOUNT_Sensor;
+		pConfig->object[PIPE_BURST_Alarm].sensor= 	PIPE_FLOWRATE_Sensor;
+		pConfig->object[PIPE_EMPTY_Alarm].sensor= 	PIPE_FLOWRATE_Sensor;
+		pConfig->object[PIPE_LEAK_Alarm].sensor= 	PIPE_BACKFLOW_Sensor;
+		pConfig->object[PIPE_BACKFLOW_Alarm].sensor= INTERNAL_VOLTAGE_Sensor;
+		for(uint16_t i= 0; i< MAX_Alarm; i++)
+		{
+			pConfig->object[i].enabled= true;
+			pConfig->object[i].threshold1Type= ABOVE_AND_EQUAL_AlarmThreshold;
+			pConfig->object[i].threshold1= 1;
+			pConfig->object[i].threshold12Type= AND_AlarmThreshold;
+			pConfig->object[i].threshold2Type= NONE_AlarmThreshold;
+			pConfig->object[i].threshold2= 0;
+			pConfig->object[i].debouncePeriod_ms= 1;
+			pConfig->object[i].stayActivePeriod_ms= 15000;
+		}
+	}
+
+	switch(pConfig->version)/*config migration*/
+	{
+		case 0x01:
+		/*no break in-between*/
+		default:
+			pConfig->version= ALARM_CFG_VERSION;
+			break;
+	}
+
+	pAlarm= pConfig->object;
 }
 
 void ALARM_Task(void)
@@ -225,7 +268,7 @@ void ALARM_Task(void)
 		if(i++== MAX_Alarm)
 		{
 			i= 0;
-			SYS_Sleep(ALARM_TaskId, config.alarm.backOffPeriod_ms);
+			SYS_Sleep(ALARM_TaskId, pConfig->backOffPeriod_ms);
 			eState= BACKOFF_AlarmOpState;
 			eTaskState= SLEEP_TaskState;
 		}

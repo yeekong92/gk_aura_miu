@@ -20,9 +20,9 @@
 #include "lwobject.h"
 #include "gkcoap.h"
 #include "failsafe.h"
+#include "diag.h"
 
 #define CFG_CONFIG_VERSION 				0x0007 /*Please increment this when modifying config*/
-
 #define CFG_MCU_FLASH_SIZE				0x40000//(FLASH_BANK_SIZE)/*256K bytes, 127 pages*/
 #define CFG_PARTITION_CONFIG_SIZE		(6* FLASH_PAGE_SIZE)//(4* FLASH_PAGE_SIZE)/*8192 bytes, 4 pages*///(2* FLASH_PAGE_SIZE)/*4096 bytes, 2 pages*/
 #define CFG_PARTITION_1					1
@@ -32,6 +32,17 @@
 #define CFG_PARTITION_1_ADDR  			(FLASH_BASE)/*start of flash address*/	 	/*ORIGIN = 0x8000000, LENGTH = 122K*/
 #define CFG_PARTITION_2_ADDR 			(CFG_PARTITION_1_ADDR+ CFG_PARTITION_SIZE)	/*ORIGIN = 0x0801E800, LENGTH = 122K*/
 #define CFG_PARTITION_CONFIG_ADDR		(CFG_PARTITION_2_ADDR+ CFG_PARTITION_SIZE)
+
+#define CFG_CONFIG_ADDRESS_FLASH		(CFG_PARTITION_CONFIG_ADDR)
+#define CFG_CONFIG_ADDRESS_SYSTEM		(CFG_CONFIG_ADDRESS_FLASH+ sizeof(Flash_t))
+#define CFG_CONFIG_ADDRESS_FAILSAFE		(CFG_CONFIG_ADDRESS_SYSTEM+ sizeof(System_t))
+#define CFG_CONFIG_ADDRESS_DIAG			(CFG_CONFIG_ADDRESS_FAILSAFE+ sizeof(FAILSAFE_t))
+#define CFG_CONFIG_ADDRESS_PULSER		(CFG_CONFIG_ADDRESS_DIAG+ sizeof(DIAG_t))
+#define CFG_CONFIG_ADDRESS_LOG			(CFG_CONFIG_ADDRESS_PULSER+ sizeof(PULSER_t))
+#define CFG_CONFIG_ADDRESS_NBIOT		(CFG_CONFIG_ADDRESS_LOG+ sizeof(LOG_t))
+#define CFG_CONFIG_ADDRESS_SENSOR		(CFG_CONFIG_ADDRESS_NBIOT+ sizeof(Nbiot_t))
+#define CFG_CONFIG_ADDRESS_ALARM		(CFG_CONFIG_ADDRESS_SENSOR+ sizeof(SENSOR_t))
+#define CFG_CONFIG_ADDRESS_END			(CFG_CONFIG_ADDRESS_ALARM+ sizeof(ALARM_t))
 
 #define CFG_FW_VERSION_LEN				35
 #define CFG_HW_VERSION_LEN				35
@@ -166,46 +177,6 @@ typedef struct __attribute__((aligned(8)))
 {
 	uint32_t checksum;
 
-	struct
-	{
-		bool contextSaved;
-		bool logConfigured;
-		bool deviceLogEnabled;
-		bool tamperLogEnabled;
-		DEVICELOG_StartType_t startType;
-		DEVICELOG_StartMarker_t startMarker;
-		DEVICELOG_TickType_t tickType;
-		uint32_t tickSize;
-		DEVICELOG_Rte_t rte;
-
-		uint8_t reserve[32];
-	}device;
-
-	struct
-	{
-		bool contextSaved;
-		bool logEnabled;
-
-		uint8_t reserve[32];
-
-		struct
-		{
-			uint32_t currentEEPROMAddress;
-			uint32_t logsInEEPROMFloorIndex;
-			uint32_t logsInEEPROMCeilingIndex;
-			uint32_t logCount;
-
-			uint8_t reserve[32];
-		}status;
-	}radio;
-
-	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Log_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
 	char apn[CFG_NBIOT_APN_LEN+ 1];/*to be set externally*/
 	char pdpAddress[CFG_NBIOT_PDP_ADDR_LEN+ 1];/*to be set externally*/
 	char imei[CFG_NBIOT_IMEI_LEN+ 1];
@@ -280,147 +251,25 @@ typedef struct __attribute__((aligned(8)))
 	//uint8_t reserve[512];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }Nbiot_t;
 
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	PULSER_Mode_t mode;
-	float literPerPulse;
-	bool enableErrorPatternCheck;
-	bool useCompensatedValue;
-	uint16_t errorPatternConfirmationCount;
-
-	int32_t rteOffsetValue;
-	int32_t rteLastSavedValue;
-	uint32_t rteErrorPatternCount;
-	bool rteErrorPatternCompensationStarted;
-	uint8_t rteErrorPatternState;
-	int32_t rteErrorPatternPreviousPulse;
-	bool rteErrorPatternJustStarted;
-
-	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Pulser_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	uint32_t enableMask;
-	uint32_t minADCSensorsBackOffPeriod;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
-	uint8_t acceleroRWRegisters[23];
-	uint8_t acceleroMode;
-	bool useAcceleroTempSensor;
-	int8_t temperatureOffset;
-
-	struct
-	{
-		float RSense;/*in ohm*/
-		float designCapacity;/*in Ah*/
-		float lowThreshold;
-		float lowDebounce;
-	}battery;
-
-	struct
-	{
-		uint32_t samplingPeriod_s;
-		float burstThreshold_m3;/*in m3*/
-		uint32_t burstSamplingInterval_s;/*in seconds*/
-		uint32_t noConsumpSamplingInterval_s;/*in seconds*/
-		float leakageThreshold_m3;/*in m3*/
-		uint32_t leakageSamplingInterval_s;/*in seconds*/
-		uint32_t backflowThreshold;
-		struct
-		{
-			float rate;
-			float slowRate;
-			float minRate;
-			float maxRate;
-			int32_t backwardPulse;
-		}status;
-	}flow;
-
-	struct
-	{
-		uint8_t intArmedThreshold;//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
-		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
-	}position;
-
-	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Sensors_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	uint32_t backOffPeriod_ms;
-	ALARM_AlarmObject_t object[MAX_Alarm];
-
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Alarm_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	uint32_t rteLogHeadIndex;
-	uint32_t rteLogTailIndex;
-	uint32_t rteLogReadIndex;
-
-	uint16_t rteHardfaultRebootCount;
-	uint16_t rteFailsafeRebootCount;
-	uint16_t rtePVDRebootCount;
-	uint16_t rteBORCount;
-	uint16_t rteWatchdogRebootCount;
-	uint16_t rteShutdownCount;
-	uint16_t rteRebootCount;
-	uint16_t rteVRefDippedCount;
-	uint16_t rteNbModemSelfResetCount;
-
-	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Diagnostic_t;
-
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	uint16_t failsafeWordB;
-	uint32_t SWDGTimeout_ms;
-	bool 	 IWDGEnable;
-	uint32_t IWDGPrescaler;
-	uint32_t IWDGReloadCounter;
-	bool 	 WWDGEnable;
-	uint32_t WWDGPrescaler;
-	uint32_t WWDGWindow;
-	bool 	 PVDEnable;
-	uint32_t PVDLevel;
-	uint32_t BORLevel;
-	uint32_t periodicStoreInterval_s;
-
-	FAILSAVE_ResetInfo_t resetLog[FAILSAVE_CFG_RESET_LOG_COUNT];
-	uint16_t rteResetLogCounter;
-	uint32_t rtePC;
-	uint32_t rteResetFlags;
-
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Failsafe_t;
-
 typedef struct
 {
+	/*TODO: rearrange this form least frequently changed/added. i.e nbiot|wmbus last*/
 	Flash_t flash;
 	System_t system;
-	Log_t log;
+	FAILSAFE_t failsafe;
+	DIAG_t diagnostic;
+	PULSER_t pulser;
+	LOG_t log;
 	Nbiot_t nbiot;
-	Pulser_t pulser;
-	Sensors_t sensors;
-	Alarm_t alarm;
-	Diagnostic_t diagnostic;
-	Failsafe_t failsafe;
+	SENSOR_t sensors;
+	ALARM_t alarm;
 }Config_t;
 
 extern Config_t config;
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length);
 uint32_t CFG_GetFWUChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len); /*TODO: change this to hardware checksum(faster)*/
+ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
 ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t _length);
 ErrorStatus CFG_ErasePartition(CFG_FlashPartition_t _partition);
 bool CFG_IsInPartition(CFG_FlashPartition_t _partition, uint32_t _startAddress, uint16_t _length);

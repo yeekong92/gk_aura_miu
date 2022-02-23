@@ -70,7 +70,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, &config.system.longitude, 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, &config.system.latitude, 4);_payloadLen+= 4;
 
-	_payloadBuf[_payloadLen++]= config.system.meterModel= UTILI_GetMeterModel(config.system.transmissionType, config.pulser.literPerPulse, config.pulser.mode, config.system.serialNo[5]);
+	_payloadBuf[_payloadLen++]= config.system.meterModel= UTILI_GetMeterModel(config.system.transmissionType, config.pulser.weight_liter, config.pulser.mode, config.system.serialNo[5]);
 
 	_uint32= 0;
 	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
@@ -177,7 +177,7 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 	_buffer[15]= (uint8_t) (config.diagnostic.rteFailsafeRebootCount> 0xFF)? 0xFF: config.diagnostic.rteFailsafeRebootCount;
 	_buffer[16]= (uint8_t) (config.diagnostic.rtePVDRebootCount> 0xFF)? 0xFF: config.diagnostic.rtePVDRebootCount;
 	_buffer[17]= (uint8_t) (config.diagnostic.rteBORCount> 0xFF)? 0xFF: config.diagnostic.rteBORCount;
-	memcpy(_buffer+ 18, (uint8_t*)&(config.pulser.rteErrorPatternCount), 4);
+	memcpy(_buffer+ 18, (uint8_t*)&(config.pulser.tracsens.rteErrorPatternCount), 4);
 	_buffer[22]= (uint8_t) (config.nbiot.rteSimNotDetectedCount> 0xFF)? 0xFF: config.nbiot.rteSimNotDetectedCount;
 
 	return 23;

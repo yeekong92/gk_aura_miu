@@ -10,6 +10,11 @@
 
 #include "main.h"
 
+#define FAILSAFE_CFG_VERSION			0x01
+#define FAILSAVE_CFG_RESET_LOG_COUNT	16
+#define FAILSAVE_CFG_WORD_A				0xB4B1
+#define FAILSAVE_CFG_WORD_B				0x8A81
+
 typedef enum
 {
 	NMI_Reset= 			0b1,
@@ -42,16 +47,39 @@ typedef struct
 	uint32_t timestamp;
 }FAILSAVE_ResetInfo_t;
 
-#define FAILSAVE_CFG_RESET_LOG_COUNT	16
-#define FAILSAVE_CFG_WORD_A				0xB4B1
-#define FAILSAVE_CFG_WORD_B				0x8A81
+/*TO EXPORT OUT TO CFG*/
+typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
+{
+	uint32_t checksum;/*compulsory checksum*/
+	uint8_t  version;
+
+	uint16_t failsafeWordB;
+	uint32_t SWDGTimeout_ms;
+	bool 	 IWDGEnable;
+	uint32_t IWDGPrescaler;
+	uint32_t IWDGReloadCounter;
+	bool 	 WWDGEnable;
+	uint32_t WWDGPrescaler;
+	uint32_t WWDGWindow;
+	bool 	 PVDEnable;
+	uint32_t PVDLevel;
+	uint32_t BORLevel;
+	uint32_t periodicStoreInterval_s;
+
+	FAILSAVE_ResetInfo_t resetLog[FAILSAVE_CFG_RESET_LOG_COUNT];
+	uint16_t rteResetLogCounter;
+	uint32_t rtePC;
+	uint32_t rteResetFlags;
+
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}FAILSAFE_t;
 
 void FAILSAFE_PVD_DeInit(void);
 bool FAILSAFE_CFG_IsCorrupted(void);
 void FAILSAFE_SWDG_Clear(void);
 void FAILSAFE_TLVRequest(TLV_t *_tlv);
 void FAILSAFE_Save(void);
-void FAILSAFE_Init(void);
+void FAILSAFE_Init(FAILSAFE_t *_config);
 void FAILSAFE_Task(void);
 uint8_t FAILSAFE_TaskState(void);
 

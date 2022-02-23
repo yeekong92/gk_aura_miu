@@ -10,6 +10,8 @@
 
 #include "main.h"
 
+#define SENSOR_CFG_VERSION			0x01
+
 typedef enum
 {
 	PBMAGCOUNT_Sensor= 0,
@@ -257,13 +259,62 @@ typedef enum
 	MAX_SensorTLVTag,
 }SENSOR_SensorTLVTag_t;
 
+/*TO EXPORT OUT TO CFG*/
+typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
+{
+	uint32_t checksum;/*compulsory checksum*/
+	uint8_t  version;
+
+	uint32_t enableMask;
+	uint32_t minADCSensorsBackOffPeriod;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
+	uint8_t acceleroRWRegisters[23];
+	uint8_t acceleroMode;
+	bool useAcceleroTempSensor;
+	int8_t temperatureOffset;
+
+	struct
+	{
+		float RSense;/*in ohm*/
+		float designCapacity;/*in Ah*/
+		float lowThreshold;
+		float lowDebounce;
+	}battery;
+
+	struct
+	{
+		uint32_t samplingPeriod_s;
+		float burstThreshold_m3;/*in m3*/
+		uint32_t burstSamplingInterval_s;/*in seconds*/
+		uint32_t noConsumpSamplingInterval_s;/*in seconds*/
+		float leakageThreshold_m3;/*in m3*/
+		uint32_t leakageSamplingInterval_s;/*in seconds*/
+		uint32_t backflowThreshold;
+		struct
+		{
+			float rate;
+			float slowRate;
+			float minRate;
+			float maxRate;
+			int32_t backwardPulse;
+		}status;
+	}flow;
+
+	struct
+	{
+		uint8_t intArmedThreshold;//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
+		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
+	}position;
+
+	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}SENSOR_t;
+
 float SENSOR_GetValue(SENSOR_Sensor_t _sensorType);
 void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType);
 uint8_t SENSORS_GetStatusCode(void);
 void SENSORS_SetStatusCode(uint8_t _value);
 void SENSOR_HibernateBattSensor(bool _true);
 void SENSOR_TLVRequest(TLV_t *_tlv);
-void SENSOR_Init(void);
+void SENSOR_Init(SENSOR_t *_config);
 void SENSOR_Task(void);
 uint8_t SENSOR_TaskState(void);
 

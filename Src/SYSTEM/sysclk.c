@@ -31,7 +31,7 @@ void SYSCLK_InitSystemClock(uint32_t _frequency)
 {
 	SYSCLK_t _clockType;
 	uint32_t _flashLatency;
-	uint32_t _msiRange;
+	uint32_t _msiRange= LL_RCC_MSIRANGE_6;
 	uint32_t _ahbPrescaler= LL_RCC_SYSCLK_DIV_1;
 	uint32_t _apb1Prescaler= LL_RCC_APB1_DIV_1;
 	uint32_t _apb2Prescaler= LL_RCC_APB2_DIV_1;
@@ -50,6 +50,12 @@ void SYSCLK_InitSystemClock(uint32_t _frequency)
 			_flashLatency= LL_FLASH_LATENCY_2;
 			_msiRange= LL_RCC_MSIRANGE_11;
 			_apb1Prescaler= LL_RCC_APB1_DIV_2;/*i2c1 clock cannot use 48Mhz*, so we need to scale down.*/
+			break;
+
+		case 24000000:/*MSI ST LC demo clock, able to wakeup from stop2 mode*/
+			_clockType= SYSCLK_MSI;
+			_flashLatency= LL_FLASH_LATENCY_2;
+			_msiRange= LL_RCC_MSIRANGE_9;
 			break;
 
 		case 16000000:/*HSI16, able to wakeup from stop2 mode*/

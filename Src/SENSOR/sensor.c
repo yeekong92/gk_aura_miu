@@ -13,6 +13,8 @@
 #include "batterysensor.h"
 #include "flowsensor.h"
 
+static SENSOR_t *pConfig;
+
 float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 {
 	float _value= -1;
@@ -143,7 +145,7 @@ uint8_t SENSORS_GetStatusCode(void)
 	//_statusCode|= (true== FLOWSENSOR_NoConsumption_GetFlag())? 1<< 6: 0;
 	//_statusCode|= (true== FLOWSENSOR_Leakage_GetFlag())? 1<< 7: 0;
 
-	return _statusCode;//(_statusCode& config.sensors.statusEnabledMask);
+	return _statusCode;//(_statusCode& pConfig->statusEnabledMask);
 }
 
 void SENSORS_SetStatusCode(uint8_t _value)
@@ -204,8 +206,37 @@ void SENSOR_TLVRequest(TLV_t *_tlv)
 	}
 }
 
-void SENSOR_Init(void)
+void SENSOR_Init(SENSOR_t *_config)
 {
+	pConfig= _config;
+
+	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(SENSOR_t), CFG_CONFIG_ADDRESS_SENSOR))
+	{
+		pConfig->minADCSensorsBackOffPeriod= 30000;
+		pConfig->battery.RSense= 0.1;/*in ohm*/
+		pConfig->battery.designCapacity= 19.0;/*in Ah*/
+		//pConfig->lowThreshold=
+		//pConfig->lowDebounce=
+		pConfig->flow.samplingPeriod_s= 5;
+		pConfig->flow.burstThreshold_m3=(3500/3600.0);
+		pConfig->flow.burstSamplingInterval_s= 604800;
+		pConfig->flow.noConsumpSamplingInterval_s= 604800;
+		pConfig->flow.leakageThreshold_m3= (16/ 3600.0);
+		pConfig->flow.leakageSamplingInterval_s= 604800;
+		pConfig->flow.backflowThreshold= 60;
+		pConfig->position.intArmedThreshold= 0x36;//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
+		pConfig->position.intDisarmedThreshold= 0x1F;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
+	}
+
+	switch(pConfig->version)/*config migration*/
+	{
+		case 0x01:
+		/*no break in-between*/
+		default:
+			pConfig->version= CFG_CONFIG_ADDRESS_SENSOR;
+			break;
+	}
+
 	POSSENSOR_Init();
 	DIGISENSOR_Init();
 	INTSENSOR_Init();

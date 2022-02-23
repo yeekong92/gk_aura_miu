@@ -21,7 +21,22 @@ typedef enum
 	BWD_EXPECTING_FWD_END_CounterErrorState,
 }TRACSENS_CounterErrorState_t;
 
-void TRACSENS_Init(PULSER_CounterMode_t _mode);
+typedef struct
+{
+	bool enableErrorPatternCheck;
+	bool useCompensatedValue;
+	uint16_t errorPatternConfirmationCount;
+
+	int32_t rteOffsetValue;
+	int32_t rteLastSavedValue;
+	uint32_t rteErrorPatternCount;
+	bool rteErrorPatternCompensationStarted;
+	uint8_t rteErrorPatternState;
+	int32_t rteErrorPatternPreviousPulse;
+	bool rteErrorPatternJustStarted;
+}TRACSENS_t;
+
+void TRACSENS_Init(TRACSENS_t *_config, bool _overwriteConfig);
 void TRACSENS_StartCounting(void);
 void TRACSENS_AutoReloadMatchCallback(void);
 void TRACSENS_CounterChangedToUpCallback(void);
@@ -30,6 +45,6 @@ void TRACSENS_CompareCallback(void);
 void TRACSENS_StopCounting(void);
 uint32_t TRACSENS_GetValue(void);
 void TRACSENS_SetValue(int32_t _value);
-PULSER_CounterDirection_t TRACSENS_GetDirection(void);
+uint8_t TRACSENS_GetDirection(void);
 
 #endif /* PULSECNTR_TRACSENS_H_ */

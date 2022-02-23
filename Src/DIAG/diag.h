@@ -11,6 +11,7 @@
 #include "main.h"
 #include "sensor.h"
 
+#define DIAG_CFG_VERSION					0x01
 #define DIAG_CFG_ENTRY_SIZE					(10)
 #define DIAG_CFG_MAX_ENTRY					(1000)
 #define DIAG_CFG_BUFFER_SIZE				(DIAG_CFG_ENTRY_SIZE* DIAG_CFG_MAX_ENTRY)/*SRAM2, 16K. We use one entry as overflow buffer*/
@@ -171,11 +172,34 @@ typedef enum
 	GET_LOG_DiagTLVTag,
 }SYS_DiagTLVTag_t;
 
+/*TO EXPORT OUT TO CFG*/
+typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
+{
+	uint32_t checksum;/*compulsory checksum*/
+	uint8_t version;
+
+	uint32_t rteLogHeadIndex;
+	uint32_t rteLogTailIndex;
+	uint32_t rteLogReadIndex;
+
+	uint16_t rteHardfaultRebootCount;
+	uint16_t rteFailsafeRebootCount;
+	uint16_t rtePVDRebootCount;
+	uint16_t rteBORCount;
+	uint16_t rteWatchdogRebootCount;
+	uint16_t rteShutdownCount;
+	uint16_t rteRebootCount;
+	uint16_t rteVRefDippedCount;
+	uint16_t rteNbModemSelfResetCount;
+
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}DIAG_t;
+
 void DIAG_Code(uint16_t _dcode, float _value);
 uint16_t DIAG_Get(uint8_t *_buffer, uint16_t _maxLen);
 void DIAG_Reset(void);
 void DIAG_TLVRequest(TLV_t *_tlv);
-void DIAG_Init(void);
+void DIAG_Init(DIAG_t *_config);
 void DIAG_Task(void);
 uint8_t DIAG_TaskState(void);
 

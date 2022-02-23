@@ -9,6 +9,10 @@
 #define PULSECNTR_PULSECNTR_H_
 
 #include "main.h"
+#include "lcsens.h"
+#include "tracsens.h"
+
+#define PULSER_CFG_VERSION 0x01
 
 typedef enum
 {
@@ -50,6 +54,22 @@ typedef enum
 	SET_PULSE_PulserTLVTag,
 }PULSER_PulserTLVTag_t;
 
+/*TO EXPORT OUT TO CFG*/
+typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
+{
+	uint32_t checksum;/*compulsory checksum*/
+	uint8_t	 version;
+
+	PULSER_Mode_t mode;
+	float weight_liter;
+	union
+	{
+		TRACSENS_t tracsens;
+		LCSENS_t lcsens;
+	};
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}PULSER_t;
+
 uint32_t PULSER_Value_Get(void);
 void PULSER_Value_Set(int32_t _value);
 float PULSER_ValueInLiter_Get(void);
@@ -60,9 +80,8 @@ int32_t PULSER_ConvertToPulseValue(float _meterReading);
 void PULSER_TLVRequest(TLV_t *_tlv);
 void PULSER_Save(void);
 void PULSER_Restore(void);
-void PULSER_Init(PULSER_Mode_t _mode_t);
+void PULSER_Init(PULSER_t *_config);
 void PULSER_Task(void);
 uint8_t PULSER_TaskState(void);
-
 
 #endif /* PULSECNTR_PULSECNTR_H_ */

@@ -32,7 +32,7 @@ int main(void)
 	//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 	SYS_PreInit();//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
-	PULSER_Init(config.pulser.mode);
+	DBG_Print("PULSER_t: ");PULSER_Init(&(config.pulser));
 
  	/*for debug*/
 	config.system.rteDisableSleep= true;
@@ -40,18 +40,18 @@ int main(void)
  	/*end for debug*/
 
 	SYS_Init();
-	FAILSAFE_Init();
+	FAILSAFE_Init(&(config.failsafe));
 	RTC_Init();
 	SYSCLK_SyncTick();
-	DIAG_Init();
+	DIAG_Init(&(config.diagnostic));
 	MSG_Init();
 	SECURE_Init();
 
 	DBG_Init();
 	NFCTAG_Init();
 
-	SENSOR_Init();
-	ALARM_Init();
+	SENSOR_Init(&(config.sensors));
+	ALARM_Init(&(config.alarm));
 	LOGGER_Init();
 	NBIOT_Init();
 

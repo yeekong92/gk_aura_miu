@@ -11,6 +11,8 @@
 #include "main.h"
 #include "sensor.h"
 
+#define ALARM_CFG_VERSION			0x01
+
 typedef enum
 {
 	RUN_AlarmOpState,
@@ -85,10 +87,22 @@ typedef struct
 	uint32_t timestamp;
 }ALARM_AlarmObject_t;
 
+/*TO EXPORT OUT TO CFG*/
+typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
+{
+	uint32_t checksum;/*compulsory checksum*/
+	uint8_t  version;
+
+	uint32_t backOffPeriod_ms;
+	ALARM_AlarmObject_t object[MAX_Alarm];
+
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}ALARM_t;
+
 uint32_t ALARM_GetActiveBitmap(void);
 ALARM_AlarmObject_t ALARM_Get(ALARM_Alarm_t _type);
 void ALARM_TLVRequest(TLV_t *_tlv);
-void ALARM_Init(void);
+void ALARM_Init(ALARM_t *_config);
 void ALARM_Task(void);
 uint8_t ALARM_TaskState(void);
 

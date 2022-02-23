@@ -10,6 +10,11 @@
 
 #include "main.h"
 
+#define LOGGER_CFG_VERSION 				0x01
+#define LOGGER_CFG_MAX_TRX_QUEUE 		3
+#define LOGGER_CFG_EEPROM_TIMEOUT_MS	500
+#define LOGGER_CFG_MAX_RETRY_COUNT		2
+
 typedef enum
 {
 	LOG_TYPE_DEVICE= 0,
@@ -57,9 +62,45 @@ typedef enum
 	SET_TAMPER_LOG_LoggerTLVTag,
 }LOGGER_LoggerTLVTag_t;
 
-#define LOGGER_CFG_MAX_TRX_QUEUE 		3
-#define LOGGER_CFG_EEPROM_TIMEOUT_MS	500
-#define LOGGER_CFG_MAX_RETRY_COUNT		2
+typedef struct __attribute__((aligned(8)))
+{
+	uint32_t checksum;
+
+	struct
+	{
+		bool contextSaved;
+		bool logConfigured;
+		bool deviceLogEnabled;
+		bool tamperLogEnabled;
+		DEVICELOG_StartType_t startType;
+		DEVICELOG_StartMarker_t startMarker;
+		DEVICELOG_TickType_t tickType;
+		uint32_t tickSize;
+		DEVICELOG_Rte_t rte;
+
+		uint8_t reserve[32];
+	}device;
+
+	struct
+	{
+		bool contextSaved;
+		bool logEnabled;
+
+		uint8_t reserve[32];
+
+		struct
+		{
+			uint32_t currentEEPROMAddress;
+			uint32_t logsInEEPROMFloorIndex;
+			uint32_t logsInEEPROMCeilingIndex;
+			uint32_t logCount;
+
+			uint8_t reserve[32];
+		}status;
+	}radio;
+
+	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}LOG_t;
 
 uint8_t LOGGER_QueueDepth(void);
 ErrorStatus LOGGER_Enqueue(LOGGER_Transaction_t *_trx);
@@ -74,7 +115,7 @@ ErrorStatus LOGGER_ReadSync(LOGGER_SyncRte_t *_rte, uint16_t _index, uint16_t _c
 void LOGGER_SaveContext(void);
 void LOGGER_RestoreContext(void);
 void LOGGER_TLVRequest(TLV_t *_tlv);
-void LOGGER_Init(void);
+void LOGGER_Init(LOG_t *_config);
 void LOGGER_Task(void);
 uint8_t LOGGER_TaskState(void);
 

@@ -11,7 +11,6 @@
 #include "dbg.h"
 
 static uint16_t 	CFG_GetConfigVersion(uint32_t _eepromAddress);
-static ErrorStatus 	CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
 static void 		CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress);
 static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
 
@@ -65,32 +64,6 @@ Config_t config= {
 		.system.rteSysRequest= NONE_SysRequest,
 		.system.rteIsNFCEHMode= false,
 		.system.rteHardShutdownTime= 0,
-
-		.log.device.contextSaved= false,
-		.log.device.logConfigured= false,
-		.log.device.deviceLogEnabled= false,
-		.log.device.tamperLogEnabled= false,
-		.log.device.tickType= HOUR_TickType,
-		.log.device.tickSize= 1,
-		.log.device.startType= WAITSTARTTIME_StartType,
-		.log.device.startMarker.second= 0x00,/*in BCD*/
-		.log.device.startMarker.minute= 0x00,/*in BCD*/
-		.log.device.startMarker.hour= 0x00,/*in BCD*/
-		.log.device.startMarker.date= 0xFF,/*in BCD*/
-		.log.device.rte.nextTick= 1,
-		.log.device.rte.currentEEPROMAddress= 0,
-		.log.device.rte.logsInEEPROMFloorIndex= 0,
-		.log.device.rte.logsInEEPROMCeilingIndex= 0,
-		.log.device.rte.logCount= 0,
-		.log.device.rte.periodicLogCount= 0,
-		.log.device.rte.tamperLogCount= 0,
-		.log.device.rte.currentLogTimestamp= 0,
-
-		//.log.radio.currIndex= 0,// 8192,
-		//.log.radio.currentEEPROMAddress= 0,
-		//.log.radio.logsInRamCount= 0,
-		//.log.radio.logsInEEPROMFloorIndex= 0,
-		//.log.radio.logsInEEPROMCeilingIndex= 0,
 
 		.nbiot.apn= "v-internet",
 		.nbiot.pdpAddress= UNINIT_STRING,
@@ -146,7 +119,7 @@ Config_t config= {
 		.nbiot.lwm2m.lwObj[SOFTWARE_MANAGEMENT_ObjName]= {
 				.type= SWMGT_ObjType,
 				.id= 9,
-				.version = 1.0,
+				.version= 1.0,
 				.instance= FOTA_SwMgtInstance,
 				.resourceCount= MAX_SwMgtResource,
 				.rte.swMgt= &(config.nbiot.lwm2m.swmgt.rte),
@@ -289,81 +262,6 @@ Config_t config= {
 		.nbiot.lwm2m.dtmon.referenceA[TAMPER_DtmonInstance]= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
 		.nbiot.lwm2m.dtmon.referenceB[TAMPER_DtmonInstance]= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
 		.nbiot.lwm2m.dtmon.referenceC[TAMPER_DtmonInstance]= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
-
-		.pulser.mode= TRACSENS_Mode,
-		.pulser.literPerPulse= 0.25,
-		.pulser.enableErrorPatternCheck= true,
-		.pulser.useCompensatedValue= false,
-		.pulser.errorPatternConfirmationCount= 6,
-		.pulser.rteOffsetValue= 0,
-		.pulser.rteLastSavedValue= 0,
-		.pulser.rteErrorPatternCount= 0,
-		.pulser.rteErrorPatternCompensationStarted= 0,
-		.pulser.rteErrorPatternState= 0,
-		.pulser.rteErrorPatternPreviousPulse= 0,
-		.pulser.rteErrorPatternJustStarted= 0,
-
-		.sensors.minADCSensorsBackOffPeriod= 30000,
-		.sensors.battery.RSense= 0.1,/*in ohm*/
-		.sensors.battery.designCapacity= 19.0,/*in Ah*/
-		//.sensors.lowThreshold=
-		//.sensors.lowDebounce=
-		.sensors.flow.samplingPeriod_s= 5,
-		.sensors.flow.burstThreshold_m3=(3500/3600.0),
-		.sensors.flow.burstSamplingInterval_s= 604800,
-		.sensors.flow.noConsumpSamplingInterval_s= 604800,
-		.sensors.flow.leakageThreshold_m3= (16/ 3600.0),
-		.sensors.flow.leakageSamplingInterval_s= 604800,
-		.sensors.flow.backflowThreshold= 60,
-		.sensors.position.intArmedThreshold= 0x36,//0x3E/*80 degree*//*region of which 6D interrupt is generated*/
-		.sensors.position.intDisarmedThreshold= 0x1F,/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
-
-		.alarm.backOffPeriod_ms= 60000,
-		.alarm.object[PBMAGCOUNT_Alarm]= 	{true, PBMAGCOUNT_Sensor, 			ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[TAMPERINCOUNT_Alarm]= {true, TAMPERINCOUNT_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[RSTAMPERCOUNT_Alarm]= {true, RSTAMPERCOUNT_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[VOLTAGE_Alarm]= 		{true, INTERNAL_VOLTAGE_Sensor, 	ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[TEMPERATURE_Alarm]= 	{true, INTERNAL_TEMPERATURE_Sensor, ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[CELLCAPACITY_Alarm]= 	{true, CELLCAPACITY_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[AVECURRENT_Alarm]= 	{true, AVECURRENT_Sensor, 			ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[POSITION_X_Alarm]= 	{true, POSITION_X_Sensor, 			ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[POSITION_Y_Alarm]= 	{true, POSITION_Y_Sensor, 			ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[POSITION_Z_Alarm]= 	{true, POSITION_Z_Sensor, 			ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[TILTCOUNT_Alarm]= 	{true, TILTCOUNT_Sensor, 			ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[PIPE_BURST_Alarm]= 	{true, PIPE_FLOWRATE_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[PIPE_EMPTY_Alarm]= 	{true, PIPE_FLOWRATE_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[PIPE_LEAK_Alarm]= 	{true, PIPE_BACKFLOW_Sensor, 		ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-		.alarm.object[PIPE_BACKFLOW_Alarm]= {true, INTERNAL_VOLTAGE_Sensor, 	ABOVE_AND_EQUAL_AlarmThreshold, 1, AND_AlarmThreshold, NONE_AlarmThreshold, 0, 1, 15000},
-
-		.diagnostic.rteLogHeadIndex= 0,
-		.diagnostic.rteLogTailIndex= 0,
-		.diagnostic.rteLogReadIndex= 0,
-		.diagnostic.rteHardfaultRebootCount= 0,
-		.diagnostic.rteFailsafeRebootCount= 0,
-		.diagnostic.rtePVDRebootCount= 0,
-		.diagnostic.rteBORCount= 0,
-		.diagnostic.rteWatchdogRebootCount= 0,
-		.diagnostic.rteShutdownCount= 0,
-		.diagnostic.rteRebootCount= 0,
-		.diagnostic.rteVRefDippedCount= 0,
-		.diagnostic.rteNbModemSelfResetCount= 0,
-
-		.failsafe.failsafeWordB= FAILSAVE_CFG_WORD_B,
-		.failsafe.SWDGTimeout_ms= 25000,//25000,/*IWDG will force reset maximum at about 32sec, SWDG must timeout before that so that we can save config */
-		.failsafe.IWDGEnable= true,
-		.failsafe.IWDGPrescaler= LL_IWDG_PRESCALER_256,
-		.failsafe.IWDGReloadCounter= 0x0FFF,
-		.failsafe.WWDGEnable= false,
-		.failsafe.WWDGPrescaler= LL_WWDG_PRESCALER_8,
-		.failsafe.WWDGWindow= 0x7E,
-		.failsafe.PVDEnable= true,
-		.failsafe.PVDLevel= PWR_PVDLEVEL_1,
-		.failsafe.BORLevel= OB_BOR_LEVEL_1,
-		.failsafe.periodicStoreInterval_s= 3600,
-		.failsafe.resetLog= {0},
-		.failsafe.rteResetLogCounter= 0,
-		.failsafe.rtePC= 0,
-		.failsafe.rteResetFlags= 0,
 };
 
 uint32_t CFG_GetChecksum(uint8_t *_ptr, uint32_t _length)
@@ -432,7 +330,7 @@ static bool CFG_GetUseDefaultConfigFlag(uint32_t _eepromAddress)
 	return (_flag== 0)? false: true;
 }
 
-static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
+ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
 {
 	if(true== FAILSAFE_CFG_IsCorrupted())
 	{
@@ -444,7 +342,12 @@ static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint
 	uint32_t _checksumRead= ((uint32_t*)_address)[0];
 	uint32_t _checksumCalculated= CFG_GetChecksum((uint8_t*)(_address+ 4), _length- 4);
 
-	if(_checksumRead== _checksumCalculated)/*check sum is correct*/
+	if(0xFFFF== _checksumRead)
+	{
+		DBG_PrintLine("Checksum virgin(%d bytes).", _length);
+		_status= ERROR;
+	}
+	else if(_checksumRead== _checksumCalculated)/*check sum is correct*/
 	{
 		DBG_PrintLine("Checksum OK(%d bytes).", _length);
 //		for(int i= 0; i< _length; i++)
@@ -467,16 +370,10 @@ static ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint
 static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 {
 	/*CFG_ReadStruct won't overwrite buffer if checksum failed, thus if failed, default valuye is loaded.*/
-	DBG_Print("Flash_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->flash), 	sizeof(Flash_t), 		_eepromAddress); _eepromAddress+= sizeof(Flash_t);
-	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
-	DBG_Print("Log_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->log), 		sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
-	DBG_Print("Nbiot_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
-	DBG_Print("PulseCntr_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulser),    sizeof(Pulser_t), 		_eepromAddress); _eepromAddress+= sizeof(Pulser_t);
-	DBG_Print("Sensors_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(Sensors_t), 		_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
-	DBG_Print("Alarm_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->alarm), 	sizeof(Alarm_t), 		_eepromAddress); _eepromAddress+= sizeof(Alarm_t);
-	DBG_Print("Diagnostic_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(Diagnostic_t), 	_eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
-	DBG_Print("Failsafe_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
-	DBG_Print("Used: %d out of %d bytes. Remaining: %d bytes.\r\n\r\n", _eepromAddress- CFG_PARTITION_CONFIG_ADDR, CFG_PARTITION_CONFIG_SIZE, CFG_PARTITION_CONFIG_SIZE- (_eepromAddress- CFG_PARTITION_CONFIG_ADDR));
+	DBG_Print("Flash_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->flash), 	sizeof(Flash_t), 		CFG_CONFIG_ADDRESS_FLASH);
+	DBG_Print("System_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->system), 	sizeof(System_t), 		CFG_CONFIG_ADDRESS_SYSTEM);
+	DBG_Print("Nbiot_t: ");			CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(Nbiot_t),		CFG_CONFIG_ADDRESS_NBIOT);
+	DBG_Print("Used: %d out of %d bytes. Remaining: %d bytes.\r\n\r\n", CFG_CONFIG_ADDRESS_END- CFG_PARTITION_CONFIG_ADDR, CFG_PARTITION_CONFIG_SIZE, CFG_PARTITION_CONFIG_SIZE- (CFG_CONFIG_ADDRESS_END- CFG_PARTITION_CONFIG_ADDR));
 }
 
 static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
@@ -643,13 +540,13 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 	_status= CFG_ErasePartition(PARTITION_CONFIG_FlashPartition);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->flash), 		sizeof(Flash_t), 		_eepromAddress); _eepromAddress+= sizeof(Flash_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->system), 		sizeof(System_t), 		_eepromAddress); _eepromAddress+= sizeof(System_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(Log_t), 			_eepromAddress); _eepromAddress+= sizeof(Log_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(FAILSAFE_t), 	_eepromAddress); _eepromAddress+= sizeof(FAILSAFE_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(DIAG_t), 		_eepromAddress); _eepromAddress+= sizeof(DIAG_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulser), 		sizeof(PULSER_t), 		_eepromAddress); _eepromAddress+= sizeof(PULSER_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(LOG_t), 			_eepromAddress); _eepromAddress+= sizeof(LOG_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(Nbiot_t),		_eepromAddress); _eepromAddress+= sizeof(Nbiot_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulser), 		sizeof(Pulser_t), 		_eepromAddress); _eepromAddress+= sizeof(Pulser_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(Sensors_t), 		_eepromAddress); _eepromAddress+= sizeof(Sensors_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->alarm), 		sizeof(Alarm_t), 		_eepromAddress); _eepromAddress+= sizeof(Alarm_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(Diagnostic_t), 	_eepromAddress); _eepromAddress+= sizeof(Diagnostic_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->failsafe), 	sizeof(Failsafe_t), 	_eepromAddress); _eepromAddress+= sizeof(Failsafe_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(SENSOR_t), 		_eepromAddress); _eepromAddress+= sizeof(SENSOR_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->alarm), 		sizeof(ALARM_t), 		_eepromAddress); _eepromAddress+= sizeof(ALARM_t);
 
 	//IOCTRL_MainPower_Enable(config.misc.powerEnabled);/*IO_PINS_Power_Enable(config.misc.powerEnabled)*/;/*revert back to previous*/
 	//LL_mDelay(2000);
