@@ -14,6 +14,7 @@
 #include "sensor.h"
 #include "msg.h"
 
+static GKCOAP_t *pConfig;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= BC66LINK_TRANSACTION_TYPE_COAP,
 		.timeout_ms= 20000,
@@ -86,9 +87,9 @@ typedef struct
 		char version[16];
 	}swmgt;
 
-}GKCOAP_t;
+}GKCOAP_Rte_t;
 
-GKCOAP_t eGKCoap= {
+GKCOAP_Rte_t eGKCoap= {
 		.reg.state= GKCOAP_REG_STATE_IDLE,
 		.reg.isRequested= true,
 		.reg.isCompleted= false,
@@ -191,13 +192,13 @@ void GKCOAP_Register_App(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateRegisterPacket((uint8_t *)pucBuffer);
 				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
-				eBc66Trx.coap.GKPost.uri= config.nbiot.gkcoap.serverURI;
-				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
-				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
+				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
+				eBc66Trx.coap.GKPost.ipAddr= pConfig->server1IP;
+				eBc66Trx.coap.GKPost.port= pConfig->server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
-				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
+				eBc66Trx.coap.GKPost.packetType= pConfig->packetType;
 				eBc66Trx.coap.GKPost.rxLength= 0;
 				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
 
@@ -229,11 +230,11 @@ void GKCOAP_Register_App(void)
 			break;
 
 		case GKCOAP_REG_STATE_SET_BACKOFF:
-			if(eGKCoap.reg.retryCount< config.nbiot.gkcoap.retryMax)
+			if(eGKCoap.reg.retryCount< pConfig->retryMax)
 			{
 				eGKCoap.reg.retryCount++;
-				DBG_Print("GKCOAP Register Backoff(%d/ %d).\r\n", eGKCoap.reg.retryCount, config.nbiot.gkcoap.retryMax);
-				GKCOAP_SetTimeout(UTILI_GetRandom(config.nbiot.gkcoap.retryBackoffMinMs, config.nbiot.gkcoap.retryBackoffMaxMs));
+				DBG_Print("GKCOAP Register Backoff(%d/ %d).\r\n", eGKCoap.reg.retryCount, pConfig->retryMax);
+				GKCOAP_SetTimeout(UTILI_GetRandom(pConfig->retryBackoffMinMs, pConfig->retryBackoffMaxMs));
 				eGKCoap.reg.state= GKCOAP_REG_STATE_BACKOFF;
 			}
 			else
@@ -332,15 +333,15 @@ void GKCOAP_Report_App(void)
 				/*
 				 * GKCOAPPKT_BuildReportingPacket will change eGKCoap.report.noOfLogsToReport.
 				 * The func will cut the log array when the status field different from previous's.*/
-				uint16_t _len= GKCOAPPKT_BuildReportingPacket(config.nbiot.gkcoap.packetType, sBC66Link.status.rssi, &eGKCoap.report.noOfLogsToReport, pucLogBuffer, pucBuffer);
+				uint16_t _len= GKCOAPPKT_BuildReportingPacket(pConfig->packetType, sBC66Link.status.rssi, &eGKCoap.report.noOfLogsToReport, pucLogBuffer, pucBuffer);
 				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
-				eBc66Trx.coap.GKPost.uri= config.nbiot.gkcoap.serverURI;
-				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
-				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
+				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
+				eBc66Trx.coap.GKPost.ipAddr= pConfig->server1IP;
+				eBc66Trx.coap.GKPost.port= pConfig->server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
-				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
+				eBc66Trx.coap.GKPost.packetType= pConfig->packetType;
 				eBc66Trx.coap.GKPost.rxLength= 0;
 				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
 
@@ -372,11 +373,11 @@ void GKCOAP_Report_App(void)
 			break;
 
 		case GKCOAP_REPORT_STATE_SET_BACKOFF:
-			if(eGKCoap.report.retryCount< config.nbiot.gkcoap.retryMax)
+			if(eGKCoap.report.retryCount< pConfig->retryMax)
 			{
 				eGKCoap.report.retryCount++;
-				DBG_Print("GKCOAP Reporting Backoff(%d/ %d).\r\n", eGKCoap.report.retryCount, config.nbiot.gkcoap.retryMax);
-				GKCOAP_SetTimeout(UTILI_GetRandom(config.nbiot.gkcoap.retryBackoffMinMs, config.nbiot.gkcoap.retryBackoffMaxMs));
+				DBG_Print("GKCOAP Reporting Backoff(%d/ %d).\r\n", eGKCoap.report.retryCount, pConfig->retryMax);
+				GKCOAP_SetTimeout(UTILI_GetRandom(pConfig->retryBackoffMinMs, pConfig->retryBackoffMaxMs));
 				eGKCoap.report.state= GKCOAP_REPORT_STATE_BACKOFF;
 			}
 			else
@@ -442,13 +443,13 @@ void GKCOAP_Fota_App(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateFotaPacket(0, 0, NULL, (uint8_t *)pucBuffer);
 				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
-				eBc66Trx.coap.GKPost.uri= config.nbiot.gkcoap.serverURI;
-				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
-				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
+				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
+				eBc66Trx.coap.GKPost.ipAddr= pConfig->server1IP;
+				eBc66Trx.coap.GKPost.port= pConfig->server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
-				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
+				eBc66Trx.coap.GKPost.packetType= pConfig->packetType;
 				eBc66Trx.coap.GKPost.rxLength= 0;
 				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
 
@@ -493,13 +494,13 @@ void GKCOAP_Fota_App(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateFotaPacket(1, 0, NULL, (uint8_t *)pucBuffer);
 				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
-				eBc66Trx.coap.GKPost.uri= config.nbiot.gkcoap.serverURI;
-				eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
-				eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
+				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
+				eBc66Trx.coap.GKPost.ipAddr= pConfig->server1IP;
+				eBc66Trx.coap.GKPost.port= pConfig->server1Port;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
-				eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
+				eBc66Trx.coap.GKPost.packetType= pConfig->packetType;
 				eBc66Trx.coap.GKPost.rxLength= 0;
 				eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
 
@@ -573,13 +574,13 @@ void GKCOAP_Fota_App(void)
 #endif
 					uint16_t _len= GKCOAPPKT_PopulateFotaPacket(2,_currentPactket, eGKCoap.fota.version, (uint8_t *)pucBuffer);
 					eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
-					eBc66Trx.coap.GKPost.uri= config.nbiot.gkcoap.serverURI;
-					eBc66Trx.coap.GKPost.ipAddr= config.nbiot.gkcoap.server1IP;
-					eBc66Trx.coap.GKPost.port= config.nbiot.gkcoap.server1Port;
+					eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
+					eBc66Trx.coap.GKPost.ipAddr= pConfig->server1IP;
+					eBc66Trx.coap.GKPost.port= pConfig->server1Port;
 					eBc66Trx.coap.GKPost.length= _len;
 					eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 					eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
-					eBc66Trx.coap.GKPost.packetType= config.nbiot.gkcoap.packetType;
+					eBc66Trx.coap.GKPost.packetType= pConfig->packetType;
 					eBc66Trx.coap.GKPost.rxLength= 0;
 					eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
 
@@ -727,8 +728,10 @@ void GKCOAP_Fota_App(void)
 	}
 }
 
-void GKCOAP_Init(void)
+void GKCOAP_Init(GKCOAP_t *_config)
 {
+	pConfig= _config;
+
 	BC66LINK_Init();
 	BC66LINK_COAP_SetResponseCallback(GKCOAP_Response);
 	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
@@ -799,10 +802,10 @@ void GKCOAP_Task(void)
 	if(false== bCoapCreateDone)
 	{
 		eBc66Trx.coapType= BC66LINK_COAP_CREATE;
-		eBc66Trx.coap.Create.port= config.nbiot.gkcoap.localPort;
-		eBc66Trx.coap.Create.mode= config.nbiot.gkcoap.mode;
-		eBc66Trx.coap.Create.pskId= config.nbiot.gkcoap.pskId;
-		eBc66Trx.coap.Create.psk= config.nbiot.gkcoap.psk;
+		eBc66Trx.coap.Create.port= pConfig->localPort;
+		eBc66Trx.coap.Create.mode= pConfig->mode;
+		eBc66Trx.coap.Create.pskId= pConfig->pskId;
+		eBc66Trx.coap.Create.psk= pConfig->psk;
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}

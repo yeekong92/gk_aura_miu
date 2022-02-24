@@ -248,38 +248,6 @@ void LOGGER_Init(LOG_t *_config)
 {
 	pConfig= _config;
 
-	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(LOG_t), CFG_CONFIG_ADDRESS_LOG))
-	{
-		pConfig->device.contextSaved= false;
-		pConfig->device.logConfigured= false;
-		pConfig->device.deviceLogEnabled= false;
-		pConfig->device.tamperLogEnabled= false;
-		pConfig->device.tickType= HOUR_TickType;
-		pConfig->device.tickSize= 1;
-		pConfig->device.startType= WAITSTARTTIME_StartType;
-		pConfig->device.startMarker.second= 0x00;/*in BCD*/
-		pConfig->device.startMarker.minute= 0x00;/*in BCD*/
-		pConfig->device.startMarker.hour= 0x00;/*in BCD*/
-		pConfig->device.startMarker.date= 0xFF;/*in BCD*/
-		pConfig->device.rte.nextTick= 1;
-		pConfig->device.rte.currentEEPROMAddress= 0;
-		pConfig->device.rte.logsInEEPROMFloorIndex= 0;
-		pConfig->device.rte.logsInEEPROMCeilingIndex= 0;
-		pConfig->device.rte.logCount= 0;
-		pConfig->device.rte.periodicLogCount= 0;
-		pConfig->device.rte.tamperLogCount= 0;
-		pConfig->device.rte.currentLogTimestamp= 0;
-	}
-
-	switch(pConfig->version)/*config migration*/
-	{
-		case 0x01:
-		/*no break in-between*/
-		default:
-			pConfig->version= LOGGER_CFG_VERSION;
-			break;
-	}
-
 	DEVICELOG_Init();
 	//LOGGER_Test();
 

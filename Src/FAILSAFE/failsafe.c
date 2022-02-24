@@ -274,35 +274,6 @@ void FAILSAFE_Init(FAILSAFE_t *_config)
 {
 	pConfig= _config;
 
-	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(FAILSAFE_t), CFG_CONFIG_ADDRESS_FAILSAFE))
-	{
-		pConfig->failsafeWordB= FAILSAVE_CFG_WORD_B;
-		pConfig->SWDGTimeout_ms= 25000;//25000,/*IWDG will force reset maximum at about 32sec, SWDG must timeout before that so that we can save config */
-		pConfig->IWDGEnable= true;
-		pConfig->IWDGPrescaler= LL_IWDG_PRESCALER_256;
-		pConfig->IWDGReloadCounter= 0x0FFF;
-		pConfig->WWDGEnable= false;
-		pConfig->WWDGPrescaler= LL_WWDG_PRESCALER_8;
-		pConfig->WWDGWindow= 0x7E;
-		pConfig->PVDEnable= true;
-		pConfig->PVDLevel= PWR_PVDLEVEL_1;
-		pConfig->BORLevel= OB_BOR_LEVEL_1;
-		pConfig->periodicStoreInterval_s= 3600;
-		memset(pConfig->resetLog, 0, sizeof(FAILSAVE_ResetInfo_t)* FAILSAVE_CFG_RESET_LOG_COUNT);
-		pConfig->rteResetLogCounter= 0;
-		pConfig->rtePC= 0;
-		pConfig->rteResetFlags= 0;
-	}
-
-	switch(pConfig->version)/*config migration*/
-	{
-		case 0x01:
-		/*no break in-between*/
-		default:
-			pConfig->version= FAILSAFE_CFG_VERSION;
-			break;
-	}
-
 	FAILSAFE_CFG_Check();
 	FAILSAFE_Reset_Check();
 	FAILSAFE_Reset_Log();

@@ -25,25 +25,11 @@ __IO static PULSER_CounterDirection_t eExpectedDirection= UNKNOWN_CounterDirecti
 
 static void TRACSENS_Power(bool _enable);
 
-void TRACSENS_Init(TRACSENS_t *_config, bool _initConfig)
+void TRACSENS_Init(TRACSENS_t *_config)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
 	pConfig= _config;
-	if(true== _initConfig)
-	{
-		pConfig->enableErrorPatternCheck= true;
-		pConfig->useCompensatedValue= false;
-		pConfig->errorPatternConfirmationCount= 6;
-		pConfig->rteOffsetValue= 0;
-		pConfig->rteLastSavedValue= 0;
-		pConfig->rteErrorPatternCount= 0;
-		pConfig->rteErrorPatternCompensationStarted= 0;
-		pConfig->rteErrorPatternState= 0;
-		pConfig->rteErrorPatternPreviousPulse= 0;
-		pConfig->rteErrorPatternJustStarted= 0;
-	}
-
 	eMode= (TRACSENSi_Mode== config.pulser.mode)? INVERT_CounterMode: NORMAL_CounterMode;
 
 	SYS_EnablePortClock(LPTIM1_IN1_GPIO_Port);

@@ -11,14 +11,11 @@
 #include "main.h"
 #include "sys.h"
 #include "pulser.h"
-#include "devicelog.h"
-#include "radiolog.h"
+#include "logger.h"
 #include "nbiot.h"
 #include "bc66link.h"
 #include "sensor.h"
 #include "alarm.h"
-#include "lwobject.h"
-#include "gkcoap.h"
 #include "failsafe.h"
 #include "diag.h"
 
@@ -40,7 +37,7 @@
 #define CFG_CONFIG_ADDRESS_PULSER		(CFG_CONFIG_ADDRESS_DIAG+ sizeof(DIAG_t))
 #define CFG_CONFIG_ADDRESS_LOG			(CFG_CONFIG_ADDRESS_PULSER+ sizeof(PULSER_t))
 #define CFG_CONFIG_ADDRESS_NBIOT		(CFG_CONFIG_ADDRESS_LOG+ sizeof(LOG_t))
-#define CFG_CONFIG_ADDRESS_SENSOR		(CFG_CONFIG_ADDRESS_NBIOT+ sizeof(Nbiot_t))
+#define CFG_CONFIG_ADDRESS_SENSOR		(CFG_CONFIG_ADDRESS_NBIOT+ sizeof(NBIOT_t))
 #define CFG_CONFIG_ADDRESS_ALARM		(CFG_CONFIG_ADDRESS_SENSOR+ sizeof(SENSOR_t))
 #define CFG_CONFIG_ADDRESS_END			(CFG_CONFIG_ADDRESS_ALARM+ sizeof(ALARM_t))
 
@@ -54,15 +51,6 @@
 #define CFG_ADDRESS_LEN					140
 #define CFG_NDEF_URL_LEN				140
 #define CFG_NOTE_LEN					140
-
-#define CFG_NBIOT_IMEI_LEN				15/*15 characters*/
-#define CFG_NBIOT_IMSI_LEN				15/*int mobile subscriber identity 15 digits long.*/
-#define CFG_NBIOT_ICCID_LEN				20/*ICCID is either 19 or 20 digits long.*/
-#define CFG_NBIOT_PDP_ADDR_LEN			15/*255.255.255.255*/
-#define CFG_NBIOT_IP_LEN				150
-#define CFG_NBIOT_PORT_LEN				4
-#define CFG_NBIOT_URI_LEN				35
-#define CFG_NBIOT_APN_LEN				32
 
 #define UNINIT_STRING 					""
 #define EMPTY_STRING 					""
@@ -173,84 +161,6 @@ typedef struct __attribute__((aligned(8)))
 	//uint8_t reserve[256];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }System_t;
 
-typedef struct __attribute__((aligned(8)))
-{
-	uint32_t checksum;
-
-	char apn[CFG_NBIOT_APN_LEN+ 1];/*to be set externally*/
-	char pdpAddress[CFG_NBIOT_PDP_ADDR_LEN+ 1];/*to be set externally*/
-	char imei[CFG_NBIOT_IMEI_LEN+ 1];
-	char imsi[CFG_NBIOT_IMSI_LEN+ 1];
-	char iccid[CFG_NBIOT_ICCID_LEN+ 1];
-
-	NBIOT_ModemMode_t modemMode;
-	uint32_t activeTime;
-	uint32_t periodicTau;
-	uint32_t edrx;
-	uint32_t pagingTime;
-	uint16_t delayBetweenCSQ_s;
-	uint16_t maximumCSQRetry;
-	uint32_t restartDelay_ms;
-	uint16_t maxUnknwonFailureAllowed;
-
-	uint32_t rteActiveTime;
-	uint32_t rtePeriodicTau;
-	uint32_t rteEdrx;
-	uint32_t rtePagingTime;
-
-	uint32_t rteTransmitAttemptedCount;/*to estimate power consumption*/
-	uint32_t rteTransmitFailedCount;/*to estimate power consumption*/
-	uint32_t rteAttachCount;
-	uint32_t rteDisattachCount;
-	uint32_t rteSimNotDetectedCount;
-
-	struct
-	{
-		bool enabled;
-		uint16_t localPort;
-		uint8_t activeServer;/*1 for server1, 2 for server2*/
-		char server1IP[150];/*max 150 bytes*/
-		uint16_t server1Port;
-		char server2IP[150];/*max 150 bytes*/
-		uint16_t server2Port;
-		char serverURI[35+ 1];
-		BC66LINK_COAP_Encryption_Mode_t mode;
-		uint8_t pskId[150];/*max 150 bytes*/
-		uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
-		uint32_t retryBackoffMinMs;
-		uint32_t retryBackoffMaxMs;
-		uint8_t retryMax;
-		uint8_t packetType;
-		uint32_t reportStartTime;
-		uint32_t reportInterval_ms;
-		GKCOAP_ReportTrigger_t reportTriggerType;
-		uint32_t reportTriggerLogCount;
-
-		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-	}gkcoap;
-
-	struct
-	{
-		bool enabled;
-		bool enableBootstrap;
-		char serverIP[150];/*max 150 bytes*/
-		uint16_t serverPort;
-		char endpointName[150];/*max 150 bytes*/
-		uint16_t lifetime;
-		BC66LINK_LWM2M_Security_Mode_t securityMode;
-		char pskId[150];/*max 150 bytes*/
-		char psk[256];/*max 256 bytes, must be even and hex string*/
-		LWOBJ_Obj_t lwObj[MAX_ObjName];
-		SWMGT_ResourceHolder_t swmgt;
-		PRACT_ResourceHolder_t pract;
-		DTMON_ResourceHolder_t dtmon;
-
-		uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-	}lwm2m;
-
-	//uint8_t reserve[512];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-}Nbiot_t;
-
 typedef struct
 {
 	/*TODO: rearrange this form least frequently changed/added. i.e nbiot|wmbus last*/
@@ -260,7 +170,7 @@ typedef struct
 	DIAG_t diagnostic;
 	PULSER_t pulser;
 	LOG_t log;
-	Nbiot_t nbiot;
+	NBIOT_t nbiot;
 	SENSOR_t sensors;
 	ALARM_t alarm;
 }Config_t;

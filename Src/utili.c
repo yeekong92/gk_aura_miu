@@ -654,10 +654,11 @@ uint16_t UTILI_Array_Copy(uint8_t *_dest, uint8_t *_source, uint16_t _len)
 	return _len;
 }
 
-uint16_t UTILI_Array_CopyString(uint8_t *_dest, char *_source)
+uint16_t UTILI_Array_CopyString(void *_dest, char *_source)
 {
-	uint16_t _len=  UTILI_Array_Copy(_dest, (uint8_t *)_source, strlen(_source));
-	_dest[_len++]= '\0';
+	uint8_t *_dest_= (uint8_t *)_dest;
+	uint16_t _len=  UTILI_Array_Copy(_dest_, (uint8_t *)_source, strlen(_source));
+	_dest_[_len++]= '\0';
 
 	return _len;
 }

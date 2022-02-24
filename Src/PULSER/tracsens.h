@@ -36,7 +36,7 @@ typedef struct
 	bool rteErrorPatternJustStarted;
 }TRACSENS_t;
 
-void TRACSENS_Init(TRACSENS_t *_config, bool _overwriteConfig);
+void TRACSENS_Init(TRACSENS_t *_config);
 void TRACSENS_StartCounting(void);
 void TRACSENS_AutoReloadMatchCallback(void);
 void TRACSENS_CounterChangedToUpCallback(void);

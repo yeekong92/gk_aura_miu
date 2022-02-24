@@ -286,25 +286,7 @@ void PULSER_Restore(void)
 
 void PULSER_Init(PULSER_t *_config)
 {
-	bool _initConfig= false;
-
 	pConfig= _config;
-
-	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(PULSER_t), CFG_CONFIG_ADDRESS_PULSER))
-	{
-		_initConfig= true;
-		pConfig->mode= TRACSENS_Mode;
-		pConfig->weight_liter= 0.25;
-	}
-
-	switch(pConfig->version)/*config migration*/
-	{
-		case 0x01:
-			/*no break in-between*/
-		default:
-			pConfig->version= PULSER_CFG_VERSION;
-			break;
-	}
 
 	switch(pConfig->mode)
 	{
@@ -321,7 +303,7 @@ void PULSER_Init(PULSER_t *_config)
 		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:
 		case TRACSENS_Mode:
 		case TRACSENSi_Mode:
-			TRACSENS_Init(&(pConfig->tracsens), _initConfig);
+			TRACSENS_Init(&(pConfig->tracsens));
 			TRACSENS_StartCounting();
 			break;
 

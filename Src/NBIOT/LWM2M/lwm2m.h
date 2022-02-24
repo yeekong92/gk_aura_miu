@@ -10,6 +10,7 @@
 
 #include "main.h"
 #include "bc66link.h"
+#include "lwobject.h"
 
 #define LWM2M_CFG_MAX_OBJECT_COUNT		15/*bc66 limitation.*/
 #define LWM2M_CFG_MAX_INSTANCE_COUNT	4 /*bc66 limitation.*/
@@ -32,9 +33,28 @@ typedef struct
 	uint8_t flag;
 }LWM2M_LWM2M_Request_t;
 
+typedef struct
+{
+	bool enabled;
+	bool enableBootstrap;
+	char serverIP[150];/*max 150 bytes*/
+	uint16_t serverPort;
+	char endpointName[150];/*max 150 bytes*/
+	uint16_t lifetime;
+	BC66LINK_LWM2M_Security_Mode_t securityMode;
+	char pskId[150];/*max 150 bytes*/
+	char psk[256];/*max 256 bytes, must be even and hex string*/
+	LWOBJ_Obj_t lwObj[MAX_ObjName];
+	SWMGT_ResourceHolder_t swmgt;
+	PRACT_ResourceHolder_t pract;
+	DTMON_ResourceHolder_t dtmon;
+
+	uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}LWM2M_t;
+
 bool LWM2M_IsRegistered(void);
 void LWM2M_RequestRegister(void);
-void LWM2M_Init(void);
+void LWM2M_Init(LWM2M_t *_config);
 void LWM2M_Task(void);
 uint8_t LWM2M_TaskState(void);
 

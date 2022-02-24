@@ -10,6 +10,31 @@
 #include "lwm2m.h"
 #include "gkcoap.h"
 
+static NBIOT_t *pConfig;
+//.nbiot.apn= "v-internet",
+//.nbiot.pdpAddress= UNINIT_STRING,
+//.nbiot.imei= UNINIT_STRING,
+//.nbiot.imsi= UNINIT_STRING,
+//.nbiot.iccid= UNINIT_STRING,
+//.nbiot.modemMode= APPLICATION_ModemMode,
+//.nbiot.activeTime= 20,/*rrc drop experiment no need edrx 120,*/
+//.nbiot.periodicTau= (3600* 24),/*one day*/
+//.nbiot.edrx= 20480,
+//.nbiot.pagingTime= 2560,
+//.nbiot.delayBetweenCSQ_s= 2,
+//.nbiot.maximumCSQRetry= 210,
+//.nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(3),//(24* 60* 60* 1000),
+//.nbiot.maxUnknwonFailureAllowed= 3,
+//.nbiot.rteActiveTime= 0,
+//.nbiot.rtePeriodicTau= 0,
+//.nbiot.rteEdrx= 0,
+//.nbiot.rtePagingTime= 0,
+//.nbiot.rteTransmitAttemptedCount= 0,
+//.nbiot.rteTransmitFailedCount= 0,
+//.nbiot.rteAttachCount= 0,
+//.nbiot.rteDisattachCount= 0,
+//.nbiot.rteSimNotDetectedCount= 0,
+
 void NBIOT_TLVRequest(TLV_t *_tlv)
 {
 	_tlv->rv[0]= SUCCESS;
@@ -28,16 +53,16 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_string= (char*)sBC66Link.BC66Version;
 						break;
 					case 1:
-						_string= config.nbiot.imei;
+						_string= pConfig->imei;
 						break;
 					case 2:
-						_string= config.nbiot.imsi;
+						_string= pConfig->imsi;
 						break;
 					case 3:
-						_string= config.nbiot.iccid;
+						_string= pConfig->iccid;
 						break;
 					case 4:
-						_string= config.nbiot.pdpAddress;
+						_string= pConfig->pdpAddress;
 						break;
 					default:
 						_tlv->rv[0]= ERROR;
@@ -56,27 +81,27 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				switch(_tlv->v[0])
 				{
 					case 0:
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.activeTime);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.periodicTau);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.edrx);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.pagingTime);
-						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.delayBetweenCSQ_s);
-						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.maximumCSQRetry);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.restartDelay_ms);
-						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.maxUnknwonFailureAllowed);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->activeTime);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->periodicTau);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->edrx);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->pagingTime);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->delayBetweenCSQ_s);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->maximumCSQRetry);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->restartDelay_ms);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->maxUnknwonFailureAllowed);
 						break;
 					case 1:
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteActiveTime);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rtePeriodicTau);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteEdrx);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rtePagingTime);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteActiveTime);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rtePeriodicTau);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteEdrx);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rtePagingTime);
 						break;
 					case 2:
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteTransmitAttemptedCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteTransmitFailedCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteAttachCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteDisattachCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, config.nbiot.rteSimNotDetectedCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteTransmitAttemptedCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteTransmitFailedCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteAttachCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteDisattachCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteSimNotDetectedCount);
 						break;
 					default:
 						_tlv->rv[0]= ERROR;
@@ -92,27 +117,27 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				switch(_tlv->v[0])
 				{
 					case 0:
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.activeTime), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.periodicTau), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.edrx), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.pagingTime), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.delayBetweenCSQ_s), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.maximumCSQRetry), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.restartDelay_ms), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.maxUnknwonFailureAllowed), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->activeTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->periodicTau), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->edrx), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->pagingTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->delayBetweenCSQ_s), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->maximumCSQRetry), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->restartDelay_ms), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->maxUnknwonFailureAllowed), _tlv->v+ _index);
 						break;
 					case 1:
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteActiveTime), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rtePeriodicTau), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteEdrx), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rtePagingTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteActiveTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rtePeriodicTau), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteEdrx), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rtePagingTime), _tlv->v+ _index);
 						break;
 					case 2:
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteTransmitAttemptedCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteTransmitFailedCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteAttachCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteDisattachCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(config.nbiot.rteSimNotDetectedCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteTransmitAttemptedCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteTransmitFailedCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteAttachCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteDisattachCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteSimNotDetectedCount), _tlv->v+ _index);
 						break;
 					default:
 						_tlv->rv[0]= ERROR;
@@ -129,7 +154,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 
 		case GET_NETWORK_INFO_NbiotTLVTag:
 			{
-				_tlv->rv[_tlv->rl++]= config.nbiot.modemMode;
+				_tlv->rv[_tlv->rl++]= pConfig->modemMode;
 				_tlv->rv[_tlv->rl++]= sBC66Link.state;
 				_tlv->rv[_tlv->rl++]= BC66LINK_SIMIsPresent();
 				_tlv->rv[_tlv->rl++]= BC66LINK_NetworkIsAvailable();
@@ -145,8 +170,8 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 		case SET_MODEM_MODE_NbiotTLVTag:
 			{
 				BC66LINK_TestMode(false, 0, 0);/*exit RF signalling mode*/
-				config.nbiot.modemMode= (NBIOT_ModemMode_t)_tlv->v[0];
-				if(RF_SIGNALLING_ModemMode== config.nbiot.modemMode)
+				pConfig->modemMode= (NBIOT_ModemMode_t)_tlv->v[0];
+				if(RF_SIGNALLING_ModemMode== pConfig->modemMode)
 				{
 					BC66LINK_TestMode(_tlv->v[1],  MAKELONG(_tlv->v[5], _tlv->v[4], _tlv->v[3], _tlv->v[2]), _tlv->v[6]);
 				}
@@ -165,19 +190,19 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				switch(_tlv->v[0])
 				{
 					case 0:
-						_tlv->rv[_tlv->rl++]= config.nbiot.lwm2m.enabled;
-						_tlv->rv[_tlv->rl++]= config.nbiot.lwm2m.enableBootstrap;
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.serverIP);
-						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.serverPort);
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.endpointName);
-						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.lifetime);
-						_tlv->rv[_tlv->rl++]= config.nbiot.lwm2m.securityMode;
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.pskId);
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, config.nbiot.lwm2m.psk);
+						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.enabled;
+						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.enableBootstrap;
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.serverIP);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->lwm2m.serverPort);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.endpointName);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->lwm2m.lifetime);
+						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.securityMode;
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.pskId);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.psk);
 						_tlv->rv[_tlv->rl++]= MAX_ObjName;
 						break;
 					case 1:
-						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
+						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[1]]);
 						_tlv->rv[_tlv->rl++]= _tlv->v[1];
 						_tlv->rv[_tlv->rl++]= _obj->type;
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->id);
@@ -186,7 +211,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rv[_tlv->rl++]= _obj->resourceCount;
 						break;
 					case 2:
-						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
+						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[1]]);
 						_rsc= &(_obj->resource[_tlv->v[2]]);
 						_tlv->rv[_tlv->rl++]= _tlv->v[1];
 						_tlv->rv[_tlv->rl++]= _tlv->v[2];
@@ -201,7 +226,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, (uint8_t*)&(_rsc->value), sizeof(LWOBJ_ValueType_t));
 						break;
 					case 3:
-						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
+						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[1]]);
 						_rsc= &(_obj->resource[_tlv->v[2]]);
 						uint16_t _offset= MAKEWORD(_tlv->v[4], _tlv->v[3]);
 						uint16_t _length= MAKEWORD(_tlv->v[6], _tlv->v[5]);
@@ -230,18 +255,18 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				switch(_tlv->v[0])
 				{
 					case 0:
-						config.nbiot.lwm2m.enabled= _tlv->v[_index++];
-						config.nbiot.lwm2m.enableBootstrap= _tlv->v[_index++];
-						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.serverIP, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.lwm2m.serverPort), _tlv->v+ _index);
-						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.endpointName, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(config.nbiot.lwm2m.lifetime), _tlv->v+ _index);
-						config.nbiot.lwm2m.securityMode= _tlv->v[_index++];
-						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.pskId, _tlv->v+ _index);
-						_index+= UTILI_Array_CopyString(config.nbiot.lwm2m.psk, _tlv->v+ _index);
+						pConfig->lwm2m.enabled= _tlv->v[_index++];
+						pConfig->lwm2m.enableBootstrap= _tlv->v[_index++];
+						_index+= UTILI_Array_CopyString(pConfig->lwm2m.serverIP, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->lwm2m.serverPort), _tlv->v+ _index);
+						_index+= UTILI_Array_CopyString(pConfig->lwm2m.endpointName, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->lwm2m.lifetime), _tlv->v+ _index);
+						pConfig->lwm2m.securityMode= _tlv->v[_index++];
+						_index+= UTILI_Array_CopyString(pConfig->lwm2m.pskId, _tlv->v+ _index);
+						_index+= UTILI_Array_CopyString(pConfig->lwm2m.psk, _tlv->v+ _index);
 						break;
 					case 1:
-						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[_index++]]);
+						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
 						_tlv->rv[_tlv->rl++]= _tlv->v[1];
 						_obj->type= _tlv->v[_index++];
 						_index+= UTILI_Array_Copy16_Ptr(&(_obj->id), _tlv->v+ _index);
@@ -250,7 +275,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_obj->resourceCount= _tlv->v[_index++];
 						break;
 					case 2:
-						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[_index++]]);
+						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
 						_rsc= &(_obj->resource[_tlv->v[_index++]]);
 						_tlv->rv[_tlv->rl++]= _tlv->v[1];
 						_tlv->rv[_tlv->rl++]= _tlv->v[2];
@@ -268,7 +293,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						}
 						break;
 					case 3:
-						_obj= &(config.nbiot.lwm2m.lwObj[_tlv->v[1]]);
+						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[1]]);
 						_rsc= &(_obj->resource[_tlv->v[2]]);
 						uint16_t _offset= MAKEWORD(_tlv->v[4], _tlv->v[3]);
 						uint16_t _length= MAKEWORD(_tlv->v[6], _tlv->v[5]);
@@ -313,27 +338,29 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 	}
 }
 
-void NBIOT_Init(void)
+void NBIOT_Init(NBIOT_t *_config)
 {
-	if(true== config.nbiot.lwm2m.enabled)
+	pConfig= _config;
+
+	if(true== pConfig->lwm2m.enabled)
 	{
-		LWM2M_Init();
+		LWM2M_Init(&(pConfig->lwm2m));
 	}
 
-	if(true== config.nbiot.gkcoap.enabled)
+	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Init();
+		GKCOAP_Init(&(pConfig->gkcoap));
 	}
 }
 
 void NBIOT_Task(void)
 {
-	if(true== config.nbiot.lwm2m.enabled)
+	if(true== pConfig->lwm2m.enabled)
 	{
 		LWM2M_Task();
 	}
 
-	if(true== config.nbiot.gkcoap.enabled)
+	if(true== pConfig->gkcoap.enabled)
 	{
 		GKCOAP_Task();
 	}

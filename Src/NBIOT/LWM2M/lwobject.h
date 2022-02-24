@@ -17,9 +17,9 @@
 #include "datamonitoring.h"
 #include "softwaremgt.h"
 
-#define LWOBJ_CFG_MAX_OBJECT_COUNT							LWM2M_CFG_MAX_OBJECT_COUNT/*15, bc66 limitation.*/
-#define LWOBJ_CFG_MAX_INSTANCE_COUNT						LWM2M_CFG_MAX_INSTANCE_COUNT/*4, bc66 limitation.*/
-#define LWOBJ_CFG_MAX_RESOURCE_COUNT						LWM2M_CFG_MAX_RESOURCE_COUNT/*14, bc66 limitation.*/
+#define LWOBJ_CFG_MAX_OBJECT_COUNT							15/*bc66 limitation.*/
+#define LWOBJ_CFG_MAX_INSTANCE_COUNT						4/*bc66 limitation.*/
+#define LWOBJ_CFG_MAX_RESOURCE_COUNT						14/*bc66 limitation.*/
 #define LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE					(96* 10)
 #define LWOBJ_CFG_LWOBJ_RECORD_COUNT						8
 

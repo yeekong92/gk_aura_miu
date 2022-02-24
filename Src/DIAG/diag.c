@@ -134,22 +134,6 @@ void DIAG_Init(DIAG_t *_config)
 {
 	pConfig= _config;
 
-	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(DIAG_t), CFG_CONFIG_ADDRESS_DIAG))
-	{
-		pConfig->rteLogHeadIndex= 0;
-		pConfig->rteLogTailIndex= 0;
-		pConfig->rteLogReadIndex= 0;
-		pConfig->rteHardfaultRebootCount= 0;
-		pConfig->rteFailsafeRebootCount= 0;
-		pConfig->rtePVDRebootCount= 0;
-		pConfig->rteBORCount= 0;
-		pConfig->rteWatchdogRebootCount= 0;
-		pConfig->rteShutdownCount= 0;
-		pConfig->rteRebootCount= 0;
-		pConfig->rteVRefDippedCount= 0;
-		pConfig->rteNbModemSelfResetCount= 0;
-	}
-
 	switch(pConfig->version)/*config migration*/
 	{
 		case 0x01:

@@ -52,8 +52,8 @@ int main(void)
 
 	SENSOR_Init(&(config.sensors));
 	ALARM_Init(&(config.alarm));
-	LOGGER_Init();
-	NBIOT_Init();
+	LOGGER_Init(&(config.log));
+	NBIOT_Init(&(config.nbiot));
 
 	//SLS32AIA_Init();
 

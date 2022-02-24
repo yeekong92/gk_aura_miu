@@ -11,6 +11,12 @@
 #include "main.h"
 #include "bc66link.h"
 
+#define GKCOAP_CFG_BUFFER_SIZE		(128*4)
+#define GKCOAP_CFG_LOG_COUNT_MAX	31
+#define GKCOAP_CFG_LOG_BUFFER_SIZE	(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
+#define GKCOPA_CFG_MSG_BUFFER_SIZE	(/*flash msg header*/8+ /*fota packet*/128)
+#define GKCOPA_CFG_REPORT_INTERVAL	(config.nbiot.gkcoap.reportInterval_ms)
+
 typedef struct
 {
 	BC66LINK_Coap_t coapType;
@@ -19,7 +25,6 @@ typedef struct
 	uint32_t instanceId;
 	uint8_t resourceIndex;
 	uint8_t resourceCount;
-	uint32_t resourceIds[LWM2M_CFG_MAX_RESOURCE_COUNT];
 	uint32_t valueType;
 	uint32_t len;
 	uint32_t value;
@@ -94,18 +99,37 @@ typedef struct
 	uint8_t adcVoltage[4];
 }GKCOAP_Log_t;
 
-#define GKCOAP_CFG_BUFFER_SIZE		(128*4)
-#define GKCOAP_CFG_LOG_COUNT_MAX	31
-#define GKCOAP_CFG_LOG_BUFFER_SIZE	(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
-#define GKCOPA_CFG_MSG_BUFFER_SIZE	(/*flash msg header*/8+ /*fota packet*/128)
-#define GKCOPA_CFG_REPORT_INTERVAL	(config.nbiot.gkcoap.reportInterval_ms)
+typedef struct
+{
+	bool enabled;
+	uint16_t localPort;
+	uint8_t activeServer;/*1 for server1, 2 for server2*/
+	char server1IP[150];/*max 150 bytes*/
+	uint16_t server1Port;
+	char server2IP[150];/*max 150 bytes*/
+	uint16_t server2Port;
+	char serverURI[35+ 1];
+	BC66LINK_COAP_Encryption_Mode_t mode;
+	uint8_t pskId[150];/*max 150 bytes*/
+	uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
+	uint32_t retryBackoffMinMs;
+	uint32_t retryBackoffMaxMs;
+	uint8_t retryMax;
+	uint8_t packetType;
+	uint32_t reportStartTime;
+	uint32_t reportInterval_ms;
+	GKCOAP_ReportTrigger_t reportTriggerType;
+	uint32_t reportTriggerLogCount;
+
+	uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}GKCOAP_t;
 
 void GKCOAP_Link_HardReset(void);
 void GKCOAP_Register_Request(void);
 bool GKCOAP_Register_Completed(void);
 void GKCOAP_Report_Request(void);
 void GKCOAP_Fota_Request(void);
-void GKCOAP_Init(void);
+void GKCOAP_Init(GKCOAP_t *_config);
 void GKCOAP_Task(void);
 uint8_t GKCOAP_TaskState(void);
 

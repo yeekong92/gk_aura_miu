@@ -10,6 +10,25 @@
 
 #include "main.h"
 
+/*TODO: this pract define in duplicated.*/
+#define PRACT_CFG_0_RECORD_RESOURCE_MAX_COUNT		1000
+#define PRACT_CFG_0_RECORD_VALUE_LEN				(4+ 1+ 2)/*meter reading, temperature, status word*/
+#define PRACT_CFG_0_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+sizeof(float) + 1+sizeof(uint32_t) + 1+sizeof(uint32_t)
+#define PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN		1
+#define PRACT_CFG_0_SETTINGS_RESOURCE_DEFAULT		0
+
+#define PRACT_CFG_1_RECORD_RESOURCE_MAX_COUNT		1
+#define PRACT_CFG_1_RECORD_VALUE_LEN				256
+#define PRACT_CFG_1_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+PRACT_CFG_1_RECORD_VALUE_LEN
+#define PRACT_CFG_1_SETTINGS_RESOURCE_MAX_LEN		1
+#define PRACT_CFG_1_SETTINGS_RESOURCE_DEFAULT		0
+
+#define PRACT_CFG_2_RECORD_RESOURCE_MAX_COUNT		1
+#define PRACT_CFG_2_RECORD_VALUE_LEN				256
+#define PRACT_CFG_2_RECORD_CBOR_BYTE_LEN			1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+PRACT_CFG_2_RECORD_VALUE_LEN
+#define PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN		256
+#define PRACT_CFG_2_SETTINGS_RESOURCE_DEFAULT		0
+
 /*NOTE: Bare in mind our strategy of implementing eeprom is to write page by page basis, cos page write(256 bytes) is equal to byte write which is 5ms.
  * Thus, before writing to eeprom, the logger(both Meter/Radio logs) has to accumulate 256 bytes in RAM first.
  * As a result, log size has to be divisible by 256(1, 2, 4, 8, 16, 32, 64, 128, 256)*/

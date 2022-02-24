@@ -31,14 +31,14 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				char *_token= _URCMsg+ strlen("+CGSN:");
 				uint8_t _len= strlen(_token   );
 
-				memcpy(config.nbiot.imei, _token, (_len> CFG_NBIOT_IMEI_LEN)? CFG_NBIOT_IMEI_LEN: _len);
+				memcpy(config.nbiot.imei, _token, (_len> NBIOT_CFG_IMEI_LEN)? NBIOT_CFG_IMEI_LEN: _len);
 			}
 			else if(NULL!= strstr(_URCMsg, "+QCCID:"))
 			{
 				char *_token= _URCMsg+ strlen("+QCCID:");
 				uint8_t _len= strlen(_token   );
 
-				memcpy(config.nbiot.iccid, _token, (_len> CFG_NBIOT_ICCID_LEN)? CFG_NBIOT_ICCID_LEN: _len);
+				memcpy(config.nbiot.iccid, _token, (_len> NBIOT_CFG_ICCID_LEN)? NBIOT_CFG_ICCID_LEN: _len);
 			}
 			else if(NULL!= strstr(_URCMsg, "+CGPADDR:"))//else if(NULL!= strstr(_URCMsg, "+CGPADDR: "))
 			{

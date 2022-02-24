@@ -164,46 +164,6 @@ void ALARM_Init(ALARM_t *_config)
 {
 	pConfig= _config;
 
-	if(ERROR== CFG_ReadSingleStruct((uint8_t *)pConfig, sizeof(ALARM_t), CFG_CONFIG_ADDRESS_ALARM))
-	{
-		pConfig->backOffPeriod_ms= 60000;
-		pConfig->object[PBMAGCOUNT_Alarm].sensor= 	PBMAGCOUNT_Sensor;
-		pConfig->object[TAMPERINCOUNT_Alarm].sensor= TAMPERINCOUNT_Sensor;
-		pConfig->object[RSTAMPERCOUNT_Alarm].sensor= RSTAMPERCOUNT_Sensor;
-		pConfig->object[VOLTAGE_Alarm].sensor= 		INTERNAL_VOLTAGE_Sensor;
-		pConfig->object[TEMPERATURE_Alarm].sensor= 	INTERNAL_TEMPERATURE_Sensor;
-		pConfig->object[CELLCAPACITY_Alarm].sensor= CELLCAPACITY_Sensor;
-		pConfig->object[AVECURRENT_Alarm].sensor= 	AVECURRENT_Sensor;
-		pConfig->object[POSITION_X_Alarm].sensor= 	POSITION_X_Sensor;
-		pConfig->object[POSITION_Y_Alarm].sensor= 	POSITION_Y_Sensor;
-		pConfig->object[POSITION_Z_Alarm].sensor= 	POSITION_Z_Sensor;
-		pConfig->object[TILTCOUNT_Alarm].sensor= 	TILTCOUNT_Sensor;
-		pConfig->object[PIPE_BURST_Alarm].sensor= 	PIPE_FLOWRATE_Sensor;
-		pConfig->object[PIPE_EMPTY_Alarm].sensor= 	PIPE_FLOWRATE_Sensor;
-		pConfig->object[PIPE_LEAK_Alarm].sensor= 	PIPE_BACKFLOW_Sensor;
-		pConfig->object[PIPE_BACKFLOW_Alarm].sensor= INTERNAL_VOLTAGE_Sensor;
-		for(uint16_t i= 0; i< MAX_Alarm; i++)
-		{
-			pConfig->object[i].enabled= true;
-			pConfig->object[i].threshold1Type= ABOVE_AND_EQUAL_AlarmThreshold;
-			pConfig->object[i].threshold1= 1;
-			pConfig->object[i].threshold12Type= AND_AlarmThreshold;
-			pConfig->object[i].threshold2Type= NONE_AlarmThreshold;
-			pConfig->object[i].threshold2= 0;
-			pConfig->object[i].debouncePeriod_ms= 1;
-			pConfig->object[i].stayActivePeriod_ms= 15000;
-		}
-	}
-
-	switch(pConfig->version)/*config migration*/
-	{
-		case 0x01:
-		/*no break in-between*/
-		default:
-			pConfig->version= ALARM_CFG_VERSION;
-			break;
-	}
-
 	pAlarm= pConfig->object;
 }
 

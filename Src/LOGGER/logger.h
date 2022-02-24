@@ -9,6 +9,7 @@
 #define LOGGER_LOGGER_H_
 
 #include "main.h"
+#include "devicelog.h"
 
 #define LOGGER_CFG_VERSION 				0x01
 #define LOGGER_CFG_MAX_TRX_QUEUE 		3
@@ -62,9 +63,11 @@ typedef enum
 	SET_TAMPER_LOG_LoggerTLVTag,
 }LOGGER_LoggerTLVTag_t;
 
-typedef struct __attribute__((aligned(8)))
+/*TO EXPORT OUT TO CFG*/
+typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 {
-	uint32_t checksum;
+	uint32_t checksum;/*compulsory checksum*/
+	uint8_t  version;
 
 	struct
 	{

@@ -9,6 +9,18 @@
 #define NBIOT_NBIOT_H_
 
 #include "main.h"
+#include "gkcoap.h"
+#include "lwm2m.h"
+
+#define NBIOT_CFG_VERSION 				0x01
+#define NBIOT_CFG_IMEI_LEN				15/*15 characters*/
+#define NBIOT_CFG_IMSI_LEN				15/*int mobile subscriber identity 15 digits long.*/
+#define NBIOT_CFG_ICCID_LEN				20/*ICCID is either 19 or 20 digits long.*/
+#define NBIOT_CFG_PDP_ADDR_LEN			15/*255.255.255.255*/
+#define NBIOT_CFG_IP_LEN				150
+#define NBIOT_CFG_PORT_LEN				4
+#define NBIOT_CFG_URI_LEN				35
+#define NBIOT_CFG_APN_LEN				32
 
 typedef enum
 {
@@ -44,8 +56,47 @@ typedef enum
 	MAX_NbiotInfo,
 }NBIOT_NbiotInfo_t;
 
+/*TO EXPORT OUT TO CFG*/
+typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
+{
+	uint32_t checksum;/*compulsory checksum*/
+	uint8_t  version;
+
+	char apn[NBIOT_CFG_APN_LEN+ 1];/*to be set externally*/
+	char pdpAddress[NBIOT_CFG_PDP_ADDR_LEN+ 1];/*to be set externally*/
+	char imei[NBIOT_CFG_IMEI_LEN+ 1];
+	char imsi[NBIOT_CFG_IMSI_LEN+ 1];
+	char iccid[NBIOT_CFG_ICCID_LEN+ 1];
+
+	NBIOT_ModemMode_t modemMode;
+	uint32_t activeTime;
+	uint32_t periodicTau;
+	uint32_t edrx;
+	uint32_t pagingTime;
+	uint16_t delayBetweenCSQ_s;
+	uint16_t maximumCSQRetry;
+	uint32_t restartDelay_ms;
+	uint16_t maxUnknwonFailureAllowed;
+
+	uint32_t rteActiveTime;
+	uint32_t rtePeriodicTau;
+	uint32_t rteEdrx;
+	uint32_t rtePagingTime;
+
+	uint32_t rteTransmitAttemptedCount;/*to estimate power consumption*/
+	uint32_t rteTransmitFailedCount;/*to estimate power consumption*/
+	uint32_t rteAttachCount;
+	uint32_t rteDisattachCount;
+	uint32_t rteSimNotDetectedCount;
+
+	LWM2M_t lwm2m;
+	GKCOAP_t gkcoap;
+
+	//uint8_t reserve[512];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+}NBIOT_t;
+
 void NBIOT_TLVRequest(TLV_t *_tlv);
-void NBIOT_Init(void);
+void NBIOT_Init(NBIOT_t *_config);
 void NBIOT_Task(void);
 uint8_t NBIOT_TaskState(void);
 
