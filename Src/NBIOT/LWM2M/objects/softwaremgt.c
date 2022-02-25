@@ -99,17 +99,17 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 	BC66LINK_COAP_SetRequestCallback(SWMGT_Request);
 	BC66LINK_COAP_SetRecoveryCallback(SWMGT_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
-	/*read only*/
-	pLwObj->resource[PKG_NAME_SwMgtResource].value.string= config.system.name;
-	pLwObj->resource[PKG_NAME_SwMgtResource].valueLen= strlen(config.system.name);
-	pLwObj->resource[PKG_VERSION_SwMgtResource].value.string= config.system.fwVersion;
-	pLwObj->resource[PKG_VERSION_SwMgtResource].valueLen= strlen(config.system.fwVersion);
-	pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= INITIAL_SwMgtUpdateState;
-	pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= INITIAL_SwMgtUpdateResult;
-	pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer= ENABLED_SwMgtInstance;/*this firmware is the software, thus this would forever be enabled.*/
-
-	/*write*/
-	pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= strlen(pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string);
+//	/*read only*/
+//	pLwObj->resource[PKG_NAME_SwMgtResource].value.string= config.system.name;
+//	pLwObj->resource[PKG_NAME_SwMgtResource].valueLen= strlen(config.system.name);
+//	pLwObj->resource[PKG_VERSION_SwMgtResource].value.string= config.system.fwVersion;
+//	pLwObj->resource[PKG_VERSION_SwMgtResource].valueLen= strlen(config.system.fwVersion);
+//	pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= INITIAL_SwMgtUpdateState;
+//	pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= INITIAL_SwMgtUpdateResult;
+//	pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer= ENABLED_SwMgtInstance;/*this firmware is the software, thus this would forever be enabled.*/
+//
+//	/*write*/
+//	pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= strlen(pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string);
 
 	SWMGT_RefreshResources(pLwObj);
 }

@@ -11,29 +11,6 @@
 #include "gkcoap.h"
 
 static NBIOT_t *pConfig;
-//.nbiot.apn= "v-internet",
-//.nbiot.pdpAddress= UNINIT_STRING,
-//.nbiot.imei= UNINIT_STRING,
-//.nbiot.imsi= UNINIT_STRING,
-//.nbiot.iccid= UNINIT_STRING,
-//.nbiot.modemMode= APPLICATION_ModemMode,
-//.nbiot.activeTime= 20,/*rrc drop experiment no need edrx 120,*/
-//.nbiot.periodicTau= (3600* 24),/*one day*/
-//.nbiot.edrx= 20480,
-//.nbiot.pagingTime= 2560,
-//.nbiot.delayBetweenCSQ_s= 2,
-//.nbiot.maximumCSQRetry= 210,
-//.nbiot.restartDelay_ms= HOUR_TO_MILISECONDS(3),//(24* 60* 60* 1000),
-//.nbiot.maxUnknwonFailureAllowed= 3,
-//.nbiot.rteActiveTime= 0,
-//.nbiot.rtePeriodicTau= 0,
-//.nbiot.rteEdrx= 0,
-//.nbiot.rtePagingTime= 0,
-//.nbiot.rteTransmitAttemptedCount= 0,
-//.nbiot.rteTransmitFailedCount= 0,
-//.nbiot.rteAttachCount= 0,
-//.nbiot.rteDisattachCount= 0,
-//.nbiot.rteSimNotDetectedCount= 0,
 
 void NBIOT_TLVRequest(TLV_t *_tlv)
 {
@@ -97,11 +74,11 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rtePagingTime);
 						break;
 					case 2:
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteTransmitAttemptedCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteTransmitFailedCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteTxRxAttemptCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteTxRxFailedCount);
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteAttachCount);
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteDisattachCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteSimNotDetectedCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteSimErrorCount);
 						break;
 					default:
 						_tlv->rv[0]= ERROR;
@@ -133,11 +110,11 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rtePagingTime), _tlv->v+ _index);
 						break;
 					case 2:
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteTransmitAttemptedCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteTransmitFailedCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteTxRxAttemptCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteTxRxFailedCount), _tlv->v+ _index);
 						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteAttachCount), _tlv->v+ _index);
 						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteDisattachCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteSimNotDetectedCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteSimErrorCount), _tlv->v+ _index);
 						break;
 					default:
 						_tlv->rv[0]= ERROR;

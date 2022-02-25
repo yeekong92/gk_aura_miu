@@ -11,6 +11,7 @@ void QUEUE_FIFO_Init(QUEUE_FIFO_t *_queue, uint8_t *_storage, uint16_t _elementS
 	_queue->storage= _storage;
 	_queue->head= 0;
 	_queue->elementCount= 0;
+	_queue->elementPopped= 0;
 	_queue->elementSize= _elementSize;
 	_queue->elementMax= _elementMax;
 }
@@ -35,7 +36,31 @@ void* QUEUE_FIFO_Pop(QUEUE_FIFO_t *_queue)
 		}
 		_element= _queue->storage+ (_queue->elementSize* _tail);
 		_queue->elementCount-- ;
+		_queue->elementPopped++;
 	}
 
 	return _element;
+}
+
+uint16_t QUEUE_FIFO_UnPop(QUEUE_FIFO_t *_queue, uint16_t _backcount)
+{
+	if(0!= _queue->elementPopped)
+	{
+
+		if(_backcount> _queue->elementPopped)
+		{
+			_backcount= _queue->elementPopped;
+		}
+
+		if((_backcount+ _queue->elementCount)> _queue->elementMax)
+		{
+			_backcount= _queue->elementMax- _queue->elementCount;
+		}
+
+		_queue->elementPopped-= _backcount;
+		_queue->elementCount+= _backcount;
+		_queue->head= (_queue->head- _backcount)% _queue->elementMax;
+	}
+
+	return _backcount;
 }

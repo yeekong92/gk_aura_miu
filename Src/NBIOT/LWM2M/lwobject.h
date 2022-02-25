@@ -25,11 +25,11 @@
 
 typedef enum
 {
-	SOFTWARE_MANAGEMENT_ObjName,
+//	SOFTWARE_MANAGEMENT_ObjName,
 	PRACT_GET_READING_ObjName,
-	PRACT_GET_STATUS_ObjName,
-	PRACT_QUERY_ObjName,
-	DTMON_TAMPER_ObjName,
+//	PRACT_GET_STATUS_ObjName,
+//	PRACT_QUERY_ObjName,
+//	DTMON_TAMPER_ObjName,
 //	DTMON_BATTERY_CAPACITY_ObjName,
 //	DTMON_LOW_FLOW_ObjName,
 //	DTMON_REVERSE_FLOW_ObjName,
@@ -49,18 +49,9 @@ typedef struct
 	LWOBJ_ObjType_t type;
 	uint16_t id;
 	float version;
-	uint8_t resourceCount;
-	LWOBJ_Resource_t resource[LWOBJ_CFG_MAX_RESOURCE_COUNT];/*for bc66 max 14 resources*/
-}LWOBJ_ObjAttr_t;
-
-typedef struct
-{
-	LWOBJ_ObjType_t type;
-	uint16_t id;
-	float version;
 	uint8_t instance;
 	uint8_t resourceCount;
-	LWOBJ_Resource_t resource[LWOBJ_CFG_MAX_RESOURCE_COUNT];
+	LWOBJ_Resource_t *resource;
 	bool written;/*this to flag when there is a resource written*/
 	union
 	{

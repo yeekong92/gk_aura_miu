@@ -37,6 +37,7 @@ typedef enum
 	MCUADC_TaskId,
 	DIAG_TaskId,
 	ALARM_TaskId,
+	FAILSAFE_TaskId,
 	MAX_TaskId
 }SYS_TaskId_t;
 

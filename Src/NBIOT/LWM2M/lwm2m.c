@@ -52,6 +52,21 @@ void LWM2M_RequestRegister(void)
 	bRegisterIsRequested= true;
 }
 
+LWOBJ_Resource_t *LWM2M_GetResource(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)
+{
+	switch(_lwObj->type)
+	{
+		case SWMGT_ObjType:
+			return &(pConfig->swmgt.resource[_resourceNo]);
+		case PRACT_ObjType:
+			return &(pConfig->pract.resource[_lwObj->instance][_resourceNo]);
+		case DTMON_ObjType:
+			return &(pConfig->dtmon.resource[_lwObj->instance][_resourceNo]);
+		default:
+			return NULL;
+	}
+}
+
 void LWM2M_WriteValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, LWOBJ_ResourceType_t _valueType, char *_value, uint16_t _valueLen)
 {
 	 _lwObj->written= true;

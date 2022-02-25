@@ -819,6 +819,7 @@ void BC66LINK_Task(void)
 							}
 						}
 				    	sBC66Link.state= BC66LINK_STATE_PROCESS_REQUEST;
+						DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 				    }
 					break;
 				case BC66LINK_NETWORK_REGISTERING:/*network searching for network*//*for bc66, when waking up from PSM, cereg will be 2*/

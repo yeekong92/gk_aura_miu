@@ -169,8 +169,8 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 	_buffer[0]= (uint8_t) (config.diagnostic.rteNbModemSelfResetCount> 0xFF)? 0xFF: config.diagnostic.rteNbModemSelfResetCount;
 	_buffer[1]= (uint8_t) (config.diagnostic.rteHardfaultRebootCount> 0xFF)? 0xFF: config.diagnostic.rteHardfaultRebootCount;
 	memcpy(_buffer+ 2, (uint8_t*)&(config.log.device.rte.logCount), 4);
-	_uint16= (uint16_t)config.nbiot.rteTransmitAttemptedCount;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
-	_uint16= (uint16_t)config.nbiot.rteTransmitFailedCount;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteTxRxAttemptCount;memcpy(_buffer+ 6,  (uint8_t*)&_uint16, 2);
+	_uint16= (uint16_t)config.nbiot.rteTxRxFailedCount;	memcpy(_buffer+ 8, (uint8_t*)&_uint16, 2);
 	_uint16= (uint16_t)config.nbiot.rteAttachCount;		memcpy(_buffer+ 10, (uint8_t*)&_uint16, 2);
 	_uint16= (uint16_t)config.nbiot.rteDisattachCount;	memcpy(_buffer+ 12, (uint8_t*)&_uint16, 2);
 	_buffer[14]= (uint8_t) (config.diagnostic.rteVRefDippedCount> 0xFF)? 0xFF: config.diagnostic.rteVRefDippedCount;
@@ -178,7 +178,7 @@ static uint32_t NBIOT_PACKET_PopulateDiagnosticParam(uint8_t _packetVersion, uin
 	_buffer[16]= (uint8_t) (config.diagnostic.rtePVDRebootCount> 0xFF)? 0xFF: config.diagnostic.rtePVDRebootCount;
 	_buffer[17]= (uint8_t) (config.diagnostic.rteBORCount> 0xFF)? 0xFF: config.diagnostic.rteBORCount;
 	memcpy(_buffer+ 18, (uint8_t*)&(config.pulser.tracsens.rteErrorPatternCount), 4);
-	_buffer[22]= (uint8_t) (config.nbiot.rteSimNotDetectedCount> 0xFF)? 0xFF: config.nbiot.rteSimNotDetectedCount;
+	_buffer[22]= (uint8_t) (config.nbiot.rteSimErrorCount> 0xFF)? 0xFF: config.nbiot.rteSimErrorCount;
 
 	return 23;
 }

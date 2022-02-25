@@ -245,7 +245,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				{
 					case 10:
 					case 13:
-						config.nbiot.rteSimNotDetectedCount++;
+						DIAG_Code(SIM_ERROR_NbiotDCode, ++config.nbiot.rteSimErrorCount);
 						break;
 				}
 				DIAG_Code(CME_ERROR_NbiotDCode, (_sBC66Link->state<< 16)| _sBC66Link->status.cmeErrorType);

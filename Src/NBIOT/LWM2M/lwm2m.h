@@ -54,6 +54,7 @@ typedef struct
 
 bool LWM2M_IsRegistered(void);
 void LWM2M_RequestRegister(void);
+LWOBJ_Resource_t *LWM2M_GetResource(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo);
 void LWM2M_Init(LWM2M_t *_config);
 void LWM2M_Task(void);
 uint8_t LWM2M_TaskState(void);

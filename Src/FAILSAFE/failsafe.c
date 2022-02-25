@@ -13,7 +13,7 @@ uint32_t FAILSAFE_ulSWDGCounter= 0;
 
 bool FAILSAFE_SWDGTimeout(void) /*we use systick to detect software hang*/
 {
-	if(config.failsafe.SWDGTimeout_ms== (++(FAILSAFE_ulSWDGCounter)))
+	if(pConfig->SWDGTimeout_ms== (++(FAILSAFE_ulSWDGCounter)))
 	{
 		FAILSAFE_SWDG_Clear();
 		return true;
@@ -23,9 +23,9 @@ bool FAILSAFE_SWDGTimeout(void) /*we use systick to detect software hang*/
 
 void FAILSAFE_CFG_Check(void)
 {
-	if((config.flash.failsafeWordA!= FAILSAVE_CFG_WORD_A)|| (config.failsafe.failsafeWordB!= FAILSAVE_CFG_WORD_B))
+	if((config.flash.failsafeWordA!= FAILSAVE_CFG_WORD_A)|| (pConfig->failsafeWordB!= FAILSAVE_CFG_WORD_B))
 	{
-		config.failsafe.rteResetFlags|= FS_CORR_CFG_Reset;
+		pConfig->rteResetFlags|= FS_CORR_CFG_Reset;
 		SYS_Reset();
 	}
 }
@@ -47,15 +47,15 @@ void FAILSAFE_SWDG_Clear(void)
 
 void FAILSAFE_IWDG_Init(void)
 {
-	if(false== config.failsafe.IWDGEnable)
+	if(false== pConfig->IWDGEnable)
 	{
 		return;
 	}
 
 	LL_IWDG_Enable(IWDG);
 	LL_IWDG_EnableWriteAccess(IWDG);
-	LL_IWDG_SetPrescaler(IWDG, config.failsafe.IWDGPrescaler);
-	LL_IWDG_SetReloadCounter(IWDG, config.failsafe.IWDGReloadCounter);
+	LL_IWDG_SetPrescaler(IWDG, pConfig->IWDGPrescaler);
+	LL_IWDG_SetReloadCounter(IWDG, pConfig->IWDGReloadCounter);
 	while(1!= LL_IWDG_IsReady(IWDG))
 	{
 	}
@@ -70,7 +70,7 @@ void FAILSAFE_IWDG_Clear(void)
 
 void FAILSAFE_WWDG_Init(void)
 {
-	if(false== config.failsafe.WWDGEnable)
+	if(false== pConfig->WWDGEnable)
 	{
 		return;
 	}
@@ -80,21 +80,21 @@ void FAILSAFE_WWDG_Init(void)
 	NVIC_SetPriority(WWDG_IRQn, SYS_CFG_WATCHDOG_PRIORITY);
 	NVIC_EnableIRQ(WWDG_IRQn);
 
-	LL_WWDG_SetCounter(WWDG, config.failsafe.WWDGWindow);
+	LL_WWDG_SetCounter(WWDG, pConfig->WWDGWindow);
 	LL_WWDG_Enable(WWDG);
-	LL_WWDG_SetPrescaler(WWDG, config.failsafe.WWDGPrescaler);
-	LL_WWDG_SetWindow(WWDG, config.failsafe.WWDGWindow);
+	LL_WWDG_SetPrescaler(WWDG, pConfig->WWDGPrescaler);
+	LL_WWDG_SetWindow(WWDG, pConfig->WWDGWindow);
 	LL_WWDG_EnableIT_EWKUP(WWDG);
 }
 
 void FAILSAFE_WWDG_Clear(void)
 {
-	LL_WWDG_SetCounter(WWDG, config.failsafe.WWDGWindow);
+	LL_WWDG_SetCounter(WWDG, pConfig->WWDGWindow);
 }
 
 void FAILSAFE_PVD_Init(void)
 {
-	if(false== config.failsafe.PVDEnable)
+	if(false== pConfig->PVDEnable)
 	{
 		LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 		LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
@@ -118,7 +118,7 @@ void FAILSAFE_PVD_Init(void)
 		NVIC_SetPriority(PVD_PVM_IRQn, SYS_CFG_PVD_PRIORITY);
 		NVIC_EnableIRQ(PVD_PVM_IRQn);
 
-		LL_PWR_SetPVDLevel(config.failsafe.PVDLevel);
+		LL_PWR_SetPVDLevel(pConfig->PVDLevel);
 		LL_PWR_EnablePVD();
 	}
 }
@@ -134,7 +134,7 @@ void FAILSAFE_BOR_Init(void)
 
 	HAL_FLASHEx_OBGetConfig(&_config );
 
-	if((FLASH_OPTR_BOR_LEV& _config.USERConfig)== config.failsafe.BORLevel)
+	if((FLASH_OPTR_BOR_LEV& _config.USERConfig)== pConfig->BORLevel)
 	{
 		return;
 	}
@@ -146,7 +146,7 @@ void FAILSAFE_BOR_Init(void)
 	{
 		_config.OptionType= OPTIONBYTE_USER;
 		_config.USERType= OB_USER_BOR_LEV;
-		_config.USERConfig= config.failsafe.BORLevel;
+		_config.USERConfig= pConfig->BORLevel;
 		HAL_FLASHEx_OBProgram(&_config);
 		//HAL_FLASH_OB_Lock();
 		HAL_FLASH_OB_Launch();/*this will reset the mcu*/
@@ -157,25 +157,25 @@ void FAILSAFE_Reset_Check(void)
 {
 	if(1== LL_RCC_IsActiveFlag_FWRST())
 	{
-		config.failsafe.rteResetFlags|= FIREWALL_Reset;
+		pConfig->rteResetFlags|= FIREWALL_Reset;
 		DBG_Print("Reset Type: FIREWALL\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_OBLRST())
 	{
-		config.failsafe.rteResetFlags|= OB_LOAD_Reset;
+		pConfig->rteResetFlags|= OB_LOAD_Reset;
 		DBG_Print("Reset Type: OPTION BYTES LOADER\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_PINRST())
 	{
-		config.failsafe.rteResetFlags|= NRST_PIN_Reset;
+		pConfig->rteResetFlags|= NRST_PIN_Reset;
 		DBG_Print("Reset Type: NRST PIN\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_BORRST())
 	{
-		config.failsafe.rteResetFlags|= BOR_Reset;
+		pConfig->rteResetFlags|= BOR_Reset;
 		DBG_Print("Reset Type: BOR\r\n");
 	}
 
@@ -186,19 +186,19 @@ void FAILSAFE_Reset_Check(void)
 
 	if(1== LL_RCC_IsActiveFlag_IWDGRST())
 	{
-		config.failsafe.rteResetFlags|= IWDG_Reset;
+		pConfig->rteResetFlags|= IWDG_Reset;
 		DBG_Print("Reset Type: IWDG\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_WWDGRST())
 	{
-		config.failsafe.rteResetFlags|= WWDG_Reset;
+		pConfig->rteResetFlags|= WWDG_Reset;
 		DBG_Print("Reset Type: WWDG\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_LPWRRST())
 	{
-		config.failsafe.rteResetFlags|= LOW_POWER_Reset;
+		pConfig->rteResetFlags|= LOW_POWER_Reset;
 		DBG_Print("Reset Type: LOW POWER\r\n");
 	}
 
@@ -216,11 +216,12 @@ void FAILSAFE_Reset_Log(void)
 		uint32_t _flag= (_flags& (0b1<< i));
 		if(0!= _flag)
 		{
-			config.failsafe.resetLog[config.failsafe.rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].PC= _PC;
-			config.failsafe.resetLog[config.failsafe.rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].flag= _flag;
-			config.failsafe.resetLog[config.failsafe.rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].timestamp= _timestamp;
-			config.failsafe.rteResetLogCounter++;
-			if(FAILSAVE_CFG_RESET_LOG_COUNT== config.failsafe.rteResetLogCounter)
+			pConfig->resetLog[pConfig->rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].PC= _PC;
+			pConfig->resetLog[pConfig->rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].flag= _flag;
+			pConfig->resetLog[pConfig->rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].timestamp= _timestamp;
+			pConfig->rteResetLogCounter++;
+			DIAG_Code(RESET_FLAG_FailsafeDCode, _flag);
+			if(FAILSAVE_CFG_RESET_LOG_COUNT== pConfig->rteResetLogCounter)
 			{
 				break;
 			}
@@ -243,7 +244,7 @@ void FAILSAFE_Reset_Log(void)
 	if(0!= (PVD_PVM_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: PVD_PVM\r\n");}
 
 	/*reset*/
-	config.failsafe.rteResetFlags= 0;
+	pConfig->rteResetFlags= 0;
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, 0);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, 0);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, 0);
@@ -265,8 +266,8 @@ void FAILSAFE_TLVRequest(TLV_t *_tlv)
 
 void FAILSAFE_Save(void)
 {
-	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, config.failsafe.rtePC);
-	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, config.failsafe.rteResetFlags);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, pConfig->rtePC);
+	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, pConfig->rteResetFlags);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
 }
 

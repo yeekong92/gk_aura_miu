@@ -83,11 +83,11 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint32_t rteEdrx;
 	uint32_t rtePagingTime;
 
-	uint32_t rteTransmitAttemptedCount;/*to estimate power consumption*/
-	uint32_t rteTransmitFailedCount;/*to estimate power consumption*/
+	uint32_t rteTxRxAttemptCount;/*to estimate power consumption*/
+	uint32_t rteTxRxFailedCount;/*to estimate power consumption*/
 	uint32_t rteAttachCount;
 	uint32_t rteDisattachCount;
-	uint32_t rteSimNotDetectedCount;
+	uint32_t rteSimErrorCount;
 
 	LWM2M_t lwm2m;
 	GKCOAP_t gkcoap;

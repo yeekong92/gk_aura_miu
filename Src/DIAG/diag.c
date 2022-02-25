@@ -25,7 +25,7 @@ __inline static void DIAG_Adjust(void)
 	config.diagnostic.rteLogHeadIndex= pBuffer- pucBuffer;
 }
 
-void DIAG_Code(uint16_t _dcode, float _value)
+void DIAG_Code(uint16_t _dcode, uint32_t _value)
 {
 //	_dcode|= 0b0100000000000000;
 //	*((uint16_t *) (pBuffer))= _dcode;
@@ -37,6 +37,24 @@ void DIAG_Code(uint16_t _dcode, float _value)
 //	DIAG_Adjust();
 	uint8_t _buf[DIAG_CFG_ENTRY_SIZE];
 	*((uint16_t *)  (_buf))= _dcode;
+	*((uint32_t *)  (_buf+ 2))= SYS_GetTimestamp_s();
+	*((uint32_t *) 	(_buf+ 2+ 4))= _value;
+
+	QUEUE_FIFO_Push(&eQueue, _buf);
+}
+
+void DIAG_Code_f(uint16_t _dcode, float _value)
+{
+//	_dcode|= 0b0100000000000000;
+//	*((uint16_t *) (pBuffer))= _dcode;
+//	*((uint32_t *) (pBuffer+ 2))= SYS_GetTick_s();
+//	*((uint32_t *) (pBuffer+ 4))= _value;
+//	pBuffer+= 10;
+//	config.diagnostic.rteLogHeadIndex+= 10;
+//
+//	DIAG_Adjust();
+	uint8_t _buf[DIAG_CFG_ENTRY_SIZE];
+	*((uint16_t *)  (_buf))= (0x4000| _dcode);
 	*((uint32_t *)  (_buf+ 2))= SYS_GetTimestamp_s();
 	*((float *) 	(_buf+ 2+ 4))= _value;
 
