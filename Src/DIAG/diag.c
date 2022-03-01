@@ -12,93 +12,33 @@ static DIAG_t *pConfig;
 __IO static uint8_t pucBuffer[DIAG_CFG_BUFFER_SIZE];
 __IO static uint8_t *pBuffer;
 __IO static uint8_t *pBufferMax;
-QUEUE_FIFO_t eQueue;
-
-__inline static void DIAG_Adjust(void)
-{
-	if(pBuffer>= pBufferMax)
-	{
-		uint32_t _overflowedLen= pBufferMax- pBuffer;
-		memcpy(pucBuffer, pBuffer- _overflowedLen, _overflowedLen);
-		pBuffer= pucBuffer+ _overflowedLen;
-	}
-	config.diagnostic.rteLogHeadIndex= pBuffer- pucBuffer;
-}
 
 void DIAG_Code(uint16_t _dcode, uint32_t _value)
 {
-//	_dcode|= 0b0100000000000000;
-//	*((uint16_t *) (pBuffer))= _dcode;
-//	*((uint32_t *) (pBuffer+ 2))= SYS_GetTick_s();
-//	*((uint32_t *) (pBuffer+ 4))= _value;
-//	pBuffer+= 10;
-//	config.diagnostic.rteLogHeadIndex+= 10;
-//
-//	DIAG_Adjust();
 	uint8_t _buf[DIAG_CFG_ENTRY_SIZE];
 	*((uint16_t *)  (_buf))= _dcode;
 	*((uint32_t *)  (_buf+ 2))= SYS_GetTimestamp_s();
 	*((uint32_t *) 	(_buf+ 2+ 4))= _value;
 
-	QUEUE_FIFO_Push(&eQueue, _buf);
+	QUEUE_FIFO_Push(&pConfig->queue, _buf);
 }
 
 void DIAG_Code_f(uint16_t _dcode, float _value)
 {
-//	_dcode|= 0b0100000000000000;
-//	*((uint16_t *) (pBuffer))= _dcode;
-//	*((uint32_t *) (pBuffer+ 2))= SYS_GetTick_s();
-//	*((uint32_t *) (pBuffer+ 4))= _value;
-//	pBuffer+= 10;
-//	config.diagnostic.rteLogHeadIndex+= 10;
-//
-//	DIAG_Adjust();
 	uint8_t _buf[DIAG_CFG_ENTRY_SIZE];
 	*((uint16_t *)  (_buf))= (0x4000| _dcode);
 	*((uint32_t *)  (_buf+ 2))= SYS_GetTimestamp_s();
 	*((float *) 	(_buf+ 2+ 4))= _value;
 
-	QUEUE_FIFO_Push(&eQueue, _buf);
+	QUEUE_FIFO_Push(&pConfig->queue, _buf);
 }
 
-uint16_t DIAG_Get(uint8_t *_buffer, uint16_t _count)
+uint16_t DIAG_Code_Pop(uint8_t *_buffer, uint16_t _count)
 {
-//	if(config.diagnostic.rteLogReadIndex< config.diagnostic.rteLogTailIndex)
-//	{
-//		config.diagnostic.rteLogReadIndex= config.diagnostic.rteLogTailIndex;
-//	}
-//
-//	for(int i= config.diagnostic.rteLogReadIndex; i< config.diagnostic.rteLogHeadIndex; i++)
-//	{
-//
-//	}
-//
-//	if(_maxLen<= _len)
-//	{
-//		_len= _maxLen;
-//	}
-//
-//	for()
-//	uint32_t _readIndex= config.diagnostic.rteLogReadIndex%  DIAG_CFG_MAX_LOG_SIZE;
-//	uint32_t _lastIndex= _readIndex+ _maxLen;
-//	if(_lastIndex> DIAG_CFG_MAX_LOG_SIZE)
-//	{
-//		memcpy(_buffer, pucBuffer+ _readIndex, DIAG_CFG_MAX_LOG_SIZE- _readIndex);
-//		memcpy(_buffer+ (DIAG_CFG_MAX_LOG_SIZE- _readIndex), pucBuffer, _lastIndex- DIAG_CFG_MAX_LOG_SIZE);
-//	}
-//	else
-//	{
-//		memcpy(_buffer, pucBuffer+ _readIndex, _lastIndex);
-//	}
-//
-//	config.diagnostic.rteLogReadIndex+= _maxLen;
-//
-//	return _maxLen;
-
 	uint16_t _popped;
 	for(_popped= 0; _popped< _count; _popped++)
 	{
-		void * _element= QUEUE_FIFO_Pop(&eQueue);
+		void * _element= QUEUE_FIFO_Pop(&pConfig->queue);
 		if(NULL== _element)
 		{
 			break;
@@ -109,9 +49,12 @@ uint16_t DIAG_Get(uint8_t *_buffer, uint16_t _count)
 	return _popped;
 }
 
-void DIAG_Reset(void)
+uint16_t DIAG_Code_UnPop(uint16_t _backcount)
 {
-	config.diagnostic.rteLogHeadIndex= config.diagnostic.rteLogTailIndex= config.diagnostic.rteLogReadIndex= 0;
+	uint16_t _unPopped= QUEUE_FIFO_UnPop(&pConfig->queue, _backcount);
+
+	DBG_Print("Diag unPopped: %d.\r\n", _unPopped);
+	return _unPopped;
 }
 
 void DIAG_TLVRequest(TLV_t *_tlv)
@@ -121,20 +64,21 @@ void DIAG_TLVRequest(TLV_t *_tlv)
 
 	switch(_tlv->t)
 	{
-		case RESET_DiagTLVTag:
-			DIAG_Reset();
-			break;
-
-		case GET_LOG_DiagTLVTag:
+		case CODE_DiagTLVTag:
 			_tlv->rv[_tlv->rl++]= _tlv->v[0];
 			switch(_tlv->v[0])
 			{
-				case 0:
+				case 0:/*pop*/
 					{
-						_tlv->rl+= (DIAG_CFG_ENTRY_SIZE* DIAG_Get(_tlv->rv+ _tlv->rl, (249/ DIAG_CFG_ENTRY_SIZE)- 2));
+						_tlv->rl+= (DIAG_CFG_ENTRY_SIZE* DIAG_Code_Pop(_tlv->rv+ _tlv->rl, (249/ DIAG_CFG_ENTRY_SIZE)- 2));
 					}
 					break;
-				case 1:
+				case 1:/*unpop*/
+					{
+						uint16_t _backcount= MAKEWORD(_tlv->v[2], _tlv->v[1]);
+						_backcount= DIAG_Code_UnPop(_backcount);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _backcount);
+					}
 					break;
 				default:
 					_tlv->rv[0]= ERROR;
@@ -152,27 +96,14 @@ void DIAG_Init(DIAG_t *_config)
 {
 	pConfig= _config;
 
-	switch(pConfig->version)/*config migration*/
+	if((pucBuffer!= pConfig->queue.storage)|| (1== LL_RCC_IsActiveFlag_BORRST()))
 	{
-		case 0x01:
-		/*no break in-between*/
-		default:
-			pConfig->version= DIAG_CFG_VERSION;
-			break;
+		QUEUE_FIFO_Init(&(pConfig->queue), pucBuffer, DIAG_CFG_ENTRY_SIZE, DIAG_CFG_MAX_ENTRY);
 	}
-
-//	pBuffer= pucBuffer+ config.diagnostic.rteLogHeadIndex;
-//	pBufferMax= pucBuffer+ DIAG_CFG_BUFFER_SIZE;
-
-	QUEUE_FIFO_Init(&eQueue, pucBuffer, 10, DIAG_CFG_MAX_ENTRY);
 }
 
 void DIAG_Task(void)
 {
-	if((config.diagnostic.rteLogHeadIndex- config.diagnostic.rteLogTailIndex)>= DIAG_CFG_BUFFER_SIZE)
-	{
-		config.diagnostic.rteLogTailIndex= config.diagnostic.rteLogHeadIndex- DIAG_CFG_BUFFER_SIZE;
-	}
 }
 
 uint8_t DIAG_TaskState(void)

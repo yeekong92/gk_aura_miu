@@ -215,12 +215,6 @@ const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
 	 }
 }
 
-void SYS_Reset(void)
-{
-	SYS_Save();
-	SYS_SystemReset();//NVIC_SystemReset();
-}
-
 void SYS_SystemReset(void)
 {
 #if PARTITION== 2
@@ -228,6 +222,13 @@ void SYS_SystemReset(void)
 #else
 		SYS_JumpToMain(CFG_PARTITION_1_ADDR);
 #endif
+}
+
+void SYS_Reset(void)
+{
+	SYS_Save();
+	//SYS_SystemReset();/*without bootloader we need to use this instead of NVIC_SystemReset. This also good for debugging since it doesnt break debug mode.*/
+	NVIC_SystemReset();
 }
 
 void SYS_FailureHandler(void)
@@ -260,12 +261,6 @@ void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 
 void SYS_PreInit(void)
 {
-	if(SUCCESS== CFG_LoadSystem(&config))
-	{
-		//__DIAG__(DCODE_LOAD_SYS_CFG);
-		SYS_JumpToProgram(config.flash.partitionStartAddress, config.flash.partitionLength, config.flash.partitionChecksum);
-    }
-
 	/* MCU Configuration--------------------------------------------------------*/
 	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
@@ -721,6 +716,9 @@ void SYS_Init(void)
 	SYSSLEEP_Init();
 	config.system.rteSysRequest= NONE_SysRequest;
 	config.system.rteHardShutdownTime= 0;
+
+	RTC_Init();
+	SYSCLK_SyncTick();
 }
 
 void SYS_Task(void)

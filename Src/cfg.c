@@ -82,9 +82,12 @@ Config_t config= {
 		.failsafe.rtePC= 0,
 		.failsafe.rteResetFlags= 0,
 
-		.diagnostic.rteLogHeadIndex= 0,
-		.diagnostic.rteLogTailIndex= 0,
-		.diagnostic.rteLogReadIndex= 0,
+		.diagnostic.queue.storage= 0,
+		.diagnostic.queue.head= 0,
+		.diagnostic.queue.elementCount= 0,
+		.diagnostic.queue.elementPopped= 0,
+		.diagnostic.queue.elementSize= DIAG_CFG_ENTRY_SIZE,
+		.diagnostic.queue.elementMax= DIAG_CFG_MAX_ENTRY,
 		.diagnostic.rteHardfaultRebootCount= 0,
 		.diagnostic.rteFailsafeRebootCount= 0,
 		.diagnostic.rtePVDRebootCount= 0,
@@ -724,12 +727,20 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->flash.partitionStartAddress= CFG_PARTITION_1_ADDR;
 #endif
 
+	_cfg->log.device.deviceLogEnabled= true;
+	_cfg->log.device.startMarker.date= 0xFF;
+	_cfg->log.device.startMarker.hour= 0xFF;
+	_cfg->log.device.startMarker.minute= 0xFF;//0xFF
+	_cfg->log.device.startMarker.second= 0x00;
+	_cfg->log.device.tickType= MINUTE_TickType;//HOUR_TickType;
+	_cfg->log.device.tickSize= 10;
+
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
 	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(15)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
-	_cfg->nbiot.restartDelay_ms= MINUTE_TO_MILISECONDS(1);//HOUR_TO_MILISECONDS(12);
+	_cfg->nbiot.restartDelay_ms= MINUTE_TO_MILISECONDS(10);//HOUR_TO_MILISECONDS(12);
 
 	_cfg->nbiot.gkcoap.enabled= true;
-	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_MILISECONDS(1);//HOUR_TO_MILISECONDS(1);
+	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_MILISECONDS(10);//HOUR_TO_MILISECONDS(1);
 	_cfg->nbiot.gkcoap.packetType= 0x32;
 
 //	_cfg->nbiot.lwm2m.enabled= true;
@@ -753,20 +764,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //	 memcpy(_cfg->nbiot.lwm2m.pskId, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
 //	 memcpy(_cfg->nbiot.lwm2m.psk, "10203040\0",strlen("10203040")+1);
 
-	_cfg->log.device.deviceLogEnabled= true;
-	_cfg->log.device.startMarker.date= 0xFF;
-	_cfg->log.device.startMarker.hour= 0xFF;
-	_cfg->log.device.startMarker.minute= 0x00;
-	_cfg->log.device.startMarker.second= 0x00;
-	_cfg->log.device.tickType= MINUTE_TickType;//HOUR_TickType;
-	_cfg->log.device.tickSize= 1;
-
 	_cfg->alarm.backOffPeriod_ms= 300000;
 
 	return _status;
-}
-
-ErrorStatus CFG_LoadSystem(Config_t *_cfg)
-{
-	return CFG_ReadSingleStruct((uint8_t *)&(_cfg->flash), 	sizeof(Flash_t), 	CFG_PARTITION_CONFIG_ADDR);
 }

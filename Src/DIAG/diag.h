@@ -33,6 +33,7 @@ typedef enum
 	START_ExtiDCode= (0b00111111& EXTI_TaskId)<< 8,
 	START_MeterLogDCode= (0b00111111& METER_Log_TaskId)<< 8,
 	START_NbiotDCode= (0b00111111& NBIOT_TaskId)<< 8,
+	/*[Description("Modem Started")]*/MODEM_RESET_NbiotDCode,
 	/*[Description("CME ERROR")]*/CME_ERROR_NbiotDCode,
 	/*[Description("SIM ERROR")]*/SIM_ERROR_NbiotDCode,
 	/*[Description("NB TXRX ATTEMPT")]*/TXRX_ATTEMPT_NbiotDCode,
@@ -48,6 +49,7 @@ typedef enum
 	START_DbgDCode= (0b00111111& DBG_TaskId)<< 8,
 	START_SensorDCode= (0b00111111& SENSOR_TaskId)<< 8,
 	/*[Description("AVE CURRENT(uA)")]*/AVECURRENT_UA_SensorDCode,
+	/*[Description("Temperature (C)")]*/TEMPERATURE_C_SensorDCode,
 	START_FlowSensorDCode= (0b00111111& FLOWSENSOR_TaskId)<< 8,
 	START_McuAdcDCode= (0b00111111& MCUADC_TaskId)<< 8,
 	START_DiagDCode= (0b00111111& DIAG_TaskId)<< 8,
@@ -55,13 +57,13 @@ typedef enum
 	START_AlarmDCode= (0b00111111& ALARM_TaskId)<< 8,
 	START_FailsafeDCode= (0b00111111& FAILSAFE_TaskId)<< 8,
 	/*[Description("MCU RESET")]*/RESET_FLAG_FailsafeDCode,
+	/*[Description("MCU RESET PC")]*/RESET_PC_FailsafeDCode,
 }DIAG_DCode_t;
 
 typedef enum
 {
 	NONE_DiagTLVTag= 0,
-	RESET_DiagTLVTag,
-	GET_LOG_DiagTLVTag,
+	CODE_DiagTLVTag,
 }SYS_DiagTLVTag_t;
 
 /*TO EXPORT OUT TO CFG*/
@@ -70,9 +72,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint32_t checksum;/*compulsory checksum*/
 	uint8_t version;
 
-	uint32_t rteLogHeadIndex;
-	uint32_t rteLogTailIndex;
-	uint32_t rteLogReadIndex;
+	QUEUE_FIFO_t queue;
 
 	uint16_t rteHardfaultRebootCount;
 	uint16_t rteFailsafeRebootCount;
@@ -89,7 +89,8 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 
 void DIAG_Code(uint16_t _dcode, uint32_t _value);
 void DIAG_Code_f(uint16_t _dcode, float _value);
-uint16_t DIAG_Get(uint8_t *_buffer, uint16_t _maxLen);
+uint16_t DIAG_Code_Pop(uint8_t *_buffer, uint16_t _count);
+uint16_t DIAG_Code_UnPop(uint16_t _backcount);
 void DIAG_Reset(void);
 void DIAG_TLVRequest(TLV_t *_tlv);
 void DIAG_Init(DIAG_t *_config);

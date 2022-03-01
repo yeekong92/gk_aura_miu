@@ -392,6 +392,8 @@ void BC66LINK_Task(void)
 	switch(sBC66Link.state)
 	{
 		case BC66LINK_STATE_RESET:
+			DIAG_Code(MODEM_RESET_NbiotDCode, 0);
+			DIAG_Code_f(TEMPERATURE_C_SensorDCode, SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor));
 			BC66LINK_StatusInit();
 			BC66PHY_PrepareRx();//receive interrupt
 			if(EMULATION_ModemMode== config.nbiot.modemMode)
@@ -827,7 +829,7 @@ void BC66LINK_Task(void)
 					break;
 				case BC66LINK_NETWORK_UNREGISTERED:/*when sim card is lifted after connect, this will happen*/
 				case BC66LINK_NETWORK_REGISTRATION_DENIED:/*not sure what will cause this*/
-					break;/*TODO: this is only experimental to check for autoconnect. remove/handle accordingly*/
+					//break;/*TODO: this is only experimental to check for autoconnect. remove/handle accordingly*/
 				default:
 					/*when network remove our profile this case could happen, so we simply reset sara*/
 					BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
@@ -2467,7 +2469,9 @@ void BC66LINK_LWM2M_Status(void *_param)
 
 uint8_t BC66LINK_TaskState(void)
 {
-	SYS_TaskState_t _taskState= (0!= BC66LINK_QueueDepth())? RUN_TaskState: SLEEP_TaskState;
+	SYS_TaskState_t _taskState=
+			((0!= BC66LINK_QueueDepth())&& (sBC66Link.state!= BC66LINK_STATE_PROCESS_REQUEST))? /**/
+			RUN_TaskState: SLEEP_TaskState;
 
 	return (_taskState| BC66PHY_TaskState());
 }

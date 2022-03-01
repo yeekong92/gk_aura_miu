@@ -59,7 +59,10 @@ uint16_t QUEUE_FIFO_UnPop(QUEUE_FIFO_t *_queue, uint16_t _backcount)
 
 		_queue->elementPopped-= _backcount;
 		_queue->elementCount+= _backcount;
-		_queue->head= (_queue->head- _backcount)% _queue->elementMax;
+	}
+	else
+	{
+		_backcount= 0;
 	}
 
 	return _backcount;

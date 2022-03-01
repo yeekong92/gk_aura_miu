@@ -6,6 +6,7 @@
  */
 
 #include "common.h"
+#include "bootloader.h"
 #include "failsafe.h"
 #include "nbiot.h"
 #include "ioctrl.h"
@@ -21,7 +22,11 @@
 #include "lwm2m.h"
 #include "stm32l4xx_it.h"
 
+#if PARTITION== 0
+int MAIN_main(void)
+#else
 int main(void)
+#endif
 {
 	DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
 
@@ -32,7 +37,7 @@ int main(void)
 	//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 	SYS_PreInit();//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
-	DBG_Print("PULSER_t: ");PULSER_Init(&(config.pulser));
+	PULSER_Init(&(config.pulser));
 
  	/*for debug*/
 	config.system.rteDisableSleep= true;
@@ -40,10 +45,8 @@ int main(void)
  	/*end for debug*/
 
 	SYS_Init();
-	FAILSAFE_Init(&(config.failsafe));
-	RTC_Init();
-	SYSCLK_SyncTick();
 	DIAG_Init(&(config.diagnostic));
+	FAILSAFE_Init(&(config.failsafe));
 	MSG_Init();
 	SECURE_Init();
 

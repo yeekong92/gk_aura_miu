@@ -1,3 +1,6 @@
+#if PARTITION== 0
+#else
+
 #include "main.h"
 #include "common.h"
 #include "stm32l4xx_it.h"
@@ -435,4 +438,4 @@ void EXTI15_10_IRQHandler(void)/*This function handles external lines 10 to 15 i
 		DIGISENSOR_PBMag_Interrupt= SET;
 	}
 }
-
+#endif

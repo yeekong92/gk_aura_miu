@@ -325,6 +325,8 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 				else if(0== strcmp(_token, "recovered"))
 				{
+					_sBC66Link->status.inPSMRecovering= false;
+
 					BC66LINK_COAP_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));
@@ -452,6 +454,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				else if(0== strcmp(_token, "recovered"))
 				{
 					_sBC66Link->status.inPSMRecovering= false;
+
 					BC66LINK_LWM2M_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));
