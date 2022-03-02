@@ -116,7 +116,7 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 
 time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 {
-	time_t _sleepTime= OBJUTIL_CFG_MAX_SLEEP_TIME_S;
+	time_t _sleepTime= LWOBJ_CFG_MAX_SLEEP_TIME_S;
 
 	if(true== pLwObj->written)
 	{
@@ -128,7 +128,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 	{
 		if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress))
 		{
-			return OBJUTIL_CFG_MIN_SLEEP_TIME_S;
+			return LWOBJ_CFG_MIN_SLEEP_TIME_S;
 		}
 
 		if(true== eBc66Trx.transactionCompleted)
@@ -211,7 +211,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			}
 			break;
 		case DOWNLOAD_STARTED_SwMgtUpdateState:
-			_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;
+			_sleepTime= LWOBJ_CFG_MIN_SLEEP_TIME_S;
 			switch(pLwObj->rte.swMgt->swUpdate.state)
 			{
 				case IDLE_SwDownloadState:

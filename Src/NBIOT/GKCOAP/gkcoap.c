@@ -121,11 +121,12 @@ static bool GKCOAP_IsTimeout(void)
 	return (true== SYS_IsAwake(NBIOT_GKCOAP_TaskId));
 }
 
-static void GKCOAP_Report_SetTimeout(uint32_t _miliseconds)
+static void GKCOAP_Report_SetTimeout_s(uint32_t _seconds)
 {
-	if(0!= _miliseconds)
+	DBG_Print("GKCOAP_Report_SetTimeout: %d sec\r\n", _seconds);
+	if(0!= _seconds)
 	{
-		SYS_Sleep(NBIOT_GKCOAP_REPORT_TaskId, _miliseconds);
+		SYS_Sleep(NBIOT_GKCOAP_REPORT_TaskId, _seconds* 1000);
 	}
 }
 
@@ -737,7 +738,12 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
 	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
-	GKCOAP_Report_SetTimeout(GKCOPA_CFG_REPORT_INTERVAL);
+	if(0== pConfig->rteStartTime)
+	{
+		pConfig->rteStartTime= pConfig->rteNextTime= UTILI_Mask_GetMatchedTimeFromNow(pConfig->reportStartMask);
+	}
+	GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
+
 	DEVICELOG_StartLog(NOTSTARTED_StartType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
 }
 
@@ -829,7 +835,9 @@ void GKCOAP_Task(void)
 
 	if(GKCOAP_Report_IsTimeout())
 	{
-		GKCOAP_Report_SetTimeout(GKCOPA_CFG_REPORT_INTERVAL);
+		pConfig->rteNextTime= UTILI_ComputeNextTime(SYS_GetTimestamp_s(), pConfig->rteStartTime, pConfig->reportInterval_s);
+		GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
+
 		GKCOAP_Report_Request();
 		DBG_Print("GKCOAP_Report_Request.\r\n");
 	}

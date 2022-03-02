@@ -93,12 +93,12 @@ bool DTMON_CompareData(float _data, float _reference, DTMON_DtmonComparison_t _c
 void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 {
 	DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.string, &(pLwObj->rte.dtMon->settings));
-	pLwObj->rte.dtMon->samplingStartMask= OBJUTIL_Mask_Decode(pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string);
+	pLwObj->rte.dtMon->samplingStartMask= UTILI_Mask_Decode(pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string);
 
 	if(WAIT_START_DtmonState< pLwObj->rte.dtMon->state)
 	{
 		/*already running, we need to adjust nextSample time*/
-		pLwObj->rte.dtMon->nextSamplingTime= OBJUTIL_ComputeNextTime(SYS_GetTimestamp_s(), pLwObj->rte.dtMon->startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
+		pLwObj->rte.dtMon->nextSamplingTime= UTILI_ComputeNextTime(SYS_GetTimestamp_s(), pLwObj->rte.dtMon->startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
 	}
 	else
 	{
@@ -161,7 +161,7 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 
 time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 {
-	time_t _sleepTime= OBJUTIL_CFG_MAX_SLEEP_TIME_S;
+	time_t _sleepTime= LWOBJ_CFG_MAX_SLEEP_TIME_S;
 
 	if(pLwObj->written)
 	{
@@ -172,14 +172,14 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 	switch(pLwObj->rte.dtMon->state)
 	{
 		case STOPPED_DtmonState:
-			pLwObj->rte.dtMon->startSamplingTime= OBJUTIL_Mask_GetMatchedTime(_currTime, _currMask, pLwObj->rte.dtMon->samplingStartMask);
+			pLwObj->rte.dtMon->startSamplingTime= UTILI_Mask_GetMatchedTime(_currTime, _currMask, pLwObj->rte.dtMon->samplingStartMask);
 			pLwObj->rte.dtMon->state= WAIT_START_DtmonState;
 			//DBG_Print("dtMon.startSamplingTime: %s\r\n", asctime(localtime(&(pLwObj->rte.dtMon->startSamplingTime))));
 
 		case WAIT_START_DtmonState:
 			if(_currTime< pLwObj->rte.dtMon->startSamplingTime)
 			{
-				_sleepTime=	OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->startSamplingTime);
+				_sleepTime=	UTILI_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->startSamplingTime);
 				break;
 			}
 			pLwObj->rte.dtMon->nextSamplingTime= pLwObj->rte.dtMon->startSamplingTime;
@@ -189,7 +189,7 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 		case STARTED_DtmonState:
 			if(_currTime>= pLwObj->rte.dtMon->nextSamplingTime)
 			{
-				pLwObj->rte.dtMon->nextSamplingTime= OBJUTIL_ComputeNextTime(_currTime, pLwObj->rte.dtMon->startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
+				pLwObj->rte.dtMon->nextSamplingTime= UTILI_ComputeNextTime(_currTime, pLwObj->rte.dtMon->startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
 				DBG_Print("Dtmon Sampled\r\n");// currTime: %llu _currMask: %llu\r\n", _currTime, _currMask);
 
 				float _data= DTMON_SampleData(pLwObj);
@@ -231,16 +231,16 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					DTMON_NotifyResource(pLwObj, RESULTS_DtmonResource, false);
 				}
 			}
-			_sleepTime= OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->nextSamplingTime);
+			_sleepTime= UTILI_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->nextSamplingTime);
 
 
 			if(_currTime>= pLwObj->rte.dtMon->stopSamplingTime)
 			{
 				DBG_Print("Dtmon Stop. \r\n");
 				pLwObj->rte.dtMon->state= STOPPED_DtmonState;
-				_sleepTime= OBJUTIL_CFG_MIN_SLEEP_TIME_S;/*to immediately start next cycle to check for start condition*/
+				_sleepTime= LWOBJ_CFG_MIN_SLEEP_TIME_S;/*to immediately start next cycle to check for start condition*/
 			}
-			_sleepTime= OBJUTIL_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->stopSamplingTime);
+			_sleepTime= UTILI_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->stopSamplingTime);
 
 			break;
 		default:

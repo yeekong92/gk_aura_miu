@@ -61,7 +61,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.system.fwVersion[1]), 5);/*remove v infront*/_payloadLen+= 5;
 
 	uint32_t _uint32;
-	_uint32= config.nbiot.gkcoap.reportInterval_ms/ 1000;
+	_uint32= config.nbiot.gkcoap.reportInterval_s;
 	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
 
 	_uint32= LOGGERUTIL_TickInSeconds(LOGGERUTIL_GetLogTickType(), LOGGERUTIL_GetLogTickValue());
@@ -430,8 +430,7 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 							uint32_t _secondsTick;
 							memcpy(&_secondsTick, _tlv.value, 4);
 							_secondsTick/= 60;
-							_secondsTick* 1000;/*convert to milisecond*/
-							memcpy(&config.nbiot.gkcoap.reportInterval_ms, &_secondsTick, 4);
+							memcpy(&config.nbiot.gkcoap.reportInterval_s, &_secondsTick, 4);
 						}
 //						else if(0!= config.nbiot.gkcoap.triggerLogCount)/*use tick method to schedule reporting*/
 //						{
@@ -463,14 +462,14 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 					}
 					else if(8== _tlv.len)
 					{
-						config.nbiot.gkcoap.reportStartTime= 0;
-						config.nbiot.gkcoap.reportStartTime|= UTILI_BinToBCD(_tlv.value[1])<< 16;
-						config.nbiot.gkcoap.reportStartTime|= UTILI_BinToBCD(_tlv.value[2])<< 8;
-						config.nbiot.gkcoap.reportStartTime|= UTILI_BinToBCD(_tlv.value[3])<< 0;
-						memcpy(&config.nbiot.gkcoap.reportInterval_ms, _tlv.value+ 4, 4);
-						config.nbiot.gkcoap.reportInterval_ms*= 1000;/*change to miliseconds*/
+						config.nbiot.gkcoap.reportStartMask= 0xFFFFFF0000000000;/*0xYYMMDDhhmmss0000*/
+						config.nbiot.gkcoap.reportStartMask|= UTILI_BinToBCD(_tlv.value[1])<< 32;
+						config.nbiot.gkcoap.reportStartMask|= UTILI_BinToBCD(_tlv.value[2])<< 24;
+						config.nbiot.gkcoap.reportStartMask|= UTILI_BinToBCD(_tlv.value[3])<< 16;
+						memcpy(&config.nbiot.gkcoap.reportInterval_s, _tlv.value+ 4, 4);
 						config.nbiot.gkcoap.reportTriggerType= START_TIME_ReportTrigger;
 
+						config.nbiot.gkcoap.rteStartTime= config.nbiot.gkcoap.rteNextTime= UTILI_Mask_GetMatchedTimeFromNow(config.nbiot.gkcoap.reportStartMask);
 						GKCOAP_Register_Request();
 					}
 					break;

@@ -9,8 +9,6 @@
 #define UTILI_H_
 
 #include "main.h"
-#include "pulser.h"
-#include "cfg.h"
 
 #define BYTE_TO_BINARY_PATTERN "%c%c%c%c%c%c%c%c"
 #define BYTE_TO_BINARY(byte)  \
@@ -42,6 +40,19 @@
 #define HOUR_TO_SECONDS(x)			(x* 60* 60)
 #define DAY_TO_SECONDS(x)			(x* 24* 60* 60)
 
+typedef enum
+{
+	MILISEC1_MaskIndex= 0,
+	MILISEC2_MaskIndex,
+	SECOND_MaskIndex,
+	MINUTE_MaskIndex,
+	HOUR_MaskIndex,
+	DATE_MaskIndex,
+	MONTH_MaskIndex,
+	YEAR_MaskIndex,
+	MAX_MaskIndex,
+}UTILI_MaskIndex;
+
 void UTILI_Init(void);
 bool UTILI_IsArrayTheSame(uint8_t *_array1, uint8_t *_array2, uint32_t _arrayLen);
 uint32_t UTILI_GetRandom(uint32_t _min, uint32_t _max);
@@ -56,7 +67,7 @@ void UTILI_HexStringToBytes(uint8_t *_bytes, char *_hexStr, uint16_t _len);
 uint32_t UTILI_HexStringToUint32(char *_hexStr);
 char* UTILI_BytesToHexString(uint8_t *_bytes, uint16_t _byteLen, char *_hexStr);
 void UTILI_usDelay(uint32_t _value);
-uint8_t UTILI_GetMeterModel(CFG_Transmission_t _transmissionType, float _literPerPulse, PULSER_Mode_t _pulseCounterMode, char _band);
+//uint8_t UTILI_GetMeterModel(CFG_Transmission_t _transmissionType, float _literPerPulse, PULSER_Mode_t _pulseCounterMode, char _band);
 uint16_t UTILI_GetChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len);
 uint8_t UTILI_GetCRC8(uint8_t _crc, uint8_t *_in, uint16_t _len);
 uint16_t UTILI_daysInYear(uint8_t _day, uint8_t _mon, uint16_t _year);
@@ -82,5 +93,11 @@ uint16_t UTILI_Array_Copy32_Ptr(uint8_t *_dest, uint8_t *_source);
 uint16_t UTILI_Array_Copy64(uint8_t *_dest, uint32_t _source);
 uint16_t UTILI_Array_Copy64_Ptr(uint8_t *_dest, uint8_t *_source);
 #define UTILI_WaitUntil(_bool, _func, _timeout_ms) {uint32_t _ts0= SYS_GetTick_ms(); while(_bool!= _func){if((SYS_GetTick_ms()- _ts0)> _timeout_ms){break;}}}
+uint64_t UTILI_Mask_Decode(char *_stringMask);
+uint64_t UTILI_Mask_Convert(time_t _time);
+time_t UTILI_Mask_GetMatchedTime(time_t _currTime, uint64_t _currMask, uint64_t _mask);
+time_t UTILI_Mask_GetMatchedTimeFromNow(uint64_t _mask);
+time_t UTILI_ComputeNextTime(time_t _currTime, time_t _referenceTime, time_t _interval);
+time_t UTILI_GetSmallerTime(time_t _comparedTime, time_t _currTime, time_t _nextTime);
 
 #endif /* UTILI_H_ */

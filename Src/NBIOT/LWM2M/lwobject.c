@@ -80,8 +80,8 @@ void LWOBJ_Task(void)
 	if(true== SYS_IsAwake(NBIOT_LWM2M_TaskId))
 	{
 		__IO time_t _currTime= SYS_GetTimestamp_s();
-		__IO uint64_t _currMask= OBJUTIL_Mask_Convert(_currTime);
-		time_t _sleepTime= OBJUTIL_CFG_MAX_SLEEP_TIME_S;
+		__IO uint64_t _currMask= UTILI_Mask_Convert(_currTime);
+		time_t _sleepTime= LWOBJ_CFG_MAX_SLEEP_TIME_S;
 		time_t _objSleepTime;
 
 		for(_index= 0; _index< MAX_ObjName; _index++)
@@ -107,7 +107,7 @@ void LWOBJ_Task(void)
 					break;
 
 				default:
-					_objSleepTime= OBJUTIL_CFG_MAX_SLEEP_TIME_S;
+					_objSleepTime= LWOBJ_CFG_MAX_SLEEP_TIME_S;
 					break;
 			}
 

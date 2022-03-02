@@ -11,11 +11,10 @@
 #include "main.h"
 #include "bc66link.h"
 
-#define GKCOAP_CFG_BUFFER_SIZE		(128*4)
-#define GKCOAP_CFG_LOG_COUNT_MAX	31
-#define GKCOAP_CFG_LOG_BUFFER_SIZE	(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
-#define GKCOPA_CFG_MSG_BUFFER_SIZE	(/*flash msg header*/8+ /*fota packet*/128)
-#define GKCOPA_CFG_REPORT_INTERVAL	(config.nbiot.gkcoap.reportInterval_ms)
+#define GKCOAP_CFG_BUFFER_SIZE			(128*4)
+#define GKCOAP_CFG_LOG_COUNT_MAX		31
+#define GKCOAP_CFG_LOG_BUFFER_SIZE		(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
+#define GKCOPA_CFG_MSG_BUFFER_SIZE		(/*flash msg header*/8+ /*fota packet*/128)
 
 typedef struct
 {
@@ -116,10 +115,13 @@ typedef struct
 	uint32_t retryBackoffMaxMs;
 	uint8_t retryMax;
 	uint8_t packetType;
-	uint32_t reportStartTime;
-	uint32_t reportInterval_ms;
+	uint64_t reportStartMask;
+	uint32_t reportInterval_s;
 	GKCOAP_ReportTrigger_t reportTriggerType;
 	uint32_t reportTriggerLogCount;
+
+	time_t rteStartTime;
+	time_t rteNextTime;
 
 	uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }GKCOAP_t;

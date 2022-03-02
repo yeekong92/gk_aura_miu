@@ -31,7 +31,7 @@ int main(void)
 	DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
 
 	/*for debug*/
-	CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
+	//CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
 	/*end for debug*/
 
 	//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
@@ -40,8 +40,8 @@ int main(void)
 	PULSER_Init(&(config.pulser));
 
  	/*for debug*/
-	config.system.rteDisableSleep= true;
-	IOCTRL_MainPower_Enable(true);
+	//config.system.rteDisableSleep= true;
+	//IOCTRL_MainPower_Enable(true);
  	/*end for debug*/
 
 	SYS_Init();

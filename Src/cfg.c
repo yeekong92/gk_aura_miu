@@ -168,11 +168,13 @@ Config_t config= {
 		.nbiot.gkcoap.retryBackoffMinMs= 20000,
 		.nbiot.gkcoap.retryBackoffMaxMs= 360000,
 		.nbiot.gkcoap.retryMax= 3,
-		.nbiot.gkcoap.reportStartTime= 0,
+		.nbiot.gkcoap.reportStartMask= 0xFFFFFFFF00000000,/*0xYYMMDDhhmmss0000*/
 		.nbiot.gkcoap.packetType= 0x32,
-		.nbiot.gkcoap.reportInterval_ms= HOUR_TO_MILISECONDS(24),
+		.nbiot.gkcoap.reportInterval_s= HOUR_TO_SECONDS(24),
 		.nbiot.gkcoap.reportTriggerType= START_TIME_ReportTrigger,
 		.nbiot.gkcoap.reportTriggerLogCount= 0,
+		.nbiot.gkcoap.rteStartTime= 0,
+		.nbiot.gkcoap.rteNextTime= 0,
 		.nbiot.lwm2m.enabled= true,
 		.nbiot.lwm2m.enableBootstrap= false,
 		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
@@ -740,7 +742,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->nbiot.restartDelay_ms= MINUTE_TO_MILISECONDS(10);//HOUR_TO_MILISECONDS(12);
 
 	_cfg->nbiot.gkcoap.enabled= true;
-	_cfg->nbiot.gkcoap.reportInterval_ms= MINUTE_TO_MILISECONDS(10);//HOUR_TO_MILISECONDS(1);
+	_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFFFFF0000000;/*0xYYMMDDhhmmss0000*/
+	_cfg->nbiot.gkcoap.reportInterval_s= MINUTE_TO_SECONDS(10);//HOUR_TO_MILISECONDS(1);
 	_cfg->nbiot.gkcoap.packetType= 0x32;
 
 //	_cfg->nbiot.lwm2m.enabled= true;

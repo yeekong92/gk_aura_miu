@@ -9,12 +9,12 @@
 #define NBIOT_LWM2M_OBJECT_PERIODICACTIVITY_H_
 
 #include "main.h"
-#include "objutil.h"
 #include "lwresource.h"
 #include "logger.h"
 #include "failsafe.h"
+#include "utili.h"
 
-#define PRACT_CFG_MASK_RESOURCE_LEN					OBJUTIL_CFG_MASK_STRING_SIZE /*"YYYY/MM/DD HH:mm:ss.SSS"*/
+#define PRACT_CFG_MASK_RESOURCE_LEN					13 /*"YYMMDDHHmmss\0"*/
 
 #define PRACT_CFG_0_RECORD_RESOURCE_MAX_COUNT		1000
 #define PRACT_CFG_0_RECORD_VALUE_LEN				(4+ 1+ 2)/*meter reading, temperature, status word*/

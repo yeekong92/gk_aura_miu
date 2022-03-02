@@ -22,6 +22,8 @@
 #define LWOBJ_CFG_MAX_RESOURCE_COUNT						14/*bc66 limitation.*/
 #define LWOBJ_CFG_LWOBJ_CBOR_BUFFER_SIZE					(96* 10)
 #define LWOBJ_CFG_LWOBJ_RECORD_COUNT						8
+#define LWOBJ_CFG_MAX_SLEEP_TIME_S							86400
+#define LWOBJ_CFG_MIN_SLEEP_TIME_S							1
 
 typedef enum
 {

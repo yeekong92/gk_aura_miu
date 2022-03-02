@@ -9,7 +9,6 @@
 #define NBIOT_LWM2M_OBJECTS_SOFTWAREMGT_H_
 
 #include "main.h"
-#include "objutil.h"
 #include "lwresource.h"
 
 #define SWMGT_CFG_URI_MAX_LEN		255
