@@ -156,21 +156,20 @@ Config_t config= {
 		.nbiot.rteSimErrorCount= 0,
 		.nbiot.gkcoap.enabled= true,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
-		.nbiot.gkcoap.activeServer= 1,
+		//.nbiot.gkcoap.activeServer= 1,
 		.nbiot.gkcoap.server1IP= "223.25.247.73",
 		.nbiot.gkcoap.server1Port= 5653,
-		.nbiot.gkcoap.server2IP= "223.25.247.73",
-		.nbiot.gkcoap.server2Port= 5644,
 		.nbiot.gkcoap.serverURI= "/device",
-		.nbiot.gkcoap.mode= BC66LINK_COAP_ENCRYPTION_NONE,
-		.nbiot.gkcoap.pskId= "",
-		.nbiot.gkcoap.psk= "",
-		.nbiot.gkcoap.retryBackoffMinMs= 20000,
-		.nbiot.gkcoap.retryBackoffMaxMs= 360000,
+		//.nbiot.gkcoap.mode= BC66LINK_COAP_ENCRYPTION_NONE,
+		.nbiot.gkcoap.retryBackoffMin_s= 20,
+		.nbiot.gkcoap.retryBackoffMax_s= 360,
 		.nbiot.gkcoap.retryMax= 3,
-		.nbiot.gkcoap.reportStartMask= 0xFFFFFFFF00000000,/*0xYYMMDDhhmmss0000*/
 		.nbiot.gkcoap.packetType= 0x32,
-		.nbiot.gkcoap.reportInterval_s= HOUR_TO_SECONDS(24),
+		.nbiot.gkcoap.logTickType= 1,
+		.nbiot.gkcoap.logTickSize= 1,
+		.nbiot.gkcoap.logTickStartMask= 0xFFFFFF00,
+		.nbiot.gkcoap.reportStartMask= 0xFFFFFFFFFFFF0000,/*0xYYMMDDhhmmss0000*/
+		.nbiot.gkcoap.reportInterval_s= MINUTE_TO_SECONDS(1),//HOUR_TO_SECONDS(24),
 		.nbiot.gkcoap.reportTriggerType= START_TIME_ReportTrigger,
 		.nbiot.gkcoap.reportTriggerLogCount= 0,
 		.nbiot.gkcoap.rteStartTime= 0,
@@ -728,23 +727,21 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->flash.partition= PARTITION_1_FlashPartition;
 	_cfg->flash.partitionStartAddress= CFG_PARTITION_1_ADDR;
 #endif
-
-	_cfg->log.device.deviceLogEnabled= true;
-	_cfg->log.device.startMarker.date= 0xFF;
-	_cfg->log.device.startMarker.hour= 0xFF;
-	_cfg->log.device.startMarker.minute= 0xFF;//0xFF
-	_cfg->log.device.startMarker.second= 0x00;
-	_cfg->log.device.tickType= MINUTE_TickType;//HOUR_TickType;
-	_cfg->log.device.tickSize= 10;
-
 	_cfg->nbiot.delayBetweenCSQ_s= 2;
 	_cfg->nbiot.maximumCSQRetry= MINUTE_TO_SECONDS(15)/ _cfg->nbiot.delayBetweenCSQ_s;//MINUTE_TO_SECONDS(10)/ _cfg->nbiot.delayBetweenCSQ_s;
 	_cfg->nbiot.restartDelay_ms= MINUTE_TO_MILISECONDS(10);//HOUR_TO_MILISECONDS(12);
 
-	_cfg->nbiot.gkcoap.enabled= true;
-	_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFFFFF0000000;/*0xYYMMDDhhmmss0000*/
-	_cfg->nbiot.gkcoap.reportInterval_s= MINUTE_TO_SECONDS(10);//HOUR_TO_MILISECONDS(1);
-	_cfg->nbiot.gkcoap.packetType= 0x32;
+//	_cfg->log.device.deviceLogEnabled= true;
+//	_cfg->log.device.startMarker.date= 0xFF;
+//	_cfg->log.device.startMarker.hour= 0xFF;
+//	_cfg->log.device.startMarker.minute= 0xFF;//0xFF
+//	_cfg->log.device.startMarker.second= 0x00;
+//	_cfg->log.device.tickType= MINUTE_TickType;//HOUR_TickType;
+//	_cfg->log.device.tickSize= 10;
+//	_cfg->nbiot.gkcoap.enabled= true;
+//	_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFF0000000000;/*0xYYMMDDhhmmss0000*/
+//	_cfg->nbiot.gkcoap.reportInterval_s= MINUTE_TO_SECONDS(10);//HOUR_TO_MILISECONDS(1);
+//	_cfg->nbiot.gkcoap.packetType= 0x32;
 
 //	_cfg->nbiot.lwm2m.enabled= true;
 //	_cfg->nbiot.lwm2m.enableBootstrap= true;

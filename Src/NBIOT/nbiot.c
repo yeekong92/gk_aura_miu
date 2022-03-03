@@ -309,6 +309,95 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
+		case GKCOAP_GET_CONFIG_NbiotTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						_tlv->rv[_tlv->rl++]= pConfig->gkcoap.enabled;
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->gkcoap.localPort);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->gkcoap.server1IP);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->gkcoap.server1Port);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->gkcoap.serverURI);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.retryBackoffMin_s);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.retryBackoffMax_s);
+						_tlv->rv[_tlv->rl++]= pConfig->gkcoap.retryMax;
+						_tlv->rv[_tlv->rl++]= pConfig->gkcoap.packetType;
+						_tlv->rv[_tlv->rl++]= pConfig->gkcoap.logTickType;
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.logTickSize);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.logTickStartMask);
+						_tlv->rl+= UTILI_Array_Copy64(_tlv->rv+ _tlv->rl, pConfig->gkcoap.reportStartMask);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.reportInterval_s);
+						_tlv->rv[_tlv->rl++]= pConfig->gkcoap.reportTriggerType;
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.reportTriggerLogCount);
+						break;
+					case 1:
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.rteStartTime);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.rteNextTime);
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+			}
+			break;
+
+		case GKCOAP_SET_CONFIG_NbiotTLVTag:
+			{
+				uint16_t _index= 1;
+				_tlv->rv[_tlv->rl]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						pConfig->gkcoap.enabled= _tlv->v[_index++];
+						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.localPort), _tlv->v+ _index);
+						_index+= UTILI_Array_CopyString(pConfig->gkcoap.server1IP, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.server1Port), _tlv->v+ _index);
+						_index+= UTILI_Array_CopyString(pConfig->gkcoap.serverURI, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.retryBackoffMin_s), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.retryBackoffMax_s), _tlv->v+ _index);
+						pConfig->gkcoap.retryMax= _tlv->v[_index++];
+						pConfig->gkcoap.packetType= _tlv->v[_index++];
+						pConfig->gkcoap.logTickType= _tlv->v[_index++];
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.logTickSize), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.logTickStartMask), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy64_Ptr(&(pConfig->gkcoap.reportStartMask), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.reportInterval_s), _tlv->v+ _index);
+						pConfig->gkcoap.reportTriggerType= _tlv->v[_index++];
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.reportTriggerLogCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteStartTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteNextTime), _tlv->v+ _index);
+						break;
+					case 1:
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteStartTime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteNextTime), _tlv->v+ _index);
+						break;
+				}
+			}
+			break;
+
+		case GKCOAP_REQUEST_NbiotTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						GKCOAP_Register_Request();
+						break;
+					case 1:
+						GKCOAP_Report_Request();
+						break;
+					case 2:
+						GKCOAP_Fota_Request();
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+			}
+			break;
+
 		default:
 			_tlv->rv[0]= ERROR;
 			break;

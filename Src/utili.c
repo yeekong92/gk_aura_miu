@@ -663,6 +663,17 @@ uint16_t UTILI_Array_CopyString(void *_dest, char *_source)
 	return _len;
 }
 
+uint16_t UTILI_Array_CopyUntil(uint8_t *_dest, uint8_t *_source, uint8_t *_end)
+{
+	uint8_t *_src= _source;
+	while(_src!= _end)
+	{
+		*(_dest++)= *(_src++);
+	}
+
+	return (_end- _source);
+}
+
 uint16_t UTILI_Array_Copy16(uint8_t *_dest, uint16_t _source)
 {
 	return UTILI_Array_Copy(_dest, &_source, 2);
@@ -683,7 +694,7 @@ uint16_t UTILI_Array_Copy32_Ptr(uint8_t *_dest, uint8_t *_source)
 	return UTILI_Array_Copy(_dest, _source, 4);
 }
 
-uint16_t UTILI_Array_Copy64(uint8_t *_dest, uint32_t _source)
+uint16_t UTILI_Array_Copy64(uint8_t *_dest, uint64_t _source)
 {
 	return UTILI_Array_Copy(_dest, &_source, 8);
 }

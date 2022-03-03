@@ -94,9 +94,9 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 
 	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1IP, 16);_payloadLen+= 16;
 	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1Port, 5);_payloadLen+= 5;
-	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server2IP, 16);_payloadLen+= 16;
-	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server2Port, 5);_payloadLen+= 5;
-	_payloadBuf[_payloadLen++]= config.nbiot.gkcoap.activeServer;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1IP, 16);_payloadLen+= 16;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1Port, 5);_payloadLen+= 5;
+	_payloadBuf[_payloadLen++]= 1;//config.nbiot.gkcoap.activeServer;
 
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.apn), 33);_payloadLen+= 33;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.periodicTau), 4);_payloadLen+= 4;
@@ -579,8 +579,8 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 					{
 						memcpy(&config.nbiot.gkcoap.server1IP, &_tlv.value[0], 16);
 						memcpy(&config.nbiot.gkcoap.server1Port, &_tlv.value[16], 5);
-						memcpy(&config.nbiot.gkcoap.server2IP, &_tlv.value[21], 16);
-						memcpy(&config.nbiot.gkcoap.server2Port, &_tlv.value[37], 5);
+						memcpy(&config.nbiot.gkcoap.server1IP, &_tlv.value[21], 16);
+						memcpy(&config.nbiot.gkcoap.server1Port, &_tlv.value[37], 5);
 
 						GKCOAP_Register_Request();
 					}
@@ -590,11 +590,11 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 					{
 						if(1== _tlv.value[0])
 						{
-							config.nbiot.gkcoap.activeServer= 1;
+							//config.nbiot.gkcoap.activeServer= 1;
 						}
 						else if(2== _tlv.value[0])
 						{
-							config.nbiot.gkcoap.activeServer= 2;
+							//config.nbiot.gkcoap.activeServer= 2;
 						}
 
 						GKCOAP_Register_Request();

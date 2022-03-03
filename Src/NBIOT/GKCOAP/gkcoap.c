@@ -28,6 +28,8 @@ __IO static GKCOAP_COAP_Request_t eRequest;
 
 static bool bCoapCreateDone= false;
 static uint8_t ucCoapCreateRetry= 0;
+static char *cPskId= "";
+static char *cPsk= "";
 
 typedef struct
 {
@@ -108,11 +110,11 @@ GKCOAP_Rte_t eGKCoap= {
 		.fota.retryCount= 0,
 };
 
-static void GKCOAP_SetTimeout(uint32_t _miliseconds)
+static void GKCOAP_SetTimeout_s(uint32_t _seconds)
 {
-	if(0!= _miliseconds)
+	if(0!= _seconds)
 	{
-		SYS_Sleep(NBIOT_GKCOAP_TaskId, _miliseconds);
+		SYS_Sleep(NBIOT_GKCOAP_TaskId, _seconds);
 	}
 }
 
@@ -235,7 +237,7 @@ void GKCOAP_Register_App(void)
 			{
 				eGKCoap.reg.retryCount++;
 				DBG_Print("GKCOAP Register Backoff(%d/ %d).\r\n", eGKCoap.reg.retryCount, pConfig->retryMax);
-				GKCOAP_SetTimeout(UTILI_GetRandom(pConfig->retryBackoffMinMs, pConfig->retryBackoffMaxMs));
+				GKCOAP_SetTimeout_s(UTILI_GetRandom(pConfig->retryBackoffMin_s, pConfig->retryBackoffMax_s));
 				eGKCoap.reg.state= GKCOAP_REG_STATE_BACKOFF;
 			}
 			else
@@ -378,7 +380,7 @@ void GKCOAP_Report_App(void)
 			{
 				eGKCoap.report.retryCount++;
 				DBG_Print("GKCOAP Reporting Backoff(%d/ %d).\r\n", eGKCoap.report.retryCount, pConfig->retryMax);
-				GKCOAP_SetTimeout(UTILI_GetRandom(pConfig->retryBackoffMinMs, pConfig->retryBackoffMaxMs));
+				GKCOAP_SetTimeout_s(UTILI_GetRandom(pConfig->retryBackoffMin_s, pConfig->retryBackoffMax_s));
 				eGKCoap.report.state= GKCOAP_REPORT_STATE_BACKOFF;
 			}
 			else
@@ -738,13 +740,18 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
 	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
-	if(0== pConfig->rteStartTime)
+	//if(0== pConfig->rteStartTime)
 	{
 		pConfig->rteStartTime= pConfig->rteNextTime= UTILI_Mask_GetMatchedTimeFromNow(pConfig->reportStartMask);
 	}
 	GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
 
-	DEVICELOG_StartLog(NOTSTARTED_StartType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
+	RTC_AlarmStartMarker_t _marker;
+	_marker.date=  pConfig->logTickStartMask>> 24;
+	_marker.hour=  pConfig->logTickStartMask>> 16;
+	_marker.minute=  pConfig->logTickStartMask>> 8;
+	_marker.second=  pConfig->logTickStartMask>> 0;
+	DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->logTickType, pConfig->logTickSize, _marker);
 }
 
 void GKCOAP_Task(void)
@@ -809,9 +816,9 @@ void GKCOAP_Task(void)
 	{
 		eBc66Trx.coapType= BC66LINK_COAP_CREATE;
 		eBc66Trx.coap.Create.port= pConfig->localPort;
-		eBc66Trx.coap.Create.mode= pConfig->mode;
-		eBc66Trx.coap.Create.pskId= pConfig->pskId;
-		eBc66Trx.coap.Create.psk= pConfig->psk;
+		eBc66Trx.coap.Create.mode= BC66LINK_COAP_ENCRYPTION_NONE;//pConfig->mode;
+		eBc66Trx.coap.Create.pskId= cPskId;//pConfig->pskId;
+		eBc66Trx.coap.Create.psk= cPsk;//pConfig->psk;
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}

@@ -32,6 +32,8 @@ uint8_t ucConfigOptionStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucSendStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucResponseStatus;/*0= success, 1= failed, 0xFF= pending*/
 time_t tTimestamp;
+static char *cPskId= "";
+static char *cPsk= "";
 
 void SWMGT_Link_HardReset(void)
 {
@@ -227,9 +229,9 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					{
 						eBc66Trx.coapType= BC66LINK_COAP_CREATE;
 						eBc66Trx.coap.Create.port= config.nbiot.gkcoap.localPort;
-						eBc66Trx.coap.Create.mode= config.nbiot.gkcoap.mode;
-						eBc66Trx.coap.Create.pskId= config.nbiot.gkcoap.pskId;
-						eBc66Trx.coap.Create.psk= config.nbiot.gkcoap.psk;
+						eBc66Trx.coap.Create.mode= BC66LINK_COAP_ENCRYPTION_NONE;//config.nbiot.gkcoap.mode;
+						eBc66Trx.coap.Create.pskId= cPskId;//config.nbiot.gkcoap.pskId;
+						eBc66Trx.coap.Create.psk= cPsk;//config.nbiot.gkcoap.psk;
 
 						if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
 						{

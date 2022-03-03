@@ -102,19 +102,17 @@ typedef struct
 {
 	bool enabled;
 	uint16_t localPort;
-	uint8_t activeServer;/*1 for server1, 2 for server2*/
 	char server1IP[150];/*max 150 bytes*/
 	uint16_t server1Port;
-	char server2IP[150];/*max 150 bytes*/
-	uint16_t server2Port;
 	char serverURI[35+ 1];
-	BC66LINK_COAP_Encryption_Mode_t mode;
-	uint8_t pskId[150];/*max 150 bytes*/
-	uint8_t psk[256];/*max 256 bytes, must be even and hex string*/
-	uint32_t retryBackoffMinMs;
-	uint32_t retryBackoffMaxMs;
+	//BC66LINK_COAP_Encryption_Mode_t mode;
+	uint32_t retryBackoffMin_s;
+	uint32_t retryBackoffMax_s;
 	uint8_t retryMax;
 	uint8_t packetType;
+	uint8_t logTickType;
+	uint32_t logTickSize;
+	uint32_t logTickStartMask;
 	uint64_t reportStartMask;
 	uint32_t reportInterval_s;
 	GKCOAP_ReportTrigger_t reportTriggerType;
