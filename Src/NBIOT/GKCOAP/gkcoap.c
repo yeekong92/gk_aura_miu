@@ -751,6 +751,7 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	_marker.hour=  pConfig->logTickStartMask>> 16;
 	_marker.minute=  pConfig->logTickStartMask>> 8;
 	_marker.second=  pConfig->logTickStartMask>> 0;
+	DEVICELOG_EnablePeriodicLog(true);
 	DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->logTickType, pConfig->logTickSize, _marker);
 }
 

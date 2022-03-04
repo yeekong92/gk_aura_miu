@@ -70,7 +70,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, &config.system.longitude, 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, &config.system.latitude, 4);_payloadLen+= 4;
 
-	_payloadBuf[_payloadLen++]= config.system.meterModel= UTILI_GetMeterModel(config.system.transmissionType, config.pulser.weight_liter, config.pulser.mode, config.system.serialNo[5]);
+	_payloadBuf[_payloadLen++]= config.system.meterModel;//= UTILI_GetMeterModel(config.system.transmissionType, config.pulser.weight_liter, config.pulser.mode, config.system.serialNo[5]);
 
 	_uint32= 0;
 	memcpy(_payloadBuf+ _payloadLen, &_uint32, 4);_payloadLen+= 4;
