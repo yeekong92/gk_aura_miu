@@ -12,26 +12,26 @@ const char *const *const PRACT_TEXT[]=
 {
     (const char*[]) {
     	"Get Reading\0",
-    	"This activity returns the following:\r\n"
-		"1) Meter reading(float, liter)\r\n"
-		"2) Temperature(integer, Celsius)\r\n"
-		"3) Alarm status(integer, bitmap)\r\n"
-    	".\0",
+    	"This activity returns the following: "
+		"1) Meter reading(float, liter). "
+		"2) Temperature(integer, Celsius). "
+		"3) Alarm status(integer, bitmap). "
+    	"\0",
     },
     (const char*[]) {
     	"Get Status\0",
-    	"This activity returns device's status log.\r\n"
-		"Data Type: Opaque\r\n"
-		"Data: Refer manufacturer\r\n"
-		"Settings: N/A\r\n"
+    	"This activity returns device's status log. "
+		"Data Type: Opaque. "
+		"Data: Refer manufacturer. "
+		"Settings: N/A. "
     	"\0",
     },
     (const char*[]) {
     	"Query\0",
-    	"This activity send query to device(via settings resource)."
-		"Data Type: Opaque\r\n"
-		"Data: Refer manufacturer\r\n"
-		"Settings: Refer manufacturer"
+    	"This activity send query to device(via settings resource). "
+		"Data Type: Opaque. "
+		"Data: Refer manufacturer. "
+		"Settings: Refer manufacturer. "
     	"\0",
     },
 };

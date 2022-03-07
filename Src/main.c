@@ -41,8 +41,8 @@ int main(void)
 
  	/*for debug*/
 	config.system.rteDisableSleep= false;
-	//config.system.rteDisableSleep= true;
-	//IOCTRL_MainPower_Enable(true);
+	config.system.rteDisableSleep= true;
+	IOCTRL_MainPower_Enable(true);
  	/*end for debug*/
 
 	SYS_Init();
