@@ -93,7 +93,7 @@ uint16_t UTILI_Array_Copy32(uint8_t *_dest, uint32_t _source);
 uint16_t UTILI_Array_Copy32_Ptr(uint8_t *_dest, uint8_t *_source);
 uint16_t UTILI_Array_Copy64(uint8_t *_dest, uint64_t _source);
 uint16_t UTILI_Array_Copy64_Ptr(uint8_t *_dest, uint8_t *_source);
-#define UTILI_WaitUntil(_bool, _func, _timeout_ms) {uint32_t _ts0= SYS_GetTick_ms(); while(_bool!= _func){if((SYS_GetTick_ms()- _ts0)> _timeout_ms){break;}}}
+#define UTILI_WaitUntil(_compare1, _compare2, _function, _timeout_ms) {uint32_t _ts0= SYS_GetTick_ms(); while(_compare1!= _compare2){void (*_fptr)(void)= _function; if(NULL!=_fptr)_fptr(); if((SYS_GetTick_ms()- _ts0)> _timeout_ms){break;}}}
 uint64_t UTILI_Mask_Decode(char *_stringMask);
 uint64_t UTILI_Mask_Convert(time_t _time);
 time_t UTILI_Mask_GetMatchedTime(time_t _currTime, uint64_t _currMask, uint64_t _mask);

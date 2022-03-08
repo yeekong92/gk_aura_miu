@@ -68,6 +68,10 @@ MSG_t MSG_Msg_Peek(void)
 
 SYS_TaskId_t MSG_Msg_TaskId_Peek(void)
 {
+	if(0== MSG_Msg_Depth())
+	{
+		return NO_TASK_TaskId;
+	}
 	return eMsgQueue[ubMsgArrayTail].taskId;
 }
 

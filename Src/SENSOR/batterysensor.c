@@ -219,7 +219,7 @@ void BATTSENSOR_Init(void)
 	MAX17260_Init();
 	if(true== BATTSENSOR_IsPOR())
 	{
-		UTILI_WaitUntil(false, BATTSENSOR_IsDataNotReady(), 1000);
+		UTILI_WaitUntil(false, BATTSENSOR_IsDataNotReady(), NULL, 1000);
 		//BATTSENSOR_SetCoulombCounter();
 		BATTSENSOR_LWInit();
 		BATTSENSOR_ClearPOR();

@@ -1977,7 +1977,17 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 		case 0:
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
-		case 1:
+		case 1:/*delete first cos we always change object definition*/
+			sprintf((char *)pucTxBuffer, "AT"
+					"+QLWDELOBJ=%d"/*objectId*/
+					"\r\n",
+					_trx->lwm2m.AddObject.objectId
+					);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+			break;
+
+		case 2:
 			sprintf((char *)pucTxBuffer, "AT"
 					"+QLWADDOBJ=%d,"/*objectId*/
 					"%d,"			/*instanceId*/
@@ -1995,16 +2005,16 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
 
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
+			_trx->state= 3;
 		break;
 
-		case 2:
+		case 3:
 			sBC66Link.urc.QLWADDOBJCount= 0;
 			BC66PHY_TxRxJob("AT+QLWADDOBJ?\r\n", 1, rx_OK, 5, 2);
-			_trx->state= 3;
+			_trx->state= 4;
 			break;
 
-		case 3:
+		case 4:
 			for(int i= 0; i< sBC66Link.urc.QLWADDOBJCount; i++)
 			{
 				if(_trx->lwm2m.AddObject.objectId== sBC66Link.urc.QLWADDOBJ[i])/*successfully added*/
@@ -2014,7 +2024,7 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 					_trx->rxReceived= true;
 					_trx->transactionInProgress= false;
 					_trx->transactionCompleted= true;
-					_trx->state= 4;
+					_trx->state= 5;
 					break;
 				}
 			}
@@ -2027,11 +2037,11 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 4;
+				_trx->state= 5;
 			}
 			break;
 
-		case 4:
+		case 5:
 			break;
 
 	}

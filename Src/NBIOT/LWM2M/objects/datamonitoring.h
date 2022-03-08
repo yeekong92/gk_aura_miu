@@ -23,10 +23,10 @@
 
 typedef enum
 {
-	BATTERY_CAPACITY_DtmonInstance= 0,
-	TAMPER_DtmonInstance,
-	LOW_FLOW_DtmonInstance,
+	TAMPER_DtmonInstance= 0,
+	HIGH_FLOW_DtmonInstance,
 	REVERSE_FLOW_DtmonInstance,
+	AVE_CURRENT_DtmonInstance,
 	MAX_DtmonInstance,
 }DTMON_DtmonInstance_t;
 

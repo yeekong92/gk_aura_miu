@@ -45,14 +45,14 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 		case TAMPER_DtmonInstance:
 			_data= SENSOR_GetValue(TAMPERINCOUNT_Sensor);
 			break;
-		case BATTERY_CAPACITY_DtmonInstance:
-			_data= SENSOR_GetValue(VCELL_Sensor);
-			break;
-		case LOW_FLOW_DtmonInstance:
-			_data= SENSOR_GetValue(PIPE_SLOWFLOWRATE_Sensor);
+		case HIGH_FLOW_DtmonInstance:
+			_data= SENSOR_GetValue(PIPE_FLOWRATE_Sensor);
 			break;
 		case REVERSE_FLOW_DtmonInstance:
 			_data= SENSOR_GetValue(PIPE_BACKFLOW_Sensor);
+			break;
+		case AVE_CURRENT_DtmonInstance:
+			_data= SENSOR_GetValue(AVECURRENT_Sensor);
 			break;
 		default:
 			break;
