@@ -162,7 +162,7 @@ void SysTick_Handler(void)/*This function handles System tick timer.*/
 {
 	/*
 	 * IMPORTANT !!
-	 * don't simply this handler.
+	 * don't simply change this handler.
 	 * to use, IT_FailureHandler_ASM we CANNOT have other function call
 	 * inside this handler (or use inline function)!!
 	 *

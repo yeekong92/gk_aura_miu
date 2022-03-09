@@ -53,20 +53,9 @@ uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_recor
 				_msg.bufferLen= pLwObj->resource[SETTINGS_PractResource].valueLen;
 				_msg.sendResponse= true;
 				_msg.responseTaskId= NBIOT_LWM2M_TaskId;
-				MSG_Msg_Enqueue(_msg);
-				UTILI_WaitUntil(NBIOT_LWM2M_TaskId, MSG_Msg_TaskId_Peek(), MSG_Task, SECONDS_TO_MILISECONDS(15));
-				if(NFC_TaskId== MSG_Msg_TaskId_Peek())
-				{
-					MSG_t _msg= MSG_Msg_Dequeue();
-					_pRecord->datalen= (_msg.bufferLen<= PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN)?_msg.bufferLen: PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN;
-					memcpy(_pRecord->data, _msg.buffer, _pRecord->datalen);
-				}
-				else
-				{
-					/*error*/
-					_pRecord->datalen= 1;
-					(_pRecord->data)[0]= 0xFF;
-				}
+				MSG_SyncTask(&_msg);
+				_pRecord->datalen= (_msg.bufferLen<= PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN)?_msg.bufferLen: PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN;
+				memcpy(_pRecord->data, _msg.buffer, _pRecord->datalen);
 				_recordLen= sizeof(PRACT_QueryRecord_t);
 			}
 			break;

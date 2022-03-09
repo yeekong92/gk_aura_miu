@@ -164,7 +164,7 @@ ErrorStatus 		MSG_Msg_Enqueue(MSG_t _msg);
 MSG_t 		MSG_Msg_Dequeue(void);
 MSG_t 		MSG_Msg_Peek(void);
 SYS_TaskId_t 	MSG_Msg_TaskId_Peek(void);
-
+void MSG_SyncTask(MSG_t *_msg);
 void MSG_Init(void);
 void MSG_Task(void);
 uint8_t MSG_TaskState(void);

@@ -68,29 +68,14 @@ MSG_t MSG_Msg_Peek(void)
 
 SYS_TaskId_t MSG_Msg_TaskId_Peek(void)
 {
-	if(0== MSG_Msg_Depth())
-	{
-		return NO_TASK_TaskId;
-	}
 	return eMsgQueue[ubMsgArrayTail].taskId;
 }
 
-void MSG_Init(void)
+void MSG_SyncTask(MSG_t *_msg)
 {
 
-}
-
-void MSG_Task(void)
-{
-	if(false== ((0!= MSG_Msg_Depth())&& (MSG_TaskId== MSG_Msg_TaskId_Peek())))
-	{
-		return;
-	}
-
-	eCurrMsg= MSG_Msg_Dequeue();
-
-	uint8_t *_pBuf= eCurrMsg.buffer;
-	uint8_t *_pBufMax= eCurrMsg.buffer+ eCurrMsg.bufferLen;
+	uint8_t *_pBuf= _msg->buffer;
+	uint8_t *_pBufMax= _msg->buffer+ _msg->bufferLen;
 	uint8_t _pResp[MSG_CFG_MAX_BUFFER_SIZE+ 50];/*add a bit buffer to avoid mem overflow*/
 	uint16_t _respLen= 0;
 
@@ -155,13 +140,29 @@ void MSG_Task(void)
 		}
 	}
 
-	if(true== eCurrMsg.sendResponse)
+	if(true== _msg->sendResponse)
 	{
-		memcpy(eCurrMsg.buffer, _pResp, _respLen);
-		eCurrMsg.bufferLen= _respLen;
-		eCurrMsg.taskId= eCurrMsg.responseTaskId;
-		MSG_Msg_Enqueue(eCurrMsg);
+		memcpy(_msg->buffer, _pResp, _respLen);
+		_msg->bufferLen= _respLen;
+		_msg->taskId= _msg->responseTaskId;
 	}
+}
+
+void MSG_Init(void)
+{
+
+}
+
+void MSG_Task(void)
+{
+	if(false== ((0!= MSG_Msg_Depth())&& (MSG_TaskId== MSG_Msg_TaskId_Peek())))
+	{
+		return;
+	}
+
+	eCurrMsg= MSG_Msg_Dequeue();
+	MSG_SyncTask(&eCurrMsg);
+	MSG_Msg_Enqueue(eCurrMsg);
 }
 
 uint8_t MSG_TaskState(void)

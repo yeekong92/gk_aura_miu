@@ -38,6 +38,7 @@ typedef enum
 	DIAG_TaskId,
 	ALARM_TaskId,
 	FAILSAFE_TaskId,
+	LOGGER_TaskId,
 	MAX_TaskId
 }SYS_TaskId_t;
 
@@ -46,11 +47,11 @@ typedef enum
 	FS_RST_PC_BKPReg= LL_RTC_BKP_DR0,/*failsafe reset program counter*/
 	FS_RST_FLAGS_BKPReg= LL_RTC_BKP_DR1,/*failsafe reset flags(type(s))*/
 	FS_RST_TIMESTAMP_BKPReg= LL_RTC_BKP_DR2,/*failsafe reset timestamp*/
-	RTC_SYNC_BKPReg= LL_RTC_BKP_DR3, /*RTC sync word*/
-	PULSER_VALUE_BKPReg= LL_RTC_BKP_DR4,/*current pulser value*/
-	PULSER_ERRPATT_CNT_BKPReg= LL_RTC_BKP_DR5,/*pulser error pattern count (for tracsens)*/
-	PULSER_CNTR_DIR_BKPReg= LL_RTC_BKP_DR6,/*pulser counter direction(for tracsens)*/
-//	_BKPReg= LL_RTC_BKP_DR7,
+	FS_TASK_SLEEP_STATUS_BKPReg= LL_RTC_BKP_DR3,/*SYS sleep status, can check which task isnt sleeping.*/
+	RTC_SYNC_BKPReg= LL_RTC_BKP_DR4, /*RTC sync word*/
+	PULSER_VALUE_BKPReg= LL_RTC_BKP_DR5,/*current pulser value*/
+	PULSER_ERRPATT_CNT_BKPReg= LL_RTC_BKP_DR6,/*pulser error pattern count (for tracsens)*/
+	PULSER_CNTR_DIR_BKPReg= LL_RTC_BKP_DR7,/*pulser counter direction(for tracsens)*/
 //	_BKPReg= LL_RTC_BKP_DR8,
 //	_BKPReg= LL_RTC_BKP_DR9,
 //	_BKPReg= LL_RTC_BKP_DR10,
@@ -204,6 +205,7 @@ void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 void SYS_PreInit(void);
 void SYS_TLVRequest(TLV_t *_tlv);
 void SYS_Save(void);
+uint32_t SYS_GetTaskSleepStatus(void);
 void SYS_Init(void);
 void SYS_Task(void);
 

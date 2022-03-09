@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?><!--Copyright 2021 George Kent (Malaysia) Berhad. 
+<?xml version="1.0" encoding="utf-8"?>
+<!--Copyright 2021 George Kent (Malaysia) Berhad. 
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions
@@ -32,7 +33,7 @@ POSSIBILITY OF SUCH DAMAGE.
 		<Name>Data Monitoring</Name>
 		<Description1><![CDATA[Generic interface to set up data monitoring like sensor/log data and mechanism to receive alerts.]]></Description1>
 		<ObjectID>10377</ObjectID>
-		<ObjectURN>urn:oma:lwm2m:x:10377:1.0</ObjectURN>
+		<ObjectURN>urn:oma:lwm2m:x:10377</ObjectURN>
 		<LWM2MVersion>1.0</LWM2MVersion>
 		<ObjectVersion>1.0</ObjectVersion>
 		<MultipleInstances>Multiple</MultipleInstances>
@@ -231,12 +232,12 @@ POSSIBILITY OF SUCH DAMAGE.
 				2. array(Result Index 2, Result Timestamp 2, Result Value 2)
 				...
 				n. array(Result Index n, Result Timestamp n, Result Value n)				
-				Result Timestamp is a 32-bit integer representing the number of seconds since Jan 1st, 1970 in the UTC time zone. Result value is an integer containing bit flags described as per following:
+				Result value is an integer containing bit flags described as per following:
 				bit 0 = 0(Comparison A statement is false), 1(Comparison A statement is true)
 				bit 1 = 0(Comparison B statement is false), 1(Comparison B statement is true)
 				bit 2 = 0(Comparison C statement is false), 1(Comparison C statement is true)
 				other bits = unused
-				New result will be added when there is a change of current result value.
+				New result will be added when there is a change of current Result Value. Result Timestamp is a 32-bit integer representing the number of seconds since Jan 1st, 1970 in the UTC time zone, sampled when the change occurs. Result Index is the running number of the recorded changes. 
 				Number of available results is up to device's implementation and maximum result that can be accumulated should be stated in Monitoring Description resource.]]>
 				</Description>
 			</Item>

@@ -206,6 +206,9 @@ const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
 		case FAILSAFE_TaskId:
 			return "Failsafe";
 			break;
+		case LOGGER_TaskId:
+			return "Logger";
+			break;
 		case MAX_TaskId:
 			 return "MAX";
 			 break;
@@ -280,6 +283,8 @@ void SYS_PreInit(void)
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
 	//__DIAG__(DCODE_PREINIT_DONE);
+
+	config.system.rteDisableSleep= false;
 }
 
 ErrorStatus SYS_Request(SYS_SysRequest_t _request)
@@ -709,6 +714,26 @@ void SYS_Save(void)
 {
 	FAILSAFE_Save();
 	PULSER_Save();
+}
+
+uint32_t SYS_GetTaskSleepStatus(void)
+{
+	uint32_t _status= 0;
+
+	_status|= ((SLEEP_TaskState== PULSER_TaskState())? 0: 1)<< PULSER_TaskId;
+	_status|= ((SLEEP_TaskState== NBIOT_TaskState())? 0: 1)<< NBIOT_TaskId;
+	_status|= ((SLEEP_TaskState== LWM2M_TaskState())? 0: 1)<< NBIOT_LWM2M_TaskId;
+	_status|= ((SLEEP_TaskState== GKCOAP_TaskState())? 0: 1)<< NBIOT_GKCOAP_TaskId;
+	_status|= ((SLEEP_TaskState== SENSOR_TaskState())? 0: 1)<< SENSOR_TaskId;
+	_status|= ((SLEEP_TaskState== ALARM_TaskState())? 0: 1)<< ALARM_TaskId;
+	_status|= ((SLEEP_TaskState== LOGGER_TaskState())? 0: 1)<< LOGGER_TaskId;
+	_status|= ((SLEEP_TaskState== NFCTAG_TaskState())? 0: 1)<< NFC_TaskId;
+	_status|= ((SLEEP_TaskState== MSG_TaskState())? 0: 1)<< MSG_TaskId;
+	_status|= ((SLEEP_TaskState== DIAG_TaskState())? 0: 1)<< DIAG_TaskId;
+	_status|= ((SLEEP_TaskState== FAILSAFE_TaskState())? 0: 1)<< FAILSAFE_TaskId;
+	_status|= ((SLEEP_TaskState== DBG_TaskState())? 0: 1)<< DBG_TaskId;
+
+	return _status;
 }
 
 void SYS_Init(void)

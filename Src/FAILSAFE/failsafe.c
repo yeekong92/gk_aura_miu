@@ -210,6 +210,7 @@ void FAILSAFE_Reset_Log(void)
 	uint32_t _PC= LL_RTC_BAK_GetRegister(RTC, FS_RST_PC_BKPReg);
 	uint32_t _flags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
 	uint32_t _timestamp= LL_RTC_BAK_GetRegister(RTC, FS_RST_TIMESTAMP_BKPReg);
+	uint32_t _taskSleepStatus= LL_RTC_BAK_GetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg);
 
 	for(int i= 0; i< 32; i++)
 	{
@@ -237,7 +238,17 @@ void FAILSAFE_Reset_Log(void)
 	if(0!= (SVC_HANDLER_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SVC_HANDLER\r\n");}
 	if(0!= (DEBUG_MON_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: DEBUG_MON\r\n");}
 	if(0!= (PENDSV_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
-	if(0!= (SWDG_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");}
+	if(0!= (SWDG_Reset& _flags))
+	{
+		DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");
+		for(int _i= 0; _i< (sizeof(uint32_t)* 8); _i++)
+		{
+			if(0!= (_taskSleepStatus& (1UL<< _i)))
+			{
+				DBG_Print("Task %s didn't sleep.\r\n", SYS_GetTaskIdName(_i));
+			}
+		}
+	}
 	if(0!= (USER_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
 	if(0!= (SHUTDOWN_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");}
 	if(0!= (FWU_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
@@ -249,6 +260,7 @@ void FAILSAFE_Reset_Log(void)
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, 0);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, 0);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, 0);
+	LL_RTC_BAK_SetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg, 0);
 }
 
 void FAILSAFE_TLVRequest(TLV_t *_tlv)
@@ -270,6 +282,7 @@ void FAILSAFE_Save(void)
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, pConfig->rtePC);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, pConfig->rteResetFlags);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
+	LL_RTC_BAK_SetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg, SYS_GetTaskSleepStatus());
 }
 
 void FAILSAFE_Init(FAILSAFE_t *_config)

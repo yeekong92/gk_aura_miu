@@ -1978,14 +1978,15 @@ void BC66LINK_LWM2M_AddObject(void *_param)
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:/*delete first cos we always change object definition*/
-			sprintf((char *)pucTxBuffer, "AT"
-					"+QLWDELOBJ=%d"/*objectId*/
-					"\r\n",
-					_trx->lwm2m.AddObject.objectId
-					);
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
-			break;
+			/*commented cos cannot delete specific instance, stoopid*/
+//			sprintf((char *)pucTxBuffer, "AT"
+//					"+QLWDELOBJ=%d"/*objectId*/
+//					"\r\n",
+//					_trx->lwm2m.AddObject.objectId
+//					);
+//			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+//			_trx->state= 2;
+//			break;
 
 		case 2:
 			sprintf((char *)pucTxBuffer, "AT"

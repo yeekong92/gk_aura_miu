@@ -31,10 +31,10 @@ POSSIBILITY OF SUCH DAMAGE.
 	<Object ObjectType="MODefinition">
 		<Name>Periodic Activity</Name>
 		<Description1>
-		<![CDATA[Generic interface to set up periodic activity like hourly sensor reading/ load activation and mechanism to retrieve the periodic data.]]>
+		<![CDATA[Generic interface to set up periodic activity like hourly sensor reading/load activation and mechanism to retrieve the periodic data.]]>
 		</Description1>
 		<ObjectID>10376</ObjectID>
-		<ObjectURN>urn:oma:lwm2m:x:10376:1.0</ObjectURN>
+		<ObjectURN>urn:oma:lwm2m:x:10376</ObjectURN>
 		<LWM2MVersion>1.0</LWM2MVersion>
 		<ObjectVersion>1.0</ObjectVersion>
 		<MultipleInstances>Multiple</MultipleInstances>
@@ -179,7 +179,7 @@ POSSIBILITY OF SUCH DAMAGE.
 				<Type>String</Type>
 				<RangeEnumeration></RangeEnumeration>
 				<Units></Units>
-				<Description><![CDATA[This resource represents the start time to automatically deliver Record resource, in similar fashion of a confirmed resource observation. As per Start Mask, Dispatch Start Mask must adhere to following string format:
+				<Description><![CDATA[This resource represents the start time to deliver Record resource. If Record resource is currently being observed, this resource enables accumulation of the Record changes before being dispatch (rather than delivering Record immediatly as it changes). As per Start Mask, Dispatch Start Mask must adhere to following string format:
 				"YYMMDDHHmmss"
 				If this resource is used together with Dispatch Interval resource, it is possible to automatically deliver Record resource at specific time. I.e.  dispatch accumulated record every 6 hours, at minute 5 (00:05, 06:05, 12:05, 18:05).]]>
 				</Description>
