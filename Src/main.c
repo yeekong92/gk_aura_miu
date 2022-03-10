@@ -40,6 +40,7 @@ int main(void)
 	PULSER_Init(&(config.pulser));
 
  	/*for debug*/
+	config.system.rteDisableSleep= false;
 	//config.system.rteDisableSleep= true;
 	IOCTRL_MainPower_Enable(true);
  	/*end for debug*/

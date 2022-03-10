@@ -87,6 +87,7 @@ void DEVICELOG_AppWrite_Callback(void)
 	{
 		pRte->logCount+= 1;
 		pRte->periodicLogCount+= 1;
+		DIAG_Code(METER_LOG_MeterLogDCode, pRte->periodicLogCount);
 	}
 	else if(TamperLog_TrxType== sTrx.type)
 	{

@@ -146,7 +146,7 @@ static uint32_t NBIOT_PACKET_PopulateRadioParam(uint8_t _packetVersion, uint8_t 
 	_buffer[11]= sBC66Link.status.cereg.activeTime_raw;
 	_buffer[12]= sBC66Link.status.cereg.periodicTau_raw;
 
-	uint16_t _uint16= 0;
+	uint16_t _uint16= sBC66Link.urc.QENG.rsrp* 10;
 	memcpy(_buffer+ 13, (uint8_t*)&(_uint16/*nbiot.status.radio.signalPower*/), 2);
 	memcpy(_buffer+ 15, (uint8_t*)&(_uint16/*nbiot.status.radio.totalPower*/), 2);
 	memcpy(_buffer+ 17, (uint8_t*)&(sBC66Link.urc.QENG.txPwr), 2);

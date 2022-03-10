@@ -283,8 +283,6 @@ void SYS_PreInit(void)
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
 	//__DIAG__(DCODE_PREINIT_DONE);
-
-	config.system.rteDisableSleep= false;
 }
 
 ErrorStatus SYS_Request(SYS_SysRequest_t _request)
@@ -785,6 +783,8 @@ void SYS_Task(void)
 		{
 			SYSSLEEP_EnterSleep();
 		}
+		/*sync immediately after waking up seems to failed, thus we sync twice(sue me!)*/
+		SYSCLK_SyncTick();
 		SYSCLK_SyncTick();
 
 		_timestamp2= SYS_GetTick_ms();

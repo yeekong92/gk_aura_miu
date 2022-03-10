@@ -162,7 +162,7 @@ void SYSCLK_InitSystemClock(uint32_t _frequency)
 
 void HAL_IncTick(void) /*overwrite __weak funct*/
 {
-	/*config.system.*/SYSCLK_rteSysTick++;
+	/*config.system.*/++SYSCLK_rteSysTick;
 }
 
 uint32_t HAL_GetTick(void) /*overwrite __weak funct*/

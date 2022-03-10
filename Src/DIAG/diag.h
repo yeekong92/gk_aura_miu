@@ -32,6 +32,7 @@ typedef enum
 	START_PulserDCode= (0b00111111& PULSER_TaskId)<< 8,
 	START_ExtiDCode= (0b00111111& EXTI_TaskId)<< 8,
 	START_MeterLogDCode= (0b00111111& METER_Log_TaskId)<< 8,
+	/*[Description("Meter Log")]*/METER_LOG_MeterLogDCode,
 	START_NbiotDCode= (0b00111111& NBIOT_TaskId)<< 8,
 	/*[Description("Modem Started")]*/MODEM_RESET_NbiotDCode,
 	/*[Description("CME ERROR")]*/CME_ERROR_NbiotDCode,
