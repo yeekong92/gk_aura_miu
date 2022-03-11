@@ -26,7 +26,7 @@ Config_t config= {
 		.flash.failsafeWordA= FAILSAVE_CFG_WORD_A,
 
 		.system.checksum= 0x09abcdef,
-		.system.mcuFrequency= 16000000, /*4000000 16000000 48000000 80000000*/
+		.system.mcuFrequency= 24000000, /*4000000 16000000 24000000 48000000 80000000*/
 		.system.transmissionType= NBIOT_Transmission,
 		.system.hours= 0x00,
 		.system.minutes= 0x00,

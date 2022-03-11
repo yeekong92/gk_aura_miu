@@ -51,6 +51,7 @@ extern "C" {
 #include "stm32l4xx_ll_crc.h"
 #include "stm32l4xx_ll_wwdg.h"
 #include "stm32l4xx_ll_iwdg.h"
+#include "stm32l4xx_ll_comp.h"
 
 #include <string.h>
 #include <stdint.h>
@@ -237,6 +238,16 @@ void Error_Handler(void);
 #define FUEL_GAUGE_ALRT_SYSCFG_EXTI_Line	LL_SYSCFG_EXTI_LINE15
 #define FUEL_GAUGE_ALRT_EXTI_Line 			LL_EXTI_LINE_15
 #define FUEL_GAUGE_ALRT_EXTI_IRQn 			EXTI15_10_IRQn
+#define LPTIM1_IN1_Pin 				GPIO_PIN_5
+#define LPTIM1_IN1_GPIO_Port 		GPIOB
+#define LPTIM1_IN2_Pin 				GPIO_PIN_7
+#define LPTIM1_IN2_GPIO_Port 		GPIOB
+#define COMP2_INP_CH1_Pin 			GPIO_PIN_3
+#define COMP2_INP_CH1_GPIO_Port 	GPIOA
+#define COMP2_INP_CH2_Pin 			GPIO_PIN_4
+#define COMP2_INP_CH2_GPIO_Port 	GPIOB
+#define COMP2_INP_CH3_Pin 			GPIO_PIN_6
+#define COMP2_INP_CH3_GPIO_Port 	GPIOB
 
 typedef struct
 {

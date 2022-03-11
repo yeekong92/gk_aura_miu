@@ -10,8 +10,10 @@
 
 #include "main.h"
 
-#define LCSENS_CFG_SENSOR_COUNT 	3
-#define LCSENS_CFG_MAX_DAC_STEP		12
+#define LCSENS_CFG_SENSOR_COUNT 				3
+#define LCSENS_CFG_MAX_DAC_STEP					12
+#define LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE		0xFFFF
+#define LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE		0xFFFF
 
 typedef struct
 {
@@ -28,6 +30,7 @@ typedef struct
 	int32_t count;/*lptim value*/
 	uint8_t  currBitmap;
 	uint8_t  prevBitmap;
+	uint8_t	 transitionTable[8];
 	uint8_t  initialTransitionVal;
 	uint8_t  currTransitionVal;
 	uint8_t  prevTransitionVal;

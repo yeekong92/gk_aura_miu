@@ -234,7 +234,6 @@ void DMA1_Channel3_IRQHandler(void)/*This function handles DMA1 interrupt reques
 {
 }
 
-
 void LPTIM1_CompareCallback(void);
 void LPTIM1_AutoReloadMatchCallback(void);
 void LPTIM1_CounterChangedToUpCallback(void);
@@ -270,21 +269,13 @@ void LPTIM1_IRQHandler(void)/*This function handles LPTIM1 interrupt request.*/
 	}
 }
 
-
-void LPTIM2_ARRM_EventCallback(void);
-void LPTIM2_CMPM_EventCallback(void);
+void LCSENS_ARRM_TempoTimer_HitCallback(void);
 void LPTIM2_IRQHandler(void)/*This function handles LPTIM2 interrupt request.*/
 {
 	if(LL_LPTIM_IsActiveFlag_ARRM(LPTIM2) == 1)
 	{
 		LL_LPTIM_ClearFLAG_ARRM(LPTIM2);
-		LPTIM2_ARRM_EventCallback();
-	}
-
-	if(LL_LPTIM_IsActiveFlag_CMPM(LPTIM2) == 1)
-	{
-		LL_LPTIM_ClearFLAG_CMPM(LPTIM2);
-		LPTIM2_CMPM_EventCallback();
+		LCSENS_ARRM_TempoTimer_HitCallback();
 	}
 }
 
