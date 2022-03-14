@@ -11,14 +11,68 @@
 #include "main.h"
 
 #define LCSENS_CFG_SENSOR_COUNT 				3
-#define LCSENS_CFG_MAX_DAC_STEP					12
+#define LCSENS_CFG_MAX_DAC_STEP					2
 #define LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE		0xFFFF
 #define LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE		0xFFFF
 
+#define LC1_PIN_Pin			COMP2_INP_CH1_Pin
+#define LC1_PIN_GPIO_Port	COMP2_INP_CH1_GPIO_Port
+#define LC2_PIN_Pin			COMP2_INP_CH2_Pin
+#define LC2_PIN_GPIO_Port	COMP2_INP_CH2_GPIO_Port
+#define LC3_PIN_Pin			COMP2_INP_CH3_Pin
+#define LC3_PIN_GPIO_Port	COMP2_INP_CH3_GPIO_Port
+#define CN1_PIN_Pin			LPTIM1_IN1_Pin
+#define CN1_PIN_GPIO_Port	LPTIM1_IN1_GPIO_Port
+#define CN2_PIN_Pin			LPTIM1_IN2_Pin
+#define CN2_PIN_GPIO_Port	LPTIM1_IN2_GPIO_Port
+#define CN3_PIN_Pin			TAMPER_IN_Pin
+#define CN3_PIN_GPIO_Port	TAMPER_IN_GPIO_Port
+#define OPAMP_PIN_Pin		USART1_RX_Pin
+#define OPAMP_PIN_GPIO_Port	USART1_RX_GPIO_Port
+
+#define LCSENS_IO_LC1_Enable()		LL_GPIO_SetOutputPin(CN1_PIN_GPIO_Port, CN1_PIN_Pin)
+#define LCSENS_IO_LC2_Enable()		LL_GPIO_SetOutputPin(CN2_PIN_GPIO_Port, CN2_PIN_Pin)
+#define LCSENS_IO_LC3_Enable()		LL_GPIO_SetOutputPin(CN3_PIN_GPIO_Port, CN3_PIN_Pin)
+#define LCSENS_IO_LC1_Disable()		LL_GPIO_ResetOutputPin(CN1_PIN_GPIO_Port, CN1_PIN_Pin)
+#define LCSENS_IO_LC2_Disable()		LL_GPIO_ResetOutputPin(CN2_PIN_GPIO_Port, CN2_PIN_Pin)
+#define LCSENS_IO_LC3_Disable()		LL_GPIO_ResetOutputPin(CN3_PIN_GPIO_Port, CN3_PIN_Pin)
+#define LCSENS_IO_LC1_Activate()	LL_GPIO_SetOutputPin(LC1_PIN_GPIO_Port, LC1_PIN_Pin)
+#define LCSENS_IO_LC2_Activate()	LL_GPIO_SetOutputPin(LC2_PIN_GPIO_Port, LC2_PIN_Pin)
+#define LCSENS_IO_LC3_Activate()	LL_GPIO_SetOutputPin(LC3_PIN_GPIO_Port, LC3_PIN_Pin)
+#define LCSENS_IO_LC1_Sample()		LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_ANALOG)
+#define LCSENS_IO_LC2_Sample()		LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_ANALOG)
+#define LCSENS_IO_LC3_Sample()		LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_ANALOG)
+#define LCSENS_OPAMP_Enable()		LL_GPIO_SetOutputPin(OPAMP_PIN_GPIO_Port, OPAMP_PIN_Pin)
+#define LCSENS_OPAMP_Disable()		LL_GPIO_ResetOutputPin(OPAMP_PIN_GPIO_Port, OPAMP_PIN_Pin)
+#define LCSENS_COMP_Enable()		LL_COMP_Enable(COMP2)
+#define LCSENS_COMP_Disable()		LL_COMP_Disable(COMP2)
+#define LCSENS_COMP_SetInput(x)		LL_COMP_SetInputPlus(COMP2, x)
+#define LCSENS_DAC_Enable()			LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1)
+#define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
+#define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
+
+typedef enum
+{
+	LC1_0_Tempo= 0,
+	LC1_1_Tempo,
+	LC2_0_Tempo,
+	LC2_1_Tempo,
+	LC3_0_Tempo,
+	LC3_1_Tempo,
+	FINAL_Tempo,
+	MAX_Tempo,
+}LCSENS_Tempo_t;
+
 typedef struct
 {
-	uint8_t DACLevel[LCSENS_CFG_MAX_DAC_STEP];
-	uint8_t captureDelay;
+	uint8_t level;
+	uint16_t tempo_us;
+	uint16_t tempo;
+}LCSENS_DAC_t;
+
+typedef struct
+{
+	LCSENS_DAC_t dac[LCSENS_CFG_MAX_DAC_STEP];
 	uint8_t minCount;
 	uint8_t maxCount;
 	uint8_t detectPercentage;
@@ -27,9 +81,14 @@ typedef struct
 
 typedef struct
 {
+	uint16_t tempo_hz;
+	uint16_t tempo;
 	int32_t count;/*lptim value*/
 	uint8_t  currBitmap;
 	uint8_t  prevBitmap;
+	uint8_t  currCount;
+	uint8_t  prevCount;
+	LCSENS_Tempo_t currTempo;
 	uint8_t	 transitionTable[8];
 	uint8_t  initialTransitionVal;
 	uint8_t  currTransitionVal;
@@ -41,5 +100,6 @@ typedef struct
 	LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
 }LCSENS_t;
 
+uint8_t LCSENS_TaskState(void);
 
 #endif /* PULSER_LCCSENS_H_ */

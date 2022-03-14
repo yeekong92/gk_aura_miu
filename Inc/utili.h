@@ -31,14 +31,17 @@
 #define MAKEWORD(msb, lsb)                    ((uint16_t)( (((uint16_t)((uint8_t)(msb))) << 8) | ((uint8_t)(lsb))) )
 #define MAKELONG(val3, val2, val1, val0)      ((uint32_t)( (((uint32_t)((uint8_t)(val3))) << 24) | (((uint32_t)((uint8_t)(val2))) << 16) | (((uint32_t)((uint8_t)(val1))) << 8) | ((uint8_t)(val0))) )
 
-#define SECONDS_TO_MILISECONDS(x)	(x* 1000)
-#define MINUTE_TO_MILISECONDS(x)	(x* 60* 1000)
-#define HOUR_TO_MILISECONDS(x)		(x* 60* 60* 1000)
-#define DAY_TO_MILISECONDS(x)		(x* 24* 60* 60* 1000)
+#define SECONDS_TO_MILISECONDS(x)		(x* 1000)
+#define MINUTE_TO_MILISECONDS(x)		(x* 60* 1000)
+#define HOUR_TO_MILISECONDS(x)			(x* 60* 60* 1000)
+#define DAY_TO_MILISECONDS(x)			(x* 24* 60* 60* 1000)
 
-#define MINUTE_TO_SECONDS(x)		(x* 60)
-#define HOUR_TO_SECONDS(x)			(x* 60* 60)
-#define DAY_TO_SECONDS(x)			(x* 24* 60* 60)
+#define MINUTE_TO_SECONDS(x)			(x* 60)
+#define HOUR_TO_SECONDS(x)				(x* 60* 60)
+#define DAY_TO_SECONDS(x)				(x* 24* 60* 60)
+
+#define HZ_TO_32768HZ_COUNTER(x)		((uint16_t)((1/x)/(1.0/32768.0)))
+#define MICROSEC_TO_32768HZ_COUNTER(x)	((uint16_t)((x/1000000.0)/(1.0/32768.0)))
 
 typedef enum
 {

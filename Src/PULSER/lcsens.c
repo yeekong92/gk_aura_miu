@@ -10,65 +10,85 @@
 
 static LCSENS_t *pConfig;
 
-static void LCSENS_Init_IO(void)
+static void LCSENS_IO_Init(void)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-	/*these pins control the switch that disconnect the inductors
-	 * from interfering with neighbors signals*/
-	SYS_EnablePortClock(LPTIM1_IN1_GPIO_Port);
-    GPIO_InitStruct.Pin = LPTIM1_IN1_Pin;/*LC_CN1*/
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
-    LL_GPIO_Init(LPTIM1_IN1_GPIO_Port, &GPIO_InitStruct);
-
-	SYS_EnablePortClock(LPTIM1_IN2_GPIO_Port);
-    GPIO_InitStruct.Pin = LPTIM1_IN2_Pin;/*LC_CN2*/
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
-    LL_GPIO_Init(LPTIM1_IN2_GPIO_Port, &GPIO_InitStruct);
-
-	SYS_EnablePortClock(TAMPER_IN_GPIO_Port);
-    GPIO_InitStruct.Pin = TAMPER_IN_Pin;/*LC_CN3*/
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
-    LL_GPIO_Init(TAMPER_IN_GPIO_Port, &GPIO_InitStruct);
-
-
 	/*these pins are where the oscillating signals are
 	 * activated and then sampled by comparator*/
-	SYS_EnablePortClock(COMP2_INP_CH1_GPIO_Port);
-    GPIO_InitStruct.Pin = COMP2_INP_CH1_Pin;
+	SYS_EnablePortClock(LC1_PIN_GPIO_Port);
+	LL_GPIO_ResetOutputPin(LC1_PIN_GPIO_Port, LC1_PIN_Pin);
+    GPIO_InitStruct.Pin = LC1_PIN_Pin;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
 	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
-    LL_GPIO_Init(COMP2_INP_CH1_GPIO_Port, &GPIO_InitStruct);
+    LL_GPIO_Init(LC1_PIN_GPIO_Port, &GPIO_InitStruct);
 
-	SYS_EnablePortClock(COMP2_INP_CH2_GPIO_Port);
-    GPIO_InitStruct.Pin = COMP2_INP_CH2_Pin;
+	SYS_EnablePortClock(LC2_PIN_GPIO_Port);
+	LL_GPIO_ResetOutputPin(LC2_PIN_GPIO_Port, LC2_PIN_Pin);
+    GPIO_InitStruct.Pin = LC2_PIN_Pin;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
 	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
-    LL_GPIO_Init(COMP2_INP_CH2_GPIO_Port, &GPIO_InitStruct);
+    LL_GPIO_Init(LC2_PIN_GPIO_Port, &GPIO_InitStruct);
 
-	SYS_EnablePortClock(COMP2_INP_CH3_GPIO_Port);
-    GPIO_InitStruct.Pin = COMP2_INP_CH3_Pin;
+	SYS_EnablePortClock(LC3_PIN_GPIO_Port);
+	LL_GPIO_ResetOutputPin(LC3_PIN_GPIO_Port, LC3_PIN_Pin);
+    GPIO_InitStruct.Pin = LC3_PIN_Pin;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
 	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
-    LL_GPIO_Init(COMP2_INP_CH3_GPIO_Port, &GPIO_InitStruct);
+    LL_GPIO_Init(LC3_PIN_GPIO_Port, &GPIO_InitStruct);
+
+	/*these pins control the switch that disconnect the inductors
+	 * from interfering with neighbors signals*/
+	SYS_EnablePortClock(CN1_PIN_GPIO_Port);
+	LL_GPIO_ResetOutputPin(CN1_PIN_GPIO_Port, CN1_PIN_Pin);
+    GPIO_InitStruct.Pin = CN1_PIN_Pin;/*LC_CN1*/
+    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
+    LL_GPIO_Init(CN1_PIN_GPIO_Port, &GPIO_InitStruct);
+
+	SYS_EnablePortClock(CN2_PIN_GPIO_Port);
+	LL_GPIO_ResetOutputPin(CN2_PIN_GPIO_Port, CN2_PIN_Pin);
+    GPIO_InitStruct.Pin = CN2_PIN_Pin;/*LC_CN2*/
+    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
+    LL_GPIO_Init(CN2_PIN_GPIO_Port, &GPIO_InitStruct);
+
+	SYS_EnablePortClock(CN3_PIN_GPIO_Port);
+	LL_GPIO_ResetOutputPin(CN3_PIN_GPIO_Port, CN3_PIN_Pin);
+    GPIO_InitStruct.Pin = CN3_PIN_Pin;/*LC_CN3*/
+    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_PUSHPULL;
+    LL_GPIO_Init(CN3_PIN_GPIO_Port, &GPIO_InitStruct);
 }
 
-static void LCSENS_Init_DAC(void)
+static void LCSENS_OPAMP_Init(void)
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct;
+
+	/*this pin control the opamp on/off to save power*/
+	SYS_EnablePortClock(OPAMP_PIN_GPIO_Port);
+	LL_GPIO_ResetOutputPin(OPAMP_PIN_GPIO_Port, OPAMP_PIN_Pin);
+	GPIO_InitStruct.Pin = OPAMP_PIN_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;//Open drain + pull up will leak some current. Open drain + pull down won't work.
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LL_GPIO_Init(OPAMP_PIN_GPIO_Port, &GPIO_InitStruct);
+}
+
+static void LCSENS_DAC_Init(void)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;
 
@@ -82,10 +102,9 @@ static void LCSENS_Init_DAC(void)
 
 	LL_DAC_DisableTrigger(DAC1, LL_DAC_CHANNEL_1);
 	LL_DAC_SetOutputBuffer(DAC1, LL_DAC_CHANNEL_1, LL_DAC_OUTPUT_BUFFER_DISABLE);
-	LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, pConfig->sensor[0].DACLevel[0]);
 }
 
-static void LCSENS_Init_COMP(void)
+static void LCSENS_COMP_Init(void)
 {
 	LL_COMP_InitTypeDef COMP_InitStruct;
 	/*
@@ -113,62 +132,250 @@ static void LCSENS_Init_COMP(void)
 		wait_loop_index--;
 	}
 
-	//LL_COMP_SetOutputLPTIM(COMP2, LL_COMP_OUTPUT_LPTIM1_IN1_COMP2);/*direct comp output to lptim1 to count the pulses*/
+	//LL_COMP_SetOutputLPTIM(COMP2, LL_COMP_OUTPUT_CN1_PIN_COMP2);/*direct comp output to lptim1 to count the pulses*/
 }
 
-static void LCSENS_Init_LPTIM1(void)
+static void LCSENS_LPTIM2_Init(void)
 {
-	LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM1_CLKSOURCE_LSE);
-
-    LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_LPTIM1);
-    LL_LPTIM_SetClockSource(LPTIM1, LL_LPTIM_CLK_SOURCE_EXTERNAL);/*using external clock, will lose 5 initil pulses*/
-    //LL_LPTIM_SetClockSource(LPTIM1, LL_LPTIM_CLK_SOURCE_INTERNAL);
-    LL_LPTIM_SetPrescaler(LPTIM1, LL_LPTIM_PRESCALER_DIV1);
-    LL_LPTIM_SetPolarity(LPTIM1, LL_LPTIM_OUTPUT_POLARITY_REGULAR);
-    LL_LPTIM_SetUpdateMode(LPTIM1, LL_LPTIM_UPDATE_MODE_IMMEDIATE);
-    LL_LPTIM_SetCounterMode(LPTIM1, LL_LPTIM_COUNTER_MODE_EXTERNAL);
-    LL_LPTIM_TrigSw(LPTIM1);
-
-    LL_LPTIM_ConfigTrigger(LPTIM1, LL_LPTIM_TRIG_SOURCE_COMP2, LL_LPTIM_TRIG_FILTER_NONE,LL_LPTIM_TRIG_POLARITY_RISING);
-
-    LL_LPTIM_Enable(LPTIM1);
-	LL_LPTIM_SetAutoReload(LPTIM1, LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE);
-    LL_LPTIM_StartCounter(LPTIM1, LL_LPTIM_OPERATING_MODE_CONTINUOUS);
-}
-
-static void LCSENS_Init_LPTIM2(void)
-{
-	LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM1_CLKSOURCE_LSE);
-
-    NVIC_SetPriority(LPTIM2_IRQn, SYS_CFG_PULSE_CNTR_PRIORITY);
-    NVIC_EnableIRQ(LPTIM2_IRQn);
+	LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM2_CLKSOURCE_LSE);
 
     LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_LPTIM2);
-    LL_LPTIM_SetClockSource(LPTIM2, LL_LPTIM_CLK_SOURCE_INTERNAL);
+    LL_LPTIM_SetClockSource(LPTIM2, LL_LPTIM_CLK_SOURCE_EXTERNAL);/*using external clock, will lose 5 initil pulses*/
+    //LL_LPTIM_SetClockSource(LPTIM2, LL_LPTIM_CLK_SOURCE_INTERNAL);
     LL_LPTIM_SetPrescaler(LPTIM2, LL_LPTIM_PRESCALER_DIV1);
     LL_LPTIM_SetPolarity(LPTIM2, LL_LPTIM_OUTPUT_POLARITY_REGULAR);
     LL_LPTIM_SetUpdateMode(LPTIM2, LL_LPTIM_UPDATE_MODE_IMMEDIATE);
-    LL_LPTIM_SetCounterMode(LPTIM2, LL_LPTIM_COUNTER_MODE_INTERNAL);
-	LL_LPTIM_EnableIT_ARRM(LPTIM2);
+    LL_LPTIM_SetCounterMode(LPTIM2, LL_LPTIM_COUNTER_MODE_EXTERNAL);
     LL_LPTIM_TrigSw(LPTIM2);
-    LL_LPTIM_Enable(LPTIM2);
-}
 
-__STATIC_INLINE void LCSENS_TempoTimer_Start(uint32_t _period)
-{
+    LL_LPTIM_ConfigTrigger(LPTIM2, LL_LPTIM_TRIG_SOURCE_COMP2, LL_LPTIM_TRIG_FILTER_NONE,LL_LPTIM_TRIG_POLARITY_RISING);
+
     LL_LPTIM_Enable(LPTIM2);
-	LL_LPTIM_ClearFLAG_ARRM(LPTIM2);
-	LL_LPTIM_SetAutoReload(LPTIM2, _period+  LL_LPTIM_GetCounter(LPTIM2));
+	LL_LPTIM_SetAutoReload(LPTIM2, LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE);
     LL_LPTIM_StartCounter(LPTIM2, LL_LPTIM_OPERATING_MODE_CONTINUOUS);
 }
 
-void LCSENS_ARRM_TempoTimer_HitCallback(void)
+static void LCSENS_Sensor_Init(void)
 {
-    LL_LPTIM_Disable(LPTIM2);
+	LCSENS_IO_Init();
+	LCSENS_OPAMP_Init();
+	LCSENS_DAC_Init();
+	LCSENS_COMP_Init();
+	LCSENS_LPTIM2_Init();/*as counter*/
+}
+
+static void LCSENS_Tempo_Init(void)
+{
+	LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM1_CLKSOURCE_LSE);
+
+    NVIC_SetPriority(LPTIM1_IRQn, SYS_CFG_PULSE_CNTR_PRIORITY);
+    NVIC_EnableIRQ(LPTIM1_IRQn);
+
+    LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_LPTIM1);
+    LL_LPTIM_SetClockSource(LPTIM1, LL_LPTIM_CLK_SOURCE_INTERNAL);
+    LL_LPTIM_SetPrescaler(LPTIM1, LL_LPTIM_PRESCALER_DIV1);
+    LL_LPTIM_SetPolarity(LPTIM1, LL_LPTIM_OUTPUT_POLARITY_REGULAR);
+    LL_LPTIM_SetUpdateMode(LPTIM1, LL_LPTIM_UPDATE_MODE_IMMEDIATE);
+    LL_LPTIM_SetCounterMode(LPTIM1, LL_LPTIM_COUNTER_MODE_INTERNAL);
+	LL_LPTIM_EnableIT_ARRM(LPTIM1);
+    LL_LPTIM_TrigSw(LPTIM1);
+    LL_LPTIM_Enable(LPTIM1);
+}
+
+__STATIC_INLINE void LCSENS_Tempo_Start(void)
+{
+    LL_LPTIM_Enable(LPTIM1);
+	LL_LPTIM_ClearFLAG_ARRM(LPTIM1);
+	LL_LPTIM_SetAutoReload(LPTIM1, 1+  LL_LPTIM_GetCounter(LPTIM1));
+    LL_LPTIM_StartCounter(LPTIM1, LL_LPTIM_OPERATING_MODE_CONTINUOUS);
+}
+
+__STATIC_INLINE void LCSENS_Tempo_Stop(void)
+{
+    LL_LPTIM_Disable(LPTIM1);
+}
+
+__STATIC_INLINE void LCSENS_Tempo_Set(uint16_t _period)
+{
+	LL_LPTIM_SetAutoReload(LPTIM1, _period+  LL_LPTIM_GetCounter(LPTIM1));
+}
+
+
+static uint32_t _timestamp;
+
+void LCSENS_ARRM_Tempo_Callback(void)
+{
+	switch(pConfig->currTempo)
+	{
+		case LC1_0_Tempo:
+			DBG_Print("Tempo %d at %d msec.\r\n", pConfig->currTempo, SYSCLK_GetTimestamp_ms()- _timestamp);
+			_timestamp= SYSCLK_GetTimestamp_ms();
+
+			LCSENS_OPAMP_Enable();
+			LCSENS_COMP_Enable();
+			LCSENS_DAC_Enable();
+			pConfig->currBitmap= 0;
+
+			LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO1);
+			LCSENS_DAC_SetValue(pConfig->sensor[0].dac[0].level);
+			LCSENS_IO_LC1_Enable();
+			LCSENS_IO_LC1_Activate();
+			LCSENS_IO_LC1_Sample();
+			pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);  /* Measure current value in LPTIM counter before starting oscillations */
+			LCSENS_Tempo_Set(pConfig->sensor[0].dac[0].tempo);
+
+			pConfig->currTempo++;
+			break;
+
+		case LC1_1_Tempo:
+			DBG_Print("Tempo %d at %d msec.\r\n", pConfig->currTempo, SYSCLK_GetTimestamp_ms()- _timestamp);
+			_timestamp= SYSCLK_GetTimestamp_ms();
+
+			LCSENS_DAC_SetValue(pConfig->sensor[0].dac[1].level);
+			LCSENS_Tempo_Set(pConfig->sensor[0].dac[1].tempo);
+
+			pConfig->currTempo++;
+			break;
+
+		case LC2_0_Tempo:
+			DBG_Print("Tempo %d at %d msec.\r\n", pConfig->currTempo, SYSCLK_GetTimestamp_ms()- _timestamp);
+			_timestamp= SYSCLK_GetTimestamp_ms();
+
+			LCSENS_IO_LC1_Disable();
+			pConfig->currCount= LL_LPTIM_GetCounter(LPTIM1);
+			pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
+			pConfig->currBitmap|= (pConfig->currCount<= pConfig->sensor[0].detectThreshold)? 0b100: 0b000;
+
+			LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO2);
+			LCSENS_DAC_SetValue(pConfig->sensor[1].dac[0].level);
+			LCSENS_IO_LC2_Enable();
+			LCSENS_IO_LC2_Activate();
+			LCSENS_IO_LC2_Sample();
+			pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);  /* Measure current value in LPTIM counter before starting oscillations */
+			LCSENS_Tempo_Set(pConfig->sensor[1].dac[0].tempo);
+
+			pConfig->currTempo++;
+			break;
+
+		case LC2_1_Tempo:
+			DBG_Print("Tempo %d at %d msec.\r\n", pConfig->currTempo, SYSCLK_GetTimestamp_ms()- _timestamp);
+			_timestamp= SYSCLK_GetTimestamp_ms();
+
+			LCSENS_DAC_SetValue(pConfig->sensor[1].dac[1].level);
+			LCSENS_Tempo_Set(pConfig->sensor[1].dac[1].tempo);
+
+			pConfig->currTempo++;
+			break;
+
+		case LC3_0_Tempo:
+			DBG_Print("Tempo %d at %d msec.\r\n", pConfig->currTempo, SYSCLK_GetTimestamp_ms()- _timestamp);
+			_timestamp= SYSCLK_GetTimestamp_ms();
+
+			LCSENS_IO_LC2_Disable();
+			pConfig->currCount= LL_LPTIM_GetCounter(LPTIM1);
+			pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
+			pConfig->currBitmap|= (pConfig->currCount<= pConfig->sensor[1].detectThreshold)? 0b010: 0b000;
+
+			LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO3);
+			LCSENS_DAC_SetValue(pConfig->sensor[2].dac[0].level);
+			LCSENS_IO_LC3_Enable();
+			LCSENS_IO_LC3_Activate();
+			LCSENS_IO_LC3_Sample();
+			pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);  /* Measure current value in LPTIM counter before starting oscillations */
+			LCSENS_Tempo_Set(pConfig->sensor[2].dac[0].tempo);
+
+			pConfig->currTempo++;
+			break;
+
+		case LC3_1_Tempo:
+			DBG_Print("Tempo %d at %d msec.\r\n", pConfig->currTempo, SYSCLK_GetTimestamp_ms()- _timestamp);
+			_timestamp= SYSCLK_GetTimestamp_ms();
+
+			LCSENS_DAC_SetValue(pConfig->sensor[2].dac[1].level);
+			LCSENS_Tempo_Set(pConfig->sensor[2].dac[1].tempo);
+
+			pConfig->currTempo++;
+			break;
+
+		case FINAL_Tempo:
+			DBG_Print("Tempo %d at %d msec.\r\n", pConfig->currTempo, SYSCLK_GetTimestamp_ms()- _timestamp);
+			_timestamp= SYSCLK_GetTimestamp_ms();
+
+			LCSENS_IO_LC3_Disable();
+			pConfig->currCount= LL_LPTIM_GetCounter(LPTIM1);
+			pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
+			pConfig->currBitmap|= (pConfig->currCount<= pConfig->sensor[2].detectThreshold)? 0b001: 0b000;
+
+			LCSENS_OPAMP_Disable();
+			LCSENS_COMP_Disable();
+			LCSENS_DAC_Disable();
+
+			LCSENS_Tempo_Set(pConfig->tempo);
+
+			pConfig->currTempo= LC1_0_Tempo;
+
+			/*start processing*/
+			pConfig->currTransitionVal= pConfig->transitionTable[pConfig->currBitmap];
+
+			if((7== pConfig->currTransitionVal)|| (0xFF== pConfig->currTransitionVal))//error or sensors broke
+			{
+				if(0!= pConfig->prevTransitionVal)
+				{
+					pConfig->currTransitionVal= pConfig->prevTransitionVal;/*not necessarily sensor broke, for janz meter sometimes we just cant detect during transition., so we assign as previous value.*/
+				}
+				else
+				{
+					pConfig->currTransitionVal = 4;
+				}
+			}
+
+			if((1== pConfig->currTransitionVal)&& (6== pConfig->prevTransitionVal))
+			{
+				pConfig->fwdTransitionCnt++;
+				if(pConfig->initialTransitionVal== pConfig->currTransitionVal)
+				{
+					pConfig->fwdRevolutionCnt++;
+				}
+			}
+			else if((6== pConfig->currTransitionVal)&& (1== pConfig->prevTransitionVal))
+			{
+				pConfig->bwdTransitionCnt++;
+				if(pConfig->initialTransitionVal== pConfig->prevTransitionVal)
+				{
+					pConfig->bwdRevolutionCnt++;
+				}
+			}
+			else if(pConfig->currTransitionVal> pConfig->prevTransitionVal)
+			{
+				pConfig->fwdTransitionCnt++;
+				if(pConfig->initialTransitionVal== pConfig->currTransitionVal)
+				{
+					pConfig->fwdRevolutionCnt++;
+				}
+			}
+			else if(pConfig->currTransitionVal< pConfig->prevTransitionVal)
+			{
+				pConfig->bwdTransitionCnt++;
+				if(pConfig->initialTransitionVal== pConfig->prevTransitionVal)
+				{
+					pConfig->bwdRevolutionCnt++;
+				}
+			}
+
+			pConfig->prevBitmap= pConfig->currBitmap;
+			pConfig->prevTransitionVal= pConfig->currTransitionVal;
+			break;
+
+		default:
+			//SYS_FailureHandler_HyperCritical();
+			break;
+	}
 }
 
 void LCSENS_Init(LCSENS_t *_config)
 {
+	pConfig= _config;
+
 	//use 0 for min
 	pConfig->transitionTable[0b100]= 1;
 	pConfig->transitionTable[0b110]= 1;
@@ -188,9 +395,30 @@ void LCSENS_Init(LCSENS_t *_config)
 		}
 	}
 
-	LCSENS_Init_IO();
-	LCSENS_Init_DAC();
-	LCSENS_Init_COMP();
-	LCSENS_Init_LPTIM1();/*as counter*/
-	LCSENS_Init_LPTIM2();/*as timer for tempo*/
+	pConfig->currTempo= LC1_0_Tempo;
+	pConfig->tempo_hz= 1;
+	pConfig->sensor[0].dac[0].tempo_us= 2000;
+	pConfig->sensor[0].dac[1].tempo_us= 2000;
+	pConfig->sensor[1].dac[0].tempo_us= 2000;
+	pConfig->sensor[1].dac[1].tempo_us= 2000;
+	pConfig->sensor[2].dac[0].tempo_us= 2000;
+	pConfig->sensor[2].dac[1].tempo_us= 2000;
+
+	pConfig->tempo= (HZ_TO_32768HZ_COUNTER(pConfig->tempo_hz));
+	pConfig->sensor[0].dac[0].tempo= (MICROSEC_TO_32768HZ_COUNTER(pConfig->sensor[0].dac[0].tempo_us));
+	pConfig->sensor[0].dac[1].tempo= (MICROSEC_TO_32768HZ_COUNTER(pConfig->sensor[0].dac[1].tempo_us));
+	pConfig->sensor[1].dac[0].tempo= (MICROSEC_TO_32768HZ_COUNTER(pConfig->sensor[1].dac[0].tempo_us));
+	pConfig->sensor[1].dac[1].tempo= (MICROSEC_TO_32768HZ_COUNTER(pConfig->sensor[1].dac[1].tempo_us));
+	pConfig->sensor[2].dac[0].tempo= (MICROSEC_TO_32768HZ_COUNTER(pConfig->sensor[2].dac[0].tempo_us));
+	pConfig->sensor[2].dac[1].tempo= (MICROSEC_TO_32768HZ_COUNTER(pConfig->sensor[2].dac[1].tempo_us));
+
+	LCSENS_Sensor_Init();
+	LCSENS_Tempo_Init();
+	LCSENS_Tempo_Start();
+	_timestamp= SYSCLK_GetTimestamp_ms();
+}
+
+uint8_t LCSENS_TaskState(void)
+{
+
 }

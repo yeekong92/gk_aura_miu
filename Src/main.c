@@ -37,11 +37,12 @@ int main(void)
 	//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 	SYS_PreInit();//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
 	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
+	config.pulser.mode= LCSENS_Mode;
 	PULSER_Init(&(config.pulser));
 
  	/*for debug*/
 	config.system.rteDisableSleep= false;
-	//config.system.rteDisableSleep= true;
+	config.system.rteDisableSleep= true;
 	IOCTRL_MainPower_Enable(true);
  	/*end for debug*/
 

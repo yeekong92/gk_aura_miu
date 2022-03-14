@@ -261,7 +261,7 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_t _transmissionType, float _literPe
 				_meterModelIndex= 0x06;
 			}
 			break;
-		case LCSENSE_Mode:
+		case LCSENS_Mode:
 			if(1== _literPerPulse)
 			{
 				_meterModelIndex= 0x07;

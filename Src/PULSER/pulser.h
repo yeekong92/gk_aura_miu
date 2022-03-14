@@ -18,7 +18,7 @@ typedef enum
 {
   REED_SW_Mode= 0,
   TRACSENSw_Mode= 1, /*TRACSENSw(wmbus) and TRACSENS are exactly the same. WMBUS API given to SMK doesn't have value more than 2, thus we use back value 1*/
-  LCSENSE_Mode= 2,
+  LCSENS_Mode= 2,
   TRACSENS_Mode= 3,
   MAGSENSE1_Mode= 4,
   ELSTER_PR6_Mode= 5,

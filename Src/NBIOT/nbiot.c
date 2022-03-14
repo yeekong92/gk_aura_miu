@@ -415,7 +415,7 @@ void NBIOT_Init(NBIOT_t *_config)
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Init(&(pConfig->gkcoap));
+		//GKCOAP_Init(&(pConfig->gkcoap));
 	}
 }
 
@@ -428,7 +428,7 @@ void NBIOT_Task(void)
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Task();
+		//GKCOAP_Task();
 	}
 }
 
