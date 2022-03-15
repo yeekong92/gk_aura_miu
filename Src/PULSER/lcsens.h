@@ -19,8 +19,8 @@
 #define LC1_PIN_GPIO_Port	COMP2_INP_CH1_GPIO_Port
 #define LC2_PIN_Pin			COMP2_INP_CH2_Pin
 #define LC2_PIN_GPIO_Port	COMP2_INP_CH2_GPIO_Port
-#define LC3_PIN_Pin			COMP2_INP_CH3_Pin
-#define LC3_PIN_GPIO_Port	COMP2_INP_CH3_GPIO_Port
+#define LC3_PIN_Pin			PWR_EN_Pin
+#define LC3_PIN_GPIO_Port	PWR_EN_GPIO_Port
 #define CN1_PIN_Pin			LPTIM1_IN1_Pin
 #define CN1_PIN_GPIO_Port	LPTIM1_IN1_GPIO_Port
 #define CN2_PIN_Pin			LPTIM1_IN2_Pin
@@ -36,9 +36,9 @@
 #define LCSENS_IO_LC1_Disable()		LL_GPIO_ResetOutputPin(CN1_PIN_GPIO_Port, CN1_PIN_Pin)
 #define LCSENS_IO_LC2_Disable()		LL_GPIO_ResetOutputPin(CN2_PIN_GPIO_Port, CN2_PIN_Pin)
 #define LCSENS_IO_LC3_Disable()		LL_GPIO_ResetOutputPin(CN3_PIN_GPIO_Port, CN3_PIN_Pin)
-#define LCSENS_IO_LC1_Activate()	LL_GPIO_SetOutputPin(LC1_PIN_GPIO_Port, LC1_PIN_Pin)
-#define LCSENS_IO_LC2_Activate()	LL_GPIO_SetOutputPin(LC2_PIN_GPIO_Port, LC2_PIN_Pin)
-#define LCSENS_IO_LC3_Activate()	LL_GPIO_SetOutputPin(LC3_PIN_GPIO_Port, LC3_PIN_Pin)
+#define LCSENS_IO_LC1_Activate()	{LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_OUTPUT);__DSB();__DSB();__DSB();__DSB();}
+#define LCSENS_IO_LC2_Activate()	{LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_OUTPUT);__DSB();__DSB();__DSB();__DSB();}
+#define LCSENS_IO_LC3_Activate()	{LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_OUTPUT);__DSB();__DSB();__DSB();__DSB();}
 #define LCSENS_IO_LC1_Sample()		LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_ANALOG)
 #define LCSENS_IO_LC2_Sample()		LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_ANALOG)
 #define LCSENS_IO_LC3_Sample()		LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_ANALOG)
@@ -53,7 +53,8 @@
 
 typedef enum
 {
-	LC1_0_Tempo= 0,
+	INIT_Tempo= 0,
+	LC1_0_Tempo,
 	LC1_1_Tempo,
 	LC2_0_Tempo,
 	LC2_1_Tempo,

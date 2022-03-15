@@ -9,28 +9,28 @@
 
 void IOCTRL_MainPower_Init(bool _enable)
 {
-	LL_GPIO_InitTypeDef GPIO_InitStruct;
-
-	SYS_EnablePortClock(PWR_EN_GPIO_Port);
-	IOCTRL_MainPower_Enable(_enable);/*to set default value*/
-	GPIO_InitStruct.Pin = PWR_EN_Pin;
-	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
-	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-	LL_GPIO_Init(PWR_EN_GPIO_Port, &GPIO_InitStruct);
+//	LL_GPIO_InitTypeDef GPIO_InitStruct;
+//
+//	SYS_EnablePortClock(PWR_EN_GPIO_Port);
+//	IOCTRL_MainPower_Enable(_enable);/*to set default value*/
+//	GPIO_InitStruct.Pin = PWR_EN_Pin;
+//	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+//	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+//	LL_GPIO_Init(PWR_EN_GPIO_Port, &GPIO_InitStruct);
 }
 
 void IOCTRL_MainPower_Enable(bool _enable)
 {
-	if(true== _enable)
-	{
-		LL_GPIO_SetOutputPin(PWR_EN_GPIO_Port, PWR_EN_Pin);
-	}
-	else
-	{
-		LL_GPIO_ResetOutputPin(PWR_EN_GPIO_Port, PWR_EN_Pin);
-	}
+//	if(true== _enable)
+//	{
+//		LL_GPIO_SetOutputPin(PWR_EN_GPIO_Port, PWR_EN_Pin);
+//	}
+//	else
+//	{
+//		LL_GPIO_ResetOutputPin(PWR_EN_GPIO_Port, PWR_EN_Pin);
+//	}
 }
 
 void IOCTRL_NFCPower_Init(bool _enable)

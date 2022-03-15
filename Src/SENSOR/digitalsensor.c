@@ -90,24 +90,24 @@ void DIGISENSOR_PBMag_SetFlag(bool _flag)
 
 void DIGISENSOR_TamperIn_Init(void)
 {
-	LL_EXTI_InitTypeDef EXTI_InitStruct;
-
-	SYS_EnablePortClock(TAMPER_IN_GPIO_Port);
-
-	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
-	LL_SYSCFG_SetEXTISource(TAMPER_IN_SYCFG_EXTI_Port, TAMPER_IN_SYCFG_EXTI_Line);
-
-	LL_GPIO_SetPinPull(TAMPER_IN_GPIO_Port, TAMPER_IN_Pin, LL_GPIO_PULL_NO);
-	LL_GPIO_SetPinMode(TAMPER_IN_GPIO_Port, TAMPER_IN_Pin, LL_GPIO_MODE_INPUT);
-
-	EXTI_InitStruct.Line_0_31= TAMPER_IN_EXTI_Line;
-	EXTI_InitStruct.LineCommand= ENABLE;
-	EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
-	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
-	LL_EXTI_Init(&EXTI_InitStruct);
-
-	NVIC_SetPriority(TAMPER_IN_EXTI_IRQn, SYS_CFG_EXTI_PRIORITY);
-	NVIC_EnableIRQ(TAMPER_IN_EXTI_IRQn);
+//	LL_EXTI_InitTypeDef EXTI_InitStruct;
+//
+//	SYS_EnablePortClock(TAMPER_IN_GPIO_Port);
+//
+//	LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
+//	LL_SYSCFG_SetEXTISource(TAMPER_IN_SYCFG_EXTI_Port, TAMPER_IN_SYCFG_EXTI_Line);
+//
+//	LL_GPIO_SetPinPull(TAMPER_IN_GPIO_Port, TAMPER_IN_Pin, LL_GPIO_PULL_NO);
+//	LL_GPIO_SetPinMode(TAMPER_IN_GPIO_Port, TAMPER_IN_Pin, LL_GPIO_MODE_INPUT);
+//
+//	EXTI_InitStruct.Line_0_31= TAMPER_IN_EXTI_Line;
+//	EXTI_InitStruct.LineCommand= ENABLE;
+//	EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
+//	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
+//	LL_EXTI_Init(&EXTI_InitStruct);
+//
+//	NVIC_SetPriority(TAMPER_IN_EXTI_IRQn, SYS_CFG_EXTI_PRIORITY);
+//	NVIC_EnableIRQ(TAMPER_IN_EXTI_IRQn);
 }
 
 uint32_t DIGISENSOR_TamperIN_GetCount(void)

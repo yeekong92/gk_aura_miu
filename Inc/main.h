@@ -246,8 +246,6 @@ void Error_Handler(void);
 #define COMP2_INP_CH1_GPIO_Port 	GPIOA
 #define COMP2_INP_CH2_Pin 			GPIO_PIN_4
 #define COMP2_INP_CH2_GPIO_Port 	GPIOB
-#define COMP2_INP_CH3_Pin 			GPIO_PIN_6
-#define COMP2_INP_CH3_GPIO_Port 	GPIOB
 
 typedef struct
 {
