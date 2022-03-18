@@ -330,6 +330,7 @@ void PULSER_Task(void)
 			break;
 
 		case LCSENS_Mode:
+			LCSENS_Task();
 			break;
 
 		case TRACSENSw_Mode:

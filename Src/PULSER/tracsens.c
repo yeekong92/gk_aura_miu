@@ -7,11 +7,7 @@
 
 #include "common.h"
 #include "tracsens.h"
-
-extern void (*fpCounterCompareCallback)(void);
-extern void (*fpAutoReloadMatchCallback)(void);
-extern void (*fpCounterChangedToUpCallback)(void);
-extern void (*fpCounterChangedToDownCallback)(void);
+#include "lptim1.h"
 
 static TRACSENS_t *pConfig;
 static PULSER_CounterMode_t eMode= NORMAL_CounterMode;
@@ -96,17 +92,17 @@ void TRACSENS_StartCounting()
 
 	if(NORMAL_CounterMode== eMode)
 	{
-		fpCounterCompareCallback= TRACSENS_CompareCallback;
-		fpAutoReloadMatchCallback= TRACSENS_AutoReloadMatchCallback;
-		fpCounterChangedToUpCallback= TRACSENS_CounterChangedToUpCallback;
-		fpCounterChangedToDownCallback= TRACSENS_CounterChangedToDownCallback;
+		LPTIM1_SetCompareCallback(TRACSENS_CompareCallback);
+		LPTIM1_SetAutoReloadMatchCallback(TRACSENS_AutoReloadMatchCallback);
+		LPTIM1_SetCounterChangedToUpCallback(TRACSENS_CounterChangedToUpCallback);
+		LPTIM1_SetCounterChangedToDownCallback(TRACSENS_CounterChangedToDownCallback);
 	}
 	else if(INVERT_CounterMode== eMode)
 	{
-		fpCounterCompareCallback= TRACSENS_AutoReloadMatchCallback;
-		fpAutoReloadMatchCallback= TRACSENS_CompareCallback;
-		fpCounterChangedToUpCallback= TRACSENS_CounterChangedToDownCallback;
-		fpCounterChangedToDownCallback= TRACSENS_CounterChangedToUpCallback;
+		LPTIM1_SetCompareCallback(TRACSENS_AutoReloadMatchCallback);
+		LPTIM1_SetAutoReloadMatchCallback(TRACSENS_CompareCallback);
+		LPTIM1_SetCounterChangedToUpCallback(TRACSENS_CounterChangedToDownCallback);
+		LPTIM1_SetCounterChangedToDownCallback(TRACSENS_CounterChangedToUpCallback);
 	}
 
 	uwCompareValue=0x01;/*used once to detect direction*/

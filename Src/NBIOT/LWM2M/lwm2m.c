@@ -629,7 +629,7 @@ void LWM2M_ProcessNotify(void)
 				eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_LWM2M_Value_Type_t)pConfig->lwObj[_i].resource[_j].attr.type;
 				eBc66Trx.lwm2m.Notify.value= (char *)pucValueBuffer;
 				eBc66Trx.lwm2m.Notify.index= 0;
-				eBc66Trx.lwm2m.Notify.ack= 0;//1;
+				eBc66Trx.lwm2m.Notify.ack= 1;//1;
 				eBc66Trx.lwm2m.Notify.raiFlag= 1;//2;
 				eBc66Trx.lwm2m.Notify.objectIndex= _i;
 				eBc66Trx.lwm2m.Notify.resourceIndex= _j;

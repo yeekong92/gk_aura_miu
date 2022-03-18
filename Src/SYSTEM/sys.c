@@ -21,6 +21,7 @@
 #include "ioctrl.h"
 
 SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
+bool bKeepSleep= false;
 
 static inline void SYS_JumpToMain(uint32_t programStartAddress)
 {
@@ -88,6 +89,11 @@ void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 	SYSSLEEP_RequestSleep(_taskId, _period_ms);
 	//DBG_Print("%s Request sleep for %d ms. curr:%llu next:%llu Timestamp: %d\r\n",
 	//		SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrSleepRequest(), SYSSLEEP_GetNextSleepRequest(),  SYSCLK_GetTimestamp_ms());
+}
+
+void SYS_KeepSleep(void)
+{
+	bKeepSleep= true;
 }
 
 bool SYS_IsTimeout(SYS_TaskId_t _taskId)
@@ -714,7 +720,25 @@ void SYS_Save(void)
 	PULSER_Save();
 }
 
-uint32_t SYS_GetTaskSleepStatus(void)
+SYS_TaskState_t SYS_GetTaskState(void)
+{
+	SYS_TaskState_t _taskState= 0;
+
+	_taskState= PULSER_TaskState()|
+			NBIOT_TaskState()|
+			SENSOR_TaskState()|
+			ALARM_TaskState()|
+			LOGGER_TaskState()|
+			NFCTAG_TaskState()|
+			MSG_TaskState()|
+			DIAG_TaskState()|
+			FAILSAFE_TaskState()|
+			DBG_TaskState();
+
+	return _taskState;
+}
+
+uint32_t SYS_GetTaskSleepStatusBitmap(void)
 {
 	uint32_t _status= 0;
 
@@ -751,6 +775,7 @@ void SYS_Task(void)
 	 * We want to give the Task to check for next job before we sleep.*/
 
 	static uint8_t _extraCycle= SYS_CFG_EXTRA_AWAKE_CYCLE;
+	SYS_TaskState_t _taskState= SYS_GetTaskState();
 
 	if(0!= config.system.rteHardShutdownTime)/*Cautiounary measure to auto shutdown after production test*/
 	{
@@ -762,26 +787,37 @@ void SYS_Task(void)
 
 	if(
 			(0== _extraCycle--)
-			&&(SLEEP_TaskState== PULSER_TaskState())
-			&&(SLEEP_TaskState== NBIOT_TaskState())
-			&&(SLEEP_TaskState== SENSOR_TaskState())
-			&&(SLEEP_TaskState== ALARM_TaskState())
-			&&(SLEEP_TaskState== LOGGER_TaskState())
-			&&(SLEEP_TaskState== NFCTAG_TaskState())
-			&&(SLEEP_TaskState== MSG_TaskState())
-			&&(SLEEP_TaskState== DIAG_TaskState())
-			&&(SLEEP_TaskState== FAILSAFE_TaskState())
-			&&(SLEEP_TaskState== DBG_TaskState())
+			&&(RUN_TaskState!= _taskState)
 		)
 	{
 		FAILSAFE_SWDG_Clear();/*clear software watchdog in every sleep*/
 		SYS_ExecuteRequest(config.system.rteSysRequest);
 
-
 		uint32_t _timestamp= SYS_GetTick_ms(), _timestamp2, _timestamp3;
 		if(false== config.system.rteDisableSleep)
 		{
-			SYSSLEEP_EnterSleep();
+			if(LIGHT_SLEEP_TaskState== _taskState)
+			{
+				SYSSLEEP_EnterLightSleep();
+			}
+			else
+			{
+				SYSSLEEP_EnterSleep();
+			}
+
+//			if(true== bKeepSleep)
+//			{
+//				bKeepSleep= false;
+//				/*woken up by interrupt that doesn't not need to run task.*/
+//				if(LIGHT_SLEEP_TaskState== _taskState)
+//				{
+//					SYSSLEEP_EnterLightSleep();
+//				}
+//				else
+//				{
+//					SYSSLEEP_EnterSleep();
+//				}
+//			}
 		}
 		/*sync immediately after waking up seems to failed, thus we sync twice(sue me!)*/
 		SYSCLK_SyncTick();

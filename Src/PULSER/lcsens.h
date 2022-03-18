@@ -36,9 +36,9 @@
 #define LCSENS_IO_LC1_Disable()		LL_GPIO_ResetOutputPin(CN1_PIN_GPIO_Port, CN1_PIN_Pin)
 #define LCSENS_IO_LC2_Disable()		LL_GPIO_ResetOutputPin(CN2_PIN_GPIO_Port, CN2_PIN_Pin)
 #define LCSENS_IO_LC3_Disable()		LL_GPIO_ResetOutputPin(CN3_PIN_GPIO_Port, CN3_PIN_Pin)
-#define LCSENS_IO_LC1_Activate()	{LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_OUTPUT);__DSB();__DSB();__DSB();__DSB();}
-#define LCSENS_IO_LC2_Activate()	{LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_OUTPUT);__DSB();__DSB();__DSB();__DSB();}
-#define LCSENS_IO_LC3_Activate()	{LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_OUTPUT);__DSB();__DSB();__DSB();__DSB();}
+#define LCSENS_IO_LC1_Activate()	{LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_OUTPUT);}
+#define LCSENS_IO_LC2_Activate()	{LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_OUTPUT);}
+#define LCSENS_IO_LC3_Activate()	{LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_OUTPUT);}
 #define LCSENS_IO_LC1_Sample()		LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_ANALOG)
 #define LCSENS_IO_LC2_Sample()		LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_ANALOG)
 #define LCSENS_IO_LC3_Sample()		LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_ANALOG)
@@ -54,26 +54,20 @@
 typedef enum
 {
 	INIT_Tempo= 0,
+	INITIAL_LC_Tempo,
 	LC1_0_Tempo,
 	LC1_1_Tempo,
 	LC2_0_Tempo,
 	LC2_1_Tempo,
 	LC3_0_Tempo,
 	LC3_1_Tempo,
-	FINAL_Tempo,
+	FINAL_LC_Tempo,
 	MAX_Tempo,
 }LCSENS_Tempo_t;
 
 typedef struct
 {
-	uint8_t level;
-	uint16_t tempo_us;
-	uint16_t tempo;
-}LCSENS_DAC_t;
-
-typedef struct
-{
-	LCSENS_DAC_t dac[LCSENS_CFG_MAX_DAC_STEP];
+	uint8_t dacLevel[LCSENS_CFG_MAX_DAC_STEP];
 	uint8_t minCount;
 	uint8_t maxCount;
 	uint8_t detectPercentage;
@@ -82,14 +76,16 @@ typedef struct
 
 typedef struct
 {
-	uint16_t tempo_hz;
-	uint16_t tempo;
+	uint16_t samplingTempo_hz;
+	uint16_t samplingTempo;
+	uint16_t windowTempo_us;
+	uint16_t windowTempo;
+	LCSENS_Tempo_t currTempo;
 	int32_t count;/*lptim value*/
 	uint8_t  currBitmap;
 	uint8_t  prevBitmap;
 	uint8_t  currCount;
 	uint8_t  prevCount;
-	LCSENS_Tempo_t currTempo;
 	uint8_t	 transitionTable[8];
 	uint8_t  initialTransitionVal;
 	uint8_t  currTransitionVal;

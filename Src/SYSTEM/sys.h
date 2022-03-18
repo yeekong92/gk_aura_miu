@@ -151,8 +151,9 @@ typedef enum
 typedef enum
 {
 	/*make sure the state can be OR-ed to indicate higher priority state to not sleep*/
-	SLEEP_TaskState= 0b0,
-	BACKGROUND_RUN_TaskState= 0b1,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
+	SLEEP_TaskState= 0b0,/*STOP2 Mode*/
+	//BACKGROUND_RUN_TaskState= 0b1,/*in this state we need to enable Vrefint during stop mode(disable ULP), so we can keep our Power Voltage Monitoring(PVD).*/
+	LIGHT_SLEEP_TaskState= 0b1,/*STOP1 Mode*/
 	RUN_TaskState= 0b11,
 }SYS_TaskState_t;
 
@@ -162,7 +163,7 @@ typedef struct
 	uint32_t sleepPeriod;
 }SYS_TaskInfo_t;
 
-#define SYS_CFG_LPTIM2_PRIORITY		 		1
+#define SYS_CFG_LPTIM2_PRIORITY		 		0
 #define SYS_CFG_PULSE_CNTR_PRIORITY 		0
 #define SYS_CFG_PVD_PRIORITY		 		0
 #define SYS_CFG_WATCHDOG_PRIORITY	 		0
@@ -188,6 +189,7 @@ uint64_t SYS_GetTimestamp_ms();
 uint32_t SYS_GetTimestamp_s();
 bool SYS_IsAwake(SYS_TaskId_t _taskId);
 void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
+void SYS_KeepSleep(void);
 bool SYS_IsTimeout(SYS_TaskId_t _taskId);
 void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _period_ms);
 void SYS_Delay(uint32_t _period_ms);
@@ -205,7 +207,7 @@ void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 void SYS_PreInit(void);
 void SYS_TLVRequest(TLV_t *_tlv);
 void SYS_Save(void);
-uint32_t SYS_GetTaskSleepStatus(void);
+uint32_t SYS_GetTaskSleepStatusBitmap(void);
 void SYS_Init(void);
 void SYS_Task(void);
 

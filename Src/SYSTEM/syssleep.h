@@ -21,6 +21,7 @@ uint64_t SYSSLEEP_GetNextSleepRequest(void);
 void SYSSLEEP_EventCallback(void);
 void SYSSLEEP_Disable(void);
 void SYSSLEEP_Init(void);
+void SYSSLEEP_EnterLightSleep(void);
 void SYSSLEEP_EnterSleep(void);
 
 #endif /* SYSTEM_SYSSLEEP_H_ */

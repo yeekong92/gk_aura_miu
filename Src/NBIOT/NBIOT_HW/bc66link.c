@@ -1933,11 +1933,8 @@ void BC66LINK_LWM2M_Deregister(void *_param)
 			if(((true== sBC66Link.status.cmeErrorReceived)&& (4== sBC66Link.status.cmeErrorType)) /*not register error*/
 				||(0== sBC66Link.urc.QLWDEREG))/*lwm2m successfully de-registered*/
 			{
-				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				/*we need some delay before we can reregister again*/
+				BC66PHY_TxRxJob(NULL, 5, rx_OK, 1, 0);/*emulate 1s delay*/
 				_trx->state= 3;
 			}
 			else if(1== sBC66Link.urc.QLWDEREG)/*lwm2m failed to de-register*/
@@ -1948,7 +1945,7 @@ void BC66LINK_LWM2M_Deregister(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 3;
+				_trx->state= 4;
 			}
 			else if(true== BC66LINK_IsTimeout())/*transaction timeout*/
 			{
@@ -1958,8 +1955,17 @@ void BC66LINK_LWM2M_Deregister(void *_param)
 				_trx->transactionInProgress= false;
 				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
-				_trx->state= 3;
+				_trx->state= 4;
 			}
+			break;
+
+		case 3:
+			_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
+			_trx->txSent= true;
+			_trx->rxReceived= true;
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+			_trx->state= 4;
 			break;
 
 		case 4:
@@ -2413,9 +2419,9 @@ void BC66LINK_LWM2M_Notify(void *_param)
 		case 3:
 
 		case 4:
-
-			if(0== sBC66Link.urc.QLWNOTIFY)
-			//if((true== sBC66Link.urc.QLWURC.report_ack)&& (0== sBC66Link.urc.QLWURC.report_ack_status))
+			if(
+					((0== _trx->lwm2m.Notify.ack)&& (0== sBC66Link.urc.QLWNOTIFY)) ||
+					((1== _trx->lwm2m.Notify.ack)&& (0== sBC66Link.urc.QLWNOTIFY)&& (true== sBC66Link.urc.QLWURC.report_ack)&& (0== sBC66Link.urc.QLWURC.report_ack_status)))
 			{
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 				_trx->txSent= true;

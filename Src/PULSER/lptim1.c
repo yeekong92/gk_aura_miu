@@ -7,39 +7,34 @@
 #include "common.h"
 #include "lptim1.h"
 
-void (*fpCounterCompareCallback)(void);
-void (*fpAutoReloadMatchCallback)(void);
-void (*fpCounterChangedToUpCallback)(void);
-void (*fpCounterChangedToDownCallback)(void);
+void LPTIM1_NoCallback(void);
 
-void LPTIM1_CompareCallback(void)
+void (*LPTIM1_CompareCallback)(void)= LPTIM1_NoCallback;
+void (*LPTIM1_AutoReloadMatchCallback)(void)= LPTIM1_NoCallback;
+void (*LPTIM1_CounterChangedToUpCallback)(void)= LPTIM1_NoCallback;
+void (*LPTIM1_CounterChangedToDownCallback)(void)= LPTIM1_NoCallback;
+
+void LPTIM1_NoCallback(void)
 {
-	if(NULL!= fpCounterCompareCallback)
-	{
-		fpCounterCompareCallback();
-	}
+
 }
 
-void LPTIM1_AutoReloadMatchCallback(void)
+void LPTIM1_SetCompareCallback(void *_callback)
 {
-	if(NULL!= fpAutoReloadMatchCallback)
-	{
-		fpAutoReloadMatchCallback();
-	}
+	LPTIM1_CompareCallback= _callback;
 }
 
-void LPTIM1_CounterChangedToUpCallback(void)
+void LPTIM1_SetAutoReloadMatchCallback(void *_callback)
 {
-	if(NULL!= fpCounterChangedToUpCallback)
-	{
-		fpCounterChangedToUpCallback();
-	}
+	LPTIM1_AutoReloadMatchCallback= _callback;
 }
 
-void LPTIM1_CounterChangedToDownCallback(void)
+void LPTIM1_SetCounterChangedToUpCallback(void *_callback)
 {
-	if(NULL!= fpCounterChangedToDownCallback)
-	{
-		fpCounterChangedToDownCallback();
-	}
+	LPTIM1_CounterChangedToUpCallback= _callback;
+}
+
+void LPTIM1_SetCounterChangedToDownCallback(void *_callback)
+{
+	LPTIM1_CounterChangedToDownCallback= _callback;
 }

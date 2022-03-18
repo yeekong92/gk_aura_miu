@@ -234,11 +234,10 @@ void DMA1_Channel3_IRQHandler(void)/*This function handles DMA1 interrupt reques
 {
 }
 
-void LCSENS_ARRM_Tempo_Callback(void);
-void LPTIM1_CompareCallback(void);
-void LPTIM1_AutoReloadMatchCallback(void);
-void LPTIM1_CounterChangedToUpCallback(void);
-void LPTIM1_CounterChangedToDownCallback(void);
+extern void (*LPTIM1_CompareCallback)(void);
+extern void (*LPTIM1_AutoReloadMatchCallback)(void);
+extern void (*LPTIM1_CounterChangedToUpCallback)(void);
+extern void (*LPTIM1_CounterChangedToDownCallback)(void);
 void LPTIM1_IRQHandler(void)/*This function handles LPTIM1 interrupt request.*/
 {
 	if(1== LL_LPTIM_IsActiveFlag_CMPM(LPTIM1))
@@ -251,8 +250,7 @@ void LPTIM1_IRQHandler(void)/*This function handles LPTIM1 interrupt request.*/
 	if(1== LL_LPTIM_IsActiveFlag_ARRM(LPTIM1))
 	{
 		LL_LPTIM_ClearFLAG_ARRM(LPTIM1);
-		//LPTIM1_AutoReloadMatchCallback();
-		LCSENS_ARRM_Tempo_Callback();
+		LPTIM1_AutoReloadMatchCallback();
 		//DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_ARRM------ \r\n");
 	}
 
@@ -271,11 +269,38 @@ void LPTIM1_IRQHandler(void)/*This function handles LPTIM1 interrupt request.*/
 	}
 }
 
+extern void (*LPTIM2_CompareCallback)(void);
+extern void (*LPTIM2_AutoReloadMatchCallback)(void);
+extern void (*LPTIM2_CounterChangedToUpCallback)(void);
+extern void (*LPTIM2_CounterChangedToDownCallback)(void);
 void LPTIM2_IRQHandler(void)/*This function handles LPTIM2 interrupt request.*/
 {
-	if(LL_LPTIM_IsActiveFlag_ARRM(LPTIM2) == 1)
+	if(1== LL_LPTIM_IsActiveFlag_CMPM(LPTIM2))
+	{
+		LL_LPTIM_ClearFLAG_CMPM(LPTIM2);
+		LPTIM2_CompareCallback();
+		//DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_CMPM------ \r\n");
+	}
+
+	if(1== LL_LPTIM_IsActiveFlag_ARRM(LPTIM2))
 	{
 		LL_LPTIM_ClearFLAG_ARRM(LPTIM2);
+		LPTIM2_AutoReloadMatchCallback();
+		//DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_ARRM------ \r\n");
+	}
+
+	if(1== LL_LPTIM_IsActiveFlag_UP(LPTIM2))
+	{
+		LL_LPTIM_ClearFlag_UP(LPTIM2);
+		LPTIM2_CounterChangedToUpCallback();
+		//DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_UP------ \r\n");
+	}
+
+	if(1== LL_LPTIM_IsActiveFlag_DOWN(LPTIM2))
+	{
+		LL_LPTIM_ClearFlag_DOWN(LPTIM2);
+		LPTIM2_CounterChangedToDownCallback();
+		//DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_DOWN------ \r\n");
 	}
 }
 

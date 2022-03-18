@@ -282,7 +282,7 @@ void FAILSAFE_Save(void)
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, pConfig->rtePC);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, pConfig->rteResetFlags);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
-	LL_RTC_BAK_SetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg, SYS_GetTaskSleepStatus());
+	LL_RTC_BAK_SetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg, SYS_GetTaskSleepStatusBitmap());
 }
 
 void FAILSAFE_Init(FAILSAFE_t *_config)

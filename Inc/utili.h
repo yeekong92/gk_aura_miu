@@ -40,8 +40,8 @@
 #define HOUR_TO_SECONDS(x)				(x* 60* 60)
 #define DAY_TO_SECONDS(x)				(x* 24* 60* 60)
 
-#define HZ_TO_32768HZ_COUNTER(x)		((uint16_t)((1/x)/(1.0/32768.0)))
-#define MICROSEC_TO_32768HZ_COUNTER(x)	((uint16_t)((x/1000000.0)/(1.0/32768.0)))
+#define HZ_TO_32768HZ_COUNTER(x)		((uint16_t)(((1/(x/1.0))/(1.0/32768.0))- 1))
+#define MICROSEC_TO_32768HZ_COUNTER(x)	((uint16_t)(((x/1000000.0)/(1.0/32768.0))- 1))
 
 typedef enum
 {
