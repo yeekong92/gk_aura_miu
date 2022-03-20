@@ -221,8 +221,7 @@ void FAILSAFE_Reset_Log(void)
 			pConfig->resetLog[pConfig->rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].flag= _flag;
 			pConfig->resetLog[pConfig->rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].timestamp= _timestamp;
 			pConfig->rteResetLogCounter++;
-			DIAG_Code(RESET_FLAG_FailsafeDCode, _flag);
-			DIAG_Code(RESET_PC_FailsafeDCode, _PC);
+			DIAG_Code(NMI_RESET_FailsafeDCode+ i, _PC);
 			if(FAILSAVE_CFG_RESET_LOG_COUNT== pConfig->rteResetLogCounter)
 			{
 				break;

@@ -92,6 +92,66 @@ void DIAG_TLVRequest(TLV_t *_tlv)
 	}
 }
 
+void DIAG_Init_Hw(void)
+{
+
+    /*DBP : Enable access to Backup domain */
+	LL_PWR_EnableBkUpAccess();
+    /*PWREN : Enable backup domain access  */
+	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
+    /*BRE : Enable backup regulator
+      BRR : Wait for backup regulator to stabilize */
+    HAL_PWREx_EnableBkUpReg();
+   /*DBP : Disable access to Backup domain */
+    LL_PWR_DisableBkUpAccess();
+}
+
+
+//int main()
+//{
+//   enable_backup_sram();
+//   writeBkpSram(write_arr);
+//   while(1)
+//   {
+//      read_arr = readBkpSram();
+//   }
+//}
+//void enable_backup_sram(void)
+//{
+//    /*DBP : Enable access to Backup domain */
+//    HAL_PWR_EnableBkUpAccess();
+//    /*PWREN : Enable backup domain access  */
+//    __HAL_RCC_PWR_CLK_ENABLE();
+//    /*BRE : Enable backup regulator
+//      BRR : Wait for backup regulator to stabilize */
+//    HAL_PWREx_EnableBkUpReg();
+//   /*DBP : Disable access to Backup domain */
+//    HAL_PWR_DisableBkUpAccess();
+//}
+//
+//void writeBkpSram(uint32_t l_data)
+//{
+//   /* Enable clock to BKPSRAM */
+//  __HAL_RCC_BKPSRAM_CLK_ENABLE();
+//  /* Pointer write on specific location of backup SRAM */
+//  (uint32_t *) (BKPSRAM_BASE + WRITE_READ_ADDR) = l_data;
+// /* Disable clock to BKPSRAM */
+// __HAL_RCC_BKPSRAM_CLK_DISABLE();
+//}
+//
+//uint32_t readBkpSram(void)
+//{
+//   uint32_t i_retval;
+//
+//  /* Enable clock to BKPSRAM */
+//  __HAL_RCC_BKPSRAM_CLK_ENABLE();
+//  /* Pointer write from specific location of backup SRAM */
+//  i_retval =  *(uint32_t*) (BKPSRAM_BASE + WRITE_READ_ADDR);
+//  /* Disable clock to BKPSRAM */
+//  __HAL_RCC_BKPSRAM_CLK_DISABLE();
+//  return i_retval;
+//}
+
 void DIAG_Init(DIAG_t *_config)
 {
 	pConfig= _config;
