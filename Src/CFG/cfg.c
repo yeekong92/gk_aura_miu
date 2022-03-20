@@ -411,7 +411,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "113.210.22.117\0", strlen("113.210.22.117")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "leshan.eclipseprojects.io\0", strlen("leshan.eclipseprojects.io")+ 1);
 	memcpy(_cfg->nbiot.lwm2m.endpointName, "mux_urn:imei:SMK_SAMPLE_3___\0", strlen("mux_urn:imei:867997030045602")+ 1);
-	_cfg->nbiot.lwm2m.enabled= true;
+	_cfg->nbiot.lwm2m.enabled= false;
 	_cfg->nbiot.lwm2m.enableBootstrap= false;
 	_cfg->nbiot.lwm2m.lifetime= 300;//3600;
 	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
