@@ -1,0 +1,4757 @@
+17:10:01: UART_Log Status: COM closed.
+17:10:02: UART_Log Status: Listening on COM70 - USB-SERIAL CH340
+17:11:10: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1643994570 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Fri Mar 18 17:11:00 2022
+
+StartTime: Fri Mar 18 17:11:00 2022
+
+StartTime: Sat Mar 19 00:00:00 2022
+
+StartTime: Sat Mar 19 00:00:00 2022
+
+17:11:10: StartTime: Sat Mar 19 00:00:00 2022
+
+StartTime: Sat Mar 19 00:00:00 2022
+
+Sleep Mode: 10156 uA. 
+#stat:nb__: reset starts >
+17:11:11: #stat:nb__: intended and bc66 baud match >
+17:11:11: Sleep Mode: 6796 uA. 
+17:11:17: Active Mode: 11609 uA. 
+17:11:23: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Fri Mar 18 17:16:00 2022
+
+17:11:24: PrAct Run.
+17:11:32: PrAct Run.
+17:11:43: PrAct Run.
+17:11:53: PrAct Run.
+17:12:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:12:03: Dtmon Sampled
+17:12:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:12:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:12:30: Sleep Mode: 13109 uA. 
+17:12:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:12:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:12:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:13:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:13:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+17:13:13: PrAct Run.
+17:13:23: PrAct Run.
+17:13:33: PrAct Run.
+17:13:43: PrAct Run.
+17:13:53: PrAct Run.
+17:14:03: PrAct Run.
+17:14:13: PrAct Run.
+17:14:23: PrAct Run.
+17:14:33: PrAct Run.
+17:14:43: PrAct Run.
+17:14:53: PrAct Run.
+17:15:03: PrAct Run.
+17:15:13: PrAct Run.
+17:15:23: PrAct Run.
+17:15:33: PrAct Run.
+17:15:43: PrAct Run.
+17:15:46: Active Mode: 5593 uA. 
+17:15:49: LWM2M Recovery.
+17:15:53: PrAct Run.
+17:16:04: PrAct Run.
+Dispatch,Next: Fri Mar 18 17:21:00 2022
+
+17:16:13: PrAct Run.
+17:16:23: PrAct Run.
+17:16:33: PrAct Run.
+17:16:43: PrAct Run.
+17:16:53: PrAct Run.
+17:17:01: Sleep Mode: 12531 uA. 
+17:17:03: PrAct Run.
+17:17:13: PrAct Run.
+17:17:23: PrAct Run.
+17:17:33: PrAct Run.
+17:17:43: PrAct Run.
+17:17:53: PrAct Run.
+17:18:03: PrAct Run.
+17:18:13: PrAct Run.
+17:18:23: PrAct Run.
+17:18:33: PrAct Run.
+17:18:43: PrAct Run.
+17:18:53: PrAct Run.
+17:19:03: PrAct Run.
+17:19:13: PrAct Run.
+17:19:24: PrAct Run.
+17:19:34: PrAct Run.
+17:19:44: PrAct Run.
+17:19:54: PrAct Run.
+17:20:00: Active Mode: 6140 uA. 
+17:20:01: LWM2M Recovery.
+17:20:04: PrAct Run.
+17:20:14: PrAct Run.
+17:20:23: PrAct Run.
+17:20:33: PrAct Run.
+17:20:43: PrAct Run.
+17:20:53: PrAct Run.
+17:20:55: Sleep Mode: 12656 uA. 
+17:21:03: PrAct Run.
+Dispatch,Next: Fri Mar 18 17:26:00 2022
+
+Exiting PSM
+17:21:04: Exiting Light Sleep
+17:21:04: LWM2M Recovery.
+17:21:06: Active Mode: 9765 uA. 
+17:21:13: PrAct Run.
+17:21:23: PrAct Run.
+17:21:33: PrAct Run.
+17:21:43: PrAct Run.
+17:21:53: PrAct Run.
+17:22:03: Sleep Mode: 12687 uA. 
+17:22:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:22:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:22:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:22:34: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:22:44: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:22:54: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:23:04: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:23:06: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+17:23:14: PrAct Run.
+17:23:24: PrAct Run.
+17:23:34: PrAct Run.
+17:23:44: PrAct Run.
+17:23:54: PrAct Run.
+17:24:04: PrAct Run.
+17:24:13: Active Mode: 7359 uA. 
+17:24:14: PrAct Run.
+17:24:15: LWM2M Recovery.
+17:24:24: PrAct Run.
+17:24:34: PrAct Run.
+17:24:44: PrAct Run.
+17:24:54: PrAct Run.
+17:25:04: PrAct Run.
+17:25:09: Sleep Mode: 12437 uA. 
+17:25:14: PrAct Run.
+17:25:24: PrAct Run.
+17:25:34: PrAct Run.
+17:25:44: PrAct Run.
+17:25:54: PrAct Run.
+17:26:04: PrAct Run.
+Dispatch,Next: Fri Mar 18 17:31:00 2022
+
+Exiting PSM
+17:26:05: Exiting Light Sleep
+17:26:05: LWM2M Recovery.
+17:26:07: Active Mode: 9718 uA. 
+17:26:13: PrAct Run.
+17:26:24: PrAct Run.
+17:26:34: PrAct Run.
+17:26:44: PrAct Run.
+17:26:54: PrAct Run.
+17:27:04: PrAct Run.
+17:27:04: Sleep Mode: 14390 uA. 
+17:27:14: PrAct Run.
+17:27:24: PrAct Run.
+17:27:34: PrAct Run.
+17:27:44: PrAct Run.
+17:27:54: PrAct Run.
+17:28:04: PrAct Run.
+17:28:14: PrAct Run.
+17:28:24: PrAct Run.
+17:28:26: Active Mode: 8078 uA. 
+17:28:28: LWM2M Recovery.
+17:28:34: PrAct Run.
+17:28:44: PrAct Run.
+17:28:53: PrAct Run.
+17:29:03: PrAct Run.
+17:29:13: PrAct Run.
+17:29:22: Sleep Mode: 14609 uA. 
+17:29:23: PrAct Run.
+17:29:33: PrAct Run.
+17:29:43: PrAct Run.
+17:29:53: PrAct Run.
+17:30:03: PrAct Run.
+17:30:13: PrAct Run.
+17:30:23: PrAct Run.
+17:30:33: PrAct Run.
+17:30:43: PrAct Run.
+17:30:53: PrAct Run.
+17:31:03: PrAct Run.
+Dispatch,Next: Fri Mar 18 17:36:00 2022
+
+Exiting PSM
+17:31:04: Exiting Light Sleep
+17:31:04: Active Mode: 8249 uA. 
+17:31:06: LWM2M Recovery.
+17:31:13: PrAct Run.
+17:31:23: PrAct Run.
+17:31:33: PrAct Run.
+17:31:43: PrAct Run.
+17:31:53: PrAct Run.
+17:32:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:32:05: Sleep Mode: 12953 uA. 
+17:32:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:32:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:32:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:32:39: Active Mode: 6656 uA. 
+17:32:40: LWM2M Recovery.
+17:32:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:32:43: Dtmon Sampled
+17:32:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:33:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:33:03: Dtmon Sampled
+17:33:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+17:33:15: PrAct Run.
+17:33:23: PrAct Run.
+17:33:33: PrAct Run.
+17:33:34: Sleep Mode: 12578 uA. 
+17:33:43: PrAct Run.
+17:33:53: PrAct Run.
+17:34:03: PrAct Run.
+17:34:13: PrAct Run.
+17:34:23: PrAct Run.
+17:34:33: PrAct Run.
+17:34:43: PrAct Run.
+17:34:53: PrAct Run.
+17:35:03: PrAct Run.
+17:35:13: PrAct Run.
+17:35:23: PrAct Run.
+17:35:33: PrAct Run.
+17:35:43: PrAct Run.
+17:35:53: PrAct Run.
+17:36:03: PrAct Run.
+Dispatch,Next: Fri Mar 18 17:41:00 2022
+
+Exiting PSM
+17:36:04: Exiting Light Sleep
+17:36:04: Active Mode: 7124 uA. 
+17:36:05: LWM2M Recovery.
+17:36:13: PrAct Run.
+17:36:23: PrAct Run.
+17:36:33: PrAct Run.
+17:36:43: PrAct Run.
+17:36:53: PrAct Run.
+17:37:03: PrAct Run.
+17:37:12: PrAct Run.
+17:37:22: PrAct Run.
+17:37:33: PrAct Run.
+17:37:43: PrAct Run.
+17:37:45: Sleep Mode: 12671 uA. 
+17:37:53: PrAct Run.
+17:38:03: PrAct Run.
+17:38:13: PrAct Run.
+17:38:23: PrAct Run.
+17:38:33: PrAct Run.
+17:38:43: PrAct Run.
+17:38:53: PrAct Run.
+17:39:03: PrAct Run.
+17:39:13: PrAct Run.
+17:39:23: PrAct Run.
+17:39:33: PrAct Run.
+17:39:43: PrAct Run.
+17:39:53: PrAct Run.
+17:40:03: PrAct Run.
+17:40:13: PrAct Run.
+17:40:23: PrAct Run.
+17:40:33: PrAct Run.
+17:40:43: PrAct Run.
+17:40:53: PrAct Run.
+17:41:03: PrAct Run.
+Dispatch,Next: Fri Mar 18 17:46:00 2022
+
+Active Mode: 6953 uA. 
+Exiting Light Sleep
+17:41:05: LWM2M Recovery.
+17:41:13: PrAct Run.
+17:41:23: PrAct Run.
+17:41:33: PrAct Run.
+17:41:43: PrAct Run.
+17:41:54: PrAct Run.
+17:42:03: Sleep Mode: 12765 uA. 
+17:42:04: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:42:14: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:42:24: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:42:34: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:42:44: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:42:54: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:43:04: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:43:06: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+17:43:14: PrAct Run.
+17:43:24: PrAct Run.
+17:43:34: PrAct Run.
+17:43:44: PrAct Run.
+17:43:54: PrAct Run.
+17:44:04: PrAct Run.
+17:44:14: PrAct Run.
+17:44:24: PrAct Run.
+17:44:34: PrAct Run.
+17:44:44: PrAct Run.
+17:44:54: PrAct Run.
+17:45:04: PrAct Run.
+17:45:14: PrAct Run.
+17:45:17: Active Mode: 6015 uA. 
+17:45:18: LWM2M Recovery.
+17:45:24: PrAct Run.
+17:45:34: PrAct Run.
+17:45:44: PrAct Run.
+17:45:54: PrAct Run.
+17:46:03: PrAct Run.
+Dispatch,Next: Fri Mar 18 17:51:00 2022
+
+Exiting Light Sleep
+17:46:13: PrAct Run.
+17:46:23: PrAct Run.
+17:46:33: PrAct Run.
+17:46:43: PrAct Run.
+17:46:53: PrAct Run.
+17:47:01: Sleep Mode: 12718 uA. 
+17:47:03: PrAct Run.
+17:47:13: PrAct Run.
+17:47:23: PrAct Run.
+17:47:33: PrAct Run.
+17:47:43: PrAct Run.
+17:47:53: PrAct Run.
+17:48:03: PrAct Run.
+17:48:13: PrAct Run.
+17:48:23: PrAct Run.
+17:48:33: PrAct Run.
+17:48:44: PrAct Run.
+17:48:54: PrAct Run.
+17:49:04: PrAct Run.
+17:49:14: PrAct Run.
+17:49:24: PrAct Run.
+17:49:30: Active Mode: 8031 uA. 
+17:49:31: LWM2M Recovery.
+17:49:34: PrAct Run.
+17:49:44: PrAct Run.
+17:49:54: PrAct Run.
+17:50:04: PrAct Run.
+17:50:14: PrAct Run.
+17:50:24: PrAct Run.
+17:50:25: Sleep Mode: 9015 uA. 
+17:50:34: PrAct Run.
+17:50:44: PrAct Run.
+17:50:54: PrAct Run.
+17:51:04: PrAct Run.
+Dispatch,Next: Fri Mar 18 17:56:00 2022
+
+Exiting PSM
+17:51:05: Exiting Light Sleep
+17:51:05: Active Mode: 6843 uA. 
+17:51:08: LWM2M Recovery.
+17:51:14: PrAct Run.
+17:51:24: PrAct Run.
+17:51:34: PrAct Run.
+17:51:44: PrAct Run.
+17:51:54: PrAct Run.
+17:52:04: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:52:07: Sleep Mode: 8906 uA. 
+17:52:14: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:52:24: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:52:34: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:52:44: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:52:54: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:53:04: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+17:53:06: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+17:53:14: PrAct Run.
+17:53:24: PrAct Run.
+17:53:34: PrAct Run.
+17:53:42: Active Mode: 7374 uA. 
+17:53:44: LWM2M Recovery.
+17:53:44: PrAct Run.
+17:53:54: PrAct Run.
+17:54:04: PrAct Run.
+17:54:14: PrAct Run.
+17:54:24: PrAct Run.
+17:54:34: PrAct Run.
+17:54:38: Sleep Mode: 11671 uA. 
+17:54:43: PrAct Run.
+17:54:53: PrAct Run.
+17:55:03: PrAct Run.
+17:55:13: PrAct Run.
+17:55:23: PrAct Run.
+17:55:33: PrAct Run.
+17:55:43: PrAct Run.
+17:55:53: PrAct Run.
+17:56:03: PrAct Run.
+Dispatch,Next: Fri Mar 18 18:01:00 2022
+
+Exiting PSM
+17:56:04: Exiting Light Sleep
+17:56:04: Active Mode: 4656 uA. 
+17:56:06: LWM2M Recovery.
+17:56:13: PrAct Run.
+17:56:23: PrAct Run.
+17:56:33: PrAct Run.
+17:56:43: PrAct Run.
+17:56:53: PrAct Run.
+17:57:03: PrAct Run.
+17:57:04: Sleep Mode: 12656 uA. 
+17:57:13: PrAct Run.
+17:57:23: PrAct Run.
+17:57:33: PrAct Run.
+17:57:43: PrAct Run.
+17:57:53: PrAct Run.
+17:57:55: Active Mode: 5937 uA. 
+17:57:57: LWM2M Recovery.
+17:58:04: PrAct Run.
+17:58:14: PrAct Run.
+17:58:24: PrAct Run.
+17:58:34: PrAct Run.
+17:58:44: PrAct Run.
+17:58:51: Sleep Mode: 12374 uA. 
+17:58:54: PrAct Run.
+17:59:04: PrAct Run.
+17:59:14: PrAct Run.
+17:59:24: PrAct Run.
+17:59:34: PrAct Run.
+17:59:44: PrAct Run.
+17:59:54: PrAct Run.
+18:00:04: PrAct Run.
+18:00:14: PrAct Run.
+18:00:24: PrAct Run.
+18:00:34: PrAct Run.
+18:00:44: PrAct Run.
+18:00:54: PrAct Run.
+18:01:04: PrAct Run.
+Dispatch,Next: Fri Mar 18 18:06:00 2022
+
+Exiting PSM
+18:01:05: Exiting Light Sleep
+18:01:05: Active Mode: 4515 uA. 
+18:01:07: LWM2M Recovery.
+18:01:14: PrAct Run.
+18:01:24: PrAct Run.
+18:01:34: PrAct Run.
+18:01:44: PrAct Run.
+18:01:54: PrAct Run.
+18:02:04: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+18:02:06: Sleep Mode: 9656 uA. 
+18:02:08: Active Mode: 12468 uA. 
+18:02:14: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+18:02:24: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+18:02:34: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+18:02:44: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+18:02:54: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+18:03:03: Sleep Mode: 12578 uA. 
+18:03:04: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+18:03:06: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+18:06:21: Active Mode: 5843 uA. 
+18:06:22: LWM2M Recovery.
+18:07:15: Sleep Mode: 12671 uA. 
+18:10:33: Active Mode: 6249 uA. 
+18:10:35: LWM2M Recovery.
+18:11:29: Sleep Mode: 12437 uA. 
+18:14:46: Active Mode: 5296 uA. 
+18:14:51: LWM2M Recovery.
+18:15:45: Sleep Mode: 12562 uA. 
+18:19:03: Active Mode: 5890 uA. 
+18:19:04: LWM2M Recovery.
+18:19:58: Sleep Mode: 12437 uA. 
+18:23:16: Active Mode: 7890 uA. 
+18:23:18: LWM2M Recovery.
+18:24:11: Sleep Mode: 12921 uA. 
+18:27:29: Active Mode: 6531 uA. 
+18:27:31: LWM2M Recovery.
+18:28:24: Sleep Mode: 14078 uA. 
+18:31:42: Active Mode: 7671 uA. 
+18:31:44: LWM2M Recovery.
+18:32:37: Sleep Mode: 14796 uA. 
+18:35:56: Active Mode: 9328 uA. 
+18:35:57: LWM2M Recovery.
+18:36:51: Sleep Mode: 15249 uA. 
+18:40:08: Active Mode: 10484 uA. 
+18:40:10: LWM2M Recovery.
+18:41:04: Sleep Mode: 15937 uA. 
+18:44:21: Active Mode: 9859 uA. 
+18:44:23: LWM2M Recovery.
+18:45:16: Sleep Mode: 16062 uA. 
+18:48:34: Active Mode: 10015 uA. 
+18:48:37: LWM2M Recovery.
+18:49:30: Sleep Mode: 16343 uA. 
+18:52:49: Active Mode: 10062 uA. 
+18:52:50: LWM2M Recovery.
+18:53:44: Sleep Mode: 17140 uA. 
+18:57:01: Active Mode: 9968 uA. 
+18:57:03: LWM2M Recovery.
+18:57:56: Sleep Mode: 16718 uA. 
+19:01:15: Active Mode: 9624 uA. 
+19:01:18: LWM2M Recovery.
+19:02:11: Sleep Mode: 16062 uA. 
+19:05:29: Active Mode: 7453 uA. 
+19:05:30: LWM2M Recovery.
+19:06:24: Sleep Mode: 12968 uA. 
+19:09:41: Active Mode: 7624 uA. 
+19:09:42: LWM2M Recovery.
+19:10:36: Sleep Mode: 13718 uA. 
+19:13:53: Active Mode: 5843 uA. 
+19:13:55: LWM2M Recovery.
+19:14:49: Sleep Mode: 12484 uA. 
+19:18:07: Active Mode: 6656 uA. 
+19:18:10: LWM2M Recovery.
+19:19:04: Sleep Mode: 12703 uA. 
+19:22:21: Active Mode: 9734 uA. 
+19:22:23: LWM2M Recovery.
+19:23:16: Sleep Mode: 14312 uA. 
+19:26:34: Active Mode: 9640 uA. 
+19:26:36: LWM2M Recovery.
+19:27:29: Sleep Mode: 12624 uA. 
+19:30:47: Active Mode: 7562 uA. 
+19:30:49: LWM2M Recovery.
+19:31:43: Sleep Mode: 15203 uA. 
+19:35:00: Active Mode: 9890 uA. 
+19:35:01: LWM2M Recovery.
+19:35:55: Sleep Mode: 13062 uA. 
+19:39:13: Active Mode: 6796 uA. 
+19:39:15: LWM2M Recovery.
+19:40:08: Sleep Mode: 12406 uA. 
+19:43:26: Active Mode: 7468 uA. 
+19:43:27: LWM2M Recovery.
+19:44:21: Sleep Mode: 13218 uA. 
+19:47:39: Active Mode: 9156 uA. 
+19:47:42: LWM2M Recovery.
+19:48:35: Sleep Mode: 15062 uA. 
+19:51:54: Active Mode: 7296 uA. 
+19:51:55: LWM2M Recovery.
+19:52:49: Sleep Mode: 13968 uA. 
+19:56:06: Active Mode: 9296 uA. 
+19:56:08: LWM2M Recovery.
+19:57:01: Sleep Mode: 13578 uA. 
+20:00:20: Active Mode: 4828 uA. 
+20:00:22: LWM2M Recovery.
+20:01:16: Sleep Mode: -6890 uA. 
+20:04:33: Active Mode: 9531 uA. 
+20:04:35: LWM2M Recovery.
+20:05:29: Sleep Mode: 3390 uA. 
+20:08:46: Active Mode: 10140 uA. 
+20:08:48: LWM2M Recovery.
+20:09:41: Sleep Mode: 14999 uA. 
+20:12:59: Active Mode: 9968 uA. 
+20:13:01: LWM2M Recovery.
+20:13:55: Sleep Mode: 16765 uA. 
+20:17:13: Active Mode: 9015 uA. 
+20:17:14: LWM2M Recovery.
+20:18:08: Sleep Mode: 17046 uA. 
+20:21:26: Active Mode: 11140 uA. 
+20:21:27: LWM2M Recovery.
+20:22:21: Sleep Mode: 16359 uA. 
+20:25:39: Active Mode: 9015 uA. 
+20:25:41: LWM2M Recovery.
+20:26:35: Sleep Mode: 14906 uA. 
+20:29:53: Active Mode: 9515 uA. 
+20:29:55: LWM2M Recovery.
+20:30:48: Sleep Mode: 14953 uA. 
+20:34:06: Active Mode: 10015 uA. 
+20:34:09: LWM2M Recovery.
+20:35:02: Sleep Mode: 15546 uA. 
+20:38:21: Active Mode: 9734 uA. 
+20:38:23: LWM2M Recovery.
+20:39:16: Sleep Mode: 15093 uA. 
+20:42:34: Active Mode: 9890 uA. 
+20:42:36: LWM2M Recovery.
+20:43:29: Sleep Mode: 15171 uA. 
+20:46:47: Active Mode: 10343 uA. 
+20:46:48: LWM2M Recovery.
+20:47:42: Sleep Mode: 15624 uA. 
+20:51:00: Active Mode: 10218 uA. 
+20:51:03: LWM2M Recovery.
+20:51:56: Sleep Mode: 6453 uA. 
+20:55:15: Active Mode: 7687 uA. 
+20:55:16: LWM2M Recovery.
+21:00:28: Sleep Mode: 13703 uA. 
+21:03:46: Active Mode: 6390 uA. 
+21:03:48: LWM2M Recovery.
+21:04:42: Sleep Mode: 2515 uA. 
+21:07:59: Active Mode: 8812 uA. 
+21:08:01: LWM2M Recovery.
+21:08:54: Sleep Mode: 13999 uA. 
+21:12:12: Active Mode: 8015 uA. 
+21:12:13: LWM2M Recovery.
+21:13:06: Sleep Mode: 14640 uA. 
+21:16:25: Active Mode: 7984 uA. 
+21:16:27: LWM2M Recovery.
+21:17:20: Sleep Mode: 14484 uA. 
+21:20:38: Active Mode: 9515 uA. 
+21:20:41: LWM2M Recovery.
+21:21:35: Sleep Mode: 15187 uA. 
+21:24:52: Active Mode: 8749 uA. 
+21:24:54: LWM2M Recovery.
+21:25:48: Sleep Mode: 15468 uA. 
+21:29:06: Active Mode: 10593 uA. 
+21:29:07: LWM2M Recovery.
+21:30:01: Sleep Mode: 17531 uA. 
+21:33:18: Active Mode: 13515 uA. 
+21:33:20: LWM2M Recovery.
+21:34:14: Sleep Mode: 19640 uA. 
+21:37:31: Active Mode: 17250 uA. 
+21:37:33: LWM2M Recovery.
+21:38:26: Sleep Mode: 21124 uA. 
+21:41:45: Active Mode: 15343 uA. 
+21:41:46: LWM2M Recovery.
+21:42:40: Sleep Mode: 20453 uA. 
+21:45:58: Active Mode: 15484 uA. 
+21:45:59: LWM2M Recovery.
+21:46:53: Sleep Mode: 20968 uA. 
+21:50:11: Active Mode: 15374 uA. 
+21:50:13: LWM2M Recovery.
+21:51:06: Sleep Mode: 20812 uA. 
+21:54:25: Active Mode: 14374 uA. 
+21:54:27: LWM2M Recovery.
+21:55:20: Sleep Mode: 15437 uA. 
+21:58:38: Active Mode: 16671 uA. 
+21:58:40: LWM2M Recovery.
+21:59:34: Sleep Mode: 21078 uA. 
+22:02:51: Active Mode: 15671 uA. 
+22:02:53: LWM2M Recovery.
+22:03:46: Sleep Mode: 20484 uA. 
+22:07:04: Active Mode: 13515 uA. 
+22:07:07: LWM2M Recovery.
+22:08:00: Sleep Mode: 19171 uA. 
+22:11:19: Active Mode: 11546 uA. 
+22:11:20: LWM2M Recovery.
+22:12:14: Sleep Mode: 18140 uA. 
+22:15:32: Active Mode: 13359 uA. 
+22:15:33: LWM2M Recovery.
+22:16:27: Sleep Mode: 18624 uA. 
+22:19:44: Active Mode: 13937 uA. 
+22:19:46: LWM2M Recovery.
+22:20:39: Sleep Mode: 20421 uA. 
+22:23:57: Active Mode: 16046 uA. 
+22:23:58: LWM2M Recovery.
+22:24:52: Sleep Mode: 20750 uA. 
+22:28:09: Active Mode: 14249 uA. 
+22:28:13: LWM2M Recovery.
+22:29:06: Sleep Mode: 19703 uA. 
+22:32:25: Active Mode: 14531 uA. 
+22:32:26: LWM2M Recovery.
+22:33:20: Sleep Mode: 3234 uA. 
+22:36:38: Active Mode: 11124 uA. 
+22:36:39: LWM2M Recovery.
+22:37:33: Sleep Mode: 7843 uA. 
+22:40:51: Active Mode: 10656 uA. 
+22:40:53: LWM2M Recovery.
+22:41:46: Sleep Mode: 17078 uA. 
+22:45:04: Active Mode: 13078 uA. 
+22:45:06: LWM2M Recovery.
+22:45:59: Sleep Mode: 17468 uA. 
+22:49:17: Active Mode: 12562 uA. 
+22:49:19: LWM2M Recovery.
+22:50:13: Sleep Mode: 16734 uA. 
+22:53:31: Active Mode: 8921 uA. 
+22:53:34: LWM2M Recovery.
+22:54:27: Sleep Mode: 13796 uA. 
+22:57:45: Active Mode: 10437 uA. 
+22:57:47: LWM2M Recovery.
+22:58:40: Sleep Mode: 13593 uA. 
+23:01:59: Active Mode: 4968 uA. 
+23:02:00: LWM2M Recovery.
+23:02:01: |dbg#1>
++QLWURC: "ping",0
+23:02:22: 
++CSCON: 0
+23:02:54: 
++QNBIOTEVENT: "ENTER PSM"
+23:02:54: Sleep Mode: 1859 uA. 
+23:06:12: Active Mode: 8906 uA. 
+23:06:13: LWM2M Recovery.
+23:07:07: Sleep Mode: 15031 uA. 
+23:10:25: Active Mode: 9937 uA. 
+23:10:26: LWM2M Recovery.
+23:11:19: Sleep Mode: 15078 uA. 
+23:14:37: Active Mode: 6968 uA. 
+23:14:39: LWM2M Recovery.
+23:15:32: Sleep Mode: 8093 uA. 
+23:18:51: Active Mode: 3124 uA. 
+23:18:51: LWM2M Recovery.
+23:19:45: Sleep Mode: 10499 uA. 
+23:23:03: Active Mode: -312 uA. 
+23:23:05: LWM2M Recovery.
+23:23:59: Sleep Mode: 7171 uA. 
+23:27:17: Active Mode: 781 uA. 
+23:27:18: LWM2M Recovery.
+23:28:12: Sleep Mode: 9062 uA. 
+23:31:30: Active Mode: 4812 uA. 
+23:31:32: LWM2M Recovery.
+23:32:25: Sleep Mode: 12593 uA. 
+23:35:43: Active Mode: 9734 uA. 
+23:35:45: LWM2M Recovery.
+23:36:38: Sleep Mode: 3828 uA. 
+23:39:57: Active Mode: 6874 uA. 
+23:39:59: LWM2M Recovery.
+23:40:53: Sleep Mode: 13078 uA. 
+23:44:11: Active Mode: 5374 uA. 
+23:44:12: LWM2M Recovery.
+23:45:06: Sleep Mode: 12703 uA. 
+23:48:23: Active Mode: 8156 uA. 
+23:48:26: LWM2M Recovery.
+23:49:20: Sleep Mode: 10984 uA. 
+23:52:37: Active Mode: -1343 uA. 
+23:52:38: LWM2M Recovery.
+23:53:32: Sleep Mode: 5703 uA. 
+23:56:50: Active Mode: -4390 uA. 
+23:56:51: LWM2M Recovery.
+23:57:45: Sleep Mode: 5453 uA. 
+00:01:02: Active Mode: -4203 uA. 
+00:01:05: LWM2M Recovery.
+00:01:59: Sleep Mode: 3609 uA. 
+00:05:16: Active Mode: -4843 uA. 
+00:05:18: LWM2M Recovery.
+00:06:12: Sleep Mode: 3046 uA. 
+00:09:29: Active Mode: -6531 uA. 
+00:09:31: LWM2M Recovery.
+00:10:24: Sleep Mode: 5812 uA. 
+00:13:42: Active Mode: 234 uA. 
+00:13:43: LWM2M Recovery.
+00:14:37: Sleep Mode: 6343 uA. 
+00:17:55: Active Mode: 171 uA. 
+00:17:56: LWM2M Recovery.
+00:18:50: Sleep Mode: 7359 uA. 
+00:22:08: Active Mode: -1250 uA. 
+00:22:09: LWM2M Recovery.
+00:23:03: Sleep Mode: 8468 uA. 
+00:26:21: Active Mode: 1937 uA. 
+00:26:23: LWM2M Recovery.
+00:27:17: Sleep Mode: 7078 uA. 
+00:30:34: Active Mode: 2828 uA. 
+00:30:36: LWM2M Recovery.
+00:31:30: Sleep Mode: 12687 uA. 
+00:34:47: Active Mode: 11281 uA. 
+00:34:49: LWM2M Recovery.
+00:35:43: Sleep Mode: 15734 uA. 
+00:39:01: Active Mode: 7687 uA. 
+00:39:03: LWM2M Recovery.
+00:39:56: Sleep Mode: 15078 uA. 
+00:43:14: Active Mode: 8359 uA. 
+00:43:16: LWM2M Recovery.
+00:44:10: Sleep Mode: 15328 uA. 
+00:47:28: Active Mode: 8828 uA. 
+00:47:30: LWM2M Recovery.
+00:48:24: Sleep Mode: 15124 uA. 
+00:51:41: Active Mode: 10406 uA. 
+00:51:43: LWM2M Recovery.
+00:52:36: Sleep Mode: 11390 uA. 
+00:55:55: Active Mode: 13078 uA. 
+00:55:57: LWM2M Recovery.
+00:56:50: Sleep Mode: 17828 uA. 
+01:00:08: Active Mode: 12328 uA. 
+01:00:10: LWM2M Recovery.
+01:01:04: Sleep Mode: -1890 uA. 
+01:04:21: Active Mode: 9843 uA. 
+01:04:25: LWM2M Recovery.
+01:05:19: Sleep Mode: 14859 uA. 
+01:08:37: Active Mode: 8328 uA. 
+01:08:38: LWM2M Recovery.
+01:09:32: Sleep Mode: 15296 uA. 
+01:12:50: Active Mode: 10453 uA. 
+01:12:52: LWM2M Recovery.
+01:13:46: Sleep Mode: 17171 uA. 
+01:17:03: Active Mode: 11515 uA. 
+01:17:04: LWM2M Recovery.
+01:17:58: Sleep Mode: 17593 uA. 
+01:21:16: Active Mode: 11937 uA. 
+01:21:17: LWM2M Recovery.
+01:22:11: Sleep Mode: 17296 uA. 
+01:25:29: Active Mode: 10640 uA. 
+01:25:31: LWM2M Recovery.
+01:26:24: Sleep Mode: 9859 uA. 
+01:29:43: Active Mode: 7437 uA. 
+01:29:44: LWM2M Recovery.
+01:30:38: Sleep Mode: 15843 uA. 
+01:33:56: Active Mode: 9421 uA. 
+01:33:57: LWM2M Recovery.
+01:34:51: Sleep Mode: 15593 uA. 
+01:38:09: Active Mode: 10453 uA. 
+01:38:11: LWM2M Recovery.
+01:39:04: Sleep Mode: 16421 uA. 
+01:42:22: Active Mode: 13031 uA. 
+01:42:24: LWM2M Recovery.
+01:43:18: Sleep Mode: 17624 uA. 
+01:46:36: Active Mode: 13421 uA. 
+01:46:38: LWM2M Recovery.
+01:47:31: Sleep Mode: 18624 uA. 
+01:50:50: Active Mode: 11734 uA. 
+01:50:51: LWM2M Recovery.
+01:51:45: Sleep Mode: 17656 uA. 
+01:55:03: Active Mode: 11343 uA. 
+01:55:05: LWM2M Recovery.
+01:55:58: Sleep Mode: 17171 uA. 
+01:59:16: Active Mode: 11093 uA. 
+01:59:18: LWM2M Recovery.
+02:00:11: Sleep Mode: 17406 uA. 
+02:03:30: Active Mode: 10609 uA. 
+02:03:33: LWM2M Recovery.
+02:04:26: Sleep Mode: 17312 uA. 
+02:07:44: Active Mode: 10656 uA. 
+02:07:46: LWM2M Recovery.
+02:08:39: Sleep Mode: 9203 uA. 
+02:11:57: Active Mode: 10890 uA. 
+02:11:58: LWM2M Recovery.
+02:12:51: Sleep Mode: 16671 uA. 
+02:16:10: Active Mode: 12078 uA. 
+02:16:11: LWM2M Recovery.
+02:17:05: Sleep Mode: 16546 uA. 
+02:20:23: Active Mode: 11843 uA. 
+02:20:25: LWM2M Recovery.
+02:21:18: Sleep Mode: 16171 uA. 
+02:24:36: Active Mode: 10624 uA. 
+02:24:38: LWM2M Recovery.
+02:25:31: Sleep Mode: 16140 uA. 
+02:28:50: Active Mode: 9593 uA. 
+02:28:51: LWM2M Recovery.
+02:29:45: Sleep Mode: 15828 uA. 
+02:33:03: Active Mode: 8828 uA. 
+02:33:04: LWM2M Recovery.
+02:33:58: Sleep Mode: 15374 uA. 
+02:37:16: Active Mode: 10546 uA. 
+02:37:18: LWM2M Recovery.
+02:38:11: Sleep Mode: 14859 uA. 
+02:41:29: Active Mode: 9749 uA. 
+02:41:31: LWM2M Recovery.
+02:42:24: Sleep Mode: 14109 uA. 
+02:45:42: Active Mode: 6499 uA. 
+02:45:45: LWM2M Recovery.
+02:46:38: Sleep Mode: 13390 uA. 
+02:49:56: Active Mode: 6203 uA. 
+02:49:57: LWM2M Recovery.
+02:50:51: Sleep Mode: 12109 uA. 
+02:54:09: Active Mode: 2921 uA. 
+02:54:10: LWM2M Recovery.
+02:55:04: Sleep Mode: -6156 uA. 
+02:58:22: Active Mode: 4531 uA. 
+02:58:24: LWM2M Recovery.
+02:59:17: Sleep Mode: 12515 uA. 
+03:02:36: Active Mode: 4609 uA. 
+03:02:37: LWM2M Recovery.
+03:03:31: Sleep Mode: 11640 uA. 
+03:06:48: Active Mode: 4484 uA. 
+03:06:50: LWM2M Recovery.
+03:07:43: Sleep Mode: 10515 uA. 
+03:11:01: Active Mode: 5296 uA. 
+03:11:03: LWM2M Recovery.
+03:11:56: Sleep Mode: 11124 uA. 
+03:15:15: Active Mode: 5031 uA. 
+03:15:16: LWM2M Recovery.
+03:16:10: Sleep Mode: 10609 uA. 
+03:19:27: Active Mode: 3281 uA. 
+03:19:30: LWM2M Recovery.
+03:20:22: Sleep Mode: 8312 uA. 
+03:23:41: Active Mode: 3812 uA. 
+03:23:43: LWM2M Recovery.
+03:24:36: Sleep Mode: 10499 uA. 
+03:27:54: Active Mode: 5281 uA. 
+03:27:56: LWM2M Recovery.
+03:28:50: Sleep Mode: 10218 uA. 
+03:32:08: Active Mode: 3531 uA. 
+03:32:10: LWM2M Recovery.
+03:33:04: Sleep Mode: 12062 uA. 
+03:36:22: Active Mode: 6671 uA. 
+03:36:24: LWM2M Recovery.
+03:37:17: Sleep Mode: 12171 uA. 
+03:40:35: Active Mode: 6406 uA. 
+03:40:37: LWM2M Recovery.
+03:41:31: Sleep Mode: 11578 uA. 
+03:44:49: Active Mode: 3703 uA. 
+03:44:49: LWM2M Recovery.
+03:45:43: Sleep Mode: 11046 uA. 
+03:49:01: Active Mode: 3312 uA. 
+03:49:02: LWM2M Recovery.
+03:49:56: Sleep Mode: 8484 uA. 
+03:53:14: Active Mode: 765 uA. 
+03:53:15: LWM2M Recovery.
+03:54:09: Sleep Mode: 9109 uA. 
+03:57:26: Active Mode: -562 uA. 
+03:57:28: LWM2M Recovery.
+03:58:22: Sleep Mode: 5999 uA. 
+04:01:39: Active Mode: -1796 uA. 
+04:01:42: LWM2M Recovery.
+04:02:35: Sleep Mode: 7343 uA. 
+04:05:54: Active Mode: -1046 uA. 
+04:05:55: LWM2M Recovery.
+04:06:48: Sleep Mode: 5312 uA. 
+04:10:07: Active Mode: -5203 uA. 
+04:10:08: LWM2M Recovery.
+04:11:02: Sleep Mode: 4562 uA. 
+04:14:20: Active Mode: -2375 uA. 
+04:14:22: LWM2M Recovery.
+04:15:16: Sleep Mode: 4078 uA. 
+04:18:33: Active Mode: -3828 uA. 
+04:18:36: LWM2M Recovery.
+04:19:29: Sleep Mode: -2828 uA. 
+04:22:47: Active Mode: -5156 uA. 
+04:22:49: LWM2M Recovery.
+04:23:42: Sleep Mode: 3109 uA. 
+04:27:01: Active Mode: -7343 uA. 
+04:27:02: LWM2M Recovery.
+04:27:56: Sleep Mode: 3281 uA. 
+04:31:13: Active Mode: -3265 uA. 
+04:31:15: LWM2M Recovery.
+04:32:08: Sleep Mode: 3765 uA. 
+04:35:26: Active Mode: -4984 uA. 
+04:35:28: LWM2M Recovery.
+04:36:21: Sleep Mode: 3796 uA. 
+04:39:40: Active Mode: -3281 uA. 
+04:39:42: LWM2M Recovery.
+04:40:36: Sleep Mode: 3671 uA. 
+04:43:54: Active Mode: -2015 uA. 
+04:43:56: LWM2M Recovery.
+04:44:49: Sleep Mode: 3609 uA. 
+04:48:07: Active Mode: -4843 uA. 
+04:48:08: LWM2M Recovery.
+04:49:02: Sleep Mode: 3343 uA. 
+04:52:20: Active Mode: -1234 uA. 
+04:52:21: LWM2M Recovery.
+04:53:15: Sleep Mode: 4828 uA. 
+04:56:33: Active Mode: -5000 uA. 
+04:56:34: LWM2M Recovery.
+04:57:28: Sleep Mode: 3593 uA. 
+05:00:46: Active Mode: -2125 uA. 
+05:00:49: LWM2M Recovery.
+05:01:43: Sleep Mode: 3218 uA. 
+05:05:01: Active Mode: -2515 uA. 
+05:05:03: LWM2M Recovery.
+05:05:57: Sleep Mode: 3218 uA. 
+05:09:15: Active Mode: -4656 uA. 
+05:09:17: LWM2M Recovery.
+05:10:11: Sleep Mode: 3218 uA. 
+05:13:28: Active Mode: -2999 uA. 
+05:13:30: LWM2M Recovery.
+05:14:23: Sleep Mode: 3187 uA. 
+05:17:42: Active Mode: -4124 uA. 
+05:17:44: LWM2M Recovery.
+05:18:38: Sleep Mode: 3218 uA. 
+05:21:55: Active Mode: -3312 uA. 
+05:21:56: LWM2M Recovery.
+05:22:50: Sleep Mode: 3109 uA. 
+05:26:07: Active Mode: -4890 uA. 
+05:26:09: LWM2M Recovery.
+05:27:02: Sleep Mode: 3499 uA. 
+05:30:21: Active Mode: -2234 uA. 
+05:30:22: LWM2M Recovery.
+05:31:16: Sleep Mode: 3578 uA. 
+05:34:34: Active Mode: -4265 uA. 
+05:34:35: LWM2M Recovery.
+05:35:29: Sleep Mode: 2531 uA. 
+05:38:47: Active Mode: -4609 uA. 
+05:38:49: LWM2M Recovery.
+05:39:43: Sleep Mode: 3484 uA. 
+05:43:01: Active Mode: -4296 uA. 
+05:43:02: LWM2M Recovery.
+05:43:56: Sleep Mode: 4109 uA. 
+05:47:14: Active Mode: -4265 uA. 
+05:47:16: LWM2M Recovery.
+05:48:09: Sleep Mode: 5171 uA. 
+05:51:27: Active Mode: 46 uA. 
+05:51:31: LWM2M Recovery.
+05:52:24: Sleep Mode: 6640 uA. 
+05:55:43: Active Mode: -1046 uA. 
+05:55:44: LWM2M Recovery.
+05:56:38: Sleep Mode: -12015 uA. 
+05:59:56: Active Mode: 1749 uA. 
+05:59:57: LWM2M Recovery.
+06:00:51: Sleep Mode: 7359 uA. 
+06:04:08: Active Mode: 171 uA. 
+06:04:10: LWM2M Recovery.
+06:05:03: Sleep Mode: 7624 uA. 
+06:08:21: Active Mode: -109 uA. 
+06:08:23: LWM2M Recovery.
+06:09:17: Sleep Mode: 7562 uA. 
+06:12:35: Active Mode: 328 uA. 
+06:12:36: LWM2M Recovery.
+06:13:30: Sleep Mode: 7828 uA. 
+06:16:47: Active Mode: -78 uA. 
+06:16:49: LWM2M Recovery.
+06:17:42: Sleep Mode: 7593 uA. 
+06:18:25: �06:18:25: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1596738604 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 06:19:00 2022
+
+StartTime: Sat Mar 19 06:19:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+Sleep Mode: -5656 uA. 
+#stat:nb__: reset starts >
+06:18:26: #stat:nb__: intended and bc66 baud match >
+06:18:26: Sleep Mode: -2984 uA. 
+06:18:31: Active Mode: 1890 uA. 
+06:19:02: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 06:24:00 2022
+
+06:19:12: PrAct Run.
+06:19:22: PrAct Run.
+06:19:33: PrAct Run.
+06:19:43: PrAct Run.
+06:19:53: PrAct Run.
+06:19:58: Sleep Mode: 5187 uA. 
+06:20:03: PrAct Run.
+06:20:13: PrAct Run.
+06:20:23: PrAct Run.
+06:20:33: PrAct Run.
+06:20:43: PrAct Run.
+06:20:53: PrAct Run.
+06:21:03: PrAct Run.
+06:21:13: PrAct Run.
+06:21:23: PrAct Run.
+06:21:33: PrAct Run.
+06:21:43: PrAct Run.
+06:21:53: PrAct Run.
+06:22:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:22:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:22:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:22:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:22:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:22:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:23:00: Active Mode: -953 uA. 
+06:23:02: LWM2M Recovery.
+06:23:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:23:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+06:23:12: PrAct Run.
+06:23:22: PrAct Run.
+06:23:32: PrAct Run.
+06:23:42: PrAct Run.
+06:23:52: PrAct Run.
+06:23:56: Sleep Mode: 4828 uA. 
+06:24:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 06:29:00 2022
+
+Exiting PSM
+06:24:03: Exiting Light Sleep
+06:24:03: LWM2M Recovery.
+06:24:05: Active Mode: 1156 uA. 
+06:24:11: PrAct Run.
+06:24:21: PrAct Run.
+06:24:31: PrAct Run.
+06:24:42: PrAct Run.
+06:24:52: PrAct Run.
+06:25:02: PrAct Run.
+06:25:02: Sleep Mode: 4796 uA. 
+06:25:12: PrAct Run.
+06:25:22: PrAct Run.
+06:25:32: PrAct Run.
+06:25:42: PrAct Run.
+06:25:52: PrAct Run.
+06:26:02: PrAct Run.
+06:26:12: PrAct Run.
+06:26:22: PrAct Run.
+06:26:32: PrAct Run.
+06:26:42: PrAct Run.
+06:26:52: PrAct Run.
+06:27:02: PrAct Run.
+06:27:12: PrAct Run.
+06:27:13: Active Mode: -1453 uA. 
+06:27:15: LWM2M Recovery.
+06:27:22: PrAct Run.
+06:27:32: PrAct Run.
+06:27:42: PrAct Run.
+06:27:52: PrAct Run.
+06:28:02: PrAct Run.
+06:28:08: Sleep Mode: 3937 uA. 
+06:28:12: PrAct Run.
+06:28:22: PrAct Run.
+06:28:32: PrAct Run.
+06:28:42: PrAct Run.
+06:28:52: PrAct Run.
+06:29:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 06:34:00 2022
+
+Exiting PSM
+06:29:03: Exiting Light Sleep
+06:29:03: LWM2M Recovery.
+06:29:06: Active Mode: 3781 uA. 
+06:29:12: PrAct Run.
+06:29:22: PrAct Run.
+06:29:32: PrAct Run.
+06:29:42: PrAct Run.
+06:29:52: PrAct Run.
+06:30:02: Sleep Mode: 3687 uA. 
+06:30:02: PrAct Run.
+06:30:12: PrAct Run.
+06:30:22: PrAct Run.
+06:30:32: PrAct Run.
+06:30:42: PrAct Run.
+06:30:52: PrAct Run.
+06:31:02: PrAct Run.
+06:31:12: PrAct Run.
+06:31:21: PrAct Run.
+06:31:27: Active Mode: 906 uA. 
+06:31:28: LWM2M Recovery.
+06:31:31: PrAct Run.
+06:31:41: PrAct Run.
+06:31:51: PrAct Run.
+06:32:01: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:32:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:32:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:32:22: Sleep Mode: 6687 uA. 
+06:32:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:32:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:32:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:33:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:33:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+06:33:12: PrAct Run.
+06:33:22: PrAct Run.
+06:33:32: PrAct Run.
+06:33:42: PrAct Run.
+06:33:52: PrAct Run.
+06:34:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 06:39:00 2022
+
+Exiting PSM
+06:34:03: Exiting Light Sleep
+06:34:03: Active Mode: 234 uA. 
+06:34:04: LWM2M Recovery.
+06:34:12: PrAct Run.
+06:34:22: PrAct Run.
+06:34:32: PrAct Run.
+06:34:42: PrAct Run.
+06:34:52: PrAct Run.
+06:35:02: PrAct Run.
+06:35:02: Sleep Mode: 7249 uA. 
+06:35:12: PrAct Run.
+06:35:22: PrAct Run.
+06:35:32: PrAct Run.
+06:35:40: Active Mode: 2125 uA. 
+06:35:42: PrAct Run.
+06:35:43: LWM2M Recovery.
+06:35:52: PrAct Run.
+06:36:02: PrAct Run.
+06:36:12: PrAct Run.
+06:36:22: PrAct Run.
+06:36:32: PrAct Run.
+06:36:37: Sleep Mode: 7343 uA. 
+06:36:42: PrAct Run.
+06:36:52: PrAct Run.
+06:37:02: PrAct Run.
+06:37:12: PrAct Run.
+06:37:22: PrAct Run.
+06:37:32: PrAct Run.
+06:37:42: PrAct Run.
+06:37:52: PrAct Run.
+06:38:02: PrAct Run.
+06:38:12: PrAct Run.
+06:38:22: PrAct Run.
+06:38:32: PrAct Run.
+06:38:42: PrAct Run.
+06:38:52: PrAct Run.
+06:39:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 06:44:00 2022
+
+Exiting PSM
+06:39:03: Exiting Light Sleep
+06:39:03: Active Mode: 62 uA. 
+06:39:04: LWM2M Recovery.
+06:39:13: PrAct Run.
+06:39:23: PrAct Run.
+06:39:33: PrAct Run.
+06:39:43: PrAct Run.
+06:39:53: PrAct Run.
+06:40:03: PrAct Run.
+06:40:13: PrAct Run.
+06:40:23: PrAct Run.
+06:40:32: PrAct Run.
+06:40:42: PrAct Run.
+06:40:48: Sleep Mode: 7578 uA. 
+06:40:52: PrAct Run.
+06:41:02: PrAct Run.
+06:41:12: PrAct Run.
+06:41:22: PrAct Run.
+06:41:32: PrAct Run.
+06:41:42: PrAct Run.
+06:41:52: PrAct Run.
+06:42:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:42:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:42:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:42:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:42:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:42:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:43:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:43:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+06:43:12: PrAct Run.
+06:43:22: PrAct Run.
+06:43:32: PrAct Run.
+06:43:42: PrAct Run.
+06:43:52: PrAct Run.
+06:44:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 06:49:00 2022
+
+Exiting PSM
+06:44:03: Exiting Light Sleep
+06:44:03: Active Mode: 1046 uA. 
+06:44:05: LWM2M Recovery.
+06:44:12: PrAct Run.
+06:44:22: PrAct Run.
+06:44:32: PrAct Run.
+06:44:42: PrAct Run.
+06:44:52: PrAct Run.
+06:45:02: PrAct Run.
+Sleep Mode: -5515 uA. 
+06:45:12: PrAct Run.
+06:45:22: PrAct Run.
+06:45:32: PrAct Run.
+06:45:42: PrAct Run.
+06:45:52: PrAct Run.
+06:46:02: PrAct Run.
+06:46:12: PrAct Run.
+06:46:22: PrAct Run.
+06:46:32: PrAct Run.
+06:46:42: PrAct Run.
+06:46:52: PrAct Run.
+06:47:03: PrAct Run.
+06:47:13: PrAct Run.
+06:47:23: PrAct Run.
+06:47:33: PrAct Run.
+06:47:43: PrAct Run.
+06:47:53: PrAct Run.
+06:48:03: PrAct Run.
+06:48:13: PrAct Run.
+06:48:17: Active Mode: 312 uA. 
+06:48:18: LWM2M Recovery.
+06:48:23: PrAct Run.
+06:48:33: PrAct Run.
+06:48:43: PrAct Run.
+06:48:53: PrAct Run.
+06:49:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 06:54:00 2022
+
+Exiting Light Sleep
+06:49:13: PrAct Run.
+06:49:23: PrAct Run.
+06:49:33: PrAct Run.
+06:49:42: PrAct Run.
+06:49:52: PrAct Run.
+06:50:01: Sleep Mode: 6765 uA. 
+06:50:02: PrAct Run.
+06:50:12: PrAct Run.
+06:50:22: PrAct Run.
+06:50:32: PrAct Run.
+06:50:42: PrAct Run.
+06:50:52: PrAct Run.
+06:51:02: PrAct Run.
+06:51:12: PrAct Run.
+06:51:22: PrAct Run.
+06:51:32: PrAct Run.
+06:51:42: PrAct Run.
+06:51:52: PrAct Run.
+06:52:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:52:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:52:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:52:29: Active Mode: 968 uA. 
+06:52:31: LWM2M Recovery.
+06:52:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:52:32: Dtmon Sampled
+06:52:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:52:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:53:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+06:53:02: Dtmon Sampled
+06:53:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+06:53:12: PrAct Run.
+06:53:22: PrAct Run.
+06:53:25: Sleep Mode: 6968 uA. 
+06:53:32: PrAct Run.
+06:53:42: PrAct Run.
+06:53:52: PrAct Run.
+06:54:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 06:59:00 2022
+
+Exiting PSM
+06:54:03: Exiting Light Sleep
+06:54:04: Active Mode: 968 uA. 
+06:54:05: LWM2M Recovery.
+06:54:12: PrAct Run.
+06:54:21: PrAct Run.
+06:54:31: PrAct Run.
+06:54:41: PrAct Run.
+06:54:51: PrAct Run.
+06:55:01: PrAct Run.
+06:55:06: Sleep Mode: 6609 uA. 
+06:55:11: PrAct Run.
+06:55:21: PrAct Run.
+06:55:31: PrAct Run.
+06:55:41: PrAct Run.
+06:55:51: PrAct Run.
+06:56:02: PrAct Run.
+06:56:12: PrAct Run.
+06:56:22: PrAct Run.
+06:56:32: PrAct Run.
+06:56:42: PrAct Run.
+06:56:42: Active Mode: -234 uA. 
+06:56:44: LWM2M Recovery.
+06:56:52: PrAct Run.
+06:57:02: PrAct Run.
+06:57:12: PrAct Run.
+06:57:22: PrAct Run.
+06:57:32: PrAct Run.
+06:57:37: Sleep Mode: 6546 uA. 
+06:57:42: PrAct Run.
+06:57:52: PrAct Run.
+06:58:02: PrAct Run.
+06:58:12: PrAct Run.
+06:58:22: PrAct Run.
+06:58:32: PrAct Run.
+06:58:42: PrAct Run.
+06:58:52: PrAct Run.
+06:59:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:04:00 2022
+
+Exiting PSM
+06:59:03: Exiting Light Sleep
+06:59:03: Active Mode: -1218 uA. 
+06:59:05: LWM2M Recovery.
+06:59:12: PrAct Run.
+06:59:22: PrAct Run.
+06:59:32: PrAct Run.
+06:59:42: PrAct Run.
+06:59:52: PrAct Run.
+07:00:02: PrAct Run.
+07:00:04: Sleep Mode: 609 uA. 
+07:00:12: PrAct Run.
+07:00:22: PrAct Run.
+07:00:32: PrAct Run.
+07:00:42: PrAct Run.
+07:00:52: PrAct Run.
+07:00:55: Active Mode: -406 uA. 
+07:00:56: LWM2M Recovery.
+07:01:02: PrAct Run.
+07:01:12: PrAct Run.
+07:01:22: PrAct Run.
+07:01:32: PrAct Run.
+07:01:42: PrAct Run.
+07:01:50: Sleep Mode: 2109 uA. 
+07:01:52: PrAct Run.
+07:02:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:02:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:02:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:02:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:02:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:02:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:03:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:03:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+07:03:13: PrAct Run.
+07:03:23: PrAct Run.
+07:03:32: PrAct Run.
+07:03:42: PrAct Run.
+07:03:52: PrAct Run.
+07:04:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:09:00 2022
+
+Exiting PSM
+07:04:03: Exiting Light Sleep
+07:04:03: Active Mode: 1031 uA. 
+07:04:05: LWM2M Recovery.
+07:04:11: PrAct Run.
+07:04:21: PrAct Run.
+07:04:31: PrAct Run.
+07:04:41: PrAct Run.
+07:04:51: PrAct Run.
+07:05:01: PrAct Run.
+07:05:03: Sleep Mode: 4234 uA. 
+07:05:08: Active Mode: 6796 uA. 
+07:05:11: PrAct Run.
+07:05:21: PrAct Run.
+07:05:31: PrAct Run.
+07:05:42: PrAct Run.
+07:05:52: PrAct Run.
+07:06:02: PrAct Run.
+07:06:03: Sleep Mode: 6734 uA. 
+07:06:12: PrAct Run.
+07:06:14: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Error.
+07:06:14: HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1593870606 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+#stat:DIGISENSOR_PBMag_Interrupt >
+#stat:DIGISENSOR_RSTamper_Interrupt >
+StartTime: Sat Mar 19 07:07:00 2022
+
+StartTime: Sat Mar 19 07:07:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+Sleep Mode: -281 uA. 
+#stat:nb__: reset starts >
+07:06:16: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 2031 uA. 
+#stat:nb__: reset starts >
+07:06:30: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 3203 uA. 
+#stat:nb__: reset starts >
+07:06:31: #stat:nb__: intended and bc66 baud match >
+07:06:31: Sleep Mode: 3234 uA. 
+07:06:37: Active Mode: 3312 uA. 
+07:06:53: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1593831604 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 07:07:00 2022
+
+StartTime: Sat Mar 19 07:07:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+StartTime: Sat Mar 19 10:00:00 2022
+
+Sleep Mode: -3078 uA. 
+#stat:nb__: reset starts >
+07:06:55: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 3921 uA. 
+#stat:nb__: reset starts >
+07:07:03: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 07:12:00 2022
+
+07:07:09: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 3624 uA. 
+#stat:nb__: reset starts >
+07:07:10: #stat:nb__: intended and bc66 baud match >
+07:07:10: Sleep Mode: 609 uA. 
+07:07:13: PrAct Run.
+07:07:16: Active Mode: 3390 uA. 
+07:07:23: PrAct Run.
+07:07:32: PrAct Run.
+07:07:43: PrAct Run.
+07:07:53: PrAct Run.
+07:08:03: PrAct Run.
+07:08:13: PrAct Run.
+07:08:23: PrAct Run.
+07:08:32: Sleep Mode: 7359 uA. 
+07:08:33: PrAct Run.
+07:08:43: PrAct Run.
+07:08:53: PrAct Run.
+07:09:03: PrAct Run.
+07:09:13: PrAct Run.
+07:09:23: PrAct Run.
+07:09:33: PrAct Run.
+07:09:43: PrAct Run.
+07:09:53: PrAct Run.
+07:10:03: PrAct Run.
+07:10:12: PrAct Run.
+07:10:22: PrAct Run.
+07:10:32: PrAct Run.
+07:10:42: PrAct Run.
+07:10:52: PrAct Run.
+07:11:02: PrAct Run.
+07:11:12: PrAct Run.
+07:11:22: PrAct Run.
+07:11:32: PrAct Run.
+07:11:42: PrAct Run.
+07:11:53: PrAct Run.
+07:12:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:17:00 2022
+
+Dtmon Sampled
+07:12:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+07:12:03: Exiting Light Sleep
+07:12:04: Active Mode: 2359 uA. 
+07:12:05: LWM2M Recovery.
+07:12:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:12:12: Dtmon Sampled
+07:12:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:12:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:12:32: Dtmon Sampled
+07:12:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:12:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:13:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:13:04: Sleep Mode: 9624 uA. 
+07:13:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+07:13:12: PrAct Run.
+07:13:22: PrAct Run.
+07:13:32: PrAct Run.
+07:13:42: PrAct Run.
+07:13:52: PrAct Run.
+07:14:02: PrAct Run.
+07:14:12: PrAct Run.
+07:14:22: PrAct Run.
+07:14:32: PrAct Run.
+07:14:42: PrAct Run.
+07:14:52: PrAct Run.
+07:15:02: PrAct Run.
+07:15:12: PrAct Run.
+07:15:22: PrAct Run.
+07:15:32: PrAct Run.
+07:15:43: PrAct Run.
+07:15:53: PrAct Run.
+07:16:03: PrAct Run.
+07:16:13: PrAct Run.
+07:16:23: PrAct Run.
+07:16:33: PrAct Run.
+07:16:43: PrAct Run.
+07:16:53: PrAct Run.
+07:17:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:22:00 2022
+
+Exiting PSM
+07:17:03: Exiting Light Sleep
+07:17:04: Active Mode: 4359 uA. 
+07:17:06: LWM2M Recovery.
+07:17:13: PrAct Run.
+07:17:23: PrAct Run.
+07:17:33: PrAct Run.
+07:17:43: PrAct Run.
+07:17:53: PrAct Run.
+07:18:03: PrAct Run.
+07:18:05: Sleep Mode: 10218 uA. 
+07:18:13: PrAct Run.
+07:18:23: PrAct Run.
+07:18:33: PrAct Run.
+07:18:43: PrAct Run.
+07:18:53: PrAct Run.
+07:19:03: PrAct Run.
+07:19:13: PrAct Run.
+07:19:22: PrAct Run.
+07:19:32: PrAct Run.
+07:19:42: PrAct Run.
+07:19:52: PrAct Run.
+07:20:02: PrAct Run.
+07:20:12: PrAct Run.
+07:20:22: PrAct Run.
+07:20:32: PrAct Run.
+07:20:42: PrAct Run.
+07:20:52: PrAct Run.
+07:21:03: PrAct Run.
+07:21:13: PrAct Run.
+07:21:23: PrAct Run.
+07:21:33: PrAct Run.
+07:21:43: PrAct Run.
+07:21:53: PrAct Run.
+07:22:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:27:00 2022
+
+Dtmon Sampled
+07:22:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+07:22:04: Exiting Light Sleep
+07:22:04: Active Mode: 6953 uA. 
+07:22:05: LWM2M Recovery.
+07:22:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:22:13: Dtmon Sampled
+07:22:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:22:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:22:33: Dtmon Sampled
+07:22:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:22:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:23:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:23:04: Sleep Mode: 11718 uA. 
+07:23:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+07:23:13: PrAct Run.
+07:23:23: PrAct Run.
+07:23:33: PrAct Run.
+07:23:43: PrAct Run.
+07:23:53: PrAct Run.
+07:24:03: PrAct Run.
+07:24:13: PrAct Run.
+07:24:23: PrAct Run.
+07:24:33: PrAct Run.
+07:24:43: PrAct Run.
+07:24:53: PrAct Run.
+07:25:03: PrAct Run.
+07:25:13: PrAct Run.
+07:25:23: PrAct Run.
+07:25:33: PrAct Run.
+07:25:43: PrAct Run.
+07:25:53: PrAct Run.
+07:26:03: PrAct Run.
+07:26:13: PrAct Run.
+07:26:23: PrAct Run.
+07:26:33: PrAct Run.
+07:26:43: PrAct Run.
+07:26:53: PrAct Run.
+07:27:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:32:00 2022
+
+Exiting PSM
+07:27:04: Exiting Light Sleep
+07:27:04: Active Mode: 4593 uA. 
+07:27:06: LWM2M Recovery.
+07:27:13: PrAct Run.
+07:27:23: PrAct Run.
+07:27:33: PrAct Run.
+07:27:43: PrAct Run.
+07:27:53: PrAct Run.
+07:28:03: PrAct Run.
+07:28:03: Sleep Mode: 11515 uA. 
+07:28:13: PrAct Run.
+07:28:23: PrAct Run.
+07:28:32: PrAct Run.
+07:28:42: PrAct Run.
+07:28:52: PrAct Run.
+07:29:02: PrAct Run.
+07:29:12: PrAct Run.
+07:29:22: PrAct Run.
+07:29:32: PrAct Run.
+07:29:42: PrAct Run.
+07:29:52: PrAct Run.
+07:30:02: PrAct Run.
+07:30:12: PrAct Run.
+07:30:22: PrAct Run.
+07:30:32: PrAct Run.
+07:30:42: PrAct Run.
+07:30:52: PrAct Run.
+07:31:02: PrAct Run.
+07:31:12: PrAct Run.
+07:31:22: PrAct Run.
+07:31:32: PrAct Run.
+07:31:42: PrAct Run.
+07:31:52: PrAct Run.
+07:32:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:37:00 2022
+
+Dtmon Sampled
+07:32:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+07:32:03: Exiting Light Sleep
+07:32:04: Active Mode: 7078 uA. 
+07:32:06: LWM2M Recovery.
+07:32:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:32:13: Dtmon Sampled
+07:32:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:32:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:32:33: Dtmon Sampled
+07:32:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:32:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:33:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:33:04: Sleep Mode: 6093 uA. 
+07:33:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+07:33:13: PrAct Run.
+07:33:23: PrAct Run.
+07:33:33: PrAct Run.
+07:33:43: PrAct Run.
+07:33:53: PrAct Run.
+07:34:03: PrAct Run.
+07:34:13: PrAct Run.
+07:34:23: PrAct Run.
+07:34:33: PrAct Run.
+07:34:43: PrAct Run.
+07:34:53: PrAct Run.
+07:35:03: PrAct Run.
+07:35:13: PrAct Run.
+07:35:23: PrAct Run.
+07:35:33: PrAct Run.
+07:35:43: PrAct Run.
+07:35:53: PrAct Run.
+07:36:03: PrAct Run.
+07:36:13: PrAct Run.
+07:36:23: PrAct Run.
+07:36:33: PrAct Run.
+07:36:43: PrAct Run.
+07:36:53: PrAct Run.
+07:37:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:42:00 2022
+
+Exiting PSM
+07:37:04: Exiting Light Sleep
+07:37:04: Active Mode: 5703 uA. 
+07:37:07: LWM2M Recovery.
+07:37:13: PrAct Run.
+07:37:23: PrAct Run.
+07:37:33: PrAct Run.
+07:37:42: PrAct Run.
+07:37:52: PrAct Run.
+07:38:02: PrAct Run.
+07:38:06: Sleep Mode: 12078 uA. 
+07:38:12: PrAct Run.
+07:38:22: PrAct Run.
+07:38:32: PrAct Run.
+07:38:42: PrAct Run.
+07:38:52: PrAct Run.
+07:39:02: PrAct Run.
+07:39:12: PrAct Run.
+07:39:22: PrAct Run.
+07:39:32: PrAct Run.
+07:39:42: PrAct Run.
+07:39:53: PrAct Run.
+07:40:03: PrAct Run.
+07:40:13: PrAct Run.
+07:40:23: PrAct Run.
+07:40:33: PrAct Run.
+07:40:43: PrAct Run.
+07:40:53: PrAct Run.
+07:41:03: PrAct Run.
+07:41:13: PrAct Run.
+07:41:23: PrAct Run.
+07:41:33: PrAct Run.
+07:41:43: PrAct Run.
+07:41:53: PrAct Run.
+07:42:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:47:00 2022
+
+Dtmon Sampled
+07:42:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+07:42:04: Exiting Light Sleep
+07:42:04: Active Mode: 5328 uA. 
+07:42:07: LWM2M Recovery.
+07:42:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:42:12: Dtmon Sampled
+07:42:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:42:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:42:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:42:42: Dtmon Sampled
+07:42:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:43:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:43:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+07:43:05: Sleep Mode: 3515 uA. 
+07:43:12: PrAct Run.
+07:43:22: PrAct Run.
+07:43:32: PrAct Run.
+07:43:43: PrAct Run.
+07:43:53: PrAct Run.
+07:44:03: PrAct Run.
+07:44:13: PrAct Run.
+07:44:23: PrAct Run.
+07:44:33: PrAct Run.
+07:44:43: PrAct Run.
+07:44:53: PrAct Run.
+07:45:03: PrAct Run.
+07:45:13: PrAct Run.
+07:45:23: PrAct Run.
+07:45:33: PrAct Run.
+07:45:43: PrAct Run.
+07:45:53: PrAct Run.
+07:46:03: PrAct Run.
+07:46:13: PrAct Run.
+07:46:23: PrAct Run.
+07:46:33: PrAct Run.
+07:46:43: PrAct Run.
+07:46:52: PrAct Run.
+07:47:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:52:00 2022
+
+Exiting PSM
+07:47:03: Exiting Light Sleep
+07:47:03: Active Mode: 5671 uA. 
+07:47:05: LWM2M Recovery.
+07:47:12: PrAct Run.
+07:47:22: PrAct Run.
+07:47:32: PrAct Run.
+07:47:42: PrAct Run.
+07:47:52: PrAct Run.
+07:48:02: PrAct Run.
+07:48:05: Sleep Mode: 11640 uA. 
+07:48:12: PrAct Run.
+07:48:22: PrAct Run.
+07:48:32: PrAct Run.
+07:48:42: PrAct Run.
+07:48:52: PrAct Run.
+07:49:03: PrAct Run.
+07:49:13: PrAct Run.
+07:49:23: PrAct Run.
+07:49:33: PrAct Run.
+07:49:43: PrAct Run.
+07:49:53: PrAct Run.
+07:50:03: PrAct Run.
+07:50:13: PrAct Run.
+07:50:23: PrAct Run.
+07:50:33: PrAct Run.
+07:50:43: PrAct Run.
+07:50:53: PrAct Run.
+07:51:03: PrAct Run.
+07:51:13: PrAct Run.
+07:51:23: PrAct Run.
+07:51:33: PrAct Run.
+07:51:43: PrAct Run.
+07:51:53: PrAct Run.
+07:52:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 07:57:00 2022
+
+Dtmon Sampled
+07:52:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+07:52:04: Exiting Light Sleep
+07:52:04: Active Mode: 5374 uA. 
+07:52:06: LWM2M Recovery.
+07:52:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:52:13: Dtmon Sampled
+07:52:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:52:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:52:33: Dtmon Sampled
+07:52:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:52:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:53:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+07:53:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+07:53:05: Sleep Mode: 5312 uA. 
+07:53:13: PrAct Run.
+07:53:23: PrAct Run.
+07:53:33: PrAct Run.
+07:53:43: PrAct Run.
+07:53:53: PrAct Run.
+07:54:03: PrAct Run.
+07:54:13: PrAct Run.
+07:54:23: PrAct Run.
+07:54:33: PrAct Run.
+07:54:43: PrAct Run.
+07:54:53: PrAct Run.
+07:55:03: PrAct Run.
+07:55:13: PrAct Run.
+07:55:23: PrAct Run.
+07:55:33: PrAct Run.
+07:55:43: PrAct Run.
+07:55:52: PrAct Run.
+07:56:02: PrAct Run.
+07:56:12: PrAct Run.
+07:56:22: PrAct Run.
+07:56:32: PrAct Run.
+07:56:42: PrAct Run.
+07:56:52: PrAct Run.
+07:57:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:02:00 2022
+
+Exiting PSM
+07:57:03: Exiting Light Sleep
+07:57:03: Active Mode: 5593 uA. 
+07:57:05: LWM2M Recovery.
+07:57:12: PrAct Run.
+07:57:22: PrAct Run.
+07:57:32: PrAct Run.
+07:57:42: PrAct Run.
+07:57:52: PrAct Run.
+07:58:02: PrAct Run.
+07:58:03: Sleep Mode: 12828 uA. 
+07:58:12: PrAct Run.
+07:58:22: PrAct Run.
+07:58:32: PrAct Run.
+07:58:42: PrAct Run.
+07:58:52: PrAct Run.
+07:59:02: PrAct Run.
+07:59:12: PrAct Run.
+07:59:22: PrAct Run.
+07:59:32: PrAct Run.
+07:59:42: PrAct Run.
+07:59:52: PrAct Run.
+08:00:02: PrAct Run.
+08:00:12: PrAct Run.
+08:00:22: PrAct Run.
+08:00:32: PrAct Run.
+08:00:42: PrAct Run.
+08:00:52: PrAct Run.
+08:01:02: PrAct Run.
+08:01:12: PrAct Run.
+08:01:22: PrAct Run.
+08:01:32: PrAct Run.
+08:01:42: PrAct Run.
+08:01:52: PrAct Run.
+08:02:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:07:00 2022
+
+Dtmon Sampled
+08:02:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+08:02:03: Exiting Light Sleep
+08:02:03: Active Mode: 7890 uA. 
+08:02:05: LWM2M Recovery.
+08:02:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:02:13: Dtmon Sampled
+08:02:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:02:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:02:33: Dtmon Sampled
+08:02:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:02:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:03:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:03:04: Sleep Mode: 13031 uA. 
+08:03:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+08:03:13: PrAct Run.
+08:03:23: PrAct Run.
+08:03:33: PrAct Run.
+08:03:43: PrAct Run.
+08:03:53: PrAct Run.
+08:04:03: PrAct Run.
+08:04:03: Active Mode: 6734 uA. 
+08:04:04: LWM2M Recovery.
+08:04:13: PrAct Run.
+08:04:23: PrAct Run.
+08:04:33: PrAct Run.
+08:04:43: PrAct Run.
+08:04:53: PrAct Run.
+08:04:58: Sleep Mode: 13109 uA. 
+08:05:02: PrAct Run.
+08:05:12: PrAct Run.
+08:05:22: PrAct Run.
+08:05:32: PrAct Run.
+08:05:42: PrAct Run.
+08:05:52: PrAct Run.
+08:06:02: PrAct Run.
+08:06:12: PrAct Run.
+08:06:22: PrAct Run.
+08:06:32: PrAct Run.
+08:06:42: PrAct Run.
+08:06:52: PrAct Run.
+08:07:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:12:00 2022
+
+Exiting PSM
+08:07:03: Exiting Light Sleep
+08:07:03: Active Mode: 8249 uA. 
+08:07:05: LWM2M Recovery.
+08:07:12: PrAct Run.
+08:07:22: PrAct Run.
+08:07:32: PrAct Run.
+08:07:42: PrAct Run.
+08:07:52: PrAct Run.
+08:08:02: PrAct Run.
+08:08:04: Sleep Mode: 13562 uA. 
+08:08:12: PrAct Run.
+08:08:22: PrAct Run.
+08:08:32: PrAct Run.
+08:08:42: PrAct Run.
+08:08:52: PrAct Run.
+08:09:02: PrAct Run.
+08:09:12: PrAct Run.
+08:09:22: PrAct Run.
+08:09:32: PrAct Run.
+08:09:42: PrAct Run.
+08:09:52: PrAct Run.
+08:10:02: PrAct Run.
+08:10:12: PrAct Run.
+08:10:22: PrAct Run.
+08:10:32: PrAct Run.
+08:10:42: PrAct Run.
+08:10:52: PrAct Run.
+08:11:02: PrAct Run.
+08:11:12: PrAct Run.
+08:11:22: PrAct Run.
+08:11:32: PrAct Run.
+08:11:42: PrAct Run.
+08:11:52: PrAct Run.
+08:12:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:17:00 2022
+
+Dtmon Sampled
+08:12:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+08:12:03: Exiting Light Sleep
+08:12:03: Active Mode: 7765 uA. 
+08:12:05: LWM2M Recovery.
+08:12:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:12:12: Dtmon Sampled
+08:12:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:12:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:12:32: Dtmon Sampled
+08:12:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:12:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:13:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:13:04: Sleep Mode: 13812 uA. 
+08:13:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+08:13:12: PrAct Run.
+08:13:22: PrAct Run.
+08:13:32: PrAct Run.
+08:13:42: PrAct Run.
+08:13:52: PrAct Run.
+08:14:02: PrAct Run.
+08:14:11: PrAct Run.
+08:14:22: PrAct Run.
+08:14:32: PrAct Run.
+08:14:42: PrAct Run.
+08:14:52: PrAct Run.
+08:15:02: PrAct Run.
+08:15:12: PrAct Run.
+08:15:22: PrAct Run.
+08:15:32: PrAct Run.
+08:15:42: PrAct Run.
+08:15:52: PrAct Run.
+08:16:02: PrAct Run.
+08:16:12: PrAct Run.
+08:16:22: PrAct Run.
+08:16:32: PrAct Run.
+08:16:42: PrAct Run.
+08:16:52: PrAct Run.
+08:17:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:22:00 2022
+
+Exiting PSM
+08:17:03: Exiting Light Sleep
+08:17:03: Active Mode: 7343 uA. 
+08:17:05: LWM2M Recovery.
+08:17:12: PrAct Run.
+08:17:22: PrAct Run.
+08:17:32: PrAct Run.
+08:17:42: PrAct Run.
+08:17:52: PrAct Run.
+08:18:02: PrAct Run.
+08:18:02: Sleep Mode: 14234 uA. 
+08:18:12: PrAct Run.
+08:18:22: PrAct Run.
+08:18:33: PrAct Run.
+08:18:43: PrAct Run.
+08:18:53: PrAct Run.
+08:19:03: PrAct Run.
+08:19:13: PrAct Run.
+08:19:23: PrAct Run.
+08:19:33: PrAct Run.
+08:19:43: PrAct Run.
+08:19:53: PrAct Run.
+08:20:03: PrAct Run.
+08:20:13: PrAct Run.
+08:20:23: PrAct Run.
+08:20:33: PrAct Run.
+08:20:43: PrAct Run.
+08:20:53: PrAct Run.
+08:21:03: PrAct Run.
+08:21:13: PrAct Run.
+08:21:23: PrAct Run.
+08:21:33: PrAct Run.
+08:21:43: PrAct Run.
+08:21:53: PrAct Run.
+08:22:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:27:00 2022
+
+Dtmon Sampled
+08:22:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+08:22:04: Exiting Light Sleep
+08:22:04: Active Mode: 9734 uA. 
+08:22:05: LWM2M Recovery.
+08:22:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:22:13: Dtmon Sampled
+08:22:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:22:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:22:33: Dtmon Sampled
+08:22:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:22:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:23:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:23:03: Sleep Mode: 14390 uA. 
+08:23:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+08:23:12: PrAct Run.
+08:23:22: PrAct Run.
+08:23:32: PrAct Run.
+08:23:42: PrAct Run.
+08:23:52: PrAct Run.
+08:24:02: PrAct Run.
+08:24:12: PrAct Run.
+08:24:22: PrAct Run.
+08:24:32: PrAct Run.
+08:24:42: PrAct Run.
+08:24:52: PrAct Run.
+08:25:02: PrAct Run.
+08:25:12: PrAct Run.
+08:25:22: PrAct Run.
+08:25:32: PrAct Run.
+08:25:42: PrAct Run.
+08:25:52: PrAct Run.
+08:26:02: PrAct Run.
+08:26:12: PrAct Run.
+08:26:22: PrAct Run.
+08:26:32: PrAct Run.
+08:26:42: PrAct Run.
+08:26:52: PrAct Run.
+08:27:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:32:00 2022
+
+Exiting PSM
+08:27:03: Exiting Light Sleep
+08:27:03: Active Mode: 8843 uA. 
+08:27:06: LWM2M Recovery.
+08:27:12: PrAct Run.
+08:27:22: PrAct Run.
+08:27:32: PrAct Run.
+08:27:42: PrAct Run.
+08:27:52: PrAct Run.
+08:28:02: PrAct Run.
+08:28:05: Sleep Mode: 15562 uA. 
+08:28:12: PrAct Run.
+08:28:22: PrAct Run.
+08:28:32: PrAct Run.
+08:28:42: PrAct Run.
+08:28:53: PrAct Run.
+08:29:03: PrAct Run.
+08:29:13: PrAct Run.
+08:29:23: PrAct Run.
+08:29:33: PrAct Run.
+08:29:43: PrAct Run.
+08:29:53: PrAct Run.
+08:30:03: PrAct Run.
+08:30:13: PrAct Run.
+08:30:23: PrAct Run.
+08:30:33: PrAct Run.
+08:30:43: PrAct Run.
+08:30:53: PrAct Run.
+08:31:03: PrAct Run.
+08:31:13: PrAct Run.
+08:31:23: PrAct Run.
+08:31:33: PrAct Run.
+08:31:42: PrAct Run.
+08:31:52: PrAct Run.
+08:32:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:37:00 2022
+
+Dtmon Sampled
+08:32:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+08:32:03: Exiting Light Sleep
+08:32:03: Active Mode: 9078 uA. 
+08:32:04: LWM2M Recovery.
+08:32:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:32:12: Dtmon Sampled
+08:32:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:32:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:32:32: Dtmon Sampled
+08:32:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:32:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:33:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:33:02: Sleep Mode: 14890 uA. 
+08:33:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+08:33:12: PrAct Run.
+08:33:22: PrAct Run.
+08:33:32: PrAct Run.
+08:33:42: PrAct Run.
+08:33:52: PrAct Run.
+08:34:02: PrAct Run.
+08:34:12: PrAct Run.
+08:34:22: PrAct Run.
+08:34:32: PrAct Run.
+08:34:42: PrAct Run.
+08:34:52: PrAct Run.
+08:35:02: PrAct Run.
+08:35:12: PrAct Run.
+08:35:22: PrAct Run.
+08:35:32: PrAct Run.
+08:35:42: PrAct Run.
+08:35:52: PrAct Run.
+08:36:02: PrAct Run.
+08:36:12: PrAct Run.
+08:36:22: PrAct Run.
+08:36:32: PrAct Run.
+08:36:42: PrAct Run.
+08:36:52: PrAct Run.
+08:37:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:42:00 2022
+
+Exiting PSM
+08:37:03: Exiting Light Sleep
+08:37:03: Active Mode: 8734 uA. 
+08:37:05: LWM2M Recovery.
+08:37:12: PrAct Run.
+08:37:22: PrAct Run.
+08:37:32: PrAct Run.
+08:37:42: PrAct Run.
+08:37:52: PrAct Run.
+08:38:02: PrAct Run.
+08:38:04: Sleep Mode: 14874 uA. 
+08:38:12: PrAct Run.
+08:38:22: PrAct Run.
+08:38:32: PrAct Run.
+08:38:42: PrAct Run.
+08:38:52: PrAct Run.
+08:39:02: PrAct Run.
+08:39:12: PrAct Run.
+08:39:23: PrAct Run.
+08:39:33: PrAct Run.
+08:39:43: PrAct Run.
+08:39:53: PrAct Run.
+08:40:03: PrAct Run.
+08:40:13: PrAct Run.
+08:40:22: PrAct Run.
+08:40:32: PrAct Run.
+08:40:42: PrAct Run.
+08:40:52: PrAct Run.
+08:41:02: PrAct Run.
+08:41:12: PrAct Run.
+08:41:22: PrAct Run.
+08:41:32: PrAct Run.
+08:41:42: PrAct Run.
+08:41:52: PrAct Run.
+08:42:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:47:00 2022
+
+Dtmon Sampled
+08:42:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+08:42:03: Exiting Light Sleep
+08:42:03: Active Mode: 10921 uA. 
+08:42:04: LWM2M Recovery.
+08:42:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:42:12: Dtmon Sampled
+08:42:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:42:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:42:32: Dtmon Sampled
+08:42:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:42:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:43:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:43:02: Sleep Mode: 15140 uA. 
+08:43:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+08:43:12: PrAct Run.
+08:43:22: PrAct Run.
+08:43:32: PrAct Run.
+08:43:42: PrAct Run.
+08:43:52: PrAct Run.
+08:44:02: PrAct Run.
+08:44:12: PrAct Run.
+08:44:22: PrAct Run.
+08:44:32: PrAct Run.
+08:44:42: PrAct Run.
+08:44:52: PrAct Run.
+08:45:02: PrAct Run.
+08:45:12: PrAct Run.
+08:45:22: PrAct Run.
+08:45:32: PrAct Run.
+08:45:42: PrAct Run.
+08:45:52: PrAct Run.
+08:46:02: PrAct Run.
+08:46:12: PrAct Run.
+08:46:22: PrAct Run.
+08:46:32: PrAct Run.
+08:46:42: PrAct Run.
+08:46:52: PrAct Run.
+08:47:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:52:00 2022
+
+Exiting PSM
+08:47:03: Exiting Light Sleep
+08:47:03: Active Mode: 8343 uA. 
+08:47:05: LWM2M Recovery.
+08:47:13: PrAct Run.
+08:47:23: PrAct Run.
+08:47:33: PrAct Run.
+08:47:43: PrAct Run.
+08:47:53: PrAct Run.
+08:48:03: Sleep Mode: 14859 uA. 
+08:48:03: PrAct Run.
+08:48:13: PrAct Run.
+08:48:23: PrAct Run.
+08:48:33: PrAct Run.
+08:48:43: PrAct Run.
+08:48:52: PrAct Run.
+08:49:02: PrAct Run.
+08:49:12: PrAct Run.
+08:49:22: PrAct Run.
+08:49:32: PrAct Run.
+08:49:42: PrAct Run.
+08:49:52: PrAct Run.
+08:50:02: PrAct Run.
+08:50:12: PrAct Run.
+08:50:22: PrAct Run.
+08:50:32: PrAct Run.
+08:50:42: PrAct Run.
+08:50:52: PrAct Run.
+08:51:02: PrAct Run.
+08:51:12: PrAct Run.
+08:51:22: PrAct Run.
+08:51:32: PrAct Run.
+08:51:42: PrAct Run.
+08:51:52: PrAct Run.
+08:52:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 08:57:00 2022
+
+Dtmon Sampled
+08:52:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+08:52:03: Exiting Light Sleep
+08:52:03: Active Mode: 8812 uA. 
+08:52:05: LWM2M Recovery.
+08:52:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:52:12: Dtmon Sampled
+08:52:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:52:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:52:32: Dtmon Sampled
+08:52:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:52:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:53:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+08:53:03: Sleep Mode: 14687 uA. 
+08:53:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+08:53:12: PrAct Run.
+08:53:22: PrAct Run.
+08:53:32: PrAct Run.
+08:53:42: PrAct Run.
+08:53:52: PrAct Run.
+08:54:02: PrAct Run.
+08:54:12: PrAct Run.
+08:54:22: PrAct Run.
+08:54:32: PrAct Run.
+08:54:42: PrAct Run.
+08:54:52: PrAct Run.
+08:55:02: PrAct Run.
+08:55:12: PrAct Run.
+08:55:22: PrAct Run.
+08:55:32: PrAct Run.
+08:55:42: PrAct Run.
+08:55:52: PrAct Run.
+08:56:02: PrAct Run.
+08:56:12: PrAct Run.
+08:56:22: PrAct Run.
+08:56:32: PrAct Run.
+08:56:42: PrAct Run.
+08:56:52: PrAct Run.
+08:57:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:02:00 2022
+
+Exiting PSM
+08:57:03: Exiting Light Sleep
+08:57:03: Active Mode: 10421 uA. 
+08:57:06: LWM2M Recovery.
+08:57:12: PrAct Run.
+08:57:23: PrAct Run.
+08:57:32: PrAct Run.
+08:57:42: PrAct Run.
+08:57:52: PrAct Run.
+08:58:02: PrAct Run.
+08:58:05: Sleep Mode: 13546 uA. 
+08:58:12: PrAct Run.
+08:58:22: PrAct Run.
+08:58:32: PrAct Run.
+08:58:42: PrAct Run.
+08:58:52: PrAct Run.
+08:59:02: PrAct Run.
+08:59:12: PrAct Run.
+08:59:22: PrAct Run.
+08:59:32: PrAct Run.
+08:59:42: PrAct Run.
+08:59:52: PrAct Run.
+09:00:02: PrAct Run.
+09:00:12: PrAct Run.
+09:00:22: PrAct Run.
+09:00:31: Active Mode: 9437 uA. 
+09:00:32: LWM2M Recovery.
+09:00:32: PrAct Run.
+09:00:42: PrAct Run.
+09:00:52: PrAct Run.
+09:01:02: PrAct Run.
+09:01:12: PrAct Run.
+09:01:22: PrAct Run.
+09:01:26: Sleep Mode: 15390 uA. 
+09:01:32: PrAct Run.
+09:01:42: PrAct Run.
+09:01:52: PrAct Run.
+09:02:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:07:00 2022
+
+Dtmon Sampled
+09:02:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+09:02:03: Exiting Light Sleep
+09:02:04: Active Mode: 10875 uA. 
+09:02:05: LWM2M Recovery.
+09:02:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:02:13: Dtmon Sampled
+09:02:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:02:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:02:33: Dtmon Sampled
+09:02:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:02:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:03:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:03:04: Sleep Mode: 15453 uA. 
+09:03:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+09:03:13: PrAct Run.
+09:03:23: PrAct Run.
+09:03:33: PrAct Run.
+09:03:43: PrAct Run.
+09:03:53: PrAct Run.
+09:04:03: PrAct Run.
+09:04:13: PrAct Run.
+09:04:23: PrAct Run.
+09:04:33: PrAct Run.
+09:04:43: PrAct Run.
+09:04:53: PrAct Run.
+09:05:03: PrAct Run.
+09:05:13: PrAct Run.
+09:05:23: PrAct Run.
+09:05:33: PrAct Run.
+09:05:43: PrAct Run.
+09:05:52: PrAct Run.
+09:06:02: PrAct Run.
+09:06:12: PrAct Run.
+09:06:22: PrAct Run.
+09:06:32: PrAct Run.
+09:06:42: PrAct Run.
+09:06:52: PrAct Run.
+09:07:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:12:00 2022
+
+Exiting PSM
+09:07:03: Exiting Light Sleep
+09:07:03: Active Mode: 11296 uA. 
+09:07:05: LWM2M Recovery.
+09:07:11: PrAct Run.
+09:07:21: PrAct Run.
+09:07:31: PrAct Run.
+09:07:42: PrAct Run.
+09:07:52: PrAct Run.
+09:08:02: PrAct Run.
+09:08:03: Sleep Mode: 8093 uA. 
+09:08:12: PrAct Run.
+09:08:22: PrAct Run.
+09:08:32: PrAct Run.
+09:08:42: PrAct Run.
+09:08:52: PrAct Run.
+09:09:02: PrAct Run.
+09:09:12: PrAct Run.
+09:09:22: PrAct Run.
+09:09:32: PrAct Run.
+09:09:42: PrAct Run.
+09:09:52: PrAct Run.
+09:10:02: PrAct Run.
+09:10:12: PrAct Run.
+09:10:22: PrAct Run.
+09:10:32: PrAct Run.
+09:10:42: PrAct Run.
+09:10:52: PrAct Run.
+09:11:02: PrAct Run.
+09:11:12: PrAct Run.
+09:11:22: PrAct Run.
+09:11:32: PrAct Run.
+09:11:42: PrAct Run.
+09:11:52: PrAct Run.
+09:12:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:17:00 2022
+
+Dtmon Sampled
+09:12:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+09:12:03: Exiting Light Sleep
+09:12:03: Active Mode: 11078 uA. 
+09:12:05: LWM2M Recovery.
+09:12:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:12:13: Dtmon Sampled
+09:12:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:12:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:12:33: Dtmon Sampled
+09:12:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:12:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:13:03: Sleep Mode: 14187 uA. 
+09:13:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:13:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+09:13:13: PrAct Run.
+09:13:23: PrAct Run.
+09:13:33: PrAct Run.
+09:13:43: PrAct Run.
+09:13:53: PrAct Run.
+09:14:03: PrAct Run.
+09:14:13: PrAct Run.
+09:14:23: PrAct Run.
+09:14:32: PrAct Run.
+09:14:42: PrAct Run.
+09:14:52: PrAct Run.
+09:15:02: PrAct Run.
+09:15:12: PrAct Run.
+09:15:22: PrAct Run.
+09:15:32: PrAct Run.
+09:15:42: PrAct Run.
+09:15:52: PrAct Run.
+09:16:02: PrAct Run.
+09:16:12: PrAct Run.
+09:16:22: PrAct Run.
+09:16:32: PrAct Run.
+09:16:42: PrAct Run.
+09:16:52: PrAct Run.
+09:17:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:22:00 2022
+
+Exiting PSM
+09:17:03: Exiting Light Sleep
+09:17:03: Active Mode: 12515 uA. 
+09:17:05: LWM2M Recovery.
+09:17:12: PrAct Run.
+09:17:22: PrAct Run.
+09:17:32: PrAct Run.
+09:17:42: PrAct Run.
+09:17:52: PrAct Run.
+09:18:02: PrAct Run.
+09:18:03: Sleep Mode: 17171 uA. 
+09:18:12: PrAct Run.
+09:18:22: PrAct Run.
+09:18:32: PrAct Run.
+09:18:42: PrAct Run.
+09:18:52: PrAct Run.
+09:19:02: PrAct Run.
+09:19:12: PrAct Run.
+09:19:22: PrAct Run.
+09:19:32: PrAct Run.
+09:19:42: PrAct Run.
+09:19:52: PrAct Run.
+09:20:02: PrAct Run.
+09:20:12: PrAct Run.
+09:20:22: PrAct Run.
+09:20:32: PrAct Run.
+09:20:42: PrAct Run.
+09:20:52: PrAct Run.
+09:21:02: PrAct Run.
+09:21:12: PrAct Run.
+09:21:22: PrAct Run.
+09:21:32: PrAct Run.
+09:21:42: PrAct Run.
+09:21:52: PrAct Run.
+09:22:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:27:00 2022
+
+Dtmon Sampled
+09:22:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+09:22:03: Exiting Light Sleep
+09:22:04: Active Mode: 14062 uA. 
+09:22:06: LWM2M Recovery.
+09:22:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:22:12: Dtmon Sampled
+09:22:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:22:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:22:32: Dtmon Sampled
+09:22:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:22:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:23:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:23:03: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+09:23:04: Sleep Mode: 14828 uA. 
+09:23:11: PrAct Run.
+09:23:21: PrAct Run.
+09:23:31: PrAct Run.
+09:23:41: PrAct Run.
+09:23:52: PrAct Run.
+09:24:02: PrAct Run.
+09:24:12: PrAct Run.
+09:24:22: PrAct Run.
+09:24:32: PrAct Run.
+09:24:42: PrAct Run.
+09:24:52: PrAct Run.
+09:25:02: PrAct Run.
+09:25:12: PrAct Run.
+09:25:22: PrAct Run.
+09:25:32: PrAct Run.
+09:25:42: PrAct Run.
+09:25:52: PrAct Run.
+09:26:02: PrAct Run.
+09:26:12: PrAct Run.
+09:26:22: PrAct Run.
+09:26:32: PrAct Run.
+09:26:42: PrAct Run.
+09:26:52: PrAct Run.
+09:27:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:32:00 2022
+
+Exiting PSM
+09:27:03: Exiting Light Sleep
+09:27:03: Active Mode: 13015 uA. 
+09:27:04: LWM2M Recovery.
+09:27:12: PrAct Run.
+09:27:22: PrAct Run.
+09:27:32: PrAct Run.
+09:27:42: PrAct Run.
+09:27:52: PrAct Run.
+09:28:02: PrAct Run.
+09:28:02: Sleep Mode: 18734 uA. 
+09:28:12: PrAct Run.
+09:28:22: PrAct Run.
+09:28:32: PrAct Run.
+09:28:42: PrAct Run.
+09:28:52: PrAct Run.
+09:29:02: PrAct Run.
+09:29:12: PrAct Run.
+09:29:22: PrAct Run.
+09:29:32: PrAct Run.
+09:29:42: PrAct Run.
+09:29:52: PrAct Run.
+09:30:02: PrAct Run.
+09:30:12: PrAct Run.
+09:30:22: PrAct Run.
+09:30:32: PrAct Run.
+09:30:42: PrAct Run.
+09:30:52: PrAct Run.
+09:31:02: PrAct Run.
+09:31:12: PrAct Run.
+09:31:22: PrAct Run.
+09:31:32: PrAct Run.
+09:31:41: PrAct Run.
+09:31:51: PrAct Run.
+09:32:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:37:00 2022
+
+Dtmon Sampled
+09:32:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+09:32:02: Exiting Light Sleep
+09:32:03: Active Mode: 15515 uA. 
+09:32:05: LWM2M Recovery.
+09:32:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:32:12: Dtmon Sampled
+09:32:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:32:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:32:32: Dtmon Sampled
+09:32:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:32:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:33:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:33:02: Sleep Mode: 19734 uA. 
+09:33:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+09:33:12: PrAct Run.
+09:33:22: PrAct Run.
+09:33:32: PrAct Run.
+09:33:42: PrAct Run.
+09:33:52: PrAct Run.
+09:34:02: PrAct Run.
+09:34:12: PrAct Run.
+09:34:22: PrAct Run.
+09:34:32: PrAct Run.
+09:34:42: PrAct Run.
+09:34:52: PrAct Run.
+09:35:02: PrAct Run.
+09:35:12: PrAct Run.
+09:35:22: PrAct Run.
+09:35:32: PrAct Run.
+09:35:42: PrAct Run.
+09:35:52: PrAct Run.
+09:36:02: PrAct Run.
+09:36:12: PrAct Run.
+09:36:22: PrAct Run.
+09:36:32: PrAct Run.
+09:36:42: PrAct Run.
+09:36:52: PrAct Run.
+09:37:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:42:00 2022
+
+Exiting PSM
+09:37:03: Exiting Light Sleep
+09:37:03: Active Mode: 13124 uA. 
+09:37:06: LWM2M Recovery.
+09:37:13: PrAct Run.
+09:37:23: PrAct Run.
+09:37:33: PrAct Run.
+09:37:43: PrAct Run.
+09:37:53: PrAct Run.
+09:38:03: PrAct Run.
+09:38:04: Sleep Mode: 19281 uA. 
+09:38:13: PrAct Run.
+09:38:23: PrAct Run.
+09:38:33: PrAct Run.
+09:38:43: PrAct Run.
+09:38:53: PrAct Run.
+09:39:03: PrAct Run.
+09:39:13: PrAct Run.
+09:39:23: PrAct Run.
+09:39:33: PrAct Run.
+09:39:43: PrAct Run.
+09:39:53: PrAct Run.
+09:40:03: PrAct Run.
+09:40:13: PrAct Run.
+09:40:23: PrAct Run.
+09:40:32: PrAct Run.
+09:40:42: PrAct Run.
+09:40:52: PrAct Run.
+09:41:02: PrAct Run.
+09:41:12: PrAct Run.
+09:41:22: PrAct Run.
+09:41:32: PrAct Run.
+09:41:42: PrAct Run.
+09:41:52: PrAct Run.
+09:42:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:47:00 2022
+
+Dtmon Sampled
+09:42:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+09:42:03: Exiting Light Sleep
+09:42:03: Active Mode: 12593 uA. 
+09:42:05: LWM2M Recovery.
+09:42:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:42:12: Dtmon Sampled
+09:42:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:42:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:42:32: Dtmon Sampled
+09:42:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:42:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:43:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:43:03: Sleep Mode: 11234 uA. 
+09:43:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+09:43:12: PrAct Run.
+09:43:22: PrAct Run.
+09:43:32: PrAct Run.
+09:43:42: PrAct Run.
+09:43:52: PrAct Run.
+09:44:02: PrAct Run.
+09:44:12: PrAct Run.
+09:44:22: PrAct Run.
+09:44:32: PrAct Run.
+09:44:42: PrAct Run.
+09:44:52: PrAct Run.
+09:45:02: PrAct Run.
+09:45:12: PrAct Run.
+09:45:22: PrAct Run.
+09:45:32: PrAct Run.
+09:45:42: PrAct Run.
+09:45:52: PrAct Run.
+09:46:02: PrAct Run.
+09:46:12: PrAct Run.
+09:46:22: PrAct Run.
+09:46:32: PrAct Run.
+09:46:42: PrAct Run.
+09:46:52: PrAct Run.
+09:47:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:52:00 2022
+
+Exiting PSM
+09:47:04: Exiting Light Sleep
+09:47:04: Active Mode: 12578 uA. 
+09:47:05: LWM2M Recovery.
+09:47:13: PrAct Run.
+09:47:23: PrAct Run.
+09:47:33: PrAct Run.
+09:47:43: PrAct Run.
+09:47:53: PrAct Run.
+09:48:03: PrAct Run.
+09:48:04: Sleep Mode: 18093 uA. 
+09:48:13: PrAct Run.
+09:48:23: PrAct Run.
+09:48:33: PrAct Run.
+09:48:43: PrAct Run.
+09:48:53: PrAct Run.
+09:49:03: PrAct Run.
+09:49:13: PrAct Run.
+09:49:23: PrAct Run.
+09:49:32: PrAct Run.
+09:49:42: PrAct Run.
+09:49:52: PrAct Run.
+09:50:02: PrAct Run.
+09:50:12: PrAct Run.
+09:50:22: PrAct Run.
+09:50:32: PrAct Run.
+09:50:42: PrAct Run.
+09:50:52: PrAct Run.
+09:51:02: PrAct Run.
+09:51:12: PrAct Run.
+09:51:22: PrAct Run.
+09:51:32: PrAct Run.
+09:51:42: PrAct Run.
+09:51:52: PrAct Run.
+09:52:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 09:57:00 2022
+
+Dtmon Sampled
+09:52:03: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+09:52:03: Exiting Light Sleep
+09:52:03: Active Mode: 14484 uA. 
+09:52:06: LWM2M Recovery.
+09:52:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:52:12: Dtmon Sampled
+09:52:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:52:22: Dtmon Sampled
+09:52:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:52:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:52:42: Dtmon Sampled
+09:52:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:53:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+09:53:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+09:53:05: Sleep Mode: 20124 uA. 
+09:53:12: PrAct Run.
+09:53:22: PrAct Run.
+09:53:32: PrAct Run.
+09:53:42: PrAct Run.
+PrAct Stop. 
+StartTime: Sat Mar 19 09:54:00 2022
+
+09:54:02: PrAct Run.
+09:54:12: PrAct Run.
+09:54:22: PrAct Run.
+09:54:32: PrAct Run.
+09:54:42: PrAct Run.
+09:54:52: PrAct Run.
+09:55:02: PrAct Run.
+09:55:12: PrAct Run.
+09:55:22: PrAct Run.
+09:55:32: PrAct Run.
+09:55:42: PrAct Run.
+09:55:53: PrAct Run.
+09:56:03: PrAct Run.
+09:56:13: PrAct Run.
+09:56:23: PrAct Run.
+09:56:33: PrAct Run.
+09:56:43: PrAct Run.
+09:56:53: PrAct Run.
+09:56:58: Active Mode: 15437 uA. 
+09:56:59: LWM2M Recovery.
+09:57:03: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:02:00 2022
+
+09:57:13: PrAct Run.
+09:57:23: PrAct Run.
+09:57:33: PrAct Run.
+09:57:43: PrAct Run.
+09:57:53: PrAct Run.
+09:58:00: Sleep Mode: 23671 uA. 
+09:58:03: PrAct Run.
+09:58:13: PrAct Run.
+09:58:23: PrAct Run.
+09:58:33: PrAct Run.
+09:58:43: PrAct Run.
+09:58:52: PrAct Run.
+09:59:02: PrAct Run.
+09:59:12: PrAct Run.
+09:59:22: PrAct Run.
+09:59:32: PrAct Run.
+09:59:42: PrAct Run.
+09:59:52: PrAct Run.
+10:00:02: PrAct Run.
+PrAct Run.
+Dispatch,Next: Sat Mar 19 10:40:00 2022
+10:00:02: 
+PrAct Run.
+Dispatch,Next: Sun Mar 20 10:00:00 2022
+
+10:00:03: PrAct Stop. 
+StartTime: Sun Mar 20 00:00:00 2022
+
+10:00:12: PrAct Run.
+10:00:22: PrAct Run.
+10:00:32: PrAct Run.
+10:00:42: PrAct Run.
+10:00:52: PrAct Run.
+10:01:02: PrAct Run.
+10:01:12: PrAct Run.
+10:01:22: PrAct Run.
+10:01:32: PrAct Run.
+10:01:42: PrAct Run.
+10:01:52: PrAct Run.
+10:02:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:07:00 2022
+
+Dtmon Sampled
+10:02:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+10:02:03: Exiting Light Sleep
+10:02:03: Active Mode: 13890 uA. 
+10:02:05: LWM2M Recovery.
+10:02:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:02:12: Dtmon Sampled
+10:02:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:02:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:02:32: Dtmon Sampled
+10:02:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:02:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:03:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:03:03: Sleep Mode: 17640 uA. 
+10:03:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+10:03:12: PrAct Run.
+10:03:22: PrAct Run.
+10:03:32: PrAct Run.
+10:03:42: PrAct Run.
+10:03:52: PrAct Run.
+10:04:02: PrAct Run.
+PrAct Run.
+10:04:12: PrAct Run.
+10:04:23: PrAct Run.
+10:04:33: PrAct Run.
+10:04:43: PrAct Run.
+10:04:53: PrAct Run.
+10:05:03: PrAct Run.
+10:05:13: PrAct Run.
+10:05:23: PrAct Run.
+10:05:33: PrAct Run.
+10:05:43: PrAct Run.
+10:05:53: PrAct Run.
+10:06:03: PrAct Run.
+10:06:13: PrAct Run.
+10:06:23: PrAct Run.
+10:06:33: PrAct Run.
+10:06:43: PrAct Run.
+10:06:52: PrAct Run.
+10:07:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:12:00 2022
+
+Exiting PSM
+10:07:03: Exiting Light Sleep
+10:07:03: Active Mode: 11031 uA. 
+10:07:06: LWM2M Recovery.
+10:07:12: PrAct Run.
+10:07:22: PrAct Run.
+10:07:32: PrAct Run.
+10:07:42: PrAct Run.
+10:07:52: PrAct Run.
+10:08:02: PrAct Run.
+PrAct Run.
+10:08:03: Sleep Mode: -765 uA. 
+10:08:12: PrAct Run.
+10:08:22: PrAct Run.
+10:08:32: PrAct Run.
+10:08:42: PrAct Run.
+10:08:52: PrAct Run.
+10:09:02: PrAct Run.
+10:09:12: PrAct Run.
+10:09:22: PrAct Run.
+10:09:32: PrAct Run.
+10:09:42: PrAct Run.
+10:09:52: PrAct Run.
+10:10:02: PrAct Run.
+10:10:12: PrAct Run.
+10:10:22: PrAct Run.
+10:10:32: PrAct Run.
+10:10:42: PrAct Run.
+10:10:52: PrAct Run.
+10:11:02: PrAct Run.
+10:11:12: PrAct Run.
+10:11:22: PrAct Run.
+10:11:32: PrAct Run.
+10:11:42: PrAct Run.
+10:11:52: PrAct Run.
+10:12:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:17:00 2022
+
+PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+10:12:03: Exiting Light Sleep
+10:12:03: Active Mode: 8671 uA. 
+10:12:05: LWM2M Recovery.
+10:12:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:12:13: Dtmon Sampled
+10:12:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:12:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:12:33: Dtmon Sampled
+10:12:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:12:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:13:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Sleep Mode: 14843 uA. 
+10:13:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+10:13:13: PrAct Run.
+10:13:23: PrAct Run.
+10:13:33: PrAct Run.
+10:13:43: PrAct Run.
+10:13:53: PrAct Run.
+10:14:03: PrAct Run.
+10:14:13: PrAct Run.
+10:14:23: PrAct Run.
+10:14:33: PrAct Run.
+10:14:43: PrAct Run.
+10:14:53: PrAct Run.
+10:15:03: PrAct Run.
+10:15:13: PrAct Run.
+10:15:22: PrAct Run.
+10:15:32: PrAct Run.
+10:15:42: PrAct Run.
+10:15:52: PrAct Run.
+10:16:02: PrAct Run.
+PrAct Run.
+10:16:12: PrAct Run.
+10:16:22: PrAct Run.
+10:16:32: PrAct Run.
+10:16:42: PrAct Run.
+10:16:52: PrAct Run.
+10:17:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:22:00 2022
+
+Exiting PSM
+10:17:03: Exiting Light Sleep
+10:17:03: Active Mode: 11578 uA. 
+10:17:06: LWM2M Recovery.
+10:17:11: PrAct Run.
+10:17:21: PrAct Run.
+10:17:31: PrAct Run.
+10:17:41: PrAct Run.
+10:17:51: PrAct Run.
+10:18:01: PrAct Run.
+10:18:04: Sleep Mode: 15640 uA. 
+10:18:11: PrAct Run.
+10:18:22: PrAct Run.
+10:18:32: PrAct Run.
+10:18:42: PrAct Run.
+10:18:52: PrAct Run.
+10:19:02: PrAct Run.
+10:19:12: PrAct Run.
+10:19:22: PrAct Run.
+10:19:32: PrAct Run.
+10:19:42: PrAct Run.
+10:19:52: PrAct Run.
+10:20:02: PrAct Run.
+PrAct Run.
+10:20:12: PrAct Run.
+10:20:22: PrAct Run.
+10:20:32: PrAct Run.
+10:20:42: PrAct Run.
+10:20:52: PrAct Run.
+10:21:02: PrAct Run.
+10:21:12: PrAct Run.
+10:21:22: PrAct Run.
+10:21:32: PrAct Run.
+10:21:42: PrAct Run.
+10:21:52: PrAct Run.
+10:22:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:27:00 2022
+
+Dtmon Sampled
+10:22:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+10:22:03: Exiting Light Sleep
+10:22:03: Active Mode: 10093 uA. 
+10:22:05: LWM2M Recovery.
+10:22:13: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:22:13: Dtmon Sampled
+10:22:23: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:22:33: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:22:33: Dtmon Sampled
+10:22:43: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:22:53: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:23:03: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:23:03: Sleep Mode: 15453 uA. 
+10:23:05: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+10:23:13: PrAct Run.
+10:23:23: PrAct Run.
+10:23:33: PrAct Run.
+10:23:43: PrAct Run.
+10:23:52: PrAct Run.
+10:24:02: PrAct Run.
+PrAct Run.
+10:24:12: PrAct Run.
+10:24:22: PrAct Run.
+10:24:32: PrAct Run.
+10:24:42: PrAct Run.
+10:24:52: PrAct Run.
+10:25:02: PrAct Run.
+10:25:12: PrAct Run.
+10:25:22: PrAct Run.
+10:25:32: PrAct Run.
+10:25:42: PrAct Run.
+10:25:52: PrAct Run.
+10:26:02: PrAct Run.
+10:26:12: PrAct Run.
+10:26:22: PrAct Run.
+10:26:32: PrAct Run.
+10:26:42: PrAct Run.
+10:26:52: PrAct Run.
+10:27:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:32:00 2022
+
+Exiting PSM
+10:27:03: Exiting Light Sleep
+10:27:03: Active Mode: 10515 uA. 
+10:27:05: LWM2M Recovery.
+10:27:12: PrAct Run.
+10:27:22: PrAct Run.
+10:27:32: PrAct Run.
+10:27:42: PrAct Run.
+10:27:52: PrAct Run.
+10:28:02: PrAct Run.
+PrAct Run.
+10:28:04: Sleep Mode: 14671 uA. 
+10:28:12: PrAct Run.
+10:28:22: PrAct Run.
+10:28:32: PrAct Run.
+10:28:42: PrAct Run.
+10:28:52: PrAct Run.
+10:29:02: PrAct Run.
+10:29:12: PrAct Run.
+10:29:22: PrAct Run.
+10:29:32: PrAct Run.
+10:29:42: PrAct Run.
+10:29:52: PrAct Run.
+10:30:02: PrAct Run.
+10:30:12: PrAct Run.
+10:30:22: PrAct Run.
+10:30:32: PrAct Run.
+10:30:42: PrAct Run.
+10:30:52: PrAct Run.
+10:31:02: PrAct Run.
+10:31:12: PrAct Run.
+10:31:22: PrAct Run.
+10:31:32: PrAct Run.
+10:31:42: PrAct Run.
+10:31:52: PrAct Run.
+10:32:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:37:00 2022
+
+PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+10:32:03: Exiting Light Sleep
+10:32:03: Active Mode: 7468 uA. 
+10:32:06: LWM2M Recovery.
+10:32:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:32:12: Dtmon Sampled
+10:32:21: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:32:31: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:32:41: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:32:41: Dtmon Sampled
+10:32:51: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:33:01: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:33:03: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+10:33:04: Sleep Mode: 12484 uA. 
+10:33:11: PrAct Run.
+10:33:21: PrAct Run.
+10:33:32: PrAct Run.
+10:33:42: PrAct Run.
+10:33:52: PrAct Run.
+10:34:02: PrAct Run.
+10:34:12: PrAct Run.
+10:34:22: PrAct Run.
+10:34:32: PrAct Run.
+10:34:42: PrAct Run.
+10:34:52: PrAct Run.
+10:35:02: PrAct Run.
+10:35:12: PrAct Run.
+10:35:22: PrAct Run.
+10:35:32: PrAct Run.
+10:35:42: PrAct Run.
+10:35:52: PrAct Run.
+10:36:02: PrAct Run.
+PrAct Run.
+10:36:12: PrAct Run.
+10:36:22: PrAct Run.
+10:36:32: PrAct Run.
+10:36:42: PrAct Run.
+10:36:52: PrAct Run.
+10:37:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:42:00 2022
+
+Exiting PSM
+10:37:03: Exiting Light Sleep
+10:37:03: Active Mode: 5468 uA. 
+10:37:04: LWM2M Recovery.
+10:37:12: PrAct Run.
+10:37:22: PrAct Run.
+10:37:32: PrAct Run.
+10:37:42: PrAct Run.
+10:37:52: PrAct Run.
+10:38:02: PrAct Run.
+10:38:03: Sleep Mode: 13124 uA. 
+10:38:12: PrAct Run.
+10:38:22: PrAct Run.
+10:38:32: PrAct Run.
+10:38:42: PrAct Run.
+10:38:52: PrAct Run.
+10:39:02: PrAct Run.
+10:39:12: PrAct Run.
+10:39:22: PrAct Run.
+10:39:32: PrAct Run.
+10:39:42: PrAct Run.
+10:39:52: PrAct Run.
+10:40:02: PrAct Run.
+PrAct Run.
+Dispatch,Next: Sat Mar 19 11:20:00 2022
+
+10:40:12: PrAct Run.
+10:40:22: PrAct Run.
+10:40:31: PrAct Run.
+10:40:41: PrAct Run.
+10:40:51: PrAct Run.
+10:41:01: PrAct Run.
+10:41:11: PrAct Run.
+10:41:21: PrAct Run.
+10:41:31: PrAct Run.
+10:41:41: PrAct Run.
+10:41:51: PrAct Run.
+10:42:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:47:00 2022
+
+Dtmon Sampled
+10:42:02: Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Exiting PSM
+10:42:02: Exiting Light Sleep
+10:42:02: Active Mode: 3703 uA. 
+10:42:04: LWM2M Recovery.
+10:42:12: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:42:12: Dtmon Sampled
+10:42:22: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:42:32: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:42:32: Dtmon Sampled
+10:42:42: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:42:52: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:43:02: PrAct Run.
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+Dtmon Sampled
+10:43:03: Sleep Mode: 10187 uA. 
+10:43:04: Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+Dtmon Stop. 
+10:43:12: PrAct Run.
+10:43:22: PrAct Run.
+10:43:32: PrAct Run.
+10:43:42: PrAct Run.
+10:43:52: PrAct Run.
+10:44:02: PrAct Run.
+PrAct Run.
+10:44:12: PrAct Run.
+10:44:22: PrAct Run.
+10:44:32: PrAct Run.
+10:44:42: PrAct Run.
+10:44:52: PrAct Run.
+10:45:02: PrAct Run.
+10:45:12: PrAct Run.
+10:45:22: PrAct Run.
+10:45:32: PrAct Run.
+10:45:42: PrAct Run.
+10:45:52: PrAct Run.
+10:46:02: PrAct Run.
+10:46:12: PrAct Run.
+10:46:22: PrAct Run.
+10:46:32: PrAct Run.
+10:46:42: PrAct Run.
+10:46:52: PrAct Run.
+10:47:02: PrAct Run.
+Dispatch,Next: Sat Mar 19 10:52:00 2022
+
+Exiting PSM
+10:47:03: Exiting Light Sleep
+10:47:04: Active Mode: 5203 uA. 
+10:47:07: �10:47:07: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: SOFTWARE: PVD_PVM
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1580617571 
+
+----------------------------- PARTITION 1 -----------------------------
+10:47:07: HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 10:47:10 2022
+
+StartTime: Sat Mar 19 10:47:10 2022
+10:47:07: 
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: -5171 uA. 
+#stat:nb__: reset starts >
+10:47:08: #stat:nb__: intended and bc66 baud match >
+10:47:08: Sleep Mode: 2718 uA. 
+15:23:28: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1575389602 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 12:15:00 2022
+
+StartTime: Sat Mar 19 12:15:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+15:23:28: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: -3171 uA. 
+#stat:nb__: reset starts >
+16:54:01: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1569959569 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 13:45:00 2022
+
+StartTime: Sat Mar 19 13:45:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+16:54:01: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 124 uA. 
+#stat:nb__: reset starts >
+16:54:02: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 156 uA. 
+#stat:nb__: reset starts >
+16:54:16: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: -249 uA. 
+#stat:nb__: reset starts >
+16:54:17: #stat:nb__: intended and bc66 baud match >
+16:54:18: Sleep Mode: -328 uA. 
+16:54:18: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 13:50:00 2022
+
+16:54:24: Active Mode: 2406 uA. 
+19:36:23: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1560217533 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 16:27:10 2022
+
+StartTime: Sat Mar 19 16:27:10 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+19:36:23: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 6453 uA. 
+#stat:nb__: reset starts >
+19:36:24: #stat:nb__: intended and bc66 baud match >
+19:36:24: Sleep Mode: 5859 uA. 
+19:36:28: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 16:32:10 2022
+
+20:42:42: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1556238569 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 17:34:00 2022
+
+StartTime: Sat Mar 19 17:34:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+20:42:42: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 6359 uA. 
+#stat:nb__: reset starts >
+20:42:44: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 6671 uA. 
+#stat:nb__: reset starts >
+20:42:58: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 6859 uA. 
+#stat:nb__: reset starts >
+20:42:59: #stat:nb__: intended and bc66 baud match >
+20:42:59: Sleep Mode: 6593 uA. 
+20:43:05: Active Mode: 8562 uA. 
+20:43:14: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1556207602 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 17:34:00 2022
+
+StartTime: Sat Mar 19 17:34:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+20:43:14: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 8937 uA. 
+#stat:nb__: reset starts >
+20:43:14: #stat:nb__: intended and bc66 baud match >
+20:43:15: Sleep Mode: 4593 uA. 
+20:43:19: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 17:39:00 2022
+
+20:43:21: Active Mode: 8703 uA. 
+20:47:18: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1555963602 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 17:38:00 2022
+
+StartTime: Sat Mar 19 17:38:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+20:47:18: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 8218 uA. 
+#stat:nb__: reset starts >
+20:47:18: #stat:nb__: intended and bc66 baud match >
+20:47:19: Sleep Mode: 8281 uA. 
+20:47:19: PrAct Run.
+M95M01_IsTimeout. 
+20:47:19: M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 17:43:00 2022
+
+20:49:24: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1555837602 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 17:40:10 2022
+
+StartTime: Sat Mar 19 17:40:10 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+20:49:24: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 8703 uA. 
+#stat:nb__: reset starts >
+20:49:25: #stat:nb__: intended and bc66 baud match >
+20:49:25: Sleep Mode: 4296 uA. 
+20:49:30: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 17:45:10 2022
+
+20:56:36: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1555406569 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 17:48:00 2022
+
+StartTime: Sat Mar 19 17:48:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+20:56:36: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 8765 uA. 
+#stat:nb__: reset starts >
+21:00:03: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1555199552 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 17:51:00 2022
+
+StartTime: Sat Mar 19 17:51:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+21:00:03: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 4609 uA. 
+#stat:nb__: reset starts >
+21:00:30: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1555172569 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 17:51:10 2022
+
+StartTime: Sat Mar 19 17:51:10 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+21:00:30: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 8531 uA. 
+#stat:nb__: reset starts >
+21:00:31: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 17:56:10 2022
+
+21:00:31: #stat:nb__: intended and bc66 baud match >
+21:00:31: Sleep Mode: 4609 uA. 
+22:14:08: 
+
+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+HAL_FLASHEx_Erase Success.
+Flash_t: Checksum OK(48 bytes).
+System_t: Checksum OK(1168 bytes).
+FAILSAFE_t: Checksum OK(384 bytes).
+DIAG_t: Checksum OK(176 bytes).
+PULSER_t: Checksum OK(208 bytes).
+LOG_t: Checksum OK(176 bytes).
+NBIOT_t: Checksum OK(5160 bytes).
+SENSOR_t: Checksum OK(112 bytes).
+ALARM_t: Checksum OK(624 bytes).
+Used: 8056 out of 12288 bytes. Remaining: 4232 bytes.
+
+Reset Type: NRST PIN
+Reset Type: BOR
+Fw Vers: v1.2.0.N.test.3.
+SysTick_Handler at  134304693, count: -1550755569 
+
+----------------------------- PARTITION 1 -----------------------------
+HAL_FLASHEx_Erase Error.
+HAL_FLASHEx_Erase Success.
+StartTime: Sat Mar 19 19:05:00 2022
+
+StartTime: Sat Mar 19 19:05:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+22:14:08: StartTime: Sun Mar 20 00:00:00 2022
+
+StartTime: Sun Mar 20 00:00:00 2022
+
+Sleep Mode: 5671 uA. 
+#stat:nb__: reset starts >
+22:14:10: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 5859 uA. 
+#stat:nb__: reset starts >
+22:14:22: PrAct Run.
+M95M01_IsTimeout. 
+M95M01_IsTimeout. 
+Dispatch,Next: Sat Mar 19 19:10:00 2022
+
+22:14:24: #stat:nb__: mcu and bc66 baud NOT match >
+Sleep Mode: 5843 uA. 
+#stat:nb__: reset starts >
+22:14:25: #stat:nb__: intended and bc66 baud match >
+22:14:25: Sleep Mode: 2156 uA. 
+22:14:31: Active Mode: 7546 uA. 
+22:14:32: PrAct Run.
+22:14:39: PrAct Run.
+PrAct Stop. 
+Dispatch,Next: Sat Mar 19 22:15:00 2022
+
+Dtmon Sampled
+Dtmon Stop. 
+Dtmon Sampled
+Dtmon Stop. 
+Dtmon Sampled
+Dtmon Stop. 
+Dtmon Sampled
+Dtmon Stop. 
+22:15:47: Sleep Mode: 10999 uA. 
+23:11:16: Active Mode: 3718 uA. 
+23:11:17: LWM2M Recovery.
+23:12:11: Sleep Mode: 10687 uA. 
+00:07:44: Active Mode: 5203 uA. 
+00:07:45: LWM2M Recovery.
+00:08:39: Sleep Mode: 10703 uA. 
+01:04:12: Active Mode: 3703 uA. 
+01:04:13: LWM2M Recovery.
+01:05:07: Sleep Mode: 10546 uA. 
+02:00:39: Active Mode: 6234 uA. 
+02:00:41: LWM2M Recovery.
+02:01:35: Sleep Mode: 9531 uA. 
+02:57:08: Active Mode: 4374 uA. 
+02:57:09: LWM2M Recovery.
+02:58:03: Sleep Mode: -1624 uA. 
+03:53:35: Active Mode: 4874 uA. 
+03:53:37: LWM2M Recovery.
+03:54:30: Sleep Mode: 2890 uA. 
+04:50:03: Active Mode: 5781 uA. 
+04:50:05: LWM2M Recovery.
+04:50:58: Sleep Mode: 13156 uA. 
+05:46:32: Active Mode: 6312 uA. 
+05:46:33: LWM2M Recovery.
+05:47:27: Sleep Mode: 13406 uA. 
+06:43:00: Active Mode: 6281 uA. 
+06:43:01: LWM2M Recovery.
+06:43:55: Sleep Mode: 7734 uA. 
+07:39:28: Active Mode: 8234 uA. 
+07:39:29: LWM2M Recovery.
+07:45:02: Sleep Mode: 13859 uA. 
