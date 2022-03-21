@@ -148,6 +148,9 @@ void MCUADC_Init(void)
 			 }
 		}
 	}
+
+	/*run one time to kickstart sampling and for other task to initial value*/
+	MCUADC_Task();
 }
 
 uint32_t MCUADC_VRef_GetValue(void)

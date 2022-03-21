@@ -78,7 +78,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint32_t pagingTime;
 	uint16_t delayBetweenCSQ_s;
 	uint16_t maximumCSQRetry;
-	uint32_t restartDelay_ms;
+	uint32_t restartDelay_s;
 	uint16_t maxUnknwonFailureAllowed;
 
 	uint32_t rteActiveTime;

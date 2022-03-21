@@ -153,30 +153,32 @@ void FAILSAFE_BOR_Init(void)
 	}
 }
 
-void FAILSAFE_Reset_Check(void)
+void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 {
+	pConfig->rtePC= LL_RTC_BAK_GetRegister(RTC, FS_RST_PC_BKPReg);
+	pConfig->rteResetFlags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
+	uint32_t _timestamp= LL_RTC_BAK_GetRegister(RTC, FS_RST_TIMESTAMP_BKPReg);
+	uint32_t _taskSleepStatus= LL_RTC_BAK_GetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg);
+	/*p/s: timestamp and PC might not be valid for some resets*/
+
 	if(1== LL_RCC_IsActiveFlag_FWRST())
 	{
 		pConfig->rteResetFlags|= FIREWALL_Reset;
-		DBG_Print("Reset Type: FIREWALL\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_OBLRST())
 	{
 		pConfig->rteResetFlags|= OB_LOAD_Reset;
-		DBG_Print("Reset Type: OPTION BYTES LOADER\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_PINRST())
 	{
 		pConfig->rteResetFlags|= NRST_PIN_Reset;
-		DBG_Print("Reset Type: NRST PIN\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_BORRST())
 	{
 		pConfig->rteResetFlags|= BOR_Reset;
-		DBG_Print("Reset Type: BOR\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_SFTRST())
@@ -187,57 +189,41 @@ void FAILSAFE_Reset_Check(void)
 	if(1== LL_RCC_IsActiveFlag_IWDGRST())
 	{
 		pConfig->rteResetFlags|= IWDG_Reset;
-		DBG_Print("Reset Type: IWDG\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_WWDGRST())
 	{
 		pConfig->rteResetFlags|= WWDG_Reset;
-		DBG_Print("Reset Type: WWDG\r\n");
 	}
 
 	if(1== LL_RCC_IsActiveFlag_LPWRRST())
 	{
 		pConfig->rteResetFlags|= LOW_POWER_Reset;
-		DBG_Print("Reset Type: LOW POWER\r\n");
 	}
-
-	LL_RCC_ClearResetFlags();
-}
-
-void FAILSAFE_Reset_Log(void)
-{
-	uint32_t _PC= LL_RTC_BAK_GetRegister(RTC, FS_RST_PC_BKPReg);
-	uint32_t _flags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
-	uint32_t _timestamp= LL_RTC_BAK_GetRegister(RTC, FS_RST_TIMESTAMP_BKPReg);
-	uint32_t _taskSleepStatus= LL_RTC_BAK_GetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg);
 
 	for(int i= 0; i< 32; i++)
 	{
-		uint32_t _flag= (_flags& (0b1<< i));
+		uint32_t _flag= (pConfig->rteResetFlags& (0b1<< i));
 		if(0!= _flag)
 		{
-			pConfig->resetLog[pConfig->rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].PC= _PC;
-			pConfig->resetLog[pConfig->rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].flag= _flag;
-			pConfig->resetLog[pConfig->rteResetLogCounter% FAILSAVE_CFG_RESET_LOG_COUNT].timestamp= _timestamp;
+			pConfig->resetLog[pConfig->rteResetLogCounter].PC= pConfig->rtePC;
+			pConfig->resetLog[pConfig->rteResetLogCounter].flag= _flag;
+			pConfig->resetLog[pConfig->rteResetLogCounter].timestamp= _timestamp;
 			pConfig->rteResetLogCounter++;
-			DIAG_Code(NMI_RESET_FailsafeDCode+ i, _PC);
-			if(FAILSAVE_CFG_RESET_LOG_COUNT== pConfig->rteResetLogCounter)
-			{
-				break;
-			}
+			pConfig->rteResetLogCounter%= FAILSAVE_CFG_RESET_LOG_COUNT;
+			DIAG_Code(NMI_RESET_FailsafeDCode+ i, pConfig->rtePC);
 		}
 	}
 
-	if(0!= (NMI_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: NMI\r\n");}
-	if(0!= (HARDFAULT_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: HARDFAULT\r\n");}
-	if(0!= (MEMANAGE_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: MEMANAGE\r\n");}
-	if(0!= (BUSFAULT_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: BUSFAULT\r\n");}
-	if(0!= (USAGEFAULT_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: USAGEFAULT\r\n");}
-	if(0!= (SVC_HANDLER_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SVC_HANDLER\r\n");}
-	if(0!= (DEBUG_MON_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: DEBUG_MON\r\n");}
-	if(0!= (PENDSV_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
-	if(0!= (SWDG_Reset& _flags))
+	if(0!= (NMI_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: NMI\r\n");}
+	if(0!= (HARDFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: HARDFAULT\r\n");}
+	if(0!= (MEMANAGE_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: MEMANAGE\r\n");}
+	if(0!= (BUSFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: BUSFAULT\r\n");}
+	if(0!= (USAGEFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: USAGEFAULT\r\n");}
+	if(0!= (SVC_HANDLER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: SVC_HANDLER\r\n");}
+	if(0!= (DEBUG_MON_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: DEBUG_MON\r\n");}
+	if(0!= (PENDSV_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
+	if(0!= (SWDG_Reset& pConfig->rteResetFlags))
 	{
 		DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");
 		for(int _i= 0; _i< (sizeof(uint32_t)* 8); _i++)
@@ -248,13 +234,20 @@ void FAILSAFE_Reset_Log(void)
 			}
 		}
 	}
-	if(0!= (USER_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
-	if(0!= (SHUTDOWN_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");}
-	if(0!= (FWU_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
-	if(0!= (FS_CORR_CFG_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: FS_CORR_CFG\r\n");}
-	if(0!= (PVD_PVM_Reset& _flags)){DBG_Print("Reset Type: SOFTWARE: PVD_PVM\r\n");}
+	if(0!= (USER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
+	if(0!= (SHUTDOWN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");}
+	if(0!= (FWU_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
+	if(0!= (FS_CORR_CFG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: FS_CORR_CFG\r\n");}
+	if(0!= (PVD_PVM_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: PVD_PVM\r\n");}
+	if(0!= (FIREWALL_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: FIREWALL\r\n");}
+	if(0!= (OB_LOAD_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: OPTION BYTES LOADER\r\n");}
+	if(0!= (NRST_PIN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: NRST PIN\r\n");}
+	if(0!= (BOR_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: BOR\r\n");}
+	if(0!= (IWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: IWDG\r\n");}
+	if(0!= (WWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: WWDG\r\n");}
+	if(0!= (LOW_POWER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: LOW POWER\r\n");}
 
-	/*reset*/
+	LL_RCC_ClearResetFlags();
 	pConfig->rteResetFlags= 0;
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_PC_BKPReg, 0);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, 0);
@@ -284,23 +277,74 @@ void FAILSAFE_Save(void)
 	LL_RTC_BAK_SetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg, SYS_GetTaskSleepStatusBitmap());
 }
 
+static uint64_t ullPrevTick;
+static uint8_t ucPrevBc66State, ucCurrBc66State;
+
+void FAILSAFE_PeriodicCheck_Init(void)
+{
+	ullPrevTick= SYS_GetTick_ms();
+	ucPrevBc66State= ucCurrBc66State= BC66LINK_GetState();
+}
+
+void FAILSAFE_PeriodicCheck(void)
+{
+	uint64_t _currTick= SYS_GetTick_ms();
+	if(_currTick< ullPrevTick)
+	{
+		float _drift= ((((ullPrevTick- _currTick))/1000)- pConfig->periodicCheckInterval_s)/ 1.0;
+		if(_drift> FAILSAVE_CFG_RTC_DRIFT_MAX_S)
+		{
+			DIAG_Code_f(RTC_DRIFT_S_FailsafeDCode, -1* _drift);
+		}
+	}
+	else
+	{
+		float _drift= (((_currTick- ullPrevTick))/1000.0)- (pConfig->periodicCheckInterval_s/1.0);
+		if(_drift> FAILSAVE_CFG_RTC_DRIFT_MAX_S)
+		{
+			DIAG_Code_f(RTC_DRIFT_S_FailsafeDCode, _drift);
+		}
+	}
+
+	DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
+	DIAG_Code_f(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
+
+	if((ucCurrBc66State== ucPrevBc66State)
+			&&(ucCurrBc66State!= BC66LINK_STATE_WAIT_FOR_REQUEST)
+			&&(ucCurrBc66State!= BC66LINK_STATE_CHECK_ENABLE))/*can further check this state with restart timer*/
+	{
+		/*state unchanged*/
+		DIAG_Code(BC66_STATE_UNCHANGED_FailsafeDCode, ucCurrBc66State);
+		BC66LINK_Reset();
+	}
+
+	FAILSAFE_PeriodicCheck_Init();
+}
+
 void FAILSAFE_Init(FAILSAFE_t *_config)
 {
 	pConfig= _config;
 
 	FAILSAFE_CFG_Check();
 	FAILSAFE_Reset_Check();
-	FAILSAFE_Reset_Log();
 	FAILSAFE_SWDG_Init();
 	FAILSAFE_IWDG_Init();
 	FAILSAFE_WWDG_Init();
 	FAILSAFE_PVD_Init();
 	//FAILSAFE_BOR_Init();
+	FAILSAFE_PeriodicCheck_Init();
 }
 
 void FAILSAFE_Task(void)
 {
-	/*do a periodic config store here*/
+	if(true== SYS_IsAwake(FAILSAFE_TaskId))
+	{
+		DBG_Print("FAILSAFE_PeriodicCheck.\r\n");
+		FAILSAFE_PeriodicCheck();
+		SYS_Sleep(FAILSAFE_TaskId, pConfig->periodicCheckInterval_s* 1000);
+	}
+
+	ucCurrBc66State|= BC66LINK_GetState();
 	FAILSAFE_IWDG_Clear();
 }
 

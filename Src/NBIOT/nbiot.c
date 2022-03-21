@@ -64,7 +64,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->pagingTime);
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->delayBetweenCSQ_s);
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->maximumCSQRetry);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->restartDelay_ms);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->restartDelay_s);
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->maxUnknwonFailureAllowed);
 						break;
 					case 1:
@@ -100,7 +100,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->pagingTime), _tlv->v+ _index);
 						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->delayBetweenCSQ_s), _tlv->v+ _index);
 						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->maximumCSQRetry), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->restartDelay_ms), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->restartDelay_s), _tlv->v+ _index);
 						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->maxUnknwonFailureAllowed), _tlv->v+ _index);
 						break;
 					case 1:

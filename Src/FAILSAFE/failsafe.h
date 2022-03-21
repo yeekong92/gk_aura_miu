@@ -14,6 +14,7 @@
 #define FAILSAVE_CFG_RESET_LOG_COUNT	16
 #define FAILSAVE_CFG_WORD_A				0xB4B1
 #define FAILSAVE_CFG_WORD_B				0x8A81
+#define FAILSAVE_CFG_RTC_DRIFT_MAX_S	300
 
 typedef enum
 {
@@ -64,7 +65,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	bool 	 PVDEnable;
 	uint32_t PVDLevel;
 	uint32_t BORLevel;
-	uint32_t periodicStoreInterval_s;
+	uint32_t periodicCheckInterval_s;
 
 	FAILSAVE_ResetInfo_t resetLog[FAILSAVE_CFG_RESET_LOG_COUNT];
 	uint16_t rteResetLogCounter;

@@ -661,6 +661,7 @@ uint8_t BC66LINK_NetworkDeniedCount(void);
 bool BC66LINK_TransmissionIsReady(void);
 bool BC66LINK_LWM2MIsRegistered(void);
 bool BC66LINK_IsInBackOff(void);
+uint8_t BC66LINK_GetState(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_ResetModem(void);
 void BC66LINK_Reset(void);

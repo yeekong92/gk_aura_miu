@@ -109,7 +109,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rtePagingTime), 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.rteEdrx), 4);_payloadLen+= 4;
 
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.restartDelay_ms), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.restartDelay_s), 4);_payloadLen+= 4;
 
 	_payloadBuf[_payloadLen++]= config.failsafe.PVDEnable;
 	_payloadBuf[_payloadLen++]= config.failsafe.PVDLevel;
@@ -621,7 +621,7 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 				case 0x0D:/*set sara attach backoff*/
 					if(4== _tlv.len)
 					{
-						memcpy(&config.nbiot.restartDelay_ms, &_tlv.value[0], 4);
+						memcpy(&config.nbiot.restartDelay_s, &_tlv.value[0], 4);
 
 						GKCOAP_Register_Request();
 					}

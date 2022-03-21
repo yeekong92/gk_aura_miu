@@ -323,6 +323,11 @@ bool BC66LINK_IsInBackOff(void)
 	return false;
 }
 
+uint8_t BC66LINK_GetState(void)
+{
+	return sBC66Link.state;
+}
+
 void BC66LINK_SaveContext(void)
 {
 
@@ -393,7 +398,7 @@ void BC66LINK_Task(void)
 	{
 		case BC66LINK_STATE_RESET:
 			DIAG_Code(MODEM_RESET_NbiotDCode, 0);
-			DIAG_Code_f(TEMPERATURE_C_SensorDCode, SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor));
+			DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
 			BC66LINK_StatusInit();
 			BC66PHY_PrepareRx();//receive interrupt
 			if(EMULATION_ModemMode== config.nbiot.modemMode)
@@ -682,7 +687,8 @@ void BC66LINK_Task(void)
 			//BC66PHY_TxRxJob("AT+QBAND=5,5,8,18,19,20\r\n", 1, rx_OK, 5, 2);
 			//BC66PHY_TxRxJob("AT+QBAND=6,3,5,8,18,19,20\r\n", 1, rx_OK, 5, 2);
 			//BC66PHY_TxRxJob("AT+QBAND=6,8,3,5,18,19,20\r\n", 1, rx_OK, 5, 2);
-			BC66PHY_TxRxJob("AT+QBAND=1,8\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QBAND=1,8\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QBAND=3,8,5,20\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.state= BC66LINK_STATE_CHECK_SIM_READY;
 			break;
 
@@ -851,7 +857,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_DISABLE:
-			BC66LINK_SetTimeout(config.nbiot.restartDelay_ms);
+			BC66LINK_SetTimeout(config.nbiot.restartDelay_s* 1000);
 
 			BC66PHY_TxRxJob("AT+QPOWD=0\r\n", 1, rx_OK, 1, 2);
 			sBC66Link.state= BC66LINK_STATE_DISABLE_POWER;
