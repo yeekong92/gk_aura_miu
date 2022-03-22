@@ -75,6 +75,15 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }FAILSAFE_t;
 
+typedef enum
+{
+	NONE_FailsafeTLVTag= 0,
+	GET_CONFIG_FailsafeTLVTag,
+	SET_CONFIG_FailsafeTLVTag,
+	GET_LOG_FailsafeTLVTag,
+	MAX_FailsafeTLVTag,
+}FAILSAFE_FailsafeTLVTag_t;
+
 void FAILSAFE_PVD_DeInit(void);
 bool FAILSAFE_CFG_IsCorrupted(void);
 void FAILSAFE_SWDG_Clear(void);

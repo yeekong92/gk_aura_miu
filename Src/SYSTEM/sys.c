@@ -236,8 +236,8 @@ void SYS_SystemReset(void)
 void SYS_Reset(void)
 {
 	SYS_Save();
-	//SYS_SystemReset();/*without bootloader we need to use this instead of NVIC_SystemReset. This also good for debugging since it doesnt break debug mode.*/
-	NVIC_SystemReset();
+	SYS_SystemReset();/*without bootloader we need to use this instead of NVIC_SystemReset. This also good for debugging since it doesnt break debug mode.*/
+	//NVIC_SystemReset();/*in bootloader we didint implement power latch, experiment first.*/
 }
 
 void SYS_FailureHandler(void)

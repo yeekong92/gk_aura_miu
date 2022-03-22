@@ -175,6 +175,8 @@ int BTLD_Main(void)
 #endif
 {
 	Flash_t _flash;
+
+	//IOCTRL_MainPower_Init(true);
 	if(SUCCESS== BTLD_ReadSingleStruct((uint8_t *)&(_flash), sizeof(Flash_t), CFG_PARTITION_CONFIG_ADDR))
 	{
 		BTLD_JumpToProgram(_flash.partitionStartAddress, _flash.partitionLength, _flash.partitionChecksum);

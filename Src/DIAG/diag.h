@@ -13,7 +13,7 @@
 
 #define DIAG_CFG_VERSION					0x01
 #define DIAG_CFG_ENTRY_SIZE					(10)
-#define DIAG_CFG_MAX_ENTRY					(1000)
+#define DIAG_CFG_MAX_ENTRY					(800)
 #define DIAG_CFG_BUFFER_SIZE				(DIAG_CFG_ENTRY_SIZE* DIAG_CFG_MAX_ENTRY)/*SRAM2, 16K. We use one entry as overflow buffer*/
 
 /*DIAG Message packet format
@@ -39,6 +39,7 @@ typedef enum
 	/*[Description("NBIT: SIM Error")]*/SIM_ERROR_NbiotDCode,
 	/*[Description("NBIT: Transmission")]*/TXRX_ATTEMPT_NbiotDCode,
 	/*[Description("NBIT: Transmission Failed")]*/TXRX_FAILED_NbiotDCode,
+	/*[Description("NBIT: Modem Power State")]*/MODEM_POWER_STATE_NbiotDCode,
 	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
 	START_NbiotGkCoapReportDCode= (0b00111111& NBIOT_GKCOAP_REPORT_TaskId)<< 8,
 	START_NbiotGkCoapPktDCode= (0b00111111& NBIOT_GKCOAP_PKT_TaskId)<< 8,
@@ -80,6 +81,7 @@ typedef enum
 	/*[Description("FLSV: MCU Reset: Low Power")]*/LOW_POWER_RESET_FailsafeDCode,
 	/*[Description("FLSV: RTC Drift(s)")]*/RTC_DRIFT_S_FailsafeDCode,
 	/*[Description("FLSV: BC66 State Unchanged")]*/BC66_STATE_UNCHANGED_FailsafeDCode,
+	/*[Description("FLSV: Task Sleep Status Bitmap")]*/TASK_SLEEP_STATUS_FailsafeDCode,
 }DIAG_DCode_t;
 
 typedef enum

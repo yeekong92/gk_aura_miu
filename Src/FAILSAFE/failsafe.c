@@ -173,7 +173,7 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 
 	if(1== LL_RCC_IsActiveFlag_PINRST())
 	{
-		pConfig->rteResetFlags|= NRST_PIN_Reset;
+		/*blocked due to redundant*///pConfig->rteResetFlags|= NRST_PIN_Reset;
 	}
 
 	if(1== LL_RCC_IsActiveFlag_BORRST())
@@ -206,11 +206,23 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 		uint32_t _flag= (pConfig->rteResetFlags& (0b1<< i));
 		if(0!= _flag)
 		{
-			pConfig->resetLog[pConfig->rteResetLogCounter].PC= pConfig->rtePC;
-			pConfig->resetLog[pConfig->rteResetLogCounter].flag= _flag;
-			pConfig->resetLog[pConfig->rteResetLogCounter].timestamp= _timestamp;
+			uint8_t _counter= 0;
+			if(pConfig->rteResetLogCounter>= FAILSAVE_CFG_RESET_LOG_COUNT)
+			{
+				for (; _counter< (FAILSAVE_CFG_RESET_LOG_COUNT- 1); _counter++)
+				{
+					pConfig->resetLog[_counter]= pConfig->resetLog[_counter+ 1]; /*move up one place*/
+				}
+			}
+			else
+			{
+				_counter= pConfig->rteResetLogCounter;
+			}
+
+			pConfig->resetLog[_counter].PC= pConfig->rtePC;
+			pConfig->resetLog[_counter].flag= _flag;
+			pConfig->resetLog[_counter].timestamp= _timestamp;
 			pConfig->rteResetLogCounter++;
-			pConfig->rteResetLogCounter%= FAILSAVE_CFG_RESET_LOG_COUNT;
 			DIAG_Code(NMI_RESET_FailsafeDCode+ i, pConfig->rtePC);
 		}
 	}
@@ -225,6 +237,7 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	if(0!= (PENDSV_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
 	if(0!= (SWDG_Reset& pConfig->rteResetFlags))
 	{
+		DIAG_Code(TASK_SLEEP_STATUS_FailsafeDCode, _taskSleepStatus);
 		DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");
 		for(int _i= 0; _i< (sizeof(uint32_t)* 8); _i++)
 		{
@@ -262,7 +275,50 @@ void FAILSAFE_TLVRequest(TLV_t *_tlv)
 
 	switch(_tlv->t)
 	{
-
+		case GET_CONFIG_FailsafeTLVTag:
+			{
+				_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->failsafeWordB);
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->SWDGTimeout_ms);
+				_tlv->rv[_tlv->rl++]= pConfig->IWDGEnable;
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->IWDGPrescaler);
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->IWDGReloadCounter);
+				_tlv->rv[_tlv->rl++]= pConfig->WWDGEnable;
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->WWDGPrescaler);
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->WWDGWindow);
+				_tlv->rv[_tlv->rl++]= pConfig->PVDEnable;
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->PVDLevel);
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->BORLevel);
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->periodicCheckInterval_s);
+				_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->rteResetLogCounter);
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rtePC);
+				_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteResetFlags);
+			}
+			break;
+		case SET_CONFIG_FailsafeTLVTag:
+			{
+				uint16_t _index= 0;
+				_index+= UTILI_Array_Copy16_Ptr(&(pConfig->failsafeWordB), _tlv->v+ _index);
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->SWDGTimeout_ms), _tlv->v+ _index);
+				pConfig->IWDGEnable= _tlv->v[_index++];
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->IWDGPrescaler), _tlv->v+ _index);
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->IWDGReloadCounter), _tlv->v+ _index);
+				pConfig->WWDGEnable= _tlv->v[_index++];
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->WWDGPrescaler), _tlv->v+ _index);
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->WWDGWindow), _tlv->v+ _index);
+				pConfig->PVDEnable= _tlv->v[_index++];
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->PVDLevel), _tlv->v+ _index);
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->BORLevel), _tlv->v+ _index);
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->periodicCheckInterval_s), _tlv->v+ _index);
+				_index+= UTILI_Array_Copy16_Ptr(&(pConfig->rteResetLogCounter), _tlv->v+ _index);
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rtePC), _tlv->v+ _index);
+				_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteResetFlags), _tlv->v+ _index);
+			}
+			break;
+		case GET_LOG_FailsafeTLVTag:
+			{
+				_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, pConfig->resetLog, sizeof(FAILSAVE_ResetInfo_t)* FAILSAVE_CFG_RESET_LOG_COUNT);
+			}
+			break;
 		default:
 			_tlv->rv[0]= ERROR;
 			break;
@@ -280,10 +336,19 @@ void FAILSAFE_Save(void)
 static uint64_t ullPrevTick;
 static uint8_t ucPrevBc66State, ucCurrBc66State;
 
-void FAILSAFE_PeriodicCheck_Init(void)
+void FAILSAFE_PeriodicCheck_ResetFlags(void)
 {
 	ullPrevTick= SYS_GetTick_ms();
 	ucPrevBc66State= ucCurrBc66State= BC66LINK_GetState();
+}
+
+void FAILSAFE_PeriodicCheck_Init(void)
+{
+	FAILSAFE_PeriodicCheck_ResetFlags();
+	if(0== ucPrevBc66State)/*since we call periodic task straight away, we don't want to simply re-reset BC66(taht starts with state 0*/
+	{
+		ucPrevBc66State= 1;
+	}
 }
 
 void FAILSAFE_PeriodicCheck(void)
@@ -317,8 +382,6 @@ void FAILSAFE_PeriodicCheck(void)
 		DIAG_Code(BC66_STATE_UNCHANGED_FailsafeDCode, ucCurrBc66State);
 		BC66LINK_Reset();
 	}
-
-	FAILSAFE_PeriodicCheck_Init();
 }
 
 void FAILSAFE_Init(FAILSAFE_t *_config)
@@ -341,6 +404,7 @@ void FAILSAFE_Task(void)
 	{
 		DBG_Print("FAILSAFE_PeriodicCheck.\r\n");
 		FAILSAFE_PeriodicCheck();
+		FAILSAFE_PeriodicCheck_ResetFlags();
 		SYS_Sleep(FAILSAFE_TaskId, pConfig->periodicCheckInterval_s* 1000);
 	}
 

@@ -71,6 +71,7 @@ void BC66PHY_SetRxTxPinOD(bool _rxPin, bool _txPin)
 
 void BC66PHY_PowerState(BC66PHY_Power _state)
 {
+	DIAG_Code(MODEM_POWER_STATE_NbiotDCode, _state);
 	/*when transmitting we want to enable switching regulator(3.3V output) but this consume 30uA. thus need to bypass(back to 3.6V battery volt) after use.*/
 	switch(_state)
 	{

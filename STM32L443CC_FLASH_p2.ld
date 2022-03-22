@@ -147,7 +147,7 @@ SECTIONS
     
     . = ALIGN(4);
     _eram2 = .;       /* create a global symbol at ram2 end */
-  } >RAM2 AT> FLASH
+  } >RAM2 /*AT> FLASH*/
 
   /* Uninitialized data section */
   . = ALIGN(4);

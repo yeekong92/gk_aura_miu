@@ -116,6 +116,7 @@ void MSG_SyncTask(MSG_t *_msg)
 				DIAG_TLVRequest(&_tlv);
 				break;
 			case FAILSAFE_TLVTag:
+				FAILSAFE_TLVRequest(&_tlv);
 				break;
 			case DEVELOPER_TLVTag:
 				break;

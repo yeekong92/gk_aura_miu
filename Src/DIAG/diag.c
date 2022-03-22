@@ -9,7 +9,7 @@
 #include "diag.h"
 
 static DIAG_t *pConfig;
-__IO static uint8_t pucBuffer[DIAG_CFG_BUFFER_SIZE]__attribute__((section(".ram2")));
+__IO static uint8_t __attribute__((section(".ram2"))) pucBuffer[DIAG_CFG_BUFFER_SIZE]; /*need to remove at flash in linker script, otherwise it will be loaded inside flash and waste memory:*/// >RAM2 /*AT> FLASH*/
 __IO static uint8_t *pBuffer;
 __IO static uint8_t *pBufferMax;
 
