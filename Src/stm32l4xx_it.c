@@ -151,8 +151,14 @@ void PVD_PVM_IRQHandler(void)/*This function handles PVD/PVM interrupt request.*
 	if(LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_16)!= RESET) /*PVD latched on exti line 16*/
 	{
 		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_16);
-		config.failsafe.rteResetFlags|= PVD_PVM_Reset;
-		IT_FailureHandler_ASM();
+
+		/*only do PVD reset when power pin is already latched.
+		otherwise it could be a shutdown*/
+		if(IOCTRL_MainPower_IsEnabled())
+		{
+			config.failsafe.rteResetFlags|= PVD_PVM_Reset;
+			IT_FailureHandler_ASM();
+		}
 	}
 }
 

@@ -28,22 +28,12 @@ int MAIN_main(void)/*name changed so we don't enter here. Partition 0's main is 
 int main(void)
 #endif
 {
-	DBG_Print("\r\n\r\n-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-\r\n");
-
-	/*for debug*/
-	//CFG_Store(&config);/*TODO: for some board(probably virgin board), reading a large amount of flash before we programmed something into it resulted in ecc error, and the stucked at nmi interrupt.*/
-	/*end for debug*/
-
-	//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
-	SYS_PreInit();//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
-	CFG_Load(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
-	config.pulser.mode= TRACSENS_Mode;//LCSENS_Mode TRACSENS_Mode;
+	SYS_PreInit();
+	CFG_Load(&config);
 	PULSER_Init(&(config.pulser));
 
  	/*for debug*/
-	config.system.rteDisableSleep= false;
-	//config.system.rteDisableSleep= true;
-	IOCTRL_MainPower_Enable(true);
+	config.system.rteDisableSleep= true;
  	/*end for debug*/
 
 	SYS_Init();
@@ -51,23 +41,16 @@ int main(void)
 	FAILSAFE_Init(&(config.failsafe));
 	MSG_Init();
 	SECURE_Init();
+	SENSOR_Init(&(config.sensors));
 
 	DBG_Init();
 	NFCTAG_Init();
-
-	SENSOR_Init(&(config.sensors));
 	ALARM_Init(&(config.alarm));
 	LOGGER_Init(&(config.log));
 	NBIOT_Init(&(config.nbiot));
+	//SLS32AIA_Init();/*not populated*/
 
-	//SLS32AIA_Init();
-
-	DBG_Print("Fw Vers: %s.\r\n", config.system.fwVersion);
-	DBG_Print("SysTick_Handler at  %d, count: %d \r\n", (uint32_t)&SysTick_Handler, HAL_GetTick());
-	DBG_Print("\r\n----------------------------- PARTITION %d -----------------------------\r\n", config.flash.partition);
-	//DBG_Print("sizeof(time_t): %d \r\n", sizeof(time_t));
-
-	CFG_Store(&config);//DBG_Print("key.cfg.user:%s.\r\n", UTILI_BytesToHexString(config.system.key.cfg.user, 16, NULL));
+	CFG_Store(&config);
 
 	while( 3)
 	{

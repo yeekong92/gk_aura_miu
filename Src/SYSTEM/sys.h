@@ -52,7 +52,7 @@ typedef enum
 	PULSER_VALUE_BKPReg= LL_RTC_BKP_DR5,/*current pulser value*/
 	PULSER_ERRPATT_CNT_BKPReg= LL_RTC_BKP_DR6,/*pulser error pattern count (for tracsens)*/
 	PULSER_CNTR_DIR_BKPReg= LL_RTC_BKP_DR7,/*pulser counter direction(for tracsens)*/
-//	_BKPReg= LL_RTC_BKP_DR8,
+	OPERATIONAL_FLAGS_BKPReg= LL_RTC_BKP_DR8,/*general operational flags*/
 //	_BKPReg= LL_RTC_BKP_DR9,
 //	_BKPReg= LL_RTC_BKP_DR10,
 //	_BKPReg= LL_RTC_BKP_DR11,

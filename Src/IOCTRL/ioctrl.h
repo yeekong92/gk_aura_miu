@@ -18,6 +18,7 @@ typedef enum
 
 void IOCTRL_MainPower_Init(bool _enable);
 void IOCTRL_MainPower_Enable(bool _enable);
+bool IOCTRL_MainPower_IsEnabled(void);
 void IOCTRL_NFCPower_Init(bool _enable);
 void IOCTRL_NFCPower_Enable(bool _enable);
 bool IOCTRL_NFCPower_IsEnable(void);

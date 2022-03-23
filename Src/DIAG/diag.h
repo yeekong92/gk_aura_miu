@@ -40,6 +40,7 @@ typedef enum
 	/*[Description("NBIT: Transmission")]*/TXRX_ATTEMPT_NbiotDCode,
 	/*[Description("NBIT: Transmission Failed")]*/TXRX_FAILED_NbiotDCode,
 	/*[Description("NBIT: Modem Power State")]*/MODEM_POWER_STATE_NbiotDCode,
+	/*[Description("NBIT: Modem State")]*/MODEM_STATE_NbiotDCode,
 	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
 	START_NbiotGkCoapReportDCode= (0b00111111& NBIOT_GKCOAP_REPORT_TaskId)<< 8,
 	START_NbiotGkCoapPktDCode= (0b00111111& NBIOT_GKCOAP_PKT_TaskId)<< 8,

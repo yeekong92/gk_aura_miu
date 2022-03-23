@@ -45,6 +45,17 @@ void IOCTRL_MainPower_Enable(bool _enable)
 	}
 }
 
+bool IOCTRL_MainPower_IsEnabled(void)
+{
+	if(LCSENS_Mode== config.pulser.mode)
+	{
+		/*shared pin*/
+		return true;
+	}
+
+	return  LL_GPIO_IsOutputPinSet(PWR_EN_GPIO_Port, PWR_EN_Pin);
+}
+
 void IOCTRL_NFCPower_Init(bool _enable)
 {
 	LL_GPIO_InitTypeDef GPIO_InitStruct;

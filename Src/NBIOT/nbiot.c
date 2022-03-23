@@ -317,8 +317,8 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 					case 0:
 						_tlv->rv[_tlv->rl++]= pConfig->gkcoap.enabled;
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->gkcoap.localPort);
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->gkcoap.server1IP);
-						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->gkcoap.server1Port);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->gkcoap.serverIP);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->gkcoap.serverPort);
 						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->gkcoap.serverURI);
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.retryBackoffMin_s);
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->gkcoap.retryBackoffMax_s);
@@ -352,8 +352,8 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 					case 0:
 						pConfig->gkcoap.enabled= _tlv->v[_index++];
 						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.localPort), _tlv->v+ _index);
-						_index+= UTILI_Array_CopyString(pConfig->gkcoap.server1IP, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.server1Port), _tlv->v+ _index);
+						_index+= UTILI_Array_CopyString(pConfig->gkcoap.serverIP, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.serverPort), _tlv->v+ _index);
 						_index+= UTILI_Array_CopyString(pConfig->gkcoap.serverURI, _tlv->v+ _index);
 						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.retryBackoffMin_s), _tlv->v+ _index);
 						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.retryBackoffMax_s), _tlv->v+ _index);
@@ -410,12 +410,12 @@ void NBIOT_Init(NBIOT_t *_config)
 
 	if(true== pConfig->lwm2m.enabled)
 	{
-		//LWM2M_Init(&(pConfig->lwm2m));
+		LWM2M_Init(&(pConfig->lwm2m));
 	}
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Init(&(pConfig->gkcoap));
+		//GKCOAP_Init(&(pConfig->gkcoap));
 	}
 }
 
@@ -423,12 +423,12 @@ void NBIOT_Task(void)
 {
 	if(true== pConfig->lwm2m.enabled)
 	{
-		//LWM2M_Task();
+		LWM2M_Task();
 	}
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Task();
+		//GKCOAP_Task();
 	}
 }
 

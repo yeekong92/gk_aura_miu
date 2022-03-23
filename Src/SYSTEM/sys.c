@@ -275,7 +275,7 @@ void SYS_PreInit(void)
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
-	SYSPWR_InitGPIO();
+	//SYSPWR_InitGPIO();/*set pins to analog, do we need this?*/
 	SYSPWR_InitPower();
 
 	/* Configure the system clock */
@@ -469,8 +469,8 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 							memcpy(_tlv->rv+ _tlv->rl, &_length, 2);
 							_tlv->rl+= 2;
-							memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.flash.configVersion), 4);
-							_tlv->rl+= 4;
+							memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(config.flash.configVersion), 2);
+							_tlv->rl+= 2;
 						}
 						break;
 					case FLASH_InfoTLVTag:
@@ -609,7 +609,8 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case RESET_CONFIG_SysTLVTag:
 			{
-				config.flash.useDefaultConfig= true;
+				uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)| 0b1;
+				LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags);
 				SYS_Request(SOFT_REBOOT_SysRequest);
 			}
 			break;

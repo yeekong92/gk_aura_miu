@@ -315,9 +315,18 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	uint8_t _status= SUCCESS;
 	uint32_t _address= CFG_PARTITION_CONFIG_ADDR;
 	uint16_t _configVersion= config.flash.configVersion;
+	bool _useDefaultConfig= (0b1== (LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)& 0b1))? true: false;;
 
-	if(true== config.flash.useDefaultConfig)
+	if(true== _useDefaultConfig)
 	{
+		uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)& (~0b1);
+		LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags);
+		return _status;
+	}
+
+	if(_configVersion< 0x000D)
+	{
+		/*limit of supported config backward*/
 		return _status;
 	}
 
@@ -327,7 +336,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	{
 		switch(_configVersion)
 		{
-			case 0x0001:
+			case 0x000D:
 				{
 				}
 
@@ -350,14 +359,6 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 				19:00:38: Failsafe_t: Checksum OK(136 bytes).
 				19:00:38: Used: 5376 out of 8192 bytes. Remaining: 2816 bytes.
 				*/
-			case 0x000B:
-				{
-					_cfg->nbiot.restartDelay_s/= 1000;/*changed from ms to s*/
-					_cfg->failsafe.PVDEnable= true;
-					_cfg->failsafe.PVDLevel= PWR_PVDLEVEL_3;
-					_cfg->failsafe.BORLevel= OB_BOR_LEVEL_0;
-				}
-
 			break;/*break only on last case.*/
 
 			default:
@@ -420,6 +421,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //	 memcpy(_cfg->nbiot.lwm2m.psk, "10203040\0",strlen("10203040")+1);
 
 	_cfg->alarm.backOffPeriod_ms= 300000;
+
+	_cfg->system.rteDisableSleep= false;
 
 	return _status;
 }

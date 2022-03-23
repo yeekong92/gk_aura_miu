@@ -155,6 +155,8 @@ void FAILSAFE_BOR_Init(void)
 
 void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 {
+	bool _latchPower= true;/*for BOR and shutdown we should not latch power*/
+
 	pConfig->rtePC= LL_RTC_BAK_GetRegister(RTC, FS_RST_PC_BKPReg);
 	pConfig->rteResetFlags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
 	uint32_t _timestamp= LL_RTC_BAK_GetRegister(RTC, FS_RST_TIMESTAMP_BKPReg);
@@ -248,14 +250,22 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 		}
 	}
 	if(0!= (USER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
-	if(0!= (SHUTDOWN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");}
+	if(0!= (SHUTDOWN_Reset& pConfig->rteResetFlags))
+	{
+		_latchPower= false;
+		DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");
+	}
 	if(0!= (FWU_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
 	if(0!= (FS_CORR_CFG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: FS_CORR_CFG\r\n");}
 	if(0!= (PVD_PVM_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: PVD_PVM\r\n");}
 	if(0!= (FIREWALL_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: FIREWALL\r\n");}
 	if(0!= (OB_LOAD_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: OPTION BYTES LOADER\r\n");}
 	if(0!= (NRST_PIN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: NRST PIN\r\n");}
-	if(0!= (BOR_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: BOR\r\n");}
+	if(0!= (BOR_Reset& pConfig->rteResetFlags))
+	{
+		_latchPower= false;
+		DBG_Print("Reset Type: BOR\r\n");
+	}
 	if(0!= (IWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: IWDG\r\n");}
 	if(0!= (WWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: WWDG\r\n");}
 	if(0!= (LOW_POWER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: LOW POWER\r\n");}
@@ -266,6 +276,8 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, 0);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, 0);
 	LL_RTC_BAK_SetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg, 0);
+
+	IOCTRL_MainPower_Enable(_latchPower);
 }
 
 void FAILSAFE_TLVRequest(TLV_t *_tlv)
@@ -331,6 +343,7 @@ void FAILSAFE_Save(void)
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, pConfig->rteResetFlags);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
 	LL_RTC_BAK_SetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg, SYS_GetTaskSleepStatusBitmap());
+	LL_RTC_BAK_SetRegister(RTC, MODEM_STATE_NbiotDCode, BC66LINK_GetState());/*due diligence, most likely stucked here when swdg triggered*/
 }
 
 static uint64_t ullPrevTick;

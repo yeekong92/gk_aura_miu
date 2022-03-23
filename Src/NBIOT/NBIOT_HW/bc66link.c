@@ -827,7 +827,6 @@ void BC66LINK_Task(void)
 							}
 						}
 				    	sBC66Link.state= BC66LINK_STATE_PROCESS_REQUEST;
-						DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 				    }
 					break;
 				case BC66LINK_NETWORK_REGISTERING:/*network searching for network*//*for bc66, when waking up from PSM, cereg will be 2*/
@@ -1372,6 +1371,7 @@ void BC66LINK_COAP_Send(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:
@@ -1488,6 +1488,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of BC66LINK_COAP_Send to i
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:
@@ -1854,6 +1855,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:
@@ -1921,6 +1923,7 @@ void BC66LINK_LWM2M_Deregister(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:
@@ -2077,6 +2080,7 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:
@@ -2142,6 +2146,7 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:
@@ -2230,6 +2235,7 @@ void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:
@@ -2295,6 +2301,7 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 		case 1:
@@ -2383,6 +2390,7 @@ void BC66LINK_LWM2M_Notify(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
 			BC66LINK_SetTimeout(_trx->timeout_ms);
 
 //		case 1:

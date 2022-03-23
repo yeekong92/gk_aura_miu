@@ -92,10 +92,10 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.leakageSamplingInterval_s), 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.backflowThreshold), 4);_payloadLen+= 4;
 
-	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1IP, 16);_payloadLen+= 16;
-	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1Port, 5);_payloadLen+= 5;
-	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1IP, 16);_payloadLen+= 16;
-	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.server1Port, 5);_payloadLen+= 5;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.serverIP, 16);_payloadLen+= 16;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.serverPort, 5);_payloadLen+= 5;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.serverIP, 16);_payloadLen+= 16;
+	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.serverPort, 5);_payloadLen+= 5;
 	_payloadBuf[_payloadLen++]= 1;//config.nbiot.gkcoap.activeServer;
 
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.nbiot.apn), 33);_payloadLen+= 33;
@@ -314,19 +314,19 @@ uint16_t GKCOAPPKT_PopulateFotaPacket(uint8_t _type, uint16_t _currPacket, char 
 
 	switch(_type)
 	{
-		case 0:/*get version*/
-			sprintf((char *)_payloadBuf, "Get=Version");
-			_payloadLen= strlen(_payloadBuf);
+		case 0:/*get info*/
+			_payloadBuf[_payloadLen++]= _type;/*request type: get info*/
+			_payloadBuf[_payloadLen++]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
 			break;
 
-		case 1:/*get length*/
-			sprintf((char *)_payloadBuf, "Get=Total");
-			_payloadLen= strlen(_payloadBuf);
-			break;
-
-		case 2:/*get packet*/
-			sprintf((char *)_payloadBuf, "Packet=%d&Version=%s", _currPacket, _version);
-			_payloadLen= strlen(_payloadBuf);
+		case 1:/*get packet*/
+			_payloadBuf[_payloadLen++]= _type;/*request type: get data*/
+			_payloadBuf[_payloadLen++]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
+			memcpy(_payloadBuf+ _payloadLen, _version, strlen(_version));
+			_payloadLen+= strlen(_version);
+			_payloadBuf[_payloadLen++]= '\0';/*string termination*/
+			memcpy(_payloadBuf+ _payloadLen, &_currPacket, 4);
+			_payloadLen+= 4;
 			break;
 	}
 
@@ -577,10 +577,10 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 				case 0x09:/*Set IP/Port*/
 					if(42== _tlv.len)
 					{
-						memcpy(&config.nbiot.gkcoap.server1IP, &_tlv.value[0], 16);
-						memcpy(&config.nbiot.gkcoap.server1Port, &_tlv.value[16], 5);
-						memcpy(&config.nbiot.gkcoap.server1IP, &_tlv.value[21], 16);
-						memcpy(&config.nbiot.gkcoap.server1Port, &_tlv.value[37], 5);
+						memcpy(&config.nbiot.gkcoap.serverIP, &_tlv.value[0], 16);
+						memcpy(&config.nbiot.gkcoap.serverPort, &_tlv.value[16], 5);
+						memcpy(&config.nbiot.gkcoap.serverIP, &_tlv.value[21], 16);
+						memcpy(&config.nbiot.gkcoap.serverPort, &_tlv.value[37], 5);
 
 						GKCOAP_Register_Request();
 					}

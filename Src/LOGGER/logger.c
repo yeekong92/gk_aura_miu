@@ -258,7 +258,7 @@ void LOGGER_Init(LOG_t *_config)
 	//DEVICELOG_StartLog(Hour, 1, _startTime);
 	//RTC_AlarmStartMarker_t _startTime= {.second= 0x00, .minute= 0xFF, .hour= 0xFF, .date= 0xFF};
 	//DEVICELOG_StartLog(Second, 30, _startTime);
-	DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->device.tickType, pConfig->device.tickSize, pConfig->device.startMarker);
+	//DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->device.tickType, pConfig->device.tickSize, pConfig->device.startMarker);
 }
 
 void LOGGER_Task(void)

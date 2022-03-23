@@ -16,7 +16,7 @@ HAL_StatusTypeDef I2C2_Init(void)
 	{
 		LL_GPIO_InitTypeDef GPIO_InitStruct;
 
-		MGT_EnablePortClock(I2C2_SDA_GPIO_Port);
+		SYS_EnablePortClock(I2C2_SDA_GPIO_Port);
 		GPIO_InitStruct.Pin= I2C2_SDA_Pin;
 		GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 		GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;
@@ -25,7 +25,7 @@ HAL_StatusTypeDef I2C2_Init(void)
 		GPIO_InitStruct.Alternate= LL_GPIO_AF_4;
 		LL_GPIO_Init(I2C2_SDA_GPIO_Port, &GPIO_InitStruct);
 
-		MGT_EnablePortClock(I2C2_SCL_GPIO_Port);
+		SYS_EnablePortClock(I2C2_SCL_GPIO_Port);
 		GPIO_InitStruct.Pin= I2C2_SCL_Pin;
 		GPIO_InitStruct.Mode= LL_GPIO_MODE_ALTERNATE;
 		GPIO_InitStruct.Speed= LL_GPIO_SPEED_FREQ_VERY_HIGH;

@@ -100,11 +100,74 @@ typedef struct
 
 typedef struct
 {
+	uint8_t configOptionStatus;
+	uint8_t sendStatus;/*0= success, 1= failed, 0xFF= pending*/
+	uint8_t responseStatus;/*0= success, 1= failed, 0xFF= pending*/
+
+	struct
+	{
+		GKCOAP_REG_STATE_t state;
+		bool isRequested;
+		bool isCompleted;
+		uint8_t retryCount;
+	}reg;
+
+	struct
+	{
+		GKCOAP_REPORT_STATE_t state;
+		bool isRequested;
+		bool isCompleted;
+		uint8_t retryCount;
+		uint32_t noOfLogsToReport;
+		uint32_t noOfLogsReported;
+	}report;
+
+	struct
+	{
+		GKCOAP_FotaState_t state;
+		GKCOAP_FotaState_t prevState;
+		bool isRequested;
+		bool isCompleted;
+		bool isOnGoing;
+		uint8_t retryCount;
+		uint16_t currentPacket;
+		uint16_t totalPacket;
+		uint16_t flashWriteTotal;
+		uint16_t flashWriteCount;
+		uint32_t flashWrittenBytes;
+		uint16_t flashChecksum;
+		char version[16];
+	}fota;
+
+	struct
+	{
+		GKCOAP_FotaState_t state;
+		GKCOAP_FotaState_t prevState;
+		bool isRequested;
+		bool isCompleted;
+		bool isOnGoing;
+		uint8_t retryCount;
+		uint16_t currentPacket;
+		uint16_t totalPacket;
+		uint16_t flashWriteTotal;
+		uint16_t flashWriteCount;
+		uint32_t flashWrittenBytes;
+		uint16_t flashChecksum;
+		char version[16];
+	}swmgt;
+
+}GKCOAP_Rte_t;
+
+typedef struct
+{
 	bool enabled;
 	uint16_t localPort;
-	char server1IP[150];/*max 150 bytes*/
-	uint16_t server1Port;
+	char serverIP[150];/*max 150 bytes*/
+	uint16_t serverPort;
 	char serverURI[35+ 1];
+	char fotaServerIP[150];/*max 150 bytes*/
+	uint16_t fotaServerPort;
+	char fotaServerURI[35+ 1];
 	//BC66LINK_COAP_Encryption_Mode_t mode;
 	uint32_t retryBackoffMin_s;
 	uint32_t retryBackoffMax_s;
@@ -120,6 +183,8 @@ typedef struct
 
 	time_t rteStartTime;
 	time_t rteNextTime;
+
+	GKCOAP_Rte_t rte;
 
 	uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }GKCOAP_t;
