@@ -373,6 +373,8 @@ void BC66PHY_Job(void)
 			}
 			else if(true== BC66PHY_IsTimeout())
 			{
+				DBG_Print("BC66PHY Tx Timeout, retry:%d, data:%s\r\n", eBC66Job.noOfRetry, eBC66Job.txString);
+				LPUART1_ReStart();/*Important, Tx may failed and unrecoverable, thus need to re-init.*/
 				if(0!= eBC66Job.noOfRetry)
 				{
 					eBC66Job.noOfRetry--;

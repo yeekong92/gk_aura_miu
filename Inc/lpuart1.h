@@ -13,6 +13,7 @@
 #define LPUART1_CFG_DFT_BAUDRATE	9600
 
 void LPUART1_Init(void);
+void LPUART1_ReStart(void);
 void LPUART1_ReInit(uint32_t _baudrate);
 uint32_t LPUART1_GetBaudrate(void);
 uint32_t LPUART1_GetAccurateBaudrate(void);

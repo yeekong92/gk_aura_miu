@@ -324,7 +324,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 		return _status;
 	}
 
-	if(_configVersion< 0x000D)
+	if(_configVersion< 0x000E)
 	{
 		/*limit of supported config backward*/
 		return _status;

@@ -308,7 +308,7 @@ uint32_t GKCOAPPKT_BuildReportingPacket(uint8_t _packetType, uint8_t _rssi, uint
 	return _payloadLen;
 }
 
-uint16_t GKCOAPPKT_PopulateFotaPacket(uint8_t _type, uint16_t _currPacket, char * _version, uint8_t *_payloadBuf)
+uint16_t GKCOAPPKT_PopulateFotaPacket(uint8_t _type, uint32_t _currPacket, char * _version, uint8_t *_payloadBuf)
 {
 	uint16_t _payloadLen= 0;
 
@@ -329,8 +329,6 @@ uint16_t GKCOAPPKT_PopulateFotaPacket(uint8_t _type, uint16_t _currPacket, char 
 			_payloadLen+= 4;
 			break;
 	}
-
-	_payloadBuf[_payloadLen++]= 0x03;/*FOTA payload type: 0x03*/
 
 	return _payloadLen;
 }

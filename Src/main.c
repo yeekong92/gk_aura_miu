@@ -28,13 +28,13 @@ int MAIN_main(void)/*name changed so we don't enter here. Partition 0's main is 
 int main(void)
 #endif
 {
+	///*for debug*/CFG_Store(&config);
+
 	SYS_PreInit();
 	CFG_Load(&config);
 	PULSER_Init(&(config.pulser));
 
- 	/*for debug*/
-	config.system.rteDisableSleep= true;
- 	/*end for debug*/
+ 	///*for debug*/config.system.rteDisableSleep= true;
 
 	SYS_Init();
 	DIAG_Init(&(config.diagnostic));

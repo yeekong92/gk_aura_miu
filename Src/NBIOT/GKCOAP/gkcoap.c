@@ -394,19 +394,19 @@ void GKCOAP_Fota_App(void)
 					char _version[35];
 					uint16_t _size= strlen((char *)(eBc66Trx.coap.GKPost.rxData));
 					memcpy(_version, (char *)(config.system.fwVersion), strlen((char *)(config.system.fwVersion)));
-//					memcpy(cFwVersion, eBc66Trx.coap.GKPost.rxData, _size);
-//					memcpy(&ulTotalPacket, eBc66Trx.coap.GKPost.rxData+ _size+ 1, 4);
-//					memcpy(&ulPacketSize, eBc66Trx.coap.GKPost.rxData+ _size+ 1+ 4, 4);
-//
-//					if(0!= strcmp(_version, cFwVersion))
-//					{
-//						DBG_Print("GKCOAP Fota version:%s.\r\n", pConfig->rte.fota.version);
-//						pConfig->rte.fota.state= Flash_Init_FotaState;
-//					}
-//					else
-//					{
-//						pConfig->rte.fota.state= Idle_FotaState;/*no update required*/
-//					}
+					memcpy(pConfig->rte.fota.version, eBc66Trx.coap.GKPost.rxData, _size);
+					memcpy(&pConfig->rte.fota.totalPacket, eBc66Trx.coap.GKPost.rxData+ _size+ 1, 4);
+					memcpy(&pConfig->rte.fota.packetSize, eBc66Trx.coap.GKPost.rxData+ _size+ 1+ 4, 4);
+
+					if(0!= strcmp(_version, pConfig->rte.fota.version))
+					{
+						DBG_Print("GKCOAP Fota version:%s.\r\n", pConfig->rte.fota.version);
+						pConfig->rte.fota.state= Flash_Init_FotaState;
+					}
+					else
+					{
+						pConfig->rte.fota.state= Idle_FotaState;/*no update required*/
+					}
 				}
 				else if((1== pConfig->rte.sendStatus)|| (1== pConfig->rte.responseStatus))
 				{
@@ -425,74 +425,31 @@ void GKCOAP_Fota_App(void)
 
 		case Flash_Init_FotaState:
 			{
-				if((0== pConfig->rte.sendStatus)&& (0== pConfig->rte.responseStatus))
-				{
-					pConfig->rte.fota.totalPacket= strtol((char *)eBc66Trx.coap.GKPost.rxData, NULL, 10);
-					/*For aura, we combine bank1 and bank2 fw. Thus we only need half.*/
-					pConfig->rte.fota.totalPacket/= 2;
-					DBG_Print("GKCOAP Fota total:%d.\r\n", pConfig->rte.fota.totalPacket);
-
-					MSG_t _eGKCoapMsg;
-					pucMsgBuf[0]= FLASH_TAG;
-					pucMsgBuf[1]= 2+ 0;
-					pucMsgBuf[2]= FLASH_INIT_TAG;/*tag*/
-					pucMsgBuf[3]= 0;/*len*/;
-					_eGKCoapMsg.taskId= MSG_TaskId;
-					_eGKCoapMsg.buffer= (uint8_t *)pucMsgBuf;
-					_eGKCoapMsg.bufferLen=  1+ 1+ _eGKCoapMsg.buffer[1];
-					_eGKCoapMsg.sendResponse= true;
-					_eGKCoapMsg.responseTaskId= NBIOT_GKCOAP_TaskId;
-					MSG_Msg_Enqueue(_eGKCoapMsg);
-
-					pConfig->rte.fota.state= Flash_Init_Check_FotaState;
-				}
-				else if((1== pConfig->rte.sendStatus)|| (1== pConfig->rte.responseStatus))
-				{
-					pConfig->rte.fota.state= Backoff_FotaState;
-				}
+				TLV_t _tlv;
+				uint8_t _v[1];
+				uint8_t _rv[1];
+				_tlv.Tg= SYS_TLVTag;
+				_tlv.t= ERASE_PARTITION_SysTLVTag;
+				_tlv.v= _v;
+				_tlv.rv= _rv;
+				_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
+				SYS_TLVRequest(&_tlv);
+				pConfig->rte.fota.state= (SUCCESS== _tlv.rv[0])? Get_Packet_FotaState: Failed_FotaState;/*we are not expecting this to failed*/;
+				pConfig->rte.fota.currentPacket= 0;
 			}
 			break;
-
-		case Flash_Init_Check_FotaState:
-		{
-			if((0!= MSG_Msg_Depth())&& (NBIOT_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
-			{
-				MSG_t _eGKCoapMsg= MSG_Msg_Dequeue();
-
-				if(MSG_NO_ERROR== _eGKCoapMsg.buffer[MSG_VALUE])
-				{
-					pConfig->rte.fota.state= Get_Packet_FotaState;
-				}
-				else
-				{
-					pConfig->rte.fota.state= Failed_FotaState;/*we are not expecting this to failed*/
-				}
-			}
-		}
-		break;
 
 		case Get_Packet_FotaState:
 			{
 				DBG_Print("Get_Packet_FotaState.\r\n");
 				if(pConfig->rte.fota.currentPacket< pConfig->rte.fota.totalPacket)
 				{
-					/*For aura, we combine bank1 and bank2 fw. Thus we get the intended half.*/
-#if PARTITION== 2
-					uint16_t _currentPactket= pConfig->rte.fota.currentPacket;
-#else
-					uint16_t _currentPactket= pConfig->rte.fota.currentPacket+  pConfig->rte.fota.totalPacket;
-#endif
-					uint16_t _len= GKCOAPPKT_PopulateFotaPacket(2,_currentPactket, pConfig->rte.fota.version, (uint8_t *)pucBuffer);
-					eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
-					eBc66Trx.coap.GKPost.uri= pConfig->fotaServerURI;
-					eBc66Trx.coap.GKPost.ipAddr= pConfig->fotaServerIP;
-					eBc66Trx.coap.GKPost.port= pConfig->fotaServerPort;
+					uint16_t _len= GKCOAPPKT_PopulateFotaPacket(1, pConfig->rte.fota.currentPacket, pConfig->rte.fota.version, (uint8_t *)pucBuffer);
 					eBc66Trx.coap.GKPost.length= _len;
 					eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
-					eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
-					eBc66Trx.coap.GKPost.packetType= pConfig->packetType;
 					eBc66Trx.coap.GKPost.rxLength= 0;
-					eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
+					eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer+ 6;/*We can use same buffer as tx, as the txdata will be copied to bc66link own buffer.
+					We shift the buffer by 6 since we also want to use the buffer for SysRequest which requires header*/
 
 					if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
 					{
@@ -513,72 +470,44 @@ void GKCOAP_Fota_App(void)
 				DBG_Print("Process_Packet_FotaState.\r\n");
 				if((0== pConfig->rte.sendStatus)&& (0== pConfig->rte.responseStatus))
 				{
-					pConfig->rte.fota.currentPacket++;
-					DBG_Print("GKCOAP Fota currentPacket:%d.\r\n", pConfig->rte.fota.currentPacket);
+					uint32_t _offset= pConfig->rte.fota.currentPacket* pConfig->rte.fota.packetSize;
+					uint16_t _length= (uint16_t)pConfig->rte.fota.packetSize;
+					/*Note: We already shift 6 places from Get Packet*/
+					memcpy(pucBuffer, &_offset, 4);
+					memcpy(pucBuffer+ 4, &_length, 2);
 
-					pConfig->rte.fota.flashWriteTotal= eBc66Trx.coap.GKPost.rxLength/ 128;
-					pConfig->rte.fota.flashWriteCount= 0;
-					pConfig->rte.fota.state= Flash_Write_FotaState;
-				}
-				else if((1== pConfig->rte.sendStatus)|| (1== pConfig->rte.responseStatus))
-				{
-					pConfig->rte.fota.state= Backoff_FotaState;
-				}
-			}
-			break;
-
-		case Flash_Write_FotaState:
-			{
-				MSG_t _eGKCoapMsg;
-				uint32_t _address= pConfig->rte.fota.flashWrittenBytes;/*since we write in sequence so we can use this variable as addres.*/
-				pucMsgBuf[0]= FLASH_TAG;
-				pucMsgBuf[1]= 2+ 4+ 128+ 2;/*len*/
-				pucMsgBuf[2]= FLASH_WRITE_TAG;/*tag*/
-				pucMsgBuf[3]= 4+ 128+ 2;/*len*/;
-				pucMsgBuf[4]= _address;
-				pucMsgBuf[5]= _address>> 8;
-				pucMsgBuf[6]= _address>> 16;
-				pucMsgBuf[7]= _address>> 24;
-				memcpy((uint8_t *)pucMsgBuf+ 8, eBc66Trx.coap.GKPost.rxData+ (pConfig->rte.fota.flashWriteCount* 128), 128);
-				_eGKCoapMsg.taskId= MSG_TaskId;
-				_eGKCoapMsg.buffer= pucMsgBuf;
-				_eGKCoapMsg.bufferLen=  1+ 1+ _eGKCoapMsg.buffer[1];
-				_eGKCoapMsg.sendResponse= true;
-				_eGKCoapMsg.responseTaskId= NBIOT_GKCOAP_TaskId;
-				MSG_Msg_Enqueue(_eGKCoapMsg);
-
-				pConfig->rte.fota.state= Flash_Write_Check_FotaState;
-			}
-			break;
-
-		case Flash_Write_Check_FotaState:
-			{
-				//DBG_Print("Flash_Write_Check_FotaState.\r\n");
-				if((0!= MSG_Msg_Depth())&& (NBIOT_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
-				{
-					MSG_t _eGKCoapMsg= MSG_Msg_Dequeue();
-
-					if(MSG_NO_ERROR== _eGKCoapMsg.buffer[MSG_VALUE])
+					TLV_t _tlv;
+					uint8_t _rv[1];
+					_tlv.Tg= SYS_TLVTag;
+					_tlv.t= WRITE_FLASH_SysTLVTag;
+					_tlv.v= pucBuffer;
+					_tlv.rv= _rv;
+					SYS_TLVRequest(&_tlv);
+					if(SUCCESS== _tlv.rv[0])
 					{
-						pConfig->rte.fota.flashChecksum= UTILI_GetChecksum(pConfig->rte.fota.flashChecksum, eBc66Trx.coap.GKPost.rxData+ (pConfig->rte.fota.flashWriteCount* 128), 128);
+						pConfig->rte.fota.flashChecksum= UTILI_GetChecksum(pConfig->rte.fota.flashChecksum, pucBuffer+ 6, pConfig->rte.fota.packetSize);
 						pConfig->rte.fota.flashWriteCount++;
-						pConfig->rte.fota.flashWrittenBytes+= 128;
+						pConfig->rte.fota.flashWrittenBytes+= pConfig->rte.fota.packetSize;
 
-						DBG_Print("Flash_Write_FotaState flashWriteCount: %d written: %d offset: %d/%d. checksum: %d \r\n",
-								pConfig->rte.fota.flashWriteCount, pConfig->rte.fota.flashWrittenBytes, (pConfig->rte.fota.flashWriteCount* 128) ,eBc66Trx.coap.GKPost.rxLength, pConfig->rte.fota.flashChecksum);
-
-						if(pConfig->rte.fota.flashWriteCount< pConfig->rte.fota.flashWriteTotal)
-						{
-							pConfig->rte.fota.state= Flash_Write_FotaState;
-						}
-						else
-						{
-							pConfig->rte.fota.state= Get_Packet_FotaState;
-						}
+						pConfig->rte.fota.state= Get_Packet_FotaState;
+						pConfig->rte.fota.currentPacket++;
 					}
 					else
 					{
-						pConfig->rte.fota.state= Failed_FotaState;/*we are not expecting this to fail*/
+						pConfig->rte.fota.state= FAILED_SwDownloadState;
+					}
+				}
+				else if((1== pConfig->rte.sendStatus)|| (1== pConfig->rte.responseStatus))
+				{
+					DBG_Print("STORE_PACKET failed!");
+					if(3> pConfig->rte.fota.retryCount)
+					{
+						pConfig->rte.fota.state= GET_PACKET_SwDownloadState;
+						pConfig->rte.fota.retryCount++;
+					}
+					else
+					{
+						pConfig->rte.fota.state= Failed_FotaState;
 					}
 				}
 			}
@@ -587,52 +516,39 @@ void GKCOAP_Fota_App(void)
 		case Switch_Bank_FotaState:
 			{
 				DBG_Print("Switch_Bank_FotaState.\r\n");
-				MSG_t _eGKCoapMsg;
-				pucMsgBuf[0]= FLASH_TAG;
-				pucMsgBuf[1]= 2+ 4+ 2;
-				pucMsgBuf[2]= FLASH_SWITCH_TAG;/*tag*/
-				pucMsgBuf[3]= 4+ 2;/*len*/;
-				memcpy(pucMsgBuf+ 4, &pConfig->rte.fota.flashWrittenBytes, 4);
-				memcpy(pucMsgBuf+ 8, &pConfig->rte.fota.flashChecksum, 2);
-				_eGKCoapMsg.taskId= MSG_TaskId;
-				_eGKCoapMsg.buffer= (uint8_t *)pucMsgBuf;
-				_eGKCoapMsg.bufferLen=  1+ 1+ _eGKCoapMsg.buffer[1];
-				_eGKCoapMsg.sendResponse= true;
-				_eGKCoapMsg.responseTaskId= NBIOT_GKCOAP_TaskId;
-				MSG_Msg_Enqueue(_eGKCoapMsg);
-
-				pConfig->rte.fota.state= Switch_Bank_Check_FotaState;
+				TLV_t _tlv;
+				uint8_t _v[6];
+				uint8_t _rv[1];
+				_tlv.Tg= SYS_TLVTag;
+				_tlv.t= SWITCH_FLASH_SysTLVTag;
+				_tlv.v= _v;
+				_tlv.rv= _rv;
+				_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
+				memcpy(_v+ 1, &pConfig->rte.fota.flashWrittenBytes, 4);
+				memcpy(_v+ 5, &pConfig->rte.fota.flashChecksum, 2);
+				SYS_TLVRequest(&_tlv);
+				pConfig->rte.fota.state= (SUCCESS== _tlv.rv[0])? Complete_FotaState: Failed_FotaState;/*we are not expecting this to failed*/;
+				pConfig->rte.fota.currentPacket= 0;
 			}
 			break;
 
 		case Switch_Bank_Check_FotaState:
-			{
-				if((0!= MSG_Msg_Depth())&& (NBIOT_GKCOAP_TaskId== MSG_Msg_TaskId_Peek()))/*check previous response*/
-				{
-					MSG_t _eGKCoapMsg= MSG_Msg_Dequeue();
-
-					if(MSG_NO_ERROR== _eGKCoapMsg.buffer[MSG_VALUE])
-					{
-						pConfig->rte.fota.state= Complete_FotaState;
-					}
-					else
-					{
-						DBG_Print("GKCOAP Fota Switch Bank Failed.\r\n", pConfig->rte.fota.flashWriteCount);
-						pConfig->rte.fota.state= Failed_FotaState;/*we are not expecting this to failed*/
-					}
-				}
-			}
+			DBG_Print("Switch_Bank_Check_FotaState.\r\n");
+			pConfig->rte.fota.state= Idle_FotaState;
 			break;
 
 		case Backoff_FotaState:
+			DBG_Print("Backoff_FotaState.\r\n");
 			pConfig->rte.fota.state= Idle_FotaState;
 			break;
 
 		case Failed_FotaState:
+			DBG_Print("Failed_FotaState.\r\n");
 			pConfig->rte.fota.state= Idle_FotaState;
 			break;
 
 		case Complete_FotaState:
+			DBG_Print("Complete_FotaState.\r\n");
 			pConfig->rte.fota.state= Idle_FotaState;
 			break;
 	}
@@ -660,6 +576,17 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	_marker.second=  pConfig->logTickStartMask>> 0;
 	DEVICELOG_EnablePeriodicLog(true);
 	DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->logTickType, pConfig->logTickSize, _marker);
+
+	pConfig->rte.reg.state= GKCOAP_REG_STATE_IDLE;
+	pConfig->rte.report.state= GKCOAP_REPORT_STATE_IDLE;
+	if(Process_Packet_FotaState== pConfig->rte.fota.state)
+	{
+		 pConfig->rte.fota.state= Get_Packet_FotaState;
+	}
+	else
+	{
+		 pConfig->rte.fota.state= Idle_FotaState;
+	}
 }
 
 void GKCOAP_Task(void)

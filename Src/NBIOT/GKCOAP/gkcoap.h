@@ -132,11 +132,12 @@ typedef struct
 		uint8_t retryCount;
 		uint16_t currentPacket;
 		uint16_t totalPacket;
+		uint32_t packetSize;
 		uint16_t flashWriteTotal;
 		uint16_t flashWriteCount;
 		uint32_t flashWrittenBytes;
 		uint16_t flashChecksum;
-		char version[16];
+		char version[35];
 	}fota;
 
 	struct

@@ -62,6 +62,13 @@ void LPUART1_Init(void)
 	LPUART1_Start(LPUART1_CFG_DFT_BAUDRATE);
 }
 
+void LPUART1_ReStart(void)
+{
+	LL_DMA_ClearFlag_TC6(DMA2);
+	LL_DMA_DisableChannel(DMA2, LL_DMA_CHANNEL_6);
+	LPUART1_Init();
+}
+
 static void LPUART1_Start(uint32_t _baudrate)
 {
 	LL_LPUART_InitTypeDef LPUART_InitStruct;

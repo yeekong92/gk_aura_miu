@@ -324,7 +324,8 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							eBc66Trx.coap.GKPost.length= _len;
 							eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 							eBc66Trx.coap.GKPost.rxLength= 0;
-							eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
+							eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer+ 6;/*We can use same buffer as tx, as the txdata will be copied to bc66link own buffer.
+							We shift the buffer by 6 since we also want to use the buffer for SysRequest which requires header*/
 
 							if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
 							{
@@ -344,7 +345,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					{
 						uint32_t _offset= ulCurrPacket* ulPacketSize;
 						uint16_t _length= (uint16_t)ulPacketSize;
-						memmove(pucBuffer+ 6, pucBuffer, ulPacketSize);/*shift to make room for other param*/
+						/*Note: We already shift 6 places from Get Packet*/
 						memcpy(pucBuffer, &_offset, 4);
 						memcpy(pucBuffer+ 4, &_length, 2);
 

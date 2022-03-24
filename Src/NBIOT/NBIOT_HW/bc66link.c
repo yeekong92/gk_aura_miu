@@ -774,12 +774,12 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_SET_TIME_ZONE:
-			BC66PHY_TxRxJob("AT+CTZU=3\r\n", 1, rx_OK, 1, 2);/*update Local time to RTC*/
+			BC66PHY_TxRxJob("AT+CTZU=3\r\n", 1, rx_OK, 1, 1);/*update Local time to RTC*/
 			sBC66Link.state= BC66LINK_STATE_GET_TIME;
 			break;
 
 		case BC66LINK_STATE_GET_TIME:
-			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 0);
+			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.state= BC66LINK_STATE_WAIT_FOR_REQUEST;
 			break;
 
