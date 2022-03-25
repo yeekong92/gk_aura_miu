@@ -321,16 +321,16 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	{
 		uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)& (~0b1);
 		LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags);
-		return _status;
 	}
-
-	if(_configVersion< 0x000E)
+	else if(_configVersion< 0x000E)
 	{
 		/*limit of supported config backward*/
 		return _status;
 	}
-
-	CFG_ReadStruct(_cfg, _address);
+	else
+	{
+		CFG_ReadStruct(_cfg, _address);
+	}
 
 	if(CFG_CONFIG_VERSION!= _configVersion)
 	{

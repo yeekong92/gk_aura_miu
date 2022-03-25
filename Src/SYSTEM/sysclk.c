@@ -10,7 +10,7 @@
 
 void (*SYSCLK_InitWakeupClock)(void)= NULL;
 
-uint64_t SYSCLK_rteSysTick= 0;
+__IO uint64_t SYSCLK_rteSysTick= 0;
 
 void SYSCLK_WaitPLL(void)
 {

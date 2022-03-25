@@ -579,14 +579,7 @@ void GKCOAP_Init(GKCOAP_t *_config)
 
 	pConfig->rte.reg.state= GKCOAP_REG_STATE_IDLE;
 	pConfig->rte.report.state= GKCOAP_REPORT_STATE_IDLE;
-	if(Process_Packet_FotaState== pConfig->rte.fota.state)
-	{
-		 pConfig->rte.fota.state= Get_Packet_FotaState;
-	}
-	else
-	{
-		 pConfig->rte.fota.state= Idle_FotaState;
-	}
+	pConfig->rte.fota.state= Idle_FotaState;/*todo: fota continued after reset*/
 }
 
 void GKCOAP_Task(void)
