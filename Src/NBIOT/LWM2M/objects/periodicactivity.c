@@ -52,7 +52,7 @@ uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_recor
 				_msg.buffer= (uint8_t *)&(pLwObj->resource[SETTINGS_PractResource].value.opaque);
 				_msg.bufferLen= pLwObj->resource[SETTINGS_PractResource].valueLen;
 				_msg.sendResponse= true;
-				_msg.responseTaskId= NBIOT_LWM2M_TaskId;
+				_msg.responseTaskId= NBIOT_LWOBJ_TaskId;
 				MSG_SyncTask(&_msg);
 				_pRecord->datalen= (_msg.bufferLen<= PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN)?_msg.bufferLen: PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN;
 				memcpy(_pRecord->data, _msg.buffer, _pRecord->datalen);

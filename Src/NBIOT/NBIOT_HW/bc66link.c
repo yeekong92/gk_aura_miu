@@ -323,6 +323,11 @@ bool BC66LINK_IsInBackOff(void)
 	return false;
 }
 
+bool BC66LINK_IsInPSM(void)
+{
+	return sBC66Link.status.inPSM;
+}
+
 uint8_t BC66LINK_GetState(void)
 {
 	return sBC66Link.state;
@@ -810,7 +815,6 @@ void BC66LINK_Task(void)
 							BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
 							sBC66Link.status.inPSM= false;
 							sBC66Link.status.inPSMRecovering= true;
-							break;
 						}
 						else
 						{
@@ -852,6 +856,7 @@ void BC66LINK_Task(void)
 			else
 			{
 				BC66PHY_TxRxJob(NULL, 5, rx_OK, 1, 0);/*emulate delay*///TODO: determine delay
+				sBC66Link.status.inPSMRecovering= false;
 			}
 			break;
 

@@ -1,0 +1,73 @@
+{
+  "name": "George Kent BV0L",
+  "description": "",
+  "image": null,
+  "type": "DEFAULT",
+  "transportType": "LWM2M",
+  "provisionType": "ALLOW_CREATE_NEW_DEVICES",
+  "defaultRuleChainId": {
+    "entityType": "RULE_CHAIN",
+    "id": "83de79c0-a651-11ec-8a43-93b4b3a16693"
+  },
+  "defaultDashboardId": null,
+  "defaultQueueName": "",
+  "profileData": {
+    "configuration": {
+      "type": "DEFAULT"
+    },
+    "transportConfiguration": {
+      "type": "LWM2M",
+      "observeAttr": {
+        "keyName": {
+          "/10376_1.0/0/6": "record"
+        },
+        "observe": [
+          "/10376_1.0/0/6"
+        ],
+        "attribute": [
+          "/10376_1.0/0/6"
+        ],
+        "telemetry": [],
+        "attributeLwm2m": {}
+      },
+      "bootstrapServerUpdateEnable": false,
+      "bootstrap": [
+        {
+          "securityMode": "NO_SEC",
+          "shortServerId": 123,
+          "bootstrapServerIs": false,
+          "host": "0.0.0.0",
+          "port": 5685,
+          "clientHoldOffTime": 1,
+          "serverPublicKey": "",
+          "serverCertificate": "",
+          "bootstrapServerAccountTimeout": 0,
+          "lifetime": 300,
+          "defaultMinPeriod": 1,
+          "notifIfDisabled": true,
+          "binding": "U"
+        }
+      ],
+      "clientLwM2mSettings": {
+        "fwUpdateStrategy": 1,
+        "swUpdateStrategy": 1,
+        "clientOnlyObserveAfterConnect": 1,
+        "powerMode": "DRX",
+        "psmActivityTimer": null,
+        "edrxCycle": null,
+        "pagingTransmissionWindow": null,
+        "fwUpdateResource": null,
+        "swUpdateResource": null
+      }
+    },
+    "provisionConfiguration": {
+      "type": "ALLOW_CREATE_NEW_DEVICES",
+      "provisionDeviceSecret": "j42zneo1rulznu02ollk"
+    },
+    "alarms": null
+  },
+  "provisionDeviceKey": "l3hc2dxzv4mx55o0hv7c",
+  "firmwareId": null,
+  "softwareId": null,
+  "default": false
+}

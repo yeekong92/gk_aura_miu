@@ -482,7 +482,7 @@ typedef struct
 	uint8_t *serverIP;/*max 150 bytes*/
 	uint16_t serverPort;
 	uint8_t *endpointName;/*max 150 bytes*/
-	uint16_t lifetime;
+	uint32_t lifetime;
 	BC66LINK_LWM2M_Security_Mode_t securityMode;
 	uint8_t *pskId;/*max 150 bytes*/
 	uint8_t *psk;/*max 256bytes, must be even and hex string*/
@@ -661,6 +661,7 @@ uint8_t BC66LINK_NetworkDeniedCount(void);
 bool BC66LINK_TransmissionIsReady(void);
 bool BC66LINK_LWM2MIsRegistered(void);
 bool BC66LINK_IsInBackOff(void);
+bool BC66LINK_IsInPSM(void);
 uint8_t BC66LINK_GetState(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_ResetModem(void);

@@ -322,11 +322,9 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 		uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)& (~0b1);
 		LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags);
 	}
-	else if(_configVersion< 0x000E)
+	else if(_configVersion< 0x000F)
 	{
-		/*limit of supported config backward*/
-		return _status;
-	}
+		/*limit of supported config backward*/	}
 	else
 	{
 		CFG_ReadStruct(_cfg, _address);
@@ -401,19 +399,27 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	/*maxis ip:port
 	 * https://thingsboard.io/
 	 *
-	 * 52.163.228.72:5685
-	 * */
-#define IP "lwm2m.thingsboard.cloud\0"
-#define PORT 5685
-	memcpy(_cfg->nbiot.lwm2m.serverIP, IP, strlen(IP)+ 1);_cfg->nbiot.lwm2m.serverPort= PORT;
+	 * 52.163.228.72:568
+	 * 20.24.153.230:56855
+	 *
+	 */
+//#define ENDPOINT "mux_urn:imei:SMK_SAMPLE_2___\0"
+//#define IP "lwm2m.thingsboard.cloud\0"
+//#define PORT 5685
+//#define ENDPOINT "gk-water-meter-01\0"
+//#define IP "20.24.153.230\0"
+//#define PORT 5685
+	//memcpy(_cfg->nbiot.lwm2m.serverIP, IP, strlen(IP)+ 1);
+	//_cfg->nbiot.lwm2m.serverPort= PORT;
+	//memcpy(_cfg->nbiot.lwm2m.endpointName, ENDPOINT, strlen(ENDPOINT)+ 1);
+	//_cfg->nbiot.lwm2m.enabled= true;
+	//_cfg->nbiot.lwm2m.enableBootstrap= false;
+	//_cfg->nbiot.lwm2m.lifetime= 3600;//3600;/*just set by app*/
+	//_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "223.25.247.73\0", strlen("223.25.247.73")+ 1);_cfg->nbiot.lwm2m.serverPort= 5683;//36002;/*36002 36001 5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "113.210.22.117\0", strlen("113.210.22.117")+ 1);
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "leshan.eclipseprojects.io\0", strlen("leshan.eclipseprojects.io")+ 1);
-	memcpy(_cfg->nbiot.lwm2m.endpointName, "mux_urn:imei:SMK_SAMPLE_3___\0", strlen("mux_urn:imei:867997030045602")+ 1);
-	_cfg->nbiot.lwm2m.enabled= true;
-	_cfg->nbiot.lwm2m.enableBootstrap= false;
-	_cfg->nbiot.lwm2m.lifetime= 3600;//3600;
-	_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
+
 
 	/*config to help stranger on quectel forum*/
 //	 memcpy(_cfg->nbiot.lwm2m.endpointName, "A00001867997034736777\0",strlen("A00001867997034736777")+1);

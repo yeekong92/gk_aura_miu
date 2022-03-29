@@ -38,7 +38,7 @@ LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceI
 
 void LWOBJ_WakeupTask(void)
 {
-	SYS_Sleep(NBIOT_LWM2M_TaskId, 0);
+	SYS_Sleep(NBIOT_LWOBJ_TaskId, 0);
 }
 
 void LWOBJ_Init(void)
@@ -77,7 +77,7 @@ void LWOBJ_Task(void)
 {
 	static int _index= 0;
 
-	if(true== SYS_IsAwake(NBIOT_LWM2M_TaskId))
+	if(true== SYS_IsAwake(NBIOT_LWOBJ_TaskId))
 	{
 		__IO time_t _currTime= SYS_GetTimestamp_s();
 		__IO uint64_t _currMask= UTILI_Mask_Convert(_currTime);
@@ -114,7 +114,7 @@ void LWOBJ_Task(void)
 			_sleepTime= (_objSleepTime< _sleepTime)? _objSleepTime: _sleepTime;
 		}
 
-		SYS_Sleep(NBIOT_LWM2M_TaskId, _sleepTime*1000);
+		SYS_Sleep(NBIOT_LWOBJ_TaskId, _sleepTime*1000);
 		//DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", _sleepTime);
 	}
 	_index++;

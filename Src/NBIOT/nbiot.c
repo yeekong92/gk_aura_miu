@@ -172,10 +172,14 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.serverIP);
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->lwm2m.serverPort);
 						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.endpointName);
-						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->lwm2m.lifetime);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->lwm2m.lifetime_s);
 						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.securityMode;
 						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.pskId);
 						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.psk);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->lwm2m.registerBackoff_s);
+						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.notifyACK;
+						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.notifyRAI;
+						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.reregisterAfterPSM;
 						_tlv->rv[_tlv->rl++]= MAX_ObjName;
 						break;
 					case 1:
@@ -237,10 +241,14 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_index+= UTILI_Array_CopyString(pConfig->lwm2m.serverIP, _tlv->v+ _index);
 						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->lwm2m.serverPort), _tlv->v+ _index);
 						_index+= UTILI_Array_CopyString(pConfig->lwm2m.endpointName, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->lwm2m.lifetime), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.lifetime_s), _tlv->v+ _index);
 						pConfig->lwm2m.securityMode= _tlv->v[_index++];
 						_index+= UTILI_Array_CopyString(pConfig->lwm2m.pskId, _tlv->v+ _index);
 						_index+= UTILI_Array_CopyString(pConfig->lwm2m.psk, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.registerBackoff_s), _tlv->v+ _index);
+						pConfig->lwm2m.notifyACK= _tlv->v[_index++];
+						pConfig->lwm2m.notifyRAI= _tlv->v[_index++];
+						pConfig->lwm2m.reregisterAfterPSM= _tlv->v[_index++];
 						break;
 					case 1:
 						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
@@ -410,12 +418,12 @@ void NBIOT_Init(NBIOT_t *_config)
 
 	if(true== pConfig->lwm2m.enabled)
 	{
-		//LWM2M_Init(&(pConfig->lwm2m));
+		LWM2M_Init(&(pConfig->lwm2m));
 	}
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Init(&(pConfig->gkcoap));
+		//GKCOAP_Init(&(pConfig->gkcoap));
 	}
 }
 
@@ -423,12 +431,12 @@ void NBIOT_Task(void)
 {
 	if(true== pConfig->lwm2m.enabled)
 	{
-		//LWM2M_Task();
+		LWM2M_Task();
 	}
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Task();
+		//GKCOAP_Task();
 	}
 }
 

@@ -40,10 +40,14 @@ typedef struct
 	char serverIP[150];/*max 150 bytes*/
 	uint16_t serverPort;
 	char endpointName[150];/*max 150 bytes*/
-	uint16_t lifetime;
+	uint32_t lifetime_s;
 	BC66LINK_LWM2M_Security_Mode_t securityMode;
 	char pskId[150];/*max 150 bytes*/
 	char psk[256];/*max 256 bytes, must be even and hex string*/
+	uint32_t registerBackoff_s;
+	uint8_t notifyACK;
+	uint8_t notifyRAI;
+	bool reregisterAfterPSM;
 	LWOBJ_Obj_t lwObj[MAX_ObjName];
 	SWMGT_ResourceHolder_t swmgt;
 	PRACT_ResourceHolder_t pract;

@@ -568,6 +568,7 @@ void GKCOAP_Init(GKCOAP_t *_config)
 		pConfig->rteStartTime= pConfig->rteNextTime= UTILI_Mask_GetMatchedTimeFromNow(pConfig->reportStartMask);
 	}
 	GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
+	DIAG_Code(REPORT_START_TIME_GKCoapDCode, pConfig->rteStartTime);
 
 	RTC_AlarmStartMarker_t _marker;
 	_marker.date=  pConfig->logTickStartMask>> 24;
@@ -671,6 +672,7 @@ void GKCOAP_Task(void)
 	if(GKCOAP_Report_IsTimeout())
 	{
 		pConfig->rteNextTime= UTILI_ComputeNextTime(SYS_GetTimestamp_s(), pConfig->rteStartTime, pConfig->reportInterval_s);
+		DIAG_Code(REPORT_NEXT_TIME_GKCoapDCode, pConfig->rteNextTime);
 		GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
 
 		GKCOAP_Report_Request();

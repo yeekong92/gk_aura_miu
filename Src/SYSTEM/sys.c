@@ -176,7 +176,7 @@ const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
 		case NBIOT_GKCOAP_REPORT_TaskId:
 			 return "Nbiot_GKCOAP_REPORT";
 			 break;
-		case NBIOT_LWM2M_TaskId:
+		case NBIOT_LWOBJ_TaskId:
 			 return "Nbiot_LwM2M";
 			 break;
 		case NFC_TaskId:
@@ -745,7 +745,7 @@ uint32_t SYS_GetTaskSleepStatusBitmap(void)
 
 	_status|= ((SLEEP_TaskState== PULSER_TaskState())? 0: 1)<< PULSER_TaskId;
 	_status|= ((SLEEP_TaskState== NBIOT_TaskState())? 0: 1)<< NBIOT_TaskId;
-	_status|= ((SLEEP_TaskState== LWM2M_TaskState())? 0: 1)<< NBIOT_LWM2M_TaskId;
+	_status|= ((SLEEP_TaskState== LWM2M_TaskState())? 0: 1)<< NBIOT_LWOBJ_TaskId;
 	_status|= ((SLEEP_TaskState== GKCOAP_TaskState())? 0: 1)<< NBIOT_GKCOAP_TaskId;
 	_status|= ((SLEEP_TaskState== SENSOR_TaskState())? 0: 1)<< SENSOR_TaskId;
 	_status|= ((SLEEP_TaskState== ALARM_TaskState())? 0: 1)<< ALARM_TaskId;

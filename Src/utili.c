@@ -854,6 +854,10 @@ time_t UTILI_ComputeNextTime(time_t _currTime, time_t _referenceTime, time_t _in
 time_t UTILI_GetSmallerTime(time_t _comparedTime, time_t _currTime, time_t _nextTime)
 {
 	time_t _diff= _nextTime- _currTime;
+	if(_diff< 0)
+	{
+		_diff= 0;
+	}
 	return (_diff< _comparedTime)? _diff: _comparedTime;
 }
 

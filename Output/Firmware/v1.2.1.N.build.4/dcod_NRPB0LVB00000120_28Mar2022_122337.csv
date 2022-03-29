@@ -1,0 +1,801 @@
+Date, Time, Event, Value
+28-Mar-2022,00:32:32,NBIT: Modem Power State,0
+28-Mar-2022,00:37:32,NBIT: Modem Restart,0
+28-Mar-2022,00:37:32,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,00:37:32,NBIT: Modem Power State,1
+28-Mar-2022,00:37:33,NBIT: Modem Power State,1
+28-Mar-2022,00:37:34,NBIT: Modem Power State,1
+28-Mar-2022,00:37:40,NBIT: Modem Power State,2
+28-Mar-2022,00:38:48,NBIT: Modem Power State,0
+28-Mar-2022,00:43:48,NBIT: Modem Restart,0
+28-Mar-2022,00:43:48,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,00:43:48,NBIT: Modem Power State,1
+28-Mar-2022,00:43:49,NBIT: Modem Power State,1
+28-Mar-2022,00:43:50,NBIT: Modem Power State,1
+28-Mar-2022,00:43:56,NBIT: Modem Power State,2
+28-Mar-2022,00:45:09,NBIT: Modem Power State,0
+28-Mar-2022,00:50:09,NBIT: Modem Restart,0
+28-Mar-2022,00:50:09,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,00:50:09,NBIT: Modem Power State,1
+28-Mar-2022,00:50:10,NBIT: Modem Power State,1
+28-Mar-2022,00:50:11,NBIT: Modem Power State,1
+28-Mar-2022,00:50:16,NBIT: Modem Power State,2
+28-Mar-2022,00:51:30,NBIT: Modem Power State,0
+28-Mar-2022,00:56:30,NBIT: Modem Restart,0
+28-Mar-2022,00:56:30,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,00:56:30,NBIT: Modem Power State,1
+28-Mar-2022,00:56:31,NBIT: Modem Power State,1
+28-Mar-2022,00:56:32,NBIT: Modem Power State,1
+28-Mar-2022,00:57:09,NBIT: Modem Power State,2
+28-Mar-2022,00:58:55,NBIT: Modem Power State,0
+28-Mar-2022,01:00:00,LOGG: Meter Log,57
+28-Mar-2022,01:03:55,NBIT: Modem Restart,0
+28-Mar-2022,01:03:55,SNSR: Volt(mV), Temp(C),2994, 30
+28-Mar-2022,01:03:55,NBIT: Modem Power State,1
+28-Mar-2022,01:03:56,NBIT: Modem Power State,1
+28-Mar-2022,01:03:57,NBIT: Modem Power State,1
+28-Mar-2022,01:04:03,NBIT: Modem Power State,2
+28-Mar-2022,01:05:15,NBIT: Modem Power State,0
+28-Mar-2022,01:10:18,NBIT: Modem Restart,0
+28-Mar-2022,01:10:18,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,01:10:18,NBIT: Modem Power State,1
+28-Mar-2022,01:10:18,NBIT: Modem Power State,1
+28-Mar-2022,01:10:20,NBIT: Modem Power State,1
+28-Mar-2022,01:10:25,NBIT: Modem Power State,2
+28-Mar-2022,01:11:41,NBIT: Modem Power State,0
+28-Mar-2022,01:16:41,NBIT: Modem Restart,0
+28-Mar-2022,01:16:41,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,01:16:41,NBIT: Modem Power State,1
+28-Mar-2022,01:16:41,NBIT: Modem Power State,1
+28-Mar-2022,01:16:42,NBIT: Modem Power State,1
+28-Mar-2022,01:16:48,NBIT: Modem Power State,2
+28-Mar-2022,01:18:07,NBIT: Modem Power State,0
+28-Mar-2022,01:21:32,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,01:21:32,SNSR: Average Current (uA),-31.25
+28-Mar-2022,01:23:07,NBIT: Modem Restart,0
+28-Mar-2022,01:23:07,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,01:23:07,NBIT: Modem Power State,1
+28-Mar-2022,01:23:07,NBIT: Modem Power State,1
+28-Mar-2022,01:23:09,NBIT: Modem Power State,1
+28-Mar-2022,01:23:14,NBIT: Modem Power State,2
+28-Mar-2022,01:24:27,NBIT: Modem Power State,0
+28-Mar-2022,01:29:27,NBIT: Modem Restart,0
+28-Mar-2022,01:29:27,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,01:29:27,NBIT: Modem Power State,1
+28-Mar-2022,01:29:28,NBIT: Modem Power State,1
+28-Mar-2022,01:29:29,NBIT: Modem Power State,1
+28-Mar-2022,01:29:35,NBIT: Modem Power State,2
+28-Mar-2022,01:30:47,NBIT: Modem Power State,0
+28-Mar-2022,01:35:47,NBIT: Modem Restart,0
+28-Mar-2022,01:35:47,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,01:35:47,NBIT: Modem Power State,1
+28-Mar-2022,01:35:47,NBIT: Modem Power State,1
+28-Mar-2022,01:35:49,NBIT: Modem Power State,1
+28-Mar-2022,01:35:54,NBIT: Modem Power State,2
+28-Mar-2022,01:37:05,NBIT: Modem Power State,0
+28-Mar-2022,01:42:05,NBIT: Modem Restart,0
+28-Mar-2022,01:42:05,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,01:42:05,NBIT: Modem Power State,1
+28-Mar-2022,01:42:06,NBIT: Modem Power State,1
+28-Mar-2022,01:42:07,NBIT: Modem Power State,1
+28-Mar-2022,01:42:13,NBIT: Modem Power State,2
+28-Mar-2022,01:43:28,NBIT: Modem Power State,0
+28-Mar-2022,01:48:28,NBIT: Modem Restart,0
+28-Mar-2022,01:48:28,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,01:48:28,NBIT: Modem Power State,1
+28-Mar-2022,01:48:29,NBIT: Modem Power State,1
+28-Mar-2022,01:48:30,NBIT: Modem Power State,1
+28-Mar-2022,01:48:35,NBIT: Modem Power State,2
+28-Mar-2022,01:49:51,NBIT: Modem Power State,0
+28-Mar-2022,01:54:51,NBIT: Modem Restart,0
+28-Mar-2022,01:54:51,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,01:54:51,NBIT: Modem Power State,1
+28-Mar-2022,01:54:52,NBIT: Modem Power State,1
+28-Mar-2022,01:54:53,NBIT: Modem Power State,1
+28-Mar-2022,01:54:58,NBIT: Modem Power State,2
+28-Mar-2022,01:56:31,NBIT: Modem Power State,0
+28-Mar-2022,02:00:00,LOGG: Meter Log,58
+28-Mar-2022,02:01:31,NBIT: Modem Restart,0
+28-Mar-2022,02:01:31,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,02:01:31,NBIT: Modem Power State,1
+28-Mar-2022,02:01:32,NBIT: Modem Power State,1
+28-Mar-2022,02:01:33,NBIT: Modem Power State,1
+28-Mar-2022,02:01:39,NBIT: Modem Power State,2
+28-Mar-2022,02:02:52,NBIT: Modem Power State,0
+28-Mar-2022,02:07:52,NBIT: Modem Restart,0
+28-Mar-2022,02:07:52,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,02:07:52,NBIT: Modem Power State,1
+28-Mar-2022,02:07:53,NBIT: Modem Power State,1
+28-Mar-2022,02:07:54,NBIT: Modem Power State,1
+28-Mar-2022,02:07:59,NBIT: Modem Power State,2
+28-Mar-2022,02:09:21,NBIT: Modem Power State,0
+28-Mar-2022,02:14:21,NBIT: Modem Restart,0
+28-Mar-2022,02:14:21,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,02:14:21,NBIT: Modem Power State,1
+28-Mar-2022,02:14:21,NBIT: Modem Power State,1
+28-Mar-2022,02:14:23,NBIT: Modem Power State,1
+28-Mar-2022,02:14:28,NBIT: Modem Power State,2
+28-Mar-2022,02:15:40,NBIT: Modem Power State,0
+28-Mar-2022,02:20:40,NBIT: Modem Restart,0
+28-Mar-2022,02:20:40,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,02:20:40,NBIT: Modem Power State,1
+28-Mar-2022,02:20:41,NBIT: Modem Power State,1
+28-Mar-2022,02:20:42,NBIT: Modem Power State,1
+28-Mar-2022,02:20:47,NBIT: Modem Power State,2
+28-Mar-2022,02:21:32,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,02:21:32,SNSR: Average Current (uA),-10546.87
+28-Mar-2022,02:22:05,NBIT: Modem Power State,0
+28-Mar-2022,02:27:05,NBIT: Modem Restart,0
+28-Mar-2022,02:27:05,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,02:27:05,NBIT: Modem Power State,1
+28-Mar-2022,02:27:05,NBIT: Modem Power State,1
+28-Mar-2022,02:27:07,NBIT: Modem Power State,1
+28-Mar-2022,02:27:12,NBIT: Modem Power State,2
+28-Mar-2022,02:28:23,NBIT: Modem Power State,0
+28-Mar-2022,02:33:23,NBIT: Modem Restart,0
+28-Mar-2022,02:33:23,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,02:33:23,NBIT: Modem Power State,1
+28-Mar-2022,02:33:24,NBIT: Modem Power State,1
+28-Mar-2022,02:33:25,NBIT: Modem Power State,1
+28-Mar-2022,02:33:31,NBIT: Modem Power State,2
+28-Mar-2022,02:34:53,NBIT: Modem Power State,0
+28-Mar-2022,02:39:53,NBIT: Modem Restart,0
+28-Mar-2022,02:39:53,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,02:39:53,NBIT: Modem Power State,1
+28-Mar-2022,02:39:54,NBIT: Modem Power State,1
+28-Mar-2022,02:39:55,NBIT: Modem Power State,1
+28-Mar-2022,02:40:01,NBIT: Modem Power State,2
+28-Mar-2022,02:41:23,NBIT: Modem Power State,0
+28-Mar-2022,02:46:23,NBIT: Modem Restart,0
+28-Mar-2022,02:46:23,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,02:46:23,NBIT: Modem Power State,1
+28-Mar-2022,02:46:23,NBIT: Modem Power State,1
+28-Mar-2022,02:46:25,NBIT: Modem Power State,1
+28-Mar-2022,02:46:30,NBIT: Modem Power State,2
+28-Mar-2022,02:48:11,NBIT: Modem Power State,0
+28-Mar-2022,02:53:11,NBIT: Modem Restart,0
+28-Mar-2022,02:53:11,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,02:53:11,NBIT: Modem Power State,1
+28-Mar-2022,02:53:12,NBIT: Modem Power State,1
+28-Mar-2022,02:53:13,NBIT: Modem Power State,1
+28-Mar-2022,02:53:18,NBIT: Modem Power State,2
+28-Mar-2022,02:54:36,NBIT: Modem Power State,0
+28-Mar-2022,02:59:41,NBIT: Modem Restart,0
+28-Mar-2022,02:59:41,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,02:59:41,NBIT: Modem Power State,1
+28-Mar-2022,02:59:41,NBIT: Modem Power State,1
+28-Mar-2022,02:59:43,NBIT: Modem Power State,1
+28-Mar-2022,02:59:48,NBIT: Modem Power State,2
+28-Mar-2022,03:00:00,LOGG: Meter Log,59
+28-Mar-2022,03:01:32,NBIT: Modem Power State,0
+28-Mar-2022,03:06:32,NBIT: Modem Restart,0
+28-Mar-2022,03:06:32,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,03:06:32,NBIT: Modem Power State,1
+28-Mar-2022,03:06:32,NBIT: Modem Power State,1
+28-Mar-2022,03:06:34,NBIT: Modem Power State,1
+28-Mar-2022,03:06:39,NBIT: Modem Power State,2
+28-Mar-2022,03:07:56,NBIT: Modem Power State,0
+28-Mar-2022,03:12:56,NBIT: Modem Restart,0
+28-Mar-2022,03:12:56,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,03:12:56,NBIT: Modem Power State,1
+28-Mar-2022,03:12:57,NBIT: Modem Power State,1
+28-Mar-2022,03:12:58,NBIT: Modem Power State,1
+28-Mar-2022,03:13:04,NBIT: Modem Power State,2
+28-Mar-2022,03:14:18,NBIT: Modem Power State,0
+28-Mar-2022,03:19:18,NBIT: Modem Restart,0
+28-Mar-2022,03:19:18,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,03:19:18,NBIT: Modem Power State,1
+28-Mar-2022,03:19:18,NBIT: Modem Power State,1
+28-Mar-2022,03:19:19,NBIT: Modem Power State,1
+28-Mar-2022,03:19:25,NBIT: Modem Power State,2
+28-Mar-2022,03:20:47,NBIT: Modem Power State,0
+28-Mar-2022,03:21:32,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,03:21:32,SNSR: Average Current (uA),-250
+28-Mar-2022,03:25:47,NBIT: Modem Restart,0
+28-Mar-2022,03:25:47,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,03:25:47,NBIT: Modem Power State,1
+28-Mar-2022,03:25:47,NBIT: Modem Power State,1
+28-Mar-2022,03:25:49,NBIT: Modem Power State,1
+28-Mar-2022,03:25:54,NBIT: Modem Power State,2
+28-Mar-2022,03:27:11,NBIT: Modem Power State,0
+28-Mar-2022,03:32:11,NBIT: Modem Restart,0
+28-Mar-2022,03:32:11,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,03:32:11,NBIT: Modem Power State,1
+28-Mar-2022,03:32:11,NBIT: Modem Power State,1
+28-Mar-2022,03:32:13,NBIT: Modem Power State,1
+28-Mar-2022,03:32:18,NBIT: Modem Power State,2
+28-Mar-2022,03:33:47,NBIT: Modem Power State,0
+28-Mar-2022,03:38:47,NBIT: Modem Restart,0
+28-Mar-2022,03:38:47,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,03:38:47,NBIT: Modem Power State,1
+28-Mar-2022,03:38:48,NBIT: Modem Power State,1
+28-Mar-2022,03:38:49,NBIT: Modem Power State,1
+28-Mar-2022,03:38:54,NBIT: Modem Power State,2
+28-Mar-2022,03:40:04,NBIT: Modem Power State,0
+28-Mar-2022,03:45:04,NBIT: Modem Restart,0
+28-Mar-2022,03:45:04,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,03:45:04,NBIT: Modem Power State,1
+28-Mar-2022,03:45:05,NBIT: Modem Power State,1
+28-Mar-2022,03:45:06,NBIT: Modem Power State,1
+28-Mar-2022,03:45:11,NBIT: Modem Power State,2
+28-Mar-2022,03:46:45,NBIT: Modem Power State,0
+28-Mar-2022,03:51:45,NBIT: Modem Restart,0
+28-Mar-2022,03:51:45,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,03:51:45,NBIT: Modem Power State,1
+28-Mar-2022,03:51:46,NBIT: Modem Power State,1
+28-Mar-2022,03:51:47,NBIT: Modem Power State,1
+28-Mar-2022,03:51:52,NBIT: Modem Power State,2
+28-Mar-2022,03:53:08,NBIT: Modem Power State,0
+28-Mar-2022,03:58:08,NBIT: Modem Restart,0
+28-Mar-2022,03:58:08,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,03:58:08,NBIT: Modem Power State,1
+28-Mar-2022,03:58:08,NBIT: Modem Power State,1
+28-Mar-2022,03:58:09,NBIT: Modem Power State,1
+28-Mar-2022,03:58:15,NBIT: Modem Power State,2
+28-Mar-2022,03:59:23,NBIT: Modem Power State,0
+28-Mar-2022,04:00:00,LOGG: Meter Log,60
+28-Mar-2022,04:04:23,NBIT: Modem Restart,0
+28-Mar-2022,04:04:23,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,04:04:23,NBIT: Modem Power State,1
+28-Mar-2022,04:04:24,NBIT: Modem Power State,1
+28-Mar-2022,04:04:25,NBIT: Modem Power State,1
+28-Mar-2022,04:04:31,NBIT: Modem Power State,2
+28-Mar-2022,04:05:46,NBIT: Modem Power State,0
+28-Mar-2022,04:10:46,NBIT: Modem Restart,0
+28-Mar-2022,04:10:46,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,04:10:46,NBIT: Modem Power State,1
+28-Mar-2022,04:10:47,NBIT: Modem Power State,1
+28-Mar-2022,04:10:48,NBIT: Modem Power State,1
+28-Mar-2022,04:10:53,NBIT: Modem Power State,2
+28-Mar-2022,04:12:11,NBIT: Modem Power State,0
+28-Mar-2022,04:17:11,NBIT: Modem Restart,0
+28-Mar-2022,04:17:11,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,04:17:11,NBIT: Modem Power State,1
+28-Mar-2022,04:17:11,NBIT: Modem Power State,1
+28-Mar-2022,04:17:13,NBIT: Modem Power State,1
+28-Mar-2022,04:17:18,NBIT: Modem Power State,2
+28-Mar-2022,04:18:30,NBIT: Modem Power State,0
+28-Mar-2022,04:21:32,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,04:21:32,SNSR: Average Current (uA),-46.875
+28-Mar-2022,04:23:30,NBIT: Modem Restart,0
+28-Mar-2022,04:23:30,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,04:23:30,NBIT: Modem Power State,1
+28-Mar-2022,04:23:31,NBIT: Modem Power State,1
+28-Mar-2022,04:23:32,NBIT: Modem Power State,1
+28-Mar-2022,04:23:37,NBIT: Modem Power State,2
+28-Mar-2022,04:24:49,NBIT: Modem Power State,0
+28-Mar-2022,04:29:49,NBIT: Modem Restart,0
+28-Mar-2022,04:29:49,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,04:29:49,NBIT: Modem Power State,1
+28-Mar-2022,04:29:49,NBIT: Modem Power State,1
+28-Mar-2022,04:29:51,NBIT: Modem Power State,1
+28-Mar-2022,04:29:56,NBIT: Modem Power State,2
+28-Mar-2022,04:31:07,NBIT: Modem Power State,0
+28-Mar-2022,04:36:07,NBIT: Modem Restart,0
+28-Mar-2022,04:36:07,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,04:36:07,NBIT: Modem Power State,1
+28-Mar-2022,04:36:08,NBIT: Modem Power State,1
+28-Mar-2022,04:36:09,NBIT: Modem Power State,1
+28-Mar-2022,04:36:14,NBIT: Modem Power State,2
+28-Mar-2022,04:37:39,NBIT: Modem Power State,0
+28-Mar-2022,04:42:39,NBIT: Modem Restart,0
+28-Mar-2022,04:42:39,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,04:42:39,NBIT: Modem Power State,1
+28-Mar-2022,04:42:39,NBIT: Modem Power State,1
+28-Mar-2022,04:42:40,NBIT: Modem Power State,1
+28-Mar-2022,04:42:46,NBIT: Modem Power State,2
+28-Mar-2022,04:43:59,NBIT: Modem Power State,0
+28-Mar-2022,04:48:59,NBIT: Modem Restart,0
+28-Mar-2022,04:48:59,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,04:48:59,NBIT: Modem Power State,1
+28-Mar-2022,04:49:00,NBIT: Modem Power State,1
+28-Mar-2022,04:49:01,NBIT: Modem Power State,1
+28-Mar-2022,04:49:06,NBIT: Modem Power State,2
+28-Mar-2022,04:50:46,NBIT: Modem Power State,0
+28-Mar-2022,04:55:48,NBIT: Modem Restart,0
+28-Mar-2022,04:55:48,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,04:55:48,NBIT: Modem Power State,1
+28-Mar-2022,04:55:49,NBIT: Modem Power State,1
+28-Mar-2022,04:55:50,NBIT: Modem Power State,1
+28-Mar-2022,04:55:55,NBIT: Modem Power State,2
+28-Mar-2022,04:57:44,NBIT: Modem Power State,0
+28-Mar-2022,05:00:00,LOGG: Meter Log,61
+28-Mar-2022,05:02:44,NBIT: Modem Restart,0
+28-Mar-2022,05:02:44,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,05:02:44,NBIT: Modem Power State,1
+28-Mar-2022,05:02:44,NBIT: Modem Power State,1
+28-Mar-2022,05:02:45,NBIT: Modem Power State,1
+28-Mar-2022,05:02:51,NBIT: Modem Power State,2
+28-Mar-2022,05:04:07,NBIT: Modem Power State,0
+28-Mar-2022,05:09:07,NBIT: Modem Restart,0
+28-Mar-2022,05:09:07,SNSR: Volt(mV), Temp(C),2998, 29
+28-Mar-2022,05:09:07,NBIT: Modem Power State,1
+28-Mar-2022,05:09:08,NBIT: Modem Power State,1
+28-Mar-2022,05:09:09,NBIT: Modem Power State,1
+28-Mar-2022,05:09:15,NBIT: Modem Power State,2
+28-Mar-2022,05:10:41,NBIT: Modem Power State,0
+28-Mar-2022,05:15:41,NBIT: Modem Restart,0
+28-Mar-2022,05:15:41,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,05:15:41,NBIT: Modem Power State,1
+28-Mar-2022,05:15:41,NBIT: Modem Power State,1
+28-Mar-2022,05:15:42,NBIT: Modem Power State,1
+28-Mar-2022,05:15:48,NBIT: Modem Power State,2
+28-Mar-2022,05:17:05,NBIT: Modem Power State,0
+28-Mar-2022,05:21:32,SNSR: Volt(mV), Temp(C),2998, 29
+28-Mar-2022,05:21:32,SNSR: Average Current (uA),-46.875
+28-Mar-2022,05:22:05,NBIT: Modem Restart,0
+28-Mar-2022,05:22:05,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,05:22:05,NBIT: Modem Power State,1
+28-Mar-2022,05:22:05,NBIT: Modem Power State,1
+28-Mar-2022,05:22:07,NBIT: Modem Power State,1
+28-Mar-2022,05:22:12,NBIT: Modem Power State,2
+28-Mar-2022,05:23:30,NBIT: Modem Power State,0
+28-Mar-2022,05:28:30,NBIT: Modem Restart,0
+28-Mar-2022,05:28:30,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,05:28:30,NBIT: Modem Power State,1
+28-Mar-2022,05:28:30,NBIT: Modem Power State,1
+28-Mar-2022,05:28:32,NBIT: Modem Power State,1
+28-Mar-2022,05:28:37,NBIT: Modem Power State,2
+28-Mar-2022,05:30:04,NBIT: Modem Power State,0
+28-Mar-2022,05:35:04,NBIT: Modem Restart,0
+28-Mar-2022,05:35:04,SNSR: Volt(mV), Temp(C),2996, 30
+28-Mar-2022,05:35:04,NBIT: Modem Power State,1
+28-Mar-2022,05:35:05,NBIT: Modem Power State,1
+28-Mar-2022,05:35:06,NBIT: Modem Power State,1
+28-Mar-2022,05:35:11,NBIT: Modem Power State,2
+28-Mar-2022,05:36:50,NBIT: Modem Power State,0
+28-Mar-2022,05:41:49,NBIT: Modem Restart,0
+28-Mar-2022,05:41:49,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,05:41:49,NBIT: Modem Power State,1
+28-Mar-2022,05:41:50,NBIT: Modem Power State,1
+28-Mar-2022,05:41:51,NBIT: Modem Power State,1
+28-Mar-2022,05:41:57,NBIT: Modem Power State,2
+28-Mar-2022,05:43:35,NBIT: Modem Power State,0
+28-Mar-2022,05:48:35,NBIT: Modem Restart,0
+28-Mar-2022,05:48:35,SNSR: Volt(mV), Temp(C),2998, 29
+28-Mar-2022,05:48:35,NBIT: Modem Power State,1
+28-Mar-2022,05:48:36,NBIT: Modem Power State,1
+28-Mar-2022,05:48:37,NBIT: Modem Power State,1
+28-Mar-2022,05:48:42,NBIT: Modem Power State,2
+28-Mar-2022,05:50:00,NBIT: Modem Power State,0
+28-Mar-2022,05:55:00,NBIT: Modem Restart,0
+28-Mar-2022,05:55:00,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,05:55:00,NBIT: Modem Power State,1
+28-Mar-2022,05:55:00,NBIT: Modem Power State,1
+28-Mar-2022,05:55:02,NBIT: Modem Power State,1
+28-Mar-2022,05:55:07,NBIT: Modem Power State,2
+28-Mar-2022,05:56:35,NBIT: Modem Power State,0
+28-Mar-2022,06:00:00,LOGG: Meter Log,62
+28-Mar-2022,06:01:35,NBIT: Modem Restart,0
+28-Mar-2022,06:01:35,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,06:01:35,NBIT: Modem Power State,1
+28-Mar-2022,06:01:36,NBIT: Modem Power State,1
+28-Mar-2022,06:01:37,NBIT: Modem Power State,1
+28-Mar-2022,06:01:42,NBIT: Modem Power State,2
+28-Mar-2022,06:02:56,NBIT: Modem Power State,0
+28-Mar-2022,06:07:56,NBIT: Modem Restart,0
+28-Mar-2022,06:07:56,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,06:07:56,NBIT: Modem Power State,1
+28-Mar-2022,06:07:56,NBIT: Modem Power State,1
+28-Mar-2022,06:07:58,NBIT: Modem Power State,1
+28-Mar-2022,06:08:03,NBIT: Modem Power State,2
+28-Mar-2022,06:09:22,NBIT: Modem Power State,0
+28-Mar-2022,06:14:22,NBIT: Modem Restart,0
+28-Mar-2022,06:14:22,SNSR: Volt(mV), Temp(C),2998, 29
+28-Mar-2022,06:14:22,NBIT: Modem Power State,1
+28-Mar-2022,06:14:23,NBIT: Modem Power State,1
+28-Mar-2022,06:14:24,NBIT: Modem Power State,1
+28-Mar-2022,06:14:30,NBIT: Modem Power State,2
+28-Mar-2022,06:15:38,NBIT: Modem Power State,0
+28-Mar-2022,06:20:38,NBIT: Modem Restart,0
+28-Mar-2022,06:20:38,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,06:20:38,NBIT: Modem Power State,1
+28-Mar-2022,06:20:39,NBIT: Modem Power State,1
+28-Mar-2022,06:20:40,NBIT: Modem Power State,1
+28-Mar-2022,06:20:46,NBIT: Modem Power State,2
+28-Mar-2022,06:21:32,SNSR: Volt(mV), Temp(C),2994, 29
+28-Mar-2022,06:21:32,SNSR: Average Current (uA),-9078.125
+28-Mar-2022,06:21:55,NBIT: Modem Power State,0
+28-Mar-2022,06:26:55,NBIT: Modem Restart,0
+28-Mar-2022,06:26:55,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,06:26:55,NBIT: Modem Power State,1
+28-Mar-2022,06:26:55,NBIT: Modem Power State,1
+28-Mar-2022,06:26:57,NBIT: Modem Power State,1
+28-Mar-2022,06:27:02,NBIT: Modem Power State,2
+28-Mar-2022,06:29:01,NBIT: Modem Power State,0
+28-Mar-2022,06:34:01,NBIT: Modem Restart,0
+28-Mar-2022,06:34:01,SNSR: Volt(mV), Temp(C),2998, 29
+28-Mar-2022,06:34:01,NBIT: Modem Power State,1
+28-Mar-2022,06:34:02,NBIT: Modem Power State,1
+28-Mar-2022,06:34:03,NBIT: Modem Power State,1
+28-Mar-2022,06:34:08,NBIT: Modem Power State,2
+28-Mar-2022,06:35:56,NBIT: Modem Power State,0
+28-Mar-2022,06:40:56,NBIT: Modem Restart,0
+28-Mar-2022,06:40:56,SNSR: Volt(mV), Temp(C),3000, 29
+28-Mar-2022,06:40:56,NBIT: Modem Power State,1
+28-Mar-2022,06:40:56,NBIT: Modem Power State,1
+28-Mar-2022,06:40:58,NBIT: Modem Power State,1
+28-Mar-2022,06:41:03,NBIT: Modem Power State,2
+28-Mar-2022,06:42:12,NBIT: Modem Power State,0
+28-Mar-2022,06:47:17,NBIT: Modem Restart,0
+28-Mar-2022,06:47:17,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,06:47:17,NBIT: Modem Power State,1
+28-Mar-2022,06:47:18,NBIT: Modem Power State,1
+28-Mar-2022,06:47:19,NBIT: Modem Power State,1
+28-Mar-2022,06:47:25,NBIT: Modem Power State,2
+28-Mar-2022,06:48:38,NBIT: Modem Power State,0
+28-Mar-2022,06:53:38,NBIT: Modem Restart,0
+28-Mar-2022,06:53:38,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,06:53:38,NBIT: Modem Power State,1
+28-Mar-2022,06:53:38,NBIT: Modem Power State,1
+28-Mar-2022,06:53:40,NBIT: Modem Power State,1
+28-Mar-2022,06:53:45,NBIT: Modem Power State,2
+28-Mar-2022,06:55:18,NBIT: Modem Power State,0
+28-Mar-2022,07:00:00,LOGG: Meter Log,63
+28-Mar-2022,07:00:22,NBIT: Modem Restart,0
+28-Mar-2022,07:00:22,SNSR: Volt(mV), Temp(C),3000, 29
+28-Mar-2022,07:00:22,NBIT: Modem Power State,1
+28-Mar-2022,07:00:23,NBIT: Modem Power State,1
+28-Mar-2022,07:00:24,NBIT: Modem Power State,1
+28-Mar-2022,07:00:30,NBIT: Modem Power State,2
+28-Mar-2022,07:01:47,NBIT: Modem Power State,0
+28-Mar-2022,07:06:47,NBIT: Modem Restart,0
+28-Mar-2022,07:06:47,SNSR: Volt(mV), Temp(C),3000, 30
+28-Mar-2022,07:06:47,NBIT: Modem Power State,1
+28-Mar-2022,07:06:47,NBIT: Modem Power State,1
+28-Mar-2022,07:06:49,NBIT: Modem Power State,1
+28-Mar-2022,07:06:54,NBIT: Modem Power State,2
+28-Mar-2022,07:08:16,NBIT: Modem Power State,0
+28-Mar-2022,07:13:16,NBIT: Modem Restart,0
+28-Mar-2022,07:13:16,SNSR: Volt(mV), Temp(C),2998, 29
+28-Mar-2022,07:13:16,NBIT: Modem Power State,1
+28-Mar-2022,07:13:16,NBIT: Modem Power State,1
+28-Mar-2022,07:13:18,NBIT: Modem Power State,1
+28-Mar-2022,07:13:23,NBIT: Modem Power State,2
+28-Mar-2022,07:14:37,NBIT: Modem Power State,0
+28-Mar-2022,07:19:42,NBIT: Modem Restart,0
+28-Mar-2022,07:19:42,SNSR: Volt(mV), Temp(C),2998, 29
+28-Mar-2022,07:19:42,NBIT: Modem Power State,1
+28-Mar-2022,07:19:43,NBIT: Modem Power State,1
+28-Mar-2022,07:19:44,NBIT: Modem Power State,1
+28-Mar-2022,07:19:49,NBIT: Modem Power State,2
+28-Mar-2022,07:21:05,NBIT: Modem Power State,0
+28-Mar-2022,07:21:32,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,07:21:32,SNSR: Average Current (uA),-968.7499
+28-Mar-2022,07:26:05,NBIT: Modem Restart,0
+28-Mar-2022,07:26:05,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,07:26:05,NBIT: Modem Power State,1
+28-Mar-2022,07:26:05,NBIT: Modem Power State,1
+28-Mar-2022,07:26:07,NBIT: Modem Power State,1
+28-Mar-2022,07:26:12,NBIT: Modem Power State,2
+28-Mar-2022,07:27:23,NBIT: Modem Power State,0
+28-Mar-2022,07:32:23,NBIT: Modem Restart,0
+28-Mar-2022,07:32:23,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,07:32:23,NBIT: Modem Power State,1
+28-Mar-2022,07:32:23,NBIT: Modem Power State,1
+28-Mar-2022,07:32:25,NBIT: Modem Power State,1
+28-Mar-2022,07:32:30,NBIT: Modem Power State,2
+28-Mar-2022,07:33:50,NBIT: Modem Power State,0
+28-Mar-2022,07:38:50,NBIT: Modem Restart,0
+28-Mar-2022,07:38:50,SNSR: Volt(mV), Temp(C),2998, 30
+28-Mar-2022,07:38:50,NBIT: Modem Power State,1
+28-Mar-2022,07:38:51,NBIT: Modem Power State,1
+28-Mar-2022,07:38:52,NBIT: Modem Power State,1
+28-Mar-2022,07:38:57,NBIT: Modem Power State,2
+28-Mar-2022,07:40:08,NBIT: Modem Power State,0
+28-Mar-2022,07:45:12,NBIT: Modem Restart,0
+28-Mar-2022,07:45:12,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,07:45:12,NBIT: Modem Power State,1
+28-Mar-2022,07:45:13,NBIT: Modem Power State,1
+28-Mar-2022,07:45:14,NBIT: Modem Power State,1
+28-Mar-2022,07:45:20,NBIT: Modem Power State,2
+28-Mar-2022,07:46:32,NBIT: Modem Power State,0
+28-Mar-2022,07:51:32,NBIT: Modem Restart,0
+28-Mar-2022,07:51:32,SNSR: Volt(mV), Temp(C),3000, 29
+28-Mar-2022,07:51:32,NBIT: Modem Power State,1
+28-Mar-2022,07:51:32,NBIT: Modem Power State,1
+28-Mar-2022,07:51:34,NBIT: Modem Power State,1
+28-Mar-2022,07:51:39,NBIT: Modem Power State,2
+28-Mar-2022,07:52:55,NBIT: Modem Power State,0
+28-Mar-2022,07:57:55,NBIT: Modem Restart,0
+28-Mar-2022,07:57:55,SNSR: Volt(mV), Temp(C),2998, 29
+28-Mar-2022,07:57:55,NBIT: Modem Power State,1
+28-Mar-2022,07:57:56,NBIT: Modem Power State,1
+28-Mar-2022,07:57:57,NBIT: Modem Power State,1
+28-Mar-2022,07:58:02,NBIT: Modem Power State,2
+28-Mar-2022,07:59:28,NBIT: Modem Power State,0
+28-Mar-2022,08:00:00,LOGG: Meter Log,64
+28-Mar-2022,08:04:28,NBIT: Modem Restart,0
+28-Mar-2022,08:04:28,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,08:04:28,NBIT: Modem Power State,1
+28-Mar-2022,08:04:28,NBIT: Modem Power State,1
+28-Mar-2022,08:04:30,NBIT: Modem Power State,1
+28-Mar-2022,08:04:35,NBIT: Modem Power State,2
+28-Mar-2022,08:05:46,NBIT: Modem Power State,0
+28-Mar-2022,08:10:46,NBIT: Modem Restart,0
+28-Mar-2022,08:10:46,SNSR: Volt(mV), Temp(C),2996, 29
+28-Mar-2022,08:10:46,NBIT: Modem Power State,1
+28-Mar-2022,08:10:46,NBIT: Modem Power State,1
+28-Mar-2022,08:10:48,NBIT: Modem Power State,1
+28-Mar-2022,08:10:53,NBIT: Modem Power State,2
+28-Mar-2022,08:12:06,NBIT: Modem Power State,0
+28-Mar-2022,08:17:06,NBIT: Modem Restart,0
+28-Mar-2022,08:17:06,SNSR: Volt(mV), Temp(C),3000, 29
+28-Mar-2022,08:17:06,NBIT: Modem Power State,1
+28-Mar-2022,08:17:07,NBIT: Modem Power State,1
+28-Mar-2022,08:17:08,NBIT: Modem Power State,1
+28-Mar-2022,08:17:13,NBIT: Modem Power State,2
+28-Mar-2022,08:18:35,NBIT: Modem Power State,0
+28-Mar-2022,08:21:32,SNSR: Volt(mV), Temp(C),3000, 29
+28-Mar-2022,08:21:32,SNSR: Average Current (uA),-62.5
+28-Mar-2022,08:23:35,NBIT: Modem Restart,0
+28-Mar-2022,08:23:35,SNSR: Volt(mV), Temp(C),3000, 29
+28-Mar-2022,08:23:35,NBIT: Modem Power State,1
+28-Mar-2022,08:23:35,NBIT: Modem Power State,1
+28-Mar-2022,08:23:37,NBIT: Modem Power State,1
+28-Mar-2022,08:23:42,NBIT: Modem Power State,2
+28-Mar-2022,08:24:58,NBIT: Modem Power State,0
+28-Mar-2022,08:29:58,NBIT: Modem Restart,0
+28-Mar-2022,08:29:58,SNSR: Volt(mV), Temp(C),3001, 28
+28-Mar-2022,08:29:58,NBIT: Modem Power State,1
+28-Mar-2022,08:29:59,NBIT: Modem Power State,1
+28-Mar-2022,08:30:00,NBIT: Modem Power State,1
+28-Mar-2022,08:30:06,NBIT: Modem Power State,2
+28-Mar-2022,08:31:42,NBIT: Modem Power State,0
+28-Mar-2022,08:36:42,NBIT: Modem Restart,0
+28-Mar-2022,08:36:42,SNSR: Volt(mV), Temp(C),2996, 28
+28-Mar-2022,08:36:42,NBIT: Modem Power State,1
+28-Mar-2022,08:36:42,NBIT: Modem Power State,1
+28-Mar-2022,08:36:44,NBIT: Modem Power State,1
+28-Mar-2022,08:36:49,NBIT: Modem Power State,2
+28-Mar-2022,08:38:27,NBIT: Modem Power State,0
+28-Mar-2022,08:43:27,NBIT: Modem Restart,0
+28-Mar-2022,08:43:27,SNSR: Volt(mV), Temp(C),3000, 28
+28-Mar-2022,08:43:27,NBIT: Modem Power State,1
+28-Mar-2022,08:43:27,NBIT: Modem Power State,1
+28-Mar-2022,08:43:29,NBIT: Modem Power State,1
+28-Mar-2022,08:43:34,NBIT: Modem Power State,2
+28-Mar-2022,08:44:44,NBIT: Modem Power State,0
+28-Mar-2022,08:49:44,NBIT: Modem Restart,0
+28-Mar-2022,08:49:44,SNSR: Volt(mV), Temp(C),3000, 28
+28-Mar-2022,08:49:44,NBIT: Modem Power State,1
+28-Mar-2022,08:49:44,NBIT: Modem Power State,1
+28-Mar-2022,08:49:46,NBIT: Modem Power State,1
+28-Mar-2022,08:49:51,NBIT: Modem Power State,2
+28-Mar-2022,08:51:04,NBIT: Modem Power State,0
+28-Mar-2022,08:56:04,NBIT: Modem Restart,0
+28-Mar-2022,08:56:04,SNSR: Volt(mV), Temp(C),2996, 27
+28-Mar-2022,08:56:04,NBIT: Modem Power State,1
+28-Mar-2022,08:56:05,NBIT: Modem Power State,1
+28-Mar-2022,08:56:06,NBIT: Modem Power State,1
+28-Mar-2022,08:56:11,NBIT: Modem Power State,2
+28-Mar-2022,08:57:34,NBIT: Modem Power State,0
+28-Mar-2022,09:00:00,LOGG: Meter Log,65
+28-Mar-2022,09:02:34,NBIT: Modem Restart,0
+28-Mar-2022,09:02:34,SNSR: Volt(mV), Temp(C),3000, 28
+28-Mar-2022,09:02:34,NBIT: Modem Power State,1
+28-Mar-2022,09:02:35,NBIT: Modem Power State,1
+28-Mar-2022,09:02:36,NBIT: Modem Power State,1
+28-Mar-2022,09:02:41,NBIT: Modem Power State,2
+28-Mar-2022,09:04:07,NBIT: Modem Power State,0
+28-Mar-2022,09:09:07,NBIT: Modem Restart,0
+28-Mar-2022,09:09:07,SNSR: Volt(mV), Temp(C),3000, 28
+28-Mar-2022,09:09:07,NBIT: Modem Power State,1
+28-Mar-2022,09:09:08,NBIT: Modem Power State,1
+28-Mar-2022,09:09:09,NBIT: Modem Power State,1
+28-Mar-2022,09:09:15,NBIT: Modem Power State,2
+28-Mar-2022,09:10:43,NBIT: Modem Power State,0
+28-Mar-2022,09:15:43,NBIT: Modem Restart,0
+28-Mar-2022,09:15:43,SNSR: Volt(mV), Temp(C),2998, 27
+28-Mar-2022,09:15:43,NBIT: Modem Power State,1
+28-Mar-2022,09:15:43,NBIT: Modem Power State,1
+28-Mar-2022,09:15:45,NBIT: Modem Power State,1
+28-Mar-2022,09:15:50,NBIT: Modem Power State,2
+28-Mar-2022,09:17:05,NBIT: Modem Power State,0
+28-Mar-2022,09:21:32,SNSR: Volt(mV), Temp(C),3000, 27
+28-Mar-2022,09:21:32,SNSR: Average Current (uA),-31.25
+28-Mar-2022,09:22:05,NBIT: Modem Restart,0
+28-Mar-2022,09:22:05,SNSR: Volt(mV), Temp(C),3001, 27
+28-Mar-2022,09:22:05,NBIT: Modem Power State,1
+28-Mar-2022,09:22:05,NBIT: Modem Power State,1
+28-Mar-2022,09:22:07,NBIT: Modem Power State,1
+28-Mar-2022,09:22:12,NBIT: Modem Power State,2
+28-Mar-2022,09:23:33,NBIT: Modem Power State,0
+28-Mar-2022,09:28:33,NBIT: Modem Restart,0
+28-Mar-2022,09:28:33,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,09:28:33,NBIT: Modem Power State,1
+28-Mar-2022,09:28:34,NBIT: Modem Power State,1
+28-Mar-2022,09:28:35,NBIT: Modem Power State,1
+28-Mar-2022,09:28:41,NBIT: Modem Power State,2
+28-Mar-2022,09:30:16,NBIT: Modem Power State,0
+28-Mar-2022,09:35:16,NBIT: Modem Restart,0
+28-Mar-2022,09:35:16,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,09:35:16,NBIT: Modem Power State,1
+28-Mar-2022,09:35:16,NBIT: Modem Power State,1
+28-Mar-2022,09:35:17,NBIT: Modem Power State,1
+28-Mar-2022,09:35:23,NBIT: Modem Power State,2
+28-Mar-2022,09:36:36,NBIT: Modem Power State,0
+28-Mar-2022,09:41:36,NBIT: Modem Restart,0
+28-Mar-2022,09:41:36,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,09:41:36,NBIT: Modem Power State,1
+28-Mar-2022,09:41:36,NBIT: Modem Power State,1
+28-Mar-2022,09:41:38,NBIT: Modem Power State,1
+28-Mar-2022,09:41:43,NBIT: Modem Power State,2
+28-Mar-2022,09:42:52,NBIT: Modem Power State,0
+28-Mar-2022,09:47:52,NBIT: Modem Restart,0
+28-Mar-2022,09:47:52,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,09:47:52,NBIT: Modem Power State,1
+28-Mar-2022,09:47:53,NBIT: Modem Power State,1
+28-Mar-2022,09:47:54,NBIT: Modem Power State,1
+28-Mar-2022,09:47:59,NBIT: Modem Power State,2
+28-Mar-2022,09:49:14,NBIT: Modem Power State,0
+28-Mar-2022,09:54:14,NBIT: Modem Restart,0
+28-Mar-2022,09:54:14,SNSR: Volt(mV), Temp(C),2998, 26
+28-Mar-2022,09:54:14,NBIT: Modem Power State,1
+28-Mar-2022,09:54:14,NBIT: Modem Power State,1
+28-Mar-2022,09:54:16,NBIT: Modem Power State,1
+28-Mar-2022,09:54:21,NBIT: Modem Power State,2
+28-Mar-2022,09:55:31,NBIT: Modem Power State,0
+28-Mar-2022,10:00:00,LOGG: Meter Log,66
+28-Mar-2022,10:00:31,NBIT: Modem Restart,0
+28-Mar-2022,10:00:31,SNSR: Volt(mV), Temp(C),2998, 26
+28-Mar-2022,10:00:31,NBIT: Modem Power State,1
+28-Mar-2022,10:00:32,NBIT: Modem Power State,1
+28-Mar-2022,10:00:33,NBIT: Modem Power State,1
+28-Mar-2022,10:00:38,NBIT: Modem Power State,2
+28-Mar-2022,10:02:21,NBIT: Modem Power State,0
+28-Mar-2022,10:07:21,NBIT: Modem Restart,0
+28-Mar-2022,10:07:21,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,10:07:21,NBIT: Modem Power State,1
+28-Mar-2022,10:07:22,NBIT: Modem Power State,1
+28-Mar-2022,10:07:23,NBIT: Modem Power State,1
+28-Mar-2022,10:07:28,NBIT: Modem Power State,2
+28-Mar-2022,10:08:43,NBIT: Modem Power State,0
+28-Mar-2022,10:13:43,NBIT: Modem Restart,0
+28-Mar-2022,10:13:43,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,10:13:43,NBIT: Modem Power State,1
+28-Mar-2022,10:13:43,NBIT: Modem Power State,1
+28-Mar-2022,10:13:45,NBIT: Modem Power State,1
+28-Mar-2022,10:13:50,NBIT: Modem Power State,2
+28-Mar-2022,10:15:07,NBIT: Modem Power State,0
+28-Mar-2022,10:20:07,NBIT: Modem Restart,0
+28-Mar-2022,10:20:07,SNSR: Volt(mV), Temp(C),2996, 25
+28-Mar-2022,10:20:07,NBIT: Modem Power State,1
+28-Mar-2022,10:20:07,NBIT: Modem Power State,1
+28-Mar-2022,10:20:09,NBIT: Modem Power State,1
+28-Mar-2022,10:20:14,NBIT: Modem Power State,2
+28-Mar-2022,10:21:25,NBIT: Modem Power State,0
+28-Mar-2022,10:21:32,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,10:21:32,SNSR: Average Current (uA),-6718.75
+28-Mar-2022,10:26:25,NBIT: Modem Restart,0
+28-Mar-2022,10:26:25,SNSR: Volt(mV), Temp(C),2998, 25
+28-Mar-2022,10:26:25,NBIT: Modem Power State,1
+28-Mar-2022,10:26:26,NBIT: Modem Power State,1
+28-Mar-2022,10:26:27,NBIT: Modem Power State,1
+28-Mar-2022,10:26:33,NBIT: Modem Power State,2
+28-Mar-2022,10:27:45,NBIT: Modem Power State,0
+28-Mar-2022,10:32:45,NBIT: Modem Restart,0
+28-Mar-2022,10:32:45,SNSR: Volt(mV), Temp(C),3003, 25
+28-Mar-2022,10:32:45,NBIT: Modem Power State,1
+28-Mar-2022,10:32:46,NBIT: Modem Power State,1
+28-Mar-2022,10:32:47,NBIT: Modem Power State,1
+28-Mar-2022,10:32:53,NBIT: Modem Power State,2
+28-Mar-2022,10:34:31,NBIT: Modem Power State,0
+28-Mar-2022,10:39:31,NBIT: Modem Restart,0
+28-Mar-2022,10:39:31,SNSR: Volt(mV), Temp(C),3001, 25
+28-Mar-2022,10:39:31,NBIT: Modem Power State,1
+28-Mar-2022,10:39:31,NBIT: Modem Power State,1
+28-Mar-2022,10:39:32,NBIT: Modem Power State,1
+28-Mar-2022,10:39:38,NBIT: Modem Power State,2
+28-Mar-2022,10:40:47,NBIT: Modem Power State,0
+28-Mar-2022,10:45:47,NBIT: Modem Restart,0
+28-Mar-2022,10:45:47,SNSR: Volt(mV), Temp(C),2996, 25
+28-Mar-2022,10:45:47,NBIT: Modem Power State,1
+28-Mar-2022,10:45:47,NBIT: Modem Power State,1
+28-Mar-2022,10:45:49,NBIT: Modem Power State,1
+28-Mar-2022,10:45:54,NBIT: Modem Power State,2
+28-Mar-2022,10:47:14,NBIT: Modem Power State,0
+28-Mar-2022,10:52:14,NBIT: Modem Restart,0
+28-Mar-2022,10:52:14,SNSR: Volt(mV), Temp(C),3000, 25
+28-Mar-2022,10:52:14,NBIT: Modem Power State,1
+28-Mar-2022,10:52:14,NBIT: Modem Power State,1
+28-Mar-2022,10:52:16,NBIT: Modem Power State,1
+28-Mar-2022,10:52:21,NBIT: Modem Power State,2
+28-Mar-2022,10:53:39,NBIT: Modem Power State,0
+28-Mar-2022,10:58:39,NBIT: Modem Restart,0
+28-Mar-2022,10:58:39,SNSR: Volt(mV), Temp(C),3001, 25
+28-Mar-2022,10:58:39,NBIT: Modem Power State,1
+28-Mar-2022,10:58:39,NBIT: Modem Power State,1
+28-Mar-2022,10:58:41,NBIT: Modem Power State,1
+28-Mar-2022,10:58:46,NBIT: Modem Power State,2
+28-Mar-2022,11:00:00,LOGG: Meter Log,67
+28-Mar-2022,11:00:14,NBIT: Modem Power State,0
+28-Mar-2022,11:05:46,NBIT: Modem Restart,0
+28-Mar-2022,11:05:46,SNSR: Volt(mV), Temp(C),3000, 25
+28-Mar-2022,11:05:46,NBIT: Modem Power State,1
+28-Mar-2022,11:05:46,NBIT: Modem Power State,1
+28-Mar-2022,11:05:48,NBIT: Modem Power State,1
+28-Mar-2022,11:05:53,NBIT: Modem Power State,2
+28-Mar-2022,11:07:02,NBIT: Modem Power State,0
+28-Mar-2022,11:12:02,NBIT: Modem Restart,0
+28-Mar-2022,11:12:02,SNSR: Volt(mV), Temp(C),3000, 25
+28-Mar-2022,11:12:02,NBIT: Modem Power State,1
+28-Mar-2022,11:12:02,NBIT: Modem Power State,1
+28-Mar-2022,11:12:04,NBIT: Modem Power State,1
+28-Mar-2022,11:12:09,NBIT: Modem Power State,2
+28-Mar-2022,11:13:23,NBIT: Modem Power State,0
+28-Mar-2022,11:18:23,NBIT: Modem Restart,0
+28-Mar-2022,11:18:23,SNSR: Volt(mV), Temp(C),3000, 25
+28-Mar-2022,11:18:23,NBIT: Modem Power State,1
+28-Mar-2022,11:18:23,NBIT: Modem Power State,1
+28-Mar-2022,11:18:25,NBIT: Modem Power State,1
+28-Mar-2022,11:18:30,NBIT: Modem Power State,2
+28-Mar-2022,11:20:21,NBIT: Modem Power State,0
+28-Mar-2022,11:21:32,SNSR: Volt(mV), Temp(C),3000, 25
+28-Mar-2022,11:21:32,SNSR: Average Current (uA),-46.875
+28-Mar-2022,11:25:21,NBIT: Modem Restart,0
+28-Mar-2022,11:25:21,SNSR: Volt(mV), Temp(C),3000, 25
+28-Mar-2022,11:25:21,NBIT: Modem Power State,1
+28-Mar-2022,11:25:22,NBIT: Modem Power State,1
+28-Mar-2022,11:25:23,NBIT: Modem Power State,1
+28-Mar-2022,11:25:28,NBIT: Modem Power State,2
+28-Mar-2022,11:27:02,NBIT: Modem Power State,0
+28-Mar-2022,11:32:02,NBIT: Modem Restart,0
+28-Mar-2022,11:32:02,SNSR: Volt(mV), Temp(C),3000, 24
+28-Mar-2022,11:32:02,NBIT: Modem Power State,1
+28-Mar-2022,11:32:03,NBIT: Modem Power State,1
+28-Mar-2022,11:32:04,NBIT: Modem Power State,1
+28-Mar-2022,11:32:10,NBIT: Modem Power State,2
+28-Mar-2022,11:33:32,NBIT: Modem Power State,0
+28-Mar-2022,11:38:32,NBIT: Modem Restart,0
+28-Mar-2022,11:38:32,SNSR: Volt(mV), Temp(C),2996, 24
+28-Mar-2022,11:38:32,NBIT: Modem Power State,1
+28-Mar-2022,11:38:33,NBIT: Modem Power State,1
+28-Mar-2022,11:38:34,NBIT: Modem Power State,1
+28-Mar-2022,11:38:40,NBIT: Modem Power State,2
+28-Mar-2022,11:39:52,NBIT: Modem Power State,0
+28-Mar-2022,11:44:52,NBIT: Modem Restart,0
+28-Mar-2022,11:44:52,SNSR: Volt(mV), Temp(C),3000, 25
+28-Mar-2022,11:44:52,NBIT: Modem Power State,1
+28-Mar-2022,11:44:53,NBIT: Modem Power State,1
+28-Mar-2022,11:44:54,NBIT: Modem Power State,1
+28-Mar-2022,11:44:59,NBIT: Modem Power State,2
+28-Mar-2022,11:46:39,NBIT: Modem Power State,0
+28-Mar-2022,11:51:39,NBIT: Modem Restart,0
+28-Mar-2022,11:51:39,SNSR: Volt(mV), Temp(C),3000, 25
+28-Mar-2022,11:51:39,NBIT: Modem Power State,1
+28-Mar-2022,11:51:39,NBIT: Modem Power State,1
+28-Mar-2022,11:51:40,NBIT: Modem Power State,1
+28-Mar-2022,11:51:46,NBIT: Modem Power State,2
+28-Mar-2022,11:53:15,NBIT: Modem Power State,0
+28-Mar-2022,11:58:15,NBIT: Modem Restart,0
+28-Mar-2022,11:58:15,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,11:58:15,NBIT: Modem Power State,1
+28-Mar-2022,11:58:15,NBIT: Modem Power State,1
+28-Mar-2022,11:58:17,NBIT: Modem Power State,1
+28-Mar-2022,11:58:22,NBIT: Modem Power State,2
+28-Mar-2022,12:00:00,LOGG: Meter Log,68
+28-Mar-2022,12:00:18,NBIT: Modem Power State,0
+28-Mar-2022,12:05:18,NBIT: Modem Restart,0
+28-Mar-2022,12:05:18,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,12:05:18,NBIT: Modem Power State,1
+28-Mar-2022,12:05:19,NBIT: Modem Power State,1
+28-Mar-2022,12:05:20,NBIT: Modem Power State,1
+28-Mar-2022,12:05:26,NBIT: Modem Power State,2
+28-Mar-2022,12:06:39,NBIT: Modem Power State,0
+28-Mar-2022,12:11:39,NBIT: Modem Restart,0
+28-Mar-2022,12:11:39,SNSR: Volt(mV), Temp(C),2998, 25
+28-Mar-2022,12:11:39,NBIT: Modem Power State,1
+28-Mar-2022,12:11:40,NBIT: Modem Power State,1
+28-Mar-2022,12:11:41,NBIT: Modem Power State,1
+28-Mar-2022,12:11:46,NBIT: Modem Power State,2
+28-Mar-2022,12:12:57,NBIT: Modem Power State,0
+28-Mar-2022,12:17:57,NBIT: Modem Restart,0
+28-Mar-2022,12:17:57,SNSR: Volt(mV), Temp(C),2998, 26
+28-Mar-2022,12:17:57,NBIT: Modem Power State,1
+28-Mar-2022,12:17:58,NBIT: Modem Power State,1
+28-Mar-2022,12:17:59,NBIT: Modem Power State,1
+28-Mar-2022,12:18:04,NBIT: Modem Power State,2
+28-Mar-2022,12:19:16,NBIT: Modem Power State,0
+28-Mar-2022,12:21:32,SNSR: Volt(mV), Temp(C),3000, 26
+28-Mar-2022,12:21:32,SNSR: Average Current (uA),-93.74999

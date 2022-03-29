@@ -29,6 +29,19 @@ static bool bIsConfigured= false;
 static bool bIsRegistered= false;
 static bool bRegisterIsRequested= true;
 
+static void LWM2M_SetTimeout_s(uint32_t _seconds)
+{
+	if(0!= _seconds)
+	{
+		SYS_Sleep(NBIOT_LWM2M_TaskId, _seconds* 1000);
+	}
+}
+
+static bool LWM2M_IsTimeout(void)
+{
+	return (true== SYS_IsAwake(NBIOT_LWM2M_TaskId));
+}
+
 void LWM2M_Recovery(void *_param)
 {
 	BC66LINK_LWM2M_Recovery_t *_recovery= (BC66LINK_LWM2M_Recovery_t *)_param;
@@ -620,6 +633,12 @@ void LWM2M_ProcessNotify(void)
 		{
 			if(true== pConfig->lwObj[_i].resource[_j].notify)
 			{
+				if((true== pConfig->reregisterAfterPSM)&& (true== BC66LINK_IsInPSM())&& (false== bRegisterIsRequested))/*for some server, connection is lost after PSM (perhaps due to diff port when reconnect)*/
+				{
+					bRegisterIsRequested= true;
+					break;
+				}
+
 				pConfig->lwObj[_i].resource[_j].notify= false;
 
 				eBc66Trx.lwm2mType= BC66LINK_LWM2M_NOTIFY;
@@ -628,9 +647,9 @@ void LWM2M_ProcessNotify(void)
 				eBc66Trx.lwm2m.Notify.resourceId= pConfig->lwObj[_i].resource[_j].attr.id;
 				eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_LWM2M_Value_Type_t)pConfig->lwObj[_i].resource[_j].attr.type;
 				eBc66Trx.lwm2m.Notify.value= (char *)pucValueBuffer;
-				eBc66Trx.lwm2m.Notify.index= 0;
-				eBc66Trx.lwm2m.Notify.ack= 1;//1;
-				eBc66Trx.lwm2m.Notify.raiFlag= 1;//2;
+				eBc66Trx.lwm2m.Notify.index= 0;/*TODO: utilise this rather than sending separate packets*/
+				eBc66Trx.lwm2m.Notify.ack= pConfig->notifyACK;
+				eBc66Trx.lwm2m.Notify.raiFlag= pConfig->notifyRAI;
 				eBc66Trx.lwm2m.Notify.objectIndex= _i;
 				eBc66Trx.lwm2m.Notify.resourceIndex= _j;
 
@@ -677,6 +696,19 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 						/*increment Read index*/
 						_lwObj->resource[RECORD_READ_PractResource].value.integer+= _lwObj->rte.prAct->recordDispatched;
 						_lwObj->rte.prAct->recordDispatched= 0;
+						if(true== _lwObj->resource[RECORD_READ_PractResource].observe)
+						{
+							_lwObj->resource[RECORD_READ_PractResource].notify= true;
+						}
+
+						/*check if we still need to notify(we might truncate previously because of buffer size)*/
+						if(_lwObj->resource[RECORD_READ_PractResource].value.integer< _lwObj->resource[RECORD_HEAD_PractResource].value.integer)
+						{
+							if(true== _lwObj->resource[RECORD_PractResource].observe)
+							{
+								_lwObj->resource[RECORD_PractResource].notify= true;
+							}
+						}
 					}
 					break;
 			}
@@ -747,11 +779,19 @@ void LWM2M_Task(void)
 			if(_isIpso) _ipsoObjAddedCount++;
 			else _lwObjAddedCount++;
 		}
-		else if((BC66LINK_LWM2M_REGISTER== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+		else if(BC66LINK_LWM2M_REGISTER== eBc66Trx.lwm2mType)
 		{
-			bIsRegistered= true;
-			if(true== bRegisterIsRequested)
+			if(BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)
 			{
+				bIsRegistered= true;
+				if(true== bRegisterIsRequested)
+				{
+					bRegisterIsRequested= false;
+				}
+			}
+			else
+			{
+				/*Register failed, backoff mechanism*/
 				bRegisterIsRequested= false;
 			}
 		}
@@ -774,7 +814,14 @@ void LWM2M_Task(void)
 		return;
 	}
 
-	/*Check if Start Time adherence is required.*/
+	if(false== bIsRegistered)
+	{
+		if(true== LWM2M_IsTimeout())/*Check if Start Time adherence is required.*/
+		{
+			bRegisterIsRequested= true;
+			LWM2M_SetTimeout_s(pConfig->registerBackoff_s);
+		}
+	}
 
 	/*Check if we need to first Register.*/
 	if(MAX_ObjName> _lwObjAddedCount)
@@ -798,7 +845,7 @@ void LWM2M_Task(void)
 		eBc66Trx.lwm2m.Configure.serverIP= pConfig->serverIP;
 		eBc66Trx.lwm2m.Configure.serverPort= pConfig->serverPort;
 		eBc66Trx.lwm2m.Configure.endpointName= pConfig->endpointName;
-		eBc66Trx.lwm2m.Configure.lifetime= pConfig->lifetime;
+		eBc66Trx.lwm2m.Configure.lifetime= pConfig->lifetime_s;
 		eBc66Trx.lwm2m.Configure.securityMode= pConfig->securityMode;
 		eBc66Trx.lwm2m.Configure.pskId= pConfig->pskId;
 		eBc66Trx.lwm2m.Configure.psk= pConfig->psk;
