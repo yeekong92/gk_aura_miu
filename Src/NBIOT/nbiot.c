@@ -252,7 +252,6 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						break;
 					case 1:
 						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
-						_tlv->rv[_tlv->rl++]= _tlv->v[1];
 						_obj->type= _tlv->v[_index++];
 						_index+= UTILI_Array_Copy16_Ptr(&(_obj->id), _tlv->v+ _index);
 						_index+= UTILI_Array_Copy32_Ptr(&(_obj->version), _tlv->v+ _index);
@@ -262,8 +261,6 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 					case 2:
 						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
 						_rsc= &(_obj->resource[_tlv->v[_index++]]);
-						_tlv->rv[_tlv->rl++]= _tlv->v[1];
-						_tlv->rv[_tlv->rl++]= _tlv->v[2];
 						_index+= UTILI_Array_Copy16_Ptr(&(_rsc->attr.id), _tlv->v+ _index);
 						_rsc->attr.operation= _tlv->v[_index++];
 						_rsc->attr.type= _tlv->v[_index++];
@@ -278,12 +275,12 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						}
 						break;
 					case 3:
-						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[1]]);
-						_rsc= &(_obj->resource[_tlv->v[2]]);
-						uint16_t _offset= MAKEWORD(_tlv->v[4], _tlv->v[3]);
-						uint16_t _length= MAKEWORD(_tlv->v[6], _tlv->v[5]);
-						_tlv->rv[_tlv->rl++]= _tlv->v[1];
-						_tlv->rv[_tlv->rl++]= _tlv->v[2];
+						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
+						_rsc= &(_obj->resource[_tlv->v[_index++]]);
+						uint16_t _offset;
+						uint16_t _length;
+						_index+= UTILI_Array_Copy16_Ptr(&_offset, _tlv->v+ _index);
+						_index+= UTILI_Array_Copy16_Ptr(&_length, _tlv->v+ _index);
 						if((STRING_ResourceType== _rsc->attr.type)|| (OPAQUE_ResourceType== _rsc->attr.type))
 						{
 							_index+= UTILI_Array_Copy((_rsc->value.opaque)+ _offset, _tlv->v+ _index, _length);

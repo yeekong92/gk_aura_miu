@@ -322,7 +322,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 		uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)& (~0b1);
 		LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags);
 	}
-	else if(_configVersion< 0x000F)
+	else if(_configVersion< CFG_MIN_CONFIG_VERSION)
 	{
 		/*limit of supported config backward*/	}
 	else
@@ -381,6 +381,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->flash.partition= PARTITION_1_FlashPartition;
 	_cfg->flash.partitionStartAddress= CFG_PARTITION_1_ADDR;
 #endif
+	_cfg->system.rteDisableSleep= false;
+
 
 	//_cfg->nbiot.gkcoap.enabled= true;
 	//_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFF0000000000;/*0xYYMMDDhhmmss0000*/
@@ -428,7 +430,6 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	_cfg->alarm.backOffPeriod_ms= 300000;
 
-	_cfg->system.rteDisableSleep= false;
 
 	return _status;
 }

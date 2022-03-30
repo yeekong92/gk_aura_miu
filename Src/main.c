@@ -34,7 +34,7 @@ int main(void)
 	CFG_Load(&config);
 	PULSER_Init(&(config.pulser));
 
- 	///*for debug*/config.system.rteDisableSleep= true;
+ 	/*for debug*/config.system.rteDisableSleep= true;
 
 	SYS_Init();
 	DIAG_Init(&(config.diagnostic));

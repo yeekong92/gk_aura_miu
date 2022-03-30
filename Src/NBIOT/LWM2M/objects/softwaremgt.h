@@ -77,10 +77,9 @@ typedef enum
 	ERASE_PARTITION_SwDownloadState,
 	GET_PACKET_SwDownloadState,
 	STORE_PACKET_SwDownloadState,
-	DOWNLOADED_SwDownloadState,
 	BACKOFF_SwDownloadState,
+	DOWNLOADED_SwDownloadState,
 	FAILED_SwDownloadState,
-	COMPLETE_SwDownloadState,
 	MAX_SwDownloadState
 }SWGT_SwDownloadState_t;
 
@@ -94,10 +93,12 @@ typedef struct
 	uint8_t retryCount;
 	uint16_t currentPacket;
 	uint16_t totalPacket;
+	uint32_t packetSize;
 	uint16_t flashWriteTotal;
 	uint16_t flashWriteCount;
 	uint32_t flashWrittenBytes;
 	uint16_t flashChecksum;
+	uint8_t status;
 	char version[16];
 }SWGT_SwUpdate_t;
 

@@ -38,7 +38,8 @@ LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceI
 
 void LWOBJ_WakeupTask(void)
 {
-	SYS_Sleep(NBIOT_LWOBJ_TaskId, 0);
+	SYS_Sleep(NBIOT_LWOBJ_TaskId, 10);
+	DBG_Print("\r\n LWOBJ_WakeupTask\r\n");
 }
 
 void LWOBJ_Init(void)
@@ -115,7 +116,7 @@ void LWOBJ_Task(void)
 		}
 
 		SYS_Sleep(NBIOT_LWOBJ_TaskId, _sleepTime*1000);
-		//DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", _sleepTime);
+		DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", _sleepTime);
 	}
 	_index++;
 	_index%= MAX_ObjName;

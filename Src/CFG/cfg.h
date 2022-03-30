@@ -20,7 +20,8 @@
 #include "failsafe.h"
 #include "diag.h"
 
-#define CFG_CONFIG_VERSION 				0x000F /*Please increment this when modifying config*/
+#define CFG_CONFIG_VERSION 				0x0010 /*Please increment this when modifying config*/
+#define CFG_MIN_CONFIG_VERSION			0x0010 /*minimum config version that can be forward-compatible*/
 #define CFG_FW_VERSION_LEN				35
 #define CFG_HW_VERSION_LEN				35
 #define CFG_BOARD_ID_LEN				35 /*yyyyddmm*/
