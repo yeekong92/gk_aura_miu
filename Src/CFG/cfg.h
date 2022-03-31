@@ -37,6 +37,8 @@
 #define EMPTY_STRING 					""
 #define NAME_STRING 					"GKM AURA MIU"
 
+#define CFG_FLASH_WRITE_BUFFER_LEN		256
+
 typedef enum
 {
 	NBIOT_Transmission,

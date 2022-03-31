@@ -165,7 +165,7 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 
 ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t _length)
 {
-	HAL_StatusTypeDef _status= ERROR;
+	HAL_StatusTypeDef _status= HAL_OK;
 
 	HAL_FLASH_Unlock();
 	__HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_OPTVERR);
@@ -181,8 +181,12 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 	for(int i= 0; i< _length; i++)
 	{
 		__IO uint64_t _data;
+		__IO uint64_t _flashData= ((uint64_t *)_address)[0];
 		memcpy(&_data, _writeBuffer, sizeof(uint64_t));
-		_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, _data);
+		if(_flashData!= _data)/*rewrite would failed, need to erase again.*/
+		{
+			_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, _data);
+		}
 		_address+= 8;
 		_writeBuffer+= 8;
 		if(HAL_OK!= _status)

@@ -350,9 +350,8 @@ void NFCTAG_Task(void)
 				SECURE_ECB_Encrypt((uint8_t*)pucNfctagTxBuf, _txLen);
 				NFCTAG_Mailbox_Write((uint8_t*)pucNfctagTxBuf, _txLen);
 
-				time_t _timestamp2= SYS_GetTick_ms();
-				time_t _timestamp3= _timestamp2-_timestamp;
-				//DBG_Print("NFCTag TX after %d ms \r\n", (uint32_t)_timestamp3);
+
+				DBG_Print("NFCTag TX (%d ms)\r\n", SYS_GetTick_ms()- _timestamp);
 				_timestamp= SYS_GetTick_ms();
 			}
 
@@ -467,8 +466,8 @@ void NFCTAG_Task(void)
 				_msg.responseTaskId= NFC_TaskId;
 				MSG_Msg_Enqueue(_msg);
 
+				DBG_Print("NFCTag RX (%d ms)\r\n", SYS_GetTick_ms()- _timestamp);
 				_timestamp= SYS_GetTick_ms();
-				//DBG_Print("NFCTag RX\r\n");
 			}
 		}
 

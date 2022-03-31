@@ -646,6 +646,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						)
 				{
 					_tlv->rv[0]= CFG_WriteProgram(_address, &( _tlv->v[6]), _length);
+					SYSCLK_SyncTick();/*rtc sync is needed since writing to flash suspend the mcu*/
 				}
 			}
 			break;

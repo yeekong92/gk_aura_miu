@@ -9,6 +9,8 @@
 #include "cfg.h"
 #include "cfg_keys.h"
 
+/*coap://223.25.247.73:36000/gkm-swmgt/latest*/
+
 Config_t config= {
 		.flash.configVersion= CFG_CONFIG_VERSION,
 		.flash.useDefaultConfig= false,
@@ -202,9 +204,9 @@ Config_t config= {
 		.nbiot.lwm2m.enableBootstrap= false,
 		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
 		.nbiot.lwm2m.serverPort= 5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
-		.nbiot.lwm2m.endpointName= "mud_urn:imei:867997030045602",
+		.nbiot.lwm2m.endpointName= "gk-test-00",
 		.nbiot.lwm2m.lifetime_s= 86400,
-		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_PSK, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
+		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 		.nbiot.lwm2m.pskId= "867997030045602",
 		.nbiot.lwm2m.psk= "00112233445566778899AABBCCDDEEFF",
 		.nbiot.lwm2m.registerBackoff_s= 3600,
