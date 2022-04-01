@@ -743,7 +743,6 @@ void LWM2M_Init(LWM2M_t *_config)
 
 	LWOBJ_Init();
 
-	BC66LINK_Init();
 	BC66LINK_LWM2M_SetWriteRequestCallback(LWM2M_WriteRequest);
 	BC66LINK_LWM2M_SetReadRequestCallback(LWM2M_ReadRequest);
 	BC66LINK_LWM2M_SetObserveRequestCallback(LWM2M_ObserveRequest);
@@ -758,8 +757,6 @@ void LWM2M_Task(void)
 	static uint8_t _lwObjAddedCount= 0;
 
 	LWOBJ_Task();
-
-	BC66LINK_Task();
 
 	if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress))
 	{

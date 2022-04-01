@@ -263,7 +263,7 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	if(0!= (NRST_PIN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: NRST PIN\r\n");}
 	if(0!= (BOR_Reset& pConfig->rteResetFlags))
 	{
-		_latchPower= false;
+		_latchPower= IOCTRL_MainPower_IsEnabled();/*if already turned on by magnet*/
 		DBG_Print("Reset Type: BOR\r\n");
 	}
 	if(0!= (IWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: IWDG\r\n");}

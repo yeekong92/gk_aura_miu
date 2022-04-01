@@ -441,7 +441,7 @@ void BC66LINK_Task(void)
 		case BC66LINK_STATE_CHECK_ECHO:
 			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			sBC66Link.status.bResetExpected= false;
-			BC66PHY_TxRxJob("AT\r\n", 2, rx_EchoOK, 2, 2);
+			BC66PHY_TxRxJob("AT\r\n", 2, rx_EchoOK, 1, 0);
 			sBC66Link.state= BC66LINK_STATE_FIRST_AT;
 			break;
 
@@ -454,7 +454,7 @@ void BC66LINK_Task(void)
 			else
 			{
 				sBC66Link.echoEnabled= false;
-				BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 2, 2);
+				BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 0);
 			}
 			sBC66Link.state= BC66LINK_STATE_SET_BC66_BAUDRATE;
 			break;
@@ -523,7 +523,7 @@ void BC66LINK_Task(void)
 
 		case BC66LINK_STATE_DISABLE_ECHO:
 			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
-			sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;//BC66LINK_STATE_FACTORY_RESET;
+			sBC66Link.state= BC66LINK_STATE_PRODUCTION_BREAKPOINT;//BC66LINK_STATE_ENABLE_ERROR_REPORTING;//BC66LINK_STATE_FACTORY_RESET;
 			break;
 
 		case BC66LINK_STATE_FACTORY_RESET:
@@ -533,6 +533,32 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_FWU:
+			break;
+
+		case BC66LINK_STATE_PRODUCTION_BREAKPOINT:
+			BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 0);/*force power down*/
+			sBC66Link.state= BC66LINK_STATE_PRODUCTION_BREAKPOINT_2;
+			break;
+
+		case BC66LINK_STATE_PRODUCTION_BREAKPOINT_2:
+			BC66PHY_TxRxJob(NULL, 5, rx_OK, 4, 0);/*emulate delay*/
+			sBC66Link.state= BC66LINK_STATE_PRODUCTION_BREAKPOINT_3;
+			break;
+
+		case BC66LINK_STATE_PRODUCTION_BREAKPOINT_3:
+			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
+			BC66PHY_PowerUp();
+			sBC66Link.state= BC66LINK_STATE_PRODUCTION_BREAKPOINT_4;
+			break;
+
+		case BC66LINK_STATE_PRODUCTION_BREAKPOINT_4:
+			BC66PHY_TxRxJob(NULL, 5, rx_OK, 3, 0);/*emulate delay after reset*/
+			sBC66Link.state= BC66LINK_STATE_PRODUCTION_BREAKPOINT_5;
+			break;
+
+		case BC66LINK_STATE_PRODUCTION_BREAKPOINT_5:
+			sBC66Link.status.bResetExpected= false;/*we use this to rule out unintended bc66 reset*/
+			sBC66Link.state= BC66LINK_STATE_ENABLE_ERROR_REPORTING;
 			break;
 
 		case BC66LINK_STATE_ENABLE_ERROR_REPORTING:
@@ -862,7 +888,11 @@ void BC66LINK_Task(void)
 
 		case BC66LINK_STATE_DISABLE:
 			BC66LINK_SetTimeout(config.nbiot.restartDelay_s* 1000);
+			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 1, 2);
+			sBC66Link.state= BC66LINK_STATE_DISABLE_2;
+			break;
 
+		case BC66LINK_STATE_DISABLE_2:
 			BC66PHY_TxRxJob("AT+QPOWD=0\r\n", 1, rx_OK, 1, 2);
 			sBC66Link.state= BC66LINK_STATE_DISABLE_POWER;
 			break;

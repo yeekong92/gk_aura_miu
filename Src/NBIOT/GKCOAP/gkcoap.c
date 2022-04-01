@@ -558,7 +558,6 @@ void GKCOAP_Init(GKCOAP_t *_config)
 {
 	pConfig= _config;
 
-	BC66LINK_Init();
 	BC66LINK_COAP_SetResponseCallback(GKCOAP_Response);
 	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
 	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
@@ -569,6 +568,9 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	}
 	GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
 	DIAG_Code(REPORT_START_TIME_GKCoapDCode, pConfig->rteStartTime);
+	DBG_Print("\r\n\r\n");
+	DBG_Print("Start time: %s\r\n", asctime(localtime(&(pConfig->rteStartTime))));
+	DBG_Print("\r\n\r\n");
 
 	RTC_AlarmStartMarker_t _marker;
 	_marker.date=  pConfig->logTickStartMask>> 24;
@@ -585,8 +587,6 @@ void GKCOAP_Init(GKCOAP_t *_config)
 
 void GKCOAP_Task(void)
 {
-	BC66LINK_Task();
-
 	if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress))
 	{
 		return;

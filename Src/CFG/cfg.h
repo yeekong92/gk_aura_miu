@@ -138,7 +138,7 @@ typedef struct __attribute__((aligned(8)))
 	bool rteDisableSleep;
 	uint64_t rteSysTick;
 	SYS_SysRequest_t rteSysRequest;
-	bool rteIsNFCEHMode;
+	bool rteIsTurnedOn;
 	time_t rteHardShutdownTime;
 
 	//uint8_t reserve[256];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
