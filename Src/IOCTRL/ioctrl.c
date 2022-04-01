@@ -327,14 +327,14 @@ void IOCTRL_SEReset_Enable(bool _enable)
 
 void IOCTRL_SIM_Init(void)
 {
-//	LL_GPIO_InitTypeDef GPIO_InitStruct;
-//
-//	SYS_EnablePortClock(SIM_DT_GPIO_Port);
-//	GPIO_InitStruct.Pin = SIM_DT_Pin;
-//	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
-//	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-//	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
-//	LL_GPIO_Init(SIM_DT_GPIO_Port, &GPIO_InitStruct);
+	LL_GPIO_InitTypeDef GPIO_InitStruct;
+
+	SYS_EnablePortClock(SIM_DT_GPIO_Port);
+	GPIO_InitStruct.Pin = SIM_DT_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_INPUT;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LL_GPIO_Init(SIM_DT_GPIO_Port, &GPIO_InitStruct);
 }
 
 bool IOCTRL_SIM_Detected(void)
