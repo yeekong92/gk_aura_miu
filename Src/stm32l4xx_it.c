@@ -187,7 +187,7 @@ void SysTick_Handler(void)/*This function handles System tick timer.*/
 
 void WWDG_IRQHandler(void)/*This function handles Window watchdog interrupt.*/
 {
-	if(LL_WWDG_IsActiveFlag_EWKUP(WWDG)!= RESET) /*PVD latched on exti line 16*/
+	if(LL_WWDG_IsActiveFlag_EWKUP(WWDG)!= RESET)
 	{
 	   LL_WWDG_ClearFlag_EWKUP(WWDG);
 	}
@@ -200,6 +200,7 @@ void ADC1_2_IRQHandler(void)/*This function handles ADC1 interrupt request.*/
   {
     /* Clear flag ADC group regular overrun */
     LL_ADC_ClearFlag_OVR(ADC1);
+	SYS_Wakeup();
 
     /* Call interruption treatment function */
     //AdcGrpRegularOverrunError_Callback();
@@ -212,12 +213,14 @@ void DMA1_Channel1_IRQHandler(void)/*This function handles DMA1 interrupt reques
 	if(1== LL_DMA_IsActiveFlag_TC1(DMA1))/*transmit completed*/
 	{
 		LL_DMA_ClearFlag_TC1(DMA1);
+		SYS_Wakeup();
 	}
 
 	if(1== LL_DMA_IsActiveFlag_TE1(DMA1))/*transmit error*/
 	{
 		LL_DMA_ClearFlag_TE1(DMA1);
 		MCUADC_ErrorHandler(MCUADC_Error_DMA_TE);
+		SYS_Wakeup();
 	}
 
 	LL_DMA_ClearFlag_GI1(DMA1);
@@ -231,6 +234,7 @@ void DMA1_Channel2_IRQHandler(void)/*This function handles DMA1 interrupt reques
 	{
 		LL_DMA_ClearFlag_TC2(DMA1);
 		SPI1_TransactionCpltCallback();
+		SYS_Wakeup();
 	}
 	LL_DMA_ClearFlag_GI2(DMA1);/*global int flag also need to be cleared*/
 }
@@ -321,6 +325,7 @@ void RTC_Alarm_IRQHandler(void)/*This function handles RTC_Alarm interrupt reque
 			RTCALARM_A_Callback();
 			LL_RTC_ClearFlag_ALRA(RTC);
 			//DBG_Print("RTCALARM_A_Callback \r\n");
+			SYS_Wakeup();
 		}
 	}
 	LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_18);
@@ -336,6 +341,7 @@ void RTC_WKUP_IRQHandler(void)/*This function handles RTC_WKUP interrupt request
     LL_RTC_ClearFlag_WUT(RTC); /* Reset Wake up flag */
 
     SYSSLEEP_EventCallback();
+	SYS_Wakeup();
   }
   LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_20);/* clear exti line 20 flag */
 }
@@ -348,6 +354,7 @@ void RTC_WKUP_IRQHandler(void)/*This function handles RTC_WKUP interrupt request
  	{
  		LL_DMA_ClearFlag_TC6(DMA2);
  		LPUART1_TransmitCpltCallback();
+		SYS_Wakeup();
  	}
 
  	LL_DMA_ClearFlag_GI6(DMA2);/*global int flag also need to be cleared*/
@@ -379,6 +386,7 @@ void LPUART1_IRQHandler(void)/*This function handles LPUART1 interrupt request.*
 	{
 		/* isr flag is automatically cleared by reading LPUART1->RDR*/
 		LPUART1_ReceiveCallback(LL_LPUART_ReceiveData8(LPUART1));
+		SYS_Wakeup();
 	}
 	else
 	{
@@ -395,6 +403,7 @@ void EXTI0_IRQHandler(void)/*This function handles external lines 0 interrupt re
 	{
 		LL_EXTI_ClearFlag_0_31(MEMS_INT2_EXTI_Line);
 		LIS2DH12_Interrupt_INT2= SET;
+		SYS_Wakeup();
 	}
 }
 
@@ -407,6 +416,7 @@ void EXTI1_IRQHandler(void)/*This function handles external lines 1 interrupt re
 	{
 		LL_EXTI_ClearFlag_0_31(MEMS_INT1_EXTI_Line);
 		LIS2DH12_Interrupt_INT1= SET;
+		SYS_Wakeup();
 	}
 }
 
@@ -418,6 +428,7 @@ void EXTI2_IRQHandler(void)/*This function handles external lines 2 interrupt re
 	{
 		LL_EXTI_ClearFlag_0_31(NFC_BUSY_EXTI_Line);
 		NFCTAG_Interrupt_GPO= SET;
+		SYS_Wakeup();
 	}
 }
 
@@ -429,6 +440,7 @@ void EXTI3_IRQHandler(void)/*This function handles external lines 3 interrupt re
 	{
 		LL_EXTI_ClearFlag_0_31(RS_TAMPER_EXTI_Line);
 		DIGISENSOR_RSTamper_Interrupt= SET;
+		SYS_Wakeup();
 	}
 }
 
@@ -439,6 +451,7 @@ void EXTI9_5_IRQHandler(void)/*This function handles external lines 5 to 9 inter
 	{
 		LL_EXTI_ClearFlag_0_31(TAMPER_IN_EXTI_Line);
 		DIGISENSOR_TamperIn_Interrupt= SET;
+		SYS_Wakeup();
 	}
 }
 
@@ -452,12 +465,14 @@ void EXTI15_10_IRQHandler(void)/*This function handles external lines 10 to 15 i
 		//DBG_Print("------------------------------MAX17260_Interrupt_ALRT---------------------------------------------- \r\n");
 		LL_EXTI_ClearFlag_0_31(FUEL_GAUGE_ALRT_EXTI_Line);
 		MAX17260_Interrupt_ALRT= SET;
+		SYS_Wakeup();
 	}
 
 	if(LL_EXTI_IsActiveFlag_0_31(PWR_BY_MAG_EXTI_Line)!= RESET)
 	{
 		LL_EXTI_ClearFlag_0_31(PWR_BY_MAG_EXTI_Line);
 		DIGISENSOR_PBMag_Interrupt= SET;
+		SYS_Wakeup();
 	}
 }
 #endif

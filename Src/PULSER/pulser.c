@@ -298,7 +298,7 @@ void PULSER_Init(PULSER_t *_config)
 			break;
 
 		case LCSENS_Mode:
-			LCSENS_Init(&(pConfig->lcsens));
+			//LCSENS_Init(&(pConfig->lcsens));
 			break;
 
 		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:
@@ -330,7 +330,7 @@ void PULSER_Task(void)
 			break;
 
 		case LCSENS_Mode:
-			LCSENS_Task();
+			//LCSENS_Task();
 			break;
 
 		case TRACSENSw_Mode:
@@ -366,7 +366,7 @@ uint8_t PULSER_TaskState(void)
 			return SLEEP_TaskState;
 
 		case LCSENS_Mode:
-			LCSENS_TaskState();
+			//LCSENS_TaskState();
 			break;
 
 		case TRACSENSw_Mode:

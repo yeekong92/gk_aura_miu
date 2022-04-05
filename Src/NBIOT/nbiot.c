@@ -417,12 +417,12 @@ void NBIOT_Init(NBIOT_t *_config)
 
 	if(true== pConfig->lwm2m.enabled)
 	{
-		//LWM2M_Init(&(pConfig->lwm2m));
+		LWM2M_Init(&(pConfig->lwm2m));
 	}
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Init(&(pConfig->gkcoap));
+		//GKCOAP_Init(&(pConfig->gkcoap));
 	}
 }
 
@@ -432,12 +432,12 @@ void NBIOT_Task(void)
 
 	if(true== pConfig->lwm2m.enabled)
 	{
-		//LWM2M_Task();
+		LWM2M_Task();
 	}
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Task();
+		//GKCOAP_Task();
 	}
 }
 

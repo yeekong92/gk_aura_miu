@@ -524,6 +524,7 @@ void BC66LINK_Task(void)
 		case BC66LINK_STATE_DISABLE_ECHO:
 			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
 			sBC66Link.state= BC66LINK_STATE_PRODUCTION_BREAKPOINT;//BC66LINK_STATE_ENABLE_ERROR_REPORTING;//BC66LINK_STATE_FACTORY_RESET;
+			//sBC66Link.state= BC66LINK_STATE_DISABLE;
 			break;
 
 		case BC66LINK_STATE_FACTORY_RESET:
@@ -1909,8 +1910,8 @@ void BC66LINK_LWM2M_Register(void *_param)
 				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				//_trx->transactionInProgress= false;
+				//_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
@@ -1919,8 +1920,8 @@ void BC66LINK_LWM2M_Register(void *_param)
 				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				//_trx->transactionInProgress= false;
+				//_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
@@ -1931,11 +1932,39 @@ void BC66LINK_LWM2M_Register(void *_param)
 			_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 			_trx->txSent= true;
 			_trx->rxReceived= true;
-			_trx->transactionInProgress= false;
-			_trx->transactionCompleted= true;
+			//_trx->transactionInProgress= false;
+			//_trx->transactionCompleted= true;
 			_trx->state= 4;
 			break;
+
 		case 4:
+		case 5:
+		case 6:
+		case 7:
+
+		case 8:
+			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 9;
+			break;
+
+		case 9:
+			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 10;
+			break;
+
+		case 10:
+			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 11;
+			break;
+
+		case 11:
+			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 12;
+			break;
+
+		case 12:
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
 			break;
 
 	}
@@ -2475,8 +2504,8 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->status= BC66LINK_TRANSACTION_STATUS_SUCCESS;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				//_trx->transactionInProgress= false;
+				//_trx->transactionCompleted= true;
 				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
 				_trx->state= 5;
 			}
@@ -2488,8 +2517,8 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->status= BC66LINK_TRANSACTION_STATUS_ERROR;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				//_trx->transactionInProgress= false;
+				//_trx->transactionCompleted= true;
 				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
 				//config.nbiot.transmitFailed++;
 				_trx->state= 5;
@@ -2499,8 +2528,8 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->status= BC66LINK_TRANSACTION_STATUS_TIMEOUT;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
+				//_trx->transactionInProgress= false;
+				//_trx->transactionCompleted= true;
 				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
 				//config.nbiot.transmitFailed++;
 				_trx->state= 5;
@@ -2508,6 +2537,32 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			break;
 
 		case 5:
+		case 6:
+		case 7:
+
+		case 8:
+			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 9;
+			break;
+
+		case 9:
+			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 10;
+			break;
+
+		case 10:
+			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 11;
+			break;
+
+		case 11:
+			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 12;
+			break;
+
+		case 12:
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
 			break;
 
 	}

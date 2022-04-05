@@ -190,7 +190,7 @@ uint64_t SYS_GetTimestamp_ms();
 uint32_t SYS_GetTimestamp_s();
 bool SYS_IsAwake(SYS_TaskId_t _taskId);
 void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
-void SYS_KeepSleep(void);
+void SYS_Wakeup(void);
 bool SYS_IsTimeout(SYS_TaskId_t _taskId);
 void SYS_SetTimeout(SYS_TaskId_t _taskId, uint32_t _period_ms);
 void SYS_Delay(uint32_t _period_ms);

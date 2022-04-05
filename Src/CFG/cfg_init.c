@@ -202,15 +202,15 @@ Config_t config= {
 		.nbiot.gkcoap.rte.fota.retryCount= 0,
 		.nbiot.lwm2m.enabled= false,
 		.nbiot.lwm2m.enableBootstrap= false,
-		.nbiot.lwm2m.serverIP= "leshan.eclipseprojects.io", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
-		.nbiot.lwm2m.serverPort= 5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
+		.nbiot.lwm2m.serverIP= "223.25.247.73", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
+		.nbiot.lwm2m.serverPort= 36002,//5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 		.nbiot.lwm2m.endpointName= "gk-test-00",
-		.nbiot.lwm2m.lifetime_s= 86400,
+		.nbiot.lwm2m.lifetime_s= 300,//86400,
 		.nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 		.nbiot.lwm2m.pskId= "867997030045602",
 		.nbiot.lwm2m.psk= "00112233445566778899AABBCCDDEEFF",
 		.nbiot.lwm2m.registerBackoff_s= 3600,
-		.nbiot.lwm2m.notifyACK= 1,
+		.nbiot.lwm2m.notifyACK= 0,//1,
 		.nbiot.lwm2m.notifyRAI= 1,
 		.nbiot.lwm2m.reregisterAfterPSM= false,
 		.nbiot.lwm2m.lwObj[SOFTWARE_MANAGEMENT_ObjName]= {
@@ -306,22 +306,23 @@ Config_t config= {
 				{.attr= {DESC_PractResource, READ_ResourceOperation, STRING_ResourceType}},
 				{.attr= {SETTINGS_PractResource, READWRITE_ResourceOperation, OPAQUE_ResourceType}, .value.opaque= config.nbiot.lwm2m.pract.practSetting0, .valueMaxLen= PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN},
 				{.attr= {START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.pract.startMask[GET_READING_PractInstance], .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
-				{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 3600},
+				{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 10},
 				{.attr= {RUN_PERIOD_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 0x00FFFFFF},/*if set all ff nanti stopped immediately cos + run period and overflowed*/
 				{.attr= {RECORD_PractResource, READ_ResourceOperation, OPAQUE_ResourceType}},
 				{.attr= {RECORD_HEAD_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_TAIL_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_READ_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.pract.recordDispatchStartMask[GET_READING_PractInstance], .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
-				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 21600},
+				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 300},
 		},
+		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].runState= STOPPED_PractRunState,
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].log.partition= M95M01_PARTITION_PRACT_0,
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].log.head= 0,
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].log.elementCount= 0,
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].log.elementMax= PRACT_CFG_0_RECORD_RESOURCE_MAX_COUNT,
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].log.elementSize= sizeof(PRACT_GetReadingRecord_t),
-		.nbiot.lwm2m.pract.startMask[GET_READING_PractInstance]= "--------0000",
-		.nbiot.lwm2m.pract.recordDispatchStartMask[GET_READING_PractInstance]= "--------0000",
+		.nbiot.lwm2m.pract.startMask[GET_READING_PractInstance]= "----------00",
+		.nbiot.lwm2m.pract.recordDispatchStartMask[GET_READING_PractInstance]= "----------00",
 		.nbiot.lwm2m.pract.resource[GET_STATUS_PractInstance]= {
 				{.attr= {NAME_PractResource, READ_ResourceOperation, STRING_ResourceType}},
 				{.attr= {DESC_PractResource, READ_ResourceOperation, STRING_ResourceType}},
@@ -336,6 +337,7 @@ Config_t config= {
 				{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.pract.recordDispatchStartMask[GET_STATUS_PractInstance], .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
 				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 2400},
 		},
+		.nbiot.lwm2m.pract.rte[GET_STATUS_PractInstance].runState= STOPPED_PractRunState,
 		.nbiot.lwm2m.pract.rte[GET_STATUS_PractInstance].log.partition= M95M01_PARTITION_PRACT_1,
 		.nbiot.lwm2m.pract.rte[GET_STATUS_PractInstance].log.head= 0,
 		.nbiot.lwm2m.pract.rte[GET_STATUS_PractInstance].log.elementCount= 0,
@@ -357,6 +359,7 @@ Config_t config= {
 				{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .value.string= config.nbiot.lwm2m.pract.recordDispatchStartMask[QUERY_PractInstance], .notify= false, .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
 				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 86400},
 		},
+		.nbiot.lwm2m.pract.rte[QUERY_PractInstance].runState= STOPPED_PractRunState,
 		.nbiot.lwm2m.pract.rte[QUERY_PractInstance].log.partition= M95M01_PARTITION_PRACT_2,
 		.nbiot.lwm2m.pract.rte[QUERY_PractInstance].log.head= 0,
 		.nbiot.lwm2m.pract.rte[QUERY_PractInstance].log.elementCount= 0,

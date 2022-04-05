@@ -418,9 +418,9 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, IP, strlen(IP)+ 1);
 	//_cfg->nbiot.lwm2m.serverPort= PORT;
 	//memcpy(_cfg->nbiot.lwm2m.endpointName, ENDPOINT, strlen(ENDPOINT)+ 1);
-	//_cfg->nbiot.lwm2m.enabled= true;
+	_cfg->nbiot.lwm2m.enabled= true;
 	//_cfg->nbiot.lwm2m.enableBootstrap= false;
-	//_cfg->nbiot.lwm2m.lifetime= 3600;//3600;/*just set by app*/
+	//_cfg->nbiot.lwm2m.lifetime_s= 3600;//3600;/*just set by app*/
 	//_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "223.25.247.73\0", strlen("223.25.247.73")+ 1);_cfg->nbiot.lwm2m.serverPort= 5683;//36002;/*36002 36001 5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, "113.210.22.117\0", strlen("113.210.22.117")+ 1);

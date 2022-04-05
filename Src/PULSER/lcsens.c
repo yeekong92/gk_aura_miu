@@ -396,8 +396,6 @@ void LCSENS_Tempo_Task(void)
 			//SYS_FailureHandler_HyperCritical();
 			break;
 	}
-
-	SYS_KeepSleep();
 }
 
 void LCSENS_Init(LCSENS_t *_config)

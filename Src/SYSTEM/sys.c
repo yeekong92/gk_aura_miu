@@ -21,7 +21,7 @@
 #include "ioctrl.h"
 
 SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
-bool bKeepSleep= false;
+bool bKeepSleep= true;
 
 static inline void SYS_JumpToMain(uint32_t programStartAddress)
 {
@@ -91,9 +91,9 @@ void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 	//		SYS_GetTaskIdName(_taskId), _period_ms, SYSSLEEP_GetCurrSleepRequest(), SYSSLEEP_GetNextSleepRequest(),  SYSCLK_GetTimestamp_ms());
 }
 
-void SYS_KeepSleep(void)
+void SYS_Wakeup(void)
 {
-	bKeepSleep= true;
+	bKeepSleep= false;
 }
 
 bool SYS_IsTimeout(SYS_TaskId_t _taskId)
@@ -726,16 +726,17 @@ SYS_TaskState_t SYS_GetTaskState(void)
 {
 	SYS_TaskState_t _taskState= 0;
 
-	_taskState= PULSER_TaskState()|
-			NBIOT_TaskState()|
-			SENSOR_TaskState()|
-			ALARM_TaskState()|
-			LOGGER_TaskState()|
-			NFCTAG_TaskState()|
-			MSG_TaskState()|
-			DIAG_TaskState()|
-			FAILSAFE_TaskState()|
-			DBG_TaskState();
+	_taskState= PULSER_TaskState()
+			| NBIOT_TaskState()
+			//| SENSOR_TaskState()
+			//| ALARM_TaskState()
+			| LOGGER_TaskState()
+			| NFCTAG_TaskState()
+			| MSG_TaskState()
+			| DIAG_TaskState()
+			| FAILSAFE_TaskState()
+			//| DBG_TaskState()
+			;
 
 	return _taskState;
 }
@@ -793,33 +794,23 @@ void SYS_Task(void)
 		)
 	{
 		FAILSAFE_SWDG_Clear();/*clear software watchdog in every sleep*/
-		SYS_ExecuteRequest(config.system.rteSysRequest);
+		SYS_ExecuteRequest(config.system.rteSysRequest);/*execute system request when tasks are idle*/
 
 		uint32_t _timestamp= SYS_GetTick_ms(), _timestamp2, _timestamp3;
 		if(false== config.system.rteDisableSleep)
 		{
-			if(LIGHT_SLEEP_TaskState== _taskState)
+			bKeepSleep= true;
+			while(true== bKeepSleep)
 			{
-				SYSSLEEP_EnterLightSleep();
+				if(LIGHT_SLEEP_TaskState== _taskState)
+				{
+					SYSSLEEP_EnterLightSleep();
+				}
+				else
+				{
+					SYSSLEEP_EnterSleep();
+				}
 			}
-			else
-			{
-				SYSSLEEP_EnterSleep();
-			}
-
-//			if(true== bKeepSleep)
-//			{
-//				bKeepSleep= false;
-//				/*woken up by interrupt that doesn't not need to run task.*/
-//				if(LIGHT_SLEEP_TaskState== _taskState)
-//				{
-//					SYSSLEEP_EnterLightSleep();
-//				}
-//				else
-//				{
-//					SYSSLEEP_EnterSleep();
-//				}
-//			}
 		}
 		/*sync immediately after waking up seems to failed, thus we sync twice(sue me!)*/
 		SYSCLK_SyncTick();

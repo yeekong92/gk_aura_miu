@@ -188,6 +188,14 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						_sBC66Link->urc.QENG.ecl= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.txPwr= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.oprMode= atoi(strtok(NULL, ","));
+
+						DIAG_Code(EARFCN_NbiotDCode, _sBC66Link->urc.QENG.earfcn);
+						DIAG_Code(EARFCNOFFSET_PCI_NbiotDCode, (_sBC66Link->urc.QENG.earfcnOffset<< 16)| _sBC66Link->urc.QENG.pci);
+						DIAG_Code(CELL_ID_NbiotDCode, _sBC66Link->urc.QENG.cellID);
+						DIAG_Code(RSRP_RSRQ_NbiotDCode, (_sBC66Link->urc.QENG.rsrp<< 16)| _sBC66Link->urc.QENG.rsrq);
+						DIAG_Code(RSSI_SINR_NbiotDCode, (_sBC66Link->urc.QENG.rssi<< 16)| _sBC66Link->urc.QENG.sinr);
+						DIAG_Code(BAND_TAC_NbiotDCode, (_sBC66Link->urc.QENG.band<< 16)| _sBC66Link->urc.QENG.tac);
+						DIAG_Code(ECL_TXPOWER_OPRMODE_NbiotDCode, (_sBC66Link->urc.QENG.ecl<< 24)| (_sBC66Link->urc.QENG.txPwr<< 8)| _sBC66Link->urc.QENG.oprMode);
 						break;
 					case 1:
 						_sBC66Link->urc.QENG.neighborEarfcn= atoi(strtok(NULL, ","));
@@ -215,6 +223,10 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						_sBC66Link->urc.QENG.sleepDuration= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.rxTime= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.txTime= atoi(strtok(NULL, ","));
+
+						DIAG_Code(SLEEP_DURATION_NbiotDCode, _sBC66Link->urc.QENG.sleepDuration);
+						DIAG_Code(RX_TIME_NbiotDCode, _sBC66Link->urc.QENG.rxTime);
+						DIAG_Code(TX_TIME_NbiotDCode, _sBC66Link->urc.QENG.txTime);
 						break;
 					case 4:
 						_sBC66Link->urc.QENG.emmState= atoi(strtok(NULL, ","));
