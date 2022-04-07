@@ -211,7 +211,7 @@ float BATTSENSOR_GetAvgTemperature(void)
 void BATTSENSOR_Hibernate(bool _enable, BATTSENSOR_BattSensorGain_t _gain)
 {
 	MAX17260_Register_WriteSingle(HIB_CFG, (true== _enable)? 0x8F0C: 0x810C);
-	MAX17260_Register_WriteSingle(HIB_CFG, (LOW_BattSensorGain== _gain)? 0x02BC: 0x0400);
+	MAX17260_Register_WriteSingle(C_GAIN, (LOW_BattSensorGain== _gain)? 0x02BC: 0x0400);
 }
 
 void BATTSENSOR_Init(void)
