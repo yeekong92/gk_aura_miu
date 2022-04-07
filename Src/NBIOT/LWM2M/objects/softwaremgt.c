@@ -100,8 +100,6 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 
 		case UNINSTALL_SwMgtResource:
 			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
-			pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
-			pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
 			break;
 
 		case ACTIVATE_SwMgtResource:
@@ -120,15 +118,11 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 			SYS_TLVRequest(&_tlv);
 
 			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
-			pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
-			pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
 			pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	1;/*1: enabled*/
 			break;
 
 		case DEACTIVATE_SwMgtResource:
 			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
-			pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
-			pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
 			break;
 	}
 }
@@ -253,6 +247,10 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				if(SUCCESS== SWMGT_ProcessPackageURI(pLwObj))
 				{
 					tTimestamp= SYS_GetTimestamp_s()+ 5;
+				}
+				else if(0!= strlen(pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string))
+				{
+					pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= INVALID_URI_SwMgtUpdateResult;
 				}
 			}
 			else if(SYS_GetTimestamp_s()>= tTimestamp)
@@ -472,11 +470,11 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					break;
 				case DOWNLOADED_SwDownloadState:
 					pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= DOWNLOADED_SwMgtUpdateState;
+					pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
+					pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
 					break;
 				case FAILED_SwDownloadState:
 					pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
-					pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
-					pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
 					pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= pLwObj->rte.swMgt->swUpdate.status;
 					break;
 				default:
