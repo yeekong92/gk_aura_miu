@@ -29,7 +29,7 @@ int main(void)
 #endif
 {
 	///*for debug*/CFG_Store(&config);
-
+	//config.system.mcuFrequency= 16000000;
 	SYS_PreInit();
 	CFG_Load(&config);
 	config.pulser.mode= TRACSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
@@ -46,7 +46,7 @@ int main(void)
 
 	DBG_Init();
 	NFCTAG_Init();
-	//ALARM_Init(&(config.alarm));
+	ALARM_Init(&(config.alarm));
 	LOGGER_Init(&(config.log));
 	NBIOT_Init(&(config.nbiot));
 	//SLS32AIA_Init();/*not populated*/
@@ -59,7 +59,7 @@ int main(void)
 		NFCTAG_Task();
 		PULSER_Task();
 		SENSOR_Task();
-		//ALARM_Task();
+		ALARM_Task();
 		LOGGER_Task();
 		NBIOT_Task();
 		MSG_Task();

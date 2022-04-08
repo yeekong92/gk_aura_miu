@@ -388,7 +388,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->system.rteDisableSleep= false;
 
 
-	//_cfg->nbiot.gkcoap.enabled= true;
+	_cfg->nbiot.gkcoap.enabled= true;
 	//_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFF0000000000;/*0xYYMMDDhhmmss0000*/
 	//_cfg->nbiot.gkcoap.reportInterval_s= MINUTE_TO_SECONDS(1);//HOUR_TO_MILISECONDS(1);
 	_cfg->nbiot.gkcoap.packetType= 0x32;

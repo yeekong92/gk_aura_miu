@@ -275,7 +275,7 @@ void SYS_PreInit(void)
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
-	//SYSPWR_InitGPIO();/*set pins to analog, do we need this?*/
+	SYSPWR_InitGPIO();/*set pins to analog, do we need this?*/
 	SYSPWR_InitPower();
 
 	/* Configure the system clock */

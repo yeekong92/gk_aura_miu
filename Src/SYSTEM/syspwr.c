@@ -53,7 +53,7 @@ void SYSPWR_InitPower(void)
 	{
 		/*power enable latched if only powered by magnet/reboot(not nfc powered)*/
 		DIGISENSOR_PBMag_Init();
-		IOCTRL_MainPower_Enable(DIGISENSOR_PBMag_IsActive());
+		//IOCTRL_MainPower_Enable(DIGISENSOR_PBMag_IsActive());
 		DIGISENSOR_PBMag_WaitActive();
 	}
 }

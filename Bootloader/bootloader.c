@@ -163,6 +163,50 @@ ErrorStatus BTLD_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _
 	return _status;
 }
 
+void BTLD_InitGPIO(void)
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
+	GPIO_InitStruct.Mode= LL_GPIO_MODE_ANALOG;
+	GPIO_InitStruct.Pull= LL_GPIO_PULL_NO;
+
+	/*except debug swdio(a13) and swclk(a14)*/
+	GPIO_InitStruct.Pin= (	LL_GPIO_PIN_0| LL_GPIO_PIN_1| LL_GPIO_PIN_2| LL_GPIO_PIN_3| LL_GPIO_PIN_4|
+							LL_GPIO_PIN_5| LL_GPIO_PIN_6| LL_GPIO_PIN_7| LL_GPIO_PIN_8| LL_GPIO_PIN_9|
+							LL_GPIO_PIN_10|	LL_GPIO_PIN_11| LL_GPIO_PIN_12| LL_GPIO_PIN_15);
+	//GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
+	LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+	GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
+	LL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+	/*except debug LSE pins. Port C only have 3 pins*/
+	GPIO_InitStruct.Pin= LL_GPIO_PIN_13;
+	//GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOC);
+	LL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+	GPIO_InitStruct.Pin= LL_GPIO_PIN_ALL;
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOH);
+	LL_GPIO_Init(GPIOH, &GPIO_InitStruct);
+}
+
+void BTLD_MainPower_Latch(void)/*this pin conflict wil 3LC*/
+{
+	LL_GPIO_InitTypeDef GPIO_InitStruct;
+
+	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOB);
+	LL_GPIO_SetOutputPin(PWR_EN_GPIO_Port, PWR_EN_Pin);
+	GPIO_InitStruct.Pin = PWR_EN_Pin;
+	GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+	GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+	GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LL_GPIO_Init(PWR_EN_GPIO_Port, &GPIO_InitStruct);
+	LL_GPIO_SetOutputPin(PWR_EN_GPIO_Port, PWR_EN_Pin);
+}
+
 void BTLD_Task(void)
 {
 	BTLD_JumpToMain(CFG_PARTITION_1_ADDR);/*TODO: behaviour if cannot jump, NFC update?*/
@@ -176,7 +220,8 @@ int BTLD_Main(void)
 {
 	Flash_t _flash;
 
-	//IOCTRL_MainPower_Init(true);
+	BTLD_InitGPIO();
+	BTLD_MainPower_Latch();
 	if(SUCCESS== BTLD_ReadSingleStruct((uint8_t *)&(_flash), sizeof(Flash_t), CFG_PARTITION_CONFIG_ADDR))
 	{
 		BTLD_JumpToProgram(_flash.partitionStartAddress, _flash.partitionLength, _flash.partitionChecksum);

@@ -52,6 +52,7 @@ typedef enum
 	/*[Description("NBIT:Sleep Duration")]*/SLEEP_DURATION_NbiotDCode,
 	/*[Description("NBIT:Rx Time(s)")]*/RX_TIME_NbiotDCode,
 	/*[Description("NBIT:Tx Time(s)")]*/TX_TIME_NbiotDCode,
+	/*[Description("NBIT:[ts32]Modem Power Down. Restart Time")]*/MODEM_POWER_DOWN_NbiotDCode,
 	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
 	/*[Description("GKCOAP:[ts32]Report Start Time")]*/REPORT_START_TIME_GKCoapDCode,
 	/*[Description("GKCOAP:[ts32]Report Next Time")]*/REPORT_NEXT_TIME_GKCoapDCode,
@@ -126,7 +127,6 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 }DIAG_t;
 
 void DIAG_Code(uint16_t _dcode, uint32_t _value);
-void DIAG_Code_f(uint16_t _dcode, float _value);
 uint16_t DIAG_Code_Pop(uint8_t *_buffer, uint16_t _count);
 uint16_t DIAG_Code_UnPop(uint16_t _backcount);
 void DIAG_Reset(void);

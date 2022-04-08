@@ -164,6 +164,7 @@ void SENSORS_SetStatusCode(uint8_t _value)
 void SENSOR_HibernateBattSensor(bool _true)
 {
 	BATTSENSOR_Hibernate(_true, (true== _true)? LOW_BattSensorGain: HIGH_BattSensorGain);
+	//BATTSENSOR_Hibernate(_true, LOW_BattSensorGain);
 }
 
 void SENSOR_TLVRequest(TLV_t *_tlv)

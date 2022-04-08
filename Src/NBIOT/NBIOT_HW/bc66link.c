@@ -280,7 +280,7 @@ bool BC66LINK_SIMIsPresent(void)
 
 bool BC66LINK_NetworkIsAvailable(void)
 {
-	return ((99!= sBC66Link.status.rssi)&& (0!= sBC66Link.status.rssi))? true: false;
+	return ((99!= sBC66Link.status.rssi)/*&& (0!= sBC66Link.status.rssi)*/)? true: false;
 }
 
 bool BC66LINK_NetworkIsRegistered(void)
@@ -537,6 +537,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_PRODUCTION_BREAKPOINT:
+			//sBC66Link.state= BC66LINK_STATE_DISABLE;break;
 			BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 0);/*force power down*/
 			sBC66Link.state= BC66LINK_STATE_PRODUCTION_BREAKPOINT_2;
 			break;
@@ -805,6 +806,11 @@ void BC66LINK_Task(void)
 			BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
 			break;
 
+		case BC66LINK_STATE_RAI_UDP_OPEN:
+			BC66PHY_TxRxJob("AT+QIOPEN=1,0,\"UDP\",\"223.25.247.73\",2100\r\n", 1, rx_OK, 1, 1);
+			sBC66Link.state= BC66LINK_STATE_SET_TIME_ZONE;
+			break;
+
 		case BC66LINK_STATE_SET_TIME_ZONE:
 			BC66PHY_TxRxJob("AT+CTZU=3\r\n", 1, rx_OK, 1, 1);/*update Local time to RTC*/
 			sBC66Link.state= BC66LINK_STATE_GET_TIME;
@@ -888,6 +894,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case BC66LINK_STATE_DISABLE:
+			DIAG_Code(MODEM_POWER_DOWN_NbiotDCode, SYS_GetTimestamp_s()+ config.nbiot.restartDelay_s);
 			BC66LINK_SetTimeout(config.nbiot.restartDelay_s* 1000);
 			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 1, 2);
 			sBC66Link.state= BC66LINK_STATE_DISABLE_2;
@@ -1941,6 +1948,9 @@ void BC66LINK_LWM2M_Register(void *_param)
 		case 5:
 		case 6:
 		case 7:
+			BC66PHY_TxRxJob("AT+QISENDEX=0,\"00\",1\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 8;
+			break;
 
 		case 8:
 			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 2);
@@ -2537,26 +2547,32 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			break;
 
 		case 5:
+			break;
 		case 6:
+			BC66PHY_TxRxJob("AT+QISENDEX=0,\"00\",1\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 8;
+			break;
 		case 7:
-
+			BC66PHY_TxRxJob(NULL, 5, rx_OK, 1, 0);/*emulate delay after reset*/
+			_trx->state= 8;
+			break;
 		case 8:
 			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 2);
 			_trx->state= 9;
 			break;
 
 		case 9:
-			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
 			_trx->state= 10;
 			break;
 
 		case 10:
-			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
 			_trx->state= 11;
 			break;
 
 		case 11:
-			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
 			_trx->state= 12;
 			break;
 
