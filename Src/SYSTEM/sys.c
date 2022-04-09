@@ -142,88 +142,6 @@ void SYS_EnablePortClock(GPIO_TypeDef *_gpioPort)
 	}
 }
 
-const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
-{
-	 switch(_taskId)
-	 {
-		 case NO_TASK_TaskId:
-			 return "NoTask";
-			 break;
-		case M95M01_TaskId:
-			 return "M95M01";
-			 break;
-		case BC66_PHY_TaskId:
-			 return "BC66_Phy";
-			 break;
-		case BC66_LINK_TaskId:
-			 return "BC66_Link";
-			 break;
-		case PULSER_TaskId:
-			 return "Pulse_Cntr";
-			 break;
-		case EXTI_TaskId:
-			 return "Exti";
-			 break;
-		case METER_Log_TaskId:
-			 return "Meter_Log";
-			 break;
-		case NBIOT_TaskId:
-			 return "Nbiot";
-			 break;
-		case NBIOT_GKCOAP_TaskId:
-			 return "Nbiot_GKCOAP";
-			 break;
-		case NBIOT_GKCOAP_REPORT_TaskId:
-			 return "Nbiot_GKCOAP_REPORT";
-			 break;
-		case NBIOT_LWOBJ_TaskId:
-			 return "Nbiot_LwM2M";
-			 break;
-		case NFC_TaskId:
-			 return "Nfc";
-			 break;
-		case RTC_TaskId:
-			 return "Rtc";
-			 break;
-		case MSG_TaskId:
-			 return "Msg";
-			 break;
-		case WMBUS_TaskId:
-			 return "Wmbus";
-			 break;
-		case DBG_TaskId:
-			 return "Dbg";
-			 break;
-		case SENSOR_TaskId:
-			 return "Sensor";
-			 break;
-		case FLOWSENSOR_TaskId:
-			 return "FlowSensor";
-			break;
-		case MCUADC_TaskId:
-			 return "McuAdc";
-			 break;
-		case DIAG_TaskId:
-			return "Diag";
-			break;
-		case ALARM_TaskId:
-			return "Alarm";
-			break;
-		case FAILSAFE_TaskId:
-			return "Failsafe";
-			break;
-		case LOGGER_TaskId:
-			return "Logger";
-			break;
-		case MAX_TaskId:
-			 return "MAX";
-			 break;
-		default:
-			 return "";
-			 break;
-	 }
-}
-
 void SYS_SystemReset(void)
 {
 #if PARTITION== 2
@@ -275,16 +193,10 @@ void SYS_PreInit(void)
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
-	SYSPWR_InitGPIO();/*set pins to analog, do we need this?*/
 	SYSPWR_InitPower();
 
 	/* Configure the system clock */
 	SYSCLK_InitSystemClock(config.system.mcuFrequency);
-
-	/* Configure the PVD, BOR and Watchdog */
-	//SYS_PVD_Init(config.system.PVDEnabled, config.system.PVDLevel);
-	//SYS_BOR_Init(config.system.BORLevel);
-	//SYS_Watchdog_Init();
 
 	/* Configure 1ms systick */
 	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
@@ -829,4 +741,86 @@ void SYS_Task(void)
 		}
 		_extraCycle= SYS_CFG_EXTRA_AWAKE_CYCLE;
 	}
+}
+
+const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
+{
+	 switch(_taskId)
+	 {
+		 case NO_TASK_TaskId:
+			 return "NoTask";
+			 break;
+		case M95M01_TaskId:
+			 return "M95M01";
+			 break;
+		case BC66_PHY_TaskId:
+			 return "BC66_Phy";
+			 break;
+		case BC66_LINK_TaskId:
+			 return "BC66_Link";
+			 break;
+		case PULSER_TaskId:
+			 return "Pulse_Cntr";
+			 break;
+		case EXTI_TaskId:
+			 return "Exti";
+			 break;
+		case METER_Log_TaskId:
+			 return "Meter_Log";
+			 break;
+		case NBIOT_TaskId:
+			 return "Nbiot";
+			 break;
+		case NBIOT_GKCOAP_TaskId:
+			 return "Nbiot_GKCOAP";
+			 break;
+		case NBIOT_GKCOAP_REPORT_TaskId:
+			 return "Nbiot_GKCOAP_REPORT";
+			 break;
+		case NBIOT_LWOBJ_TaskId:
+			 return "Nbiot_LwM2M";
+			 break;
+		case NFC_TaskId:
+			 return "Nfc";
+			 break;
+		case RTC_TaskId:
+			 return "Rtc";
+			 break;
+		case MSG_TaskId:
+			 return "Msg";
+			 break;
+		case WMBUS_TaskId:
+			 return "Wmbus";
+			 break;
+		case DBG_TaskId:
+			 return "Dbg";
+			 break;
+		case SENSOR_TaskId:
+			 return "Sensor";
+			 break;
+		case FLOWSENSOR_TaskId:
+			 return "FlowSensor";
+			break;
+		case MCUADC_TaskId:
+			 return "McuAdc";
+			 break;
+		case DIAG_TaskId:
+			return "Diag";
+			break;
+		case ALARM_TaskId:
+			return "Alarm";
+			break;
+		case FAILSAFE_TaskId:
+			return "Failsafe";
+			break;
+		case LOGGER_TaskId:
+			return "Logger";
+			break;
+		case MAX_TaskId:
+			 return "MAX";
+			 break;
+		default:
+			 return "";
+			 break;
+	 }
 }

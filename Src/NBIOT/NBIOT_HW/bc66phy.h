@@ -59,33 +59,33 @@
 
 typedef enum
 {
-  BC66PHY_ERROR = 0,
-  BC66PHY_SUCCESS = 1,
-  BC66PHY_BUSY = 2
+  ERROR_Bc66PhyStatus = 0,
+  SUCCESS_Bc66PhyStatus = 1,
+  BUSY_Bc66PhyStatus = 2
 } BC66PHY_Status;
 
 typedef enum
 {
-  BC66PHY_POWER_DISABLED = 0,
-  BC66PHY_POWER_SLEEP = 1,
-  BC66PHY_POWER_ACTIVE = 2
+  DISABLED_Bc66PhyPower = 0,
+  SLEEP_Bc66PhyPower = 1,
+  ACTIVE_Bc66PhyPower = 2
 } BC66PHY_Power;
 
 typedef enum
 {
-	BC66PHY_STATE_IDLE= 0,
-	BC66PHY_STATE_PREPARING,
-	BC66PHY_STATE_TRANSMITTING,
-	BC66PHY_STATE_RECEIVING
+	IDLE_Bc66PhyJobState= 0,
+	PREPARING_Bc66PhyJobState,
+	TRANSMITTING_Bc66PhyJobState,
+	RECEIVING_Bc66PhyJobState
 } BC66PHY_Job_States;
 
 typedef enum
 {
-	BC66PHY_STATUS_SUCCESS = 0,
-	BC66PHY_STATUS_BUSY,
-	BC66PHY_STATUS_TX_TIMEOUT,
-	BC66PHY_STATUS_RESPONSE_TIMEOUT,
-	BC66PHY_STATUS_RESPONSE_ERROR
+	SUCCESS_Bc66PhyJobstatus = 0,
+	BUSY_Bc66PhyJobstatus,
+	TX_TIMEOUT_Bc66PhyJobstatus,
+	RESPONSE_TIMEOUT_Bc66PhyJobstatus,
+	RESPONSE_ERROR_Bc66PhyJobstatus
 }BC66PHY_Job_Status;
 
 typedef struct
@@ -129,6 +129,7 @@ char* BC66PHY_URCMsg_Peek(void);
 void BC66PHY_Job(void);
 void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry);
 void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer);
+void BC66PHY_PauseJob_s(uint16_t _period);
 void BC66PHY_ResetJob(void);
 bool BC66PHY_IsIdle(void);
 BC66PHY_Job_Status BC66PHY_GetJobStatus(void);

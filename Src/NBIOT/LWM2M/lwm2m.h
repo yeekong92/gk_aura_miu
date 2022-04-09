@@ -41,7 +41,7 @@ typedef struct
 	uint16_t serverPort;
 	char endpointName[150];/*max 150 bytes*/
 	uint32_t lifetime_s;
-	BC66LINK_LWM2M_Security_Mode_t securityMode;
+	BC66LINK_Lwm2m_Security_Mode_t securityMode;
 	char pskId[150];/*max 150 bytes*/
 	char psk[256];/*max 256 bytes, must be even and hex string*/
 	uint32_t registerBackoff_s;

@@ -17,7 +17,7 @@
 
 static LWM2M_t *pConfig;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
-		.type= BC66LINK_TRANSACTION_TYPE_LWM2M,
+		.type= LWM2M_Bc66LinkTransactionType,
 		.timeout_ms= 40000,
 		.TransactionCompletedCb= NULL,
 };
@@ -44,7 +44,7 @@ static bool LWM2M_IsTimeout(void)
 
 void LWM2M_Recovery(void *_param)
 {
-	BC66LINK_LWM2M_Recovery_t *_recovery= (BC66LINK_LWM2M_Recovery_t *)_param;
+	BC66LINK_Lwm2m_Recovery_t *_recovery= (BC66LINK_Lwm2m_Recovery_t *)_param;
 
 	DBG_Print("LWM2M Recovery.\r\n");
 
@@ -355,8 +355,8 @@ void LWM2M_WriteRequest(void *_param)
 		return;
 	}
 
-	BC66LINK_LWM2M_Request_t *_request= (BC66LINK_LWM2M_Request_t *)_param;
-	eRequest.lwm2mType= BC66LINK_LWM2M_WRITE_RESPONSE;
+	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
+	eRequest.lwm2mType= WRITE_RESPONSE_Bc66LinkLwm2m;
 	eRequest.messageId= _request->messageId;
 	eRequest.objectId= _request->objectId;
 	eRequest.instanceId= _request->instanceId;
@@ -376,8 +376,8 @@ void LWM2M_ReadRequest(void *_param)
 		return;
 	}
 
-	BC66LINK_LWM2M_Request_t *_request= (BC66LINK_LWM2M_Request_t *)_param;
-	eRequest.lwm2mType= BC66LINK_LWM2M_READ_RESPONSE;
+	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
+	eRequest.lwm2mType= READ_RESPONSE_Bc66LinkLwm2m;
 	eRequest.messageId= _request->messageId;
 	eRequest.objectId= _request->objectId;
 	eRequest.instanceId= _request->instanceId;
@@ -393,8 +393,8 @@ void LWM2M_ObserveRequest(void *_param)
 		return;
 	}
 
-	BC66LINK_LWM2M_Request_t *_request= (BC66LINK_LWM2M_Request_t *)_param;
-	eRequest.lwm2mType= BC66LINK_LWM2M_OBSERVE_RESPONSE;
+	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
+	eRequest.lwm2mType= OBSERVE_RESPONSE_Bc66LinkLwm2m;
 	eRequest.messageId= _request->messageId;
 	eRequest.objectId= _request->objectId;
 	eRequest.instanceId= _request->instanceId;
@@ -411,8 +411,8 @@ void LWM2M_ExecuteRequest(void *_param)
 		return;
 	}
 
-	BC66LINK_LWM2M_Request_t *_request= (BC66LINK_LWM2M_Request_t *)_param;
-	eRequest.lwm2mType= BC66LINK_LWM2M_EXECUTE_RESPONSE;
+	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
+	eRequest.lwm2mType= EXECUTE_RESPONSE_Bc66LinkLwm2m;
 	eRequest.messageId= _request->messageId;
 	eRequest.objectId= _request->objectId;
 	eRequest.instanceId= _request->instanceId;
@@ -424,7 +424,7 @@ void LWM2M_ExecuteRequest(void *_param)
 void LWM2M_ProcessWriteRequest(void)
 {
 	eBc66Trx.lwm2m.WriteResponse.messageId= eRequest.messageId;
-	eBc66Trx.lwm2m.WriteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND;
+	eBc66Trx.lwm2m.WriteResponse.result= NOTFOUND_Bc66LinkLwm2mRequestResult;
 
 	for(int i= 0; i< MAX_ObjName; i++)
 	{
@@ -440,13 +440,13 @@ void LWM2M_ProcessWriteRequest(void)
 							|| ((eRequest.valueType!= pConfig->lwObj[i].resource[j].attr.type)&& (eRequest.valueType!= OPAQUE_ResourceType))
 					)
 					{
-						eBc66Trx.lwm2m.WriteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+						eBc66Trx.lwm2m.WriteResponse.result= BADREQUEST_Bc66LinkLwm2mRequestResult;
 						break;
 					}
 					else
 					{
 						LWM2M_WriteValues(&pConfig->lwObj[i], j, eRequest.valueType, (char *) eRequest.value, eRequest.len);
-						eBc66Trx.lwm2m.ExecuteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CHANGED;
+						eBc66Trx.lwm2m.ExecuteResponse.result= CHANGED_Bc66LinkLwm2mRequestResult;
 						break;
 					}
 				}
@@ -469,11 +469,11 @@ void LWM2M_ProcessReadRequest(void)
 {
 process_read_request_restart:
 	eBc66Trx.lwm2m.ReadResponse.messageId= eRequest.messageId;
-	eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND;
+	eBc66Trx.lwm2m.ReadResponse.result= NOTFOUND_Bc66LinkLwm2mRequestResult;
 	eBc66Trx.lwm2m.ReadResponse.objectId= eRequest.objectId;
 	eBc66Trx.lwm2m.ReadResponse.instanceId= eRequest.instanceId;
 	eBc66Trx.lwm2m.ReadResponse.resourceId= eRequest.resourceIds[eRequest.resourceIndex];
-	eBc66Trx.lwm2m.ReadResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_STRING;/*default for not found result*/
+	eBc66Trx.lwm2m.ReadResponse.valueType= STRING_Bc66LinkLwm2mValueType;/*default for not found result*/
 	sprintf((char *)pucValueBuffer, "0");/*default for not found result*/
 	eBc66Trx.lwm2m.ReadResponse.len= 1;/*default for not found result*/
 	eBc66Trx.lwm2m.ReadResponse.value= (char *)pucValueBuffer;
@@ -502,13 +502,13 @@ process_read_request_restart:
 						if((OBJLINK_ResourceType== pConfig->lwObj[i].resource[j].attr.type)
 								|| (NONE_ResourceType== pConfig->lwObj[i].resource[j].attr.type))
 						{
-							eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+							eBc66Trx.lwm2m.ReadResponse.result= BADREQUEST_Bc66LinkLwm2mRequestResult;
 							eBc66Trx.lwm2m.ReadResponse.len= 0;
 						}
 						else
 						{
-							eBc66Trx.lwm2m.ReadResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CONTENT;
-							eBc66Trx.lwm2m.ReadResponse.valueType= (BC66LINK_LWM2M_Value_Type_t)pConfig->lwObj[i].resource[j].attr.type;
+							eBc66Trx.lwm2m.ReadResponse.result= CONTENT_Bc66LinkLwm2mRequestResult;
+							eBc66Trx.lwm2m.ReadResponse.valueType= (BC66LINK_Lwm2m_Value_Type_t)pConfig->lwObj[i].resource[j].attr.type;
 							LWM2M_FillValues(&pConfig->lwObj[i], j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.ReadResponse.len));
 						}
 
@@ -532,11 +532,11 @@ void LWM2M_ProcessObserveRequest(void)
 {
 process_observe_request_restart:
 	eBc66Trx.lwm2m.ObserveResponse.messageId= eRequest.messageId;
-	eBc66Trx.lwm2m.ObserveResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND;
+	eBc66Trx.lwm2m.ObserveResponse.result= NOTFOUND_Bc66LinkLwm2mRequestResult;
 	eBc66Trx.lwm2m.ObserveResponse.objectId= eRequest.objectId;
 	eBc66Trx.lwm2m.ObserveResponse.instanceId= eRequest.instanceId;
 	eBc66Trx.lwm2m.ObserveResponse.resourceId= eRequest.resourceIds[eRequest.resourceIndex];
-	eBc66Trx.lwm2m.ObserveResponse.valueType= BC66LINK_LWM2M_VALUE_TYPE_STRING;/*default for not found result*/
+	eBc66Trx.lwm2m.ObserveResponse.valueType= STRING_Bc66LinkLwm2mValueType;/*default for not found result*/
 	sprintf((char *)pucValueBuffer, "0");/*default for not found result*/
 	eBc66Trx.lwm2m.ObserveResponse.len= 1;/*default for not found result*/
 	eBc66Trx.lwm2m.ObserveResponse.value= (char *)pucValueBuffer;
@@ -565,13 +565,13 @@ process_observe_request_restart:
 						if((OBJLINK_ResourceType== pConfig->lwObj[i].resource[j].attr.type)
 								|| (NONE_ResourceType== pConfig->lwObj[i].resource[j].attr.type))
 						{
-							eBc66Trx.lwm2m.ObserveResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST;
+							eBc66Trx.lwm2m.ObserveResponse.result= BADREQUEST_Bc66LinkLwm2mRequestResult;
 							eBc66Trx.lwm2m.ObserveResponse.len= 0;
 						}
 						else
 						{
-							eBc66Trx.lwm2m.ObserveResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CONTENT;
-							eBc66Trx.lwm2m.ObserveResponse.valueType= (BC66LINK_LWM2M_Value_Type_t)pConfig->lwObj[i].resource[j].attr.type;
+							eBc66Trx.lwm2m.ObserveResponse.result= CONTENT_Bc66LinkLwm2mRequestResult;
+							eBc66Trx.lwm2m.ObserveResponse.valueType= (BC66LINK_Lwm2m_Value_Type_t)pConfig->lwObj[i].resource[j].attr.type;
 							pConfig->lwObj[i].resource[j].observe= (0== eRequest.flag)? true: false;
 							LWM2M_FillValues(&pConfig->lwObj[i], j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.ObserveResponse.len));
 						}
@@ -595,7 +595,7 @@ process_observe_request_restart:
 void LWM2M_ProcessExecuteRequest(void)
 {
 	eBc66Trx.lwm2m.ExecuteResponse.messageId= eRequest.messageId;
-	eBc66Trx.lwm2m.ExecuteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND;
+	eBc66Trx.lwm2m.ExecuteResponse.result= NOTFOUND_Bc66LinkLwm2mRequestResult;
 
 	for(int i= 0; i< MAX_ObjName; i++)
 	{
@@ -606,7 +606,7 @@ void LWM2M_ProcessExecuteRequest(void)
 				if(eRequest.resourceIds[eRequest.resourceIndex]== pConfig->lwObj[i].resource[j].attr.id)
 				{
 					pConfig->lwObj[i].resource[j].value.execute(&(pConfig->lwObj[i]), pConfig->lwObj[i].resource[j].attr.id);/*execute*/
-					eBc66Trx.lwm2m.ExecuteResponse.result= BC66LINK_LWM2M_REQUEST_RESULT_CHANGED;
+					eBc66Trx.lwm2m.ExecuteResponse.result= CHANGED_Bc66LinkLwm2mRequestResult;
 					break;
 				}
 			}
@@ -641,11 +641,11 @@ void LWM2M_ProcessNotify(void)
 
 				pConfig->lwObj[_i].resource[_j].notify= false;
 
-				eBc66Trx.lwm2mType= BC66LINK_LWM2M_NOTIFY;
+				eBc66Trx.lwm2mType= NOTIFY_Bc66LinkLwm2m;
 				eBc66Trx.lwm2m.Notify.objectId= pConfig->lwObj[_i].id;
 				eBc66Trx.lwm2m.Notify.instanceId= pConfig->lwObj[_i].instance;
 				eBc66Trx.lwm2m.Notify.resourceId= pConfig->lwObj[_i].resource[_j].attr.id;
-				eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_LWM2M_Value_Type_t)pConfig->lwObj[_i].resource[_j].attr.type;
+				eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_Lwm2m_Value_Type_t)pConfig->lwObj[_i].resource[_j].attr.type;
 				eBc66Trx.lwm2m.Notify.value= (char *)pucValueBuffer;
 				eBc66Trx.lwm2m.Notify.index= 0;/*TODO: utilise this rather than sending separate packets*/
 				eBc66Trx.lwm2m.Notify.ack= pConfig->notifyACK;
@@ -767,18 +767,18 @@ void LWM2M_Task(void)
 	{
 		eBc66Trx.transactionCompleted= false;
 
-		if((BC66LINK_LWM2M_CONFIGURE== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+		if((CONFIGURE_Bc66LinkLwm2m== eBc66Trx.lwm2mType)&& (SUCCESS_TransactionStatus== eBc66Trx.status))
 		{
 			bIsConfigured= true;
 		}
-		else if((BC66LINK_LWM2M_ADD_OBJECT== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+		else if((ADD_OBJECT_Bc66LinkLwm2m== eBc66Trx.lwm2mType)&& (SUCCESS_TransactionStatus== eBc66Trx.status))
 		{
 			if(_isIpso) _ipsoObjAddedCount++;
 			else _lwObjAddedCount++;
 		}
-		else if(BC66LINK_LWM2M_REGISTER== eBc66Trx.lwm2mType)
+		else if(REGISTER_Bc66LinkLwm2m== eBc66Trx.lwm2mType)
 		{
-			if(BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)
+			if(SUCCESS_TransactionStatus== eBc66Trx.status)
 			{
 				bIsRegistered= true;
 				if(true== bRegisterIsRequested)
@@ -792,13 +792,13 @@ void LWM2M_Task(void)
 				bRegisterIsRequested= false;
 			}
 		}
-		else if((BC66LINK_LWM2M_DEREGISTER== eBc66Trx.lwm2mType)&& (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status))
+		else if((DEREGISTER_Bc66LinkLwm2m== eBc66Trx.lwm2mType)&& (SUCCESS_TransactionStatus== eBc66Trx.status))
 		{
 			bIsRegistered= false;
 		}
-		else if(BC66LINK_LWM2M_NOTIFY== eBc66Trx.lwm2mType)
+		else if(NOTIFY_Bc66LinkLwm2m== eBc66Trx.lwm2mType)
 		{
-			LWM2M_NotifyCallbacks((BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? true: false, eBc66Trx.lwm2m.Notify.ackStatus,
+			LWM2M_NotifyCallbacks((SUCCESS_TransactionStatus== eBc66Trx.status)? true: false, eBc66Trx.lwm2m.Notify.ackStatus,
 					&(pConfig->lwObj[eBc66Trx.lwm2m.Notify.objectIndex]),
 					eBc66Trx.lwm2m.Notify.resourceIndex);
 		}
@@ -824,7 +824,7 @@ void LWM2M_Task(void)
 	if(MAX_ObjName> _lwObjAddedCount)
 	{
 		_isIpso= false;
-		eBc66Trx.lwm2mType= BC66LINK_LWM2M_ADD_OBJECT;
+		eBc66Trx.lwm2mType= ADD_OBJECT_Bc66LinkLwm2m;
 		eBc66Trx.lwm2m.AddObject.objectId= pConfig->lwObj[_lwObjAddedCount].id;
 		eBc66Trx.lwm2m.AddObject.instanceId= pConfig->lwObj[_lwObjAddedCount].instance;
 		eBc66Trx.lwm2m.AddObject.noOfResource= pConfig->lwObj[_lwObjAddedCount].resourceCount;
@@ -837,7 +837,7 @@ void LWM2M_Task(void)
 	}
 	else if(false== bIsConfigured)
 	{
-		eBc66Trx.lwm2mType= BC66LINK_LWM2M_CONFIGURE;
+		eBc66Trx.lwm2mType= CONFIGURE_Bc66LinkLwm2m;
 		eBc66Trx.lwm2m.Configure.enableBootstrap= pConfig->enableBootstrap;
 		eBc66Trx.lwm2m.Configure.serverIP= pConfig->serverIP;
 		eBc66Trx.lwm2m.Configure.serverPort= pConfig->serverPort;
@@ -854,13 +854,13 @@ void LWM2M_Task(void)
 		if((false== bIsRegistered)|| (false== BC66LINK_LWM2MIsRegistered()))/*haven't register*/
 		{
 			LWM2M_ClearObserve();/*observe/notify are not supposed to run on new registration*/
-			eBc66Trx.lwm2mType= BC66LINK_LWM2M_REGISTER;
+			eBc66Trx.lwm2mType= REGISTER_Bc66LinkLwm2m;
 
 			BC66LINK_Enqueue(&eBc66Trx);
 		}
 		else/*have registered, user request re-register*/
 		{
-			eBc66Trx.lwm2mType= BC66LINK_LWM2M_DEREGISTER;
+			eBc66Trx.lwm2mType= DEREGISTER_Bc66LinkLwm2m;
 
 			BC66LINK_Enqueue(&eBc66Trx);
 		}
@@ -869,16 +869,16 @@ void LWM2M_Task(void)
 	{
 		switch(eRequest.lwm2mType)
 		{
-			case BC66LINK_LWM2M_WRITE_RESPONSE:
+			case WRITE_RESPONSE_Bc66LinkLwm2m:
 				LWM2M_ProcessWriteRequest();
 				break;
-			case BC66LINK_LWM2M_READ_RESPONSE:
+			case READ_RESPONSE_Bc66LinkLwm2m:
 				LWM2M_ProcessReadRequest();
 				break;
-			case BC66LINK_LWM2M_EXECUTE_RESPONSE:
+			case EXECUTE_RESPONSE_Bc66LinkLwm2m:
 				LWM2M_ProcessExecuteRequest();
 				break;
-			case BC66LINK_LWM2M_OBSERVE_RESPONSE:
+			case OBSERVE_RESPONSE_Bc66LinkLwm2m:
 				LWM2M_ProcessObserveRequest();
 				break;
 			default:

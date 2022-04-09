@@ -263,8 +263,8 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	if(0!= (NRST_PIN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: NRST PIN\r\n");}
 	if(0!= (BOR_Reset& pConfig->rteResetFlags))
 	{
-		_latchPower= IOCTRL_MainPower_IsEnabled();/*if already turned on by magnet*/
-		DBG_Print("Reset Type: BOR\r\n");
+		//_latchPower= IOCTRL_MainPower_IsEnabled();/*if already turned on by magnet*/
+		//DBG_Print("Reset Type: BOR\r\n");
 	}
 	if(0!= (IWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: IWDG\r\n");}
 	if(0!= (WWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: WWDG\r\n");}
@@ -388,8 +388,8 @@ void FAILSAFE_PeriodicCheck(void)
 	DIAG_Code_f(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
 
 	if((ucCurrBc66State== ucPrevBc66State)
-			&&(ucCurrBc66State!= BC66LINK_STATE_WAIT_FOR_REQUEST)
-			&&(ucCurrBc66State!= BC66LINK_STATE_CHECK_ENABLE))/*can further check this state with restart timer*/
+			&&(ucCurrBc66State!= WAIT_FOR_REQUEST_Bc66LinkState)
+			&&(ucCurrBc66State!= CHECK_ENABLE_Bc66LinkState))/*can further check this state with restart timer*/
 	{
 		/*state unchanged*/
 		DIAG_Code(BC66_STATE_UNCHANGED_FailsafeDCode, ucCurrBc66State);

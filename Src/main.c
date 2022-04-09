@@ -29,7 +29,6 @@ int main(void)
 #endif
 {
 	///*for debug*/CFG_Store(&config);
-	//config.system.mcuFrequency= 16000000;
 	SYS_PreInit();
 	CFG_Load(&config);
 	config.pulser.mode= TRACSENS_Mode;//LCSENS_Mode; TRACSENS_Mode

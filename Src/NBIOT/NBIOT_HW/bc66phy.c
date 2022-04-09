@@ -32,8 +32,8 @@ __IO static uint8_t 	ubURCArrayHead= 0;
 __IO static uint8_t 	ubURCArrayTail= 0;
 
 static BC66PHY_Job_t eBC66Job = {
-		.status= BC66PHY_STATUS_SUCCESS,
-		.state= BC66PHY_STATE_IDLE,
+		.status= SUCCESS_Bc66PhyJobstatus,
+		.state= IDLE_Bc66PhyJobState,
 		.txString= NULL,
 		.expectedRxCnt= 0,
 		.expectedRx= NULL,
@@ -75,12 +75,12 @@ void BC66PHY_PowerState(BC66PHY_Power _state)
 	/*when transmitting we want to enable switching regulator(3.3V output) but this consume 30uA. thus need to bypass(back to 3.6V battery volt) after use.*/
 	switch(_state)
 	{
-		case BC66PHY_POWER_DISABLED:
-		case BC66PHY_POWER_SLEEP:
+		case DISABLED_Bc66PhyPower:
+		case SLEEP_Bc66PhyPower:
 			SYS_EnableModemPower(false);
 			break;
 
-		case BC66PHY_POWER_ACTIVE:
+		case ACTIVE_Bc66PhyPower:
 			SYS_EnableModemPower(true);
 			break;
 
@@ -134,7 +134,7 @@ bool BC66PHY_SIMDetected(void)
 void BC66PHY_PowerUp(void)
 {
 	BC66PHY_SetRxTxPinOD(false, false);
-	BC66PHY_PowerState(BC66PHY_POWER_SLEEP);
+	BC66PHY_PowerState(SLEEP_Bc66PhyPower);
 	BC66PHY_PowerSignalPin(1);
 	SYS_Delay(500);/*500ms atleast*/
 	BC66PHY_PowerSignalPin(0);
@@ -142,7 +142,7 @@ void BC66PHY_PowerUp(void)
 
 void BC66PHY_PowerDown(void)
 {
-	BC66PHY_PowerState(BC66PHY_POWER_SLEEP);
+	BC66PHY_PowerState(SLEEP_Bc66PhyPower);
 	BC66PHY_PowerSignalPin(1);
 	BC66PHY_ResetPin(1);
 	SYS_Delay(20);
@@ -150,13 +150,13 @@ void BC66PHY_PowerDown(void)
 
 void BC66PHY_Power_EnterPSM(void)
 {
-	BC66PHY_PowerState(BC66PHY_POWER_SLEEP);
+	BC66PHY_PowerState(SLEEP_Bc66PhyPower);
 	DBG_Print("Sleep Mode: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
 }
 
 void BC66PHY_Power_ExitPSM(void)
 {
-	BC66PHY_PowerState(BC66PHY_POWER_ACTIVE);
+	BC66PHY_PowerState(ACTIVE_Bc66PhyPower);
 	DBG_Print("Active Mode: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
 }
 
@@ -350,26 +350,26 @@ void BC66PHY_Job(void)
 {
 	switch(eBC66Job.state)
 	{
-		case BC66PHY_STATE_IDLE:
+		case IDLE_Bc66PhyJobState:
 			while(BC66PHY_ReplyMsg_Dequeue()){}//empty queue/*need to empty queue to go to sleep*/
 			break;
 
-		case BC66PHY_STATE_PREPARING:
-			eBC66Job.status= BC66PHY_STATUS_BUSY;
+		case PREPARING_Bc66PhyJobState:
+			eBC66Job.status= BUSY_Bc66PhyJobstatus;
 			BC66PHY_SetTimeout(eBC66Job.timeout);
 			if(NULL!= eBC66Job.txString)
 			{
 				SYS_Delay(20);/*sara-n2 good practice at least 20ms before transmission*/
 				LPUART1_Transmit(eBC66Job.txString);
 			}
-			eBC66Job.state= BC66PHY_STATE_TRANSMITTING;
+			eBC66Job.state= TRANSMITTING_Bc66PhyJobState;
 			break;
 
-		case BC66PHY_STATE_TRANSMITTING:
+		case TRANSMITTING_Bc66PhyJobState:
 			if(false== LPUART1_IsTransmitInProgress())
 			{
 				SYS_Delay(20);/*sleep inhibition to avoid cmeerror*/
-				eBC66Job.state= BC66PHY_STATE_RECEIVING;
+				eBC66Job.state= RECEIVING_Bc66PhyJobState;
 			}
 			else if(true== BC66PHY_IsTimeout())
 			{
@@ -378,23 +378,23 @@ void BC66PHY_Job(void)
 				if(0!= eBC66Job.noOfRetry)
 				{
 					eBC66Job.noOfRetry--;
-					eBC66Job.state= BC66PHY_STATE_PREPARING;
+					eBC66Job.state= PREPARING_Bc66PhyJobState;
 					break;
 				}
 				else
 				{
-					eBC66Job.status= BC66PHY_STATUS_TX_TIMEOUT;
-					eBC66Job.state= BC66PHY_STATE_IDLE;
+					eBC66Job.status= TX_TIMEOUT_Bc66PhyJobstatus;
+					eBC66Job.state= IDLE_Bc66PhyJobState;
 				}
 			}
 			break;
 
-		case BC66PHY_STATE_RECEIVING:
+		case RECEIVING_Bc66PhyJobState:
 			if(eBC66Job.expectedRxCnt<= BC66PHY_ReplyMsg_Depth())
 			{
 				for(int i= 0; i< eBC66Job.expectedRxCnt; i++)
 				{
-					if(BC66PHY_STATUS_RESPONSE_ERROR!= eBC66Job.status)/*if previous reply is error, we just dequeue all remaining*/
+					if(RESPONSE_ERROR_Bc66PhyJobstatus!= eBC66Job.status)/*if previous reply is error, we just dequeue all remaining*/
 					{
 						if(NULL!= eBC66Job.expectedRx[i])/*if no string to be compared we dont check the result*/
 						{
@@ -407,7 +407,7 @@ void BC66PHY_Job(void)
 								}
 								else
 								{
-									eBC66Job.status= BC66PHY_STATUS_RESPONSE_ERROR;
+									eBC66Job.status= RESPONSE_ERROR_Bc66PhyJobstatus;
 								}
 							}
 						}
@@ -420,12 +420,12 @@ void BC66PHY_Job(void)
 					(void *)BC66PHY_ReplyMsg_Dequeue();
 				}
 
-				if(BC66PHY_STATUS_RESPONSE_ERROR!= eBC66Job.status)
+				if(RESPONSE_ERROR_Bc66PhyJobstatus!= eBC66Job.status)
 				{
-					eBC66Job.status= BC66PHY_STATUS_SUCCESS;
+					eBC66Job.status= SUCCESS_Bc66PhyJobstatus;
 					//DBG_Print("BC66PHY_STATUS_SUCCESS.\r\n");
 				}
-				eBC66Job.state= BC66PHY_STATE_IDLE;
+				eBC66Job.state= IDLE_Bc66PhyJobState;
 			}
 			else if((true== BC66PHY_IsTimeout())
 					||((0!= BC66PHY_URCMsg_Depth())&& (NULL!= strstr(BC66PHY_URCMsg_Peek(), "+CMEERROR"))))/* CME ERROR might indicate unrecognizeable command, which could be noise*/
@@ -434,14 +434,14 @@ bc66phy_job_resend:
 				if(0!= eBC66Job.noOfRetry)
 				{
 					eBC66Job.noOfRetry--;
-					eBC66Job.state= BC66PHY_STATE_PREPARING;
+					eBC66Job.state= PREPARING_Bc66PhyJobState;
 					//DBG_Print("noOfRetry: %d.\r\n", eBC66Job.noOfRetry);
 					break;
 				}
 				else
 				{
-					eBC66Job.status= BC66PHY_STATUS_RESPONSE_TIMEOUT;
-					eBC66Job.state= BC66PHY_STATE_IDLE;
+					eBC66Job.status= RESPONSE_TIMEOUT_Bc66PhyJobstatus;
+					eBC66Job.state= IDLE_Bc66PhyJobState;
 					//DBG_Print("BC66PHY_STATUS_RESPONSE_TIMEOUT.\r\n");
 				}
 			}
@@ -455,7 +455,7 @@ bc66phy_job_resend:
 
 void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry)
 {
-	eBC66Job.state= BC66PHY_STATE_PREPARING;
+	eBC66Job.state= PREPARING_Bc66PhyJobState;
 	eBC66Job.txString=  (char *)_txString;
 	eBC66Job.expectedRxCnt= _expectedRxCnt;
 	eBC66Job.expectedRx= _expectedRx;
@@ -466,7 +466,7 @@ void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char *
 
 void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer)
 {
-	eBC66Job.state= BC66PHY_STATE_PREPARING;
+	eBC66Job.state= PREPARING_Bc66PhyJobState;
 	eBC66Job.txString=  (char *)_txString;
 	eBC66Job.expectedRxCnt= _expectedRxCnt;
 	eBC66Job.expectedRx= _expectedRx;
@@ -475,15 +475,20 @@ void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char 
 	eBC66Job.rxBuffer= _rxBuffer;
 }
 
+void BC66PHY_PauseJob_s(uint16_t _period)
+{
+	BC66PHY_TxRxJob(NULL, 5, rx_OK, _period, 0);
+}
+
 void BC66PHY_ResetJob(void)
 {
-	eBC66Job.state= BC66PHY_STATE_IDLE;
-	eBC66Job.status= BC66PHY_STATUS_RESPONSE_ERROR;/*BC66PHY_STATUS_SUCCESS;*/
+	eBC66Job.state= IDLE_Bc66PhyJobState;
+	eBC66Job.status= RESPONSE_ERROR_Bc66PhyJobstatus;/*BC66PHY_STATUS_SUCCESS;*/
 }
 
 bool BC66PHY_IsIdle(void)
 {
-	return (BC66PHY_STATE_IDLE== eBC66Job.state);
+	return (IDLE_Bc66PhyJobState== eBC66Job.state);
 }
 
 BC66PHY_Job_Status BC66PHY_GetJobStatus(void)
@@ -494,7 +499,7 @@ BC66PHY_Job_Status BC66PHY_GetJobStatus(void)
 uint8_t BC66PHY_TaskState(void)
 {
 	if(
-		(BC66PHY_STATE_PREPARING== eBC66Job.state)
+		(PREPARING_Bc66PhyJobState== eBC66Job.state)
 		|| (true== BC66PHY_IsTxInProgress())
 		|| (0!= BC66PHY_ReplyMsg_Depth())
 		|| (0!= BC66PHY_URCMsg_Depth())

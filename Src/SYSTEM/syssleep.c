@@ -137,7 +137,6 @@ void SYSSLEEP_Init(void)
 	LL_DBGMCU_DisableDBGStopMode();
 	//LL_DBGMCU_EnableDBGStopMode();
 	//LL_DBGMCU_APB1_GRP1_FreezePeriph(LL_DBGMCU_APB1_GRP1_RTC_STOP);
-	/*set in mgtclk*///LL_RCC_SetClkAfterWakeFromStop(LL_RCC_STOP_WAKEUPCLOCK_MSI);
 
 	RTC_Init();
 

@@ -14,7 +14,7 @@
 #include "msg.h"
 
 __IO static BC66LINK_Transaction_t eBc66Trx= {
-		.type= BC66LINK_TRANSACTION_TYPE_COAP,
+		.type= COAP_Bc66LinkTransactionType,
 		.timeout_ms= 20000,
 		.TransactionCompletedCb= NULL,
 };
@@ -38,19 +38,19 @@ void SWMGT_Link_HardReset(void)
 
 void SWMGT_Response(void *_param)
 {
-	BC66LINK_COAP_Response_t *_response= (BC66LINK_COAP_Response_t *)_param;
+	BC66LINK_Coap_Response_t *_response= (BC66LINK_Coap_Response_t *)_param;
 
 	ucResponseStatus= 0;
 }
 
 void SWMGT_Request(void *_param)
 {
-	BC66LINK_COAP_Request_t *_request= (BC66LINK_COAP_Request_t *)_param;
+	BC66LINK_Coap_Request_t *_request= (BC66LINK_Coap_Request_t *)_param;
 }
 
 void SWMGT_Recovery(void *_param)
 {
-	BC66LINK_COAP_Recovery_t *_recovery= (BC66LINK_COAP_Recovery_t *)_param;
+	BC66LINK_Coap_Recovery_t *_recovery= (BC66LINK_Coap_Recovery_t *)_param;
 
 	DBG_Print("GKCOAP Recovery.\r\n");
 
@@ -151,9 +151,9 @@ ErrorStatus SWMGT_ProcessPackageURI(LWOBJ_Obj_t *pLwObj)
 void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 {
 	BC66LINK_Init();
-	BC66LINK_COAP_SetResponseCallback(SWMGT_Response);
-	BC66LINK_COAP_SetRequestCallback(SWMGT_Request);
-	BC66LINK_COAP_SetRecoveryCallback(SWMGT_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
+	SetResponseCallback(SWMGT_Response);
+	SetRequestCallback(SWMGT_Request);
+	SetRecoveryCallback(SWMGT_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
 //	/*read only*/
 //	pLwObj->resource[PKG_NAME_SwMgtResource].value.string= config.system.name;
@@ -201,8 +201,8 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			eBc66Trx.transactionCompleted= false;
 			switch(eBc66Trx.coapType)
 			{
-				case BC66LINK_COAP_CREATE:
-					if(BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)
+				case CREATE_Bc66LinkCoap:
+					if(SUCCESS_TransactionStatus== eBc66Trx.status)
 					{
 						bCoapCreateDone= true;
 						ucCoapCreateRetry= 0;
@@ -220,16 +220,16 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					}
 					break;
 
-				case BC66LINK_COAP_CONFIG_OPTION:
-					ucConfigOptionStatus= (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? 0: 1;
+				case CONFIG_OPTION_Bc66LinkCoap:
+					ucConfigOptionStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
 					break;
 
-				case BC66LINK_COAP_SEND:
-					ucSendStatus= (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? 0: 1;
+				case SEND_Bc66LinkCoap:
+					ucSendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
 					break;
 
-				case BC66LINK_COAP_GK_POST:
-					ucSendStatus= (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? 0: 1;
+				case GK_POST_Bc66LinkCoap:
+					ucSendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
 					break;
 
 				default:
@@ -284,9 +284,9 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 
 					if(false== bCoapCreateDone)
 					{
-						eBc66Trx.coapType= BC66LINK_COAP_CREATE;
+						eBc66Trx.coapType= CREATE_Bc66LinkCoap;
 						eBc66Trx.coap.Create.port= config.nbiot.gkcoap.localPort;
-						eBc66Trx.coap.Create.mode= BC66LINK_COAP_ENCRYPTION_NONE;//config.nbiot.gkcoap.mode;
+						eBc66Trx.coap.Create.mode= NONE_Bc66LinkCoapEncryption;//config.nbiot.gkcoap.mode;
 						eBc66Trx.coap.Create.pskId= cPskId;//config.nbiot.gkcoap.pskId;
 						eBc66Trx.coap.Create.psk= cPsk;//config.nbiot.gkcoap.psk;
 
@@ -301,7 +301,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				case GET_INFO_SwDownloadState:
 					{
 						uint16_t _len= SWMGT_PopulateSwUpdatePacket(0, 0, NULL, (uint8_t *)pucBuffer);
-						eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
+						eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
 						eBc66Trx.coap.GKPost.uri= cURI;
 						eBc66Trx.coap.GKPost.ipAddr= cIPAddr;
 						eBc66Trx.coap.GKPost.port= wPort;

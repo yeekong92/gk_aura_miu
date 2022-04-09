@@ -41,6 +41,7 @@ void SYSPWR_InitGPIO(void)
 
 void SYSPWR_InitPower(void)
 {
+	//SYSPWR_InitGPIO();/*set pins to analog, do we need this?*/
 	IOCTRL_MainPower_Init(true);
 
 	IOCTRL_RadioPower_Init(false);
@@ -48,13 +49,13 @@ void SYSPWR_InitPower(void)
 	//IOCTRL_NFCPower_Init(false);
 	//IOCTRL_SEOnOff_Init(false);
 
-	uint32_t _flags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
-	if((0== _flags)|| (0!= (SHUTDOWN_Reset& _flags)))
+	//uint32_t _flags= LL_RTC_BAK_GetRegister(RTC, FS_RST_FLAGS_BKPReg);
+	//if((0== _flags)|| (0!= (SHUTDOWN_Reset& _flags)))
 	{
 		/*power enable latched if only powered by magnet/reboot(not nfc powered)*/
-		DIGISENSOR_PBMag_Init();
+		//DIGISENSOR_PBMag_Init();
 		//IOCTRL_MainPower_Enable(DIGISENSOR_PBMag_IsActive());
-		DIGISENSOR_PBMag_WaitActive();
+		//DIGISENSOR_PBMag_WaitActive();
 	}
 }
 

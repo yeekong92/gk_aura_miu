@@ -16,7 +16,7 @@
 
 static GKCOAP_t *pConfig;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
-		.type= BC66LINK_TRANSACTION_TYPE_COAP,
+		.type= COAP_Bc66LinkTransactionType,
 		.timeout_ms= 20000,
 		.TransactionCompletedCb= NULL,
 };
@@ -65,19 +65,19 @@ void GKCOAP_Link_HardReset(void)
 
 void GKCOAP_Response(void *_param)
 {
-	BC66LINK_COAP_Response_t *_response= (BC66LINK_COAP_Response_t *)_param;
+	BC66LINK_Coap_Response_t *_response= (BC66LINK_Coap_Response_t *)_param;
 
 	pConfig->rte.responseStatus= 0;
 }
 
 void GKCOAP_Request(void *_param)
 {
-	BC66LINK_COAP_Request_t *_request= (BC66LINK_COAP_Request_t *)_param;
+	BC66LINK_Coap_Request_t *_request= (BC66LINK_Coap_Request_t *)_param;
 }
 
 void GKCOAP_Recovery(void *_param)
 {
-	BC66LINK_COAP_Recovery_t *_recovery= (BC66LINK_COAP_Recovery_t *)_param;
+	BC66LINK_Coap_Recovery_t *_recovery= (BC66LINK_Coap_Recovery_t *)_param;
 
 	DBG_Print("GKCOAP Recovery.\r\n");
 
@@ -115,7 +115,7 @@ void GKCOAP_Register_App(void)
 		case GKCOAP_REG_STATE_SEND_PACKET:
 			{
 				uint16_t _len= GKCOAPPKT_PopulateRegisterPacket((uint8_t *)pucBuffer);
-				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
+				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
 				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->serverIP;
 				eBc66Trx.coap.GKPost.port= pConfig->serverPort;
@@ -258,7 +258,7 @@ void GKCOAP_Report_App(void)
 				 * GKCOAPPKT_BuildReportingPacket will change pConfig->rte.report.noOfLogsToReport.
 				 * The func will cut the log array when the status field different from previous's.*/
 				uint16_t _len= GKCOAPPKT_BuildReportingPacket(pConfig->packetType, sBC66Link.status.rssi, &pConfig->rte.report.noOfLogsToReport, pucLogBuffer, pucBuffer);
-				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
+				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
 				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->serverIP;
 				eBc66Trx.coap.GKPost.port= pConfig->serverPort;
@@ -366,7 +366,7 @@ void GKCOAP_Fota_App(void)
 		case Get_Version_FotaState:
 			{
 				uint16_t _len= GKCOAPPKT_PopulateFotaPacket(0, 0, NULL, (uint8_t *)pucBuffer);
-				eBc66Trx.coapType= BC66LINK_COAP_GK_POST;
+				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
 				eBc66Trx.coap.GKPost.uri= pConfig->fotaServerURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->fotaServerIP;
 				eBc66Trx.coap.GKPost.port= pConfig->fotaServerPort;
@@ -558,9 +558,9 @@ void GKCOAP_Init(GKCOAP_t *_config)
 {
 	pConfig= _config;
 
-	BC66LINK_COAP_SetResponseCallback(GKCOAP_Response);
-	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
-	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
+	SetResponseCallback(GKCOAP_Response);
+	SetRequestCallback(GKCOAP_Request);
+	SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
 	//if(0== pConfig->rteStartTime)
 	{
@@ -597,8 +597,8 @@ void GKCOAP_Task(void)
 		eBc66Trx.transactionCompleted= false;
 		switch(eBc66Trx.coapType)
 		{
-			case BC66LINK_COAP_CREATE:
-				if(BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)
+			case CREATE_Bc66LinkCoap:
+				if(SUCCESS_TransactionStatus== eBc66Trx.status)
 				{
 					bCoapCreateDone= true;
 					ucCoapCreateRetry= 0;
@@ -616,16 +616,16 @@ void GKCOAP_Task(void)
 				}
 				break;
 
-			case BC66LINK_COAP_CONFIG_OPTION:
-				pConfig->rte.configOptionStatus= (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? 0: 1;
+			case CONFIG_OPTION_Bc66LinkCoap:
+				pConfig->rte.configOptionStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
 				break;
 
-			case BC66LINK_COAP_SEND:
-				pConfig->rte.sendStatus= (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? 0: 1;
+			case SEND_Bc66LinkCoap:
+				pConfig->rte.sendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
 				break;
 
-			case BC66LINK_COAP_GK_POST:
-				pConfig->rte.sendStatus= (BC66LINK_TRANSACTION_STATUS_SUCCESS== eBc66Trx.status)? 0: 1;
+			case GK_POST_Bc66LinkCoap:
+				pConfig->rte.sendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
 				break;
 
 			default:
@@ -643,9 +643,9 @@ void GKCOAP_Task(void)
 
 	if(false== bCoapCreateDone)
 	{
-		eBc66Trx.coapType= BC66LINK_COAP_CREATE;
+		eBc66Trx.coapType= CREATE_Bc66LinkCoap;
 		eBc66Trx.coap.Create.port= pConfig->localPort;
-		eBc66Trx.coap.Create.mode= BC66LINK_COAP_ENCRYPTION_NONE;//pConfig->mode;
+		eBc66Trx.coap.Create.mode= NONE_Bc66LinkCoapEncryption;//pConfig->mode;
 		eBc66Trx.coap.Create.pskId= cPskId;//pConfig->pskId;
 		eBc66Trx.coap.Create.psk= cPsk;//pConfig->psk;
 

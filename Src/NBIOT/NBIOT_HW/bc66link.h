@@ -17,76 +17,100 @@
 
 typedef enum
 {
-	BC66LINK_STATE_RESET= 100,
-	BC66LINK_STATE_WAIT_RESET,
-	BC66LINK_STATE_CHECK_ECHO,
-	BC66LINK_STATE_FIRST_AT,
-	BC66LINK_STATE_SET_BC66_BAUDRATE,
-	BC66LINK_STATE_SET_MCU_BAUDRATE,
-	BC66LINK_STATE_DISABLE_ECHO,
-	BC66LINK_STATE_FACTORY_RESET,
-	BC66LINK_STATE_FWU,
-	BC66LINK_STATE_PRODUCTION_BREAKPOINT,
-	BC66LINK_STATE_PRODUCTION_BREAKPOINT_2,
-	BC66LINK_STATE_PRODUCTION_BREAKPOINT_3,
-	BC66LINK_STATE_PRODUCTION_BREAKPOINT_4,
-	BC66LINK_STATE_PRODUCTION_BREAKPOINT_5,
-	BC66LINK_STATE_ENABLE_ERROR_REPORTING,
-	BC66LINK_STATE_GET_PRODUCT_VERSION,
-	BC66LINK_STATE_GET_PRODUCT_SNO,
-	BC66LINK_STATE_SET_MIN_FUNCT,
-	BC66LINK_STATE_SET_APN,
-	BC66LINK_STATE_SET_BAND_LIST,
-	BC66LINK_STATE_SOFT_RESET,
-	BC66LINK_STATE_WAIT_SOFT_RESET,
-	BC66LINK_STATE_DISABLE_ECHO_2,
-	BC66LINK_STATE_ENABLE_ERROR_REPORTING_2,
-	BC66LINK_STATE_SET_NETWORK_LED,
-	BC66LINK_STATE_ENABLE_PSM_URC,
-	BC66LINK_STATE_ENABLE_PDP_ADDRESS_URC,
-	BC66LINK_STATE_ENABLE_CEREG_URC,
-	BC66LINK_STATE_ENABLE_CONNECTION_URC,
-	BC66LINK_STATE_SET_TAU_ACTIVETIME,
-	BC66LINK_STATE_SET_PAGING_EDRX,
-	BC66LINK_STATE_SET_SLEEP_MODE,
-	BC66LINK_STATE_AT_AFTER_SET_SLEEP_MODE,
-	BC66LINK_STATE_SET_FULL_FUNCT,
-	BC66LINK_STATE_WAIT_FULL_FUNCT,
-	BC66LINK_STATE_SET_BAND,
-	BC66LINK_STATE_CHECK_SIM_READY,
-	BC66LINK_STATE_ENABLE_EXT_ERROR_REPORTING,
-	BC66LINK_STATE_GET_CCID,
-	BC66LINK_STATE_GET_IMSI,
-	BC66LINK_STATE_CHECK_SIGNAL_STRENGTH,
-	BC66LINK_STATE_WAIT_DEVICE_ATTACHMENT,
-	BC66LINK_STATE_CHECK_DEVICE_ATTACHMENT,/**/
-	BC66LINK_STATE_RAI_UDP_OPEN,
-	BC66LINK_STATE_WAIT_FOR_ENABLE,
-	BC66LINK_STATE_WAIT_FOR_REQUEST,
-	BC66LINK_STATE_RAI_UDP_SEND,
-	BC66LINK_STATE_SET_TIME_ZONE,
-	BC66LINK_STATE_GET_TIME,
-	BC66LINK_STATE_PROCESS_REQUEST,
-	BC66LINK_STATE_DISABLE,
-	BC66LINK_STATE_DISABLE_2,
-	BC66LINK_STATE_DISABLE_POWER,
-	BC66LINK_STATE_CHECK_ENABLE,
-	BC66LINK_STATE_PRE_TEST_MODE,
-	BC66LINK_STATE_ENTER_TEST_MODE,
-	BC66LINK_STATE_START_TEST_MODE,
-	BC66LINK_STATE_CHECK_TEST_MODE,
-	BC66LINK_STATE_EXIT_TEST_MODE,
-	BC66LINK_STATE_MAX
+	RESET_Bc66LinkState= 100,
+	WAIT_RESET_Bc66LinkState,
+	CHECK_ECHO_Bc66LinkState,
+	FIRST_AT_Bc66LinkState,
+	SET_BC66_BAUDRATE_Bc66LinkState,
+	SET_MCU_BAUDRATE_Bc66LinkState,
+	DISABLE_ECHO_Bc66LinkState,
+	FACTORY_RESET_Bc66LinkState,
+	FWU_Bc66LinkState,
+	PRODUCTION_BREAKPOINT_Bc66LinkState,
+	ENABLE_ERROR_REPORTING_Bc66LinkState,
+	GET_PRODUCT_VERSION_Bc66LinkState,
+	GET_PRODUCT_SNO_Bc66LinkState,
+	SET_MIN_FUNCT_Bc66LinkState,
+	SET_APN_Bc66LinkState,
+	SET_BAND_LIST_Bc66LinkState,
+	SOFT_RESET_Bc66LinkState,
+	WAIT_SOFT_RESET_Bc66LinkState,
+	DISABLE_ECHO_2_Bc66LinkState,
+	ENABLE_ERROR_REPORTING_2_Bc66LinkState,
+	SET_NETWORK_LED_Bc66LinkState,
+	ENABLE_PSM_URC_Bc66LinkState,
+	ENABLE_PDP_ADDRESS_URC_Bc66LinkState,
+	ENABLE_CEREG_URC_Bc66LinkState,
+	ENABLE_CONNECTION_URC_Bc66LinkState,
+	SET_TAU_ACTIVETIME_Bc66LinkState,
+	SET_PAGING_EDRX_Bc66LinkState,
+	SET_SLEEP_MODE_Bc66LinkState,
+	AT_AFTER_SET_SLEEP_MODE_Bc66LinkState,
+	SET_FULL_FUNCT_Bc66LinkState,
+	WAIT_FULL_FUNCT_Bc66LinkState,
+	SET_BAND_Bc66LinkState,
+	CHECK_SIM_READY_Bc66LinkState,
+	ENABLE_EXT_ERROR_REPORTING_Bc66LinkState,
+	GET_CCID_Bc66LinkState,
+	GET_IMSI_Bc66LinkState,
+	CHECK_SIGNAL_STRENGTH_Bc66LinkState,
+	WAIT_DEVICE_ATTACHMENT_Bc66LinkState,
+	CHECK_DEVICE_ATTACHMENT_Bc66LinkState,/**/
+	RAI_UDP_OPEN_Bc66LinkState,
+	WAIT_FOR_ENABLE_Bc66LinkState,
+	WAIT_FOR_REQUEST_Bc66LinkState,
+	RAI_UDP_SEND_Bc66LinkState,
+	SET_TIME_ZONE_Bc66LinkState,
+	PROCESS_REQUEST_Bc66LinkState,
+	END_REQUEST_Bc66LinkState,
+	DISABLE_Bc66LinkState,
+	DISABLE_2_Bc66LinkState,
+	DISABLE_POWER_Bc66LinkState,
+	CHECK_ENABLE_Bc66LinkState,
+	PRE_TEST_MODE_Bc66LinkState,
+	ENTER_TEST_MODE_Bc66LinkState,
+	START_TEST_MODE_Bc66LinkState,
+	CHECK_TEST_MODE_Bc66LinkState,
+	EXIT_TEST_MODE_Bc66LinkState,
+	MAX_Bc66LinkState,
 } BC66LINK_State_t;
 
 typedef enum
 {
-	BC66LINK_NETWORK_UNREGISTERED= 0,
-	BC66LINK_NETWORK_REGISTERED_AS_HOME= 1,
-	BC66LINK_NETWORK_REGISTERING= 2,
-	BC66LINK_NETWORK_REGISTRATION_DENIED= 3,
-	BC66LINK_NETWORK_REGISTRATION_UNKWON= 4,
-	BC66LINK_NETWORK_REGISTERED_AS_ROAMING= 5
+	PWR_DOWN_ProdBreakState,
+	PAUSE_1_ProdBreakState,
+	PWR_UP_ProdBreakState,
+	PAUSE_2_ProdBreakState,
+	CLEAR_FLAGS_ProdBreakState,
+	END_ProdBreakState,
+}BC66LINK_ProdBreakState_t;
+
+typedef enum
+{
+	PROCESSING_ProcessRequestState,
+	END_ProcessRequestState,
+}BC66LINK_ProcessRequestState_t;
+
+typedef enum
+{
+	PAUSE_BC66EndRequestState,
+	GET_CLK_BC66EndRequestState,
+	QENG_0_BC66EndRequestState,
+	QENG_1_BC66EndRequestState,
+	QENG_2_BC66EndRequestState,
+	QENG_3_BC66EndRequestState,
+	RAI_BC66EndRequestState,
+	END_BC66EndRequestState,
+}BC66LINK_EndRequestState_t;
+
+typedef enum
+{
+	UNREGISTERED_BC66LinkNetwork= 0,
+	REGISTERED_AS_HOME_BC66LinkNetwork= 1,
+	REGISTERING_BC66LinkNetwork= 2,
+	REGISTRATION_DENIED_BC66LinkNetwork= 3,
+	REGISTRATION_UNKWON_BC66LinkNetwork= 4,
+	REGISTERED_AS_ROAMING_BC66LinkNetwork= 5
 }BC66LINK_Network_t;
 
 typedef struct
@@ -284,72 +308,72 @@ typedef struct
 
 typedef enum
 {
-	BC66LINK_TRANSACTION_TYPE_COAP= 0,
-	BC66LINK_TRANSACTION_TYPE_LWM2M,
+	COAP_Bc66LinkTransactionType= 0,
+	LWM2M_Bc66LinkTransactionType,
 } BC66LINK_Transaction_Type_t;
 
 typedef enum
 {
-	BC66LINK_COAP_CREATE= 0,
-	BC66LINK_COAP_DELETE,
-	BC66LINK_COAP_ADD_RESOURCE,
-	BC66LINK_COAP_CONFIG_HEAD,
-	BC66LINK_COAP_CONFIG_OPTION,
-	BC66LINK_COAP_SEND,
-	BC66LINK_COAP_SEND_STATUS,
-	BC66LINK_COAP_CONFIG_COMMAND,
-	BC66LINK_COAP_ALI_SIGN,
-	BC66LINK_COAP_GK_POST,
+	CREATE_Bc66LinkCoap= 0,
+	DELETE_Bc66LinkCoap,
+	ADD_RESOURCE_Bc66LinkCoap,
+	CONFIG_HEAD_Bc66LinkCoap,
+	CONFIG_OPTION_Bc66LinkCoap,
+	SEND_Bc66LinkCoap,
+	SEND_STATUS_Bc66LinkCoap,
+	CONFIG_COMMAND_Bc66LinkCoap,
+	ALI_SIGN_Bc66LinkCoap,
+	GK_POST_Bc66LinkCoap,
 } BC66LINK_Coap_t;
 
 typedef enum
 {
-	BC66LINK_LWM2M_CONFIGURE= 0,
-	BC66LINK_LWM2M_REGISTER,
-	BC66LINK_LWM2M_UPDATE,
-	BC66LINK_LWM2M_DEREGISTER,
-	BC66LINK_LWM2M_ADD_OBJECT,
-	BC66LINK_LWM2M_DELETE_OBJECT,
-	BC66LINK_LWM2M_WRITE_RESPONSE,
-	BC66LINK_LWM2M_READ_RESPONSE,
-	BC66LINK_LWM2M_EXECUTE_RESPONSE,
-	BC66LINK_LWM2M_OBSERVE_RESPONSE,
-	BC66LINK_LWM2M_NOTIFY,
-	BC66LINK_LWM2M_READ_DATA,
-	BC66LINK_LWM2M_STATUS,
+	CONFIGURE_Bc66LinkLwm2m= 0,
+	REGISTER_Bc66LinkLwm2m,
+	UPDATE_Bc66LinkLwm2m,
+	DEREGISTER_Bc66LinkLwm2m,
+	ADD_OBJECT_Bc66LinkLwm2m,
+	DELETE_OBJECT_Bc66LinkLwm2m,
+	WRITE_RESPONSE_Bc66LinkLwm2m,
+	READ_RESPONSE_Bc66LinkLwm2m,
+	EXECUTE_RESPONSE_Bc66LinkLwm2m,
+	OBSERVE_RESPONSE_Bc66LinkLwm2m,
+	NOTIFY_Bc66LinkLwm2m,
+	READ_DATA_Bc66LinkLwm2m,
+	STATUS_Bc66LinkLwm2m,
 } BC66LINK_Lwm2m_t;
 
 typedef enum
 {
-	BC66LINK_TRANSACTION_STATUS_SUCCESS= 0,
-	BC66LINK_TRANSACTION_STATUS_ERROR,
-	BC66LINK_TRANSACTION_STATUS_TIMEOUT,
+	SUCCESS_TransactionStatus= 0,
+	ERROR_TransactionStatus,
+	TIMEOUT_TransactionStatus,
 } BC66LINK_Transaction_Status;
 
 
 typedef enum
 {
-	BC66LINK_COAP_ENCRYPTION_NONE= 0,
-	BC66LINK_COAP_ENCRYPTION_PSK= 1,
-}BC66LINK_COAP_Encryption_Mode_t;
+	NONE_Bc66LinkCoapEncryption= 0,
+	PSK_Bc66LinkCoapEncryption= 1,
+}BC66LINK_Coap_Encryption_Mode_t;
 
 typedef struct
 {
 	uint16_t port;
-	BC66LINK_COAP_Encryption_Mode_t mode;
+	BC66LINK_Coap_Encryption_Mode_t mode;
 	uint8_t *pskId;/*max 150 bytes*/
 	uint8_t *psk;/*max 256 bytes, must be even and hex string*/
-}BC66LINK_COAP_Create_t;
+}BC66LINK_Coap_Create_t;
 
 typedef struct
 {
-}BC66LINK_COAP_Delete_t;
+}BC66LINK_Coap_Delete_t;
 
 typedef struct
 {
 	uint16_t length;
 	char * resourceName;
-}BC66LINK_COAP_AddResource_t;
+}BC66LINK_Coap_AddResource_t;
 
 typedef struct
 {
@@ -357,14 +381,14 @@ typedef struct
 	uint16_t msgid;
 	uint8_t tokenLength;
 	char *token;
-}BC66LINK_COAP_ConfigHead_t;
+}BC66LINK_Coap_ConfigHead_t;
 
 typedef struct
 {
 	uint8_t optCount;/*1-12*/
 	uint8_t optName[12];
 	char* optValue[12];
-}BC66LINK_COAP_ConfigOption_t;
+}BC66LINK_Coap_ConfigOption_t;
 
 typedef struct
 {
@@ -374,17 +398,17 @@ typedef struct
 	uint16_t port;
 	uint16_t length;
 	char *data;
-}BC66LINK_COAP_Send_t;
+}BC66LINK_Coap_Send_t;
 
 typedef struct
 {
-}BC66LINK_COAP_SendStatus_t;
+}BC66LINK_Coap_SendStatus_t;
 
 typedef struct
 {
 	uint8_t showra;
 	uint8_t showrspopt;
-}BC66LINK_COAP_ConfigCommand_t;
+}BC66LINK_Coap_ConfigCommand_t;
 
 typedef struct
 {
@@ -392,7 +416,7 @@ typedef struct
 	char *deviceName;
 	char *deviceSecretKey;
 	char *productKey;
-}BC66LINK_COAP_AliSign_t;
+}BC66LINK_Coap_AliSign_t;
 
 typedef struct
 {
@@ -405,24 +429,24 @@ typedef struct
 	uint8_t packetType;
 	uint16_t rxLength;
 	char *rxData;
-}BC66LINK_COAP_GKPost_t;
+}BC66LINK_Coap_GKPost_t;
 
 typedef struct
 {
 	union
 	{
-		BC66LINK_COAP_Create_t Create;
-		BC66LINK_COAP_Delete_t Delete;
-		BC66LINK_COAP_AddResource_t AddResource;
-		BC66LINK_COAP_ConfigHead_t ConfigHead;
-		BC66LINK_COAP_ConfigOption_t ConfigOption;
-		BC66LINK_COAP_Send_t Send;
-		BC66LINK_COAP_SendStatus_t SendStatus;
-		BC66LINK_COAP_ConfigCommand_t ConfigCommand;
-		BC66LINK_COAP_AliSign_t AliSign;
-		BC66LINK_COAP_GKPost_t GKPost;
+		BC66LINK_Coap_Create_t Create;
+		BC66LINK_Coap_Delete_t Delete;
+		BC66LINK_Coap_AddResource_t AddResource;
+		BC66LINK_Coap_ConfigHead_t ConfigHead;
+		BC66LINK_Coap_ConfigOption_t ConfigOption;
+		BC66LINK_Coap_Send_t Send;
+		BC66LINK_Coap_SendStatus_t SendStatus;
+		BC66LINK_Coap_ConfigCommand_t ConfigCommand;
+		BC66LINK_Coap_AliSign_t AliSign;
+		BC66LINK_Coap_GKPost_t GKPost;
 	};
-}BC66LINK_COAP_Transaction_t;
+}BC66LINK_Coap_Transaction_t;
 
 typedef struct
 {
@@ -431,7 +455,7 @@ typedef struct
 	uint32_t messageId;
 	uint32_t len;/*max is 1400*/
 	char *data;/*hex string*/
-}BC66LINK_COAP_Response_t;
+}BC66LINK_Coap_Response_t;
 
 typedef struct
 {
@@ -445,44 +469,44 @@ typedef struct
 	uint32_t optionValue;
 	uint32_t len;/*max is 1400*/
 	char *data;/*hex string*/
-}BC66LINK_COAP_Request_t;
+}BC66LINK_Coap_Request_t;
 
 typedef struct
 {
 	uint8_t state;
-}BC66LINK_COAP_Recovery_t;
+}BC66LINK_Coap_Recovery_t;
 
 typedef enum
 {
-	BC66LINK_LWM2M_SECURITY_MODE_PSK= 0,
-	BC66LINK_LWM2M_SECURITY_MODE_NONE= 3,
-}BC66LINK_LWM2M_Security_Mode_t;
+	PSK_Bc66LinkLwm2mSecurityMode= 0,
+	NONE_Bc66LinkLwm2mSecurityMode= 3,
+}BC66LINK_Lwm2m_Security_Mode_t;
 
 typedef enum
 {
-	BC66LINK_LWM2M_REQUEST_RESULT_CONTENT= 1,/*correct result*/
-	BC66LINK_LWM2M_REQUEST_RESULT_CHANGED= 2,/*indicate correct result for execute request*/
-	BC66LINK_LWM2M_REQUEST_RESULT_BADREQUEST= 11,
-	BC66LINK_LWM2M_REQUEST_RESULT_UNAUTHORIZED= 12,
-	BC66LINK_LWM2M_REQUEST_RESULT_NOTFOUND= 13,
-	BC66LINK_LWM2M_REQUEST_RESULT_METHODNOTALLOWED= 14,
-	BC66LINK_LWM2M_REQUEST_RESULT_NOTACCEPTABLE= 15,
-}BC66LINK_LWM2M_Request_Result_t;
+	CONTENT_Bc66LinkLwm2mRequestResult= 1,/*correct result*/
+	CHANGED_Bc66LinkLwm2mRequestResult= 2,/*indicate correct result for execute request*/
+	BADREQUEST_Bc66LinkLwm2mRequestResult= 11,
+	UNAUTHORIZED_Bc66LinkLwm2mRequestResult= 12,
+	NOTFOUND_Bc66LinkLwm2mRequestResult= 13,
+	METHODNOTALLOWED_Bc66LinkLwm2mRequestResult= 14,
+	NOTACCEPTABLE_Bc66LinkLwm2mRequestResult= 15,
+}BC66LINK_Lwm2m_Request_Result_t;
 
 typedef enum
 {
-	BC66LINK_LWM2M_VALUE_TYPE_STRING= 1,
-	BC66LINK_LWM2M_VALUE_TYPE_OPAQUE= 2,
-	BC66LINK_LWM2M_VALUE_TYPE_INTEGER= 3,
-	BC66LINK_LWM2M_VALUE_TYPE_FLOAT= 4,
-	BC66LINK_LWM2M_VALUE_TYPE_BOOLEAN= 5,
-}BC66LINK_LWM2M_Value_Type_t;
+	STRING_Bc66LinkLwm2mValueType= 1,
+	OPAQUE_Bc66LinkLwm2mValueType= 2,
+	INTEGER_Bc66LinkLwm2mValueType= 3,
+	FLOAT_Bc66LinkLwm2mValueType= 4,
+	BOOLEAN_Bc66LinkLwm2mValueType= 5,
+}BC66LINK_Lwm2m_Value_Type_t;
 
 typedef enum
 {
-	BC66LINK_LWM2M_OBSERVE_OBSERVE= 0,
-	BC66LINK_LWM2M_OBSERVE_CANCEL= 1,
-}BC66LINK_LWM2M_Observe_Type_t;
+	OBSERVE_Bc66LinkLwm2mObserveType= 0,
+	CANCEL_Bc66LinkLwm2mObserveType= 1,
+}BC66LINK_Lwm2m_Observe_Type_t;
 
 typedef struct
 {
@@ -491,16 +515,16 @@ typedef struct
 	uint16_t serverPort;
 	uint8_t *endpointName;/*max 150 bytes*/
 	uint32_t lifetime;
-	BC66LINK_LWM2M_Security_Mode_t securityMode;
+	BC66LINK_Lwm2m_Security_Mode_t securityMode;
 	uint8_t *pskId;/*max 150 bytes*/
 	uint8_t *psk;/*max 256bytes, must be even and hex string*/
-}BC66LINK_LWM2M_Configure_t;
+}BC66LINK_Lwm2m_Configure_t;
 
 typedef struct
 {
 
 
-}BC66LINK_LWM2M_Update_t;
+}BC66LINK_Lwm2m_Update_t;
 
 typedef struct
 {
@@ -508,53 +532,53 @@ typedef struct
 	uint32_t instanceId;/*of which max 4 instances*/
 	uint32_t noOfResource;/*of which max 14 resources*/
 	uint32_t resourceId[14];
-}BC66LINK_LWM2M_Add_Object_t;
+}BC66LINK_Lwm2m_Add_Object_t;
 
 typedef struct
 {
 	uint32_t messageId;
-	BC66LINK_LWM2M_Request_Result_t	result;
-}BC66LINK_LWM2M_Write_Response_t;
+	BC66LINK_Lwm2m_Request_Result_t	result;
+}BC66LINK_Lwm2m_Write_Response_t;
 
 typedef struct
 {
 	uint32_t messageId;
-	BC66LINK_LWM2M_Request_Result_t	result;
+	BC66LINK_Lwm2m_Request_Result_t	result;
 	uint32_t objectId;
 	uint32_t instanceId;
 	uint32_t resourceId;
-	BC66LINK_LWM2M_Value_Type_t valueType;
+	BC66LINK_Lwm2m_Value_Type_t valueType;
 	uint16_t len;
 	char *value;/*string*/
 	uint16_t index;
-}BC66LINK_LWM2M_Read_Response_t;
+}BC66LINK_Lwm2m_Read_Response_t;
 
 typedef struct
 {
 	uint32_t messageId;
-	BC66LINK_LWM2M_Request_Result_t	result;
+	BC66LINK_Lwm2m_Request_Result_t	result;
 	uint32_t objectId;
 	uint32_t instanceId;
 	uint32_t resourceId;
-	BC66LINK_LWM2M_Value_Type_t valueType;
+	BC66LINK_Lwm2m_Value_Type_t valueType;
 	uint16_t len;
 	char *value;/*string*/
 	uint16_t index;
 	bool observe;
-}BC66LINK_LWM2M_Observe_Response_t;
+}BC66LINK_Lwm2m_Observe_Response_t;
 
 typedef struct
 {
 	uint32_t messageId;
-	BC66LINK_LWM2M_Request_Result_t	result;
-}BC66LINK_LWM2M_Execute_Response_t;
+	BC66LINK_Lwm2m_Request_Result_t	result;
+}BC66LINK_Lwm2m_Execute_Response_t;
 
 typedef struct
 {
 	uint32_t objectId;
 	uint32_t instanceId;
 	uint32_t resourceId;
-	BC66LINK_LWM2M_Value_Type_t valueType;
+	BC66LINK_Lwm2m_Value_Type_t valueType;
 	uint16_t len;
 	char *value;/*string*/
 	uint16_t index;
@@ -563,22 +587,22 @@ typedef struct
 	uint8_t objectIndex;/*for own reference, not used by bc66*/
 	uint8_t resourceIndex;/*for own reference, not used by bc66*/
 	uint8_t ackStatus;
-}BC66LINK_LWM2M_Notify_t;
+}BC66LINK_Lwm2m_Notify_t;
 
 typedef struct
 {
 	union
 	{
-		BC66LINK_LWM2M_Configure_t Configure;
-		BC66LINK_LWM2M_Update_t Update;
-		BC66LINK_LWM2M_Add_Object_t AddObject;
-		BC66LINK_LWM2M_Write_Response_t WriteResponse;
-		BC66LINK_LWM2M_Read_Response_t ReadResponse;
-		BC66LINK_LWM2M_Observe_Response_t ObserveResponse;
-		BC66LINK_LWM2M_Execute_Response_t ExecuteResponse;
-		BC66LINK_LWM2M_Notify_t Notify;
+		BC66LINK_Lwm2m_Configure_t Configure;
+		BC66LINK_Lwm2m_Update_t Update;
+		BC66LINK_Lwm2m_Add_Object_t AddObject;
+		BC66LINK_Lwm2m_Write_Response_t WriteResponse;
+		BC66LINK_Lwm2m_Read_Response_t ReadResponse;
+		BC66LINK_Lwm2m_Observe_Response_t ObserveResponse;
+		BC66LINK_Lwm2m_Execute_Response_t ExecuteResponse;
+		BC66LINK_Lwm2m_Notify_t Notify;
 	};
-}BC66LINK_LWM2M_Transaction_t;
+}BC66LINK_Lwm2m_Transaction_t;
 
 typedef struct
 {
@@ -591,8 +615,8 @@ typedef struct
 
 	union
 	{
-		BC66LINK_COAP_Transaction_t coap;
-		BC66LINK_LWM2M_Transaction_t lwm2m;
+		BC66LINK_Coap_Transaction_t coap;
+		BC66LINK_Lwm2m_Transaction_t lwm2m;
 	};
 
 	uint8_t state;
@@ -619,17 +643,17 @@ typedef struct
 	uint32_t objectId;
 	uint32_t instanceId;
 	uint32_t resourceId;
-	BC66LINK_LWM2M_Value_Type_t valueType;
+	BC66LINK_Lwm2m_Value_Type_t valueType;
 	uint32_t len;
 	uint8_t *value;
 	uint32_t index;
 	uint8_t flag;
-}BC66LINK_LWM2M_Request_t;
+}BC66LINK_Lwm2m_Request_t;
 
 typedef struct
 {
 	uint8_t state;
-}BC66LINK_LWM2M_Recovery_t;
+}BC66LINK_Lwm2m_Recovery_t;
 
 extern BC66LINK_t sBC66Link;
 
@@ -650,9 +674,9 @@ extern const char *rx_CGMR[];
 uint8_t BC66LINK_QueueDepth(void);
 ErrorStatus BC66LINK_Enqueue(BC66LINK_Transaction_t *_trx);
 BC66LINK_Transaction_t *BC66LINK_Dequeue(void);
-void BC66LINK_COAP_SetResponseCallback(void (*Response)(void *));
-void BC66LINK_COAP_SetRequestCallback(void (*Request)(void *));
-void BC66LINK_COAP_SetRecoveryCallback(void (*Recovery)(void *));
+void SetResponseCallback(void (*Response)(void *));
+void SetRequestCallback(void (*Request)(void *));
+void SetRecoveryCallback(void (*Recovery)(void *));
 void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *));
 void BC66LINK_LWM2M_SetReadRequestCallback(void (*ReadRequest)(void *));
 void BC66LINK_LWM2M_SetExecuteRequestCallback(void (*ExecuteRequest)(void *));
@@ -677,7 +701,6 @@ void BC66LINK_Reset(void);
 void BC66LINK_CancelTransaction(void);
 void BC66LINK_TestMode(bool _enable, uint32_t _channel, uint8_t _dbm);
 void BC66LINK_Task(void);
-void BC66LINK_ProcessRequest(void);
 uint8_t BC66LINK_SyncRssi(void);
 uint8_t BC66LINK_GetRssi(void);
 void BC66LINK_TurnOff(void);

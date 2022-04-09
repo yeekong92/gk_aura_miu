@@ -115,7 +115,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				config.nbiot.rteActiveTime= _sBC66Link->status.cereg.activeTime;
 				config.nbiot.rtePeriodicTau= _sBC66Link->status.cereg.periodicTau;
 
-				if(BC66LINK_NETWORK_REGISTRATION_DENIED== _sBC66Link->status.cereg.regStatus)
+				if(REGISTRATION_DENIED_BC66LinkNetwork== _sBC66Link->status.cereg.regStatus)
 				{
 					sBC66Link.status.regDeniedCount++;
 				}
@@ -304,7 +304,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 
 					if(NULL!= _sBC66Link->coapCallback.Response)
 					{
-						BC66LINK_COAP_Response_t _response;
+						BC66LINK_Coap_Response_t _response;
 
 						_response.type= _sBC66Link->urc.QCOAPURC.rsp.type;
 						_response.rspCode= _sBC66Link->urc.QCOAPURC.rsp.rspCode;
@@ -317,7 +317,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 				else if(0== strcmp(_token, "req"))
 				{
-					BC66LINK_COAP_Request_t _request;
+					BC66LINK_Coap_Request_t _request;
 
 					_request.type= atoi(strtok(NULL, ","));
 					_request.method= atoi(strtok(NULL, ","));
@@ -339,7 +339,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				{
 					_sBC66Link->status.inPSMRecovering= false;
 
-					BC66LINK_COAP_Recovery_t _recovery;
+					BC66LINK_Coap_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));
 
@@ -396,7 +396,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 				else if(0== strcmp(_token, "write"))
 				{
-					BC66LINK_LWM2M_Request_t _request;
+					BC66LINK_Lwm2m_Request_t _request;
 					char *_hexString;
 
 					_sBC66Link->urc.QLWURC.write= true;
@@ -407,7 +407,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_request.valueType= atoi(strtok(NULL, ","));
 					_request.len= atoi(strtok(NULL, ","));
 					_request.value= strtok(NULL, ",");
-					if(BC66LINK_LWM2M_VALUE_TYPE_OPAQUE== _request.valueType)/*if value type is opaque, convert hexstring to bytes*/
+					if(OPAQUE_Bc66LinkLwm2mValueType== _request.valueType)/*if value type is opaque, convert hexstring to bytes*/
 					{
 						UTILI_HexStringToBytes(_request.value, _request.value, _request.len);/*can use back same buffer because the final size is reduced by have*/
 					}
@@ -419,7 +419,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 				else if(0== strcmp(_token, "read"))
 				{
-					BC66LINK_LWM2M_Request_t _request;
+					BC66LINK_Lwm2m_Request_t _request;
 
 					_sBC66Link->urc.QLWURC.read= true;
 					_request.messageId= atoi(strtok(NULL, ","));
@@ -434,7 +434,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 				else if(0== strcmp(_token, "execute"))
 				{
-					BC66LINK_LWM2M_Request_t _request;
+					BC66LINK_Lwm2m_Request_t _request;
 
 					_sBC66Link->urc.QLWURC.execute= true;
 					_request.messageId= atoi(strtok(NULL, ","));
@@ -449,7 +449,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 				else if(0== strcmp(_token, "observe"))
 				{
-					BC66LINK_LWM2M_Request_t _request;
+					BC66LINK_Lwm2m_Request_t _request;
 
 					_sBC66Link->urc.QLWURC.observe= true;
 					_request.messageId= atoi(strtok(NULL, ","));
@@ -467,7 +467,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				{
 					_sBC66Link->status.inPSMRecovering= false;
 
-					BC66LINK_LWM2M_Recovery_t _recovery;
+					BC66LINK_Lwm2m_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));
 
@@ -510,7 +510,7 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 				}
 				BC66LINK_CancelTransaction();
 				BC66LINK_SaveContext();/*save previous tx/rx time*/
-				_sBC66Link->state= BC66LINK_STATE_RESET;
+				_sBC66Link->state= RESET_Bc66LinkState;
 				BC66PHY_ResetJob();
 				BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			}
