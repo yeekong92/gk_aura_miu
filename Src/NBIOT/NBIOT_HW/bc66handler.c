@@ -260,7 +260,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						DIAG_Code(SIM_ERROR_NbiotDCode, ++config.nbiot.rteSimErrorCount);
 						break;
 				}
-				DIAG_Code(CME_ERROR_NbiotDCode, (_sBC66Link->state<< 16)| _sBC66Link->status.cmeErrorType);
+				DIAG_Code(CME_ERROR_NbiotDCode, (_sBC66Link->state<< 24)| (_sBC66Link->subState<< 16)| _sBC66Link->status.cmeErrorType);
 			}
 			else if(NULL!= strstr(_URCMsg, "+CMEEERROR"))/*babi quectel inconsistent spelling*/
 			{
@@ -504,6 +504,19 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 			{
 				DBG_Print("BC66HANDLER_Reset triggered.\r\n");
 				/*Unintended reset occur*/
+				/*call recovery for Coap and Lwm2m*/
+				if(NULL!= _sBC66Link->coapCallback.Recovery)
+				{
+					BC66LINK_Coap_Recovery_t _recovery= {1/*fail state*/};
+					_sBC66Link->coapCallback.Recovery((void *) (&_recovery));
+				}
+
+				if(NULL!= _sBC66Link->lwm2mCallback.Recovery)
+				{
+					BC66LINK_Lwm2m_Recovery_t _recovery= {1/*fail state*/};
+					_sBC66Link->lwm2mCallback.Recovery((void *) (&_recovery));
+				}
+
 				while(true== BC66PHY_IsTxInProgress())
 				{
 

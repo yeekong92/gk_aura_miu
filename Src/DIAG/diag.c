@@ -23,7 +23,7 @@ void DIAG_Code(uint16_t _dcode, uint32_t _value)
 	QUEUE_FIFO_Push(&pConfig->queue, _buf);
 }
 
-void DIAG_Code_f(uint16_t _dcode, float _value)
+void DIAG_Code_Deprecated(uint16_t _dcode, float _value)
 {
 	uint8_t _buf[DIAG_CFG_ENTRY_SIZE];
 	*((uint16_t *)  (_buf))= (0x4000| _dcode);

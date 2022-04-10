@@ -48,8 +48,9 @@ void LWM2M_Recovery(void *_param)
 
 	DBG_Print("LWM2M Recovery.\r\n");
 
-	if(1== _recovery->state)/*fail, need to re-register*/
+	if(1== _recovery->state)/*fail, need to configure and re-register*/
 	{
+		bIsConfigured= false;
 		LWM2M_RequestRegister();
 		DBG_Print("LWM2M Recovery triggered.\r\n");
 	}

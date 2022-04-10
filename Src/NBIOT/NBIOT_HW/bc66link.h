@@ -18,66 +18,77 @@
 typedef enum
 {
 	RESET_Bc66LinkState= 100,
-	WAIT_RESET_Bc66LinkState,
-	CHECK_ECHO_Bc66LinkState,
-	FIRST_AT_Bc66LinkState,
-	SET_BC66_BAUDRATE_Bc66LinkState,
-	SET_MCU_BAUDRATE_Bc66LinkState,
-	DISABLE_ECHO_Bc66LinkState,
-	FACTORY_RESET_Bc66LinkState,
-	FWU_Bc66LinkState,
+	BAUDRATE_Bc66LinkState,
+	CHECK_MODE_Bc66LinkState,
+	STALL_Bc66LinkState,
 	PRODUCTION_BREAKPOINT_Bc66LinkState,
-	ENABLE_ERROR_REPORTING_Bc66LinkState,
-	GET_PRODUCT_VERSION_Bc66LinkState,
-	GET_PRODUCT_SNO_Bc66LinkState,
-	SET_MIN_FUNCT_Bc66LinkState,
-	SET_APN_Bc66LinkState,
-	SET_BAND_LIST_Bc66LinkState,
-	SOFT_RESET_Bc66LinkState,
-	WAIT_SOFT_RESET_Bc66LinkState,
-	DISABLE_ECHO_2_Bc66LinkState,
-	ENABLE_ERROR_REPORTING_2_Bc66LinkState,
-	SET_NETWORK_LED_Bc66LinkState,
-	ENABLE_PSM_URC_Bc66LinkState,
-	ENABLE_PDP_ADDRESS_URC_Bc66LinkState,
-	ENABLE_CEREG_URC_Bc66LinkState,
-	ENABLE_CONNECTION_URC_Bc66LinkState,
-	SET_TAU_ACTIVETIME_Bc66LinkState,
-	SET_PAGING_EDRX_Bc66LinkState,
-	SET_SLEEP_MODE_Bc66LinkState,
-	AT_AFTER_SET_SLEEP_MODE_Bc66LinkState,
-	SET_FULL_FUNCT_Bc66LinkState,
-	WAIT_FULL_FUNCT_Bc66LinkState,
-	SET_BAND_Bc66LinkState,
-	CHECK_SIM_READY_Bc66LinkState,
-	ENABLE_EXT_ERROR_REPORTING_Bc66LinkState,
-	GET_CCID_Bc66LinkState,
-	GET_IMSI_Bc66LinkState,
-	CHECK_SIGNAL_STRENGTH_Bc66LinkState,
-	WAIT_DEVICE_ATTACHMENT_Bc66LinkState,
-	CHECK_DEVICE_ATTACHMENT_Bc66LinkState,/**/
-	RAI_UDP_OPEN_Bc66LinkState,
-	WAIT_FOR_ENABLE_Bc66LinkState,
-	WAIT_FOR_REQUEST_Bc66LinkState,
-	RAI_UDP_SEND_Bc66LinkState,
-	SET_TIME_ZONE_Bc66LinkState,
+	RF_SIGNALLING_Bc66LinkState,
+	CONFIGURE_Bc66LinkState,
+	ATTACHMENT_Bc66LinkState,
+	WAIT_REQUEST_Bc66LinkState,
 	PROCESS_REQUEST_Bc66LinkState,
 	END_REQUEST_Bc66LinkState,
 	DISABLE_Bc66LinkState,
-	DISABLE_2_Bc66LinkState,
-	DISABLE_POWER_Bc66LinkState,
-	CHECK_ENABLE_Bc66LinkState,
-	PRE_TEST_MODE_Bc66LinkState,
-	ENTER_TEST_MODE_Bc66LinkState,
-	START_TEST_MODE_Bc66LinkState,
-	CHECK_TEST_MODE_Bc66LinkState,
-	EXIT_TEST_MODE_Bc66LinkState,
+
+	/*below are experimental*/
+	SET_BAND_LIST_Bc66LinkState,
+	ENABLE_EXT_ERROR_REPORTING_Bc66LinkState,
+	RAI_UDP_OPEN_Bc66LinkState,
+	SET_TIME_ZONE_Bc66LinkState,
+	FACTORY_RESET_Bc66LinkState,
 	MAX_Bc66LinkState,
 } BC66LINK_State_t;
 
 typedef enum
 {
-	PWR_DOWN_ProdBreakState,
+	CHECK_ECHO_InitBaudState= 0,
+	FIRST_AT_InitBaudState,
+	SET_BC66_BAUD_InitBaudState,
+	SET_MCU_BAUD_InitBaudState,
+	DISABLE_ECHO_InitBaudState,
+	CMEERROR_InitBaudState,
+	END_InitBaudState,
+}BC66LINK_InitBaudState_t;
+
+typedef enum
+{
+	VERSION_ConfigureState= 0,
+	SNO_ConfigureState,
+	MIN_FUNCT_ConfigureState,
+	APN_ConfigureState,
+	RESET_ConfigureState,
+	WAIT_RESET_ConfigureState,
+	DISABLE_ECHO_ConfigureState,
+	CMEERROR_ConfigureState,
+	LED_PATTERN_ConfigureState,
+	PSM_URC_ConfigureState,
+	PDP_URC_ConfigureState,
+	CEREG_URC_ConfigureState,
+	CSCON_URC_ConfigureState,
+	TAU_ACTIVETIME_ConfigureState,
+	PAGING_EDRX_ConfigureState,
+	SET_SLEEP_MODE_ConfigureState,
+	AT_ConfigureState,
+	END_ConfigureState,
+}BC66LINK_ConfigureState_t;
+
+typedef enum
+{
+	FULL_FUNCT_AttachmentState= 0,
+	WAIT_FULL_FUNCT_AttachmentState,
+	SET_BAND_AttachmentState,
+	CHECK_SIM_AttachmentState,
+	CCID_AttachmentState,
+	IMSI_AttachmentState,
+	CSQ_AttachmentState,
+	WAIT_AttachmentState,
+	CHECK_AttachmentState,
+	END_AttachmentState,
+}BC66LINK_AttachmentState_t;
+
+typedef enum
+{
+	PWR_DOWN_ProdBreakState= 0,
 	PAUSE_1_ProdBreakState,
 	PWR_UP_ProdBreakState,
 	PAUSE_2_ProdBreakState,
@@ -87,13 +98,23 @@ typedef enum
 
 typedef enum
 {
-	PROCESSING_ProcessRequestState,
+	INIT_RFSignallingState= 0,
+	ENTER_RFSignallingState,
+	START_RFSignallingState,
+	CHECK_RFSignallingState,
+	EXIT_RFSignallingState,
+	END_RFSignallingState,
+}BC66LINK_RFSignallingState_t;
+
+typedef enum
+{
+	PROCESSING_ProcessRequestState= 0,
 	END_ProcessRequestState,
 }BC66LINK_ProcessRequestState_t;
 
 typedef enum
 {
-	PAUSE_BC66EndRequestState,
+	PAUSE_BC66EndRequestState= 0,
 	GET_CLK_BC66EndRequestState,
 	QENG_0_BC66EndRequestState,
 	QENG_1_BC66EndRequestState,
@@ -102,6 +123,15 @@ typedef enum
 	RAI_BC66EndRequestState,
 	END_BC66EndRequestState,
 }BC66LINK_EndRequestState_t;
+
+typedef enum
+{
+	SET_MIN_FUNCT_DisableState= 0,
+	PWR_DOWN_DisableState,
+	SET_PIN_OD_DisableState,
+	CHECK_FOR_ENABLE_DisableState,
+	END_DisableState,
+}BC66LINK_DisableState_t;
 
 typedef enum
 {
@@ -117,6 +147,7 @@ typedef struct
 {
 	bool enable;
 	BC66LINK_State_t state;
+	uint8_t subState;
 	bool echoEnabled;
 
 	struct
@@ -296,12 +327,11 @@ typedef struct
 	struct
 	{
 		bool enable;
-		bool ongoing;
 		uint32_t channel;
 		uint8_t dBm;
 		uint32_t currChannel;
 		uint8_t currDBm;
-	}testMode;
+	}rfSignalling;
 
 	uint8_t BC66Version[32];/*12+ 1 null, add some buffer just in case*/
 }BC66LINK_t;
@@ -674,9 +704,9 @@ extern const char *rx_CGMR[];
 uint8_t BC66LINK_QueueDepth(void);
 ErrorStatus BC66LINK_Enqueue(BC66LINK_Transaction_t *_trx);
 BC66LINK_Transaction_t *BC66LINK_Dequeue(void);
-void SetResponseCallback(void (*Response)(void *));
-void SetRequestCallback(void (*Request)(void *));
-void SetRecoveryCallback(void (*Recovery)(void *));
+void BC66LINK_COAP_SetResponseCallback(void (*Response)(void *));
+void BC66LINK_COAP_SetRequestCallback(void (*Request)(void *));
+void BC66LINK_COAP_SetRecoveryCallback(void (*Recovery)(void *));
 void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *));
 void BC66LINK_LWM2M_SetReadRequestCallback(void (*ReadRequest)(void *));
 void BC66LINK_LWM2M_SetExecuteRequestCallback(void (*ExecuteRequest)(void *));
@@ -695,11 +725,12 @@ bool BC66LINK_LWM2MIsRegistered(void);
 bool BC66LINK_IsInBackOff(void);
 bool BC66LINK_IsInPSM(void);
 uint8_t BC66LINK_GetState(void);
+uint8_t BC66LINK_GetSubState(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_ResetModem(void);
 void BC66LINK_Reset(void);
 void BC66LINK_CancelTransaction(void);
-void BC66LINK_TestMode(bool _enable, uint32_t _channel, uint8_t _dbm);
+void BC66LINK_RequestRFSignalling(bool _enable, uint32_t _channel, uint8_t _dbm);
 void BC66LINK_Task(void);
 uint8_t BC66LINK_SyncRssi(void);
 uint8_t BC66LINK_GetRssi(void);

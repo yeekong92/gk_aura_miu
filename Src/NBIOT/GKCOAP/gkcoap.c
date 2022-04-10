@@ -558,9 +558,9 @@ void GKCOAP_Init(GKCOAP_t *_config)
 {
 	pConfig= _config;
 
-	SetResponseCallback(GKCOAP_Response);
-	SetRequestCallback(GKCOAP_Request);
-	SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
+	BC66LINK_COAP_SetResponseCallback(GKCOAP_Response);
+	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
+	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
 	//if(0== pConfig->rteStartTime)
 	{
@@ -580,6 +580,7 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	DEVICELOG_EnablePeriodicLog(true);
 	DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->logTickType, pConfig->logTickSize, _marker);
 
+	pConfig->rte.reg.isRequested= true;/*send register after every reset*/
 	pConfig->rte.reg.state= GKCOAP_REG_STATE_IDLE;
 	pConfig->rte.report.state= GKCOAP_REPORT_STATE_IDLE;
 	pConfig->rte.fota.state= Idle_FotaState;/*todo: fota continued after reset*/

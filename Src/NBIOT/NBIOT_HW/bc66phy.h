@@ -130,6 +130,7 @@ void BC66PHY_Job(void);
 void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry);
 void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer);
 void BC66PHY_PauseJob_s(uint16_t _period);
+void BC66PHY_JobTransition(void);
 void BC66PHY_ResetJob(void);
 bool BC66PHY_IsIdle(void);
 BC66PHY_Job_Status BC66PHY_GetJobStatus(void);

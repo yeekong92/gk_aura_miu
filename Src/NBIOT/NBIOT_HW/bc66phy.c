@@ -348,6 +348,8 @@ char* BC66PHY_URCMsg_Peek(void)
 
 void BC66PHY_Job(void)
 {
+	static uint8_t _ERRORCount= 0, _timeoutCount= 0;
+
 	switch(eBC66Job.state)
 	{
 		case IDLE_Bc66PhyJobState:
@@ -407,6 +409,13 @@ void BC66PHY_Job(void)
 								}
 								else
 								{
+									_ERRORCount++;
+									if(3<= _ERRORCount)
+									{
+										/*this could be transmission error, we need to reboot the modem and call Recovery for Coap and Lwm2m in reset handler.*/
+										_ERRORCount= 0;
+										BC66PHY_Reset();
+									}
 									eBC66Job.status= RESPONSE_ERROR_Bc66PhyJobstatus;
 								}
 							}
@@ -422,6 +431,8 @@ void BC66PHY_Job(void)
 
 				if(RESPONSE_ERROR_Bc66PhyJobstatus!= eBC66Job.status)
 				{
+					_ERRORCount= 0;
+					_timeoutCount= 0;
 					eBC66Job.status= SUCCESS_Bc66PhyJobstatus;
 					//DBG_Print("BC66PHY_STATUS_SUCCESS.\r\n");
 				}
@@ -440,6 +451,13 @@ bc66phy_job_resend:
 				}
 				else
 				{
+					_timeoutCount++;
+					if(3<= _timeoutCount)
+					{
+						/*this could be voltage dip, or transmission during PSM(erroneous).*/
+						_timeoutCount= 0;
+						BC66PHY_Reset();
+					}
 					eBC66Job.status= RESPONSE_TIMEOUT_Bc66PhyJobstatus;
 					eBC66Job.state= IDLE_Bc66PhyJobState;
 					//DBG_Print("BC66PHY_STATUS_RESPONSE_TIMEOUT.\r\n");
@@ -478,6 +496,14 @@ void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char 
 void BC66PHY_PauseJob_s(uint16_t _period)
 {
 	BC66PHY_TxRxJob(NULL, 5, rx_OK, _period, 0);
+}
+
+void BC66PHY_JobTransition(void)
+{
+	if(PREPARING_Bc66PhyJobState!= eBC66Job.state)
+	{
+		BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next state/substate.*/
+	}
 }
 
 void BC66PHY_ResetJob(void)

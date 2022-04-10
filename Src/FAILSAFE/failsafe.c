@@ -343,7 +343,7 @@ void FAILSAFE_Save(void)
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_FLAGS_BKPReg, pConfig->rteResetFlags);
 	LL_RTC_BAK_SetRegister(RTC, FS_RST_TIMESTAMP_BKPReg, SYSCLK_GetTimestamp_s());
 	LL_RTC_BAK_SetRegister(RTC, FS_TASK_SLEEP_STATUS_BKPReg, SYS_GetTaskSleepStatusBitmap());
-	LL_RTC_BAK_SetRegister(RTC, MODEM_STATE_NbiotDCode, BC66LINK_GetState());/*due diligence, most likely stucked here when swdg triggered*/
+	LL_RTC_BAK_SetRegister(RTC, MODEM_STATE_NbiotDCode, (BC66LINK_GetState()<< 8)| BC66LINK_GetSubState());/*due diligence, most likely stucked here when swdg triggered*/
 }
 
 static uint64_t ullPrevTick;
@@ -352,7 +352,7 @@ static uint8_t ucPrevBc66State, ucCurrBc66State;
 void FAILSAFE_PeriodicCheck_ResetFlags(void)
 {
 	ullPrevTick= SYS_GetTick_ms();
-	ucPrevBc66State= ucCurrBc66State= BC66LINK_GetState();
+	ucPrevBc66State= ucCurrBc66State= (BC66LINK_GetState()<< 8)| BC66LINK_GetSubState();
 }
 
 void FAILSAFE_PeriodicCheck_Init(void)
@@ -372,7 +372,7 @@ void FAILSAFE_PeriodicCheck(void)
 		float _drift= ((((ullPrevTick- _currTick))/1000)- pConfig->periodicCheckInterval_s)/ 1.0;
 		if(_drift> FAILSAVE_CFG_RTC_DRIFT_MAX_S)
 		{
-			DIAG_Code_f(RTC_DRIFT_S_FailsafeDCode, -1* _drift);
+			DIAG_Code(RTC_DRIFT_S_FailsafeDCode, -1* _drift);
 		}
 	}
 	else
@@ -380,16 +380,16 @@ void FAILSAFE_PeriodicCheck(void)
 		float _drift= (((_currTick- ullPrevTick))/1000.0)- (pConfig->periodicCheckInterval_s/1.0);
 		if(_drift> FAILSAVE_CFG_RTC_DRIFT_MAX_S)
 		{
-			DIAG_Code_f(RTC_DRIFT_S_FailsafeDCode, _drift);
+			DIAG_Code(RTC_DRIFT_S_FailsafeDCode, _drift);
 		}
 	}
 
 	DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
-	DIAG_Code_f(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
+	DIAG_Code(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
 
 	if((ucCurrBc66State== ucPrevBc66State)
-			&&(ucCurrBc66State!= WAIT_FOR_REQUEST_Bc66LinkState)
-			&&(ucCurrBc66State!= CHECK_ENABLE_Bc66LinkState))/*can further check this state with restart timer*/
+			&&(ucCurrBc66State!= (WAIT_REQUEST_Bc66LinkState<< 8))
+			&&(ucCurrBc66State!= ((DISABLE_Bc66LinkState<< 8)| CHECK_FOR_ENABLE_DisableState)))/*can further check this state with restart timer*/
 	{
 		/*state unchanged*/
 		DIAG_Code(BC66_STATE_UNCHANGED_FailsafeDCode, ucCurrBc66State);

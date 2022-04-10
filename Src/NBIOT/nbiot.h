@@ -28,6 +28,7 @@ typedef enum
 	FW_UPDATE_ModemMode,/*when modem need to do firmware mode*/
 	RF_SIGNALLING_ModemMode, /*RF signalling compliancy test*/
 	EMULATION_ModemMode, /*LPUART connect to PC emulator*/
+	DISABLE_ModemMode,
 }NBIOT_ModemMode_t;
 
 typedef enum
