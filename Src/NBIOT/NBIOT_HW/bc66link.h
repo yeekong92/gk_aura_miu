@@ -53,6 +53,8 @@ typedef enum
 typedef enum
 {
 	VERSION_ConfigureState= 0,
+	VERSION2_ConfigureState,
+	VERSION3_ConfigureState,
 	SNO_ConfigureState,
 	MIN_FUNCT_ConfigureState,
 	APN_ConfigureState,

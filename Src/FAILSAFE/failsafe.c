@@ -265,6 +265,15 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	{
 		//_latchPower= IOCTRL_MainPower_IsEnabled();/*if already turned on by magnet*/
 		//DBG_Print("Reset Type: BOR\r\n");
+		if(NCTAG_RFFieldIsPresent())
+		{
+			DBG_Print("#stat:nfc_: RF Field Present, Unlatch power>\r\n");
+			_latchPower= false;
+		}
+		else
+		{
+			DBG_Print("#stat:nfc_: RF Field NOT Present>\r\n");
+		}
 	}
 	if(0!= (IWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: IWDG\r\n");}
 	if(0!= (WWDG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: WWDG\r\n");}

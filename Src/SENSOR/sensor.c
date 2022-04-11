@@ -90,6 +90,9 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case PIPE_MAXBACKFLOW_Sensor:
 			_value= FLOWSENSOR_Get(BACKFLOWMAX_FlowStats);
 			break;
+		case MINCURRENT_Sensor:
+			_value= BATTSENSOR_GetMinCurrent();
+			break;
 		default:
 			break;
 	}

@@ -38,13 +38,13 @@ int main(void)
 
 	SYS_Init();
 	DIAG_Init(&(config.diagnostic));
+	NFCTAG_Init();
 	FAILSAFE_Init(&(config.failsafe));
 	MSG_Init();
 	SECURE_Init();
 	SENSOR_Init(&(config.sensors));
 
 	DBG_Init();
-	NFCTAG_Init();
 	ALARM_Init(&(config.alarm));
 	LOGGER_Init(&(config.log));
 	NBIOT_Init(&(config.nbiot));

@@ -430,7 +430,15 @@ void BC66LINK_Task(void)
 			BC66PHY_Reset();
 			BC66PHY_PauseJob_s(1);/*emulate delay after reset*/
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
-			sBC66Link.state= BAUDRATE_Bc66LinkState;
+			if(FW_UPDATE_ModemMode== config.nbiot.modemMode)
+			{
+				BC66PHY_SetRxTxPinOD(true, true);
+				sBC66Link.state= STALL_Bc66LinkState;
+			}
+			else
+			{
+				sBC66Link.state= BAUDRATE_Bc66LinkState;
+			}
 			break;
 
 		case BAUDRATE_Bc66LinkState:
@@ -682,6 +690,14 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 	{
 		case END_ConfigureState:
 		case VERSION_ConfigureState:
+			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
+			sBC66Link.subState= VERSION2_ConfigureState;
+			break;
+		case VERSION2_ConfigureState:
+			BC66PHY_TxRxJob2("AT+QGMR\r\n", 2, rx_QGMR, 5, 2, (char *)sBC66Link.BC66Version);/*Display Product Identification Information*/
+			sBC66Link.subState= VERSION3_ConfigureState;
+			break;
+		case VERSION3_ConfigureState:
 			BC66PHY_TxRxJob2("AT+QGMR\r\n", 2, rx_QGMR, 5, 2, (char *)sBC66Link.BC66Version);/*Display Product Identification Information*/
 			sBC66Link.subState= SNO_ConfigureState;
 			break;
@@ -908,6 +924,7 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 			sBC66Link.subState= PWR_UP_ProdBreakState;
 			break;
 		case PWR_UP_ProdBreakState:
+			DIAG_Code(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
 			BC66PHY_PowerUp();
 			sBC66Link.subState= PAUSE_2_ProdBreakState;

@@ -372,7 +372,7 @@ typedef struct
 //  NFCTAG_Status_t (*SetEHENMode_Dyn)( void );
   NFCTAG_Status_t (*ResetEHENMode_Dyn)( void );
 //  NFCTAG_Status_t (*GetEHON_Dyn)( ST25DV_EN_STATUS * const );
-//  NFCTAG_Status_t (*GetRFField_Dyn)( ST25DV_FIELD_STATUS * const );
+  NFCTAG_Status_t (*GetRFField_Dyn)( ST25DV_FIELD_STATUS * const );
 //  NFCTAG_Status_t (*GetVCC_Dyn)( ST25DV_VCC_STATUS * const );
 //  NFCTAG_Status_t (*ReadRFMngt_Dyn)( ST25DV_RF_MNGT * const );
 //  NFCTAG_Status_t (*WriteRFMngt_Dyn)( const uint8_t );

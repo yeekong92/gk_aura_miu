@@ -132,6 +132,21 @@ ErrorStatus NFCTAG_Init(void)
     	}
     }
 
+    if(ERROR== _initStatus)
+    {
+		DBG_Print("#stat:nfc_: INIT error>\r\n");
+    }
+
+//	if(NCTAG_RFFieldIsPresent())
+//	{
+//		DBG_Print("#stat:nfc_: RF Field Present, Unlatch power>\r\n");
+//		IOCTRL_MainPower_Enable(false);
+//	}
+//	else
+//	{
+//		DBG_Print("#stat:nfc_: RF Field NOT Present>\r\n");
+//	}
+
 	NFCTAG_PowerPinSet(0);
 	return _initStatus;
 }
@@ -173,6 +188,7 @@ void NFCTAG_PowerPinSet(uint8_t _state)
 	{
 		IOCTRL_NFCPower_Enable(true);
 		UTILI_usDelay(600);/*booting time*/
+		HAL_Delay(10);/*booting time*/
 	}
 }
 
@@ -305,6 +321,23 @@ void NFCTAG_PowerPinSetTimeout(uint16_t _seconds)
 bool NFCTAG_PowerPinIsTimeout(void)
 {
 	return SYS_IsAwake(NFC_TaskId);
+}
+
+bool NCTAG_RFFieldIsPresent(void)
+{
+	ST25DV_FIELD_STATUS _status= {0};
+	NFCTAG_PowerPinSet(1);
+	if(NFCTAG_OK== St25Dv_i2c_ExtDrv.GetRFField_Dyn(&_status))
+	{
+		if(ST25DV_FIELD_ON== _status)
+		{
+			NFCTAG_PowerPinSet(0);
+			return true;
+		}
+	}
+	DBG_Print("#stat:nfc_:NFCTAG_ERROR>\r\n");
+	NFCTAG_PowerPinSet(0);
+	return false;
 }
 
 void NFCTAG_Task(void)

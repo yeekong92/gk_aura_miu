@@ -210,7 +210,7 @@ NFCTAG_ExtDrv_t St25Dv_i2c_ExtDrv =
 //  0,//ST25DV_i2c_SetEHENMode_Dyn,
   ST25DV_i2c_ResetEHENMode_Dyn,
 //  0,//ST25DV_i2c_GetEHON_Dyn,
-//  0,//ST25DV_i2c_GetRFField_Dyn,
+  ST25DV_i2c_GetRFField_Dyn,
 //  0,//ST25DV_i2c_GetVCC_Dyn,
 //  0,//ST25DV_i2c_ReadRFMngt_Dyn,
 //  0,//ST25DV_i2c_WriteRFMngt_Dyn,
