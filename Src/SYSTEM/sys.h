@@ -202,6 +202,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request);
 ErrorStatus SYS_SaveContext(void);
 ErrorStatus SYS_SaveContext_Minimal(void);
 void SYS_Reset(void);
+void SYS_SetResetConfigFlag(bool _reset);
 void SYS_FailureHandler(void);
 void SYS_FailureHandler_Critical(void);
 void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_t  _year, uint8_t _hour, uint8_t _minute, uint8_t _second, uint8_t _utc);

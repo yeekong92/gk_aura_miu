@@ -158,6 +158,12 @@ void SYS_Reset(void)
 	//NVIC_SystemReset();/*in bootloader we didint implement power latch, experiment first.*/
 }
 
+void SYS_SetResetConfigFlag(bool _reset)
+{
+	uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg);
+	LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags| ((true== _reset)? 0b1: 0b0));
+}
+
 void SYS_FailureHandler(void)
 {
 
@@ -255,6 +261,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 		case HARD_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
+			SYS_SetResetConfigFlag(true);
 			SYS_Save();
 			IOCTRL_MainPower_Enable(false);
 			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
@@ -521,8 +528,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case RESET_CONFIG_SysTLVTag:
 			{
-				uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)| 0b1;
-				LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags);
+				SYS_SetResetConfigFlag(true);
 				SYS_Request(SOFT_REBOOT_SysRequest);
 			}
 			break;
@@ -603,7 +609,6 @@ void SYS_TLVRequest(TLV_t *_tlv)
 		case SET_RTC_OUTPUT_SysTLVTag:
 			{
 				_tlv->rv[_tlv->rl]= _tlv->v[0];
-				LL_RTC_DisableWriteProtection(RTC);/* needed as RTC registers are write protected */
 				switch(_tlv->v[0])
 				{
 					case 0:
@@ -618,7 +623,6 @@ void SYS_TLVRequest(TLV_t *_tlv)
 					}
 					break;
 				}
-				LL_RTC_EnableWriteProtection(RTC);
 			}
 			break;
 

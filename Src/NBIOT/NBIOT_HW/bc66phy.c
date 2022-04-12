@@ -30,6 +30,7 @@ __IO static uint8_t 	ubReplyArrayTail= 0;
 __IO static uint16_t 	ubURCMsgIndex= 0;
 __IO static uint8_t 	ubURCArrayHead= 0;
 __IO static uint8_t 	ubURCArrayTail= 0;
+__IO static bool 		bInhibitDiag= false;
 
 static BC66PHY_Job_t eBC66Job = {
 		.status= SUCCESS_Bc66PhyJobstatus,
@@ -71,7 +72,6 @@ void BC66PHY_SetRxTxPinOD(bool _rxPin, bool _txPin)
 
 void BC66PHY_PowerState(BC66PHY_Power _state)
 {
-	DIAG_Code(MODEM_POWER_STATE_NbiotDCode, _state);
 	/*when transmitting we want to enable switching regulator(3.3V output) but this consume 30uA. thus need to bypass(back to 3.6V battery volt) after use.*/
 	switch(_state)
 	{
@@ -131,33 +131,45 @@ bool BC66PHY_SIMDetected(void)
 	return IOCTRL_SIM_Detected();
 }
 
-void BC66PHY_PowerUp(void)
+uint32_t BC66PHY_DiagCode(uint8_t _code)
 {
-	BC66PHY_SetRxTxPinOD(false, false);
-	BC66PHY_PowerState(SLEEP_Bc66PhyPower);
-	BC66PHY_PowerSignalPin(1);
-	SYS_Delay(500);/*500ms atleast*/
-	BC66PHY_PowerSignalPin(0);
+	return (_code<< 24)| ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 8)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor));
 }
 
 void BC66PHY_PowerDown(void)
 {
-	BC66PHY_PowerState(SLEEP_Bc66PhyPower);
-	BC66PHY_PowerSignalPin(1);
-	BC66PHY_ResetPin(1);
+	BC66PHY_SetRxTxPinOD(true, true);
+	BC66PHY_PowerState(DISABLED_Bc66PhyPower);
+	BC66PHY_PowerSignalPin(0);
+	BC66PHY_ResetPin(0);
 	SYS_Delay(20);
+
+	DIAG_Code(MODEM_POWER_STATE_NbiotDCode, BC66PHY_DiagCode(DISABLED_Bc66PhyPower));
 }
 
-void BC66PHY_Power_EnterPSM(void)
+void BC66PHY_PowerUp(void)
+{
+	BC66PHY_SetRxTxPinOD(false, false);
+	BC66PHY_PowerState(ACTIVE_Bc66PhyPower);
+	BC66PHY_PowerSignalPin(1);
+	SYS_Delay(500);/*500ms atleast*/
+	BC66PHY_PowerSignalPin(0);
+
+	DIAG_Code(MODEM_POWER_STATE_NbiotDCode, BC66PHY_DiagCode(ACTIVE_Bc66PhyPower));
+}
+
+void BC66PHY_Sleep(void)
 {
 	BC66PHY_PowerState(SLEEP_Bc66PhyPower);
-	DBG_Print("Sleep Mode: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
+
+	DIAG_Code(MODEM_POWER_STATE_NbiotDCode, BC66PHY_DiagCode(SLEEP_Bc66PhyPower));
 }
 
-void BC66PHY_Power_ExitPSM(void)
+void BC66PHY_Wakeup(void)
 {
 	BC66PHY_PowerState(ACTIVE_Bc66PhyPower);
-	DBG_Print("Active Mode: %d uA. \r\n",  (int32_t)BATTSENSOR_GetCurrent());
+
+	DIAG_Code(MODEM_POWER_STATE_NbiotDCode, BC66PHY_DiagCode(ACTIVE_Bc66PhyPower));
 }
 
 void BC66PHY_Reset(void)
@@ -357,6 +369,7 @@ void BC66PHY_Job(void)
 			break;
 
 		case PREPARING_Bc66PhyJobState:
+			while(BC66PHY_ReplyMsg_Dequeue()){}//empty queue/
 			eBC66Job.status= BUSY_Bc66PhyJobstatus;
 			BC66PHY_SetTimeout(eBC66Job.timeout);
 			if(NULL!= eBC66Job.txString)
@@ -405,18 +418,33 @@ void BC66PHY_Job(void)
 								if(NULL!= strstr(BC66PHY_ReplyMsg_Peek(), "ERROR"))/*could be transmission error*/
 								{
 									(void *)BC66PHY_ReplyMsg_Dequeue();
-									goto bc66phy_job_resend;/*resend*/
-								}
-								else
-								{
+
 									_ERRORCount++;
 									if(3<= _ERRORCount)
 									{
 										/*this could be transmission error, we need to reboot the modem and call Recovery for Coap and Lwm2m in reset handler.*/
 										_ERRORCount= 0;
 										BC66PHY_Reset();
+										eBC66Job.status= RESPONSE_ERROR_Bc66PhyJobstatus;
+
+										if(false== bInhibitDiag)
+										{
+											DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(ERROR_RECEIVED_Bc66PhyError));
+										}
 									}
+									else
+									{
+										goto bc66phy_job_resend;/*resend*/
+									}
+								}
+								else
+								{
 									eBC66Job.status= RESPONSE_ERROR_Bc66PhyJobstatus;
+
+									if(false== bInhibitDiag)
+									{
+										DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(RESP_ERR_Bc66PhyError));
+									}
 								}
 							}
 						}
@@ -461,6 +489,11 @@ bc66phy_job_resend:
 					eBC66Job.status= RESPONSE_TIMEOUT_Bc66PhyJobstatus;
 					eBC66Job.state= IDLE_Bc66PhyJobState;
 					//DBG_Print("BC66PHY_STATUS_RESPONSE_TIMEOUT.\r\n");
+
+					if(false== bInhibitDiag)
+					{
+						DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(RESP_TIMEOUT_Bc66PhyError));
+					}
 				}
 			}
 			break;
@@ -469,6 +502,11 @@ bc66phy_job_resend:
 			SYS_FailureHandler();
 			break;
 	}
+}
+
+void BC66PHY_InhibitDiag(void)
+{
+	bInhibitDiag= true;
 }
 
 void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry)
@@ -480,6 +518,8 @@ void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char *
 	eBC66Job.timeout= _timeout;
 	eBC66Job.noOfRetry= _noOfRetry;
 	eBC66Job.rxBuffer= NULL;
+
+	bInhibitDiag= false;
 }
 
 void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer)
@@ -491,11 +531,14 @@ void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char 
 	eBC66Job.timeout= _timeout;
 	eBC66Job.noOfRetry= _noOfRetry;
 	eBC66Job.rxBuffer= _rxBuffer;
+
+	bInhibitDiag= false;
 }
 
 void BC66PHY_PauseJob_s(uint16_t _period)
 {
 	BC66PHY_TxRxJob(NULL, 5, rx_OK, _period, 0);
+	bInhibitDiag= true;
 }
 
 void BC66PHY_JobTransition(void)

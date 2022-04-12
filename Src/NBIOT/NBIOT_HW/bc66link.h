@@ -18,7 +18,7 @@
 typedef enum
 {
 	RESET_Bc66LinkState= 100,
-	BAUDRATE_Bc66LinkState,
+	INIT_LINK_Bc66LinkState,
 	CHECK_MODE_Bc66LinkState,
 	STALL_Bc66LinkState,
 	PRODUCTION_BREAKPOINT_Bc66LinkState,
@@ -41,26 +41,25 @@ typedef enum
 
 typedef enum
 {
-	CHECK_ECHO_InitBaudState= 0,
-	FIRST_AT_InitBaudState,
-	SET_BC66_BAUD_InitBaudState,
-	SET_MCU_BAUD_InitBaudState,
-	DISABLE_ECHO_InitBaudState,
-	CMEERROR_InitBaudState,
-	END_InitBaudState,
-}BC66LINK_InitBaudState_t;
+	CHECK_ECHO_InitLinkState= 0,
+	FIRST_AT_InitLinkState,
+	SET_BC66_BAUD_InitLinkState,
+	SET_MCU_BAUD_InitLinkState,
+	DISABLE_ECHO_InitLinkState,
+	CMEERROR_InitLinkState,
+	VERSION_InitLinkState,
+	SNO_InitLinkState,
+	END_InitLinkState,
+}BC66LINK_InitLinkState_t;
 
 typedef enum
 {
-	VERSION_ConfigureState= 0,
-	VERSION2_ConfigureState,
-	VERSION3_ConfigureState,
-	SNO_ConfigureState,
+	DISABLE_ECHO_ConfigureState= 0,
 	MIN_FUNCT_ConfigureState,
 	APN_ConfigureState,
 	RESET_ConfigureState,
 	WAIT_RESET_ConfigureState,
-	DISABLE_ECHO_ConfigureState,
+	DISABLE_ECHO2_ConfigureState,
 	CMEERROR_ConfigureState,
 	LED_PATTERN_ConfigureState,
 	PSM_URC_ConfigureState,

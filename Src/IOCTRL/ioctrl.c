@@ -247,7 +247,7 @@ void IOCTRL_RadioPSM_Enable(bool _enable, IOCTRL_RadioPSMPin_t _type)
 			LL_RTC_DisableWriteProtection(RTC);/* needed as RTC registers are write protected */
 			if(true== _enable)
 			{
-				LL_RTC_CAL_SetOutputFreq(RTC, LL_RTC_CALIB_OUTPUT_512HZ);
+				LL_RTC_CAL_SetOutputFreq(RTC, LL_RTC_CALIB_OUTPUT_1HZ);
 			}
 			else
 			{

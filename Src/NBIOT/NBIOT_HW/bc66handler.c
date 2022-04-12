@@ -277,12 +277,12 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				if(0== strcmp(_token, "ENTERPSM"))
 				{
 					_sBC66Link->status.inPSM= true;
-					BC66PHY_Power_EnterPSM();
+					BC66PHY_Sleep();
 				}
 				else if(0== strcmp(_token, "EXITPSM"))
 				{
 					_sBC66Link->status.inPSM= false;
-					BC66PHY_Power_ExitPSM();
+					BC66PHY_Wakeup();
 				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+QCOAPSEND:"))
@@ -503,6 +503,8 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 			if(false== _sBC66Link->status.bResetExpected)
 			{
 				DBG_Print("BC66HANDLER_Reset triggered.\r\n");
+				DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(UINTENTIONAL_RESET_Bc66PhyError));
+
 				/*Unintended reset occur*/
 				/*call recovery for Coap and Lwm2m*/
 				if(NULL!= _sBC66Link->coapCallback.Recovery)

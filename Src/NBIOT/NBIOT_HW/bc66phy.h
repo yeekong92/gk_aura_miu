@@ -68,8 +68,16 @@ typedef enum
 {
   DISABLED_Bc66PhyPower = 0,
   SLEEP_Bc66PhyPower = 1,
-  ACTIVE_Bc66PhyPower = 2
+  ACTIVE_Bc66PhyPower = 2,
 } BC66PHY_Power;
+
+typedef enum
+{
+  UINTENTIONAL_RESET_Bc66PhyError= 1,
+  ERROR_RECEIVED_Bc66PhyError,
+  RESP_ERR_Bc66PhyError,
+  RESP_TIMEOUT_Bc66PhyError,
+} BC66PHY_Error;
 
 typedef enum
 {
@@ -109,10 +117,11 @@ void BC66PHY_PowerSignalPin(uint8_t _state);
 void BC66PHY_ResetPin(uint8_t _state);
 void BC66PHY_PSMPin(uint8_t _state);
 bool BC66PHY_SIMDetected(void);
-void BC66PHY_PowerUp(void);
+uint32_t BC66PHY_DiagCode(uint8_t _code);
 void BC66PHY_PowerDown(void);
-void BC66PHY_Power_EnterPSM(void);
-void BC66PHY_Power_ExitPSM(void);
+void BC66PHY_PowerUp(void);
+void BC66PHY_Sleep(void);
+void BC66PHY_Wakeup(void);
 void BC66PHY_Reset(void);
 void BC66PHY_ExitPSM(void);
 ErrorStatus BC66PHY_Tx(__IO char* _string);
@@ -127,6 +136,7 @@ uint8_t BC66PHY_URCMsg_Depth(void);
 char* BC66PHY_URCMsg_Dequeue(void);
 char* BC66PHY_URCMsg_Peek(void);
 void BC66PHY_Job(void);
+void BC66PHY_InhibitDiag(void);
 void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry);
 void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer);
 void BC66PHY_PauseJob_s(uint16_t _period);

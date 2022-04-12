@@ -46,11 +46,13 @@ ErrorStatus NFCTAG_Init(void)
 {
 	ErrorStatus _initStatus= SUCCESS;
 	uint8_t _nfctagId= 0;
+	uint8_t _initRetry= 0;
 
 	NFCTAG_PowerPinInit();
 	NFCTAG_PowerPinSet(1);
 	NFCTAG_GPOInit();
 
+NFCTAG_Init_Retry:
     if(NFCTAG_OK== St25Dv_i2c_Drv.Init())
     {
         St25Dv_i2c_Drv.ReadID(&_nfctagId);
@@ -134,7 +136,14 @@ ErrorStatus NFCTAG_Init(void)
 
     if(ERROR== _initStatus)
     {
+		if(1> _initRetry)
+		{
+			_initRetry++;
+			goto NFCTAG_Init_Retry;
+		}
+
 		DBG_Print("#stat:nfc_: INIT error>\r\n");
+		DIAG_Code(INIT_FAILED_NFCDCode, 0);
     }
 
 //	if(NCTAG_RFFieldIsPresent())
