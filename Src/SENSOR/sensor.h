@@ -38,6 +38,7 @@ typedef enum
 	PIPE_BACKFLOW_Sensor,
 	PIPE_MAXBACKFLOW_Sensor,
 	MINCURRENT_Sensor,
+	MAXCURRENT_Sensor,
 	MAX_Sensor,
 }SENSOR_Sensor_t;
 

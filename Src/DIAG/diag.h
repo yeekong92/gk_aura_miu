@@ -129,6 +129,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 }DIAG_t;
 
 void DIAG_Code(uint16_t _dcode, uint32_t _value);
+void DIAG_Code_f(uint16_t _dcode, float _value);
 uint16_t DIAG_Code_Pop(uint8_t *_buffer, uint16_t _count);
 uint16_t DIAG_Code_UnPop(uint16_t _backcount);
 void DIAG_Reset(void);

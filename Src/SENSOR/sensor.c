@@ -93,6 +93,9 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case MINCURRENT_Sensor:
 			_value= BATTSENSOR_GetMinCurrent();
 			break;
+		case MAXCURRENT_Sensor:
+			_value= BATTSENSOR_GetMaxCurrent();
+			break;
 		default:
 			break;
 	}

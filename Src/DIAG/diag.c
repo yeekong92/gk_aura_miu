@@ -23,10 +23,11 @@ void DIAG_Code(uint16_t _dcode, uint32_t _value)
 	QUEUE_FIFO_Push(&pConfig->queue, _buf);
 }
 
-void DIAG_Code_Deprecated(uint16_t _dcode, float _value)
+void DIAG_Code_f(uint16_t _dcode, float _value)
 {
 	uint8_t _buf[DIAG_CFG_ENTRY_SIZE];
-	*((uint16_t *)  (_buf))= (0x4000| _dcode);
+	*((uint16_t *)  (_buf))= (0x4000| _dcode); //deprecated
+	*((uint16_t *)  (_buf))= _dcode;
 	*((uint32_t *)  (_buf+ 2))= SYS_GetTimestamp_s();
 	*((float *) 	(_buf+ 2+ 4))= _value;
 

@@ -30,6 +30,7 @@ float BATTSENSOR_GetAvgVCell(void);
 float BATTSENSOR_GetCurrent(void);
 float BATTSENSOR_GetAvgCurrent(void);
 float BATTSENSOR_GetMinCurrent(void);
+float BATTSENSOR_GetMaxCurrent(void);
 float BATTSENSOR_GetCurrentUsed(void);
 float BATTSENSOR_GetCapacity(void);
 float BATTSENSOR_GetTemperature(void);

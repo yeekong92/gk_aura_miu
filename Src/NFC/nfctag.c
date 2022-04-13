@@ -197,7 +197,7 @@ void NFCTAG_PowerPinSet(uint8_t _state)
 	{
 		IOCTRL_NFCPower_Enable(true);
 		UTILI_usDelay(600);/*booting time*/
-		HAL_Delay(10);/*booting time*/
+		//HAL_Delay(10);/*booting time*/
 	}
 }
 

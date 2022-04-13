@@ -395,9 +395,9 @@ void BC66LINK_StateTransition(BC66LINK_State_t _state, BC66LINK_State_t _nextSta
 {
 	if(_endSubState== _subState)
 	{
+		sBC66Link.subState= 0;
 		if(_state== sBC66Link.state)/*next state may be set inside*/
 		{
-			sBC66Link.subState= 0;
 			sBC66Link.state= _nextState;
 		}
 	}
@@ -424,6 +424,7 @@ void BC66LINK_Task(void)
 			BC66LINK_StatusInit();
 			BC66PHY_PrepareRx();//receive interrupt
 			BC66PHY_PowerUp();
+			//BC66PHY_Sleep();/*temporary for test board*/
 			BC66PHY_Reset();
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
 			if(FW_UPDATE_ModemMode== config.nbiot.modemMode)
@@ -442,16 +443,14 @@ void BC66LINK_Task(void)
 			break;
 
 		case CHECK_MODE_Bc66LinkState:
+			//BC66PHY_Wakeup();/*temp for test board*/
 			{
 				switch(config.nbiot.modemMode)
 				{
-					default:
-					case EMULATION_ModemMode:
-					case DISABLE_ModemMode:
+					case DISABLE_ModemMode:/*will disable after getting all sim info*/
+					case APPLICATION_ModemMode:
 						{
-							BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 0);/*force power down*/
-							BC66PHY_Sleep();
-							sBC66Link.state= STALL_Bc66LinkState;
+							sBC66Link.state= PRODUCTION_BREAKPOINT_Bc66LinkState;
 						}
 						break;
 					case FW_UPDATE_ModemMode:
@@ -462,16 +461,20 @@ void BC66LINK_Task(void)
 							sBC66Link.state= STALL_Bc66LinkState; /*don't init comm for fwupdate mode*/
 						}
 						break;
-					case APPLICATION_ModemMode:
-						{
-							sBC66Link.state= PRODUCTION_BREAKPOINT_Bc66LinkState;
-						}
-						break;
 					case RF_SIGNALLING_ModemMode:
 						{
 							config.nbiot.modemMode= APPLICATION_ModemMode;/*we dont want to stay in RF signalling*/
 							sBC66Link.state= RF_SIGNALLING_Bc66LinkState;
 						}
+						break;
+					case EMULATION_ModemMode:
+						{
+							BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 0);/*force power down*/
+							BC66PHY_Sleep();
+							sBC66Link.state= STALL_Bc66LinkState;
+						}
+						break;
+					default:
 						break;
 				}
 			}
@@ -493,7 +496,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case ATTACHMENT_Bc66LinkState:
-			BC66LINK_StateTransition(ATTACHMENT_Bc66LinkState, WAIT_REQUEST_Bc66LinkState, BC66LINK_Attachment(), END_InitLinkState);
+			BC66LINK_StateTransition(ATTACHMENT_Bc66LinkState, WAIT_REQUEST_Bc66LinkState, BC66LINK_Attachment(), END_AttachmentState);
 			break;
 
 		case WAIT_REQUEST_Bc66LinkState:
@@ -717,6 +720,7 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 			sBC66Link.subState= PWR_UP_ProdBreakState;
 			break;
 		case PWR_UP_ProdBreakState:
+			DIAG_Code_f(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));/*we want to get sleep current*/
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
 			BC66PHY_PowerUp();
 			sBC66Link.subState= PAUSE_2_ProdBreakState;
@@ -919,7 +923,8 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 			//BC66PHY_TxRxJob("AT+QBAND=6,3,5,8,18,19,20\r\n", 1, rx_OK, 5, 2);
 			//BC66PHY_TxRxJob("AT+QBAND=6,8,3,5,18,19,20\r\n", 1, rx_OK, 5, 2);
 			//BC66PHY_TxRxJob("AT+QBAND=1,8\r\n", 1, rx_OK, 5, 2);
-			BC66PHY_TxRxJob("AT+QBAND=3,8,5,20\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QBAND=3,8,5,20\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QBAND=4,8,3,5,20\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= CHECK_SIM_AttachmentState;
 			break;
 		case CHECK_SIM_AttachmentState:
@@ -946,7 +951,15 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 			break;
 		case IMSI_AttachmentState:
 			BC66PHY_TxRxJob2("AT+CIMI\r\n", 2, rx_CIMI, 5, 2, config.nbiot.imsi);
-			sBC66Link.subState= CSQ_AttachmentState;
+			if(DISABLE_ModemMode== config.nbiot.modemMode)
+			{
+				sBC66Link.state= DISABLE_Bc66LinkState;
+				sBC66Link.subState= END_AttachmentState;
+			}
+			else
+			{
+				sBC66Link.subState= CSQ_AttachmentState;
+			}
 			break;
 		case CSQ_AttachmentState:/*check signal strength*/
 			sBC66Link.status.rssi = 99;
@@ -1203,7 +1216,6 @@ BC66LINK_DisableState_t BC66LINK_Disable(void)
 	{
 		case END_DisableState:
 		case SET_MIN_FUNCT_DisableState:
-			BC66LINK_SetTimeout(config.nbiot.restartDelay_s* 1000);
 			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 1, 2);
 			sBC66Link.subState= PWR_DOWN_DisableState;
 
@@ -1215,7 +1227,16 @@ BC66LINK_DisableState_t BC66LINK_Disable(void)
 			break;
 		case SET_PIN_OD_DisableState:
 			BC66PHY_PowerDown();
-			sBC66Link.subState= CHECK_FOR_ENABLE_DisableState;
+			if(DISABLE_ModemMode!= config.nbiot.modemMode)
+			{
+				sBC66Link.subState= CHECK_FOR_ENABLE_DisableState;
+				BC66LINK_SetTimeout(config.nbiot.restartDelay_s* 1000);
+			}
+			else
+			{
+				sBC66Link.state= STALL_Bc66LinkState;
+				sBC66Link.subState= END_DisableState;
+			}
 			break;
 		case CHECK_FOR_ENABLE_DisableState:
 			if(true== BC66LINK_IsTimeout())

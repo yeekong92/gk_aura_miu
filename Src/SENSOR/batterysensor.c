@@ -11,7 +11,8 @@
 
 static void BATTSENSOR_SetCoulombCounter(void);
 static uint32_t ulCapacityMultiplier= 0;
-static float fMinCurrent= -9999;
+static float fMinCurrent= 99999;
+static float fMaxCurrent= 0;
 
 static void BATTSENSOR_SetCoulombCounter(void)
 {
@@ -155,7 +156,7 @@ float BATTSENSOR_GetAvgVCell(void)
 float BATTSENSOR_GetCurrent(void)
 {
 	int16_t _value;
-	float _oneUnit= (0.0000015625/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
+	float _oneUnit= (-0.0000015625/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
 
 	MAX17260_Register_ReadSingle(CURRENT, (uint16_t*)&_value);
 
@@ -165,16 +166,23 @@ float BATTSENSOR_GetCurrent(void)
 float BATTSENSOR_GetAvgCurrent(void)
 {
 	int16_t _value;
-	float _oneUnit= (0.0000015625/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
+	float _oneUnit= (-0.0000015625/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
 	float _current;
 
 	MAX17260_Register_ReadSingle(AVG_CURRENT, (uint16_t*)&_value);
 
 	_current= ((_value* _oneUnit)* 1000000);
 
-	if((0!= _current)&& (fMinCurrent< _current))
+	if(0< _current)
 	{
-		fMinCurrent= _current;
+		if(fMinCurrent> _current)
+		{
+			fMinCurrent= _current;
+		}
+		else if(fMaxCurrent< _current)
+		{
+			fMaxCurrent= _current;
+		}
 	}
 
 	return _current;
@@ -183,6 +191,11 @@ float BATTSENSOR_GetAvgCurrent(void)
 float BATTSENSOR_GetMinCurrent(void)
 {
 	return fMinCurrent;
+}
+
+float BATTSENSOR_GetMaxCurrent(void)
+{
+	return fMaxCurrent;
 }
 
 float BATTSENSOR_GetCurrentUsed(void)
