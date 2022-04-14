@@ -421,6 +421,14 @@ void BC66LINK_Task(void)
 	switch(sBC66Link.state)
 	{
 		case RESET_Bc66LinkState:
+			if(FW_UPDATE_ModemMode!= config.nbiot.modemMode)
+			{
+				BC66PHY_PauseJob_s(10);/*for production current measurement*/
+			}
+			sBC66Link.state= REALLY_RESET_Bc66LinkState;
+			break;
+
+		case REALLY_RESET_Bc66LinkState:
 			BC66LINK_StatusInit();
 			BC66PHY_PrepareRx();//receive interrupt
 			BC66PHY_PowerUp();
@@ -450,7 +458,8 @@ void BC66LINK_Task(void)
 					case DISABLE_ModemMode:/*will disable after getting all sim info*/
 					case APPLICATION_ModemMode:
 						{
-							sBC66Link.state= PRODUCTION_BREAKPOINT_Bc66LinkState;
+							//sBC66Link.state= PRODUCTION_BREAKPOINT_Bc66LinkState;
+							sBC66Link.state= CONFIGURE_Bc66LinkState;
 						}
 						break;
 					case FW_UPDATE_ModemMode:
@@ -710,13 +719,17 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 	switch(sBC66Link.subState)
 	{
 		case END_ProdBreakState:
+		case SET_MIN_FUNCT_ProdBreakState:
+			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 1, 1);
+			sBC66Link.subState= PWR_DOWN_ProdBreakState;
+			break;
 		case PWR_DOWN_ProdBreakState:
-			BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 0);/*force power down*/
+			BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 1);/*force power down*/
 			sBC66Link.subState= PAUSE_1_ProdBreakState;
 			break;
 		case PAUSE_1_ProdBreakState:
 			BC66PHY_PowerDown();
-			BC66PHY_PauseJob_s(4);/*emulate delay*/
+			BC66PHY_PauseJob_s(10);/*emulate delay*/
 			sBC66Link.subState= PWR_UP_ProdBreakState;
 			break;
 		case PWR_UP_ProdBreakState:

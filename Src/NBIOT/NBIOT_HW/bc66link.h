@@ -18,6 +18,7 @@
 typedef enum
 {
 	RESET_Bc66LinkState= 100,
+	REALLY_RESET_Bc66LinkState,
 	INIT_LINK_Bc66LinkState,
 	CHECK_MODE_Bc66LinkState,
 	STALL_Bc66LinkState,
@@ -89,7 +90,8 @@ typedef enum
 
 typedef enum
 {
-	PWR_DOWN_ProdBreakState= 0,
+	SET_MIN_FUNCT_ProdBreakState= 0,
+	PWR_DOWN_ProdBreakState,
 	PAUSE_1_ProdBreakState,
 	PWR_UP_ProdBreakState,
 	PAUSE_2_ProdBreakState,
