@@ -4,7 +4,7 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166" moduleId="org.eclipse.cdt.core.settings" name="Debug.p1">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="build.20"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="build.21"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="2.1"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
@@ -205,7 +205,7 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166.884862419">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166.884862419" moduleId="org.eclipse.cdt.core.settings" name="Debug.p2">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="build.20"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="build.21"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="2.2"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
@@ -406,7 +406,7 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166.1548604">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166.1548604" moduleId="org.eclipse.cdt.core.settings" name="Debug.p0">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="build.20"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="build.21"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="2.1"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>

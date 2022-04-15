@@ -423,7 +423,7 @@ void BC66LINK_Task(void)
 		case RESET_Bc66LinkState:
 			if(FW_UPDATE_ModemMode!= config.nbiot.modemMode)
 			{
-				BC66PHY_PauseJob_s(10);/*for production current measurement*/
+				BC66PHY_PauseJob_s(BC66LINK_CFG_PRODUCTION_DELAY_S);/*for production current measurement*/
 			}
 			sBC66Link.state= REALLY_RESET_Bc66LinkState;
 			break;
@@ -451,7 +451,6 @@ void BC66LINK_Task(void)
 			break;
 
 		case CHECK_MODE_Bc66LinkState:
-			//BC66PHY_Wakeup();/*temp for test board*/
 			{
 				switch(config.nbiot.modemMode)
 				{
@@ -729,7 +728,7 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 			break;
 		case PAUSE_1_ProdBreakState:
 			BC66PHY_PowerDown();
-			BC66PHY_PauseJob_s(10);/*emulate delay*/
+			BC66PHY_PauseJob_s(BC66LINK_CFG_PRODUCTION_DELAY_S);/*emulate delay*/
 			sBC66Link.subState= PWR_UP_ProdBreakState;
 			break;
 		case PWR_UP_ProdBreakState:
@@ -744,6 +743,10 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 			break;
 		case CLEAR_FLAGS_ProdBreakState:
 			sBC66Link.status.bResetExpected= false;/*we use this to rule out unintended bc66 reset*/
+			sBC66Link.subState= DISABLE_ECHO_ProdBreakState;
+			break;
+		case DISABLE_ECHO_ProdBreakState:
+			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
 			sBC66Link.subState= END_ProdBreakState;
 			break;
 	}
@@ -804,10 +807,6 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 	switch(sBC66Link.subState)
 	{
 		case END_ConfigureState:
-		case DISABLE_ECHO_ConfigureState:
-			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
-			sBC66Link.subState= MIN_FUNCT_ConfigureState;
-			break;
 		case MIN_FUNCT_ConfigureState:
 			BC66PHY_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
 			sBC66Link.subState= APN_ConfigureState;
@@ -815,6 +814,18 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 		case APN_ConfigureState:
 			sprintf((char *)pucTxBuffer, "AT+QCGDEFCONT=\"IP\",\"%s\"\r\n", config.nbiot.apn);/*set APN*/
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+			sBC66Link.subState= 100;
+			break;
+		case 100:
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",1\r\n", 1, rx_OK, 1, 1);
+			sBC66Link.subState= 101;
+			break;
+		case 101:
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",1\r\n", 1, rx_OK, 1, 1);
+			sBC66Link.subState= 102;
+			break;
+		case 102:
+			BC66PHY_TxRxJob("AT+QCFG=\"dsevent\",1\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= RESET_ConfigureState;
 			break;
 		case RESET_ConfigureState:
@@ -1015,8 +1026,12 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 					sBC66Link.status.csqAttemptCount= 0;
 					sBC66Link.status.regDeniedCount= 0;
 				}
-				sBC66Link.subState= END_AttachmentState;
+				sBC66Link.subState= RAI_INIT_AttachmentState;
 			}
+			break;
+		case RAI_INIT_AttachmentState:
+			//BC66PHY_TxRxJob("AT+QIOPEN=1,0,\"UDP\",\"223.25.247.73\",2100\r\n", 1, rx_OK, 1, 1);
+			sBC66Link.subState= END_AttachmentState;
 			break;
 	}
 
@@ -1200,22 +1215,27 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 			sBC66Link.subState= QENG_0_BC66EndRequestState;
 			break;
 		case QENG_0_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= QENG_1_BC66EndRequestState;
 			break;
 		case QENG_1_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= QENG_2_BC66EndRequestState;
 			break;
 		case QENG_2_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= QENG_3_BC66EndRequestState;
 			break;
 		case QENG_3_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
-			sBC66Link.subState= RAI_BC66EndRequestState;
-		case RAI_BC66EndRequestState:
-//			BC66PHY_TxRxJob("AT+QISENDEX=0,\"00\",1\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.subState= RAI_FLAG_BC66EndRequestState;
+			break;
+		case RAI_FLAG_BC66EndRequestState:
+			//BC66PHY_TxRxJob("AT+QNBIOTRAI=1\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.subState= RAI_SEND_BC66EndRequestState;
+			break;
+		case RAI_SEND_BC66EndRequestState:
+			//BC66PHY_TxRxJob("AT+QISENDEX=0,\"00\",1\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= END_BC66EndRequestState;
 			break;
 	}
@@ -1626,7 +1646,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 		case 3:
 			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())
 			{
-				_trx->state= 4;
+				_trx->state= 40;
 			}
 			else
 			{
@@ -1635,6 +1655,11 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 				_trx->rxReceived= false;
 				_trx->state= 7;
 			}
+			break;
+
+		case 40:
+			BC66PHY_TxRxJob("AT+QNBIOTRAI=2\r\n", 1, rx_OK, 5, 2);
+			_trx->state= 4;
 			break;
 
 		case 4:

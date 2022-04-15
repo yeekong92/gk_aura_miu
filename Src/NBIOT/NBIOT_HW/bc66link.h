@@ -10,6 +10,7 @@
 
 #include "main.h"
 
+#define BC66LINK_CFG_PRODUCTION_DELAY_S				1
 #define BC66LINK_CFG_TX_BUF_SIZE 					(1024/*exaggerated size*/+ 1024/*lwm2m max response*/)
 #define BC66LINK_CFG_MAX_TRX_QUEUE 					1
 #define BC66LINK_CFG_DFT_BAUDRATE					9600
@@ -55,8 +56,7 @@ typedef enum
 
 typedef enum
 {
-	DISABLE_ECHO_ConfigureState= 0,
-	MIN_FUNCT_ConfigureState,
+	MIN_FUNCT_ConfigureState= 0,
 	APN_ConfigureState,
 	RESET_ConfigureState,
 	WAIT_RESET_ConfigureState,
@@ -85,6 +85,7 @@ typedef enum
 	CSQ_AttachmentState,
 	WAIT_AttachmentState,
 	CHECK_AttachmentState,
+	RAI_INIT_AttachmentState,
 	END_AttachmentState,
 }BC66LINK_AttachmentState_t;
 
@@ -96,6 +97,7 @@ typedef enum
 	PWR_UP_ProdBreakState,
 	PAUSE_2_ProdBreakState,
 	CLEAR_FLAGS_ProdBreakState,
+	DISABLE_ECHO_ProdBreakState,
 	END_ProdBreakState,
 }BC66LINK_ProdBreakState_t;
 
@@ -123,7 +125,8 @@ typedef enum
 	QENG_1_BC66EndRequestState,
 	QENG_2_BC66EndRequestState,
 	QENG_3_BC66EndRequestState,
-	RAI_BC66EndRequestState,
+	RAI_FLAG_BC66EndRequestState,
+	RAI_SEND_BC66EndRequestState,
 	END_BC66EndRequestState,
 }BC66LINK_EndRequestState_t;
 
