@@ -817,11 +817,11 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= 100;
 			break;
 		case 100:
-			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",1\r\n", 1, rx_OK, 1, 1);
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",10\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= 101;
 			break;
 		case 101:
-			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",1\r\n", 1, rx_OK, 1, 1);
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",10\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= 102;
 			break;
 		case 102:
@@ -1207,27 +1207,23 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 	{
 		case END_BC66EndRequestState:
 		case PAUSE_BC66EndRequestState:
-			BC66PHY_PauseJob_s(1);
-			sBC66Link.subState= GET_CLK_BC66EndRequestState;
-			break;
-		case GET_CLK_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
+			//BC66PHY_PauseJob_s(1);
 			sBC66Link.subState= QENG_0_BC66EndRequestState;
 			break;
 		case QENG_0_BC66EndRequestState:
-			//BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QENG=0,QENG=1\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= QENG_1_BC66EndRequestState;
 			break;
 		case QENG_1_BC66EndRequestState:
-			//BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= QENG_2_BC66EndRequestState;
 			break;
 		case QENG_2_BC66EndRequestState:
-			//BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= QENG_3_BC66EndRequestState;
 			break;
 		case QENG_3_BC66EndRequestState:
-			//BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= RAI_FLAG_BC66EndRequestState;
 			break;
 		case RAI_FLAG_BC66EndRequestState:
@@ -1236,6 +1232,10 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 			break;
 		case RAI_SEND_BC66EndRequestState:
 			//BC66PHY_TxRxJob("AT+QISENDEX=0,\"00\",1\r\n", 1, rx_OK, 5, 2);
+			sBC66Link.subState= GET_CLK_BC66EndRequestState;
+			break;
+		case GET_CLK_BC66EndRequestState:
+			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= END_BC66EndRequestState;
 			break;
 	}

@@ -34,7 +34,7 @@ int main(void)
 	config.pulser.mode= LCSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
 	PULSER_Init(&(config.pulser));
 
- 	///*for debug*/config.system.rteDisableSleep= true;
+ 	/*for debug*/config.system.rteDisableSleep= true;
 
 	SYS_Init();
 	DIAG_Init(&(config.diagnostic));
