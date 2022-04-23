@@ -402,7 +402,7 @@ void FAILSAFE_PeriodicCheck(void)
 	{
 		/*state unchanged*/
 		DIAG_Code(BC66_STATE_UNCHANGED_FailsafeDCode, ucCurrBc66State);
-		BC66LINK_Reset();
+		BC66LINK_ResetModem();
 	}
 }
 

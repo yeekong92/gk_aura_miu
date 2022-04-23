@@ -18,7 +18,7 @@
 
 typedef enum
 {
-	RESET_Bc66LinkState= 100,
+	INITIAL_Bc66LinkState= 100,
 	REALLY_RESET_Bc66LinkState,
 	INIT_LINK_Bc66LinkState,
 	CHECK_MODE_Bc66LinkState,
@@ -734,7 +734,7 @@ uint8_t BC66LINK_GetState(void);
 uint8_t BC66LINK_GetSubState(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_ResetModem(void);
-void BC66LINK_Reset(void);
+void BC66LINK_Reset_deprecated(void);
 void BC66LINK_CancelTransaction(void);
 void BC66LINK_RequestRFSignalling(bool _enable, uint32_t _channel, uint8_t _dbm);
 void BC66LINK_Task(void);

@@ -364,8 +364,19 @@ void BC66PHY_Job(void)
 
 	switch(eBC66Job.state)
 	{
-		case IDLE_Bc66PhyJobState:
-			while(BC66PHY_ReplyMsg_Dequeue()){}//empty queue/*need to empty queue to go to sleep*/
+		case IDLE_Bc66PhyJobState:/*#messy*/
+			while(0!= BC66PHY_ReplyMsg_Depth())/*need to empty queue to go to sleep*/
+			{
+				if(NULL!= strstr(BC66PHY_ReplyMsg_Peek(), "RDY"))/*The only bc66 Reset message that we recognize at baudrate 9600*/
+				{
+					/*don't dequeue this, it need to be handled by resethandler*/
+					break;
+				}
+				else
+				{
+					BC66PHY_ReplyMsg_Dequeue();//empty queue
+				}
+			}
 			break;
 
 		case PREPARING_Bc66PhyJobState:

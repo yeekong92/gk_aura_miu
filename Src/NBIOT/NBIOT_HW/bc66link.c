@@ -186,7 +186,7 @@ bool BC66LINK_IPIsAssigned(void)
 void BC66LINK_StatusInit(void)
 {
 	/*enable is init one time only when declared.*///sBC66Link.enable= false;
-	sBC66Link.state= RESET_Bc66LinkState;
+	sBC66Link.state= INITIAL_Bc66LinkState;
 	sBC66Link.subState= 0;
 
 	sBC66Link.status.bResetExpected= false;/*we use this to rule out unintended bc66 reset*/
@@ -354,7 +354,7 @@ void BC66LINK_ResetModem(void)
 	BC66PHY_Reset();
 }
 
-void BC66LINK_Reset(void)
+void BC66LINK_Reset_deprecated(void)
 {
 	/*Unintended reset occur*/
 	while(true== BC66PHY_IsTxInProgress())
@@ -363,7 +363,7 @@ void BC66LINK_Reset(void)
 	}
 	BC66LINK_CancelTransaction();
 	BC66LINK_SaveContext();/*save previous tx/rx time*/
-	sBC66Link.state= RESET_Bc66LinkState;
+	sBC66Link.state= INITIAL_Bc66LinkState;
 	BC66PHY_ResetJob();
 	BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 }
@@ -420,7 +420,7 @@ void BC66LINK_Task(void)
 
 	switch(sBC66Link.state)
 	{
-		case RESET_Bc66LinkState:
+		case INITIAL_Bc66LinkState:
 			if(FW_UPDATE_ModemMode!= config.nbiot.modemMode)
 			{
 				BC66PHY_PauseJob_s(BC66LINK_CFG_PRODUCTION_DELAY_S);/*for production current measurement*/
@@ -496,7 +496,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case RF_SIGNALLING_Bc66LinkState:/*used in functional test*/
-			BC66LINK_StateTransition(RF_SIGNALLING_Bc66LinkState, RESET_Bc66LinkState, BC66LINK_RFSignalling(), END_RFSignallingState);
+			BC66LINK_StateTransition(RF_SIGNALLING_Bc66LinkState, INITIAL_Bc66LinkState, BC66LINK_RFSignalling(), END_RFSignallingState);
 			break;
 
 		case CONFIGURE_Bc66LinkState:
@@ -570,7 +570,7 @@ void BC66LINK_Task(void)
 			break;
 
 		case DISABLE_Bc66LinkState:
-			BC66LINK_StateTransition(DISABLE_Bc66LinkState, RESET_Bc66LinkState, BC66LINK_Disable(), END_DisableState);
+			BC66LINK_StateTransition(DISABLE_Bc66LinkState, INITIAL_Bc66LinkState, BC66LINK_Disable(), END_DisableState);
 			break;
 
 		/*BELOW ARE EXPERIMENTAL*/
@@ -684,7 +684,7 @@ BC66LINK_InitLinkState_t BC66LINK_InitBaudrate(void)
 				}
 				SYS_Delay(300);/*need some delay for baud change i guess*/
 				sBC66Link.subState= END_InitLinkState;
-				sBC66Link.state= RESET_Bc66LinkState;
+				sBC66Link.state= INITIAL_Bc66LinkState;
 			}
 			break;
 		case SET_MCU_BAUD_InitLinkState:
@@ -869,10 +869,9 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= TAU_ACTIVETIME_ConfigureState;
 			break;
 		case TAU_ACTIVETIME_ConfigureState:
-			if(0== config.nbiot.periodicTau)
+			if((0== config.nbiot.periodicTau) || (0== config.nbiot.activeTime))
 			{
-				/*invalid value, skip*/
-				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				BC66PHY_TxRxJob("AT+CPSMS=2\r\n", 1, rx_OK, 5, 2);
 			}
 			else
 			{
@@ -885,10 +884,9 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= PAGING_EDRX_ConfigureState;
 			break;
 		case PAGING_EDRX_ConfigureState:
-			if((0== config.nbiot.pagingTime)|| (0== config.nbiot.edrx))
+			if((0== config.nbiot.edrx) || (0== config.nbiot.pagingTime))
 			{
-				/*invalid value, skip*/
-				BC66PHY_TxRxJob(NULL, 0, NULL, 0, 0);/*to prevent task from sleep when we are moving to next case.*/
+				BC66PHY_TxRxJob("AT+QEDRXCFG=3\r\n", 1, rx_OK, 5, 2);
 			}
 			else
 			{
@@ -1211,19 +1209,19 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 			sBC66Link.subState= QENG_0_BC66EndRequestState;
 			break;
 		case QENG_0_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=0,QENG=1\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 1);
 			sBC66Link.subState= QENG_1_BC66EndRequestState;
 			break;
 		case QENG_1_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 1);
 			sBC66Link.subState= QENG_2_BC66EndRequestState;
 			break;
 		case QENG_2_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 1);
 			sBC66Link.subState= QENG_3_BC66EndRequestState;
 			break;
 		case QENG_3_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 1);
 			sBC66Link.subState= RAI_FLAG_BC66EndRequestState;
 			break;
 		case RAI_FLAG_BC66EndRequestState:
