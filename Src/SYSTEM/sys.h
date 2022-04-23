@@ -179,7 +179,7 @@ typedef struct
 #define SYS_CFG_SYSSLEEP_PRIORITY			1
 #define SYS_CFG_SYSTIC_PRIORITY 			1
 
-#define SYS_CFG_EXTRA_AWAKE_CYCLE 			4/*This is important to be adjusted depending on task case statement after wakeup.
+#define SYS_CFG_EXTRA_AWAKE_CYCLE 			6/*This is important to be adjusted depending on task case statement after wakeup.
  	 	 	 	 	 	 	 	 	 	 	 For example, task bc66link(delay between csq) failed to proceed to next case because mcu immediately fell asleep after woke up.
  	 	 	 	 	 	 	 	 	 	 	 The task need at least 4 cycle to evaluate next case.*/
 

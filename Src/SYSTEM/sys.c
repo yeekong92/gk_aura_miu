@@ -644,14 +644,14 @@ SYS_TaskState_t SYS_GetTaskState(void)
 
 	_taskState= PULSER_TaskState()
 			| NBIOT_TaskState()
-			//| SENSOR_TaskState()
-			//| ALARM_TaskState()
+			| SENSOR_TaskState()
+			| ALARM_TaskState()
 			| LOGGER_TaskState()
 			| NFCTAG_TaskState()
 			| MSG_TaskState()
 			| DIAG_TaskState()
 			| FAILSAFE_TaskState()
-			//| DBG_TaskState()
+			| DBG_TaskState()
 			;
 
 	return _taskState;

@@ -391,6 +391,7 @@ void LPUART1_IRQHandler(void)/*This function handles LPUART1 interrupt request.*
 	else
 	{
 		WRITE_REG(LPUART1->ICR, 0xFFFF);
+		SYS_Wakeup();
 	}
 }
 
