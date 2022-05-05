@@ -393,6 +393,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						}
 						break;
 					case FLASH_InfoTLVTag:
+						DBG_Print("FLASH_InfoTLVTag\r\n");
 						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.type;
 						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.partition;
 						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.flash.partitionStartAddress, 4);
@@ -541,6 +542,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case ERASE_PARTITION_SysTLVTag:
 			{
+				DBG_Print("ERASE_PARTITION_SysTLVTag: %d \r\n", _tlv->v[0]);
 				if((CFG_FlashPartition_t)_tlv->v[0]== config.flash.partition)
 				{
 					_tlv->rv[0]= ERROR;
@@ -559,6 +561,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				uint32_t _address= (config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2_ADDR: CFG_PARTITION_1_ADDR;
 				_address+= _offset;
 
+				DBG_Print("WRITE_FLASH_SysTLVTag: %d / %d \r\n", _offset, _length);
 				if( (false== CFG_IsInPartition(config.flash.partition, _address, _length))
 						||(false== CFG_IsInPartition(PARTITION_CONFIG_FlashPartition, _address, _length))
 						)
@@ -571,6 +574,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case SWITCH_FLASH_SysTLVTag:
 			{
+				DBG_Print("SWITCH_FLASH_SysTLVTag: %d \r\n", _tlv->v[0]);
 				CFG_FlashPartition_t _partitionToSwitch= (CFG_FlashPartition_t)(_tlv->v[0]);
 				uint32_t _length= MAKELONG(_tlv->v[4], _tlv->v[3], _tlv->v[2], _tlv->v[1]);
 				uint16_t _checksum= MAKEWORD(_tlv->v[6], _tlv->v[5]);
@@ -642,7 +646,8 @@ SYS_TaskState_t SYS_GetTaskState(void)
 {
 	SYS_TaskState_t _taskState= 0;
 
-	_taskState= PULSER_TaskState()
+	_taskState= 0
+			| PULSER_TaskState()
 			| NBIOT_TaskState()
 			| SENSOR_TaskState()
 			| ALARM_TaskState()
@@ -707,6 +712,7 @@ void SYS_Task(void)
 	if(
 			(0== _extraCycle--)
 			&&(RUN_TaskState!= _taskState)
+			&&(true== SYSSLEEP_SleepAllowed())/*delay to make sure WKUP has enabled and run*/
 		)
 	{
 		FAILSAFE_SWDG_Clear();/*clear software watchdog in every sleep*/

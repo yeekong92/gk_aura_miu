@@ -14,6 +14,7 @@
 #define SYSSLEEP_CFG_MIN_PERIOD				10
 #define SYSSLEEP_CFG_DEFAULT_NEXT_REQUEST	0x10000
 
+bool SYSSLEEP_SleepAllowed(void);
 bool SYSSLEEP_IsAwake(SYS_TaskId_t _taskId);
 void SYSSLEEP_RequestSleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
 uint64_t SYSSLEEP_GetCurrSleepRequest(void);

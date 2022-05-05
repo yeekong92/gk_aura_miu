@@ -28,13 +28,16 @@ int MAIN_main(void)/*name changed so we don't enter here. Partition 0's main is 
 int main(void)
 #endif
 {
+	config.system.mcuFrequency= 16000000;
 	///*for debug*/CFG_Store(&config);
 	SYS_PreInit();
 	CFG_Load(&config);
-	config.pulser.mode= LCSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
+	config.pulser.mode= TRACSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
 	PULSER_Init(&(config.pulser));
 
- 	/*for debug*/config.system.rteDisableSleep= true;
+ 	///*for debug*/config.system.rteDisableSleep= true;
+	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;
+	//config.nbiot.modemMode= DISABLE_ModemMode;
 
 	SYS_Init();
 	DIAG_Init(&(config.diagnostic));

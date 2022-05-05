@@ -20,6 +20,7 @@ __IO static uint32_t ulMinPeriod= 0;
 __IO static uint64_t ulCurrRequest= 0x10000;
 __IO static uint64_t ulCurrRequestTimestamp= 0;
 __IO static uint64_t ulNextRequest= 0x10000;
+__IO static time_t   tSleepAllowedTime= 0;
 
 static void SYSSLEEP_SetMinSleepPeriod_ms(void)
 {
@@ -28,6 +29,16 @@ static void SYSSLEEP_SetMinSleepPeriod_ms(void)
 	SYSSLEEP_RequestAwakeTick(ulCurrRequest- 1);/*dummy request to activate the function call*/
 	ulMinPeriod= SYSSLEEP_GetTick_ms()- ulMinPeriod;
 	ulMinPeriod= (SYSSLEEP_CFG_MIN_PERIOD>= ulMinPeriod)? SYSSLEEP_CFG_MIN_PERIOD: ulMinPeriod;
+}
+
+static void SYSSLEEP_InhibitSleepPeriod_ms(uint16_t _period_ms)
+{
+	tSleepAllowedTime= SYSCLK_GetTick_ms() + _period_ms;
+}
+
+bool SYSSLEEP_SleepAllowed(void)
+{
+	return (SYSCLK_GetTick_ms()> tSleepAllowedTime)? true: false;
 }
 
 static void SYSSLEEP_SetSleepPeriod_ms(uint32_t _period_ms)
@@ -64,6 +75,8 @@ static void SYSSLEEP_SetSleepPeriod_ms(uint32_t _period_ms)
 	LL_RTC_EnableWriteProtection(RTC);
 
 	ulCurrRequestTimestamp= SYSSLEEP_GetTick_ms();
+	SYSSLEEP_InhibitSleepPeriod_ms(3);/*delay to make sure WKUP has enabled and run before going to sleep*/
+	//DBG_Print("_autoReloadValue : %u.\r\n", (uint32_t)_autoReloadValue);
 }
 
 static void SYSSLEEP_RequestAwakeTick(uint32_t _requestMs)
@@ -81,6 +94,7 @@ static void SYSSLEEP_RequestAwakeTick(uint32_t _requestMs)
 		if((_requestMs- ulCurrRequestRemaining)< ulNextRequest)
 		{
 			ulNextRequest= (_requestMs- ulCurrRequestRemaining);
+			//DBG_Print("Req: ulCurrRequest : %u, ulNextRequest : %u .\r\n", (uint32_t)ulCurrRequest, (uint32_t)ulNextRequest);
 		}
 	}
 }

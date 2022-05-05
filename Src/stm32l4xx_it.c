@@ -341,9 +341,9 @@ void RTC_WKUP_IRQHandler(void)/*This function handles RTC_WKUP interrupt request
     LL_RTC_ClearFlag_WUT(RTC); /* Reset Wake up flag */
 
     SYSSLEEP_EventCallback();
-	SYS_Wakeup();
   }
   LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_20);/* clear exti line 20 flag */
+  SYS_Wakeup();
 }
 
 
