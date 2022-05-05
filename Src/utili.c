@@ -399,7 +399,7 @@ uint16_t UTILI_GetDays(void)
 
 void UTILI_WaitRTCSync(void)
 {
-	__IO uint32_t _timeout= 500;
+	__IO uint32_t _timeout= 10;//500;
 	while((0U!= _timeout)&& (0== LL_RTC_IsActiveFlag_RS(RTC)))/*wait for sync*/
 	{
 		_timeout-= (1U== LL_SYSTICK_IsActiveCounterFlag())? 1: 0;/*every systick*/
@@ -739,7 +739,153 @@ uint64_t UTILI_Mask_Convert(time_t _time)
 	return _mask;
 }
 
-time_t UTILI_Mask_GetMatchedTime(time_t _currTime, uint64_t _currMask, uint64_t _mask)
+struct tm UTILI_Mask_ToTimeinfo(uint64_t _mask)
+{
+	uint8_t *_pMask= (uint8_t *)(&_mask);
+	struct tm _timeinfo;
+
+	_timeinfo.tm_year= UTILI_BCDToBin(_pMask[YEAR_MaskIndex])+ 100;
+	_timeinfo.tm_mon= UTILI_BCDToBin(_pMask[MONTH_MaskIndex])- 1;
+	_timeinfo.tm_mday= UTILI_BCDToBin(_pMask[DATE_MaskIndex]);
+	_timeinfo.tm_hour= UTILI_BCDToBin(_pMask[HOUR_MaskIndex]);
+	_timeinfo.tm_min= UTILI_BCDToBin(_pMask[MINUTE_MaskIndex]);
+	_timeinfo.tm_sec= UTILI_BCDToBin(_pMask[SECOND_MaskIndex]);
+
+	return _timeinfo;
+}
+
+time_t UTILI_Mask_ToTime(uint64_t _mask)
+{
+	struct tm _timeinfo= UTILI_Mask_ToTimeinfo(_mask);
+
+	return mktime(&_timeinfo);
+}
+
+time_t UTILI_Mask_GetMatchedTime(time_t _currTime, uint64_t _mask)
+{
+	/*strategy:
+	 * 1. translate the mask into time
+	 * 2. using time lib, get the epoch seconds
+	 * 3. plus currtime with matched time
+	 * */
+	uint64_t _currMask= UTILI_Mask_Convert(_currTime);
+	uint64_t _projectedMask= 0;
+	uint64_t _minMask= 0x0001010000000000;
+	uint8_t *_pCurr= (uint8_t *)&_currMask;
+	uint8_t *_pMask= (uint8_t *)&_mask;
+	uint8_t *_pMinMask= (uint8_t *)&_minMask;
+	uint8_t *_pProjectedMask= (uint8_t *)&_projectedMask;
+	__IO uint8_t _curr_;
+	__IO uint8_t _mask_;
+	__IO uint8_t _min_;
+
+	__IO bool _setMin= false;
+	__IO uint8_t _minIndex= YEAR_MaskIndex* 2;
+
+	for(int i= YEAR_MaskIndex; i>= SECOND_MaskIndex; i--)
+	{
+		_curr_= (0xF0& _pCurr[i]);
+		_mask_= (0xF0& _pMask[i]);
+		_min_= (0xF0& _pMinMask[i]);
+		if(0xF0== _mask_)
+		{
+			_pProjectedMask[i]|= ((true== _setMin)? _min_: _curr_);
+			if(false== _setMin)
+			{
+				_minIndex= (i* 2)+ 1;
+			}
+		}
+		else //(0x0F!= _mask_)
+		{
+			_pProjectedMask[i]|= _mask_;
+			_setMin= true;
+		}
+
+		_curr_= (0x0F& _pCurr[i]);
+		_mask_= (0x0F& _pMask[i]);
+		_min_= (0x0F& _pMinMask[i]);
+		if(0x0F== _mask_)
+		{
+			_pProjectedMask[i]|= ((true== _setMin)? _min_: _curr_);
+			if(false== _setMin)
+			{
+				_minIndex= i* 2;
+			}
+		}
+		else //(0x0F!= _mask_)
+		{
+			_pProjectedMask[i]|= _mask_;
+			_setMin= true;
+		}
+	}
+
+	time_t _projectedTime= UTILI_Mask_ToTime(_projectedMask);
+	struct tm _projectedTimeinfo= UTILI_Mask_ToTimeinfo(_projectedMask);
+	while(_projectedTime< _currTime)
+	{
+		switch(_minIndex)
+		{
+			case 4:/*sec*/
+				_projectedTime+= 1;
+				break;
+			case 5:/*decisec*/
+				_projectedTime+= 10;
+				break;
+			case 6:/*min*/
+				_projectedTime+= 60;
+				break;
+			case 7:/*decimin*/
+				_projectedTime+= 600;
+				break;
+			case 8:/*hr*/
+				_projectedTime+= 3600;
+				break;
+			case 9:/*decihr*/
+				_projectedTime+= 36000;
+				break;
+			case 10:/*day*/
+				_projectedTime+= 86400;
+				break;
+			case 11:/*deciday*/
+				_projectedTime+= 864000;
+				break;
+			case 12:/*month*/
+				if((_projectedTimeinfo.tm_mon+ 1)< 12)
+				{
+					_projectedTimeinfo.tm_mon+= 1;
+				}
+				else
+				{
+					_projectedTimeinfo.tm_year+= 1;
+				}
+				_projectedTime= mktime(&_projectedTimeinfo);
+				break;
+			case 13:/*decimonth*/
+				if((_projectedTimeinfo.tm_mon+ 1)< 2)/*only Jan and Feb can increase decimally*/
+				{
+					_projectedTimeinfo.tm_mon+= 10;
+				}
+				else
+				{
+					_projectedTimeinfo.tm_year+= 1;
+				}
+				_projectedTime= mktime(&_projectedTimeinfo);
+				break;
+			case 14:/*year*/
+				_projectedTimeinfo.tm_year+= 1;
+				_projectedTime= mktime(&_projectedTimeinfo);
+				break;
+			case 15:/*deciyear*/
+				_projectedTimeinfo.tm_year+= 10;
+				_projectedTime= mktime(&_projectedTimeinfo);
+				break;
+		}
+	}
+
+	return _projectedTime;
+}
+
+time_t UTILI_Mask_GetMatchedTimeOld(time_t _currTime, uint64_t _currMask, uint64_t _mask)
 {
 	uint8_t *_pCurr= (uint8_t *)&_currMask;
 	uint8_t *_pMask= (uint8_t *)&_mask;
@@ -836,8 +982,7 @@ time_t UTILI_Mask_GetMatchedTime(time_t _currTime, uint64_t _currMask, uint64_t 
 time_t UTILI_Mask_GetMatchedTimeFromNow(uint64_t _mask)
 {
 	time_t _currTime= SYS_GetTimestamp_s();
-	uint64_t _currMask= UTILI_Mask_Convert(_currTime);
-	return UTILI_Mask_GetMatchedTime(_currTime, _currMask, _mask);
+	return UTILI_Mask_GetMatchedTime(_currTime, _mask);
 }
 
 time_t UTILI_ComputeNextTime(time_t _currTime, time_t _referenceTime, time_t _interval)
@@ -851,13 +996,18 @@ time_t UTILI_ComputeNextTime(time_t _currTime, time_t _referenceTime, time_t _in
 	return _nextTime;
 }
 
-time_t UTILI_GetSmallerTime(time_t _comparedTime, time_t _currTime, time_t _nextTime)
+time_t UTILI_GetSmallerTime(time_t _comparedTime, time_t _nextTime)
+{
+	return (_nextTime< _comparedTime)? _nextTime: _comparedTime;
+}
+
+time_t UTILI_GetSmallerPeriod(time_t _comparedPeriod, time_t _currTime, time_t _nextTime)
 {
 	time_t _diff= _nextTime- _currTime;
 	if(_diff< 0)
 	{
 		_diff= 0;
 	}
-	return (_diff< _comparedTime)? _diff: _comparedTime;
+	return (_diff< _comparedPeriod)? _diff: _comparedPeriod;
 }
 
