@@ -146,12 +146,12 @@ Config_t config= {
 		.nbiot.imsi= UNINIT_STRING,
 		.nbiot.iccid= UNINIT_STRING,
 		.nbiot.modemMode= APPLICATION_ModemMode,
-		.nbiot.activeTime= 20,/*rrc drop experiment no need edrx 120,*/
+		.nbiot.activeTime= 0,/*rrc drop, no need edrx,*/
 		.nbiot.periodicTau= (3600* 24),/*one day*/
-		.nbiot.edrx= 20480,
+		.nbiot.edrx= 81920,
 		.nbiot.pagingTime= 2560,
-		.nbiot.delayBetweenCSQ_s= 1,
-		.nbiot.maximumCSQRetry= 30,
+		.nbiot.delayBetweenCSQ_s= 2,
+		.nbiot.maximumCSQRetry= 240,
 		.nbiot.restartDelay_s= 157680000,/*5 years/off by default*///HOUR_TO_SECONDS(3),//(24* 60* 60),
 		.nbiot.maxUnknwonFailureAllowed= 3,
 		.nbiot.rteActiveTime= 0,
@@ -202,16 +202,16 @@ Config_t config= {
 		.nbiot.gkcoap.rte.fota.retryCount= 0,
 		.nbiot.lwm2m.enabled= false,
 		.nbiot.lwm2m.enableBootstrap= false,
-		.nbiot.lwm2m.serverIP= "223.25.247.73", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
-		.nbiot.lwm2m.serverPort= 36002,//5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
-		.nbiot.lwm2m.endpointName= "gk-test-00",
-		.nbiot.lwm2m.lifetime_s= 300,//86400,
+		.nbiot.lwm2m.serverIP= "lwm2m.thingsboard.cloud",//"223.25.247.73", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
+		.nbiot.lwm2m.serverPort= 5685,//36002,//5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
+		.nbiot.lwm2m.endpointName= "gk-water-meter-00",//"gk-test-00",
+		.nbiot.lwm2m.lifetime_s= 86400,
 		.nbiot.lwm2m.securityMode= NONE_Bc66LinkLwm2mSecurityMode, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
 		.nbiot.lwm2m.pskId= "867997030045602",
 		.nbiot.lwm2m.psk= "00112233445566778899AABBCCDDEEFF",
 		.nbiot.lwm2m.registerBackoff_s= 3600,
-		.nbiot.lwm2m.notifyACK= 0,//1,
-		.nbiot.lwm2m.notifyRAI= 1,
+		.nbiot.lwm2m.notifyACK= 1,
+		.nbiot.lwm2m.notifyRAI= 0,/*set to 0 by default because we have separate RAI handling*/
 		.nbiot.lwm2m.reregisterAfterPSM= false,
 		.nbiot.lwm2m.lwObj[SOFTWARE_MANAGEMENT_ObjName]= {
 				.type= SWMGT_ObjType,
@@ -306,14 +306,14 @@ Config_t config= {
 				{.attr= {DESC_PractResource, READ_ResourceOperation, STRING_ResourceType}},
 				{.attr= {SETTINGS_PractResource, READWRITE_ResourceOperation, OPAQUE_ResourceType}, .value.opaque= config.nbiot.lwm2m.pract.practSetting0, .valueMaxLen= PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN},
 				{.attr= {START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.pract.startMask[GET_READING_PractInstance], .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
-				{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 10},
+				{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 5},
 				{.attr= {RUN_PERIOD_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 0x00FFFFFF},/*if set all ff nanti stopped immediately cos + run period and overflowed*/
 				{.attr= {RECORD_PractResource, READ_ResourceOperation, OPAQUE_ResourceType}},
 				{.attr= {RECORD_HEAD_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_TAIL_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_READ_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.pract.recordDispatchStartMask[GET_READING_PractInstance], .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
-				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 300},
+				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 120},
 		},
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].runState= STOPPED_PractRunState,
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].log.partition= M95M01_PARTITION_PRACT_0,
@@ -476,7 +476,8 @@ Config_t config= {
 		.nbiot.lwm2m.dtmon.referenceB[AVE_CURRENT_DtmonInstance]= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
 		.nbiot.lwm2m.dtmon.referenceC[AVE_CURRENT_DtmonInstance]= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
 
-		.sensors.minADCSensorsBackOffPeriod= 30000,
+		.sensors.ADCSensorsSamplingInterval_ms= 30000,
+		.sensors.temperatureOffset= 0,
 		.sensors.battery.RSense= 0.1,/*in ohm*/
 		.sensors.battery.designCapacity= 19.0,/*in Ah*/
 		//.sensors.lowThreshold=

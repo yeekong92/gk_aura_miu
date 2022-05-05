@@ -76,53 +76,57 @@ void LWOBJ_Init(void)
 
 void LWOBJ_Task(void)
 {
-	static int _index= 0;
-
 	if(true== SYS_IsAwake(NBIOT_LWOBJ_TaskId))
 	{
 		__IO time_t _currTime= SYS_GetTimestamp_s();
 		__IO uint64_t _currMask= UTILI_Mask_Convert(_currTime);
-		time_t _sleepTime= LWOBJ_CFG_MAX_SLEEP_TIME_S;
-		time_t _objSleepTime;
+		uint64_t _sleepPeriod_ms;
+		time_t _awakeTime= _currTime+ LWOBJ_CFG_MAX_SLEEP_TIME_S;
+		time_t _objAwakeTime= _currTime+ LWOBJ_CFG_MAX_SLEEP_TIME_S;
 
-		for(_index= 0; _index< MAX_ObjName; _index++)
+		for(int _index= 0; _index< MAX_ObjName; _index++)
 		{
 			switch(config.nbiot.lwm2m.lwObj[_index].type)
 			{
 				case SWMGT_ObjType:
 					{
-						_objSleepTime= SWMGT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
+						_objAwakeTime= SWMGT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
 					}
 					break;
 
 				case PRACT_ObjType:
 					{
-						_objSleepTime= PRACT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
+						_objAwakeTime= PRACT_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
 					}
 					break;
 
 				case DTMON_ObjType:
 					{
-						_objSleepTime= DTMON_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
+						_objAwakeTime= DTMON_Task(&(config.nbiot.lwm2m.lwObj[_index]), _currTime, _currMask);
 					}
 					break;
 
 				default:
-					_objSleepTime= LWOBJ_CFG_MAX_SLEEP_TIME_S;
 					break;
 			}
 
-			_sleepTime= (_objSleepTime< _sleepTime)? _objSleepTime: _sleepTime;
+			_awakeTime= UTILI_GetSmallerTime(_awakeTime, _objAwakeTime);
 		}
 
-		SYS_Sleep(NBIOT_LWOBJ_TaskId, _sleepTime*1000);
-		DBG_Print("\r\n NBIOT_LWM2M sleep: %d. \r\n", _sleepTime);
+		if(_awakeTime<= SYS_GetTimestamp_s())
+		{
+			_sleepPeriod_ms= 10;/*obj wants to stay awake, minimum for 10ms*/
+		}
+		else
+		{
+			_sleepPeriod_ms= (((_awakeTime*1000)+ 100)- SYS_GetTimestamp_ms());
+		}
+		SYS_Sleep(NBIOT_LWOBJ_TaskId, _sleepPeriod_ms);
+		DBG_Print("NBIOT_LWM2M sleep: %d. \r\n", (uint32_t)_sleepPeriod_ms);
 	}
-	_index++;
-	_index%= MAX_ObjName;
 }
 
 uint8_t LWOBJ_TaskState(void)
 {
-
+	return SLEEP_TaskState;
 }

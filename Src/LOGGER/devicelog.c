@@ -65,7 +65,7 @@ M95M01_Transaction_t 	*pM95M01ReadTrx= &eNoTrx;
 
 static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 {
-	_log->timestamp= SYS_GetTimestamp_s();
+	_log->timestamp= UTILI_sTimeStamp();
 	_log->meterReading= PULSER_ValueInLiter_Get();
 	_log->pbmagCount= (SENSOR_GetValue(PBMAGCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(PBMAGCOUNT_Sensor));
 	_log->tamperInCount= (SENSOR_GetValue(TAMPERINCOUNT_Sensor)> 0xFF? 0xFF: SENSOR_GetValue(TAMPERINCOUNT_Sensor));
@@ -87,7 +87,7 @@ void DEVICELOG_AppWrite_Callback(void)
 	{
 		pRte->logCount+= 1;
 		pRte->periodicLogCount+= 1;
-		if(1== (pRte->periodicLogCount% 10))
+		//if(1== (pRte->periodicLogCount% 10))
 		{
 			DIAG_Code(METER_LOG_MeterLogDCode, pRte->periodicLogCount);/*don't want to log this too frequent*/
 		}
@@ -164,6 +164,11 @@ ErrorStatus DEVICELOG_ReadLogs(M95M01_Transaction_t *_trx, uint32_t _logIndex, u
 uint32_t DEVICELOG_GetLogCount(void)
 {
 	return pRte->logCount;
+}
+
+uint32_t DEVICELOG_GetLogFloor(void)
+{
+	return pRte->logsInEEPROMFloorIndex;
 }
 
 uint32_t DEVICELOG_GetPeriodicLogCount(void)
@@ -360,6 +365,8 @@ static void DEVICELOG_PeriodicLogTask(void)
 	{
 		return;
 	}
+
+	pRte->currentLogTimestamp= UTILI_sTimeStamp();
 
 	if(true== bWaitForStartTick)
 	{

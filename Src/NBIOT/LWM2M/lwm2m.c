@@ -33,7 +33,7 @@ static void LWM2M_SetTimeout_s(uint32_t _seconds)
 {
 	if(0!= _seconds)
 	{
-		SYS_Sleep(NBIOT_LWM2M_TaskId, _seconds* 1000);
+		SYS_Sleep(NBIOT_LWM2M_TaskId, (_seconds* 1000)- 100);
 	}
 }
 
@@ -188,6 +188,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 										{
 											PRACT_GetReadingRecord_t _record[1];
 											LOGGER_ReadSync(&(_lwObj->rte.prAct->log), _index+ i, 1, _record);
+											//DBG_Print("LOGGER_ReadSync reading %d, read %d \r\n", _index+ i, _record->index);
 
 											cbor_init(&_cborstream, _cborbuf, PRACT_CFG_0_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
 											cbor_serialize_array(&_cborstream, 5);
@@ -749,6 +750,15 @@ void LWM2M_Init(LWM2M_t *_config)
 	BC66LINK_LWM2M_SetObserveRequestCallback(LWM2M_ObserveRequest);
 	BC66LINK_LWM2M_SetExecuteRequestCallback(LWM2M_ExecuteRequest);
 	BC66LINK_LWM2M_SetRecoveryCallback(LWM2M_Recovery);
+
+
+//	RTC_AlarmStartMarker_t _marker;
+//	_marker.date=  0xFF;
+//	_marker.hour=  0xFF;
+//	_marker.minute=  0xFF;
+//	_marker.second=  0xFF;
+//	DEVICELOG_EnablePeriodicLog(true);
+//	DEVICELOG_StartLog(NOTSTARTED_StartType, 0, 10, _marker);
 }
 
 void LWM2M_Task(void)

@@ -95,6 +95,11 @@ uint32_t LOGGER_DeviceLog_GetLogCount(void)
 	return DEVICELOG_GetLogCount();
 }
 
+uint32_t LOGGER_DeviceLog_GetLogFloor(void)
+{
+	return DEVICELOG_GetLogFloor();
+}
+
 uint32_t LOGGER_DeviceLog_GetPeriodicLogCount(void)
 {
 	return DEVICELOG_GetPeriodicLogCount();
@@ -148,6 +153,7 @@ ErrorStatus LOGGER_WriteSync(LOGGER_SyncRte_t *_rte, void *_element)
 
     _rte->head= (_rte->head+ 1)% _rte->elementMax;
     _rte->elementCount= (_rte->elementCount== _rte->elementMax)? _rte->elementMax: _rte->elementCount+ 1;
+	//DBG_Print("LOGGER_WriteSync %d \r\n",_rte->head);
 
 	return SUCCESS;
 }
@@ -176,6 +182,12 @@ ErrorStatus LOGGER_ReadSync(LOGGER_SyncRte_t *_rte, uint16_t _index, uint16_t _c
 	{
 		M95M01_Transaction();
 	}
+
+    if(M95M01_STATUS_SUCCESS!=  _M95M01Trx.status)
+    {
+		DBG_Print("_M95M01Trx Failed !!!!\r\n");
+    	return ERROR;
+    }
 
 	return SUCCESS;
 }

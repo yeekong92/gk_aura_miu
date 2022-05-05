@@ -161,7 +161,7 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 
 time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 {
-	time_t _sleepTime= LWOBJ_CFG_MAX_SLEEP_TIME_S;
+	time_t _awakeTime= _currTime+ LWOBJ_CFG_MAX_SLEEP_TIME_S;
 
 	if(pLwObj->written)
 	{
@@ -172,14 +172,14 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 	switch(pLwObj->rte.dtMon->state)
 	{
 		case STOPPED_DtmonState:
-			pLwObj->rte.dtMon->startSamplingTime= UTILI_Mask_GetMatchedTime(_currTime, _currMask, pLwObj->rte.dtMon->samplingStartMask);
+			pLwObj->rte.dtMon->startSamplingTime= UTILI_Mask_GetMatchedTime(_currTime, pLwObj->rte.dtMon->samplingStartMask);
 			pLwObj->rte.dtMon->state= WAIT_START_DtmonState;
 			//DBG_Print("dtMon.startSamplingTime: %s\r\n", asctime(localtime(&(pLwObj->rte.dtMon->startSamplingTime))));
 
 		case WAIT_START_DtmonState:
 			if(_currTime< pLwObj->rte.dtMon->startSamplingTime)
 			{
-				_sleepTime=	UTILI_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->startSamplingTime);
+				_awakeTime= UTILI_GetSmallerTime(_awakeTime,  pLwObj->rte.dtMon->startSamplingTime);
 				break;
 			}
 			pLwObj->rte.dtMon->nextSamplingTime= pLwObj->rte.dtMon->startSamplingTime;
@@ -231,22 +231,21 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					DTMON_NotifyResource(pLwObj, RESULTS_DtmonResource, false);
 				}
 			}
-			_sleepTime= UTILI_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->nextSamplingTime);
-
+			_awakeTime= UTILI_GetSmallerTime(_awakeTime,  pLwObj->rte.dtMon->nextSamplingTime);
 
 			if(_currTime>= pLwObj->rte.dtMon->stopSamplingTime)
 			{
 				DBG_Print("Dtmon Stop. \r\n");
 				pLwObj->rte.dtMon->state= STOPPED_DtmonState;
-				_sleepTime= LWOBJ_CFG_MIN_SLEEP_TIME_S;/*to immediately start next cycle to check for start condition*/
+				_awakeTime= _currTime+ LWOBJ_CFG_MIN_SLEEP_TIME_S;/*to immediately start next cycle to check for start condition*/
 			}
-			_sleepTime= UTILI_GetSmallerTime(_sleepTime, _currTime, pLwObj->rte.dtMon->stopSamplingTime);
+			_awakeTime= UTILI_GetSmallerTime(_awakeTime,  pLwObj->rte.dtMon->stopSamplingTime);
 
 			break;
 		default:
 			break;
 	}
 
-	return _sleepTime;
+	return _awakeTime;
 }
 

@@ -217,9 +217,13 @@ void GKCOAP_Report_App(void)
 			break;
 
 		case GKCOAP_REPORT_CHECK_LOG:
+			DBG_Print("GKCOAP availLogs:%d, reportedLogs:%d.\r\n",LOGGER_DeviceLog_GetLogCount(), pConfig->rte.report.noOfLogsReported);
 			if(LOGGER_DeviceLog_GetLogCount()> pConfig->rte.report.noOfLogsReported)
 			{
-				DBG_Print("GKCOAP availLogs:%d, reportedLogs:%d.\r\n",LOGGER_DeviceLog_GetLogCount(), pConfig->rte.report.noOfLogsReported);
+				if(LOGGER_DeviceLog_GetLogFloor()> pConfig->rte.report.noOfLogsReported)
+				{
+					pConfig->rte.report.noOfLogsReported= LOGGER_DeviceLog_GetLogFloor();/*adjusted so not to transmit rubbish logs. TODO:correct name*/
+				}
 				pConfig->rte.report.state= GKCOAP_REPORT_FETCH_LOG;
 			}
 			else
@@ -246,6 +250,7 @@ void GKCOAP_Report_App(void)
 					LOGGER_Task();/*sue me for doing this here :p*/
 				}
 				/*we can use same in and out buffer because out is smaller than in.*/
+				DBG_Print("GKCOAP logIndex:%d, logCount:%d.\r\n", _trx.logIndex, _trx.logCount);
 				GKCOAPUTIL_DeviceToGKCoapLogs(pucLogBuffer, pucLogBuffer, pConfig->rte.report.noOfLogsToReport);
 			}
 			pConfig->rte.report.state= GKCOAP_REPORT_STATE_SEND_PACKET;//GKCOAP_REPORT_STATE_CONFIG_URI;

@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<TLVRequest>
+			<Task  tag="0x00" name="SYST">
+				<Tag tag="0x01" name="Enable Power" access="w"></Tag>
+				<Tag tag="0x02" name="Disable Power" access="w"></Tag>
+				<Tag tag="0x03" name="Soft Reboot" access="w"></Tag>
+				<Tag tag="0x04" name="Hard Reboot" access="w"></Tag>
+				<Tag tag="0x05" name="Soft Shutdown" access="w"></Tag>
+				<Tag tag="0x06" name="Hard Shutdown" access="w"></Tag>
+				<Tag tag="0x07" name="PVB/BOR Shutdown" access="w"></Tag>
+				<Tag tag="0x08" name="Switch Partition" access="w"></Tag>
+				<Tag tag="0x09" name="Enable Sleep" access="w"></Tag>
+				<Tag tag="0x0A" name="Disable Sleep" access="w"></Tag>
+				<Tag tag="0x0B" name="Divide By 0" access="w"></Tag>
+				<Tag tag="0x0C" name="Stall" access="w"></Tag>
+				<Tag tag="0x0D" name="Prepare Reboot" access="w"></Tag>
+				<Tag tag="0x0E" name="rDateTime" access="r">
+					<Param name="rWeekday"	dtype="u8x"/>
+					<Param name="rDay"		dtype="u8x"/>
+					<Param name="rMonth" 	dtype="u8x"/>
+					<Param name="rYear" 	dtype="u8x"/>
+					<Param name="rHours" 	dtype="u8x"/>
+					<Param name="rMinutes" 	dtype="u8x"/>
+					<Param name="rSeconds" 	dtype="u8x"/>
+					<Param name="rUTC"		dtype="u8x"/>
+				</Tag>
+				<Tag tag="0x0F" name="wDateTime" access="w">
+					<Param name="wWeekday"	dtype="u8x"/>
+					<Param name="wDay"		dtype="u8x"/>
+					<Param name="wMonth" 	dtype="u8x"/>
+					<Param name="wYear" 	dtype="u8x"/>
+					<Param name="wHours" 	dtype="u8x"/>
+					<Param name="wMinutes" 	dtype="u8x"/>
+					<Param name="wSeconds" 	dtype="u8x"/>
+					<Param name="wUTC"		dtype="u8x"/>
+				</Tag>
+			</Task>
+			<Task name="NBIT" tag="0x02">
+			</Task>
+			<Task name="PLSR" tag="0x03">
+			</Task>
+			<Task name="SNSR" tag="0x04">
+			</Task>
+			<Task name="ALRM" tag="0x05">
+			</Task>
+			<Task name="DGNT" tag="0x06">
+			</Task>
+			<Task name="FLSV" tag="0x07">
+			</Task>
+	</TLVRequest>
+	<TlvTag id="TlvTag">
+		<SectionType id="SectionType">
+			<Section>General</Section>
+			<Section>Time</Section>
+			<Section>Pulse Counter</Section>
+			<Section>Log</Section>
+			<Section>Sensors</Section>
+			<Section>WMBUS</Section>
+			<Section>NBIOT</Section>
+		</SectionType>
+
+		<TagGroup tag="0x00" id="Flash">
+			<Tag tag="0x00" id="Init" 				alias="Initialize">
+				<TagElement id="NoOfPageToErase" 	alias="No of Page to Erase" type="uint16_t" optional="true"/>
+			</Tag>
+			<Tag tag="0x01" id="Write" 				alias="Write">
+				<TagElement id="Data" 				alias="Data" type="uint8_t" size="134"/>
+			</Tag>
+			<Tag tag="0x02" id="Read" 				alias="Read"></Tag>
+			<Tag tag="0x03" id="Switch" 			alias="Switch"></Tag>
+			<Tag tag="0x04" id="EepromSave" 		alias="Save in EEPROM"></Tag>
+		</TagGroup>
+
+		<TagGroup tag="0x11" id="InfoRead">
+			<Tag tag="0x00" id="FwVersion" 			alias="Firmware Version"	section="General"><TagElement id="fwVersion" 		alias="Firmware Version" 	type="string" size="35"/></Tag>
+			<Tag tag="0x01" id="HwVersion" 			alias="Hardware Version"	section="General"><TagElement id="hwVersion" 		alias="Hardware Version"	type="string" size="35"/></Tag>
+			<Tag tag="0x02" id="mfcDate" 			alias="Mfc Date"			section="General"><TagElement id="mfcDate"  		alias="Mfc Date"			type="string" size="8"/></Tag>
+			<Tag tag="0x03" id="serialNo" 			alias="Serial Number"		section="General"><TagElement id="serialNo"  		alias="Serial Number"		type="string" size="35"/></Tag>
+			<Tag tag="0x04" id="name" 				alias="Name"				section="General"><TagElement id="name" 			alias="Name"				type="string" size="35"/></Tag>
+			<Tag tag="0x05" id="address" 			alias="Address"				section="General"><TagElement id="address"  		alias="Address"				type="string" size="140"/></Tag>
+			<Tag tag="0x06" id="ndefUrl" 			alias="NDEF URL"			section="General"><TagElement id="ndefUrl" 			alias="NDEF URL" 			type="string" size="140"/></Tag>
+			<Tag tag="0x07" id="note" 				alias="Note"				section="General"><TagElement id="note" 			alias="Note"				type="string" size="140"/></Tag>
+			<Tag tag="0x08" id="meterSerialNo" 		alias="Meter Serial No"		section="General"><TagElement id="meterSerialNo" 	alias="Meter Serial No" 	type="string" size="35"/></Tag>
+			<Tag tag="0x10" id="imei" 				alias="IMEI"				section="General"><TagElement id="imei" 			alias="IMEI"	 			type="string" size="15" readOnly="true"/></Tag>
+			<Tag tag="0x11" id="imsi" 				alias="IMSI"				section="General"><TagElement id="imsi" 			alias="IMSI"				type="string" size="15" readOnly="true"/></Tag>
+			<Tag tag="0x12" id="iccid" 				alias="ICCID"				section="General"><TagElement id="iccid" 			alias="ICCID" 				type="string" size="20" readOnly="true"/></Tag>
+			<Tag tag="0x13" id="pdpAddress"			alias="PDP Address"			section="General"><TagElement id="pdpAddress"		alias="PDP Address"	 		type="string" size="15" readOnly="true"/></Tag>
+			<Tag tag="0x14" id="cdpIP" 				alias="CDP IP"				section="General"><TagElement id="cdpIP" 			alias="CDP IP" 				type="string" size="15"/></Tag>
+			<Tag tag="0x15" id="coapIP" 			alias="COAP IP"				section="General"><TagElement id="coapIP" 			alias="COAP IP"				type="string" size="15"/></Tag>
+			<Tag tag="0x16" id="coapPort" 			alias="COAP Port"			section="General"><TagElement id="coapPort" 		alias="COAP Port"	 		type="string" size="4"/></Tag>
+			<Tag tag="0x17" id="coapRegisterURI" 	alias="COAP Register URI"	section="General"><TagElement id="coapRegisterURI" 	alias="COAP Register URI"	type="string" size="35"/></Tag>
+			<Tag tag="0x18" id="coapReportingURI"	alias="COAP Report URI"		section="General"><TagElement id="coapReportingURI" alias="COAP Report URI" 	type="string" size="35"/></Tag>
+			<Tag tag="0x19" id="coapFOTAURI" 		alias="COAP FOTA URI"		section="General"><TagElement id="coapFOTAURI"  	alias="COAP FOTA URI"		type="string" size="35"/></Tag>
+			<Tag tag="0x1A" id="apn" 				alias="APN"					section="General"><TagElement id="apn"			 	alias="APN" 				type="string" size="32"/></Tag>
+			<Tag tag="0x1B" id="coapIP2" 			alias="COAP IP 2"			section="General"><TagElement id="coapIP2" 			alias="COAP IP 2"			type="string" size="15"/></Tag>
+			<Tag tag="0x1C" id="coapPort2" 			alias="COAP Port 2"			section="General"><TagElement id="coapPort2" 		alias="COAP Port 2"	 		type="string" size="4"/></Tag>
+			<Tag tag="0x20" id="uid" 				alias="UID"					section="General"><TagElement id="uid"  			alias="UID"					type="string" size="8"/></Tag>
+			<Tag tag="0x30" id="LogParam" 			alias="Log Parameter"		section="Log">
+				<TagElement id="tickType" 			alias="Tick Type"	 		type="uint8_t"/>
+				<TagElement id="logTickValue" 		alias="Log Tick Value"		type="uint32_t"/>
+				<TagElement id="tickMarkerDate" 	alias="Date"	 			type="uint8_t"/>
+				<TagElement id="tickMarkerHour" 	alias="Hour"	 			type="uint8_t"/>
+				<TagElement id="tickMarkerMinute" 	alias="Minute"	 			type="uint8_t"/>
+				<TagElement id="tickMarkerSecond" 	alias="Second"	 			type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x31" id="LogParam2" 				alias="Meter Log Parameter"	section="Log">
+				<TagElement id="currIndex" 				alias="Current Index" 		type="uint32_t"/>
+				<TagElement id="logsInEEPROMFloorIndex" alias="EEPROM Floor Index" 	type="uint32_t"/>
+				<TagElement id="logCount" 				alias="Log Count" 			type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x32" id="LogParam3" 				alias="Radio Log Parameter"		 	section="Log">
+				<TagElement id="currIndex" 				alias="Current Index" 				type="uint32_t"/>
+				<TagElement id="logsInEEPROMFloorIndex" alias="EEPROM Floor Index" 			type="uint32_t"/>
+				<TagElement id="logCount" 				alias="Log Count" 					type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x33" id="LogStatus" 				alias="Log Status for Production" 	section="Log">
+				<TagElement id="value" 					alias="Value" 				type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x40" id="pulseCntrParam" 	alias="Pulse Counter Parameter"	section="Pulse Counter">
+				<TagElement id="mode" 				alias="Mode" 				type="uint8_t"/>
+				<TagElement id="offsetPulse" 		alias="Offset Pulse" 		type="int32_t" readOnly="true"/>
+				<TagElement id="lastPulse" 			alias="Last Pulse" 			type="int32_t" readOnly="true"/>
+				<TagElement id="literPerPulse" 		alias="Liter Per Pulse" 	type="float"/>
+				<TagElement id="rateSeconds" 		alias="Rate Seconds" 		type="uint32_t"/>
+				<TagElement id="backwardPulse" 		alias="Backward Pulse" 		type="int32_t" readOnly="true"/>
+			</Tag>
+			<!--<Tag tag="0x41" id="pulseCntrLcParam" section="Pulse Counter">-->
+				<!--<TagElement id="lc1DACValue" type="uint16_t"/>-->
+				<!--<TagElement id="lc1MaxPulse" type="uint8_t"/>-->
+				<!--<TagElement id="lc1DampedPercentage" type="uint8_t"/>-->
+				<!--<TagElement id="lc2DACValue" type="uint16_t"/>-->
+				<!--<TagElement id="lc2MaxPulse" type="uint8_t"/>-->
+				<!--<TagElement id="lc2DampedPercentage" type="uint8_t"/>-->
+				<!--<TagElement id="lc3DACValue" type="uint16_t"/>-->
+				<!--<TagElement id="lc3MaxPulse" type="uint8_t"/>-->
+				<!--<TagElement id="lc3DampedPercentage" type="uint8_t"/>-->
+				<!--<TagElement id="wakeupCounter" type="uint8_t"/>-->
+				<!--<TagElement id="windowCounter" type="uint8_t"/>-->
+			<!--</Tag>-->
+			<Tag tag="0x42" id="pulseCntrValue" 	alias="Pulse Counter Value" section="Pulse Counter">
+				<TagElement id="value" 				alias="Value" type="int32_t"/>
+			</Tag>
+			<Tag tag="0x43" id="pulseCntrRate" 		alias="Pulse Counter Rate" section="Pulse Counter">
+				<TagElement id="slowRate" 			alias="Slow Rate" 	type="float"/>
+				<TagElement id="maxRate" 			alias="Max Rate" 	type="float"/>
+				<TagElement id="minRate" 			alias="Min Rate" 	type="float"/>
+			</Tag>
+			<Tag tag="0x44" id="pulseCntrPipe" 				alias="Pipe Monitoring" section="Pulse Counter">
+				<TagElement id="burstThreshold" 			alias="Burst Threshold (l/s)" 		type="float"/>
+				<TagElement id="burstSamplingInterval" 		alias="Burst Intvl(s)" 				type="uint32_t"/>
+				<TagElement id="noConsumpSamplingInterval"	alias="No Consump. Intvl (s)" 		type="uint32_t"/>
+				<TagElement id="leakageThreshold" 			alias="Leakage Thres (l/s)"		type="float"/>
+				<TagElement id="leakageSamplingInterval" 	alias="Leakage Intvl (s)"		type="uint32_t"/>
+				<TagElement id="backflowThreshold" 			alias="Backflow Thres (l/s)"	type="uint32_t"/>
+			</Tag>sdk
+			<Tag tag="0x45" id="pulseCntrReading" 		alias="Pulse Counter Reading" section="Pulse Counter">
+				<TagElement id="value" 			alias="Reading in Liter" 	type="float"/>
+			</Tag>
+			<Tag tag="0x46" id="pulseCntrErrorPattern" 				alias="Error Pattern" section="Pulse Counter">
+				<TagElement id="enableErrorPatternCheck" 			alias="Enable Check" 			type="bit" bitpos="0" islastbitpos="true"/>
+				<TagElement id="errorPatternConfirmationCount" 		alias="Confirmation Count"		type="uint16_t"/>
+				<TagElement id="errorPatternCount" 					alias="Count"					type="uint32_t"/>
+				<TagElement id="errorPatternCompensationStarted" 	alias="Started" 				type="bit" bitpos="0" islastbitpos="true"/>
+				<TagElement id="useCompensatedValue" 				alias="Use Compensated Value" 	type="bit" bitpos="0" islastbitpos="true"/>
+			</Tag>
+			<Tag tag="0x46" id="pulseCntrErrorPattern" 				alias="Error Pattern" section="Pulse Counter">
+				<TagElement id="useCompensatedValue" 				alias="Use Compensated Value"	type="bit" bitpos="0" islastbitpos="true"/>
+			</Tag>
+			<Tag tag="0x50" id="flashBankNo"	 	alias="Flash Current Bank" 		section="General">
+				<TagElement id="value" 				alias="Value" type="int8_t"/>
+			</Tag>
+			<Tag tag="0x60" id="nbiotParam_old" 			alias="NBIOT Parameter" section="NBIOT">
+				<TagElement id="exchangeType" 				alias="Exchange Type" 			type="uint8_t"/>
+				<TagElement id="transmissionTickValue" 		alias="Tx Tick Value"			type="uint32_t"/>
+				<TagElement id="nextTransmissionTick" 		alias="Next Tx Tick"			type="uint32_t" optional="true"/>
+				<TagElement id="transmitIndex" 				alias="Transmit Index"			type="uint32_t" optional="true"/>
+				<TagElement id="transmittedLogs" 			alias="Transmitted Logs"		type="uint32_t" optional="true"/>
+				<TagElement id="transmissionTimeout" 		alias="Tx Timeout"				type="uint16_t" optional="true"/>
+				<TagElement id="transmitAttempted" 			alias="Transmit Attempted"		type="uint32_t" optional="true"/>
+				<TagElement id="transmitFailed" 			alias="Transmit Failed"			type="uint32_t" optional="true"/>
+				<TagElement id="attachBackoffPeriod" 		alias="Attach Backoff Period"	type="uint32_t" />
+				<TagElement id="useStartTime" 				alias="Use Start time"			type="uint8_t" />
+				<TagElement id="startTime" 					alias="Start Time"				type="uint32_t" />
+				<TagElement id="idlePeriod" 				alias="Idle Period"				type="uint32_t" />
+			</Tag>
+			<Tag tag="0x60" id="nbiotParam" 				alias="NBIOT Parameter" section="NBIOT">
+				<TagElement id="exchangeType" 				alias="Exchange Type" 			type="uint8_t"/>
+				<TagElement id="transmissionTickValue" 		alias="Tx Tick Value"			type="uint32_t"/>
+				<TagElement id="nextTransmissionTick" 		alias="Next Tx Tick"			type="uint32_t" optional="true"/>
+				<TagElement id="transmitIndex" 				alias="Transmit Index"			type="uint32_t" optional="true"/>
+				<TagElement id="transmittedLogs" 			alias="Transmitted Logs"		type="uint32_t" optional="true"/>
+				<TagElement id="transmissionTimeout" 		alias="Tx Timeout"				type="uint16_t" optional="true"/>
+				<TagElement id="transmitAttempted" 			alias="Transmit Attempted"		type="uint32_t" optional="true"/>
+				<TagElement id="transmitFailed" 			alias="Transmit Failed"			type="uint32_t" optional="true"/>
+				<TagElement id="attachBackoffPeriod" 		alias="Attach Backoff Period"	type="uint32_t" />
+				<TagElement id="useStartTime" 				alias="Use Start time"			type="uint8_t" />
+				<TagElement id="startTime" 					alias="Start Time"				type="uint32_t" />
+				<TagElement id="idlePeriod" 				alias="Idle Period"				type="uint32_t" />
+				<TagElement id="packetType" 				alias="Packet Type" 			type="uint8_t"/>
+				<TagElement id="attachCount" 				alias="Attach Count"			type="uint32_t" />
+				<TagElement id="disattachCount" 			alias="Disattach Count"			type="uint32_t" />
+				<TagElement id="transmitAdHocMeterAlarm" 	alias="Transmit Adhoc Alarm"	type="uint8_t"/>
+				<TagElement id="activeIPPortSet" 			alias="Active IPPOrt Set" 		type="uint8_t"/>
+				<TagElement id="simNotDetectedCount" 		alias="SIM Not Detect Count"	type="uint32_t" />
+			</Tag>
+			<Tag tag="0x61" id="nbiotNetworkParam" 	alias="NBIOT Network Parameter" section="NBIOT">
+				<TagElement id="periodicTau" 		alias="Periodic TAU"	type="uint32_t"/>
+				<TagElement id="activeTime" 		alias="Active Time" 	type="uint32_t"/>
+				<TagElement id="pagingTime" 		alias="Paging Time" 	type="uint32_t"/>
+				<TagElement id="edrx" 				alias="EDRX"			type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x62" id="nbiotNetworkStatus" 	alias="NBIOT Network Status" section="NBIOT">
+				<TagElement id="nbenable" 				alias="Enable"					type="uint8_t"/>
+				<TagElement id="nbstate" 				alias="State"					type="uint16_t"/>
+				<TagElement id="nbufotas01Received" 	alias="ufotas01Received"		type="uint8_t"/>
+				<TagElement id="isWaitingForUfotas01" 	alias="isWaitingForUfotas01"	type="uint8_t"/>
+				<TagElement id="cgpaddrCnt" 			alias="cgpaddrCnt"				type="uint16_t"/>
+				<TagElement id="cgpaddrRetried" 		alias="cgpaddrRetried"			type="uint16_t"/>
+				<TagElement id="cmeErrorReceived" 		alias="cmeErrorReceived"		type="uint8_t"/>
+				<TagElement id="cmeErrorType" 			alias="cmeErrorType"			type="uint16_t"/>
+				<TagElement id="inPowerSavingMode" 		alias="inPowerSavingMode"		type="uint8_t"/>
+				<TagElement id="cpsmsIsEnabled" 		alias="cpsmsIsEnabled"			type="uint8_t"/>
+				<TagElement id="cpsmsTauValue" 			alias="cpsmsTauValue"			type="uint8_t"/>
+				<TagElement id="cpsmsActiveTimeValue" 	alias="cpsmsActiveTimeValue"	type="uint8_t"/>
+				<TagElement id="nbRssi" 				alias="rssi"					type="uint8_t"/>
+				<TagElement id="rssiQueryReceived" 		alias="rssiQueryReceived"		type="uint8_t"/>
+				<TagElement id="csqAttemptCount" 		alias="csqAttemptCount"			type="uint8_t"/>
+				<TagElement id="ceregAttemptCount" 		alias="ceregAttemptCount"		type="uint8_t"/>
+				<TagElement id="isAttached" 			alias="isAttached"				type="uint8_t"/>
+				<TagElement id="eDrx.actType" 			alias="eDrx.actType"			type="uint8_t"/>
+				<TagElement id="eDrx.requested" 		alias="eDrx.requested"			type="uint32_t"/>
+				<TagElement id="eDrx.provided" 			alias="eDrx.provided"			type="uint32_t"/>
+				<TagElement id="eDrx.pagingTime" 		alias="eDrx.pagingTime"			type="uint32_t"/>
+				<TagElement id="cereg.regStatus" 		alias="cereg.regStatus"			type="uint8_t"/>
+				<TagElement id="cereg.trackingAreaCode" alias="cereg.trackingAreaCode"	type="uint16_t"/>
+				<TagElement id="cereg.cellId" 			alias="cereg.cellId"			type="uint32_t"/>
+				<TagElement id="cereg.accessTechnology" alias="cereg.accessTechnology"	type="uint8_t"/>
+				<TagElement id="cereg.rejectType" 		alias="cereg.rejectType"		type="uint8_t"/>
+				<TagElement id="cereg.rejectCause" 		alias="cereg.rejectCause"		type="uint8_t"/>
+				<TagElement id="cereg.activeTime" 		alias="cereg.activeTime"		type="uint32_t"/>
+				<TagElement id="cereg.periodicTau" 		alias="cereg.periodicTau"		type="uint32_t"/>
+
+				<TagElement id="radio.signalPower" 	alias="radio.signalPower"	type="uint16_t"/>
+				<TagElement id="radio.totalPower" 	alias="radio.totalPower"	type="uint16_t"/>
+				<TagElement id="radio.txPower" 		alias="radio.txPower"		type="uint16_t"/>
+				<TagElement id="radio.txTime" 		alias="radio.txTime"		type="uint32_t"/>
+				<TagElement id="radio.rxTime" 		alias="radio.rxTime"		type="uint32_t"/>
+				<TagElement id="radio.cellID" 		alias="radio.cellID"		type="uint32_t"/>
+				<TagElement id="radio.ecl" 			alias="radio.ecl"			type="uint8_t"/>
+				<TagElement id="radio.snr" 			alias="radio.snr"			type="uint16_t"/>
+				<TagElement id="radio.earfcn" 		alias="radio.earfcn"		type="uint16_t"/>
+				<TagElement id="radio.pci" 			alias="radio.pci"			type="uint16_t"/>
+				<TagElement id="radio.rsrq" 		alias="radio.rsrq"			type="uint16_t"/>
+
+				<TagElement id="bler.rlcUlBler" 		alias="bler.rlcUlBler"		type="uint16_t"/>
+				<TagElement id="bler.rlcDlBler" 		alias="bler.rlcDlBler"		type="uint16_t"/>
+				<TagElement id="bler.macUlBler" 		alias="bler.macUlBler"		type="uint16_t"/>
+				<TagElement id="bler.macDlBler" 		alias="bler.macDlBler"		type="uint16_t"/>
+				<TagElement id="bler.totalTxBytes" 		alias="bler.totalTxBytes"	type="uint32_t"/>
+				<TagElement id="bler.totalRxBytes" 		alias="bler.totalRxBytes"	type="uint32_t"/>
+				<TagElement id="bler.totalTxBlocks" 	alias="bler.totalTxBlocks"	type="uint32_t"/>
+				<TagElement id="bler.totalRxBlocks" 	alias="bler.totalRxBlocks"	type="uint32_t"/>
+				<TagElement id="bler.totalRtxBlocks" 	alias="bler.totalRtxBlocks"	type="uint32_t"/>
+				<TagElement id="bler.totalAckNackRx" 	alias="bler.totalAckNackRx"	type="uint32_t"/>
+
+				<TagElement id="thp.rlcUl" 		alias="thp.rlcUl"	type="uint16_t"/>
+				<TagElement id="thp.rlcDl" 		alias="thp.rlcDl"	type="uint16_t"/>
+				<TagElement id="thp.macUl" 		alias="thp.macUl"	type="uint16_t"/>
+				<TagElement id="thp.macDl" 		alias="thp.macDl"	type="uint16_t"/>
+
+				<TagElement id="nconfig.autoconnect" 				alias="nconfig.autoconnect"				type="uint8_t"/>
+				<TagElement id="nconfig.cr03540338Scrambling" 		alias="nconfig.cr03540338Scrambling"	type="uint8_t"/>
+				<TagElement id="nconfig.cr0859CiAvoid" 				alias="nconfig.cr0859CiAvoid"			type="uint8_t"/>
+				<TagElement id="nconfig.combineAttach" 				alias="nconfig.combineAttach"			type="uint8_t"/>
+				<TagElement id="nconfig.cellReselection" 			alias="nconfig.cellReselection"			type="uint8_t"/>
+				<TagElement id="nconfig.enableBip" 					alias="nconfig.enableBip"				type="uint8_t"/>
+				<TagElement id="nconfig.NASSimPowerSavingEnable"	alias="nconfig.NASSimPowerSavingEnable"	type="uint8_t"/>
+				<TagElement id="nconfig.rlfUpdate" 					alias="nconfig.rlfUpdate"				type="uint8_t"/>
+
+				<TagElement id="utest.par1" 	alias="utest.par1"	type="uint32_t"/>
+				<TagElement id="utest.par2" 	alias="utest.par2"	type="uint32_t"/>
+				<TagElement id="utest.par3" 	alias="utest.par3"	type="uint32_t"/>
+				<TagElement id="utest.min" 		alias="utest.min"	type="uint32_t"/>
+				<TagElement id="utest.avg" 		alias="utest.avg"	type="uint32_t"/>
+				<TagElement id="utest.max" 		alias="utest.max"	type="uint32_t"/>
+
+				<TagElement id="data.isReceived" 	alias="data.isReceived"	type="uint8_t"/>
+				<TagElement id="data.isSent" 		alias="data.isSent"		type="uint8_t"/>
+				<TagElement id="SARAFwVersion"  	alias="SARAFwVersion"	type="string" size="13"/>
+			</Tag>
+			<Tag tag="0x63" id="nbiotControlParam" 			alias="NBIOT Control Parameter" section="NBIOT">
+				<TagElement id="transmissionTimeout" 		alias="Trx Timeout"			type="uint16_t"/>
+				<TagElement id="minRetryDelay" 				alias="Min Retry Delay" 	type="uint32_t"/>
+				<TagElement id="maxRetryDelay" 				alias="Max Retry Delay" 	type="uint32_t"/>
+				<TagElement id="waitCereg2" 				alias="Wait CEREG2" 		type="bit" bitpos="0" islastbitpos="true"/>
+				<TagElement id="waitCereg4" 				alias="Wait CEREG4" 		type="bit" bitpos="0" islastbitpos="true"/>
+				<TagElement id="lateReplyTimeout" 			alias="Late Reply Timeout" 	type="uint16_t"/>
+				<TagElement id="maximumCSQRetry" 			alias="Max CSQ Retry" 		type="uint16_t"/>
+				<TagElement id="delayBetweenCSQ" 			alias="CSQ Delay" 			type="uint16_t"/>
+				<TagElement id="rrcDroppedDelay" 			alias="RRC Drop Delay" 		type="uint16_t"/>
+				<TagElement id="maxUnknwonFailureAllowed" 	alias="Max Unknwn Fail" 	type="uint16_t"/>
+			</Tag>
+			<Tag tag="0x70" id="wmbusParam" 				alias="WMBUS Parameter" section="WMBUS">
+				<TagElement id="transmissionTickValue" 		alias="Tx Tick Value" 		type="uint32_t"/>
+				<TagElement id="linkTimeout" 				alias="Link Timeout" 		type="uint32_t"/>
+				<TagElement id="spiritRfPower" 				alias="RF Power" 			type="float"/>
+				<TagElement id="spiritRfOffset" 			alias="RF Offset" 			type="int32_t"/>
+				<TagElement id="spiritCsmaCcaPeriod" 		alias="CSMA CCA Period" 	type="uint8_t"/>
+				<TagElement id="spiritCsmaCcaLength" 		alias="CSMA CCA Length" 	type="uint8_t"/>
+				<TagElement id="spiritCsmaRSSIThreshold" 	alias="CSMA RSSI Thres" 	type="int32_t"/>
+				<TagElement id="spiritRxTimeout" 			alias="RX Timeout" 			type="float"/>
+				<TagElement id="spiritResponseTimeMin" 		alias="Response Time Min" 	type="float"/>
+				<TagElement id="spiritCustDatarate" 		alias="Custom Datarate"		type="uint32_t"/>
+				<TagElement id="spiritCsMode" 				alias="CS Mode" 			type="uint8_t"/>
+				<TagElement id="receiveVindowCycle" 		alias="Receive Window Cycle"	type="uint32_t"/>
+				<TagElement id="spiritCsmaEnabled" 			alias="CSMA Enabled" 			type="uint8_t"/>
+				<TagElement id="snrUsePulseInLiter" 		alias="SNR Use Pulse In Liter" 	type="uint8_t"/>
+				<TagElement id="snrUsePulseFromLog" 		alias="SNR UsePulseFromLog" 	type="uint8_t"/>
+				<TagElement id="snrDoRandomBackoff" 		alias="SNR Do Random Backoff" 	type="uint8_t"/>
+				<TagElement id="snrRandomBackoffMax" 		alias="SNR Random Backoff Max"	type="uint32_t"/>
+				<TagElement id="syncWordA" 					alias="SYNC Word A" 			type="uint8_t"/>
+				<TagElement id="syncWordB" 					alias="SYNC Word B" 			type="uint8_t"/>
+				<TagElement id="txPreambleByteCount" 		alias="Tx Preamble Byte Count" 	type="uint8_t"/>
+				<TagElement id="rxPreambleByteCount" 		alias="Rx Preamble Byte Count" 	type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x70" id="wmbusParam_Old" 			alias="WMBUS Parameter" section="WMBUS">
+				<TagElement id="transmissionTickValue2" 	alias="Tx Tick Value" 		type="uint32_t"/>
+				<TagElement id="linkTimeout2" 				alias="Link Timeout" 		type="uint32_t"/>
+				<TagElement id="spiritRfPower2" 			alias="RF Power" 			type="float"/>
+				<TagElement id="spiritRfOffset2" 			alias="RF Offset" 			type="int32_t"/>
+				<TagElement id="spiritCsmaCcaPeriod2" 		alias="CSMA CCA Period" 	type="uint8_t"/>
+				<TagElement id="spiritCsmaCcaLength2" 		alias="CSMA CCA Length" 	type="uint8_t"/>
+				<TagElement id="spiritCsmaRSSIThreshold2" 	alias="CSMA RSSI Thres" 	type="int32_t"/>
+				<TagElement id="spiritRxTimeout2" 			alias="RX Timeout" 			type="float"/>
+				<TagElement id="spiritResponseTimeMin2" 	alias="Response Time Min" 	type="float"/>
+				<TagElement id="spiritCustDatarate2" 		alias="Custom Datarate" 	type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x71" id="wmbusTime"	alias="WMBUS Operating Time" section="WMBUS">
+				<TagElement id="startTime"	alias="Start Time"	type="uint32_t"/>
+				<TagElement id="stopTime"	alias="Stop Time"	type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x73" id="spiritParam" 		alias="SPIRIT1 Parameter" section="WMBUS">
+				<TagElement id="notyetimplemeneted" alias="NOT YET IMPLEMENTED" type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x74" id="transmitParam" 		alias="Transmit Parameter" section="WMBUS">
+				<TagElement id="transmitIndex" 		alias="Transmit Index" 		type="uint32_t"/>
+				<TagElement id="transmittedLogs" 	alias="Transmitted Logs" 	type="uint32_t"/>
+				<TagElement id="transmitAttempted"	alias="Transmit Attempted" 	type="uint32_t"/>
+				<TagElement id="transmitFailed" 	alias="Transmit Failed" 	type="uint32_t"/>
+				<TagElement id="transmitBackedOff" 	alias="Transmit Backed Off" type="uint32_t"/>
+				<TagElement id="receiveWindowCycle" alias="Receive Window Cycle" type="uint32_t"/>
+				<TagElement id="muteCycleCount" 	alias="Mute Cycle Count"	 type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x75" id="channelParam" 			alias="Channel Parameter"	section="WMBUS">
+				<TagElement id="rfOffset" 				alias="RF Offset" 				type="uint32_t"/>
+				<TagElement id="custDatarate" 			alias="Custom Datarate" 		type="uint32_t"/>
+				<TagElement id="channelSpace"			alias="Channel Space" 			type="uint32_t"/>
+				<TagElement id="configChannelNumber" 	alias="Config Channel Number" 	type="uint8_t"/>
+				<TagElement id="freqDev" 				alias="Frequency Deviation" 	type="uint32_t"/>
+				<TagElement id="bandwidth" 				alias="Bandwidth" 				type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x80" id="rtcParam"	alias="RTC Parameter" section="Time">
+				<TagElement id="weekday"	alias="Week Day"	type="uint8_t"/>
+				<TagElement id="day"		alias="Day" 		type="uint8_t"/>
+				<TagElement id="month" 		alias="Month" 		type="uint8_t"/>
+				<TagElement id="year" 		alias="Year" 		type="uint8_t"/>
+				<TagElement id="hours" 		alias="Hour" 		type="uint8_t"/>
+				<TagElement id="minutes" 	alias="Minute" 		type="uint8_t"/>
+				<TagElement id="seconds" 	alias="Second" 		type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x90" id="statusCode" 	alias="Status Code" section="Sensors">
+				<TagElement id="tilt" 			alias="Tilt" 			type="bit" bitpos="0"/>
+				<TagElement id="magnet" 		alias="Magnet" 			type="bit" bitpos="1"/>
+				<TagElement id="backflow" 		alias="Backflow" 		type="bit" bitpos="2"/>
+				<TagElement id="lowBattery" 	alias="Low Battery" 	type="bit" bitpos="3"/>
+				<TagElement id="tamper" 		alias="Tamper" 			type="bit" bitpos="4"/>
+				<TagElement id="burst" 			alias="Burst" 			type="bit" bitpos="5"/>
+				<TagElement id="noConsumption" 	alias="No Consumption" 	type="bit" bitpos="6"/>
+				<TagElement id="leak" 			alias="Leak" 			type="bit" bitpos="7" islastbitpos="true"/>
+			</Tag>
+			<Tag tag="0x91" id="statusCodeMask" 	alias="Status Code Mask" section="Sensors">
+				<TagElement id="tilt" 			alias="Tilt" 			type="bit" bitpos="0"/>
+				<TagElement id="magnet" 		alias="Magnet" 			type="bit" bitpos="1"/>
+				<TagElement id="backflow" 		alias="Backflow" 		type="bit" bitpos="2"/>
+				<TagElement id="lowBattery" 	alias="Low Battery" 	type="bit" bitpos="3"/>
+				<TagElement id="tamper" 		alias="Tamper" 			type="bit" bitpos="4"/>
+				<TagElement id="burst" 			alias="Burst" 			type="bit" bitpos="5"/>
+				<TagElement id="noConsumption" 	alias="No Consumption" 	type="bit" bitpos="6"/>
+				<TagElement id="leak" 			alias="Leak" 			type="bit" bitpos="7" islastbitpos="true"/>
+			</Tag>
+			<Tag tag="0x92" id="statusAutoClear"						alias="Status Auto Clear" section="Sensors">
+				<TagElement id="tiltAutoClearBackOffPeriod"				alias="Tilt" 		type="uint16_t"/>
+				<TagElement id="magnetAutoClearBackOffPeriod"			alias="Magnet" 		type="uint16_t"/>
+				<TagElement id="backFlowAutoClearBackOffPeriod"			alias="Backflow" 	type="uint16_t"/>
+				<TagElement id="lowBattAutoClearBackOffPeriod"			alias="Low Battery" type="uint16_t"/>
+				<TagElement id="tamperAutoClearBackOffPeriod"			alias="Tamper" 		type="uint16_t"/>
+				<TagElement id="burstAutoClearBackOffPeriod"			alias="Burst" 		type="uint16_t"/>
+				<TagElement id="noConsumptionAutoClearBackOffPeriod"	alias="No Consumption" type="uint16_t"/>
+				<TagElement id="leakageAutoClearBackOffPeriod"			alias="Leak" 		type="uint16_t"/>
+			</Tag>
+			<Tag tag="0xA0" id="voltage" 			alias="Voltage" section="Sensors">
+				<TagElement id="value"				alias="Voltage" type="float"/>
+				<TagElement id="lowBattThreshold"	alias="Low Battery Thres" type="float"/>
+			</Tag>
+			<Tag tag="0xA3" id="temperature" 	alias="Temperature" section="Sensors">
+				<TagElement id="value"			alias="Voltage" type="int32_t"/>
+			</Tag>
+			<Tag tag="0xA4" id="powerConfig" 	alias="Power Config" section="Sensors">
+				<TagElement id="pvdEnabled" 	alias="PVD Enabled" type="bit" bitpos="0" islastbitpos="true"/>
+				<TagElement id="pvdLevel"		alias="PVD Level" 	type="uint8_t"/>
+				<TagElement id="borEnabled" 	alias="BOR Enabled" type="bit" bitpos="0" islastbitpos="true"/>
+				<TagElement id="borLevel"		alias="BOR Level" 	type="uint8_t"/>
+			</Tag>
+			<Tag tag="0xA1" id="configVersion"	alias="Config Version" section="General">
+				<TagElement id="value"			alias="Value" type="uint16_t"/>
+			</Tag>
+			<Tag tag="0xA2" id="location" 	alias="Location" section="General">
+				<TagElement id="latitude"	alias="Latitude" type="float"/>
+				<TagElement id="longitude"	alias="Longitude" type="float"/>
+			</Tag>
+			<Tag tag="0xB0" id="diagnostic" 	alias="Diagnostic" section="General">
+				<TagElement id="mcuHardfaultRebootCount"	alias="Mcu Hardfault Reboot Count" type="uint16_t"/>
+				<TagElement id="mcuFailsafeRebootCount"		alias="Mcu Failsafe Reboot Count" type="uint16_t"/>
+				<TagElement id="mcuShutdownCount"			alias="Mcu Shutdown Count" type="uint16_t"/>
+				<TagElement id="mcuRebootCount"				alias="Mcu Reboot Count" type="uint16_t"/>
+				<TagElement id="vRefDippedCount"			alias="VRef Dipped Count" type="uint16_t"/>
+				<TagElement id="nbiotSelfResetCount"		alias="Nbiot Self Reset Count" type="uint16_t"/>
+				<TagElement id="mcuPVDRebootCount"			alias="PVD Reboot Count" type="uint16_t"/>
+				<TagElement id="mcuBORCount"				alias="BOR Count" type="uint16_t"/>
+			</Tag>
+			<Tag tag="0xB1" id="diagnosticStatus" 	alias="Diagnostic Status" section="General">
+				<TagElement id="powerEnabled" 				alias="powerEnabled" 				type="bit" bitpos="0"/>
+				<TagElement id="rebootRequested" 			alias="rebootRequested" 			type="bit" bitpos="1"/>
+				<TagElement id="ShutdownRequested" 			alias="ShutdownRequested" 			type="bit" bitpos="2"/>
+				<TagElement id="NbiotIsEnabled" 			alias="NbiotIsEnabled" 				type="bit" bitpos="3"/>
+				<TagElement id="NbiotNetworkIsAvailable" 	alias="NbiotNetworkIsAvailable" 	type="bit" bitpos="4"/>
+				<TagElement id="NbiotNetworkIsRegistered" 	alias="NbiotNetworkIsRegistered" 	type="bit" bitpos="5"/>
+				<TagElement id="NbiotTransmissionIsReady"	alias="NbiotTransmissionIsReady" 	type="bit" bitpos="6"/>
+				<TagElement id="NbiotIsInBackOff" 			alias="NbiotIsInBackOff" 			type="bit" bitpos="7" />
+				<TagElement id="NbiotAppInWaitState" 		alias="NbiotAppInWaitState" 		type="bit" bitpos="8" />
+				<TagElement id="NbiotAppIsDead" 			alias="NbiotAppIsDead" 				type="bit" bitpos="9" islastbitpos="true"/>
+				<TagElement id="NbiotRemainingBackoff"		alias="NbiotRemainingBackoff" 		type="uint32_t"/>
+				<TagElement id="NbiotRemainingWait"			alias="NbiotRemainingWait" 			type="uint32_t"/>
+			</Tag>
+		</TagGroup>
+
+		<TagGroup tag="0x20" id="Cmd">
+			<Tag tag="0x31" id="readLog" section="Log">
+				<TagElement id="logIndex" type="uint32_t"/>
+				<TagElement id="logCount" type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x32" id="readRadioLog" section="Log">
+				<TagElement id="logIndex" type="uint32_t"/>
+				<TagElement id="logCount" type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x33" id="readMsgLog" section="Log">
+				<TagElement id="logIndex" type="uint32_t"/>
+				<TagElement id="logCount" type="uint32_t"/>
+			</Tag>
+			<Tag tag="0x60" id="forceSend" section="NBIOT">
+				<TagElement id="send" type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x61" id="sara" section="NBIOT">
+				<TagElement id="option" type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x70" id="berTest" section="WMBUS">
+				<TagElement id="startBER" type="uint8_t"/>
+				<TagElement id="noOfSNR" type="uint32_t" optional="true"/>
+			</Tag>
+			<Tag tag="0x80" id="stopMode" section="General">
+				<TagElement id="inhibit" type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x81" id="reboot" section="General">
+				<TagElement id="option" type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x82" id="shutdown" section="General">
+				<TagElement id="option" type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x83" id="turnOn" section="General">
+				<TagElement id="option" type="uint8_t"/>
+			</Tag>
+			<Tag tag="0x84" id="rtcCalib" section="General">
+				<TagElement id="option" type="uint8_t"/>
+				<TagElement id="option2" type="uint8_t"/>
+				<TagElement id="minus" type="uint16_t" optional="true"/>
+			</Tag>
+			<Tag tag="0x85" id="rtcBKPReg" section="General">
+				<TagElement id="option" type="uint8_t"/>
+				<TagElement id="dr0" type="uint32_t" optional="true"/>
+				<TagElement id="dr1" type="uint32_t" optional="true"/>
+				<TagElement id="dr2" type="uint32_t" optional="true"/>
+				<TagElement id="dr3" type="uint32_t" optional="true"/>
+				<TagElement id="dr4" type="uint32_t" optional="true"/>
+			</Tag>
+			<Tag tag="0x90" id="MEMS" section="Sensors">
+				<TagElement id="option" 	type="uint8_t"/>
+				<TagElement id="address" 	type="uint8_t" />
+				<TagElement id="writeData"  type="uint8_t" optional="true"/>
+			</Tag>
+			<Tag tag="0xB0" id="diagnosticConfig" section="Sensors">
+				<TagElement id="option" 	type="uint8_t"/>
+				<TagElement id="offset" 	type="uint16_t" optional="true"/>
+				<TagElement id="length"  	type="uint16_t" optional="true"/>
+				<TagElement id="value"  	type="uint8_t" 	optional="true"/><!--change to array type-->
+			</Tag>
+		</TagGroup>
+
+	</TlvTag>
+</root>

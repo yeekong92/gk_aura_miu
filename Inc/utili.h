@@ -99,9 +99,10 @@ uint16_t UTILI_Array_Copy64_Ptr(uint8_t *_dest, uint8_t *_source);
 #define UTILI_WaitUntil(_compare1, _compare2, _function, _timeout_ms) {uint32_t _ts0= SYS_GetTick_ms(); while(_compare1!= _compare2){void (*_fptr)(void)= _function; if(NULL!=_fptr)_fptr(); if((SYS_GetTick_ms()- _ts0)> _timeout_ms){break;}}}
 uint64_t UTILI_Mask_Decode(char *_stringMask);
 uint64_t UTILI_Mask_Convert(time_t _time);
-time_t UTILI_Mask_GetMatchedTime(time_t _currTime, uint64_t _currMask, uint64_t _mask);
+time_t UTILI_Mask_GetMatchedTime(time_t _currTime, uint64_t _mask);
 time_t UTILI_Mask_GetMatchedTimeFromNow(uint64_t _mask);
 time_t UTILI_ComputeNextTime(time_t _currTime, time_t _referenceTime, time_t _interval);
-time_t UTILI_GetSmallerTime(time_t _comparedTime, time_t _currTime, time_t _nextTime);
+time_t UTILI_GetSmallerTime(time_t _comparedTime, time_t _nextTime);
+time_t UTILI_GetSmallerPeriod(time_t _comparedPeriod, time_t _currTime, time_t _nextTime);
 
 #endif /* UTILI_H_ */

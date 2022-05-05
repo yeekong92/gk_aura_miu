@@ -17,7 +17,7 @@
 #define PRACT_CFG_MASK_RESOURCE_LEN					13 /*"YYMMDDHHmmss\0"*/
 
 #define PRACT_CFG_0_RECORD_RESOURCE_MAX_COUNT		1000
-#define PRACT_CFG_0_RECORD_VALUE_LEN				(4+ 1+ 2)/*meter reading, temperature, status word*/
+#define PRACT_CFG_0_RECORD_VALUE_LEN				sizeof(PRACT_GetReadingRecord_t)//(4+ 1+ 2)/*meter reading, temperature, status word*/
 #define PRACT_CFG_0_RECORD_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+sizeof(float) + 1+sizeof(uint32_t) + 1+sizeof(uint32_t))
 #define PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN		1
 #define PRACT_CFG_0_SETTINGS_RESOURCE_DEFAULT		0

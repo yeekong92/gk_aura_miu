@@ -160,7 +160,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				_timeinfo.tm_sec= _sBC66Link->status.time.second;
 				_epochTime= mktime(&_timeinfo);
 				_epochTime+= _sBC66Link->status.time.gmt* 15* 60; /*15 mins to sec*/
-				_timeinfo= *(localtime(&_epochTime));\
+				_timeinfo= *(localtime(&_epochTime));
 
 				SYS_DateTime_Update(0, /*weekday*/
 									UTILI_BinToBCD(_timeinfo.tm_mday), UTILI_BinToBCD(_timeinfo.tm_mon+ 1), UTILI_BinToBCD(_timeinfo.tm_year- 100),/*ddMMyy*/

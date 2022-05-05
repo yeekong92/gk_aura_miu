@@ -151,9 +151,9 @@ ErrorStatus SWMGT_ProcessPackageURI(LWOBJ_Obj_t *pLwObj)
 void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 {
 	BC66LINK_Init();
-	SetResponseCallback(SWMGT_Response);
-	SetRequestCallback(SWMGT_Request);
-	SetRecoveryCallback(SWMGT_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
+	BC66LINK_COAP_SetResponseCallback(SWMGT_Response);
+	BC66LINK_COAP_SetRequestCallback(SWMGT_Request);
+	BC66LINK_COAP_SetRecoveryCallback(SWMGT_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
 //	/*read only*/
 //	pLwObj->resource[PKG_NAME_SwMgtResource].value.string= config.system.name;
@@ -181,7 +181,7 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 
 time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 {
-	time_t _sleepTime= LWOBJ_CFG_MAX_SLEEP_TIME_S;
+	time_t _awakeTime= _currTime+ LWOBJ_CFG_MAX_SLEEP_TIME_S;
 
 	if(true== pLwObj->written)
 	{
@@ -261,15 +261,15 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 
 				DBG_Print("SwMgt download started. \r\n");
 				pLwObj->rte.swMgt->swUpdate.state= IDLE_SwDownloadState;
-				_sleepTime= LWOBJ_CFG_MIN_SLEEP_TIME_S;
+				_awakeTime= _currTime;
 			}
 			else
 			{
-				_sleepTime= tTimestamp- SYS_GetTimestamp_s();
+				_awakeTime= UTILI_GetSmallerTime(_awakeTime, tTimestamp);
 			}
 			break;
 		case DOWNLOAD_STARTED_SwMgtUpdateState:
-			_sleepTime= LWOBJ_CFG_MIN_SLEEP_TIME_S;
+			_awakeTime= _currTime;
 			switch(pLwObj->rte.swMgt->swUpdate.state)
 			{
 				case IDLE_SwDownloadState:
@@ -461,11 +461,11 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					if(SYS_GetTimestamp_s()>= tTimestamp)
 					{
 						pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
-						_sleepTime= 0;
+						_awakeTime= _currTime;
 					}
 					else
 					{
-						_sleepTime= tTimestamp- SYS_GetTimestamp_s();
+						_awakeTime= UTILI_GetSmallerTime(_awakeTime, tTimestamp);
 					}
 					break;
 				case DOWNLOADED_SwDownloadState:
@@ -492,5 +492,5 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			break;
 	}
 
-	return _sleepTime;
+	return _awakeTime;
 }

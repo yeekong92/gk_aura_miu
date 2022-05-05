@@ -74,13 +74,14 @@ typedef enum
 
 #define DEVICELOG_CFG_MAX_RETRY_COUNT		0x03 /*try 3 times*/
 #define DEVICELOG_CFG_WRITE_BUFF_SIZE		(1* sizeof(DEVICELOG_Log_t))
-#define DEVICELOG_CFG_MAX_LOGS_IN_EEPROM	(M95M01_CFG_PARTITION_1_SIZE/ sizeof(DEVICELOG_Log_t))
+#define DEVICELOG_CFG_MAX_LOGS_IN_EEPROM	(M95M01_CFG_PARTITION_9_SIZE/ sizeof(DEVICELOG_Log_t))
 
 void DEVICELOG_AppWrite_Callback(void);
 ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log);
 ErrorStatus DEVICELOG_WriteLogs(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log[], uint16_t _logCount);
 ErrorStatus DEVICELOG_ReadLogs(M95M01_Transaction_t *_trx, uint32_t _logIndex, uint32_t _logCount, DEVICELOG_Log_t *_logBuf);
 uint32_t DEVICELOG_GetLogCount(void);
+uint32_t DEVICELOG_GetLogFloor(void);
 uint32_t DEVICELOG_GetPeriodicLogCount(void);
 uint32_t DEVICELOG_GetTamperLogCount(void);
 void DEVICELOG_EnablePeriodicLog(bool _enable);

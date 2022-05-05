@@ -152,7 +152,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				{
 					BC66LINK_RequestRFSignalling(_tlv->v[1],  MAKELONG(_tlv->v[5], _tlv->v[4], _tlv->v[3], _tlv->v[2]), _tlv->v[6]);
 				}
-				BC66LINK_Reset();/*compulsory reset*/
+				BC66LINK_ResetModem();/*compulsory reset*/
 			}
 			break;
 
@@ -417,7 +417,7 @@ void NBIOT_Init(NBIOT_t *_config)
 
 	if(true== pConfig->lwm2m.enabled)
 	{
-		//LWM2M_Init(&(pConfig->lwm2m));
+		LWM2M_Init(&(pConfig->lwm2m));
 	}
 
 	if(true== pConfig->gkcoap.enabled)
@@ -432,7 +432,7 @@ void NBIOT_Task(void)
 
 	if(true== pConfig->lwm2m.enabled)
 	{
-		//LWM2M_Task();
+		LWM2M_Task();
 	}
 
 	if(true== pConfig->gkcoap.enabled)

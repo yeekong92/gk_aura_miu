@@ -427,34 +427,8 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 						{
 							uint32_t _secondsTick;
 							memcpy(&_secondsTick, _tlv.value, 4);
-							_secondsTick/= 60;
 							memcpy(&config.nbiot.gkcoap.reportInterval_s, &_secondsTick, 4);
 						}
-//						else if(0!= config.nbiot.gkcoap.triggerLogCount)/*use tick method to schedule reporting*/
-//						{
-//							uint32_t _secondsTick;
-//							memcpy(&_secondsTick, _tlv.value, 4);
-//							switch(DEVICELOG_GetLogTickType())
-//							{
-//								case Second:
-//									config.nbiot.transmissionTickValue= _secondsTick;
-//									break;
-//								case Minute:
-//									config.nbiot.transmissionTickValue= (_secondsTick/ 60);
-//									break;
-//								case Hour:
-//									config.nbiot.transmissionTickValue= (_secondsTick/ (60* 60));
-//									break;
-//								case Day:
-//									config.nbiot.transmissionTickValue=  (_secondsTick/ (60* 60* 24));
-//									break;
-//								default:
-//									break;
-//							}
-//							config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
-//							config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
-//							config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;/*reset*/
-//						}
 
 						GKCOAP_Register_Request();
 					}
@@ -472,49 +446,46 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 					}
 					break;
 				case 0x04:/*Configure Log Interval*/
-					if((4== _tlv.len)|| (8== _tlv.len))
 					{
-//						uint32_t _transmissionSecondsTick= LOGGER_TickInSeconds(LOGGER_GetLogTickType(), config.nbiot.transmissionTickValue);/*get seconds from previous tick type*/
-//						uint32_t _secondsTick;
-//						memcpy(&_secondsTick, _tlv.value, 4);
-//						LOGGER_RefactorSecondsTick(_secondsTick);
-//						if(4== _tlv.len)
-//						{
-//							LOGGER_ConfigureLogTickStart(true, true);
-//						}
-//						else
-							if(8== _tlv.len)
+						if(8== _tlv.len)
 						{
-							config.log.device.startMarker.date= (_tlv.value[4]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[4]);
-							config.log.device.startMarker.hour= (_tlv.value[5]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[5]);
-							config.log.device.startMarker.minute= (_tlv.value[6]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[6]);
-							config.log.device.startMarker.second= (_tlv.value[7]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[7]);
+							uint32_t _secondsTick;
+							memcpy(&_secondsTick, _tlv.value, 4);
 
-							config.log.device.startType=
-							DEVICELOG_StartLog(NOTSTARTED_StartType, config.log.device.tickType, config.log.device.tickSize, config.log.device.startMarker);
+							if(0== (_secondsTick% (60* 60* 24)))/*day*/
+							{
+								config.nbiot.gkcoap.logTickType= 3;
+								config.nbiot.gkcoap.logTickSize= (_secondsTick/ (60* 60* 24));
+							}
+							else if(0== (_secondsTick% (60* 60)))/*hour*/
+							{
+								config.nbiot.gkcoap.logTickType= 2;
+								config.nbiot.gkcoap.logTickSize= (_secondsTick/ (60* 60));
+							}
+							else if(0== (_secondsTick% (60)))/*minute*/
+							{
+								config.nbiot.gkcoap.logTickType= 1;
+								config.nbiot.gkcoap.logTickSize= (_secondsTick/ 60);
+							}
+							else
+							{
+								config.nbiot.gkcoap.logTickType= 0;
+								config.nbiot.gkcoap.logTickSize= _secondsTick;/*not quantifiable but other units, use seconds*/
+							}
+
+							RTC_AlarmStartMarker_t _marker;
+							_marker.date= (_tlv.value[4]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[4]);
+							_marker.hour= (_tlv.value[5]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[5]);
+							_marker.minute= (_tlv.value[6]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[6]);
+							_marker.second= (_tlv.value[7]== 0xFF)?0xFF: UTILI_BinToBCD(_tlv.value[7]);
+
+							config.nbiot.gkcoap.logTickStartMask= _marker.date<< 24;
+							config.nbiot.gkcoap.logTickStartMask|= _marker.hour<< 16;
+							config.nbiot.gkcoap.logTickStartMask|= _marker.minute<< 8;
+							config.nbiot.gkcoap.logTickStartMask|= _marker.second<< 0;
+							DEVICELOG_EnablePeriodicLog(true);
+							DEVICELOG_StartLog(NOTSTARTED_StartType, config.nbiot.gkcoap.logTickType, config.nbiot.gkcoap.logTickSize, _marker);
 						}
-//						/*adjust transmission interval accordingly*/
-//						switch(METER_LOG_GetLogTickType())
-//						{
-//							case Second:
-//								config.nbiot.transmissionTickValue= _transmissionSecondsTick;
-//								break;
-//							case Minute:
-//								config.nbiot.transmissionTickValue= (_transmissionSecondsTick/ 60);
-//								break;
-//							case Hour:
-//								config.nbiot.transmissionTickValue= (_transmissionSecondsTick/ (60* 60));
-//								break;
-//							case Day:
-//								config.nbiot.transmissionTickValue=  (_transmissionSecondsTick/ (60* 60* 24));
-//								break;
-//							default:
-//								break;
-//						}
-//						config.nbiot.nextTransmissionTick-= config.nbiot.transmissionTickValue;/*revert back*/
-//						config.nbiot.transmissionTickValue= (0== config.nbiot.transmissionTickValue)? 1: config.nbiot.transmissionTickValue;
-//						config.nbiot.nextTransmissionTick+= config.nbiot.transmissionTickValue;
-
 						GKCOAP_Register_Request();
 					}
 					break;
