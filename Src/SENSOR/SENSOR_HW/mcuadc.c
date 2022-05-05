@@ -191,6 +191,7 @@ int32_t MCUADC_Temperature_GetValueMax(void)
 void MCUADC_Task(void)
 {
 	static uint32_t _ulTimeoutCounter_ms;
+	static uint8_t _numOfRetry= 0;
 
 	switch(ucState)
 	{
@@ -202,6 +203,7 @@ void MCUADC_Task(void)
 			ucState= START_CONVERSION;
 
 		case START_CONVERSION:
+			LL_ADC_ClearFlag_EOS(ADC1);
 			LL_ADC_REG_StartConversion(ADC1);
 			_ulTimeoutCounter_ms= MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS;
 			ucState= WAIT_CONVERSION_1_FINISH;
@@ -211,9 +213,17 @@ void MCUADC_Task(void)
 			{
 				if(1== LL_SYSTICK_IsActiveCounterFlag())
 				{
+					DBG_Print("MCUADC_Timeout !!\r\n");
 					if(0== _ulTimeoutCounter_ms--)
 					{
-						/*TODO: handling for calibration timeout*/
+						if(MCUADC_CFG_MAX_RETRY> _numOfRetry++)
+						{
+							ucState= INIT_COUNTER;
+						}
+						else
+						{
+							ucState= BACK_OFF;
+						}
 						break;
 					}
 				 }
@@ -245,12 +255,13 @@ void MCUADC_Task(void)
 			}
 
 			ucState= BACK_OFF;
-			_taskState= SLEEP_TaskState;
 			break;
 
 		case BACK_OFF:
-			SYS_Sleep(MCUADC_TaskId, config.sensors.minADCSensorsBackOffPeriod);
+			SYS_Sleep(MCUADC_TaskId, config.sensors.ADCSensorsSamplingInterval_ms);
 			ucState= WAIT_BACK_OFF;
+			_numOfRetry= 0;
+			_taskState= SLEEP_TaskState;
 			break;
 
 		case WAIT_BACK_OFF:

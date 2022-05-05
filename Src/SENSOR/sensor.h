@@ -268,10 +268,8 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint8_t  version;
 
 	uint32_t enableMask;
-	uint32_t minADCSensorsBackOffPeriod;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
+	uint32_t ADCSensorsSamplingInterval_ms;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
 	uint8_t acceleroRWRegisters[23];
-	uint8_t acceleroMode;
-	bool useAcceleroTempSensor;
 	int8_t temperatureOffset;
 
 	struct

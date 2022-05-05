@@ -30,12 +30,13 @@ typedef enum
 	MCUADC_Error_DMA_TE,
 }MCUADC_Error_t;
 
-#define MCUADC_CFG_CALIBRATION_TIMEOUT_MS       	((uint32_t)   1)
-#define MCUADC_CFG_ENABLE_TIMEOUT_MS            	((uint32_t)   1)
-#define MCUADC_CFG_DISABLE_TIMEOUT_MS           	((uint32_t)   1)
-#define MCUADC_CFG_STOP_CONVERSION_TIMEOUT_MS   	((uint32_t)   1)
+#define MCUADC_CFG_MAX_RETRY					    3
+#define MCUADC_CFG_CALIBRATION_TIMEOUT_MS       	((uint32_t)   2)
+#define MCUADC_CFG_ENABLE_TIMEOUT_MS            	((uint32_t)   2)
+#define MCUADC_CFG_DISABLE_TIMEOUT_MS           	((uint32_t)   2)
+#define MCUADC_CFG_STOP_CONVERSION_TIMEOUT_MS   	((uint32_t)   2)
 #define MCUADC_CFG_CONVERSION_TIMEOUT_MS        	((uint32_t) 500)
-#define MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS	((uint32_t)   1)
+#define MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS	((uint32_t)   2)
 
 void MCUADC_ErrorHandler(MCUADC_Error_t _type);
 void MCUADC_Init(void);

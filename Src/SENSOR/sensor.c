@@ -251,7 +251,11 @@ void SENSOR_Task(void)
 
 uint8_t SENSOR_TaskState(void)
 {
-	return (POSSENSOR_TaskState()| DIGISENSOR_TaskState()| INTSENSOR_TaskState()
+	return (0
+			| POSSENSOR_TaskState()
+			| DIGISENSOR_TaskState()
+			| INTSENSOR_TaskState()
 			| BATTSENSOR_TaskState()
-			| FLOWSENSOR_TaskState());
+			| FLOWSENSOR_TaskState()
+			);
 }
