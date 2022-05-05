@@ -422,9 +422,9 @@ void LCSENS_Init(LCSENS_t *_config)
 	}
 
 	pConfig->currTempo= LC1_0_Tempo;
-	pConfig->samplingTempo_hz= 50;
+	pConfig->samplingTempo_hz= 15;
 	pConfig->samplingTempo= HZ_TO_32768HZ_COUNTER(pConfig->samplingTempo_hz);
-	pConfig->windowTempo_us= 31*1;/*need to be in step of 31us*/
+	pConfig->windowTempo_us= 31*2;/*need to be in step of 31us*/
 	pConfig->windowTempo= MICROSEC_TO_32768HZ_COUNTER(pConfig->windowTempo_us);
 	pConfig->sensor[0].dacLevel[0]= 110;
 	pConfig->sensor[0].dacLevel[1]= 50;

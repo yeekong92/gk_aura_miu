@@ -97,6 +97,8 @@ typedef struct
 	LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
 }LCSENS_t;
 
+void LCSENS_Init(LCSENS_t *_config);
+void LCSENS_Task(void);
 uint8_t LCSENS_TaskState(void);
 
 #endif /* PULSER_LCCSENS_H_ */

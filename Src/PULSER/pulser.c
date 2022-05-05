@@ -10,65 +10,50 @@
 
 PULSER_t *pConfig;
 
+uint32_t PULSER_NoCallback1(void);
+void PULSER_NoCallback2(int32_t _value);
+PULSER_CounterDirection_t PULSER_NoCallback3(void);
+void PULSER_NoCallback4(void);
+uint8_t PULSER_NoCallback5(void);
+
+uint32_t (*PULSER_GetValue)(void)= PULSER_NoCallback1;
+void (*PULSER_SetValue)(int32_t)= PULSER_NoCallback2;
+PULSER_CounterDirection_t (*PULSER_GetDirection)(void)= PULSER_NoCallback3;
+void (*PULSER_DoTask)(void)= PULSER_NoCallback4;
+uint8_t (*PULSER_GetTaskState)(void)= PULSER_NoCallback5;
+
+uint32_t PULSER_NoCallback1(void)
+{
+	return 0;
+}
+
+void PULSER_NoCallback2(int32_t _value)
+{
+}
+
+PULSER_CounterDirection_t PULSER_NoCallback3(void)
+{
+	return FORWARD_CounterDirection;
+}
+
+void PULSER_NoCallback4(void)
+{
+}
+
+uint8_t PULSER_NoCallback5(void)
+{
+	return SLEEP_TaskState;
+}
+
 uint32_t PULSER_Value_Get(void)
 {
-	uint32_t _pulseValue= 0;
-
-	switch(pConfig->mode)
-	{
-		case REED_SW_Mode:
-			break;
-
-		case ELSTER_PR6_Mode:
-		case ELSTER_PR7_Mode:
-			break;
-
-		case LCSENS_Mode:
-			break;
-
-		case TRACSENSw_Mode:
-		case TRACSENS_Mode:
-		case TRACSENSi_Mode:
-			_pulseValue= TRACSENS_GetValue();
-			break;
-
-		case MAGSENSE1_Mode:
-			break;
-
-		default:
-			break;
-	}
-
-	return _pulseValue;
+	return PULSER_GetValue();
 }
 
 void PULSER_Value_Set(int32_t _value)
 {
-	switch(pConfig->mode)
-	{
-		case REED_SW_Mode:
-			break;
-
-		case ELSTER_PR6_Mode:
-		case ELSTER_PR7_Mode:
-			break;
-
-		case LCSENS_Mode:
-			break;
-
-		case TRACSENSw_Mode:
-		case TRACSENS_Mode:
-		case TRACSENSi_Mode:
-			TRACSENS_SetValue(_value);
-			LL_RTC_BAK_SetRegister(RTC, PULSER_VALUE_BKPReg, _value);
-			break;
-
-		case MAGSENSE1_Mode:
-			break;
-
-		default:
-			break;
-	}
+	PULSER_SetValue(_value);
+	LL_RTC_BAK_SetRegister(RTC, PULSER_VALUE_BKPReg, _value);
 }
 
 float PULSER_ValueInLiter_Get(void)
@@ -83,34 +68,7 @@ void PULSER_ValueInLiter_Set(float _value)
 
 PULSER_CounterDirection_t PULSER_Direction(void)
 {
-	PULSER_CounterDirection_t _dir= FORWARD_CounterDirection;
-
-	switch(pConfig->mode)
-	{
-		case REED_SW_Mode:
-			break;
-
-		case ELSTER_PR6_Mode:
-		case ELSTER_PR7_Mode:
-			break;
-
-		case LCSENS_Mode:
-			break;
-
-		case TRACSENSw_Mode:
-		case TRACSENS_Mode:
-		case TRACSENSi_Mode:
-			_dir= TRACSENS_GetDirection();
-			break;
-
-		case MAGSENSE1_Mode:
-			break;
-
-		default:
-			break;
-	}
-
-	return _dir;
+	return PULSER_GetDirection();
 }
 
 float PULSER_ConvertToMeterReading(uint32_t _pulseValue)
@@ -298,12 +256,24 @@ void PULSER_Init(PULSER_t *_config)
 			break;
 
 		case LCSENS_Mode:
-			//LCSENS_Init(&(pConfig->lcsens));
+			//PULSER_Value_Get= ;
+			//PULSER_SetValue= ;
+			//PULSER_GetDirection= ;
+			PULSER_DoTask= LCSENS_Task;
+			PULSER_GetTaskState= LCSENS_TaskState;
+
+			LCSENS_Init(&(pConfig->lcsens));
 			break;
 
 		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:
 		case TRACSENS_Mode:
 		case TRACSENSi_Mode:
+			PULSER_GetValue= TRACSENS_GetValue;
+			PULSER_SetValue= TRACSENS_SetValue;
+			PULSER_GetDirection= TRACSENS_GetDirection;
+			//PULSER_DoTask= ;
+			//PULSER_GetTaskState= ;
+
 			TRACSENS_Init(&(pConfig->tracsens));
 			TRACSENS_StartCounting();
 			break;
@@ -320,64 +290,10 @@ void PULSER_Init(PULSER_t *_config)
 
 void PULSER_Task(void)
 {
-	switch(pConfig->mode)
-	{
-		case REED_SW_Mode:
-			break;
-
-		case ELSTER_PR6_Mode:
-		case ELSTER_PR7_Mode:
-			break;
-
-		case LCSENS_Mode:
-			//LCSENS_Task();
-			break;
-
-		case TRACSENSw_Mode:
-		case TRACSENS_Mode:
-		case TRACSENSi_Mode:
-			break;
-
-		case MAGSENSE1_Mode:
-			break;
-
-		default:
-			break;
-	}
-
-//	if(true== SYS_IsAwake(PULSER_TaskId))
-//	{
-//		DBG_Print("\r\n------------------------------------\r\n");
-//		DBG_Print("-------------- Pulse: %d .\r\n", PULSER_Value_Get());
-//		DBG_Print("------------------------------------\r\n");
-//		SYS_Sleep(PULSER_TaskId, 3000);
-//	}
+	PULSER_DoTask();
 }
 
 uint8_t PULSER_TaskState(void)
 {
-	switch(pConfig->mode)
-	{
-		case REED_SW_Mode:
-			return SLEEP_TaskState;
-
-		case ELSTER_PR6_Mode:
-		case ELSTER_PR7_Mode:
-			return SLEEP_TaskState;
-
-		case LCSENS_Mode:
-			//LCSENS_TaskState();
-			break;
-
-		case TRACSENSw_Mode:
-		case TRACSENS_Mode:
-		case TRACSENSi_Mode:
-			return SLEEP_TaskState;
-
-		case MAGSENSE1_Mode:
-			return SLEEP_TaskState;
-
-		default:
-			return SLEEP_TaskState;
-	}
+	return PULSER_GetTaskState();
 }
