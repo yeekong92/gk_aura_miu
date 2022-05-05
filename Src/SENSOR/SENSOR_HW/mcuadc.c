@@ -213,9 +213,9 @@ void MCUADC_Task(void)
 			{
 				if(1== LL_SYSTICK_IsActiveCounterFlag())
 				{
-					DBG_Print("MCUADC_Timeout !!\r\n");
 					if(0== _ulTimeoutCounter_ms--)
 					{
+						DBG_Print("MCUADC_Timeout !!\r\n");
 						if(MCUADC_CFG_MAX_RETRY> _numOfRetry++)
 						{
 							ucState= INIT_COUNTER;
