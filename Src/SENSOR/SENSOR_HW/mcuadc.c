@@ -10,6 +10,8 @@
 
 static SYS_TaskState_t  _taskState= SLEEP_TaskState;
 static uint8_t ucState;
+static uint32_t ulTimeoutCounter_ms;
+static uint8_t ucNumOfRetry= 0;
 
 #define ADC_CONVERTED_DATA_BUFFER_SIZE   ((uint32_t)   2)/*for now just internal vref and temp sensor*/
 __IO uint16_t aADC1ConvertedData[ADC_CONVERTED_DATA_BUFFER_SIZE];
@@ -22,35 +24,8 @@ int32_t lTemperatureMax= 0xFFFFFFFF;
 bool bVRefIsLow= false;
 uint16_t uwVRefLowDebounceCounter= 0;
 
-void MCUADC_ErrorHandler(MCUADC_Error_t _type)
-{
-	switch(_type)
-	{
-		case MCUADC_Error_Calibration_Timeout:
-			break;
-
-		case MCUADC_Error_ARDY_Timeout:
-			break;
-
-		case MCUADC_Error_Conversion_Timeout:
-			break;
-
-		case MCUADC_Error_ADC_Overrun:
-			break;
-
-		case MCUADC_Error_DMA_TE:
-			break;
-
-		default:
-			break;
-	}
-}
-
-
 void MCUADC_Init(void)
 {
-	uint32_t _ulTimeoutCounter_ms;
-
 	LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_ADC);
 
 	if(0== __LL_ADC_IS_ENABLED_ALL_COMMON_INSTANCE())/*shared ADC need to disable before setting*/
@@ -117,12 +92,12 @@ void MCUADC_Init(void)
 	    UTILI_usDelay(LL_ADC_DELAY_INTERNAL_REGUL_STAB_US);
 
 	    LL_ADC_StartCalibration(ADC1, LL_ADC_SINGLE_ENDED);
-	    _ulTimeoutCounter_ms= MCUADC_CFG_CALIBRATION_TIMEOUT_MS* 1000;
+	    ulTimeoutCounter_ms= MCUADC_CFG_CALIBRATION_TIMEOUT_MS* 1000;
 		while(0!= LL_ADC_IsCalibrationOnGoing(ADC1))
 		{
 			if(1== LL_SYSTICK_IsActiveCounterFlag())
 			{
-				if(0== _ulTimeoutCounter_ms--)
+				if(0== ulTimeoutCounter_ms--)
 				{
 					/*TODO: handling for calibration timeout*/
 					//break;
@@ -135,12 +110,12 @@ void MCUADC_Init(void)
 	    LL_ADC_ClearFlag_ADRDY(ADC1);
 	    LL_ADC_Enable(ADC1);
 
-	    _ulTimeoutCounter_ms= MCUADC_CFG_ENABLE_TIMEOUT_MS* 1000;
+	    ulTimeoutCounter_ms= MCUADC_CFG_ENABLE_TIMEOUT_MS* 1000;
 		while(0== LL_ADC_IsActiveFlag_ADRDY(ADC1))
 		{
 			if(1== LL_SYSTICK_IsActiveCounterFlag())
 			{
-				if(0== _ulTimeoutCounter_ms--)
+				if(0== ulTimeoutCounter_ms--)
 				{
 					/*TODO: handling for calibration timeout*/
 					break;
@@ -188,11 +163,93 @@ int32_t MCUADC_Temperature_GetValueMax(void)
 	return lTemperatureMax;
 }
 
+void MCUADC_TransferCompleteCallback(void)
+{
+	if(0== LL_ADC_IsActiveFlag_EOS(ADC1))
+	{
+		DBG_Print("MCUADC_EOS not active\r\n");
+		if(MCUADC_CFG_MAX_RETRY> ucNumOfRetry++)
+		{
+			ucState= INIT_COUNTER;
+		}
+		else
+		{
+			ucState= BACK_OFF;
+		}
+		return;
+	}
+	else
+	{
+		LL_ADC_ClearFlag_EOS(ADC1);
+	}
+
+	if(WAIT_CONVERSION_1_FINISH!= ucState)
+	{
+		return;
+	}
+
+	ulVRefInt= (__LL_ADC_CALC_VREFANALOG_VOLTAGE(aADC1ConvertedData[0], LL_ADC_RESOLUTION_12B));
+	lTemperature= (uint8_t)( __LL_ADC_CALC_TEMPERATURE( MCUADC_VRef_GetValue(), aADC1ConvertedData[1], LL_ADC_RESOLUTION_12B));
+
+	if(ulVRefIntMin> ulVRefInt)
+	{
+		ulVRefIntMin= ulVRefInt;
+	}
+
+	if(ulVRefIntMax< ulVRefInt)
+	{
+		ulVRefIntMax= ulVRefInt;
+	}
+
+	if(lTemperatureMin> lTemperature)
+	{
+		lTemperatureMin= lTemperature;
+	}
+
+	if(lTemperatureMax< lTemperature)
+	{
+		lTemperatureMax= lTemperature;
+	}
+
+	ucState= BACK_OFF;
+}
+
+void MCUADC_ErrorCallback(MCUADC_Error_t _type)
+{
+	DBG_Print("MCUADC_Error: %d\r\n", _type);
+	switch(_type)
+	{
+		case MCUADC_Error_Calibration_Timeout:
+			break;
+
+		case MCUADC_Error_ARDY_Timeout:
+			break;
+
+		case MCUADC_Error_Conversion_Timeout:
+			break;
+
+		case MCUADC_Error_ADC_Overrun:
+			break;
+
+		case MCUADC_Error_DMA_TE:
+			break;
+
+		default:
+			break;
+	}
+
+	if(MCUADC_CFG_MAX_RETRY> ucNumOfRetry++)
+	{
+		ucState= INIT_COUNTER;
+	}
+	else
+	{
+		ucState= BACK_OFF;
+	}
+}
+
 void MCUADC_Task(void)
 {
-	static uint32_t _ulTimeoutCounter_ms;
-	static uint8_t _numOfRetry= 0;
-
 	switch(ucState)
 	{
 		case INIT_COUNTER:
@@ -205,62 +262,32 @@ void MCUADC_Task(void)
 		case START_CONVERSION:
 			LL_ADC_ClearFlag_EOS(ADC1);
 			LL_ADC_REG_StartConversion(ADC1);
-			_ulTimeoutCounter_ms= MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS;
+			ulTimeoutCounter_ms= MCUADC_CFG_UNITARY_CONVERSION_TIMEOUT_MS;
 			ucState= WAIT_CONVERSION_1_FINISH;
 
 		case WAIT_CONVERSION_1_FINISH:
-			if(0== LL_ADC_IsActiveFlag_EOS(ADC1))
+			if(1== LL_SYSTICK_IsActiveCounterFlag())
 			{
-				if(1== LL_SYSTICK_IsActiveCounterFlag())
+				if(0== ulTimeoutCounter_ms--)
 				{
-					if(0== _ulTimeoutCounter_ms--)
+					DBG_Print("MCUADC_Timeout !!\r\n");
+					if(MCUADC_CFG_MAX_RETRY> ucNumOfRetry++)
 					{
-						DBG_Print("MCUADC_Timeout !!\r\n");
-						if(MCUADC_CFG_MAX_RETRY> _numOfRetry++)
-						{
-							ucState= INIT_COUNTER;
-						}
-						else
-						{
-							ucState= BACK_OFF;
-						}
-						break;
+						ucState= INIT_COUNTER;
 					}
-				 }
-				break;
-			}
-
-			LL_ADC_ClearFlag_EOS(ADC1);
-			ulVRefInt= (__LL_ADC_CALC_VREFANALOG_VOLTAGE(aADC1ConvertedData[0], LL_ADC_RESOLUTION_12B));
-			lTemperature= (uint8_t)( __LL_ADC_CALC_TEMPERATURE( MCUADC_VRef_GetValue(), aADC1ConvertedData[1], LL_ADC_RESOLUTION_12B));
-
-			if(ulVRefIntMin> ulVRefInt)
-			{
-				ulVRefIntMin= ulVRefInt;
-			}
-
-			if(ulVRefIntMax< ulVRefInt)
-			{
-				ulVRefIntMax= ulVRefInt;
-			}
-
-			if(lTemperatureMin> lTemperature)
-			{
-				lTemperatureMin= lTemperature;
-			}
-
-			if(lTemperatureMax< lTemperature)
-			{
-				lTemperatureMax= lTemperature;
-			}
-
-			ucState= BACK_OFF;
+					else
+					{
+						ucState= BACK_OFF;
+					}
+					break;
+				}
+			 }
 			break;
 
 		case BACK_OFF:
 			SYS_Sleep(MCUADC_TaskId, config.sensors.ADCSensorsSamplingInterval_ms);
 			ucState= WAIT_BACK_OFF;
-			_numOfRetry= 0;
+			ucNumOfRetry= 0;
 			_taskState= SLEEP_TaskState;
 			break;
 
