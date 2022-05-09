@@ -4,12 +4,12 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166" moduleId="org.eclipse.cdt.core.settings" name="Debug.p1">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value=".lw.build.1"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="1"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="3"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
-					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.p${FIRMWARE_PARTITION}.${FIRMWARE_VERSION_SHA}"/>
+					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="1"/>
 				</macros>
 				<externalSettings/>
@@ -206,12 +206,12 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166.884862419">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166.884862419" moduleId="org.eclipse.cdt.core.settings" name="Debug.p2">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value=".lw.build.1"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="1"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="3"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
-					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.p${FIRMWARE_PARTITION}.${FIRMWARE_VERSION_SHA}"/>
+					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}.p${FIRMWARE_PARTITION}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="2"/>
 				</macros>
 				<externalSettings/>
@@ -223,7 +223,7 @@
 				</extensions>
 			</storageModule>
 			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-				<configuration artifactExtension="elf" artifactName="${ProjName}" buildArtefactType="org.eclipse.cdt.build.core.buildArtefactType.exe" buildProperties="org.eclipse.cdt.build.core.buildArtefactType=org.eclipse.cdt.build.core.buildArtefactType.exe" cleanCommand="rm -rf" description="" errorParsers="org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GCCErrorParser" id="com.atollic.truestudio.exe.debug.1518366166.884862419" name="Debug.p2" parent="com.atollic.truestudio.exe.debug" postannouncebuildStep="" postbuildStep="arm-atollic-eabi-objcopy.exe -O ihex &quot;${BuildArtifactFileBaseName}.elf&quot; &quot;${BuildArtifactFileBaseName}.p2.hex&quot;;${PWD}\..\Output\aura-miu-post-build.bat &quot;${FIRMWARE_VERSION}&quot;" preannouncebuildStep="" prebuildStep="">
+				<configuration artifactExtension="elf" artifactName="${ProjName}" buildArtefactType="org.eclipse.cdt.build.core.buildArtefactType.exe" buildProperties="org.eclipse.cdt.build.core.buildArtefactType=org.eclipse.cdt.build.core.buildArtefactType.exe" cleanCommand="rm -rf" description="" errorParsers="org.eclipse.cdt.core.GASErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GCCErrorParser" id="com.atollic.truestudio.exe.debug.1518366166.884862419" name="Debug.p2" parent="com.atollic.truestudio.exe.debug" postannouncebuildStep="" postbuildStep="arm-atollic-eabi-objcopy.exe -O ihex &quot;${BuildArtifactFileBaseName}.elf&quot; &quot;${BuildArtifactFileBaseName}.p2.hex&quot;; ${PWD}\..\Output\aura-miu-post-build.bat &quot;${FIRMWARE_VERSION}&quot;" preannouncebuildStep="" prebuildStep="">
 					<folderInfo id="com.atollic.truestudio.exe.debug.1518366166.884862419." name="/" resourcePath="">
 						<toolChain errorParsers="" id="com.atollic.truestudio.exe.debug.toolchain.463688780" name="Atollic ARM Tools" superClass="com.atollic.truestudio.exe.debug.toolchain">
 							<option id="com.atollic.truestudio.general.runtimelib.1260217220" name="Runtime Library" superClass="com.atollic.truestudio.general.runtimelib" useByScannerDiscovery="false" value="com.atollic.truestudio.ld.general.clib.small" valueType="enumerated"/>
@@ -305,7 +305,7 @@
 								<option id="com.atollic.truestudio.gcc.optimization.prep_garbage.1742726617" name="Prepare dead code removal " superClass="com.atollic.truestudio.gcc.optimization.prep_garbage" useByScannerDiscovery="false" value="true" valueType="boolean"/>
 								<option id="com.atollic.truestudio.gcc.optimization.prep_data.700305396" name="Prepare dead data removal" superClass="com.atollic.truestudio.gcc.optimization.prep_data" useByScannerDiscovery="false" value="true" valueType="boolean"/>
 								<option id="com.atollic.truestudio.gcc.misc.otherflags.1560707799" name="Other options" superClass="com.atollic.truestudio.gcc.misc.otherflags" useByScannerDiscovery="false" value="" valueType="string"/>
-								<option id="com.atollic.truestudio.exe.debug.toolchain.gcc.optimization.level.1636061060" name="Optimization Level" superClass="com.atollic.truestudio.exe.debug.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0g" valueType="enumerated"/>
+								<option id="com.atollic.truestudio.exe.debug.toolchain.gcc.optimization.level.1636061060" name="Optimization Level" superClass="com.atollic.truestudio.exe.debug.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0s" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.fpu.911311168" name="Floating point" superClass="com.atollic.truestudio.common_options.target.fpu" useByScannerDiscovery="false" value="com.atollic.truestudio.common_options.target.fpu.hard" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.fpucore.344043939" name="FPU" superClass="com.atollic.truestudio.common_options.target.fpucore" useByScannerDiscovery="false" value="com.atollic.truestudio.common_options.target.fpucore.fpv4-sp-d16" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.interwork.882488813" name="Mix ARM/Thumb" superClass="com.atollic.truestudio.common_options.target.interwork" useByScannerDiscovery="false"/>
@@ -408,12 +408,12 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166.1548604">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166.1548604" moduleId="org.eclipse.cdt.core.settings" name="Debug.p0">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value=".lw.build.1"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="1"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="3"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
-					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.p${FIRMWARE_PARTITION}.${FIRMWARE_VERSION_SHA}"/>
+					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}.p${FIRMWARE_PARTITION}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="0"/>
 				</macros>
 				<externalSettings/>
@@ -507,7 +507,7 @@
 								<option id="com.atollic.truestudio.gcc.optimization.prep_garbage.875112486" name="Prepare dead code removal " superClass="com.atollic.truestudio.gcc.optimization.prep_garbage" useByScannerDiscovery="false" value="true" valueType="boolean"/>
 								<option id="com.atollic.truestudio.gcc.optimization.prep_data.2058924915" name="Prepare dead data removal" superClass="com.atollic.truestudio.gcc.optimization.prep_data" useByScannerDiscovery="false" value="true" valueType="boolean"/>
 								<option id="com.atollic.truestudio.gcc.misc.otherflags.1892729656" name="Other options" superClass="com.atollic.truestudio.gcc.misc.otherflags" useByScannerDiscovery="false" value="" valueType="string"/>
-								<option id="com.atollic.truestudio.exe.debug.toolchain.gcc.optimization.level.531971264" name="Optimization Level" superClass="com.atollic.truestudio.exe.debug.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0g" valueType="enumerated"/>
+								<option id="com.atollic.truestudio.exe.debug.toolchain.gcc.optimization.level.531971264" name="Optimization Level" superClass="com.atollic.truestudio.exe.debug.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0s" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.fpu.557303170" name="Floating point" superClass="com.atollic.truestudio.common_options.target.fpu" useByScannerDiscovery="false" value="com.atollic.truestudio.common_options.target.fpu.hard" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.fpucore.1453002077" name="FPU" superClass="com.atollic.truestudio.common_options.target.fpucore" useByScannerDiscovery="false" value="com.atollic.truestudio.common_options.target.fpucore.fpv4-sp-d16" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.interwork.350388432" name="Mix ARM/Thumb" superClass="com.atollic.truestudio.common_options.target.interwork" useByScannerDiscovery="false"/>
