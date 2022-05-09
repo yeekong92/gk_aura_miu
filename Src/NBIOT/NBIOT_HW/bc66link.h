@@ -121,6 +121,7 @@ typedef enum
 {
 	START_BC66EndRequestState= 0,
 	WAIT_IDLE_BC66EndRequestState,
+	WAIT_DOWNLINK_BC66EndRequestState,
 	QENG_0_BC66EndRequestState,
 	QENG_1_BC66EndRequestState,
 	QENG_2_BC66EndRequestState,

@@ -36,7 +36,7 @@ uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_recor
 				PRACT_GetStatusRecord_t *_pRecord= (PRACT_GetStatusRecord_t *)_record;
 				_pRecord->index= _index;
 				_pRecord->timestamp= (uint32_t) SYS_GetTimestamp_s();
-				memcpy(_pRecord->resetLog, config.failsafe.resetLog, sizeof(FAILSAVE_ResetInfo_t)* FAILSAVE_CFG_RESET_LOG_COUNT);
+				_pRecord->stats= config.nbiot.stats;
 				_recordLen= sizeof(PRACT_GetStatusRecord_t);
 			}
 			break;

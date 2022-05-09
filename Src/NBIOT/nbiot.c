@@ -74,11 +74,11 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rtePagingTime);
 						break;
 					case 2:
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteTxRxAttemptCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteTxRxFailedCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteAttachCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteDisattachCount);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->rteSimErrorCount);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->stats.noOfTransmission);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->stats.noOfFailedTransmission);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->stats.noOfAttach);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->stats.noOfDisattach);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->stats.noOfSimError);
 						break;
 					default:
 						_tlv->rv[0]= ERROR;
@@ -110,11 +110,11 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rtePagingTime), _tlv->v+ _index);
 						break;
 					case 2:
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteTxRxAttemptCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteTxRxFailedCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteAttachCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteDisattachCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->rteSimErrorCount), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->stats.noOfTransmission), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->stats.noOfFailedTransmission), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->stats.noOfAttach), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->stats.noOfDisattach), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->stats.noOfSimError), _tlv->v+ _index);
 						break;
 					default:
 						_tlv->rv[0]= ERROR;
@@ -422,7 +422,7 @@ void NBIOT_Init(NBIOT_t *_config)
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Init(&(pConfig->gkcoap));
+		//GKCOAP_Init(&(pConfig->gkcoap));
 	}
 }
 
@@ -437,7 +437,7 @@ void NBIOT_Task(void)
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		GKCOAP_Task();
+		//GKCOAP_Task();
 	}
 }
 

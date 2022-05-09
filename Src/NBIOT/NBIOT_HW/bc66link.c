@@ -822,11 +822,11 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= 100;
 			break;
 		case 100:
-			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",2\r\n", 1, rx_OK, 1, 1);/*default is 10*/
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10*/
 			sBC66Link.subState= 101;
 			break;
 		case 101:
-			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",2\r\n", 1, rx_OK, 1, 1);/*default is 10*/
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10*/
 			sBC66Link.subState= 102;
 			break;
 		case 102:
@@ -1043,6 +1043,9 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 
 BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 {
+	static bool _isTransmission= false;
+	static uint64_t _timestamp;
+
 	if(true== sBC66Link.status.inPSMRecovering)
 	{
 		//BC66PHY_PauseJob_s(1);/*emulate delay*///TODO: determine delay
@@ -1060,7 +1063,6 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     	switch(eCurrentTrx->type)
     	{
     		case COAP_Bc66LinkTransactionType:
-    			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
     			switch(eCurrentTrx->coapType)
     			{
 					case CREATE_Bc66LinkCoap:
@@ -1085,10 +1087,12 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 
 					case SEND_Bc66LinkCoap:
 						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Send;
+						_isTransmission= true;
 						break;
 
 					case SEND_STATUS_Bc66LinkCoap:
 						eCurrentTrx->TransactionProcess= BC66LINK_COAP_SendStatus;
+						_isTransmission= true;
 						break;
 
 					case CONFIG_COMMAND_Bc66LinkCoap:
@@ -1097,10 +1101,12 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 
 					case ALI_SIGN_Bc66LinkCoap:
 						eCurrentTrx->TransactionProcess= BC66LINK_COAP_AliSign;
+						_isTransmission= true;
 						break;
 
 					case GK_POST_Bc66LinkCoap:
 						eCurrentTrx->TransactionProcess= BC66LINK_COAP_GKPost;
+						_isTransmission= true;
 						break;
 
 					default:
@@ -1110,7 +1116,6 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     			break;
 
     		case LWM2M_Bc66LinkTransactionType:
-    			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.rteTxRxAttemptCount);
     			switch(eCurrentTrx->lwm2mType)
     			{
 					case CONFIGURE_Bc66LinkLwm2m:
@@ -1119,6 +1124,7 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 
 					case REGISTER_Bc66LinkLwm2m:
 						eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_Register;
+						_isTransmission= true;
 						break;
 
     				case UPDATE_Bc66LinkLwm2m:
@@ -1139,22 +1145,27 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 
     				case WRITE_RESPONSE_Bc66LinkLwm2m:
     					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_WriteResponse;
+						_isTransmission= true;
     					break;
 
     				case READ_RESPONSE_Bc66LinkLwm2m:
     					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_ReadResponse;
+						_isTransmission= true;
     					break;
 
     				case EXECUTE_RESPONSE_Bc66LinkLwm2m:
     					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_ExecuteResponse;
+						_isTransmission= true;
     					break;
 
     				case OBSERVE_RESPONSE_Bc66LinkLwm2m:
     					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_ObserveResponse;
+						_isTransmission= true;
     					break;
 
     				case NOTIFY_Bc66LinkLwm2m:
     					eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_Notify;
+						_isTransmission= true;
     					break;
 
     				case READ_DATA_Bc66LinkLwm2m:
@@ -1175,6 +1186,12 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     			SYS_FailureHandler();
     			break;
     	}
+
+    	if(true== _isTransmission)
+    	{
+    		_timestamp= SYS_GetTimestamp_ms();
+			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.stats.noOfTransmission);
+    	}
     }
 
     if((true== eCurrentTrx->transactionInProgress)&& (eCurrentTrx->TransactionProcess!= NULL))
@@ -1190,6 +1207,12 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 		eCurrentTrx->rxReceived= true;
 		eCurrentTrx->transactionInProgress= false;
 		eCurrentTrx->transactionCompleted= true;
+
+    	if(true== _isTransmission)
+    	{
+    		_isTransmission= false;
+			DIAG_Code(TXRX_FAILED_NbiotDCode, ++config.nbiot.stats.noOfFailedTransmission);
+    	}
 	}
 
     if(true== eCurrentTrx->transactionCompleted)/*transaction completed*/
@@ -1199,6 +1222,35 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 			eCurrentTrx->TransactionCompletedCb();
 		}
 		eCurrentTrx= &eNoTrx;
+
+    	if(true== _isTransmission)
+    	{
+    		_isTransmission= false;
+
+    		int32_t _transmissionCount= (config.nbiot.stats.noOfTransmission- config.nbiot.stats.noOfFailedTransmission)- 1;
+
+    		uint32_t _latency_ms= SYS_GetTimestamp_ms()- _timestamp;
+			config.nbiot.stats.aveLatency_ms= ((_transmissionCount* config.nbiot.stats.aveLatency_ms)+ _latency_ms)/ (_transmissionCount+ 1);
+			config.nbiot.stats.minLatency_ms= (_latency_ms< config.nbiot.stats.minLatency_ms)? _latency_ms: config.nbiot.stats.minLatency_ms;
+			config.nbiot.stats.maxLatency_ms= (_latency_ms> config.nbiot.stats.maxLatency_ms)? _latency_ms: config.nbiot.stats.maxLatency_ms;
+
+			config.nbiot.stats.aveRsrp= ((_transmissionCount* config.nbiot.stats.aveRsrp)+ sBC66Link.urc.QENG.rsrp)/ (_transmissionCount+ 1);
+			config.nbiot.stats.minRsrp= (sBC66Link.urc.QENG.rsrp< config.nbiot.stats.minRsrp)? sBC66Link.urc.QENG.rsrp: config.nbiot.stats.minRsrp;
+			config.nbiot.stats.maxRsrp= (sBC66Link.urc.QENG.rsrp> config.nbiot.stats.maxRsrp)? sBC66Link.urc.QENG.rsrp: config.nbiot.stats.maxRsrp;
+
+			config.nbiot.stats.aveRssi= ((_transmissionCount* config.nbiot.stats.aveRssi)+ sBC66Link.urc.QENG.rssi)/ (_transmissionCount+ 1);
+			config.nbiot.stats.minRssi= (sBC66Link.urc.QENG.rssi< config.nbiot.stats.minRssi)? sBC66Link.urc.QENG.rssi: config.nbiot.stats.minRssi;
+			config.nbiot.stats.maxRssi= (sBC66Link.urc.QENG.rssi> config.nbiot.stats.maxRssi)? sBC66Link.urc.QENG.rssi: config.nbiot.stats.maxRssi;
+
+			config.nbiot.stats.aveSinr= ((_transmissionCount* config.nbiot.stats.aveSinr)+ sBC66Link.urc.QENG.sinr)/ (_transmissionCount+ 1);
+			config.nbiot.stats.minSinr= (sBC66Link.urc.QENG.sinr< config.nbiot.stats.minSinr)? sBC66Link.urc.QENG.sinr: config.nbiot.stats.minSinr;
+			config.nbiot.stats.maxSinr= (sBC66Link.urc.QENG.sinr> config.nbiot.stats.maxSinr)? sBC66Link.urc.QENG.sinr: config.nbiot.stats.maxSinr;
+
+			config.nbiot.stats.aveRsrq= ((_transmissionCount* config.nbiot.stats.aveRsrq)+ sBC66Link.urc.QENG.rsrq)/ (_transmissionCount+ 1);
+			config.nbiot.stats.minRsrq= (sBC66Link.urc.QENG.rsrq< config.nbiot.stats.minRsrq)? sBC66Link.urc.QENG.rsrq: config.nbiot.stats.minRsrq;
+			config.nbiot.stats.maxRsrq= (sBC66Link.urc.QENG.rsrq> config.nbiot.stats.maxRsrq)? sBC66Link.urc.QENG.rsrq: config.nbiot.stats.maxRsrq;
+    	}
+
 		return END_ProcessRequestState;
 	}
 
@@ -1218,12 +1270,23 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 		case WAIT_IDLE_BC66EndRequestState:
 			if(0!= BC66LINK_QueueDepth())
 			{
-				sBC66Link.subState= END_BC66EndRequestState;
+				sBC66Link.subState= END_BC66EndRequestState;/*continue with next request*/
 			}
 			else if(20<= (SYS_GetTimestamp_ms()- _endTimestamp))
 			{
-				sBC66Link.subState= QENG_0_BC66EndRequestState;
+				if(true== config.nbiot.lwm2m.enabled)
+				{
+					sBC66Link.subState= WAIT_DOWNLINK_BC66EndRequestState;
+				}
+				else
+				{
+					sBC66Link.subState= QENG_0_BC66EndRequestState;
+				}
 			}
+			break;
+		case WAIT_DOWNLINK_BC66EndRequestState:/*wait for lwm2m downlink*/
+			//BC66PHY_PauseJob_s(5);
+			sBC66Link.subState= QENG_0_BC66EndRequestState;
 			break;
 		case QENG_0_BC66EndRequestState:
 			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 1);

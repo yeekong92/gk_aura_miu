@@ -11,6 +11,7 @@
 #include "main.h"
 #include "gkcoap.h"
 #include "lwm2m.h"
+#include "nbiot_define.h"
 
 #define NBIOT_CFG_VERSION 				0x01
 #define NBIOT_CFG_IMEI_LEN				15/*15 characters*/
@@ -87,11 +88,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint32_t rteEdrx;
 	uint32_t rtePagingTime;
 
-	uint32_t rteTxRxAttemptCount;/*to estimate power consumption*/
-	uint32_t rteTxRxFailedCount;/*to estimate power consumption*/
-	uint32_t rteAttachCount;
-	uint32_t rteDisattachCount;
-	uint32_t rteSimErrorCount;
+	NBIOT_Stats_t stats;
 
 	LWM2M_t lwm2m;
 	GKCOAP_t gkcoap;

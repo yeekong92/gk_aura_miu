@@ -13,6 +13,7 @@
 #include "logger.h"
 #include "failsafe.h"
 #include "utili.h"
+#include "nbiot_define.h"
 
 #define PRACT_CFG_MASK_RESOURCE_LEN					13 /*"YYMMDDHHmmss\0"*/
 
@@ -88,7 +89,7 @@ typedef struct
 {
 	uint32_t index;
 	uint32_t timestamp;
-	FAILSAVE_ResetInfo_t resetLog[FAILSAVE_CFG_RESET_LOG_COUNT];
+	NBIOT_Stats_t stats;
 }PRACT_GetStatusRecord_t;
 
 typedef struct

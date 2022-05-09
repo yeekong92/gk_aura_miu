@@ -225,7 +225,26 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											cbor_serialize_array(&_cborstream, 3);
 											cbor_serialize_int(&_cborstream, _record->index);
 											cbor_serialize_int(&_cborstream, _record->timestamp);
-											cbor_serialize_byte_stringl(&_cborstream, ((const char *)_record)+ _recordHeaderSize, sizeof(PRACT_GetStatusRecord_t)- _recordHeaderSize);
+											cbor_serialize_int(&_cborstream, _record->stats.noOfTransmission);
+											cbor_serialize_int(&_cborstream, _record->stats.noOfFailedTransmission);
+											cbor_serialize_int(&_cborstream, _record->stats.noOfAttach);
+											cbor_serialize_int(&_cborstream, _record->stats.noOfDisattach);
+											cbor_serialize_int(&_cborstream, _record->stats.noOfSimError);
+											cbor_serialize_int(&_cborstream, _record->stats.aveLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.minLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.maxLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.aveRsrp);
+											cbor_serialize_int(&_cborstream, _record->stats.minRsrp);
+											cbor_serialize_int(&_cborstream, _record->stats.maxRsrp);
+											cbor_serialize_int(&_cborstream, _record->stats.aveRssi);
+											cbor_serialize_int(&_cborstream, _record->stats.minRssi);
+											cbor_serialize_int(&_cborstream, _record->stats.maxRssi);
+											cbor_serialize_int(&_cborstream, _record->stats.aveSinr);
+											cbor_serialize_int(&_cborstream, _record->stats.minSinr);
+											cbor_serialize_int(&_cborstream, _record->stats.maxSinr);
+											cbor_serialize_int(&_cborstream, _record->stats.aveRsrq);
+											cbor_serialize_int(&_cborstream, _record->stats.minRsrq);
+											cbor_serialize_int(&_cborstream, _record->stats.maxRsrq);
 
 											UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
 											_pBuf+= (_cborstream.pos* 2);
