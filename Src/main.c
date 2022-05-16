@@ -34,8 +34,8 @@ int main(void)
 	config.pulser.mode= TRACSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
 	PULSER_Init(&(config.pulser));
 
-	UTILI_Array_CopyString(config.system.fwVersion, "v1.2.N.1");
-	/*for debug*/config.system.rteDisableSleep= true;
+	//UTILI_Array_CopyString(config.system.fwVersion, "v1.2.N.1");
+	///*for debug*/config.system.rteDisableSleep= true;
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= true;
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;
 	//config.nbiot.lwm2m.enabled= true; config.nbiot.gkcoap.enabled= false;
