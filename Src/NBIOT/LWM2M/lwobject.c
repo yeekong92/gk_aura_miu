@@ -115,14 +115,14 @@ void LWOBJ_Task(void)
 
 		if(_awakeTime<= SYS_GetTimestamp_s())
 		{
-			_sleepPeriod_ms= 10;/*obj wants to stay awake, minimum for 10ms*/
+			_sleepPeriod_ms= 100;/*obj wants to stay awake, minimum for 10ms*/
 		}
 		else
 		{
 			_sleepPeriod_ms= (((_awakeTime*1000)+ 100)- SYS_GetTimestamp_ms());
+			DBG_Print("NBIOT_LWM2M sleep: %d. \r\n", (uint32_t)_sleepPeriod_ms);
 		}
 		SYS_Sleep(NBIOT_LWOBJ_TaskId, _sleepPeriod_ms);
-		DBG_Print("NBIOT_LWM2M sleep: %d. \r\n", (uint32_t)_sleepPeriod_ms);
 	}
 }
 

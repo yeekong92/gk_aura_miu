@@ -90,16 +90,34 @@ void SWMGT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 {
 }
 
+void SWMGT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
+{
+	if((false== _force) && (false== pLwObj->resource[_resourceNo].observe))
+	{
+		return;
+	}
+	else
+	{
+		pLwObj->resource[_resourceNo].notify= true;
+	}
+}
+
 void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 {
 	switch(_resourceNo)
 	{
-		case INSTALL_SwMgtResource:
-			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INSTALLED_SwMgtUpdateState;
-			break;
-
 		case UNINSTALL_SwMgtResource:
 			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
+			PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
+			break;
+
+		case INSTALL_SwMgtResource:
+			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INSTALLED_SwMgtUpdateState;
+			PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
+			pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= SUCCESSSFULLY_INSTALLED_SwMgtUpdateResult;
+			PRACT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
+			pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	1;/*1: enabled*/
+			PRACT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
 			break;
 
 		case ACTIVATE_SwMgtResource:
@@ -118,11 +136,14 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 			SYS_TLVRequest(&_tlv);
 
 			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
+			PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
 			pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	1;/*1: enabled*/
+			PRACT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
 			break;
 
 		case DEACTIVATE_SwMgtResource:
 			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
+			PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
 			break;
 	}
 }
@@ -131,7 +152,8 @@ ErrorStatus SWMGT_ProcessPackageURI(LWOBJ_Obj_t *pLwObj)
 {
 	if(0!= strlen(pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string))
 	{
-		char* serverURI= pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string;
+		char serverURI[SWMGT_CFG_URI_MAX_LEN]= {0};
+		memcpy(serverURI, pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string,  pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen);
 		if(NULL!= strstr(serverURI, "coap://"))
 		{
 			char *_token= strtok(serverURI+ strlen("coap://"), ":");
@@ -156,10 +178,21 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 	BC66LINK_COAP_SetRecoveryCallback(SWMGT_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
 
 //	/*read only*/
-//	pLwObj->resource[PKG_NAME_SwMgtResource].value.string= config.system.name;
-//	pLwObj->resource[PKG_NAME_SwMgtResource].valueLen= strlen(config.system.name);
-//	pLwObj->resource[PKG_VERSION_SwMgtResource].value.string= config.system.fwVersion;
-//	pLwObj->resource[PKG_VERSION_SwMgtResource].valueLen= strlen(config.system.fwVersion);
+//	if((DOWNLOADED_SwMgtUpdateState<= pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer)
+//		|| (SUCCESSSFULLY_INSTALLED_SwMgtUpdateResult== pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer))
+//	{
+//		pLwObj->resource[PKG_NAME_SwMgtResource].value.string= config.system.name;
+//		pLwObj->resource[PKG_NAME_SwMgtResource].valueLen= strlen(config.system.name);
+//		pLwObj->resource[PKG_VERSION_SwMgtResource].value.string= config.system.fwVersion;
+//		pLwObj->resource[PKG_VERSION_SwMgtResource].valueLen= strlen(config.system.fwVersion);
+//	}
+//	else
+//	{
+//		pLwObj->resource[PKG_NAME_SwMgtResource].value.string= 0;
+//		pLwObj->resource[PKG_NAME_SwMgtResource].valueLen= 0;
+//		pLwObj->resource[PKG_VERSION_SwMgtResource].value.string= 0;
+//		pLwObj->resource[PKG_VERSION_SwMgtResource].valueLen= 0;
+//	}
 //	pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= INITIAL_SwMgtUpdateState;
 //	pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= INITIAL_SwMgtUpdateResult;
 //	pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer= ENABLED_SwMgtInstance;/*this firmware is the software, thus this would forever be enabled.*/
@@ -175,8 +208,10 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 	SWMGT_RefreshResources(pLwObj);
 	SWMGT_ProcessPackageURI(pLwObj);/*to support resuming download after reboot(untested)*/
 
-	pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= INITIAL_SwMgtUpdateState;
-	pLwObj->rte.swMgt->swUpdate.state= 0;
+	//pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= INITIAL_SwMgtUpdateState;
+	//pLwObj->rte.swMgt->swUpdate.state= 0;
+	//pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	DOWNLOADED_SwMgtUpdateState;
+	//pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= DOWNLOADING_SwMgtUpdateResult;
 }
 
 time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
@@ -256,8 +291,11 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			else if(SYS_GetTimestamp_s()>= tTimestamp)
 			{
 				pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= DOWNLOAD_STARTED_SwMgtUpdateState;
+				PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
 				pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= DOWNLOADING_SwMgtUpdateResult;
+				PRACT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
 				pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	0;/*0: disabled*/
+				PRACT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
 
 				DBG_Print("SwMgt download started. \r\n");
 				pLwObj->rte.swMgt->swUpdate.state= IDLE_SwDownloadState;
@@ -270,6 +308,22 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			break;
 		case DOWNLOAD_STARTED_SwMgtUpdateState:
 			_awakeTime= _currTime;
+			if(false== bCoapCreateDone)
+			{
+				eBc66Trx.coapType= CREATE_Bc66LinkCoap;
+				eBc66Trx.coap.Create.port= config.nbiot.gkcoap.localPort;
+				eBc66Trx.coap.Create.mode= NONE_Bc66LinkCoapEncryption;//config.nbiot.gkcoap.mode;
+				eBc66Trx.coap.Create.pskId= cPskId;//config.nbiot.gkcoap.pskId;
+				eBc66Trx.coap.Create.psk= cPsk;//config.nbiot.gkcoap.psk;
+
+				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+				{
+					ucSendStatus= 0xFF;/*pending*/
+					ucResponseStatus= 0xFF;/*pending*/
+					pLwObj->rte.swMgt->swUpdate.state= GET_INFO_SwDownloadState;
+				}
+				break;
+			}
 			switch(pLwObj->rte.swMgt->swUpdate.state)
 			{
 				case IDLE_SwDownloadState:
@@ -281,22 +335,6 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					pLwObj->rte.swMgt->swUpdate.flashWrittenBytes= 0x00;
 					pLwObj->rte.swMgt->swUpdate.flashChecksum= 0x0000;
 					pLwObj->rte.swMgt->swUpdate.status= 0;
-
-					if(false== bCoapCreateDone)
-					{
-						eBc66Trx.coapType= CREATE_Bc66LinkCoap;
-						eBc66Trx.coap.Create.port= config.nbiot.gkcoap.localPort;
-						eBc66Trx.coap.Create.mode= NONE_Bc66LinkCoapEncryption;//config.nbiot.gkcoap.mode;
-						eBc66Trx.coap.Create.pskId= cPskId;//config.nbiot.gkcoap.pskId;
-						eBc66Trx.coap.Create.psk= cPsk;//config.nbiot.gkcoap.psk;
-
-						if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
-						{
-							ucSendStatus= 0xFF;/*pending*/
-							ucResponseStatus= 0xFF;/*pending*/
-							pLwObj->rte.swMgt->swUpdate.state= GET_INFO_SwDownloadState;
-						}
-					}
 					break;
 				case GET_INFO_SwDownloadState:
 					{
@@ -337,11 +375,23 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							{
 								DBG_Print("FW version: %s\r\n", _version);
 								DBG_Print("GKCOAP Fota version: %s\r\n", pLwObj->rte.swMgt->swUpdate.version);
+								pLwObj->resource[PKG_NAME_SwMgtResource].value.string= config.system.name;
+								pLwObj->resource[PKG_NAME_SwMgtResource].valueLen= strlen(config.system.name);
+								PRACT_NotifyResource(pLwObj, PKG_NAME_SwMgtResource, false);
+								pLwObj->resource[PKG_VERSION_SwMgtResource].value.string= pLwObj->rte.swMgt->swUpdate.version;
+								pLwObj->resource[PKG_VERSION_SwMgtResource].valueLen= strlen(pLwObj->rte.swMgt->swUpdate.version);
+								PRACT_NotifyResource(pLwObj, PKG_VERSION_SwMgtResource, false);
 								pLwObj->rte.swMgt->swUpdate.state= ERASE_PARTITION_SwDownloadState;
 							}
 							else
 							{
-								pLwObj->rte.swMgt->swUpdate.state= DOWNLOADED_SwDownloadState;/*no update required*/
+								pLwObj->rte.swMgt->swUpdate.state= IDLE_SwDownloadState;/*no update required*/
+								pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
+								PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
+								pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= SUCCESSSFULLY_INSTALLED_SwMgtUpdateResult;
+								PRACT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
+								pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	1;/*1: enabled*/
+								PRACT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
 							}
 						}
 						else if((1== ucSendStatus)|| (1== ucResponseStatus))
@@ -389,8 +439,14 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						if(pLwObj->rte.swMgt->swUpdate.currentPacket< pLwObj->rte.swMgt->swUpdate.totalPacket)
 						{
 							uint16_t _len= SWMGT_PopulateSwUpdatePacket(1, pLwObj->rte.swMgt->swUpdate.currentPacket, pLwObj->rte.swMgt->swUpdate.version, (uint8_t *)pucBuffer);
+							eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
+							eBc66Trx.coap.GKPost.uri= cURI;
+							eBc66Trx.coap.GKPost.ipAddr= cIPAddr;
+							eBc66Trx.coap.GKPost.port= wPort;
 							eBc66Trx.coap.GKPost.length= _len;
 							eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
+							eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
+							eBc66Trx.coap.GKPost.packetType= 0x32;//config.nbiot.gkcoap.packetType;
 							eBc66Trx.coap.GKPost.rxLength= 0;
 							eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer+ 6;/*We can use same buffer as tx, as the txdata will be copied to bc66link own buffer.
 							We shift the buffer by 6 since we also want to use the buffer for SysRequest which requires header*/
@@ -470,12 +526,16 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					break;
 				case DOWNLOADED_SwDownloadState:
 					pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= DOWNLOADED_SwMgtUpdateState;
+					PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
 					pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
 					pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
+					PRACT_NotifyResource(pLwObj, PACKAGE_URI_SwMgtResource, false);
 					break;
 				case FAILED_SwDownloadState:
 					pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
+					PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
 					pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= pLwObj->rte.swMgt->swUpdate.status;
+					PRACT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
 					break;
 				default:
 					break;
@@ -483,6 +543,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			break;
 		case DOWNLOADED_SwMgtUpdateState:
 			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	DELIVERED_SwMgtUpdateState;
+			PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
 			break;
 		case DELIVERED_SwMgtUpdateState:
 			/*wait for install execution*/

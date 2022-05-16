@@ -17,24 +17,6 @@
 
 #define PRACT_CFG_MASK_RESOURCE_LEN					13 /*"YYMMDDHHmmss\0"*/
 
-#define PRACT_CFG_0_RECORD_RESOURCE_MAX_COUNT		1000
-#define PRACT_CFG_0_RECORD_VALUE_LEN				sizeof(PRACT_GetReadingRecord_t)//(4+ 1+ 2)/*meter reading, temperature, status word*/
-#define PRACT_CFG_0_RECORD_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+sizeof(float) + 1+sizeof(uint32_t) + 1+sizeof(uint32_t))
-#define PRACT_CFG_0_SETTINGS_RESOURCE_MAX_LEN		1
-#define PRACT_CFG_0_SETTINGS_RESOURCE_DEFAULT		0
-
-#define PRACT_CFG_1_RECORD_RESOURCE_MAX_COUNT		1
-#define PRACT_CFG_1_RECORD_VALUE_LEN				256
-#define PRACT_CFG_1_RECORD_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+PRACT_CFG_1_RECORD_VALUE_LEN)
-#define PRACT_CFG_1_SETTINGS_RESOURCE_MAX_LEN		1
-#define PRACT_CFG_1_SETTINGS_RESOURCE_DEFAULT		0
-
-#define PRACT_CFG_2_RECORD_RESOURCE_MAX_COUNT		1
-#define PRACT_CFG_2_RECORD_VALUE_LEN				256
-#define PRACT_CFG_2_RECORD_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t) + 1+PRACT_CFG_2_RECORD_VALUE_LEN)
-#define PRACT_CFG_2_SETTINGS_RESOURCE_MAX_LEN		256
-#define PRACT_CFG_2_SETTINGS_RESOURCE_DEFAULT		0
-
 typedef enum
 {
 	GET_READING_PractInstance= 0,
@@ -82,7 +64,7 @@ typedef struct
 	uint32_t timestamp;
 	float meterReading;
 	int8_t temperature;
-	uint16_t alarmStatus;
+	uint32_t faultCount;
 }PRACT_GetReadingRecord_t;
 
 typedef struct

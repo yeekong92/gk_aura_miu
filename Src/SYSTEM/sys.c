@@ -392,7 +392,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 							_tlv->rl+= 2;
 						}
 						break;
-					case FLASH_InfoTLVTag:
+					case PARTITION_InfoTLVTag:
 						DBG_Print("FLASH_InfoTLVTag\r\n");
 						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.type;
 						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.partition;
@@ -476,7 +476,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 					case CONFIG_InfoTLVTag:
 						_tlv->rv[0]= ERROR;
 						break;
-					case FLASH_InfoTLVTag:
+					case PARTITION_InfoTLVTag:
 						_tlv->rv[0]= ERROR;
 						break;
 					case LATLONG_InfoTLVTag:

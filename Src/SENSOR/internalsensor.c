@@ -16,17 +16,17 @@ static uint16_t uwVRefLowDebounceCounter= 0;
 static bool bTemperatureFlag= false;/*this flag has to be manuallay cleared*/
 static bool bVoltageFlag= false;/*this flag has to be manuallay cleared*/
 
-int8_t INTSENSOR_Temperature_Get(void)
+int32_t INTSENSOR_Temperature_Get(void)
 {
 	return MCUADC_Temperature_GetValue();
 }
 
-int8_t INTSENSOR_Temperature_GetMin(void)
+int32_t INTSENSOR_Temperature_GetMin(void)
 {
 	return MCUADC_Temperature_GetValueMin();
 }
 
-int8_t INTSENSOR_Temperature_GetMax(void)
+int32_t INTSENSOR_Temperature_GetMax(void)
 {
 	return MCUADC_Temperature_GetValueMax();
 }

@@ -371,12 +371,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	/*below are parameters that to be loaded not from EEPROM*/
 	_cfg->flash.configVersion= CFG_CONFIG_VERSION;/*jic config misc same*/
-	uint16_t _len= strlen(CFG_DEVICE_FIRMWARE_VERSION);
-	memcpy(_cfg->system.fwVersion, CFG_DEVICE_FIRMWARE_VERSION, _len);
-	_cfg->system.fwVersion[_len]= '\0';
-	_len= strlen(CFG_DEVICE_HARDWARE_VERSION);
-	memcpy(_cfg->system.hwVersion, CFG_DEVICE_HARDWARE_VERSION, _len);
-	_cfg->system.hwVersion[_len]= '\0';
+	UTILI_Array_CopyString(_cfg->system.fwVersion, CFG_DEVICE_FIRMWARE_VERSION);
+	UTILI_Array_CopyString(_cfg->system.hwVersion, CFG_DEVICE_HARDWARE_VERSION);
 
 #if PARTITION== 2
 	_cfg->flash.partition= PARTITION_2_FlashPartition;
@@ -388,10 +384,10 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	_cfg->system.rteDisableSleep= false;
 
 
-	_cfg->nbiot.gkcoap.enabled= true;
+	//_cfg->nbiot.gkcoap.enabled= true;
 	//_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFF0000000000;/*0xYYMMDDhhmmss0000*/
 	//_cfg->nbiot.gkcoap.reportInterval_s= MINUTE_TO_SECONDS(1);//HOUR_TO_MILISECONDS(1);
-	_cfg->nbiot.gkcoap.packetType= 0x32;
+	//_cfg->nbiot.gkcoap.packetType= 0x32;
 	//_cfg->nbiot.gkcoap.logTickType= MINUTE_TickType;
 	//_cfg->nbiot.gkcoap.logTickSize= 1;
 	//_cfg->nbiot.gkcoap.logTickStartMask= 0xFFFFFF00;
@@ -418,7 +414,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//memcpy(_cfg->nbiot.lwm2m.serverIP, IP, strlen(IP)+ 1);
 	//_cfg->nbiot.lwm2m.serverPort= PORT;
 	//memcpy(_cfg->nbiot.lwm2m.endpointName, ENDPOINT, strlen(ENDPOINT)+ 1);
-	_cfg->nbiot.lwm2m.enabled= true;
+	//_cfg->nbiot.lwm2m.enabled= true;
 	//_cfg->nbiot.lwm2m.enableBootstrap= false;
 	//_cfg->nbiot.lwm2m.lifetime_s= 3600;//3600;/*just set by app*/
 	//_cfg->nbiot.lwm2m.securityMode= BC66LINK_LWM2M_SECURITY_MODE_NONE; /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/

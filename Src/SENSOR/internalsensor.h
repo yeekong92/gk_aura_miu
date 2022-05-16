@@ -10,9 +10,9 @@
 
 #include "main.h"
 
-int8_t INTSENSOR_Temperature_Get(void);
-int8_t INTSENSOR_Temperature_GetMin(void);
-int8_t INTSENSOR_Temperature_GetMax(void);
+int32_t INTSENSOR_Temperature_Get(void);
+int32_t INTSENSOR_Temperature_GetMin(void);
+int32_t INTSENSOR_Temperature_GetMax(void);
 uint32_t INTSENSOR_Voltage_Get(void);
 uint32_t INTSENSOR_Voltage_GetMin(void);
 uint32_t INTSENSOR_Voltage_GetMax(void);

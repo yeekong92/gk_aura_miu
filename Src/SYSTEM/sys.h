@@ -125,7 +125,7 @@ typedef enum
 	NOTE_InfoTLVTag,
 	METER_SERIAL_NO_InfoTLVTag,
 	CONFIG_InfoTLVTag,
-	FLASH_InfoTLVTag,
+	PARTITION_InfoTLVTag,
 	LATLONG_InfoTLVTag,
 	METER_MODEL_InfoTLVTag,
 	MAX_InfoTLVTag,

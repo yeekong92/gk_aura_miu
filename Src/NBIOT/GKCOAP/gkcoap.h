@@ -78,6 +78,7 @@ typedef enum
 	Flash_Write_Check_FotaState,
 	Switch_Bank_FotaState,
 	Switch_Bank_Check_FotaState,
+	Set_Backoff_FotaState,
 	Backoff_FotaState,
 	Failed_FotaState,
 	Complete_FotaState,

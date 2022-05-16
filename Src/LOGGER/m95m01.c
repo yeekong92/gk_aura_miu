@@ -22,22 +22,19 @@ static void M95M01_Transaction_Read(void);
 uint32_t ulEepromStartAddress[]= {
 		M95M01_CFG_PARTITION_NONE_START_ADDR, 	M95M01_CFG_PARTITION_1_START_ADDR, 	M95M01_CFG_PARTITION_2_START_ADDR,
 		M95M01_CFG_PARTITION_3_START_ADDR, 	M95M01_CFG_PARTITION_4_START_ADDR, 	M95M01_CFG_PARTITION_5_START_ADDR,
-		M95M01_CFG_PARTITION_6_START_ADDR, 	M95M01_CFG_PARTITION_7_START_ADDR, 	M95M01_CFG_PARTITION_8_START_ADDR,
-		M95M01_CFG_PARTITION_9_START_ADDR, 	M95M01_CFG_PARTITION_10_START_ADDR
+		M95M01_CFG_PARTITION_6_START_ADDR, 	M95M01_CFG_PARTITION_7_START_ADDR, 	M95M01_CFG_PARTITION_8_START_ADDR
 };
 
 uint32_t ulEepromLastAddress[]= {
 		M95M01_CFG_PARTITION_NONE_LAST_ADDR, 	M95M01_CFG_PARTITION_1_LAST_ADDR, 	M95M01_CFG_PARTITION_2_LAST_ADDR,
 		M95M01_CFG_PARTITION_3_LAST_ADDR, 	M95M01_CFG_PARTITION_4_LAST_ADDR, 	M95M01_CFG_PARTITION_5_LAST_ADDR,
-		M95M01_CFG_PARTITION_6_LAST_ADDR, 	M95M01_CFG_PARTITION_7_LAST_ADDR, 	M95M01_CFG_PARTITION_8_LAST_ADDR,
-		M95M01_CFG_PARTITION_9_LAST_ADDR, 	M95M01_CFG_PARTITION_10_LAST_ADDR
+		M95M01_CFG_PARTITION_6_LAST_ADDR, 	M95M01_CFG_PARTITION_7_LAST_ADDR, 	M95M01_CFG_PARTITION_8_LAST_ADDR
 };
 
 uint32_t ulEepromSize[]= {
 		M95M01_CFG_PARTITION_NONE_SIZE,		M95M01_CFG_PARTITION_1_SIZE, 		M95M01_CFG_PARTITION_2_SIZE,
 		M95M01_CFG_PARTITION_3_SIZE,		M95M01_CFG_PARTITION_4_SIZE, 		M95M01_CFG_PARTITION_5_SIZE,
-		M95M01_CFG_PARTITION_6_SIZE,		M95M01_CFG_PARTITION_7_SIZE, 		M95M01_CFG_PARTITION_8_SIZE,
-		M95M01_CFG_PARTITION_9_SIZE,		M95M01_CFG_PARTITION_10_SIZE
+		M95M01_CFG_PARTITION_6_SIZE,		M95M01_CFG_PARTITION_7_SIZE, 		M95M01_CFG_PARTITION_8_SIZE
 };
 
 __IO uint8_t pucTxBytes[M95M01_CFG_TXBYTES_SIZE];
@@ -327,6 +324,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
+					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_CHECK_WRITE_BUSY);
                 }
                 break;
             }
@@ -359,6 +357,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
+					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_SET_WRITE_ENABLE);
                 }
                 break;
             }
@@ -387,6 +386,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
+					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_WRITE_DATA_1);
                 }
                 break;
             }
@@ -445,6 +445,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
+					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_READ_RDSR_REGISTER_2);
                 }
                 break;
             }
@@ -473,6 +474,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
+					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2);
                 }
                 break;
             }
@@ -506,6 +508,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
+					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_VALIDATE_DATA_1);
                 }
                 break;
             }
@@ -535,6 +538,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
+					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_VALIDATE_DATA_2);
                 }
                 break;
             }
@@ -556,6 +560,7 @@ static void M95M01_Transaction_Write(void)
                 	eCurrentM95m01Trx->transactionCompleted= true;
 
                     DBG_Print("M95M01_WRITE_VALIDATE_ERROR.\r\n");
+					DIAG_Code(VALIDATE_ERROR_M95M01DCode, M95M01_WRITE_STATE_VALIDATE_DATA_2);
                 }
                 break;
             }
@@ -661,6 +666,7 @@ static void M95M01_Transaction_Read(void)
                     eCurrentM95m01Trx->state.read= M95M01_READ_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
+					DIAG_Code(READ_ERROR_M95M01DCode, 0);
                 }
                 break;
             }

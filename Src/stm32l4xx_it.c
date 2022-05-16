@@ -208,21 +208,18 @@ void ADC1_2_IRQHandler(void)/*This function handles ADC1 interrupt request.*/
 }
 
 #include "mcuadc.h"
-void MCUADC_TransferCompleteCallback(void);
-void MCUADC_ErrorCallback(MCUADC_Error_t _type);
 void DMA1_Channel1_IRQHandler(void)/*This function handles DMA1 interrupt request.*/
 {
 	if(1== LL_DMA_IsActiveFlag_TC1(DMA1))/*transmit completed*/
 	{
 		LL_DMA_ClearFlag_TC1(DMA1);
-		MCUADC_TransferCompleteCallback();
 		SYS_Wakeup();
 	}
 
 	if(1== LL_DMA_IsActiveFlag_TE1(DMA1))/*transmit error*/
 	{
 		LL_DMA_ClearFlag_TE1(DMA1);
-		MCUADC_ErrorCallback(MCUADC_Error_DMA_TE);
+		MCUADC_ErrorHandler(MCUADC_Error_DMA_TE);
 		SYS_Wakeup();
 	}
 

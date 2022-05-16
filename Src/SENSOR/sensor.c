@@ -40,13 +40,13 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 			_value= INTSENSOR_Voltage_GetMax();
 			break;
 		case INTERNAL_TEMPERATURE_Sensor:
-			_value= INTSENSOR_Temperature_Get();
+			_value= INTSENSOR_Temperature_Get()/ 1.0;
 			break;
 		case INTERNAL_MINTEMPERATURE_Sensor:
-			_value= INTSENSOR_Temperature_GetMin();
+			_value= INTSENSOR_Temperature_GetMin()/ 1.0;
 			break;
 		case INTERNAL_MAXTEMPERATURE_Sensor:
-			_value= INTSENSOR_Temperature_GetMax();
+			_value= INTSENSOR_Temperature_GetMax()/ 1.0;
 			break;
 		case CELLCAPACITY_Sensor:
 			_value= BATTSENSOR_GetCapacity();

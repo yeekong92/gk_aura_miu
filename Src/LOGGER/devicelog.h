@@ -74,7 +74,7 @@ typedef enum
 
 #define DEVICELOG_CFG_MAX_RETRY_COUNT		0x03 /*try 3 times*/
 #define DEVICELOG_CFG_WRITE_BUFF_SIZE		(1* sizeof(DEVICELOG_Log_t))
-#define DEVICELOG_CFG_MAX_LOGS_IN_EEPROM	(M95M01_CFG_PARTITION_9_SIZE/ sizeof(DEVICELOG_Log_t))
+#define DEVICELOG_CFG_MAX_LOGS_IN_EEPROM	(M95M01_CFG_PARTITION_8_SIZE/ sizeof(DEVICELOG_Log_t))
 
 void DEVICELOG_AppWrite_Callback(void);
 ErrorStatus DEVICELOG_WriteLog(M95M01_Transaction_t *_trx, DEVICELOG_Log_t _log);

@@ -9,14 +9,7 @@
 #define INC_CFG_DEVICE_H_
 
 #define CFG_DEVICE_FIRMWARE_VERSION		    FIRMWARE_VERSION
-
-#if PARTITION== 2
-	#define CFG_DEVICE_BANK_NO			 	"P2"
-#else
-	#define CFG_DEVICE_BANK_NO			 	"P1"
-#endif
 #define CFG_DEVICE_HARDWARE_VERSION 		"NB-MAIN-01U1"
-
 #define CFG_DEVICE_USE_RADIO_SW				0/*only for a couple of initial prototype boards that has radio switch configuration*/
 
 #endif /* INC_CFG_DEVICE_H_ */

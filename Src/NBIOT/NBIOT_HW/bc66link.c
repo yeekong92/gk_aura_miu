@@ -198,8 +198,8 @@ void BC66LINK_StatusInit(void)
 //	sBC66Link.status.isWaitingForUfotas01= false;
 //	sBC66Link.status.cgpaddrCnt= 0;
 //	sBC66Link.status.cgpaddrRetried= 0;
-//	sBC66Link.status.cmeErrorReceived= false;
-//	sBC66Link.status.cmeErrorType= 0;
+	sBC66Link.status.cmeErrorReceived= false;
+	sBC66Link.status.cmeErrorType= 0;
 //	sBC66Link.status.inPowerSavingMode= false;
 //	sBC66Link.status.cpsmsIsEnabled= false;
 //	sBC66Link.status.cpsmsTauValue= 0;
@@ -1230,22 +1230,27 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     		int32_t _transmissionCount= (config.nbiot.stats.noOfTransmission- config.nbiot.stats.noOfFailedTransmission)- 1;
 
     		uint32_t _latency_ms= SYS_GetTimestamp_ms()- _timestamp;
+    		config.nbiot.stats.latency_ms= _latency_ms;
 			config.nbiot.stats.aveLatency_ms= ((_transmissionCount* config.nbiot.stats.aveLatency_ms)+ _latency_ms)/ (_transmissionCount+ 1);
 			config.nbiot.stats.minLatency_ms= (_latency_ms< config.nbiot.stats.minLatency_ms)? _latency_ms: config.nbiot.stats.minLatency_ms;
 			config.nbiot.stats.maxLatency_ms= (_latency_ms> config.nbiot.stats.maxLatency_ms)? _latency_ms: config.nbiot.stats.maxLatency_ms;
 
+			config.nbiot.stats.rsrp= sBC66Link.urc.QENG.rsrp;
 			config.nbiot.stats.aveRsrp= ((_transmissionCount* config.nbiot.stats.aveRsrp)+ sBC66Link.urc.QENG.rsrp)/ (_transmissionCount+ 1);
 			config.nbiot.stats.minRsrp= (sBC66Link.urc.QENG.rsrp< config.nbiot.stats.minRsrp)? sBC66Link.urc.QENG.rsrp: config.nbiot.stats.minRsrp;
 			config.nbiot.stats.maxRsrp= (sBC66Link.urc.QENG.rsrp> config.nbiot.stats.maxRsrp)? sBC66Link.urc.QENG.rsrp: config.nbiot.stats.maxRsrp;
 
+			config.nbiot.stats.rssi= sBC66Link.urc.QENG.rssi;
 			config.nbiot.stats.aveRssi= ((_transmissionCount* config.nbiot.stats.aveRssi)+ sBC66Link.urc.QENG.rssi)/ (_transmissionCount+ 1);
 			config.nbiot.stats.minRssi= (sBC66Link.urc.QENG.rssi< config.nbiot.stats.minRssi)? sBC66Link.urc.QENG.rssi: config.nbiot.stats.minRssi;
 			config.nbiot.stats.maxRssi= (sBC66Link.urc.QENG.rssi> config.nbiot.stats.maxRssi)? sBC66Link.urc.QENG.rssi: config.nbiot.stats.maxRssi;
 
+			config.nbiot.stats.sinr= sBC66Link.urc.QENG.sinr;
 			config.nbiot.stats.aveSinr= ((_transmissionCount* config.nbiot.stats.aveSinr)+ sBC66Link.urc.QENG.sinr)/ (_transmissionCount+ 1);
 			config.nbiot.stats.minSinr= (sBC66Link.urc.QENG.sinr< config.nbiot.stats.minSinr)? sBC66Link.urc.QENG.sinr: config.nbiot.stats.minSinr;
 			config.nbiot.stats.maxSinr= (sBC66Link.urc.QENG.sinr> config.nbiot.stats.maxSinr)? sBC66Link.urc.QENG.sinr: config.nbiot.stats.maxSinr;
 
+			config.nbiot.stats.rsrq= sBC66Link.urc.QENG.rsrq;
 			config.nbiot.stats.aveRsrq= ((_transmissionCount* config.nbiot.stats.aveRsrq)+ sBC66Link.urc.QENG.rsrq)/ (_transmissionCount+ 1);
 			config.nbiot.stats.minRsrq= (sBC66Link.urc.QENG.rsrq< config.nbiot.stats.minRsrq)? sBC66Link.urc.QENG.rsrq: config.nbiot.stats.minRsrq;
 			config.nbiot.stats.maxRsrq= (sBC66Link.urc.QENG.rsrq> config.nbiot.stats.maxRsrq)? sBC66Link.urc.QENG.rsrq: config.nbiot.stats.maxRsrq;
@@ -1396,6 +1401,8 @@ void BC66LINK_COAP_Create(void *_param)
 			}
 
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+
+			//DBG_Print("#stat:nb__: >>>>>>>>>>>>>>>>>>>>>QCOAPCREATE>%d\r\n", BC66LINK_QueueDepth());
 			_trx->state= 2;
 		break;
 

@@ -85,6 +85,16 @@ void GKCOAP_Recovery(void *_param)
 	{
 		bCoapCreateDone= false;
 		DBG_Print("GKCOAP Recovery triggered.\r\n");
+
+		if(0xFF== pConfig->rte.sendStatus)
+		{
+			pConfig->rte.sendStatus= 1;/*failed*/
+		}
+
+		if(0xFF== pConfig->rte.responseStatus)
+		{
+			pConfig->rte.responseStatus= 1;/*failed*/
+		}
 	}
 }
 
@@ -415,7 +425,7 @@ void GKCOAP_Fota_App(void)
 				}
 				else if((1== pConfig->rte.sendStatus)|| (1== pConfig->rte.responseStatus))
 				{
-					if(3> pConfig->rte.fota.retryCount)
+					if(pConfig->rte.fota.retryCount< pConfig->retryMax)
 					{
 						pConfig->rte.fota.state= Get_Version_FotaState;
 						pConfig->rte.fota.retryCount++;
@@ -450,8 +460,14 @@ void GKCOAP_Fota_App(void)
 				if(pConfig->rte.fota.currentPacket< pConfig->rte.fota.totalPacket)
 				{
 					uint16_t _len= GKCOAPPKT_PopulateFotaPacket(1, pConfig->rte.fota.currentPacket, pConfig->rte.fota.version, (uint8_t *)pucBuffer);
+					eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
+					eBc66Trx.coap.GKPost.uri= pConfig->fotaServerURI;
+					eBc66Trx.coap.GKPost.ipAddr= pConfig->fotaServerIP;
+					eBc66Trx.coap.GKPost.port= pConfig->fotaServerPort;
 					eBc66Trx.coap.GKPost.length= _len;
 					eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
+					eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
+					eBc66Trx.coap.GKPost.packetType= pConfig->packetType;
 					eBc66Trx.coap.GKPost.rxLength= 0;
 					eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer+ 6;/*We can use same buffer as tx, as the txdata will be copied to bc66link own buffer.
 					We shift the buffer by 6 since we also want to use the buffer for SysRequest which requires header*/
@@ -472,9 +488,10 @@ void GKCOAP_Fota_App(void)
 
 		case Process_Packet_FotaState:
 			{
-				DBG_Print("Process_Packet_FotaState.\r\n");
+				//DBG_Print("Process_Packet_FotaState.\r\n");
 				if((0== pConfig->rte.sendStatus)&& (0== pConfig->rte.responseStatus))
 				{
+					pConfig->rte.fota.retryCount= 0;
 					uint32_t _offset= pConfig->rte.fota.currentPacket* pConfig->rte.fota.packetSize;
 					uint16_t _length= (uint16_t)pConfig->rte.fota.packetSize;
 					/*Note: We already shift 6 places from Get Packet*/
@@ -505,15 +522,7 @@ void GKCOAP_Fota_App(void)
 				else if((1== pConfig->rte.sendStatus)|| (1== pConfig->rte.responseStatus))
 				{
 					DBG_Print("STORE_PACKET failed!");
-					if(3> pConfig->rte.fota.retryCount)
-					{
-						pConfig->rte.fota.state= GET_PACKET_SwDownloadState;
-						pConfig->rte.fota.retryCount++;
-					}
-					else
-					{
-						pConfig->rte.fota.state= Failed_FotaState;
-					}
+					pConfig->rte.fota.state= Set_Backoff_FotaState;
 				}
 			}
 			break;
@@ -542,9 +551,26 @@ void GKCOAP_Fota_App(void)
 			pConfig->rte.fota.state= Idle_FotaState;
 			break;
 
+		case Set_Backoff_FotaState:
+			if(pConfig->rte.fota.retryCount< pConfig->retryMax)
+			{
+				pConfig->rte.report.retryCount++;
+				GKCOAP_SetTimeout_s(UTILI_GetRandom(pConfig->retryBackoffMin_s, pConfig->retryBackoffMax_s));
+				pConfig->rte.fota.state= Backoff_FotaState;
+			}
+			else
+			{
+				/*failed*/
+				pConfig->rte.fota.state= Failed_FotaState;
+			}
+			break;
+
 		case Backoff_FotaState:
 			DBG_Print("Backoff_FotaState.\r\n");
-			pConfig->rte.fota.state= Idle_FotaState;
+			if(true== GKCOAP_IsTimeout())
+			{
+				pConfig->rte.fota.state= Get_Packet_FotaState;
+			}
 			break;
 
 		case Failed_FotaState:
@@ -586,6 +612,7 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->logTickType, pConfig->logTickSize, _marker);
 
 	pConfig->rte.reg.isRequested= true;/*send register after every reset*/
+	pConfig->rte.reg.isCompleted= false;
 	pConfig->rte.reg.state= GKCOAP_REG_STATE_IDLE;
 	pConfig->rte.report.state= GKCOAP_REPORT_STATE_IDLE;
 	pConfig->rte.fota.state= Idle_FotaState;/*todo: fota continued after reset*/
@@ -656,6 +683,7 @@ void GKCOAP_Task(void)
 		eBc66Trx.coap.Create.psk= cPsk;//pConfig->psk;
 
 		BC66LINK_Enqueue(&eBc66Trx);
+		//DBG_Print("#stat:nb__: >>>>>>>>>>>>>>>>>>>>>CREATE_Bc66LinkCoap>%d\r\n", BC66LINK_QueueDepth());
 	}
 	else
 	{

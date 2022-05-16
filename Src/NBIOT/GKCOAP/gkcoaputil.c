@@ -26,6 +26,7 @@ void GKCOAPUTIL_DeviceToGKCoapLogs(uint8_t *_in, uint8_t *_out, uint16_t _count)
 		memcpy(&_deviceLog, _in+ (i* sizeof(DEVICELOG_Log_t)), sizeof(DEVICELOG_Log_t));
 
 	    _time= _deviceLog.timestamp;
+	    _time-= 86400;/*TODO: extremely important, UTILI_sTimeStamp and localtime diff by -1 day!!!. Please fix this*/
 	    _timeinfo= *localtime(&_time);
 	    _coapLog.hours= UTILI_BinToBCD(_timeinfo.tm_hour);
 	    _coapLog.minutes= UTILI_BinToBCD(_timeinfo.tm_min);

@@ -196,7 +196,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											cbor_serialize_int(&_cborstream, _record->timestamp);
 											cbor_serialize_float(&_cborstream, _record->meterReading);
 											cbor_serialize_int(&_cborstream, (uint32_t)(_record->temperature));
-											cbor_serialize_int(&_cborstream, (uint32_t)(_record->alarmStatus));
+											cbor_serialize_int(&_cborstream, (uint32_t)(_record->faultCount));
 
 											UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
 											_pBuf+= (_cborstream.pos* 2);
@@ -230,18 +230,23 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											cbor_serialize_int(&_cborstream, _record->stats.noOfAttach);
 											cbor_serialize_int(&_cborstream, _record->stats.noOfDisattach);
 											cbor_serialize_int(&_cborstream, _record->stats.noOfSimError);
+											cbor_serialize_int(&_cborstream, _record->stats.latency_ms);
 											cbor_serialize_int(&_cborstream, _record->stats.aveLatency_ms);
 											cbor_serialize_int(&_cborstream, _record->stats.minLatency_ms);
 											cbor_serialize_int(&_cborstream, _record->stats.maxLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.rsrp);
 											cbor_serialize_int(&_cborstream, _record->stats.aveRsrp);
 											cbor_serialize_int(&_cborstream, _record->stats.minRsrp);
 											cbor_serialize_int(&_cborstream, _record->stats.maxRsrp);
+											cbor_serialize_int(&_cborstream, _record->stats.rssi);
 											cbor_serialize_int(&_cborstream, _record->stats.aveRssi);
 											cbor_serialize_int(&_cborstream, _record->stats.minRssi);
 											cbor_serialize_int(&_cborstream, _record->stats.maxRssi);
+											cbor_serialize_int(&_cborstream, _record->stats.sinr);
 											cbor_serialize_int(&_cborstream, _record->stats.aveSinr);
 											cbor_serialize_int(&_cborstream, _record->stats.minSinr);
 											cbor_serialize_int(&_cborstream, _record->stats.maxSinr);
+											cbor_serialize_int(&_cborstream, _record->stats.rsrq);
 											cbor_serialize_int(&_cborstream, _record->stats.aveRsrq);
 											cbor_serialize_int(&_cborstream, _record->stats.minRsrq);
 											cbor_serialize_int(&_cborstream, _record->stats.maxRsrq);

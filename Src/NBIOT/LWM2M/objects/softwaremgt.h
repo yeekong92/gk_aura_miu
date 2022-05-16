@@ -113,6 +113,7 @@ typedef struct
 	LWOBJ_Resource_t resource[MAX_SwMgtResource];
 	SWMGT_Rte_t rte;
 	char uri[SWMGT_CFG_URI_MAX_LEN];
+	char packageversion[SWMGT_CFG_URI_MAX_LEN];
 }SWMGT_ResourceHolder_t;
 
 #endif /* NBIOT_LWM2M_OBJECTS_SOFTWAREMGT_H_ */

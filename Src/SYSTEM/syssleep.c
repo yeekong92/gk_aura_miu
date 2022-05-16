@@ -20,7 +20,7 @@ __IO static uint32_t ulMinPeriod= 0;
 __IO static uint64_t ulCurrRequest= 0x10000;
 __IO static uint64_t ulCurrRequestTimestamp= 0;
 __IO static uint64_t ulNextRequest= 0x10000;
-__IO static time_t   tSleepAllowedTime= 0;
+__IO static uint32_t tSleepAllowedTime= 0;
 
 static void SYSSLEEP_SetMinSleepPeriod_ms(void)
 {
@@ -31,7 +31,7 @@ static void SYSSLEEP_SetMinSleepPeriod_ms(void)
 	ulMinPeriod= (SYSSLEEP_CFG_MIN_PERIOD>= ulMinPeriod)? SYSSLEEP_CFG_MIN_PERIOD: ulMinPeriod;
 }
 
-static void SYSSLEEP_InhibitSleepPeriod_ms(uint16_t _period_ms)
+static void __attribute__((optimize("O0"))) SYSSLEEP_InhibitSleepPeriod_ms(uint16_t _period_ms)
 {
 	tSleepAllowedTime= SYSCLK_GetTick_ms() + _period_ms;
 }
@@ -75,7 +75,7 @@ static void SYSSLEEP_SetSleepPeriod_ms(uint32_t _period_ms)
 	LL_RTC_EnableWriteProtection(RTC);
 
 	ulCurrRequestTimestamp= SYSSLEEP_GetTick_ms();
-	SYSSLEEP_InhibitSleepPeriod_ms(3);/*delay to make sure WKUP has enabled and run before going to sleep*/
+	SYSSLEEP_InhibitSleepPeriod_ms(8);/*delay to make sure WKUP has enabled and run before going to sleep*/
 	//DBG_Print("_autoReloadValue : %u.\r\n", (uint32_t)_autoReloadValue);
 }
 

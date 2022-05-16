@@ -305,7 +305,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 	}position;
 
-	//uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }SENSOR_t;
 
 float SENSOR_GetValue(SENSOR_Sensor_t _sensorType);

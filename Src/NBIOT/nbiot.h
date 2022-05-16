@@ -41,7 +41,7 @@ typedef enum
 	GET_NETWORK_INFO_NbiotTLVTag,
 	RESET_MODEM_NbiotTLVTag,
 	SET_MODEM_MODE_NbiotTLVTag,
-	SET_MODEM_OPR_PARAMS_NbiotTLVTag,
+	GET_OPERATION_INFO_NbiotTLVTag,
 	LWM2M_GET_CONFIG_NbiotTLVTag,
 	LWM2M_SET_CONFIG_NbiotTLVTag,
 	LWM2M_REQUEST_NbiotTLVTag,
@@ -90,10 +90,12 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 
 	NBIOT_Stats_t stats;
 
+	uint8_t reserve1[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+
 	LWM2M_t lwm2m;
 	GKCOAP_t gkcoap;
 
-	//uint8_t reserve[512];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve2[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }NBIOT_t;
 
 void NBIOT_TLVRequest(TLV_t *_tlv);

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<Task name="SYST" tag="0x00"/>
+	<Task name="LOGG" tag="0x01"/>
+	<Task name="NBIT" tag="0x02"/>
+	<Task name="PLSR" tag="0x03"/>
+	<Task name="SNSR" tag="0x04"/>
+	<Task name="ALRM" tag="0x05"/>
+	<Task name="DGNT" tag="0x06"/>
+	<Task name="FLSV" tag="0x07"/>
+	<TaskRequest>
+		<Request gtag="0x00" wtag="01" id="EnablePower" 	type="w"/>
+		<Request gtag="0x00" wtag="02" id="DisablePower" 	type="w"/>
+		<Request gtag="0x00" wtag="03" id="SoftReboot" 		type="w"/>
+		<Request gtag="0x00" wtag="04" id="HardReboot" 		type="w"/>
+		<Request gtag="0x00" wtag="05" id="SoftShutdown" 	type="w"/>
+		<Request gtag="0x00" wtag="06" id="HardShutdown" 	type="w"/>
+		<Request gtag="0x00" wtag="07" id="PVBBORShutdown" 	type="w"/>
+		<Request gtag="0x00" wtag="08" id="SwitchPartition" type="w"/>
+		<Request gtag="0x00" wtag="09" id="EnableSleep" 	type="w"/>
+		<Request gtag="0x00" wtag="10" id="DisableSleep" 	type="w"/> 
+		<Request gtag="0x00" wtag="11" id="DivideBy0" 		type="w"/>
+		<Request gtag="0x00" wtag="12" id="Stall" 			type="w"/>
+		<Request gtag="0x00" wtag="13" id="PrepareReboot" 	type="w"/>
+		<Request gtag="0x00" wtag="14" rtag="14" id="DateTime" type="rw">
+			<Param name="weekday"	dtype="uint8x"/>
+			<Param name="day"		dtype="uint8x"/> 
+			<Param name="month" 	dtype="uint8x"/>
+			<Param name="year" 		dtype="uint8x"/>
+			<Param name="hours" 	dtype="uint8x"/>
+			<Param name="minutes" 	dtype="uint8x"/>
+			<Param name="seconds" 	dtype="uint8x"/>
+			<Param name="UTC"		dtype="uint8x"/>
+		</Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="01" id="FirmwareVersion" 	type="rw"><Param dtype="string" maxlen="35"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="02" id="HardwareVersion" 	type="rw"><Param dtype="string" maxlen="35"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="03" id="BoardId" 			type="rw"><Param dtype="string" maxlen="35"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="04" id="ManufacturingDate" 	type="rw"><Param dtype="string" maxlen="8"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="05" id="UID" 				type="rw"><Param dtype="string" maxlen="35"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="06" id="SerialNumber" 		type="rw"><Param dtype="string" maxlen="35"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="07" id="Name" 				type="rw"><Param dtype="string" maxlen="35"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="08" id="Address" 			type="rw"><Param dtype="string" maxlen="140"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="09" id="Note" 				type="rw"><Param dtype="string" maxlen="140"/></Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="10" id="MeterSerialNumber" 	type="rw"><Param dtype="string" maxlen="35"/></Request>
+		<Request gtag="0x00" rtag="16" stag="11" id="ConfigInfo" type="r">
+			<Param name="length"	dtype="uint16"/>	
+			<Param name="version"	dtype="uint16x"/>	
+		</Request>
+		<Request gtag="0x00" rtag="16" stag="12" id="Partition" type="r">
+			<Param name="type"					dtype="uint8"/>	
+			<Param name="partition"				dtype="uint8"/>	
+			<Param name="partitionStartAddress"	dtype="uint32x"/>	
+			<Param name="partitionLength"		dtype="uint32"/>	
+			<Param name="partitionChecksum"		dtype="uint32x"/>	
+		</Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="13" id="Location" type="rw">
+			<Param name="latitude" 	dtype="float"/>
+			<Param name="longitude"	dtype="float"/>	
+		</Request>
+		<Request gtag="0x00" rtag="16" wtag="17" stag="14" id="MeterModel" 			type="rw"><Param dtype="uint32"/></Request>
+		<Request gtag="0x00" rtag="19" wtag="20" id="Config" type="rw">
+			<Param name="offset" dtype="uint16" rparam="true"/>	<!--need to supply this param for reading-->
+			<Param name="length" dtype="uint16" rparam="true"/>	<!--need to supply this param for reading-->
+			<Param name="config" dtype="array" maxlen="214"/>	
+		</Request>
+		<Request gtag="0x00" wtag="21" id="ResetConfig"	type="w"/>
+		<Request gtag="0x00" wtag="22" id="SaveConfig" 	type="w"/>
+		<Request gtag="0x00" wtag="23" id="ErasePartition" type="w">
+			<Param name="partition" dtype="uint8"/>
+		</Request>
+		<Request gtag="0x00" wtag="24" id="WriteFlash" type="w">
+			<Param name="offset" dtype="uint32x"/>
+			<Param name="length" dtype="uint16"/>
+			<Param name="data" dtype="array" maxlen="214"/>	
+		</Request>
+		<Request gtag="0x00" wtag="25" id="SwitchFlash" type="w">
+			<Param name="partition" dtype="uint8"/>
+			<Param name="length" dtype="uint32"/>
+			<Param name="checksum" dtype="uint16"/>
+		</Request>
+		<Request gtag="0x00" wtag="26" id="HardShutdownTime" type="w">
+			<Param name="period_s" dtype="uint32"/>
+		</Request>
+		<Request gtag="0x00" wtag="27" id="SetRTCOutput" type="w">
+			<Param name="type" dtype="uint8"/>
+		</Request>
+	</TaskRequest>
+</root>

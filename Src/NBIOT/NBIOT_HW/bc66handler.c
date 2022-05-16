@@ -525,6 +525,10 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 				}
 				BC66LINK_CancelTransaction();
 				BC66LINK_SaveContext();/*save previous tx/rx time*/
+				while(0!= BC66LINK_QueueDepth())
+				{
+					 (void)BC66LINK_Dequeue();
+				}
 				_sBC66Link->state= INITIAL_Bc66LinkState;
 				BC66PHY_ResetJob();
 				BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/

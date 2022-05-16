@@ -11,11 +11,8 @@
 #include "main.h"
 #include "lwresource.h"
 #include "utili.h"
+#include "nbiot_define.h"
 
-#define DTMON_CFG_RESULTS_RESOURCE_MAX_COUNT	50
-#define DTMON_CFG_RESULTS_CBOR_BYTE_LEN			(1/*array header*/+ 1+sizeof(uint32_t)+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t))
-#define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN		20
-#define DTMON_CFG_SETTINGS_RESOURCE_DEFAULT		"-"
 #define DTMON_CFG_MASK_RESOURCE_LEN				13 /*"YYMMDDHHmmss\0"*/
 #define DTMON_CFG_START_MASK_RESOURCE_DEFAULT	"----------00"
 #define DTMON_CFG_DATA_REF_RESOURCE_LEN			(1+ sizeof(float))
@@ -24,9 +21,9 @@
 typedef enum
 {
 	TAMPER_DtmonInstance= 0,
-	HIGH_FLOW_DtmonInstance,
+	BATTERY_DtmonInstance,
+	LEAKAGE_DtmonInstance,
 	REVERSE_FLOW_DtmonInstance,
-	AVE_CURRENT_DtmonInstance,
 	MAX_DtmonInstance,
 }DTMON_DtmonInstance_t;
 

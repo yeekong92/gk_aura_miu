@@ -207,6 +207,12 @@ void LOGGER_TLVRequest(TLV_t *_tlv)
 
 	switch(_tlv->t)
 	{
+		case EEPROM_CHECK_LoggerTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= LOGGER_Test();
+			}
+			break;
+
 		case GET_PERIODIC_LOG_LoggerTLVTag:
 			{
 				_tlv->rv[_tlv->rl++]= pConfig->device.deviceLogEnabled;

@@ -140,7 +140,8 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				_tlv->rv[_tlv->rl++]= BC66LINK_TransmissionIsReady();
 				_tlv->rv[_tlv->rl++]= sBC66Link.status.isConnected;
 				_tlv->rv[_tlv->rl++]= sBC66Link.status.inPSM;
-				_tlv->rv[_tlv->rl++]= (GKCOAP_Register_Completed()|| LWM2M_IsRegistered())? true: false;
+				_tlv->rv[_tlv->rl++]= (((true== pConfig->gkcoap.enabled)&& GKCOAP_Register_Completed())
+						|| ((true== pConfig->lwm2m.enabled)&& LWM2M_IsRegistered()))? true: false;
 			}
 			break;
 
@@ -156,7 +157,22 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
-		case SET_MODEM_OPR_PARAMS_NbiotTLVTag:
+		case GET_OPERATION_INFO_NbiotTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:
+						_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, (uint8_t*)&(sBC66Link.urc.QENG), sizeof(sBC66Link.urc.QENG));
+						break;
+					case 1:
+						_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, (uint8_t*)&(config.nbiot.stats), sizeof(config.nbiot.stats));
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+			}
 			break;
 
 		case LWM2M_GET_CONFIG_NbiotTLVTag:
@@ -267,11 +283,14 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_rsc->observe= _tlv->v[_index++];
 						_rsc->notify= _tlv->v[_index++];
 						_rsc->written= _tlv->v[_index++];
-						_index+= UTILI_Array_Copy16_Ptr(&(_rsc->valueLen), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(_rsc->valueMaxLen), _tlv->v+ _index);
-						if((STRING_ResourceType!= _rsc->attr.type)&& (OPAQUE_ResourceType!= _rsc->attr.type))
+						if(EXECUTE_ResourceOperation!= _rsc->attr.operation)
 						{
-							_index+= UTILI_Array_Copy((uint8_t*)&(_rsc->value), _tlv->v+ _index, sizeof(LWOBJ_ValueType_t));
+							_index+= UTILI_Array_Copy16_Ptr(&(_rsc->valueLen), _tlv->v+ _index);
+							_index+= UTILI_Array_Copy16_Ptr(&(_rsc->valueMaxLen), _tlv->v+ _index);
+							if((STRING_ResourceType!= _rsc->attr.type)&& (OPAQUE_ResourceType!= _rsc->attr.type))
+							{
+								_index+= UTILI_Array_Copy((uint8_t*)&(_rsc->value), _tlv->v+ _index, sizeof(LWOBJ_ValueType_t));
+							}
 						}
 						break;
 					case 3:
@@ -281,12 +300,15 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						uint16_t _length;
 						_index+= UTILI_Array_Copy16_Ptr(&_offset, _tlv->v+ _index);
 						_index+= UTILI_Array_Copy16_Ptr(&_length, _tlv->v+ _index);
-						if((STRING_ResourceType== _rsc->attr.type)|| (OPAQUE_ResourceType== _rsc->attr.type))
+						if(EXECUTE_ResourceOperation!= _rsc->attr.operation)
 						{
-							_index+= UTILI_Array_Copy((_rsc->value.opaque)+ _offset, _tlv->v+ _index, _length);
-							if((_rsc->valueLen)< (_offset + _length))
+							if((STRING_ResourceType== _rsc->attr.type)|| (OPAQUE_ResourceType== _rsc->attr.type))
 							{
-								_rsc->valueLen=  (_offset + _length);
+								_index+= UTILI_Array_Copy((_rsc->value.opaque)+ _offset, _tlv->v+ _index, _length);
+								if((_rsc->valueLen)< (_offset + _length))
+								{
+									_rsc->valueLen=  (_offset + _length);
+								}
 							}
 						}
 						break;
@@ -422,7 +444,7 @@ void NBIOT_Init(NBIOT_t *_config)
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		//GKCOAP_Init(&(pConfig->gkcoap));
+		GKCOAP_Init(&(pConfig->gkcoap));
 	}
 }
 
@@ -437,7 +459,7 @@ void NBIOT_Task(void)
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		//GKCOAP_Task();
+		GKCOAP_Task();
 	}
 }
 

@@ -57,6 +57,7 @@ typedef struct
 typedef enum
 {
 	NONE_LoggerTLVTag= 0,
+	EEPROM_CHECK_LoggerTLVTag,
 	GET_PERIODIC_LOG_LoggerTLVTag,
 	SET_PERIODIC_LOG_LoggerTLVTag,
 	GET_TAMPER_LOG_LoggerTLVTag,
