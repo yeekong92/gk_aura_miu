@@ -21,7 +21,10 @@ float DTMON_DecodeCBORResource(uint8_t *_cborResource, uint16_t _cborResourceLen
 	float _data;
 	cbor_stream_t _stream= {_cborResource, _cborResourceLen, 0};
 
-	cbor_deserialize_float(&_stream, 0, &_data);
+	if(0== cbor_deserialize_float(&_stream, 0, &_data))
+	{
+		cbor_deserialize_float_half(&_stream, 0, &_data);
+	}
 
 	return _data;
 }
@@ -42,17 +45,47 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 	float _data= -1;
 	switch(pLwObj->instance)
 	{
-		case TAMPER_DtmonInstance:
-			_data= SENSOR_GetValue(TAMPERINCOUNT_Sensor);
-			break;
-		case BATTERY_DtmonInstance:
-			_data= SENSOR_GetValue(AVECURRENT_Sensor);
-			break;
-		case LEAKAGE_DtmonInstance:
-			_data= SENSOR_GetValue(PIPE_FLOWRATE_Sensor);
-			break;
-		case REVERSE_FLOW_DtmonInstance:
-			_data= SENSOR_GetValue(PIPE_BACKFLOW_Sensor);
+		case ALARMS_DtmonInstance:
+			{
+				time_t _currTime= SYS_GetTimestamp_s();
+				static float _prevAlarmData= -1;
+				if(
+					(0!= pLwObj->rte.dtMon->settings.alarms.activePeriod_s)
+					&&(0!= pLwObj->rte.dtMon->settings.alarms.clearTimestamp)
+					&&(_currTime>= pLwObj->rte.dtMon->settings.alarms.clearTimestamp)
+				)
+				{
+					pLwObj->rte.dtMon->settings.alarms.clearTimestamp= 0;
+					SENSOR_ClearValue(PBMAGCOUNT_Sensor);
+					SENSOR_ClearValue(TILTCOUNT_Sensor);
+					SENSOR_ClearValue(TAMPERINCOUNT_Sensor);
+					SENSOR_ClearValue(PULSER_FAULT_Sensor);
+					SENSOR_ClearValue(CELLCAPACITY_PERCENTAGE_Sensor);
+					SENSOR_ClearValue(PIPE_BACKFLOW_FLAG_Sensor);
+					SENSOR_ClearValue(PIPE_BURST_FLAG_Sensor);
+					SENSOR_ClearValue(PIPE_NOFLOW_FLAG_Sensor);
+					SENSOR_ClearValue(PIPE_LEAKAGE_FLAG_Sensor);
+				}
+
+				uint32_t _bitmap= 0;
+				_bitmap|= (((0!= SENSOR_GetValue(PBMAGCOUNT_Sensor))? 1: 0)<< 0);
+				_bitmap|= (((0!= SENSOR_GetValue(TILTCOUNT_Sensor))? 1: 0)<< 1);
+				_bitmap|= (((0!= SENSOR_GetValue(TAMPERINCOUNT_Sensor))? 1: 0)<< 2);
+				_bitmap|= (((0!= SENSOR_GetValue(PULSER_FAULT_Sensor))? 1: 0)<< 3);
+				_bitmap|= (((10>= SENSOR_GetValue(CELLCAPACITY_PERCENTAGE_Sensor))? 1: 0)<< 4);
+				_bitmap|= (((0!= SENSOR_GetValue(PIPE_BACKFLOW_FLAG_Sensor))? 1: 0)<< 5);
+				_bitmap|= (((0!= SENSOR_GetValue(PIPE_BURST_FLAG_Sensor))? 1: 0)<< 6);
+				_bitmap|= (((0!= SENSOR_GetValue(PIPE_NOFLOW_FLAG_Sensor))? 1: 0)<< 7);
+				_bitmap|= (((0!= SENSOR_GetValue(PIPE_LEAKAGE_FLAG_Sensor))? 1: 0)<< 8);
+
+				_data= _bitmap/ 1.0;
+				if(_prevAlarmData!= _data)
+				{
+					/*only auto clear when there is changes from before*/
+					_prevAlarmData= _data;
+					pLwObj->rte.dtMon->settings.alarms.clearTimestamp= _currTime+ pLwObj->rte.dtMon->settings.alarms.activePeriod_s;
+				}
+			}
 			break;
 		default:
 			break;
@@ -129,13 +162,13 @@ void DTMON_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
 
 void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 {
-	int i= pLwObj->instance;
+	int _instance= pLwObj->instance;
 
 	/*read only*/
-	pLwObj->resource[NAME_DtmonResource].value.string= (char *)DTMON_TEXT[i][0];
-	pLwObj->resource[NAME_DtmonResource].valueLen= 	sizeof(DTMON_TEXT[i][0]);
-	pLwObj->resource[DESC_DtmonResource].value.string= (char *)DTMON_TEXT[i][1];
-	pLwObj->resource[DESC_DtmonResource].valueLen= sizeof(DTMON_TEXT[i][1]);
+	pLwObj->resource[NAME_DtmonResource].value.string= (char *)DTMON_TEXT[_instance][0];
+	pLwObj->resource[NAME_DtmonResource].valueLen= 	strlen(DTMON_TEXT[_instance][0]);
+	pLwObj->resource[DESC_DtmonResource].value.string= (char *)DTMON_TEXT[_instance][1];
+	pLwObj->resource[DESC_DtmonResource].valueLen= strlen(DTMON_TEXT[_instance][1]);
 	/*read write*/
 //	pLwObj->resource[SETTINGS_DtmonResource].value.string= pLwObj->placeHolder.dtMon.settings;
 //	pLwObj->resource[SETTINGS_DtmonResource].valueLen= strlen(pLwObj->placeHolder.dtMon.settings);
@@ -192,35 +225,30 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				pLwObj->rte.dtMon->nextSamplingTime= UTILI_ComputeNextTime(_currTime, pLwObj->rte.dtMon->startSamplingTime, pLwObj->resource[SAMPLING_INTERVAL_DtmonResource].value.integer);
 				DBG_Print("Dtmon Sampled\r\n");// currTime: %llu _currMask: %llu\r\n", _currTime, _currMask);
 
-				float _data= DTMON_SampleData(pLwObj);
-				float _refA= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);
-				float _refB= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_B_DtmonResource].valueLen);
-				float _refC= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_C_DtmonResource].valueLen);
-
+				__IO float _data= DTMON_SampleData(pLwObj);
 				pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
-
 				if(_data!= pLwObj->rte.dtMon->prevData)
 				{
 					pLwObj->rte.dtMon->prevData= _data;
 					DTMON_NotifyResource(pLwObj, DATA_DtmonResource, false);
 				}
 
-				int _currResult= 0;
+				__IO float _refA= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);
+				__IO float _refB= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_B_DtmonResource].valueLen);
+				__IO float _refC= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_C_DtmonResource].valueLen);
+				__IO int _currResult= 0;
 				if(true== DTMON_CompareData(_data, _refA, pLwObj->resource[COMPARISON_A_DtmonResource].value.integer))
 				{
 					_currResult|= 0b1;
 				}
-
 				if(true== DTMON_CompareData(_data, _refB, pLwObj->resource[COMPARISON_B_DtmonResource].value.integer))
 				{
 					_currResult|= 0b10;
 				}
-
 				if(true== DTMON_CompareData(_data, _refC, pLwObj->resource[COMPARISON_C_DtmonResource].value.integer))
 				{
 					_currResult|= 0b100;
 				}
-
 				if(_currResult!= pLwObj->rte.dtMon->prevResultValue)
 				{
 					pLwObj->rte.dtMon->prevResultValue= _currResult;
@@ -237,6 +265,7 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			{
 				DBG_Print("Dtmon Stop. \r\n");
 				pLwObj->rte.dtMon->state= STOPPED_DtmonState;
+
 				_awakeTime= _currTime+ LWOBJ_CFG_MIN_SLEEP_TIME_S;/*to immediately start next cycle to check for start condition*/
 			}
 			_awakeTime= UTILI_GetSmallerTime(_awakeTime,  pLwObj->rte.dtMon->stopSamplingTime);

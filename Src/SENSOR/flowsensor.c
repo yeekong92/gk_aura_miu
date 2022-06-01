@@ -9,19 +9,220 @@
 #include "flowsensor.h"
 #include "pulser.h"
 
-static void FLOWSENSOR_SetTimeout(uint32_t _ms);
+static void FLOWSENSOR_SetTimeout_s(uint32_t _s);
 static bool FLOWSENSOR_IsTimeout(void);
 
-static FLOWSENSOR_Task_t eFlowsensor= {.enabled= false};
+static FLOWSENSOR_t *pConfig;
 
-static void FLOWSENSOR_SetTimeout(uint32_t _ms)
+static void FLOWSENSOR_SetTimeout_s(uint32_t _s)
 {
-	SYS_SetTimeout(FLOWSENSOR_TaskId, _ms);
+	SYS_SetTimeout(FLOWSENSOR_TaskId, _s* 1000);
 }
 
 static bool FLOWSENSOR_IsTimeout(void)
 {
 	return SYS_IsTimeout(FLOWSENSOR_TaskId);
+}
+
+static void FLOWSENSOR_BackFlow_Detect(void)
+{
+	int32_t _currValue= PULSER_Value_Get();
+	PULSER_CounterDirection_t _currDir=  PULSER_Direction();
+	static uint32_t _prevBackflowValue= 0;
+	static uint32_t _remainingBackflowValue= 0;
+
+	if(UNKNOWN_CounterDirection== pConfig->rte.backflow.prevDirection)
+	{
+		if(FORWARD_CounterDirection== _currDir)
+		{
+			pConfig->rte.backflow.prevDirection= BACKWARD_CounterDirection;
+			pConfig->rte.backflow.prevValue= pConfig->rte.backflow.prevMarker= _currValue- 1;
+		}
+		else if(BACKWARD_CounterDirection== _currDir)
+		{
+			pConfig->rte.backflow.prevDirection= FORWARD_CounterDirection;
+			pConfig->rte.backflow.prevValue= pConfig->rte.backflow.prevMarker= _currValue+ 1;
+		}
+	}
+
+	if(BACKWARD_CounterDirection== _currDir)
+	{
+		if(FORWARD_CounterDirection== pConfig->rte.backflow.prevDirection)/*backward transition*/
+		{
+			pConfig->rte.backflow.prevDirection= _currDir;
+		}
+
+		uint32_t _thisBackflowValue= (pConfig->rte.backflow.prevMarker- _currValue);
+
+		pConfig->rte.backflow.currValue= _thisBackflowValue+ _remainingBackflowValue;
+
+		if(_prevBackflowValue< _thisBackflowValue)
+		{
+			pConfig->rte.backflow.totalPulse+= (_thisBackflowValue- _prevBackflowValue);
+			_prevBackflowValue= _thisBackflowValue;
+		}
+
+		if((pConfig->rte.backflow.currValue- pConfig->rte.backflow.valueMarker)>= pConfig->backflowThreshold)
+		{
+			pConfig->status.backflowFlag= true;
+			pConfig->status.backflowDetected= true;
+		}
+	}
+	else if(FORWARD_CounterDirection== _currDir)
+	{
+		if(BACKWARD_CounterDirection== pConfig->rte.backflow.prevDirection)/*forward transition*/
+		{
+			_prevBackflowValue= 0;
+			pConfig->rte.backflow.prevDirection= _currDir;
+		}
+
+		if(_currValue> pConfig->rte.backflow.prevValue)
+		{
+			int32_t _currBackflowValue= pConfig->rte.backflow.currValue- (_currValue- pConfig->rte.backflow.prevValue);
+			_remainingBackflowValue= pConfig->rte.backflow.currValue= (_currBackflowValue> 0)? _currBackflowValue: 0;
+			pConfig->rte.backflow.valueMarker= pConfig->rte.backflow.currValue;
+		}
+
+		pConfig->rte.backflow.prevMarker= _currValue;
+	}
+
+	pConfig->rte.backflow.prevValue= _currValue;
+}
+
+bool FLOWSENSOR_BackFlow_GetFlag(void)
+{
+	return pConfig->status.backflowFlag;
+}
+
+uint32_t FLOWSENSOR_BackFlow_GetCurrValue(void)
+{
+	return pConfig->rte.backflow.currValue;
+}
+
+void FLOWSENSOR_BackFlow_SetFlag(bool _flag)
+{
+	if(false== _flag)
+	{
+		pConfig->rte.backflow.valueMarker= pConfig->rte.backflow.currValue;
+	}
+	pConfig->status.backflowFlag= _flag;
+	pConfig->status.backflowDetected= _flag;
+}
+
+uint8_t FLOWSENSOR_BackFlow_GetDetected(void)
+{
+	return pConfig->status.backflowDetected;
+}
+
+static void FLOWSENSOR_Burst_Detect(void)
+{
+	if(pConfig->rte.burst.samplingCount> (pConfig->burstSamplingPeriod_s/ pConfig->samplingPeriod_s))
+	{
+		/*raise flag*/
+		pConfig->status.burstFlag= true;
+		pConfig->status.burstDetected= true;
+		pConfig->rte.burst.samplingCount= 0;/*reset*/
+	}
+	else if(pConfig->burstThreshold> (pConfig->status.flowrate* 3600))
+	{
+		pConfig->status.burstDetected= false;
+		pConfig->rte.burst.samplingCount= 0;/*reset*/
+	}
+	else
+	{
+		pConfig->rte.burst.samplingCount++;
+	}
+}
+
+bool FLOWSENSOR_Burst_GetFlag(void)
+{
+	return pConfig->status.burstDetected;
+}
+
+void FLOWSENSOR_Burst_SetFlag(bool _flag)
+{
+	pConfig->status.burstDetected= _flag;
+	pConfig->status.burstDetected= _flag;
+}
+
+uint8_t FLOWSENSOR_Burst_GetDetected(void)
+{
+	return pConfig->status.burstDetected;
+}
+
+static void FLOWSENSOR_Noflow_Detect(void)
+{
+	if(pConfig->rte.noflow.samplingCount> (pConfig->noflowSamplingPeriod_s/ pConfig->samplingPeriod_s))
+	{
+		/*raise flag*/
+		pConfig->status.noflowFlag= true;
+		pConfig->status.noflowDetected= true;
+		pConfig->rte.noflow.samplingCount= 0;/*reset*/
+	}
+	else if(0!= pConfig->status.flowrate)
+	{
+		pConfig->status.noflowFlag= false;
+		pConfig->rte.noflow.samplingCount= 0;/*reset*/
+	}
+	else
+	{
+		pConfig->rte.noflow.samplingCount++;
+	}
+}
+
+bool FLOWSENSOR_Noflow_GetFlag(void)
+{
+	return pConfig->status.noflowFlag;
+}
+
+void FLOWSENSOR_Noflow_SetFlag(bool _flag)
+{
+	pConfig->status.noflowFlag= _flag;
+	pConfig->status.noflowDetected= _flag;
+}
+
+uint8_t FLOWSENSOR_Noflow_GetDetected(void)
+{
+	return pConfig->status.noflowDetected;
+}
+
+static void FLOWSENSOR_Leakage_Detect(void)
+{
+	if(pConfig->rte.leakage.samplingCount> (pConfig->leakageSamplingPeriod_s/ pConfig->samplingPeriod_s))
+	{
+		/*raise flag*/
+		pConfig->status.leakageFlag= true;
+		pConfig->status.leakageDetected= true;
+		pConfig->rte.leakage.samplingCount= 0;/*reset*/
+	}
+	else if(
+			(pConfig->leakageThreshold< pConfig->status.flowrateHourly)
+			|| (0>= pConfig->status.flowrateHourly)
+			)
+	{
+		pConfig->status.leakageFlag= false;
+		pConfig->rte.leakage.samplingCount= 0;/*reset*/
+	}
+	else
+	{
+		pConfig->rte.leakage.samplingCount++;
+	}
+}
+
+bool FLOWSENSOR_Leakage_GetFlag(void)
+{
+	return pConfig->status.leakageFlag;
+}
+
+void FLOWSENSOR_Leakage_SetFlag(bool _flag)
+{
+	pConfig->status.leakageFlag= _flag;
+	pConfig->status.leakageDetected= _flag;
+}
+
+uint8_t FLOWSENSOR_Leakage_GetDetected(void)
+{
+	return pConfig->status.leakageDetected;
 }
 
 float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type)
@@ -31,27 +232,43 @@ float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type)
 	switch(_type)
 	{
 		case FLOWRATE_FlowStats:
-			_value= eFlowsensor.flowrate;
+			_value= pConfig->status.flowrate;
 			break;
 
 		case FLOWRATEMIN_FlowStats:
-			_value= eFlowsensor.flowrateMin;
+			_value= pConfig->status.flowrateMin;
 			break;
 
 		case FLOWRATEMAX_FlowStats:
-			_value= eFlowsensor.flowrateMax;
+			_value= pConfig->status.flowrateMax;
 			break;
 
-		case FLOWRATESLOW_FlowStats:
-			_value= eFlowsensor.flowrateSlow;
+		case FLOWRATEHOURLY_FlowStats:
+			_value= pConfig->status.flowrateHourly;
 			break;
 
 		case BACKFLOW_FlowStats:
-			_value= eFlowsensor.currentBackflowValue;
+			_value= pConfig->rte.backflow.currValue;
 			break;
 
 		case BACKFLOWMAX_FlowStats:
-			_value= eFlowsensor.backflowMax;
+			_value= pConfig->status.backflowMax;
+			break;
+
+		case BACKFLOWFLAG_FlowStats:
+			_value= pConfig->status.backflowFlag;
+			break;
+
+		case BURSTFLAG_FlowStats:
+			_value= pConfig->status.burstFlag;
+			break;
+
+		case NOFLOWFLAG_FlowStats:
+			_value= pConfig->status.noflowFlag;
+			break;
+
+		case LEAKAGEFLAG_FlowStats:
+			_value= pConfig->status.leakageFlag;
 			break;
 
 		default:
@@ -61,180 +278,119 @@ float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type)
 	return _value;
 }
 
-static void FLOWSENSOR_DetectBackFlow(void)
+void FLOWSENSOR_SetFlag(FLOWSENSOR_FlowStats_t _type, bool _flag)
 {
-	int32_t _currValue= PULSER_Value_Get();
-	PULSER_CounterDirection_t _currDir=  PULSER_Direction();
-	static uint32_t _prevBackflowValue= 0;
-	static uint32_t _remainingBackflowValue= 0;
 
-	if(UNKNOWN_CounterDirection== eFlowsensor.previousDirection)
+	switch(_type)
 	{
-		if(FORWARD_CounterDirection== _currDir)
-		{
-			eFlowsensor.previousDirection= BACKWARD_CounterDirection;
-			eFlowsensor.previousValue= eFlowsensor.previousBackflowMarker= _currValue- 1;
-		}
-		else if(BACKWARD_CounterDirection== _currDir)
-		{
-			eFlowsensor.previousDirection= FORWARD_CounterDirection;
-			eFlowsensor.previousValue= eFlowsensor.previousBackflowMarker= _currValue+ 1;
-		}
+		case BACKFLOWFLAG_FlowStats:
+			FLOWSENSOR_BackFlow_SetFlag(_flag);
+			break;
+
+		case BURSTFLAG_FlowStats:
+			FLOWSENSOR_Burst_SetFlag(_flag);
+			break;
+
+		case NOFLOWFLAG_FlowStats:
+			FLOWSENSOR_Noflow_SetFlag(_flag);
+			break;
+
+		case LEAKAGEFLAG_FlowStats:
+			FLOWSENSOR_Leakage_SetFlag(_flag);
+			break;
+
+		default:
+			break;
 	}
-
-	if(BACKWARD_CounterDirection== _currDir)
-	{
-		if(FORWARD_CounterDirection== eFlowsensor.previousDirection)/*backward transition*/
-		{
-			eFlowsensor.previousDirection= _currDir;
-		}
-
-		uint32_t _thisBackflowValue= (eFlowsensor.previousBackflowMarker- _currValue);
-
-		eFlowsensor.currentBackflowValue= _thisBackflowValue+ _remainingBackflowValue;
-
-		if(_prevBackflowValue< _thisBackflowValue)
-		{
-			eFlowsensor.totalBackflowPulse+= (_thisBackflowValue- _prevBackflowValue);
-			_prevBackflowValue= _thisBackflowValue;
-		}
-
-		if((eFlowsensor.currentBackflowValue- eFlowsensor.backflowValueMarker)>= eFlowsensor.backflowThreshold)
-		{
-			eFlowsensor.backflowDetected= true;
-			eFlowsensor.backflowMaskBit= 1;
-		}
-	}
-	else if(FORWARD_CounterDirection== _currDir)
-	{
-		if(BACKWARD_CounterDirection== eFlowsensor.previousDirection)/*forward transition*/
-		{
-			_prevBackflowValue= 0;
-			eFlowsensor.previousDirection= _currDir;
-		}
-
-		if(_currValue> eFlowsensor.previousValue)
-		{
-			int32_t _currBackflowValue= eFlowsensor.currentBackflowValue- (_currValue- eFlowsensor.previousValue);
-			_remainingBackflowValue= eFlowsensor.currentBackflowValue= (_currBackflowValue> 0)? _currBackflowValue: 0;
-			eFlowsensor.backflowValueMarker= eFlowsensor.currentBackflowValue;
-		}
-
-		eFlowsensor.previousBackflowMarker= _currValue;
-	}
-
-	eFlowsensor.previousValue= _currValue;
 }
 
-bool FLOWSENSOR_GetBackFlowFlag(void)
+void FLOWSENSOR_Init(FLOWSENSOR_t *_config)
 {
-	return eFlowsensor.backflowDetected;
-}
+	pConfig= _config;
 
-uint32_t FLOWSENSOR_GetCurrentBackFlowValue(void)
-{
-	return eFlowsensor.currentBackflowValue;
-}
+	pConfig->enabled= true;
+	pConfig->samplingPeriod_s= 5;//config.sensors.flow.samplingPeriod_s* 1000;
+	pConfig->status.flowrate= 0;
+	pConfig->status.flowrateMin= 0;
+	pConfig->status.flowrateMax= 0;
+	pConfig->status.flowrateHourly= 0;
+	pConfig->status.backflow= 0;
+	pConfig->status.backflowMax= 0;
+	pConfig->samplingTimeMultiplier= 1;/*default is 1*/
+	pConfig->rte.prevReading_l= PULSER_ValueInLiter_Get();
+	pConfig->rte.backflow.prevValue= PULSER_Value_Get();
+	pConfig->rte.backflow.prevMarker= PULSER_Value_Get();
+	pConfig->rte.backflow.prevDirection= PULSER_Direction();
+	pConfig->rte.backflow.valueMarker= 0;
+	pConfig->rte.backflow.currValue= 0;
+	pConfig->status.backflowFlag= false;
+	pConfig->status.backflowDetected= false;
 
-void FLOWSENSOR_SetBackFlowFlag(bool _flag)
-{
-	if(false== _flag)
+	if((false== pConfig->enabled)|| (0== pConfig->samplingPeriod_s))
 	{
-		eFlowsensor.backflowValueMarker= eFlowsensor.currentBackflowValue;
+		FLOWSENSOR_SetTimeout_s(1);/*immediate sampling*/
 	}
-	eFlowsensor.backflowDetected= _flag;
-	eFlowsensor.backflowMaskBit= (true== _flag)? 1: 0;
-}
-
-uint8_t FLOWSENSOR_GetBackFlowMaskBit(void)
-{
-	return eFlowsensor.backflowMaskBit;
-}
-
-void FLOWSENSOR_Init(void)
-{
-	if(0== config.sensors.flow.samplingPeriod_s)
-	{
-		return;
-	}
-
-	eFlowsensor.enabled= true;
-	eFlowsensor.samplingPeriod_ms= config.sensors.flow.samplingPeriod_s* 1000;
-	eFlowsensor.flowrate= 0;
-	eFlowsensor.flowrateMin= 0;
-	eFlowsensor.flowrateMax= 0;
-	eFlowsensor.flowrateSlow= 0;
-	eFlowsensor.backflow= 0;
-	eFlowsensor.backflowMax= 0;
-	eFlowsensor.samplingTimeMultiplier= 1;/*default is 1*/
-	eFlowsensor.previousPulse= PULSER_Value_Get();
-	eFlowsensor.previousValue= PULSER_Value_Get();
-	eFlowsensor.previousBackflowMarker= PULSER_Value_Get();
-	eFlowsensor.previousDirection= PULSER_Direction();
-	eFlowsensor.backflowValueMarker= 0;
-	eFlowsensor.currentBackflowValue= 0;
-	eFlowsensor.backflowDetected= false;
-	eFlowsensor.backflowMaskBit= 0;
-
-	FLOWSENSOR_SetTimeout(eFlowsensor.samplingPeriod_ms);
 }
 
 void FLOWSENSOR_Task(void)
 {
-	if(false== eFlowsensor.enabled)
+	if((false== pConfig->enabled)|| (0== pConfig->samplingPeriod_s))
 	{
 		return;
 	}
 
-	FLOWSENSOR_DetectBackFlow();
-
 	/*calculate flowrate*/
 	if(true== FLOWSENSOR_IsTimeout())
 	{
-		FLOWSENSOR_SetTimeout(eFlowsensor.samplingPeriod_ms);
+		FLOWSENSOR_SetTimeout_s(pConfig->samplingPeriod_s);
 
-		int32_t _currentPulse= PULSER_Value_Get();
+		__IO float _currentReading_l= PULSER_ValueInLiter_Get();
 
-		eFlowsensor.flowrate= (_currentPulse- eFlowsensor.previousPulse)/ (eFlowsensor.samplingPeriod_ms/ 1000.0);
+		pConfig->status.flowrate= (_currentReading_l- pConfig->rte.prevReading_l)/ (pConfig->samplingPeriod_s);
 
-		if(eFlowsensor.previousPulse!= _currentPulse)
+		if(pConfig->rte.prevReading_l!= _currentReading_l)
 		{
-			eFlowsensor.flowrateSlow=
-					(_currentPulse- eFlowsensor.previousPulse)
-					/ ((eFlowsensor.samplingPeriod_ms* eFlowsensor.samplingTimeMultiplier)/ 1.0);
-			eFlowsensor.samplingTimeMultiplier= 1;
+			pConfig->status.flowrateHourly=
+					(_currentReading_l- pConfig->rte.prevReading_l)
+					/ ((pConfig->samplingPeriod_s* pConfig->samplingTimeMultiplier)/ 1.0);
+			pConfig->samplingTimeMultiplier= 1;
 		}
 		else
 		{
-			if(3600 <(eFlowsensor.samplingPeriod_ms* eFlowsensor.samplingTimeMultiplier))
+			if(3600 <(pConfig->samplingPeriod_s* pConfig->samplingTimeMultiplier))
 			{
 				/*if more than one hour no pulse we reset slow rate*/
-				eFlowsensor.flowrateSlow= 0;
-				eFlowsensor.samplingTimeMultiplier= 1;
+				pConfig->status.flowrateHourly= 0;
+				pConfig->samplingTimeMultiplier= 1;
 			}
 			else
 			{
 				/*no pulse diff since previous sample so we wait more*/
-				eFlowsensor.samplingTimeMultiplier++;
+				pConfig->samplingTimeMultiplier++;
 			}
 		}
-		eFlowsensor.previousPulse= _currentPulse;
+		pConfig->rte.prevReading_l= _currentReading_l;
 
-		if(eFlowsensor.flowrate> eFlowsensor.flowrateMax)
+		if(pConfig->status.flowrate> pConfig->status.flowrateMax)
 		{
-			eFlowsensor.flowrateMax= eFlowsensor.flowrate;
+			pConfig->status.flowrateMax= pConfig->status.flowrate;
 		}
 
 		if(
-				(0< eFlowsensor.flowrate)&&/*we don't want zero and negative rate*/
-				((eFlowsensor.flowrate< eFlowsensor.flowrateMin)|| (0== eFlowsensor.flowrateMin))/*we also don't want minRate to be zero*/
+				(0< pConfig->status.flowrate)&&/*we don't want zero and negative rate*/
+				((pConfig->status.flowrate< pConfig->status.flowrateMin)|| (0== pConfig->status.flowrateMin))/*we also don't want minRate to be zero*/
 		  )
 		{
-			eFlowsensor.flowrateMin= eFlowsensor.flowrate;
+			pConfig->status.flowrateMin= pConfig->status.flowrate;
 		}
 
-		//DBG_Print("#stat:mag2: display > curr:%d currentBf:%d flow:%d slowflow:%d\r\n",
-		//		_currentPulse, eFlowsensor.currentBackflowValue, (uint32_t)eFlowsensor.flowrate, (uint32_t)eFlowsensor.flowrateSlow);
+		FLOWSENSOR_BackFlow_Detect();
+		FLOWSENSOR_Burst_Detect();
+		FLOWSENSOR_Noflow_Detect();
+		FLOWSENSOR_Leakage_Detect();
+
+		DBG_Print(">>>curr:%f\r\n currentBf:%d\r\n flow:%f slowflow:%f\r\n",
+				_currentReading_l, pConfig->rte.backflow.currValue, pConfig->status.flowrate* 3600, pConfig->status.flowrateHourly* 3600);
 	}
 
 }

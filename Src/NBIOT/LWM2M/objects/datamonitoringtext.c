@@ -11,20 +11,31 @@
 const char *const *const DTMON_TEXT[]=
 {
 	(const char*[]) {
-		"Tamper\0",
-		"Monitor device's tamper counter (unit: integer counter).\0",
+		"Alarm\0",
+		"Monitor device's alarms.\r\n"
+		"Data is device's alarm bitmap as following:\r\n"
+		"bit0: Magnet tamper\r\n"
+		"bit1: Tilt\r\n"
+		"bit2: Wire cut\r\n"
+		"bit3: Faulty sensor\r\n"
+		"bit4: Battery low\r\n"
+		"bit5: Back flow\r\n"
+		"bit6: Burst\r\n"
+		"bit7: No flow\r\n"
+		"bit8: Leakage\r\n"
+		"\0",
 	},
 	(const char*[]) {
-		"High Flow\0",
-    	"Monitor abnormally high water flow (unit: m3/hr).\0",
+		"Leakage\0",
+		"Monitor leakage using water flow threshold.\r\n"
+		"Data is water flow (m3/hr).\r\n"
+		"\0",
 	},
     (const char*[]) {
     	"Reverse Flow\0",
-    	"Monitor reverse water flow (unit: m3/hr).\0",
-    },
-    (const char*[]) {
-    	"Average Current\0",
-    	"Monitor device average current consumption (unit: Ah).\0",
+    	"Monitor reverse water flow.\r\n"
+    	"Data is reverse water flow (m3/hr).\r\n"
+    	"\0",
     },
 };
 

@@ -214,6 +214,11 @@ float BATTSENSOR_GetCapacity(void)
 	return (BATTSENSOR_CFG_DESIGN_CAPACITY- BATTSENSOR_GetCurrentUsed());
 }
 
+float BATTSENSOR_GetCapacityPercentage(void)
+{
+	return ((BATTSENSOR_GetCapacity()/ BATTSENSOR_CFG_DESIGN_CAPACITY)* 100);
+}
+
 float BATTSENSOR_GetTemperature(void)
 {
 	int16_t _value;

@@ -20,7 +20,7 @@
 #include "failsafe.h"
 #include "diag.h"
 
-#define CFG_CONFIG_VERSION 				0x0012 /*Please increment this when modifying config*/
+#define CFG_CONFIG_VERSION 				0x0013 /*Please increment this when modifying config*/
 #define CFG_MIN_CONFIG_VERSION			0x0012 /*minimum config version that can be forward-compatible*/
 #define CFG_FW_VERSION_LEN				35
 #define CFG_HW_VERSION_LEN				35
@@ -153,9 +153,9 @@ typedef struct
 	DIAG_t diagnostic;
 	PULSER_t pulser;
 	LOG_t log;
-	NBIOT_t nbiot;
 	SENSOR_t sensors;
 	ALARM_t alarm;
+	NBIOT_t nbiot;
 }Config_t;
 
 extern Config_t config;

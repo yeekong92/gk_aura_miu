@@ -31,10 +31,7 @@ typedef enum
 	PRACT_GET_READING_ObjName,
 	PRACT_GET_STATUS_ObjName,
 	PRACT_QUERY_ObjName,
-	DTMON_TAMPER_ObjName,
-	DTMON_BATTERY_ObjName,
-	DTMON_LEAKAGE_ObjName,
-	DTMON_REVERSE_FLOW_ObjName,
+	DTMON_ALARMS_ObjName,
 	MAX_ObjName,
 }LWOBJ_ObjName_t;
 

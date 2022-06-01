@@ -81,8 +81,8 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case PIPE_MAXFLOWRATE_Sensor:
 			_value= FLOWSENSOR_Get(FLOWRATEMAX_FlowStats);
 			break;
-		case PIPE_SLOWFLOWRATE_Sensor:
-			_value= FLOWSENSOR_Get(FLOWRATESLOW_FlowStats);
+		case PIPE_HOURLYFLOWRATE_Sensor:
+			_value= FLOWSENSOR_Get(FLOWRATEHOURLY_FlowStats);
 			break;
 		case PIPE_BACKFLOW_Sensor:
 			_value= FLOWSENSOR_Get(BACKFLOW_FlowStats);
@@ -96,6 +96,23 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case MAXCURRENT_Sensor:
 			_value= BATTSENSOR_GetMaxCurrent();
 			break;
+		case CELLCAPACITY_PERCENTAGE_Sensor:
+			_value= BATTSENSOR_GetCapacityPercentage();
+			break;
+		case PIPE_BACKFLOW_FLAG_Sensor:
+			_value= FLOWSENSOR_Get(BACKFLOWFLAG_FlowStats);
+			break;
+		case PIPE_BURST_FLAG_Sensor:
+			_value= FLOWSENSOR_Get(BURSTFLAG_FlowStats);
+			break;
+		case PIPE_NOFLOW_FLAG_Sensor:
+			_value= FLOWSENSOR_Get(NOFLOWFLAG_FlowStats);
+			break;
+		case PIPE_LEAKAGE_FLAG_Sensor:
+			_value= FLOWSENSOR_Get(LEAKAGEFLAG_FlowStats);
+			break;
+		case PULSER_FAULT_Sensor:
+			_value= (true== config.pulser.tracsens.rteErrorPatternCompensationStarted)? 1: 0;
 		default:
 			break;
 	}
@@ -123,6 +140,18 @@ void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType)
 		case TILTCOUNT_Sensor:
 			POSSENSOR_Tilt_ClearCount();
 			POSSENSOR_Tilt_SetFlag(false);
+			break;
+		case PIPE_BACKFLOW_FLAG_Sensor:
+			FLOWSENSOR_SetFlag(BACKFLOWFLAG_FlowStats, false);
+			break;
+		case PIPE_BURST_FLAG_Sensor:
+			FLOWSENSOR_SetFlag(BURSTFLAG_FlowStats, false);
+			break;
+		case PIPE_NOFLOW_FLAG_Sensor:
+			FLOWSENSOR_SetFlag(NOFLOWFLAG_FlowStats, false);
+			break;
+		case PIPE_LEAKAGE_FLAG_Sensor:
+			FLOWSENSOR_SetFlag(LEAKAGEFLAG_FlowStats, false);
 			break;
 		default:
 			break;
@@ -221,7 +250,7 @@ void SENSOR_Init(SENSOR_t *_config)
 	DIGISENSOR_Init();
 	INTSENSOR_Init();
 	BATTSENSOR_Init();
-	FLOWSENSOR_Init();
+	FLOWSENSOR_Init(&(pConfig->flow));
 }
 
 void SENSOR_Task(void)

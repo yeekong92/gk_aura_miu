@@ -33,6 +33,7 @@ float BATTSENSOR_GetMinCurrent(void);
 float BATTSENSOR_GetMaxCurrent(void);
 float BATTSENSOR_GetCurrentUsed(void);
 float BATTSENSOR_GetCapacity(void);
+float BATTSENSOR_GetCapacityPercentage(void);
 float BATTSENSOR_GetTemperature(void);
 float BATTSENSOR_GetAvgTemperature(void);
 void BATTSENSOR_Hibernate(bool _enable, BATTSENSOR_BattSensorGain_t _gain);

@@ -20,10 +20,7 @@
 
 typedef enum
 {
-	TAMPER_DtmonInstance= 0,
-	BATTERY_DtmonInstance,
-	LEAKAGE_DtmonInstance,
-	REVERSE_FLOW_DtmonInstance,
+	ALARMS_DtmonInstance= 0,
 	MAX_DtmonInstance,
 }DTMON_DtmonInstance_t;
 
@@ -56,7 +53,20 @@ typedef enum
 
 typedef struct
 {
-	bool dummy;
+	uint32_t activePeriod_s;/*after which data will be cleared*/
+	time_t clearTimestamp;/*after which data will be cleared*/
+	float leakLowLevel_lph;
+	float leakHighLevel_lph;
+	float reverseFlowLevel_lph;
+	uint8_t lowBatteryLevel_percent;
+}DTMON_AlarmsSettings_t;
+
+typedef struct
+{
+	union
+	{
+		DTMON_AlarmsSettings_t alarms;
+	};
 }DTMON_Settings_t;
 
 typedef struct

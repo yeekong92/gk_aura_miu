@@ -189,6 +189,41 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						_sBC66Link->urc.QENG.txPwr= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.oprMode= atoi(strtok(NULL, ","));
 
+						config.nbiot.stats.rsrp= _sBC66Link->urc.QENG.rsrp;
+						config.nbiot.stats.rssi= _sBC66Link->urc.QENG.rssi;
+						config.nbiot.stats.sinr= _sBC66Link->urc.QENG.sinr;
+						config.nbiot.stats.rsrq= _sBC66Link->urc.QENG.rsrq;
+						config.nbiot.stats.txPower= _sBC66Link->urc.QENG.txPwr;
+						config.nbiot.stats.ceMode= _sBC66Link->urc.QENG.oprMode;
+						config.nbiot.stats.ecl= _sBC66Link->urc.QENG.ecl;
+						config.nbiot.stats.battVoltage_mV= (uint16_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor);
+						config.nbiot.rteSignalSampleCount++;
+						config.nbiot.rteTotalRsrp+= config.nbiot.stats.rsrp;
+						config.nbiot.rteTotalRssi+= config.nbiot.stats.rssi;
+						config.nbiot.rteTotalSinr+= config.nbiot.stats.sinr;
+						config.nbiot.rteTotalRsrq+= config.nbiot.stats.rsrq;
+						config.nbiot.rteTotalTxPower+= config.nbiot.stats.txPower;
+
+						config.nbiot.stats.aveRsrp= config.nbiot.rteTotalRsrp/ config.nbiot.rteSignalSampleCount;
+						config.nbiot.stats.minRsrp= (config.nbiot.stats.rsrp< config.nbiot.stats.minRsrp)? config.nbiot.stats.rsrp: config.nbiot.stats.minRsrp;
+						config.nbiot.stats.maxRsrp= (config.nbiot.stats.rsrp> config.nbiot.stats.maxRsrp)? config.nbiot.stats.rsrp: config.nbiot.stats.maxRsrp;
+
+						config.nbiot.stats.aveRssi= config.nbiot.rteTotalRssi/ config.nbiot.rteSignalSampleCount;
+						config.nbiot.stats.minRssi= (config.nbiot.stats.rssi< config.nbiot.stats.minRssi)? config.nbiot.stats.rssi: config.nbiot.stats.minRssi;
+						config.nbiot.stats.maxRssi= (config.nbiot.stats.rssi> config.nbiot.stats.maxRssi)? config.nbiot.stats.rssi: config.nbiot.stats.maxRssi;
+
+						config.nbiot.stats.aveSinr= config.nbiot.rteTotalSinr/ config.nbiot.rteSignalSampleCount;
+						config.nbiot.stats.minSinr= (config.nbiot.stats.sinr< config.nbiot.stats.minSinr)? config.nbiot.stats.sinr: config.nbiot.stats.minSinr;
+						config.nbiot.stats.maxSinr= (config.nbiot.stats.sinr> config.nbiot.stats.maxSinr)? config.nbiot.stats.sinr: config.nbiot.stats.maxSinr;
+
+						config.nbiot.stats.aveRsrq= config.nbiot.rteTotalRsrq/ config.nbiot.rteSignalSampleCount;
+						config.nbiot.stats.minRsrq= (config.nbiot.stats.rsrq< config.nbiot.stats.minRsrq)? config.nbiot.stats.rsrq: config.nbiot.stats.minRsrq;
+						config.nbiot.stats.maxRsrq= (config.nbiot.stats.rsrq> config.nbiot.stats.maxRsrq)? config.nbiot.stats.rsrq: config.nbiot.stats.maxRsrq;
+
+						config.nbiot.stats.aveTxPower= config.nbiot.rteTotalTxPower/ config.nbiot.rteSignalSampleCount;
+						config.nbiot.stats.minTxPower= (config.nbiot.stats.txPower< config.nbiot.stats.minTxPower)? config.nbiot.stats.txPower: config.nbiot.stats.minTxPower;
+						config.nbiot.stats.maxTxPower= (config.nbiot.stats.txPower> config.nbiot.stats.maxTxPower)? config.nbiot.stats.txPower: config.nbiot.stats.maxTxPower;
+
 						DIAG_Code(EARFCN_NbiotDCode, _sBC66Link->urc.QENG.earfcn);
 						DIAG_Code(EARFCNOFFSET_PCI_NbiotDCode, (_sBC66Link->urc.QENG.earfcnOffset<< 16)| _sBC66Link->urc.QENG.pci);
 						DIAG_Code(CELL_ID_NbiotDCode, _sBC66Link->urc.QENG.cellID);

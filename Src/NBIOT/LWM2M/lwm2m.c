@@ -196,7 +196,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											cbor_serialize_int(&_cborstream, _record->timestamp);
 											cbor_serialize_float(&_cborstream, _record->meterReading);
 											cbor_serialize_int(&_cborstream, (uint32_t)(_record->temperature));
-											cbor_serialize_int(&_cborstream, (uint32_t)(_record->faultCount));
+											cbor_serialize_int(&_cborstream, (uint32_t)(_record->batteryLevel_percent));
 
 											UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
 											_pBuf+= (_cborstream.pos* 2);
@@ -222,7 +222,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											LOGGER_ReadSync(&(_lwObj->rte.prAct->log), _index+ i, 1, _record);
 
 											cbor_init(&_cborstream, _cborbuf, PRACT_CFG_1_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
-											cbor_serialize_array(&_cborstream, 3);
+											cbor_serialize_array(&_cborstream, 38);
 											cbor_serialize_int(&_cborstream, _record->index);
 											cbor_serialize_int(&_cborstream, _record->timestamp);
 											cbor_serialize_int(&_cborstream, _record->stats.noOfTransmission);
@@ -234,6 +234,10 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											cbor_serialize_int(&_cborstream, _record->stats.aveLatency_ms);
 											cbor_serialize_int(&_cborstream, _record->stats.minLatency_ms);
 											cbor_serialize_int(&_cborstream, _record->stats.maxLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.pingLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.avePingLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.minPingLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.maxPingLatency_ms);
 											cbor_serialize_int(&_cborstream, _record->stats.rsrp);
 											cbor_serialize_int(&_cborstream, _record->stats.aveRsrp);
 											cbor_serialize_int(&_cborstream, _record->stats.minRsrp);
@@ -250,6 +254,13 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											cbor_serialize_int(&_cborstream, _record->stats.aveRsrq);
 											cbor_serialize_int(&_cborstream, _record->stats.minRsrq);
 											cbor_serialize_int(&_cborstream, _record->stats.maxRsrq);
+											cbor_serialize_int(&_cborstream, _record->stats.txPower);
+											cbor_serialize_int(&_cborstream, _record->stats.aveTxPower);
+											cbor_serialize_int(&_cborstream, _record->stats.minTxPower);
+											cbor_serialize_int(&_cborstream, _record->stats.maxTxPower);
+											cbor_serialize_int(&_cborstream, _record->stats.ceMode);
+											cbor_serialize_int(&_cborstream, _record->stats.ecl);
+											cbor_serialize_int(&_cborstream, _record->stats.battVoltage_mV);
 
 											UTILI_BytesToHexString(_cborbuf, _cborstream.pos, _pBuf);
 											_pBuf+= (_cborstream.pos* 2);

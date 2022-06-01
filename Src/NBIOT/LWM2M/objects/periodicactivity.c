@@ -26,7 +26,7 @@ uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_recor
 				_pRecord->timestamp= (uint32_t) SYS_GetTimestamp_s();
 				_pRecord->meterReading= PULSER_ValueInLiter_Get();
 				_pRecord->temperature= SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor);
-				_pRecord->faultCount= config.pulser.tracsens.rteErrorPatternCount;
+				_pRecord->batteryLevel_percent= 99;
 				_recordLen= sizeof(PRACT_GetReadingRecord_t);
 			}
 			break;

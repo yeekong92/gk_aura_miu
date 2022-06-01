@@ -9,6 +9,7 @@
 #define SENSOR_SENSOR_H_
 
 #include "main.h"
+#include "flowsensor.h"
 
 #define SENSOR_CFG_VERSION			0x01
 
@@ -34,11 +35,17 @@ typedef enum
 	PIPE_FLOWRATE_Sensor,
 	PIPE_MINFLOWRATE_Sensor,
 	PIPE_MAXFLOWRATE_Sensor,
-	PIPE_SLOWFLOWRATE_Sensor,
+	PIPE_HOURLYFLOWRATE_Sensor,
 	PIPE_BACKFLOW_Sensor,
 	PIPE_MAXBACKFLOW_Sensor,
 	MINCURRENT_Sensor,
 	MAXCURRENT_Sensor,
+	CELLCAPACITY_PERCENTAGE_Sensor,
+	PIPE_BACKFLOW_FLAG_Sensor,
+	PIPE_BURST_FLAG_Sensor,
+	PIPE_NOFLOW_FLAG_Sensor,
+	PIPE_LEAKAGE_FLAG_Sensor,
+	PULSER_FAULT_Sensor,
 	MAX_Sensor,
 }SENSOR_Sensor_t;
 
@@ -277,27 +284,9 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 		float RSense;/*in ohm*/
 		float designCapacity;/*in Ah*/
 		float lowThreshold;
-		float lowDebounce;
 	}battery;
 
-	struct
-	{
-		uint32_t samplingPeriod_s;
-		float burstThreshold_m3;/*in m3*/
-		uint32_t burstSamplingInterval_s;/*in seconds*/
-		uint32_t noConsumpSamplingInterval_s;/*in seconds*/
-		float leakageThreshold_m3;/*in m3*/
-		uint32_t leakageSamplingInterval_s;/*in seconds*/
-		uint32_t backflowThreshold;
-		struct
-		{
-			float rate;
-			float slowRate;
-			float minRate;
-			float maxRate;
-			int32_t backwardPulse;
-		}status;
-	}flow;
+	FLOWSENSOR_t flow;
 
 	struct
 	{

@@ -77,7 +77,7 @@ static void DEVICELOG_Construct(DEVICELOG_Log_t *_log)
 	_log->positionX= SENSOR_GetValue(POSITION_X_Sensor);
 	_log->positionY= SENSOR_GetValue(POSITION_Y_Sensor);
 	_log->positionZ= SENSOR_GetValue(POSITION_Z_Sensor);
-	_log->flowRate= SENSOR_GetValue(PIPE_SLOWFLOWRATE_Sensor);
+	_log->flowRate= SENSOR_GetValue(PIPE_HOURLYFLOWRATE_Sensor);
 	_log->backflowReading= SENSOR_GetValue(PIPE_BACKFLOW_Sensor);
 }
 

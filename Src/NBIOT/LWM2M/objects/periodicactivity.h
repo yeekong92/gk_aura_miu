@@ -64,7 +64,7 @@ typedef struct
 	uint32_t timestamp;
 	float meterReading;
 	int8_t temperature;
-	uint32_t faultCount;
+	uint8_t batteryLevel_percent;
 }PRACT_GetReadingRecord_t;
 
 typedef struct

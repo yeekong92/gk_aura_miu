@@ -83,13 +83,13 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, &config.sensors.battery.lowThreshold, 4);_payloadLen+= 4;
 
 	float _float;/*adjust from l/s to l/h*/
-	_float= config.sensors.flow.burstThreshold_m3* 3600.0;
+	_float= config.sensors.flow.burstThreshold* 3600.0;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(_float), 4);_payloadLen+= 4;/*adjust from l/hr to l/s*/
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.burstSamplingInterval_s), 4);_payloadLen+= 4;
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.noConsumpSamplingInterval_s), 4);_payloadLen+= 4;
-	_float= config.sensors.flow.leakageThreshold_m3* 3600.0;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.burstSamplingPeriod_s), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.noflowSamplingPeriod_s), 4);_payloadLen+= 4;
+	_float= config.sensors.flow.leakageThreshold* 3600.0;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(_float), 4);_payloadLen+= 4;/*adjust from l/hr to l/s*/
-	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.leakageSamplingInterval_s), 4);_payloadLen+= 4;
+	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.noflowSamplingPeriod_s), 4);_payloadLen+= 4;
 	memcpy(_payloadBuf+ _payloadLen, (uint8_t *)&(config.sensors.flow.backflowThreshold), 4);_payloadLen+= 4;
 
 	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.gkcoap.serverIP, 16);_payloadLen+= 16;
@@ -530,18 +530,18 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 						float adjustedThreshold;/*adjust from l/hr to l/s*/
 						memcpy(&adjustedThreshold, &_tlv.value[0], 4);
 						adjustedThreshold/= 3600.0;
-						memcpy(&config.sensors.flow.burstThreshold_m3, &adjustedThreshold, 4);
-						memcpy(&config.sensors.flow.burstSamplingInterval_s, &_tlv.value[4], 4);
-						memcpy(&config.sensors.flow.noConsumpSamplingInterval_s, &_tlv.value[8], 4);
+						memcpy(&config.sensors.flow.burstThreshold, &adjustedThreshold, 4);
+						memcpy(&config.sensors.flow.burstSamplingPeriod_s, &_tlv.value[4], 4);
+						memcpy(&config.sensors.flow.noflowSamplingPeriod_s, &_tlv.value[8], 4);
 						memcpy(&adjustedThreshold, &_tlv.value[12], 4);
 						adjustedThreshold/= 3600.0;
-						memcpy(&config.sensors.flow.leakageThreshold_m3, &adjustedThreshold, 4);
-						memcpy(&config.sensors.flow.leakageSamplingInterval_s, &_tlv.value[16], 4);
+						memcpy(&config.sensors.flow.leakageThreshold, &adjustedThreshold, 4);
+						memcpy(&config.sensors.flow.leakageSamplingPeriod_s, &_tlv.value[16], 4);
 						memcpy(&config.sensors.flow.backflowThreshold, &_tlv.value[20], 4);
 
 						GKCOAP_Register_Request();
 					}
-					FLOWSENSOR_Init();
+					FLOWSENSOR_Init(&(config.sensors.flow));
 					break;
 				case 0x09:/*Set IP/Port*/
 					if(42== _tlv.len)

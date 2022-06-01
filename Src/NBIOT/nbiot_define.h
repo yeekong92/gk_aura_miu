@@ -15,10 +15,14 @@ typedef struct
 	uint32_t noOfAttach;
 	uint32_t noOfDisattach;
 	uint32_t noOfSimError;
-	uint32_t latency_ms;
-	uint32_t aveLatency_ms;
-	uint32_t minLatency_ms;
-	uint32_t maxLatency_ms;
+	uint16_t latency_ms;
+	uint16_t aveLatency_ms;
+	uint16_t minLatency_ms;
+	uint16_t maxLatency_ms;
+	uint16_t pingLatency_ms;
+	uint16_t avePingLatency_ms;
+	uint16_t minPingLatency_ms;
+	uint16_t maxPingLatency_ms;
 	int16_t rsrp;
 	int16_t aveRsrp;
 	int16_t minRsrp;
@@ -27,14 +31,21 @@ typedef struct
 	int16_t aveRssi;
 	int16_t minRssi;
 	int16_t maxRssi;
-	int16_t sinr;
-	int16_t aveSinr;
-	int16_t minSinr;
-	int16_t maxSinr;
-	int16_t rsrq;
-	int16_t aveRsrq;
-	int16_t minRsrq;
-	int16_t maxRsrq;
+	int8_t sinr;
+	int8_t aveSinr;
+	int8_t minSinr;
+	int8_t maxSinr;
+	int8_t rsrq;
+	int8_t aveRsrq;
+	int8_t minRsrq;
+	int8_t maxRsrq;
+	uint8_t txPower;
+	uint8_t aveTxPower;
+	uint8_t minTxPower;
+	uint8_t maxTxPower;
+	uint8_t ceMode;
+	uint8_t ecl;
+	uint16_t battVoltage_mV;
 }NBIOT_Stats_t;
 
 
@@ -59,7 +70,7 @@ typedef struct
 #define DTMON_CFG_RESULTS_RESOURCE_MAX_COUNT		50
 #define DTMON_CFG_RESULTS_VALUE_LEN					4
 #define DTMON_CFG_RESULTS_CBOR_BYTE_LEN				(1/*array header*/+ 1+sizeof(uint32_t)+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t))
-#define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN			20
-#define DTMON_CFG_SETTINGS_RESOURCE_DEFAULT			"-"
+#define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN			256
+#define DTMON_CFG_SETTINGS_RESOURCE_DEFAULT			"--autoclear=3600 --battlow=10 --leaklow=1 --leakhigh=16 --leakperiod=604800 --reverseflow=20"
 
 #endif /* NBIOT_NBIOT_DEFINE_H_ */

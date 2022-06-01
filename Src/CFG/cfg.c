@@ -126,9 +126,9 @@ static void CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress)
 	DBG_Print("DIAG_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->diagnostic),sizeof(DIAG_t), 		CFG_CONFIG_ADDRESS_DIAG);
 	DBG_Print("PULSER_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->pulser), 	sizeof(PULSER_t), 		CFG_CONFIG_ADDRESS_PULSER);
 	DBG_Print("LOG_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->log),		sizeof(LOG_t), 			CFG_CONFIG_ADDRESS_LOG);
-	DBG_Print("NBIOT_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(NBIOT_t), 		CFG_CONFIG_ADDRESS_NBIOT);
 	DBG_Print("SENSOR_t: ");	CFG_ReadSingleStruct((uint8_t *)&(_cfg->sensors), 	sizeof(SENSOR_t), 		CFG_CONFIG_ADDRESS_SENSOR);
 	DBG_Print("ALARM_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->alarm), 	sizeof(ALARM_t), 		CFG_CONFIG_ADDRESS_ALARM);
+	DBG_Print("NBIOT_t: ");		CFG_ReadSingleStruct((uint8_t *)&(_cfg->nbiot), 	sizeof(NBIOT_t), 		CFG_CONFIG_ADDRESS_NBIOT);
 	DBG_Print("Used: %d out of %d bytes. Remaining: %d bytes.\r\n\r\n", CFG_CONFIG_ADDRESS_END- CFG_PARTITION_CONFIG_ADDR, CFG_PARTITION_CONFIG_SIZE, CFG_PARTITION_CONFIG_SIZE- (CFG_CONFIG_ADDRESS_END- CFG_PARTITION_CONFIG_ADDR));
 }
 
@@ -304,9 +304,9 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->diagnostic), 	sizeof(DIAG_t), 		_eepromAddress); _eepromAddress+= sizeof(DIAG_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->pulser), 		sizeof(PULSER_t), 		_eepromAddress); _eepromAddress+= sizeof(PULSER_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->log), 			sizeof(LOG_t), 			_eepromAddress); _eepromAddress+= sizeof(LOG_t);
-	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(NBIOT_t),		_eepromAddress); _eepromAddress+= sizeof(NBIOT_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->sensors), 		sizeof(SENSOR_t), 		_eepromAddress); _eepromAddress+= sizeof(SENSOR_t);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->alarm), 		sizeof(ALARM_t), 		_eepromAddress); _eepromAddress+= sizeof(ALARM_t);
+	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->nbiot), 		sizeof(NBIOT_t),		_eepromAddress); _eepromAddress+= sizeof(NBIOT_t);
 
 	//IOCTRL_MainPower_Enable(config.misc.powerEnabled);/*IO_PINS_Power_Enable(config.misc.powerEnabled)*/;/*revert back to previous*/
 	//LL_mDelay(2000);
@@ -351,15 +351,16 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 				/*
 				For backward compatibility make sure to adjust the reserve array to match the following size:
-				19:00:38: System_t: Checksum OK(240 bytes).
-				19:00:38: Info_t: Checksum OK(656 bytes).
-				19:00:38: Log_t: Checksum OK(328 bytes).
-				19:00:38: Nbiot_t: Checksum OK(3096 bytes).
-				19:00:38: PulseCntr_t: Checksum OK(168 bytes).
-				19:00:38: Sensors_t: Checksum OK(600 bytes).
-				19:00:38: Diagnostic_t: Checksum OK(152 bytes).
-				19:00:38: Failsafe_t: Checksum OK(136 bytes).
-				19:00:38: Used: 5376 out of 8192 bytes. Remaining: 2816 bytes.
+				Flash_t: Checksum OK(48 bytes).
+				System_t: Checksum OK(1296 bytes).
+				FAILSAFE_t: Checksum OK(384 bytes).
+				DIAG_t: Checksum OK(176 bytes).
+				PULSER_t: Checksum OK(208 bytes).
+				LOG_t: Checksum OK(176 bytes).
+				NBIOT_t: Checksum OK(5936 bytes).
+				SENSOR_t: Checksum OK(240 bytes).
+				ALARM_t: Checksum OK(624 bytes).
+				Used: 9088 out of 12288 bytes. Remaining: 3200 bytes.
 				*/
 			break;/*break only on last case.*/
 
