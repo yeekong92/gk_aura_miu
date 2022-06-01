@@ -70,7 +70,6 @@ typedef struct
 #define DTMON_CFG_RESULTS_RESOURCE_MAX_COUNT		50
 #define DTMON_CFG_RESULTS_VALUE_LEN					4
 #define DTMON_CFG_RESULTS_CBOR_BYTE_LEN				(1/*array header*/+ 1+sizeof(uint32_t)+ 1+sizeof(uint32_t) + 1+sizeof(uint32_t))
-#define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN			256
-#define DTMON_CFG_SETTINGS_RESOURCE_DEFAULT			"--autoclear=3600 --battlow=10 --leaklow=1 --leakhigh=16 --leakperiod=604800 --reverseflow=20"
+#define DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN			96
 
 #endif /* NBIOT_NBIOT_DEFINE_H_ */

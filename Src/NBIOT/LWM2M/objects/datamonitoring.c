@@ -12,11 +12,40 @@
 #include "datamonitoring.h"
 #include "cbor.h"
 
-void DTMON_DecodeSettings(char *_stringResource, DTMON_Settings_t * _settings)
+size_t DTMON_DecodeCBORFloat(const cbor_stream_t *_stream, size_t _offset, float *_val)
 {
+	size_t _ret= 0;
+
+	_ret= cbor_deserialize_float(_stream, _offset, _val);
+	if(0== _ret)
+	{
+		_ret= cbor_deserialize_float_half(_stream, _offset, _val);
+
+		if(0== _ret)
+		{
+			uint32_t _temp;
+			_ret= cbor_deserialize_int(_stream, _offset, (int *)&_temp);
+			if(0!= _ret)
+			{
+				*_val= _temp/ 1.0;
+			}
+		}
+	}
+	return _ret;
 }
 
-float DTMON_DecodeCBORResource(uint8_t *_cborResource, uint16_t _cborResourceLen)
+uint16_t DTMON_EncodeCBORDataResource(float _data, uint8_t *_cborBuffer)
+{
+	cbor_stream_t _stream;
+	uint8_t *_buf= _cborBuffer;
+	uint16_t _size= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+
+	cbor_init(&_stream, _buf, _size+ 1);/*+1, might be  a bug on cbor lib*/
+
+	return cbor_serialize_float(&_stream, _data);
+}
+
+float DTMON_DecodeCBORDataResource(uint8_t *_cborResource, uint16_t _cborResourceLen)
 {
 	float _data;
 	cbor_stream_t _stream= {_cborResource, _cborResourceLen, 0};
@@ -29,15 +58,85 @@ float DTMON_DecodeCBORResource(uint8_t *_cborResource, uint16_t _cborResourceLen
 	return _data;
 }
 
-uint16_t DTMON_EncodeCBORResource(float _data, uint8_t *_cborBuffer)
+uint16_t DTMON_EncodeCBORSettingsResource(DTMON_DtmonInstance_t _instance, DTMON_Settings_t *_settings, uint8_t *_cborBuffer)
 {
 	cbor_stream_t _stream;
 	uint8_t *_buf= _cborBuffer;
-	uint16_t _size= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+	uint16_t _size= DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN;
 
 	cbor_init(&_stream, _buf, _size+ 1);/*+1, might be  a bug on cbor lib*/
 
-	return cbor_serialize_float(&_stream, _data);
+	switch(_instance)
+	{
+		case ALARMS_DtmonInstance:
+		{
+			/*we need to sync with sensors settings*/
+			_settings->alarms.backflowThreshold_l= config.sensors.flow.backflowThreshold;
+			_settings->alarms.burstThreshold_lph= config.sensors.flow.burstThreshold;
+			_settings->alarms.burstSamplingPeriod_s= config.sensors.flow.burstSamplingPeriod_s;
+			_settings->alarms.noflowSamplingPeriod_s= config.sensors.flow.noflowSamplingPeriod_s;
+			_settings->alarms.leakageThreshold_lph= config.sensors.flow.leakageThreshold;
+			_settings->alarms.leakageSamplingPeriod_s= config.sensors.flow.leakageSamplingPeriod_s;
+
+			cbor_serialize_array(&_stream, 8);
+			cbor_serialize_int(&_stream, _settings->alarms.activePeriod_s);
+			cbor_serialize_int(&_stream, _settings->alarms.backflowThreshold_l);
+			cbor_serialize_float(&_stream, _settings->alarms.burstThreshold_lph);
+			cbor_serialize_int(&_stream, _settings->alarms.burstSamplingPeriod_s);
+			cbor_serialize_int(&_stream, _settings->alarms.noflowSamplingPeriod_s);
+			cbor_serialize_float(&_stream, _settings->alarms.leakageThreshold_lph);
+			cbor_serialize_int(&_stream, _settings->alarms.leakageSamplingPeriod_s);
+			cbor_serialize_int(&_stream, _settings->alarms.lowBatteryLevel_percent);
+			break;
+		}
+
+		default:
+			break;
+	}
+	return _stream.pos;
+}
+
+void DTMON_DecodeCBORSettingsResource(DTMON_DtmonInstance_t _instance, uint8_t *_cborBuffer, DTMON_Settings_t *_settings)
+{
+	cbor_stream_t _stream;
+	uint8_t *_buf= _cborBuffer;
+	uint16_t _size= DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN;
+
+	cbor_init(&_stream, _buf, _size+ 1);/*+1, might be  a bug on cbor lib*/
+
+	switch(_instance)
+	{
+		case ALARMS_DtmonInstance:
+		{
+			size_t _arraySize= 0;
+			size_t _offset= 0;
+			_offset+= cbor_deserialize_array(&_stream, _offset, &_arraySize);
+			if(8== _arraySize)
+			{
+				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.activePeriod_s));
+				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.backflowThreshold_l));
+				_offset+= DTMON_DecodeCBORFloat(&_stream, _offset, &(_settings->alarms.burstThreshold_lph));
+				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.burstSamplingPeriod_s));
+				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.noflowSamplingPeriod_s));
+				_offset+= DTMON_DecodeCBORFloat(&_stream, _offset, &(_settings->alarms.leakageThreshold_lph));
+				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.leakageSamplingPeriod_s));
+				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.lowBatteryLevel_percent));
+
+				/*we need to sync with sensors settings*/
+				config.sensors.flow.backflowThreshold= _settings->alarms.backflowThreshold_l;
+				config.sensors.flow.burstThreshold= _settings->alarms.burstThreshold_lph;
+				config.sensors.flow.burstSamplingPeriod_s= _settings->alarms.burstSamplingPeriod_s;
+				config.sensors.flow.noflowSamplingPeriod_s= _settings->alarms.noflowSamplingPeriod_s;
+				config.sensors.flow.leakageThreshold= _settings->alarms.leakageThreshold_lph;
+				config.sensors.flow.leakageSamplingPeriod_s= _settings->alarms.leakageSamplingPeriod_s;
+				FLOWSENSOR_Init(&(config.sensors.flow));
+			}
+			break;
+		}
+
+		default:
+			break;
+	}
 }
 
 float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
@@ -51,11 +150,11 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 				static float _prevAlarmData= -1;
 				if(
 					(0!= pLwObj->rte.dtMon->settings.alarms.activePeriod_s)
-					&&(0!= pLwObj->rte.dtMon->settings.alarms.clearTimestamp)
-					&&(_currTime>= pLwObj->rte.dtMon->settings.alarms.clearTimestamp)
+					&&(0!= pLwObj->rte.dtMon->settings.alarms.rteClearTimestamp)
+					&&(_currTime>= pLwObj->rte.dtMon->settings.alarms.rteClearTimestamp)
 				)
 				{
-					pLwObj->rte.dtMon->settings.alarms.clearTimestamp= 0;
+					pLwObj->rte.dtMon->settings.alarms.rteClearTimestamp= 0;
 					SENSOR_ClearValue(PBMAGCOUNT_Sensor);
 					SENSOR_ClearValue(TILTCOUNT_Sensor);
 					SENSOR_ClearValue(TAMPERINCOUNT_Sensor);
@@ -83,7 +182,7 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 				{
 					/*only auto clear when there is changes from before*/
 					_prevAlarmData= _data;
-					pLwObj->rte.dtMon->settings.alarms.clearTimestamp= _currTime+ pLwObj->rte.dtMon->settings.alarms.activePeriod_s;
+					pLwObj->rte.dtMon->settings.alarms.rteClearTimestamp= _currTime+ pLwObj->rte.dtMon->settings.alarms.activePeriod_s;
 				}
 			}
 			break;
@@ -125,7 +224,7 @@ bool DTMON_CompareData(float _data, float _reference, DTMON_DtmonComparison_t _c
 
 void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 {
-	DTMON_DecodeSettings(pLwObj->resource[SETTINGS_DtmonResource].value.string, &(pLwObj->rte.dtMon->settings));
+	DTMON_DecodeCBORSettingsResource(pLwObj->instance, pLwObj->resource[SETTINGS_DtmonResource].value.opaque, &(pLwObj->rte.dtMon->settings));
 	pLwObj->rte.dtMon->samplingStartMask= UTILI_Mask_Decode(pLwObj->resource[SAMPLING_START_MASK_DtmonResource].value.string);
 
 	if(WAIT_START_DtmonState< pLwObj->rte.dtMon->state)
@@ -143,7 +242,7 @@ void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	{
 		/*fill initial data*/
 		float _data= DTMON_SampleData(pLwObj);
-		pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
+		pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORDataResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
 		pLwObj->rte.dtMon->prevData= _data;
 	}
 }
@@ -170,6 +269,14 @@ void DTMON_Init(LWOBJ_Obj_t *pLwObj)
 	pLwObj->resource[DESC_DtmonResource].value.string= (char *)DTMON_TEXT[_instance][1];
 	pLwObj->resource[DESC_DtmonResource].valueLen= strlen(DTMON_TEXT[_instance][1]);
 	/*read write*/
+	pLwObj->resource[SETTINGS_DtmonResource].valueLen=
+			DTMON_EncodeCBORSettingsResource(pLwObj->instance, &(pLwObj->rte.dtMon->settings), pLwObj->resource[SETTINGS_DtmonResource].value.opaque);
+
+	//uint8_t _temp[]={0x88, 0x1A, 0x00, 0x01, 0x51, 0x80, 0x10, 0xF9, 0x69, 0xDC, 0x18, 0x1E, 0x19, 0x01, 0x2C, 0xF9, 0x4C, 0x00, 0x19, 0x01, 0x2C, 0x00};
+	//uint8_t _temp[]={0x88, 0x1A, 0x00, 0x01, 0x51, 0x80, 0x10, 0x19, 0x0B, 0xB8, 0x18, 0x1E, 0x19, 0x01, 0x2C, 0x10, 0x19, 0x01, 0x2C, 0x00};
+	//memcpy(pLwObj->resource[SETTINGS_DtmonResource].value.opaque, _temp, sizeof(_temp));
+	//pLwObj->resource[SETTINGS_DtmonResource].valueLen= sizeof(_temp);
+
 //	pLwObj->resource[SETTINGS_DtmonResource].value.string= pLwObj->placeHolder.dtMon.settings;
 //	pLwObj->resource[SETTINGS_DtmonResource].valueLen= strlen(pLwObj->placeHolder.dtMon.settings);
 //	pLwObj->resource[SETTINGS_DtmonResource].valueMaxLen= DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN;
@@ -226,16 +333,16 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				DBG_Print("Dtmon Sampled\r\n");// currTime: %llu _currMask: %llu\r\n", _currTime, _currMask);
 
 				__IO float _data= DTMON_SampleData(pLwObj);
-				pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
+				pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORDataResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
 				if(_data!= pLwObj->rte.dtMon->prevData)
 				{
 					pLwObj->rte.dtMon->prevData= _data;
 					DTMON_NotifyResource(pLwObj, DATA_DtmonResource, false);
 				}
 
-				__IO float _refA= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);
-				__IO float _refB= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_B_DtmonResource].valueLen);
-				__IO float _refC= DTMON_DecodeCBORResource(pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_C_DtmonResource].valueLen);
+				__IO float _refA= DTMON_DecodeCBORDataResource(pLwObj->resource[REFERENCE_A_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_A_DtmonResource].valueLen);
+				__IO float _refB= DTMON_DecodeCBORDataResource(pLwObj->resource[REFERENCE_B_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_B_DtmonResource].valueLen);
+				__IO float _refC= DTMON_DecodeCBORDataResource(pLwObj->resource[REFERENCE_C_DtmonResource].value.opaque, pLwObj->resource[REFERENCE_C_DtmonResource].valueLen);
 				__IO int _currResult= 0;
 				if(true== DTMON_CompareData(_data, _refA, pLwObj->resource[COMPARISON_A_DtmonResource].value.integer))
 				{

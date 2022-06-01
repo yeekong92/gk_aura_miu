@@ -310,6 +310,7 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 				case DTMON_ObjType:
 					switch(_resourceNo)
 					{
+						case SETTINGS_DtmonResource:
 						case DATA_DtmonResource:
 						case REFERENCE_A_DtmonResource:
 						case REFERENCE_B_DtmonResource:

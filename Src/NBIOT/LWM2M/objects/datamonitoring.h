@@ -53,11 +53,14 @@ typedef enum
 
 typedef struct
 {
+	time_t rteClearTimestamp;
 	uint32_t activePeriod_s;/*after which data will be cleared*/
-	time_t clearTimestamp;/*after which data will be cleared*/
-	float leakLowLevel_lph;
-	float leakHighLevel_lph;
-	float reverseFlowLevel_lph;
+	uint32_t backflowThreshold_l;
+	float burstThreshold_lph;
+	uint32_t burstSamplingPeriod_s;
+	uint32_t noflowSamplingPeriod_s;
+	float leakageThreshold_lph;
+	uint32_t leakageSamplingPeriod_s;
 	uint8_t lowBatteryLevel_percent;
 }DTMON_AlarmsSettings_t;
 
