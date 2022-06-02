@@ -255,15 +255,15 @@ void PULSER_Init(PULSER_t *_config)
 		case ELSTER_PR7_Mode:
 			break;
 
-//		case LCSENS_Mode:
-//			//PULSER_Value_Get= ;
-//			//PULSER_SetValue= ;
-//			//PULSER_GetDirection= ;
-//			PULSER_DoTask= LCSENS_Task;
-//			PULSER_GetTaskState= LCSENS_TaskState;
-//
-//			LCSENS_Init(&(pConfig->lcsens));
-//			break;
+		case LCSENS_Mode:
+			//PULSER_Value_Get= ;
+			//PULSER_SetValue= ;
+			//PULSER_GetDirection= ;
+			PULSER_DoTask= LCSENS_Task;
+			PULSER_GetTaskState= LCSENS_TaskState;
+
+			LCSENS_Init(&(pConfig->lcsens));
+			break;
 
 		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:
 		case TRACSENS_Mode:

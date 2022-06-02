@@ -308,23 +308,23 @@ void FLOWSENSOR_Init(FLOWSENSOR_t *_config)
 {
 	pConfig= _config;
 
-	pConfig->enabled= true;
-	pConfig->samplingPeriod_s= 5;//config.sensors.flow.samplingPeriod_s* 1000;
-	pConfig->status.flowrate= 0;
-	pConfig->status.flowrateMin= 0;
-	pConfig->status.flowrateMax= 0;
-	pConfig->status.flowrateHourly= 0;
-	pConfig->status.backflow= 0;
-	pConfig->status.backflowMax= 0;
-	pConfig->samplingTimeMultiplier= 1;/*default is 1*/
-	pConfig->rte.prevReading_l= PULSER_ValueInLiter_Get();
-	pConfig->rte.backflow.prevValue= PULSER_Value_Get();
-	pConfig->rte.backflow.prevMarker= PULSER_Value_Get();
-	pConfig->rte.backflow.prevDirection= PULSER_Direction();
-	pConfig->rte.backflow.valueMarker= 0;
-	pConfig->rte.backflow.currValue= 0;
-	pConfig->status.backflowFlag= false;
-	pConfig->status.backflowDetected= false;
+//	pConfig->enabled= true;
+//	pConfig->samplingPeriod_s= 5;//config.sensors.flow.samplingPeriod_s* 1000;
+//	pConfig->status.flowrate= 0;
+//	pConfig->status.flowrateMin= 0;
+//	pConfig->status.flowrateMax= 0;
+//	pConfig->status.flowrateHourly= 0;
+//	pConfig->status.backflow= 0;
+//	pConfig->status.backflowMax= 0;
+//	pConfig->samplingTimeMultiplier= 1;/*default is 1*/
+//	pConfig->rte.prevReading_l= PULSER_ValueInLiter_Get();
+//	pConfig->rte.backflow.prevValue= PULSER_Value_Get();
+//	pConfig->rte.backflow.prevMarker= PULSER_Value_Get();
+//	pConfig->rte.backflow.prevDirection= PULSER_Direction();
+//	pConfig->rte.backflow.valueMarker= 0;
+//	pConfig->rte.backflow.currValue= 0;
+//	pConfig->status.backflowFlag= false;
+//	pConfig->status.backflowDetected= false;
 
 	if((false== pConfig->enabled)|| (0== pConfig->samplingPeriod_s))
 	{
@@ -389,8 +389,8 @@ void FLOWSENSOR_Task(void)
 		FLOWSENSOR_Noflow_Detect();
 		FLOWSENSOR_Leakage_Detect();
 
-		DBG_Print(">>>curr:%f\r\n currentBf:%d\r\n flow:%f slowflow:%f\r\n",
-				_currentReading_l, pConfig->rte.backflow.currValue, pConfig->status.flowrate* 3600, pConfig->status.flowrateHourly* 3600);
+		//DBG_Print(">>>curr:%f\r\n currentBf:%d\r\n flow:%f slowflow:%f\r\n",
+		//		_currentReading_l, pConfig->rte.backflow.currValue, pConfig->status.flowrate* 3600, pConfig->status.flowrateHourly* 3600);
 	}
 
 }

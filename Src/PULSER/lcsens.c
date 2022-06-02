@@ -111,8 +111,22 @@ static void LCSENS_DAC_Init(void)
 
 	LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_DAC1);
 
+//	LL_DAC_DisableTrigger(DAC1, LL_DAC_CHANNEL_1);
+//	LL_DAC_SetOutputConnection(DAC1, LL_DAC_CHANNEL_1, LL_DAC_OUTPUT_CONNECT_INTERNAL);
+//	LL_DAC_SetOutputBuffer(DAC1, LL_DAC_CHANNEL_1, LL_DAC_OUTPUT_BUFFER_ENABLE);/*to output to gpio*/
+
+	LL_DAC_InitTypeDef DAC_InitStruct = {0};
+
+	DAC_InitStruct.TriggerSource = LL_DAC_TRIG_SOFTWARE;
+	DAC_InitStruct.WaveAutoGeneration = LL_DAC_WAVE_AUTO_GENERATION_NONE;
+	DAC_InitStruct.OutputBuffer = LL_DAC_OUTPUT_BUFFER_DISABLE;
+	DAC_InitStruct.OutputConnection = LL_DAC_OUTPUT_CONNECT_INTERNAL;
+	DAC_InitStruct.OutputMode = LL_DAC_OUTPUT_MODE_NORMAL;//LL_DAC_OUTPUT_MODE_SAMPLE_AND_HOLD;
+	LL_DAC_Init(DAC1, LL_DAC_CHANNEL_1, &DAC_InitStruct);
 	LL_DAC_DisableTrigger(DAC1, LL_DAC_CHANNEL_1);
-	LL_DAC_SetOutputBuffer(DAC1, LL_DAC_CHANNEL_1, LL_DAC_OUTPUT_BUFFER_DISABLE);
+//	LL_DAC_SetSampleAndHoldSampleTime(DAC1, LL_DAC_CHANNEL_1, 1);
+//	LL_DAC_SetSampleAndHoldHoldTime(DAC1, LL_DAC_CHANNEL_1, 1);
+//	LL_DAC_SetSampleAndHoldRefreshTime(DAC1, LL_DAC_CHANNEL_1, 1);
 }
 
 static void LCSENS_COMP_Init(void)
@@ -157,9 +171,11 @@ static void LCSENS_LPTIM2_Init(void)
     LL_LPTIM_SetPolarity(LPTIM2, LL_LPTIM_OUTPUT_POLARITY_REGULAR);
     LL_LPTIM_SetUpdateMode(LPTIM2, LL_LPTIM_UPDATE_MODE_IMMEDIATE);
     LL_LPTIM_SetCounterMode(LPTIM2, LL_LPTIM_COUNTER_MODE_EXTERNAL);
+    LL_LPTIM_ConfigClock(LPTIM2, LL_LPTIM_CLK_FILTER_NONE, LL_LPTIM_CLK_POLARITY_RISING);
     LL_LPTIM_TrigSw(LPTIM2);
+    LL_LPTIM_SetInput1Src(LPTIM2, LL_LPTIM_INPUT1_SRC_COMP2);
 
-    LL_LPTIM_ConfigTrigger(LPTIM2, LL_LPTIM_TRIG_SOURCE_COMP2, LL_LPTIM_TRIG_FILTER_NONE,LL_LPTIM_TRIG_POLARITY_RISING);
+    //LL_LPTIM_ConfigTrigger(LPTIM2, LL_LPTIM_TRIG_SOURCE_COMP2, LL_LPTIM_TRIG_FILTER_NONE,LL_LPTIM_TRIG_POLARITY_RISING);
 
     LL_LPTIM_Enable(LPTIM2);
 	LL_LPTIM_SetAutoReload(LPTIM2, LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE);
@@ -186,11 +202,12 @@ __STATIC_INLINE void LCSENS_Sampling_Initial(void)
 __STATIC_INLINE void LCSENS_Sampling_LC1_0(void)
 {
 	pConfig->currBitmap= 0;
-	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO1);
+	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO3);
 	LCSENS_DAC_SetValue(pConfig->sensor[0].dacLevel[0]);
 	LCSENS_IO_LC1_Enable();
 	LCSENS_IO_LC1_Activate();
 	LCSENS_IO_LC1_Sample();
+	pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);
 }
 
 __STATIC_INLINE void LCSENS_Sampling_LC1_1(void)
@@ -201,11 +218,12 @@ __STATIC_INLINE void LCSENS_Sampling_LC1_1(void)
 __STATIC_INLINE void LCSENS_Sampling_LC2_0(void)
 {
 	LCSENS_IO_LC1_Disable();
-	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM1);
+	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM2);
 	pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
 	pConfig->currBitmap|= (pConfig->currCount<= pConfig->sensor[0].detectThreshold)? 0b100: 0b000;
+	pConfig->sensor[0].currCount= pConfig->currCount;
 
-	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO2);
+	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO1);
 	LCSENS_DAC_SetValue(pConfig->sensor[1].dacLevel[0]);
 	LCSENS_IO_LC2_Enable();
 	LCSENS_IO_LC2_Activate();
@@ -221,11 +239,12 @@ __STATIC_INLINE void LCSENS_Sampling_LC2_1(void)
 __STATIC_INLINE void LCSENS_Sampling_LC3_0(void)
 {
 	LCSENS_IO_LC2_Disable();
-	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM1);
+	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM2);
 	pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
 	pConfig->currBitmap|= (pConfig->currCount<= pConfig->sensor[1].detectThreshold)? 0b010: 0b000;
+	pConfig->sensor[1].currCount= pConfig->currCount;
 
-	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO3);
+	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO2);
 	LCSENS_DAC_SetValue(pConfig->sensor[2].dacLevel[0]);
 	LCSENS_IO_LC3_Enable();
 	LCSENS_IO_LC3_Activate();
@@ -241,9 +260,10 @@ __STATIC_INLINE void LCSENS_Sampling_LC3_1(void)
 __STATIC_INLINE void LCSENS_Sampling_Final(void)
 {
 	LCSENS_IO_LC3_Disable();
-	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM1);
+	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM2);
 	pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
 	pConfig->currBitmap|= (pConfig->currCount<= pConfig->sensor[2].detectThreshold)? 0b001: 0b000;
+	pConfig->sensor[2].currCount= pConfig->currCount;
 
 	LCSENS_OPAMP_Disable();
 	LCSENS_COMP_Disable();
@@ -296,6 +316,11 @@ __STATIC_INLINE void LCSENS_Sampling_Final(void)
 			pConfig->bwdRevolutionCnt++;
 		}
 	}
+
+
+	DBG_Print("LCCount [%d] [%d] [%d]\r\n", pConfig->sensor[0].currCount, pConfig->sensor[1].currCount, pConfig->sensor[2].currCount);
+	DBG_Print("LCBitmap [%c%c%c%c]\r\n", NIBBLE_TO_BINARY(pConfig->currBitmap));
+	DBG_Print("LCRev [%d] [%d]\r\n", pConfig->fwdRevolutionCnt, pConfig->bwdRevolutionCnt);
 
 	pConfig->prevBitmap= pConfig->currBitmap;
 	pConfig->prevTransitionVal= pConfig->currTransitionVal;
@@ -422,16 +447,20 @@ void LCSENS_Init(LCSENS_t *_config)
 	}
 
 	pConfig->currTempo= LC1_0_Tempo;
-	pConfig->samplingTempo_hz= 15;
+	pConfig->samplingTempo_hz= 1;//15;
 	pConfig->samplingTempo= HZ_TO_32768HZ_COUNTER(pConfig->samplingTempo_hz);
 	pConfig->windowTempo_us= 31*2;/*need to be in step of 31us*/
 	pConfig->windowTempo= MICROSEC_TO_32768HZ_COUNTER(pConfig->windowTempo_us);
-	pConfig->sensor[0].dacLevel[0]= 110;
-	pConfig->sensor[0].dacLevel[1]= 50;
-	pConfig->sensor[1].dacLevel[0]= 110;
-	pConfig->sensor[1].dacLevel[1]= 50;
-	pConfig->sensor[2].dacLevel[0]= 110;
-	pConfig->sensor[2].dacLevel[1]= 50;
+	pConfig->sensor[0].dacLevel[0]= 53;
+	pConfig->sensor[0].dacLevel[1]= 93;
+	pConfig->sensor[1].dacLevel[0]= 42;
+	pConfig->sensor[1].dacLevel[1]= 82;
+	pConfig->sensor[2].dacLevel[0]= 38;
+	pConfig->sensor[2].dacLevel[1]= 78;
+	pConfig->sensor[0].detectThreshold= 22;
+	pConfig->sensor[1].detectThreshold= 22;
+	pConfig->sensor[2].detectThreshold= 22;
+	pConfig->initialTransitionVal= 4;
 
 	pConfig->currTempo= 0;
 
