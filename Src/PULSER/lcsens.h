@@ -43,12 +43,12 @@
 #define LCSENS_IO_LC2_Sample()		LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_ANALOG)
 #define LCSENS_IO_LC3_Sample()		LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_ANALOG)
 #define LCSENS_OPAMP_Enable()		LL_GPIO_SetOutputPin(OPAMP_PIN_GPIO_Port, OPAMP_PIN_Pin)
-#define LCSENS_OPAMP_Disable()		//LL_GPIO_ResetOutputPin(OPAMP_PIN_GPIO_Port, OPAMP_PIN_Pin)
+#define LCSENS_OPAMP_Disable()		LL_GPIO_ResetOutputPin(OPAMP_PIN_GPIO_Port, OPAMP_PIN_Pin)
 #define LCSENS_COMP_Enable()		LL_COMP_Enable(COMP2)
-#define LCSENS_COMP_Disable()		//LL_COMP_Disable(COMP2)
+#define LCSENS_COMP_Disable()		LL_COMP_Disable(COMP2)
 #define LCSENS_COMP_SetInput(x)		LL_COMP_SetInputPlus(COMP2, x)
 #define LCSENS_DAC_Enable()			LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1)
-#define LCSENS_DAC_Disable()		//LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
+#define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
 
 typedef enum
@@ -56,11 +56,11 @@ typedef enum
 	INIT_Tempo= 0,
 	INITIAL_LC_Tempo,
 	LC1_0_Tempo,
-	LC1_1_Tempo,
+	//LC1_1_Tempo,
 	LC2_0_Tempo,
-	LC2_1_Tempo,
+	//LC2_1_Tempo,
 	LC3_0_Tempo,
-	LC3_1_Tempo,
+	//LC3_1_Tempo,
 	FINAL_LC_Tempo,
 	MAX_Tempo,
 }LCSENS_Tempo_t;

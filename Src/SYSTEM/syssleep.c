@@ -165,13 +165,15 @@ void SYSSLEEP_Init(void)
 
 void SYSSLEEP_EnterLightSleep(void)
 {
-//	if(ulCurrRequest>= 500)
-//		DIAG_Code(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
+//    LL_PWR_SetPowerMode(LL_PWR_MODE_STOP1); /* Enter STOP 2 mode */
+//    LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
+//    __WFI();/* Request Wait For Interrupt */
 
-	//DIAG_Code(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
-    LL_PWR_SetPowerMode(LL_PWR_MODE_STOP1); /* Enter STOP 2 mode */
-    LL_LPM_EnableDeepSleep();  /* Set SLEEPDEEP bit of Cortex System Control Register */
-    __WFI();/* Request Wait For Interrupt */
+    RCC->CFGR = RCC_CFGR_HPRE_DIV64;    /* Decrease the HCLK clock during sleep */\
+    __SEV();\
+    __WFE();\
+    __WFE();                            /* Sleep */\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV1;     /* Go back to full speed */
 }
 
 void SYSSLEEP_EnterSleep(void)

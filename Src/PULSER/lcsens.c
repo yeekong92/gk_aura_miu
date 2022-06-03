@@ -119,14 +119,14 @@ static void LCSENS_DAC_Init(void)
 
 	DAC_InitStruct.TriggerSource = LL_DAC_TRIG_SOFTWARE;
 	DAC_InitStruct.WaveAutoGeneration = LL_DAC_WAVE_AUTO_GENERATION_NONE;
-	DAC_InitStruct.OutputBuffer = LL_DAC_OUTPUT_BUFFER_DISABLE;
+	DAC_InitStruct.OutputBuffer = LL_DAC_OUTPUT_BUFFER_ENABLE;//LL_DAC_OUTPUT_BUFFER_ENABLE;
 	DAC_InitStruct.OutputConnection = LL_DAC_OUTPUT_CONNECT_INTERNAL;
-	DAC_InitStruct.OutputMode = LL_DAC_OUTPUT_MODE_NORMAL;//LL_DAC_OUTPUT_MODE_SAMPLE_AND_HOLD;
+	DAC_InitStruct.OutputMode = LL_DAC_OUTPUT_MODE_SAMPLE_AND_HOLD;
 	LL_DAC_Init(DAC1, LL_DAC_CHANNEL_1, &DAC_InitStruct);
 	LL_DAC_DisableTrigger(DAC1, LL_DAC_CHANNEL_1);
-//	LL_DAC_SetSampleAndHoldSampleTime(DAC1, LL_DAC_CHANNEL_1, 1);
-//	LL_DAC_SetSampleAndHoldHoldTime(DAC1, LL_DAC_CHANNEL_1, 1);
-//	LL_DAC_SetSampleAndHoldRefreshTime(DAC1, LL_DAC_CHANNEL_1, 1);
+	LL_DAC_SetSampleAndHoldSampleTime(DAC1, LL_DAC_CHANNEL_1, 1);
+	LL_DAC_SetSampleAndHoldHoldTime(DAC1, LL_DAC_CHANNEL_1, 1);
+	LL_DAC_SetSampleAndHoldRefreshTime(DAC1, LL_DAC_CHANNEL_1, 1);
 }
 
 static void LCSENS_COMP_Init(void)
@@ -156,8 +156,6 @@ static void LCSENS_COMP_Init(void)
 	{
 		wait_loop_index--;
 	}
-
-	//LL_COMP_SetOutputLPTIM(COMP2, LL_COMP_OUTPUT_CN1_PIN_COMP2);/*direct comp output to lptim1 to count the pulses*/
 }
 
 static void LCSENS_LPTIM2_Init(void)
@@ -183,6 +181,18 @@ static void LCSENS_LPTIM2_Init(void)
     LL_LPTIM_StartCounter(LPTIM2, LL_LPTIM_OPERATING_MODE_CONTINUOUS);
 }
 
+static void LCSENS_TIM_Init(void)
+{
+	  LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM6);
+	  LL_TIM_SetPrescaler(TIM6, 0);
+	  LL_TIM_SetCounterMode(TIM6, LL_TIM_COUNTERMODE_DOWN);
+	  LL_TIM_SetOnePulseMode(TIM6, LL_TIM_ONEPULSEMODE_SINGLE);
+	  LL_TIM_SetAutoReload(TIM6, 100);
+	  LL_TIM_ClearFlag_UPDATE(TIM6);
+	  LL_TIM_EnableIT_UPDATE(TIM6);
+	  NVIC_ClearPendingIRQ(TIM6_DAC_IRQn);
+}
+
 static void LCSENS_Sampling_Init(void)
 {
 	LCSENS_IO_Init();
@@ -194,9 +204,9 @@ static void LCSENS_Sampling_Init(void)
 
 __STATIC_INLINE void LCSENS_Sampling_Initial(void)
 {
+	LCSENS_DAC_Enable();
 	LCSENS_OPAMP_Enable();
 	LCSENS_COMP_Enable();
-	LCSENS_DAC_Enable();
 	//__DSB();__DSB();__DSB();__DSB();
 }
 
@@ -318,13 +328,12 @@ __STATIC_INLINE void LCSENS_Sampling_Final(void)
 		}
 	}
 
-
-	DBG_Print("LCCount [%d] [%d] [%d]\r\n", pConfig->sensor[0].currCount, pConfig->sensor[1].currCount, pConfig->sensor[2].currCount);
-	DBG_Print("LCBitmap [%c%c%c%c]\r\n", NIBBLE_TO_BINARY(pConfig->currBitmap));
-	DBG_Print("LCRev [%d] [%d]\r\n", pConfig->fwdRevolutionCnt, pConfig->bwdRevolutionCnt);
-
 	pConfig->prevBitmap= pConfig->currBitmap;
 	pConfig->prevTransitionVal= pConfig->currTransitionVal;
+
+	//DBG_Print("LCCount [%d] [%d] [%d]\r\n", pConfig->sensor[0].currCount, pConfig->sensor[1].currCount, pConfig->sensor[2].currCount);
+	//DBG_Print("LCBitmap [%c%c%c%c]\r\n", NIBBLE_TO_BINARY(pConfig->currBitmap));
+	//DBG_Print("LCRev [%d] [%d]\r\n", pConfig->fwdRevolutionCnt, pConfig->bwdRevolutionCnt);
 }
 
 static void LCSENS_Tempo_Init(void)
@@ -345,6 +354,8 @@ static void LCSENS_Tempo_Init(void)
     LL_LPTIM_Disable(LPTIM1);
 
 	LPTIM1_SetAutoReloadMatchCallback(LCSENS_Tempo_Task);
+
+	LCSENS_TIM_Init();/*as activation timer*/
 }
 
 __STATIC_INLINE void LCSENS_Tempo_Stop(void)
@@ -361,10 +372,50 @@ __STATIC_INLINE void LCSENS_Tempo_Set(uint16_t _period)
     LL_LPTIM_StartCounter(LPTIM1, LL_LPTIM_OPERATING_MODE_CONTINUOUS);
 }
 
+#define __LC_WAIT(__TIME__) \
+  do {\
+    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
+	LL_TIM_ClearFlag_UPDATE(TIM6);      /* Clear 1st dummy IT when starting the counter */\
+    NVIC_ClearPendingIRQ(TIM6_DAC_IRQn);\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV64;    /* Decrease the HCLK clock during sleep */\
+    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
+    __SEV();\
+    __WFE();\
+    __WFE();                            /* Sleep */\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV1;     /* Go back to full speed */\
+  } while(0)
+
+#define __LC_MEASURE(__TIME__) \
+  do {\
+    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
+	LL_TIM_ClearFlag_UPDATE(TIM6);       /* Clear 1st dummy IT when starting the counter */\
+    NVIC_ClearPendingIRQ(TIM6_DAC_IRQn);\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV64;    /* Decrease the HCLK clock during sleep */\
+    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
+    __SEV();\
+    __WFE();\
+    __WFE();                            /* Sleep */\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV1;     /* Go back to full speed */\
+  } while(0)
+
 uint8_t flag= 0;
 void LCSENS_Tempo_Task(void)
 {
-	eTaskState= LIGHT_SLEEP_TaskState;/*DAC cannot operate in STOP2 mode*/
+	SYS_Snooze();
+	//eTaskState= LIGHT_SLEEP_TaskState;//LIGHT_SLEEP_TaskState;/*DAC cannot operate in STOP2 mode*/
+	//SYS_Wakeup();
+
+//	CLEAR_BIT(SCB->SCR, ((uint32_t)SCB_SCR_SLEEPDEEP_Msk));
+//	LCSENS_Sampling_Initial();
+//	//__LC_WAIT(20);
+//	LCSENS_Sampling_LC1_0();
+//	//__LC_MEASURE(20);
+//	LCSENS_Sampling_LC2_0();
+//	//__LC_MEASURE(20);
+//	LCSENS_Sampling_LC3_0();
+//	LCSENS_Sampling_Final();
+//	eTaskState= SLEEP_TaskState;
+//	return;
 
 	switch(pConfig->currTempo)
 	{
@@ -373,8 +424,11 @@ void LCSENS_Tempo_Task(void)
 			 * note: changing tempo(lptim autoreload) can take up to 200us,
 			 * thus we need to do it before we actually start sampling.*/
 			LCSENS_Tempo_Set(pConfig->windowTempo);
-			eTaskState= SLEEP_TaskState;
+			//eTaskState= SLEEP_TaskState;
+			//eTaskState= RUN_TaskState;
+			//SYS_Wakeup();
 			pConfig->currTempo++;
+			SYS_Wakeup();eTaskState= SLEEP_TaskState;
 			break;
 		case INITIAL_LC_Tempo:
 			LCSENS_Sampling_Initial();
@@ -385,35 +439,35 @@ void LCSENS_Tempo_Task(void)
 			pConfig->currTempo++;
 			break;
 
-		case LC1_1_Tempo:
-			LCSENS_Sampling_LC1_1();
-			pConfig->currTempo++;
-			break;
+//		case LC1_1_Tempo:
+//			LCSENS_Sampling_LC1_1();
+//			pConfig->currTempo++;
+//			break;
 
 		case LC2_0_Tempo:
 			LCSENS_Sampling_LC2_0();
 			pConfig->currTempo++;
 			break;
 
-		case LC2_1_Tempo:
-			LCSENS_Sampling_LC2_1();
-			pConfig->currTempo++;
-			break;
+//		case LC2_1_Tempo:
+//			LCSENS_Sampling_LC2_1();
+//			pConfig->currTempo++;
+//			break;
 
 		case LC3_0_Tempo:
 			LCSENS_Sampling_LC3_0();
 			pConfig->currTempo++;
 			break;
 
-		case LC3_1_Tempo:
-			LCSENS_Sampling_LC3_1();
-			pConfig->currTempo++;
-			break;
+//		case LC3_1_Tempo:
+//			LCSENS_Sampling_LC3_1();
+//			pConfig->currTempo++;
+//			break;
 
 		case FINAL_LC_Tempo:
 			LCSENS_Sampling_Final();
 			LCSENS_Tempo_Set(pConfig->samplingTempo);
-			eTaskState= SLEEP_TaskState;
+			SYS_Wakeup();eTaskState= SLEEP_TaskState;
 			pConfig->currTempo= INIT_Tempo;
 			flag++;
 			break;
@@ -448,7 +502,7 @@ void LCSENS_Init(LCSENS_t *_config)
 	}
 
 	pConfig->currTempo= LC1_0_Tempo;
-	pConfig->samplingTempo_hz= 1;//15;
+	pConfig->samplingTempo_hz= 16;//15;
 	pConfig->samplingTempo= HZ_TO_32768HZ_COUNTER(pConfig->samplingTempo_hz);
 	pConfig->windowTempo_us= 31*2;/*need to be in step of 31us*/
 	pConfig->windowTempo= MICROSEC_TO_32768HZ_COUNTER(pConfig->windowTempo_us);
@@ -468,6 +522,13 @@ void LCSENS_Init(LCSENS_t *_config)
 	LCSENS_Sampling_Init();
 	LCSENS_Tempo_Init();
 	LCSENS_Tempo_Task();
+
+
+	  if (HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE2) != HAL_OK)
+	  {
+	    /* Power control voltage scaling Error */
+	   // ErrorHandler();
+	  }
 }
 
 void LCSENS_Task(void)
