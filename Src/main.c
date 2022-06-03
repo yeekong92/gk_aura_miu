@@ -34,7 +34,6 @@ int main(void)
 	CFG_Load(&config);
 	config.pulser.mode= LCSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
 //	config.pulser.tracsens.enableErrorPatternCheck= true;
-	PULSER_Init(&(config.pulser));
 //	config.nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.activePeriod_s= 60;
 	config.sensors.flow.samplingPeriod_s= 1;
 //  config.sensors.flow.burstSamplingPeriod_s= 30;
@@ -53,6 +52,7 @@ int main(void)
 	//config.sensors.ADCSensorsSamplingInterval_ms= SECONDS_TO_MILISECONDS(30),
 
 	SYS_Init();
+	PULSER_Init(&(config.pulser));
 	DIAG_Init(&(config.diagnostic));
 	NFCTAG_Init();
 	FAILSAFE_Init(&(config.failsafe));
