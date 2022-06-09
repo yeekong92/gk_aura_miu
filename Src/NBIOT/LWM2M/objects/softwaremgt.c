@@ -132,7 +132,7 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 			_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
 			memcpy(_v+ 1, &pLwObj->rte.swMgt->swUpdate.flashWrittenBytes, 4);
 			memcpy(_v+ 5, &pLwObj->rte.swMgt->swUpdate.flashChecksum, 2);
-			//SYS_TLVRequest(&_tlv);
+			SYS_TLVRequest(&_tlv);
 
 			pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
 			pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
@@ -343,7 +343,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			{
 				if(IDLE_SwDownloadState== pLwObj->rte.swMgt->swUpdate.state)
 				{
-					pLwObj->rte.swMgt->swUpdate.state= GET_INFO_SwDownloadState;
+					pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_INFO_SwDownloadState;
 				}
 			}
 			switch(pLwObj->rte.swMgt->swUpdate.state)
@@ -384,7 +384,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					{
 						if((0== ucSendStatus)&& (0== ucResponseStatus))
 						{
-							ucCoapCreateRetry= 0;
+							pLwObj->rte.swMgt->swUpdate.retryCount= 0;
 							char _version[35];
 							uint16_t _size= strlen((char *)(eBc66Trx.coap.GKPost.rxData));
 							memcpy(_version, (char *)(config.system.fwVersion), strlen((char *)(config.system.fwVersion)));
@@ -426,16 +426,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						else if((1== ucSendStatus)|| (1== ucResponseStatus))
 						{
 							DBG_Print("swMGT get info failed!");
-							if(3> ucCoapCreateRetry)
-							{
-								pLwObj->rte.swMgt->swUpdate.state= GET_INFO_SwDownloadState;
-								ucCoapCreateRetry++;
-							}
-							else
-							{
-								pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
-								pLwObj->rte.swMgt->swUpdate.status= (uint8_t)CONNECTION_LOST_SwMgtUpdateResult;
-							}
+							pLwObj->rte.swMgt->swUpdate.state= SET_BACKOFF_SwDownloadState;
 						}
 					}
 					break;
@@ -452,7 +443,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						SYS_TLVRequest(&_tlv);
 						if(SUCCESS== _tlv.rv[0])
 						{
-							pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
 							pLwObj->rte.swMgt->swUpdate.currentPacket= 0;
 						}
 						else
@@ -496,7 +487,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				case STORE_PACKET_SwDownloadState:
 					if((0== ucSendStatus)&& (0== ucResponseStatus))
 					{
-						ucCoapCreateRetry= 0;
+						pLwObj->rte.swMgt->swUpdate.retryCount= 0;
 
 						uint32_t _offset= pLwObj->rte.swMgt->swUpdate.currentPacket* pLwObj->rte.swMgt->swUpdate.packetSize;
 						uint16_t _length= (uint16_t)pLwObj->rte.swMgt->swUpdate.packetSize;
@@ -517,7 +508,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							pLwObj->rte.swMgt->swUpdate.flashWriteCount++;
 							pLwObj->rte.swMgt->swUpdate.flashWrittenBytes+= pLwObj->rte.swMgt->swUpdate.packetSize;
 
-							pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
 							pLwObj->rte.swMgt->swUpdate.currentPacket++;
 						}
 						else
@@ -529,29 +520,47 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					else if((1== ucSendStatus)|| (1== ucResponseStatus))
 					{
 						DBG_Print("STORE_PACKET failed!");
-						if(3> ucCoapCreateRetry)
-						{
-							pLwObj->rte.swMgt->swUpdate.state= BACKOFF_SwDownloadState;
-							tTimestamp= SYS_GetTimestamp_s()+ 5;
-							ucCoapCreateRetry++;
-						}
-						else
-						{
-							pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
-							pLwObj->rte.swMgt->swUpdate.status= (uint8_t)CONNECTION_LOST_SwMgtUpdateResult;
-						}
+						pLwObj->rte.swMgt->swUpdate.state= SET_BACKOFF_SwDownloadState;
+					}
+					break;
+				case SET_BACKOFF_SwDownloadState:
+					if(pLwObj->rte.swMgt->swUpdate.retryCount< 3)
+					{
+						pLwObj->rte.swMgt->swUpdate.retryCount++;
+						tTimestamp= SYS_GetTimestamp_s()+ UTILI_GetRandom(config.nbiot.gkcoap.retryBackoffMin_s, config.nbiot.gkcoap.retryBackoffMax_s);
+						pLwObj->rte.swMgt->swUpdate.state= BACKOFF_SwDownloadState;
+						DBG_Print("Backoff.\r\n");
+					}
+					else
+					{
+						pLwObj->rte.swMgt->swUpdate.state= SUSPEND_SwDownloadState;
+						tTimestamp= SYS_GetTimestamp_s()+ (2*3600);
+						DBG_Print("Suspend.\r\n");
 					}
 					break;
 				case BACKOFF_SwDownloadState:
 					if(SYS_GetTimestamp_s()>= tTimestamp)
 					{
-						pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
+						pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState;
 						_awakeTime= _currTime;
 					}
 					else
 					{
 						_awakeTime= UTILI_GetSmallerTime(_awakeTime, tTimestamp);
 					}
+					break;
+				case SUSPEND_SwDownloadState:
+					if(SYS_GetTimestamp_s()>= tTimestamp)
+					{
+						pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState;
+						_awakeTime= _currTime;
+					}
+					else
+					{
+						_awakeTime= UTILI_GetSmallerTime(_awakeTime, tTimestamp);
+					}
+					//pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
+					//pLwObj->rte.swMgt->swUpdate.status= (uint8_t)CONNECTION_LOST_SwMgtUpdateResult;
 					break;
 				case DOWNLOADED_SwDownloadState:
 					pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= DOWNLOADED_SwMgtUpdateState;

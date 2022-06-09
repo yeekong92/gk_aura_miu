@@ -726,20 +726,17 @@ void SYS_Task(void)
 		uint32_t _timestamp= SYS_GetTick_ms(), _timestamp2, _timestamp3;
 		if(false== config.system.rteDisableSleep)
 		{
-			//bKeepSleep= true;
-			SYSSLEEP_EnterSleep();
+			bKeepSleep= true;
 			while(true== bKeepSleep)
 			{
-				SYSSLEEP_EnterLightSleep();
-//				_taskState= SYS_GetTaskState();
-//				if(LIGHT_SLEEP_TaskState== _taskState)
-//				{
-//					SYSSLEEP_EnterLightSleep();
-//				}
-//				else
-//				{
-//					SYSSLEEP_EnterSleep();
-//				}
+				if(LIGHT_SLEEP_TaskState== _taskState)
+				{
+					SYSSLEEP_EnterLightSleep();
+				}
+				else
+				{
+					SYSSLEEP_EnterSleep();
+				}
 			}
 		}
 		/*sync immediately after waking up seems to failed, thus we sync twice(sue me!)*/

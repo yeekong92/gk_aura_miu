@@ -153,7 +153,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				{
 					BC66LINK_RequestRFSignalling(_tlv->v[1],  MAKELONG(_tlv->v[5], _tlv->v[4], _tlv->v[3], _tlv->v[2]), _tlv->v[6]);
 				}
-				BC66LINK_ResetModem();/*compulsory reset*/
+				BC66LINK_ResetJob();/*compulsory reset*/
 			}
 			break;
 

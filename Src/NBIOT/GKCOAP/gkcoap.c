@@ -239,6 +239,11 @@ void GKCOAP_Report_App(void)
 			else
 			{
 				pConfig->rte.report.state= GKCOAP_REPORT_STATE_IDLE;
+
+				if(Suspend_FotaState== pConfig->rte.fota.state)
+				{
+					pConfig->rte.fota.state= pConfig->rte.fota.prevState;/*resume fota*/
+				}
 			}
 			break;
 
@@ -352,7 +357,10 @@ void GKCOAP_Report_App(void)
 
 void GKCOAP_Fota_Request(void)
 {
-	pConfig->rte.fota.isRequested= true;
+	if(Idle_FotaState== pConfig->rte.fota.state)
+	{
+		pConfig->rte.fota.isRequested= true;
+	}
 }
 
 void GKCOAP_Fota_Completed(void)
@@ -374,7 +382,7 @@ void GKCOAP_Fota_App(void)
 				pConfig->rte.fota.currentPacket= 0;
 				pConfig->rte.fota.flashWrittenBytes= 0x00;
 				pConfig->rte.fota.flashChecksum= 0x0000;
-				pConfig->rte.fota.state= Get_Version_FotaState;
+				pConfig->rte.fota.state= pConfig->rte.fota.prevState= Get_Version_FotaState;
 			}
 			break;
 
@@ -425,15 +433,7 @@ void GKCOAP_Fota_App(void)
 				}
 				else if((1== pConfig->rte.sendStatus)|| (1== pConfig->rte.responseStatus))
 				{
-					if(pConfig->rte.fota.retryCount< pConfig->retryMax)
-					{
-						pConfig->rte.fota.state= Get_Version_FotaState;
-						pConfig->rte.fota.retryCount++;
-					}
-					else
-					{
-						pConfig->rte.fota.state= Backoff_FotaState;
-					}
+					pConfig->rte.fota.state= Set_Backoff_FotaState;
 				}
 			}
 			break;
@@ -449,7 +449,14 @@ void GKCOAP_Fota_App(void)
 				_tlv.rv= _rv;
 				_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
 				SYS_TLVRequest(&_tlv);
-				pConfig->rte.fota.state= (SUCCESS== _tlv.rv[0])? Get_Packet_FotaState: Failed_FotaState;/*we are not expecting this to failed*/;
+				if(SUCCESS== _tlv.rv[0])
+				{
+					pConfig->rte.fota.state= pConfig->rte.fota.prevState= Get_Packet_FotaState;
+				}
+				else
+				{
+					pConfig->rte.fota.state= Failed_FotaState;/*we are not expecting this to failed*/
+				}
 				pConfig->rte.fota.currentPacket= 0;
 			}
 			break;
@@ -511,7 +518,7 @@ void GKCOAP_Fota_App(void)
 						pConfig->rte.fota.flashWriteCount++;
 						pConfig->rte.fota.flashWrittenBytes+= pConfig->rte.fota.packetSize;
 
-						pConfig->rte.fota.state= Get_Packet_FotaState;
+						pConfig->rte.fota.state= pConfig->rte.fota.prevState= Get_Packet_FotaState;
 						pConfig->rte.fota.currentPacket++;
 					}
 					else
@@ -554,23 +561,28 @@ void GKCOAP_Fota_App(void)
 		case Set_Backoff_FotaState:
 			if(pConfig->rte.fota.retryCount< pConfig->retryMax)
 			{
-				pConfig->rte.report.retryCount++;
+				pConfig->rte.fota.retryCount++;
 				GKCOAP_SetTimeout_s(UTILI_GetRandom(pConfig->retryBackoffMin_s, pConfig->retryBackoffMax_s));
 				pConfig->rte.fota.state= Backoff_FotaState;
+				DBG_Print("Backoff_FotaState.\r\n");
 			}
 			else
 			{
 				/*failed*/
-				pConfig->rte.fota.state= Failed_FotaState;
+				pConfig->rte.fota.state= Suspend_FotaState;/*try again after next report cycle*/
+				DBG_Print("Suspend.\r\n");
 			}
 			break;
 
 		case Backoff_FotaState:
-			DBG_Print("Backoff_FotaState.\r\n");
 			if(true== GKCOAP_IsTimeout())
 			{
-				pConfig->rte.fota.state= Get_Packet_FotaState;
+				pConfig->rte.fota.state= pConfig->rte.fota.prevState;
 			}
+			break;
+
+		case Suspend_FotaState:
+			/*wait report trigger*/
 			break;
 
 		case Failed_FotaState:
@@ -687,12 +699,12 @@ void GKCOAP_Task(void)
 	}
 	else
 	{
-		if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& (Idle_FotaState== pConfig->rte.fota.state))
+		if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
 		{
 			GKCOAP_Register_App();
 		}
 
-		if((GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state)&& (Idle_FotaState== pConfig->rte.fota.state))
+		if((GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
 		{
 			GKCOAP_Report_App();
 		}

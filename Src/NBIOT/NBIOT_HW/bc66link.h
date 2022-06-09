@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-#define BC66LINK_CFG_PRODUCTION_DELAY_S				1
+#define BC66LINK_CFG_PRODUCTION_DELAY_S				10
 #define BC66LINK_CFG_TX_BUF_SIZE 					(1024/*exaggerated size*/+ 1024/*lwm2m max response*/)
 #define BC66LINK_CFG_MAX_TRX_QUEUE 					1
 #define BC66LINK_CFG_DFT_BAUDRATE					9600
@@ -736,7 +736,7 @@ uint8_t BC66LINK_GetState(void);
 uint8_t BC66LINK_GetSubState(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_ResetModem(void);
-void BC66LINK_Reset_deprecated(void);
+void BC66LINK_ResetJob(void);
 void BC66LINK_CancelTransaction(void);
 void BC66LINK_RequestRFSignalling(bool _enable, uint32_t _channel, uint8_t _dbm);
 void BC66LINK_Task(void);

@@ -77,7 +77,9 @@ typedef enum
 	ERASE_PARTITION_SwDownloadState,
 	GET_PACKET_SwDownloadState,
 	STORE_PACKET_SwDownloadState,
+	SET_BACKOFF_SwDownloadState,
 	BACKOFF_SwDownloadState,
+	SUSPEND_SwDownloadState,
 	DOWNLOADED_SwDownloadState,
 	FAILED_SwDownloadState,
 	MAX_SwDownloadState

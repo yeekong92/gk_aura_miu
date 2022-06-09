@@ -359,7 +359,7 @@ void BC66LINK_ResetModem(void)
 	BC66PHY_Reset();
 }
 
-void BC66LINK_Reset_deprecated(void)
+void BC66LINK_ResetJob(void)
 {
 	/*Unintended reset occur*/
 	while(true== BC66PHY_IsTxInProgress())
@@ -428,6 +428,7 @@ void BC66LINK_Task(void)
 		case INITIAL_Bc66LinkState:
 			if(FW_UPDATE_ModemMode!= config.nbiot.modemMode)
 			{
+				BC66PHY_PowerState(DISABLED_Bc66PhyPower);
 				BC66PHY_PauseJob_s(BC66LINK_CFG_PRODUCTION_DELAY_S);/*for production current measurement*/
 			}
 			sBC66Link.state= REALLY_RESET_Bc66LinkState;
@@ -442,6 +443,8 @@ void BC66LINK_Task(void)
 			sBC66Link.status.bResetExpected= true;/*we use this to rule out unintended bc66 reset*/
 			if(FW_UPDATE_ModemMode== config.nbiot.modemMode)
 			{
+				/*supposedly we need to immediately release rxtx pins after reset for quectel fwu.*/
+				BC66PHY_SetRxTxPinOD(true, true);
 				sBC66Link.state= CHECK_MODE_Bc66LinkState; /*don't init comm for fwupdate mode*/
 			}
 			else
@@ -468,8 +471,6 @@ void BC66LINK_Task(void)
 						break;
 					case FW_UPDATE_ModemMode:
 						{
-							/*supposedly we need to immediately release rxtx pins after reset for quectel fwu.*/
-							BC66PHY_SetRxTxPinOD(true, true);
 							config.nbiot.modemMode= APPLICATION_ModemMode;/*we dont want to stay in FWU mode on next reset*/
 							sBC66Link.state= STALL_Bc66LinkState; /*don't init comm for fwupdate mode*/
 						}
@@ -1291,11 +1292,11 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 			sBC66Link.subState= RAI_FLAG_BC66EndRequestState;
 			break;
 		case RAI_FLAG_BC66EndRequestState:
-			//BC66PHY_TxRxJob("AT+QNBIOTRAI=1\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QNBIOTRAI=1\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= RAI_SEND_BC66EndRequestState;
 			break;
 		case RAI_SEND_BC66EndRequestState:
-			//BC66PHY_TxRxJob("AT+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= GET_CLK_BC66EndRequestState;
 			break;
 		case GET_CLK_BC66EndRequestState:
@@ -1689,7 +1690,7 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 	{
 		case 0:
 		case 1:
-			sBC66Link.status.rssi = 99;
+			//sBC66Link.status.rssi = 99;/*we don't have to set this to 99 cos it tend to fail and deadlock everything at BC66LINK_TransmissionIsReady(). we can afford to miss csq value*/
 			BC66PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
 			_trx->state= 2;
 			break;
