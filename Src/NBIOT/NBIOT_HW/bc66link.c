@@ -426,13 +426,12 @@ void BC66LINK_Task(void)
 	switch(sBC66Link.state)
 	{
 		case INITIAL_Bc66LinkState:
-			if(FW_UPDATE_ModemMode!= config.nbiot.modemMode)
-			{
-				BC66PHY_PowerState(DISABLED_Bc66PhyPower);
-				BC66PHY_PauseJob_s(BC66LINK_CFG_PRODUCTION_DELAY_S);/*for production current measurement*/
-			}
-			sBC66Link.state= REALLY_RESET_Bc66LinkState;
-			break;
+//			if(FW_UPDATE_ModemMode!= config.nbiot.modemMode)
+//			{
+//				BC66PHY_PauseJob_s(BC66LINK_CFG_PRODUCTION_DELAY_S);/*for production current measurement*/
+//			}
+//			sBC66Link.state= REALLY_RESET_Bc66LinkState;
+//			break;
 
 		case REALLY_RESET_Bc66LinkState:
 			BC66LINK_StatusInit();
@@ -465,8 +464,8 @@ void BC66LINK_Task(void)
 					case DISABLE_ModemMode:/*will disable after getting all sim info*/
 					case APPLICATION_ModemMode:
 						{
-							//sBC66Link.state= PRODUCTION_BREAKPOINT_Bc66LinkState;
-							sBC66Link.state= CONFIGURE_Bc66LinkState;
+							sBC66Link.state= PRODUCTION_BREAKPOINT_Bc66LinkState;
+							//sBC66Link.state= CONFIGURE_Bc66LinkState;
 						}
 						break;
 					case FW_UPDATE_ModemMode:
