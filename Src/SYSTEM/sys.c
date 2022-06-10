@@ -261,7 +261,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			SYS_Save();
 			IOCTRL_MainPower_Enable(false);
 			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
-			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
+			while(1){FAILSAFE_SWDG_Clear();FAILSAFE_IWDG_Clear();}SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case HARD_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;
@@ -270,7 +270,7 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			SYS_Save();
 			IOCTRL_MainPower_Enable(false);
 			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
-			SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
+			while(1){FAILSAFE_SWDG_Clear();FAILSAFE_IWDG_Clear();}SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case PVD_BOR_SHUTDOWN_SysRequest:
 			config.system.rteSysRequest= NONE_SysRequest;

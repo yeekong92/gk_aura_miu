@@ -254,7 +254,7 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	if(0!= (USER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
 	if(0!= (SHUTDOWN_Reset& pConfig->rteResetFlags))
 	{
-		_latchPower= false;
+		//_latchPower= false;/*this has become an indicator rather than flag because we place while loop when shutdown rather than reset*/
 		DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");
 	}
 	if(0!= (FWU_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
