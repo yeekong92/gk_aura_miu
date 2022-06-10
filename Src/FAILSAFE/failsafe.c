@@ -142,6 +142,7 @@ void FAILSAFE_BOR_Init(void)
 	/*no escape, must reboot to set new option bytes*/
 	SYS_ExecuteRequest(PREPARE_REBOOT_SysRequest);
 
+	HAL_FLASH_Unlock();/*HAL_FLASH_Unlock is need immediately before HAL_FLASH_OB_Unlock !*/
 	if(HAL_OK== HAL_FLASH_OB_Unlock())
 	{
 		_config.OptionType= OPTIONBYTE_USER;
@@ -151,6 +152,7 @@ void FAILSAFE_BOR_Init(void)
 		//HAL_FLASH_OB_Lock();
 		HAL_FLASH_OB_Launch();/*this will reset the mcu*/
 	}
+	HAL_FLASH_Lock();
 }
 
 void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
@@ -416,7 +418,7 @@ void FAILSAFE_Init(FAILSAFE_t *_config)
 	FAILSAFE_IWDG_Init();
 	FAILSAFE_WWDG_Init();
 	FAILSAFE_PVD_Init();
-	//FAILSAFE_BOR_Init();
+	FAILSAFE_BOR_Init();
 	FAILSAFE_PeriodicCheck_Init();
 }
 
