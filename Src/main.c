@@ -29,14 +29,14 @@ int main(void)
 #endif
 {
 	///*for debug*/CFG_Store(&config);
-	config.system.mcuFrequency= 16000000;
+	config.system.mcuFrequency= 24000000;
 	SYS_PreInit();
 	CFG_Load(&config);
 //	LL_VREFBUF_SetVoltageScaling(LL_VREFBUF_VOLTAGE_SCALE1);
 //	LL_VREFBUF_DisableHIZ();
 //	LL_VREFBUF_Enable();
 //	while(0== LL_VREFBUF_IsVREFReady());
-	//config.pulser.mode= TRACSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
+	config.pulser.mode= LCSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
 //	config.pulser.tracsens.enableErrorPatternCheck= true;
 //	config.nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.activePeriod_s= 60;
 	//config.sensors.flow.samplingPeriod_s= 60;
@@ -53,7 +53,7 @@ int main(void)
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;
 	//config.nbiot.lwm2m.enabled= true; config.nbiot.gkcoap.enabled= false;
 	//config.nbiot.lwm2m.enabled= false; config.nbiot.gkcoap.enabled= true;
-	//config.nbiot.modemMode= DISABLE_ModemMode;
+	config.nbiot.modemMode= DISABLE_ModemMode;
 	//config.sensors.ADCSensorsSamplingInterval_ms= SECONDS_TO_MILISECONDS(30),
 
 	SYS_Init();

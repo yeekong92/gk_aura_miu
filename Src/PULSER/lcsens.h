@@ -51,6 +51,33 @@
 #define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
 
+#define __LC_WAIT(__TIME__) \
+  do {\
+    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
+	LL_TIM_ClearFlag_UPDATE(TIM6);      /* Clear 1st dummy IT when starting the counter */\
+    NVIC_ClearPendingIRQ(TIM6_DAC_IRQn);\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV64;    /* Decrease the HCLK clock during sleep */\
+    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
+    __SEV();\
+    __WFE();\
+    __WFE();                            /* Sleep */\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV1;     /* Go back to full speed */\
+  } while(0)
+
+#define __LC_MEASURE(__TIME__) \
+  do {\
+    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
+	LL_TIM_ClearFlag_UPDATE(TIM6);       /* Clear 1st dummy IT when starting the counter */\
+    NVIC_ClearPendingIRQ(TIM6_DAC_IRQn);\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV64;    /* Decrease the HCLK clock during sleep */\
+    LCSENS_OPAMP_Disable();\
+    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
+    __SEV();\
+    __WFE();\
+    __WFE();                            /* Sleep */\
+    RCC->CFGR = RCC_CFGR_HPRE_DIV1;     /* Go back to full speed */\
+  } while(0)
+
 typedef enum
 {
 	INIT_Tempo= 0,
@@ -81,6 +108,8 @@ typedef struct
 	uint16_t samplingTempo;
 	uint16_t windowTempo_us;
 	uint16_t windowTempo;
+	uint32_t captureTime;
+	uint32_t dacRefreshTime;
 	LCSENS_Tempo_t currTempo;
 	int32_t count;/*lptim value*/
 	uint8_t  currBitmap;

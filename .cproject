@@ -4,10 +4,10 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166" moduleId="org.eclipse.cdt.core.settings" name="Debug.p1">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="8962163"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="0"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
-					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="7"/>
+					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="8"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
 					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="1"/>
@@ -206,10 +206,10 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166.884862419">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166.884862419" moduleId="org.eclipse.cdt.core.settings" name="Debug.p2">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="8962163"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="0"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
-					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="7"/>
+					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="8"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
 					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="2"/>
@@ -408,10 +408,10 @@
 		<cconfiguration id="com.atollic.truestudio.exe.debug.1518366166.1548604">
 			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="com.atollic.truestudio.exe.debug.1518366166.1548604" moduleId="org.eclipse.cdt.core.settings" name="Debug.p0">
 				<macros>
-					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="8962163"/>
+					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="0"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v1"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
-					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="7"/>
+					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="8"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
 					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="0"/>
@@ -517,7 +517,7 @@
 								<option id="com.atollic.truestudio.common_options.target.endianess.1461864364" name="Endianess" superClass="com.atollic.truestudio.common_options.target.endianess" useByScannerDiscovery="false" value="com.atollic.truestudio.common_options.target.endianess.little" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.mcpu.20220436" name="Microcontroller" superClass="com.atollic.truestudio.common_options.target.mcpu" useByScannerDiscovery="false" value="STM32L443CC" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.instr_set.485820733" name="Instruction set" superClass="com.atollic.truestudio.common_options.target.instr_set" useByScannerDiscovery="false" value="com.atollic.truestudio.common_options.target.instr_set.thumb2" valueType="enumerated"/>
-								<option id="com.atollic.truestudio.ld.general.scriptfile.911096364" name="Linker script" superClass="com.atollic.truestudio.ld.general.scriptfile" useByScannerDiscovery="false" value="C:\Users\h\Documents\_project_aura\_fw_aura-miu\STM32L443CC_FLASH_p0.ld" valueType="string"/>
+								<option id="com.atollic.truestudio.ld.general.scriptfile.911096364" name="Linker script" superClass="com.atollic.truestudio.ld.general.scriptfile" useByScannerDiscovery="false" value="../STM32L443CC_FLASH_p0.ld" valueType="string"/>
 								<option id="com.atollic.truestudio.ld.optimization.do_garbage.1857308592" name="Dead code removal " superClass="com.atollic.truestudio.ld.optimization.do_garbage" useByScannerDiscovery="false" value="true" valueType="boolean"/>
 								<option id="com.atollic.truestudio.ld.libraries.list.686045507" name="Libraries" superClass="com.atollic.truestudio.ld.libraries.list" useByScannerDiscovery="false" valueType="libs">
 									<listOptionValue builtIn="false" value="STM32CryptographicV3.0.0_CM0PLUS_GCC"/>
