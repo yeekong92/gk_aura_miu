@@ -254,7 +254,7 @@ void MCUADC_Task(void)
 				lTemperatureMax= lTemperature;
 			}
 
-			DBG_Print("------------------>lTemperature %d\r\n", lTemperature);
+			//DBG_Print("------------------>lTemperature %d\r\n", lTemperature);
 			ucState= BACK_OFF;
 			break;
 

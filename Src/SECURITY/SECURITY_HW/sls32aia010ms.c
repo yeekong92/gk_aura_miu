@@ -56,19 +56,19 @@ static ErrorStatus SLS32AIA_Register_Read(uint8_t _reg, uint8_t *_pBuffer, uint1
 {
 	if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 	{
-		DBG_PrintLine("I2C2_Write FAILED 1");
+		//DBG_PrintLine("I2C2_Write FAILED 1");
 		if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 		{
-			DBG_PrintLine("I2C2_Write FAILED 2");
+			//DBG_PrintLine("I2C2_Write FAILED 2");
 			if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 			{
-				DBG_PrintLine("I2C2_Write FAILED 3");
+				//DBG_PrintLine("I2C2_Write FAILED 3");
 //				I2C2_DeInit();
 //				I2C2_Init();
 //				return ERROR;
 				if(HAL_OK!= I2C2_Write(SLS32AIA_CFG_I2C_ADDRESS, &_reg, 1, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 				{
-					DBG_PrintLine("I2C2_Write FAILED 4");
+					//DBG_PrintLine("I2C2_Write FAILED 4");
 	//				I2C2_DeInit();
 	//				I2C2_Init();
 	//				return ERROR;
@@ -98,7 +98,7 @@ static ErrorStatus SLS32AIA_Register_Read(uint8_t _reg, uint8_t *_pBuffer, uint1
 						//				I2C2_Init();
 						//				return ERROR;
 
-										DBG_PrintLine("I2C2_Write FAILED");
+										//DBG_PrintLine("I2C2_Write FAILED");
 									}
 								}
 							}
@@ -111,13 +111,13 @@ static ErrorStatus SLS32AIA_Register_Read(uint8_t _reg, uint8_t *_pBuffer, uint1
 
 	if(HAL_OK!= I2C2_Read(SLS32AIA_CFG_I2C_ADDRESS, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 	{
-		DBG_PrintLine("I2C2_Read FAILED 1");
+		//DBG_PrintLine("I2C2_Read FAILED 1");
 		if(HAL_OK!= I2C2_Read(SLS32AIA_CFG_I2C_ADDRESS, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 		{
-			DBG_PrintLine("I2C2_Read FAILED 2");
+			//DBG_PrintLine("I2C2_Read FAILED 2");
 			if(HAL_OK!= I2C2_Read(SLS32AIA_CFG_I2C_ADDRESS, _pBuffer, _size, SLS32AIA_CFG_I2C_TIMEOUT_MAX))
 			{
-				DBG_PrintLine("I2C2_Read FAILED");
+				//DBG_PrintLine("I2C2_Read FAILED");
 				I2C2_DeInit();
 				I2C2_Init();
 				return ERROR;
@@ -125,7 +125,7 @@ static ErrorStatus SLS32AIA_Register_Read(uint8_t _reg, uint8_t *_pBuffer, uint1
 		}
 	}
 
-	DBG_PrintLine("I2C2 Write-Read SUCCESS");
+	//DBG_PrintLine("I2C2 Write-Read SUCCESS");
 	return SUCCESS;
 }
 

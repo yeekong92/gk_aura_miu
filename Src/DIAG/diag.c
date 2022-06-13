@@ -46,7 +46,7 @@ uint16_t DIAG_Code_Pop(uint8_t *_buffer, uint16_t _count)
 		}
 		memcpy(_buffer+ (_popped* DIAG_CFG_ENTRY_SIZE), _element, DIAG_CFG_ENTRY_SIZE);
 	}
-	DBG_Print("Diag popped: %d.\r\n", _popped);
+	//DBG_Print("Diag popped: %d.\r\n", _popped);
 	return _popped;
 }
 
@@ -54,7 +54,7 @@ uint16_t DIAG_Code_UnPop(uint16_t _backcount)
 {
 	uint16_t _unPopped= QUEUE_FIFO_UnPop(&pConfig->queue, _backcount);
 
-	DBG_Print("Diag unPopped: %d.\r\n", _unPopped);
+	//DBG_Print("Diag unPopped: %d.\r\n", _unPopped);
 	return _unPopped;
 }
 

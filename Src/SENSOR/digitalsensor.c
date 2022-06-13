@@ -212,7 +212,7 @@ void DIGISENSOR_Task(void)
 		DIGISENSOR_PBMag_Interrupt= RESET;
 		DIGISENSOR_PBMag_TotalCounter++;
 		bPBMagFlag= true;
-		DBG_Print("#stat:DIGISENSOR_PBMag_Interrupt >\r\n");
+		//DBG_Print("#stat:DIGISENSOR_PBMag_Interrupt >\r\n");
 	}
 
 	if(SET== DIGISENSOR_TamperIn_Interrupt)
@@ -220,7 +220,7 @@ void DIGISENSOR_Task(void)
 		DIGISENSOR_TamperIn_Interrupt= RESET;
 		DIGISENSOR_TamperIn_TotalCounter++;
 		bTamperInFlag= true;
-		DBG_Print("#stat:DIGISENSOR_TamperIn_Interrupt >\r\n");
+		//DBG_Print("#stat:DIGISENSOR_TamperIn_Interrupt >\r\n");
 	}
 
 	if(SET== DIGISENSOR_RSTamper_Interrupt)
@@ -228,7 +228,7 @@ void DIGISENSOR_Task(void)
 		DIGISENSOR_RSTamper_Interrupt= RESET;
 		DIGISENSOR_RSTamper_TotalCounter++;
 		bRSTamperFlag= true;
-		DBG_Print("#stat:DIGISENSOR_RSTamper_Interrupt >\r\n");
+		//DBG_Print("#stat:DIGISENSOR_RSTamper_Interrupt >\r\n");
 	}
 }
 

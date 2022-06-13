@@ -250,18 +250,18 @@ extern void (*LPTIM1_CounterChangedToUpCallback)(void);
 extern void (*LPTIM1_CounterChangedToDownCallback)(void);
 void LPTIM1_IRQHandler(void)/*This function handles LPTIM1 interrupt request.*/
 {
-	if(1== LL_LPTIM_IsActiveFlag_CMPM(LPTIM1))
-	{
-		LL_LPTIM_ClearFLAG_CMPM(LPTIM1);
-		LPTIM1_CompareCallback();
-		//DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_CMPM------ \r\n");
-	}
-
 	if(1== LL_LPTIM_IsActiveFlag_ARRM(LPTIM1))
 	{
 		LL_LPTIM_ClearFLAG_ARRM(LPTIM1);
 		LPTIM1_AutoReloadMatchCallback();
 		//DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_ARRM------ \r\n");
+	}
+
+	if(1== LL_LPTIM_IsActiveFlag_CMPM(LPTIM1))
+	{
+		LL_LPTIM_ClearFLAG_CMPM(LPTIM1);
+		LPTIM1_CompareCallback();
+		//DBG_Print("------------------------------LL_LPTIM_IsActiveFlag_CMPM------ \r\n");
 	}
 
 	if(1== LL_LPTIM_IsActiveFlag_UP(LPTIM1))
@@ -314,6 +314,13 @@ void LPTIM2_IRQHandler(void)/*This function handles LPTIM2 interrupt request.*/
 	}
 }
 
+void TIM6_DAC_IRQHandler(void)
+{
+	if(1== LL_TIM_IsActiveFlag_UPDATE(TIM6))
+	{
+		LL_TIM_ClearFlag_UPDATE(TIM6);
+	}
+}
 
 void RTCALARM_A_Callback(void);
 void RTC_Alarm_IRQHandler(void)/*This function handles RTC_Alarm interrupt request.*/

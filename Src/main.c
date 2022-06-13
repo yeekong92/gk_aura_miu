@@ -29,7 +29,7 @@ int main(void)
 #endif
 {
 	///*for debug*/CFG_Store(&config);
-	config.system.mcuFrequency= 24000000;
+	config.system.mcuFrequency= 16000000;
 	SYS_PreInit();
 	CFG_Load(&config);
 //	LL_VREFBUF_SetVoltageScaling(LL_VREFBUF_VOLTAGE_SCALE1);
@@ -66,7 +66,7 @@ int main(void)
 	SENSOR_Init(&(config.sensors));
 
 	DBG_Init();
-	ALARM_Init(&(config.alarm));
+	//ALARM_Init(&(config.alarm));
 	LOGGER_Init(&(config.log));
 	NBIOT_Init(&(config.nbiot));
 	//SLS32AIA_Init();/*not populated*/
@@ -79,7 +79,7 @@ int main(void)
 		NFCTAG_Task();
 		PULSER_Task();
 		SENSOR_Task();
-		ALARM_Task();
+		//ALARM_Task();
 		LOGGER_Task();
 		NBIOT_Task();
 		MSG_Task();

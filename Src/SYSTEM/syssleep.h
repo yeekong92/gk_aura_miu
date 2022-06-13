@@ -23,6 +23,6 @@ void SYSSLEEP_EventCallback(void);
 void SYSSLEEP_Disable(void);
 void SYSSLEEP_Init(void);
 void SYSSLEEP_EnterLightSleep(void);
-void SYSSLEEP_EnterSleep(void);
+void SYSSLEEP_EnterDeepSleep(void);
 
 #endif /* SYSTEM_SYSSLEEP_H_ */

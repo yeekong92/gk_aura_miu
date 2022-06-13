@@ -22,6 +22,7 @@
 
 SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 bool bKeepSleep= true;
+bool bLightSleep= false;
 
 static inline void SYS_JumpToMain(uint32_t programStartAddress)
 {
@@ -49,7 +50,7 @@ static inline void SYS_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 		)
 	{
 		/*no need to jump*/
-		DBG_Print("Staying in address %d.\r\n", programStartAddress);
+		//DBG_Print("Staying in address %d.\r\n", programStartAddress);
 		//__DIAG__(DCODE_STAY_ON_CURRENT_BANK);
 	}
 	else
@@ -96,9 +97,9 @@ void SYS_Wakeup(void)
 	bKeepSleep= false;
 }
 
-void SYS_Snooze(void)
+void SYS_LightSleep(bool _true)
 {
-	bKeepSleep= true;
+	bLightSleep= _true;
 }
 
 bool SYS_IsTimeout(SYS_TaskId_t _taskId)
@@ -398,7 +399,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						}
 						break;
 					case PARTITION_InfoTLVTag:
-						DBG_Print("FLASH_InfoTLVTag\r\n");
+						//DBG_Print("FLASH_InfoTLVTag\r\n");
 						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.type;
 						_tlv->rv[_tlv->rl++]= (uint8_t)config.flash.partition;
 						memcpy(&(_tlv->rv[_tlv->rl]), (uint8_t *)config.flash.partitionStartAddress, 4);
@@ -547,7 +548,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case ERASE_PARTITION_SysTLVTag:
 			{
-				DBG_Print("ERASE_PARTITION_SysTLVTag: %d \r\n", _tlv->v[0]);
+				//DBG_Print("ERASE_PARTITION_SysTLVTag: %d \r\n", _tlv->v[0]);
 				if((CFG_FlashPartition_t)_tlv->v[0]== config.flash.partition)
 				{
 					_tlv->rv[0]= ERROR;
@@ -566,7 +567,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				uint32_t _address= (config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2_ADDR: CFG_PARTITION_1_ADDR;
 				_address+= _offset;
 
-				DBG_Print("WRITE_FLASH_SysTLVTag: %d / %d \r\n", _offset, _length);
+				//DBG_Print("WRITE_FLASH_SysTLVTag: %d / %d \r\n", _offset, _length);
 				if( (false== CFG_IsInPartition(config.flash.partition, _address, _length))
 						||(false== CFG_IsInPartition(PARTITION_CONFIG_FlashPartition, _address, _length))
 						)
@@ -579,7 +580,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 
 		case SWITCH_FLASH_SysTLVTag:
 			{
-				DBG_Print("SWITCH_FLASH_SysTLVTag: %d \r\n", _tlv->v[0]);
+				//DBG_Print("SWITCH_FLASH_SysTLVTag: %d \r\n", _tlv->v[0]);
 				CFG_FlashPartition_t _partitionToSwitch= (CFG_FlashPartition_t)(_tlv->v[0]);
 				uint32_t _length= MAKELONG(_tlv->v[4], _tlv->v[3], _tlv->v[2], _tlv->v[1]);
 				uint16_t _checksum= MAKEWORD(_tlv->v[6], _tlv->v[5]);
@@ -655,7 +656,7 @@ SYS_TaskState_t SYS_GetTaskState(void)
 			| PULSER_TaskState()
 			| NBIOT_TaskState()
 			| SENSOR_TaskState()
-			| ALARM_TaskState()
+			//| ALARM_TaskState()
 			| LOGGER_TaskState()
 			| NFCTAG_TaskState()
 			| MSG_TaskState()
@@ -676,7 +677,7 @@ uint32_t SYS_GetTaskSleepStatusBitmap(void)
 	_status|= ((SLEEP_TaskState== LWM2M_TaskState())? 0: 1)<< NBIOT_LWOBJ_TaskId;
 	_status|= ((SLEEP_TaskState== GKCOAP_TaskState())? 0: 1)<< NBIOT_GKCOAP_TaskId;
 	_status|= ((SLEEP_TaskState== SENSOR_TaskState())? 0: 1)<< SENSOR_TaskId;
-	_status|= ((SLEEP_TaskState== ALARM_TaskState())? 0: 1)<< ALARM_TaskId;
+	//_status|= ((SLEEP_TaskState== ALARM_TaskState())? 0: 1)<< ALARM_TaskId;
 	_status|= ((SLEEP_TaskState== LOGGER_TaskState())? 0: 1)<< LOGGER_TaskId;
 	_status|= ((SLEEP_TaskState== NFCTAG_TaskState())? 0: 1)<< NFC_TaskId;
 	_status|= ((SLEEP_TaskState== MSG_TaskState())? 0: 1)<< MSG_TaskId;
@@ -729,13 +730,13 @@ void SYS_Task(void)
 			bKeepSleep= true;
 			while(true== bKeepSleep)
 			{
-				if(LIGHT_SLEEP_TaskState== _taskState)
+				if(true== bLightSleep)
 				{
 					SYSSLEEP_EnterLightSleep();
 				}
 				else
 				{
-					SYSSLEEP_EnterSleep();
+					SYSSLEEP_EnterDeepSleep();
 				}
 			}
 		}
