@@ -28,7 +28,7 @@ int MAIN_main(void)/*name changed so we don't enter here. Partition 0's main is 
 int main(void)
 #endif
 {
-	///*for debug*/CFG_Store(&config);
+	/*for debug*/CFG_Store(&config);
 	config.system.mcuFrequency= 16000000;
 	SYS_PreInit();
 	CFG_Load(&config);
@@ -47,14 +47,16 @@ int main(void)
 //	config.sensors.flow.leakageSamplingPeriod_s= 300;
 	//config.nbiot.gkcoap.retryBackoffMin_s= 60;
 
-	///*for debug*/config.system.rteDisableSleep= true;
+	/*for debug*/config.system.rteDisableSleep= true;
 	//UTILI_Array_CopyString(config.system.fwVersion, "v1.7.N.0");
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= true;
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;
 	//config.nbiot.lwm2m.enabled= true; config.nbiot.gkcoap.enabled= false;
 	//config.nbiot.lwm2m.enabled= false; config.nbiot.gkcoap.enabled= true;
-	config.nbiot.modemMode= DISABLE_ModemMode;
+	//config.nbiot.modemMode= DISABLE_ModemMode;
 	//config.sensors.ADCSensorsSamplingInterval_ms= SECONDS_TO_MILISECONDS(30),
+	config.nbiot.gkcoap.enabled= true;
+	config.nbiot.modemMode= APPLICATION_ModemMode;
 
 	SYS_Init();
 	PULSER_Init(&(config.pulser));

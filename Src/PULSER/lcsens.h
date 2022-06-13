@@ -11,7 +11,7 @@
 #include "main.h"
 
 #define LCSENS_CFG_SENSOR_COUNT 				3
-#define LCSENS_CFG_MAX_DAC_STEP					2
+#define LCSENS_CFG_MAX_DAC_STEP					3
 #define LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE		0xFFFF
 #define LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE		0xFFFF
 
@@ -51,55 +51,31 @@
 #define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
 
-#define __LC_WAIT(__TIME__) \
-  do {\
-    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
-	LL_TIM_ClearFlag_UPDATE(TIM6);      /* Clear 1st dummy IT when starting the counter */\
-    NVIC_ClearPendingIRQ(TIM6_DAC_IRQn);\
-    RCC->CFGR = RCC_CFGR_HPRE_DIV64;    /* Decrease the HCLK clock during sleep */\
-    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
-    __SEV();\
-    __WFE();\
-    __WFE();                            /* Sleep */\
-    RCC->CFGR = RCC_CFGR_HPRE_DIV1;     /* Go back to full speed */\
-  } while(0)
-
-#define __LC_MEASURE(__TIME__) \
-  do {\
-    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
-	LL_TIM_ClearFlag_UPDATE(TIM6);       /* Clear 1st dummy IT when starting the counter */\
-    NVIC_ClearPendingIRQ(TIM6_DAC_IRQn);\
-    RCC->CFGR = RCC_CFGR_HPRE_DIV64;    /* Decrease the HCLK clock during sleep */\
-    LCSENS_OPAMP_Disable();\
-    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
-    __SEV();\
-    __WFE();\
-    __WFE();                            /* Sleep */\
-    RCC->CFGR = RCC_CFGR_HPRE_DIV1;     /* Go back to full speed */\
-  } while(0)
-
 typedef enum
 {
-	INIT_Tempo= 0,
-	INITIAL_LC_Tempo,
-	LC1_0_Tempo,
-	//LC1_1_Tempo,
-	LC2_0_Tempo,
-	//LC2_1_Tempo,
-	LC3_0_Tempo,
-	//LC3_1_Tempo,
-	FINAL_LC_Tempo,
-	MAX_Tempo,
-}LCSENS_Tempo_t;
+	SINGLE_DAC_SamplingStrategy= 0,
+	MULTI_DAC_SamplingStrategy,
+	MAX_SamplingStrategy,
+}LCSENS_SamplingStrategy_t;
 
 typedef struct
 {
+	LCSENS_SamplingStrategy_t samplingStrategy;
 	uint8_t dacLevel[LCSENS_CFG_MAX_DAC_STEP];
+	uint32_t activationTime[LCSENS_CFG_MAX_DAC_STEP];
 	uint8_t currCount;
 	uint8_t minCount;
 	uint8_t maxCount;
 	uint8_t detectPercentage;
 	uint8_t detectThreshold;
+
+	/*for calibration*/
+	bool doCalib;
+	bool calibCompleted;
+	uint8_t calibStep;
+	uint8_t currDACIndex;
+	uint8_t prevDacLevel[LCSENS_CFG_MAX_DAC_STEP];
+	uint8_t prevCount;
 }LCSENS_Sensor_t;
 
 typedef struct
@@ -110,7 +86,6 @@ typedef struct
 	uint16_t windowTempo;
 	uint32_t captureTime;
 	uint32_t dacRefreshTime;
-	LCSENS_Tempo_t currTempo;
 	int32_t count;/*lptim value*/
 	uint8_t  currBitmap;
 	uint8_t  prevBitmap;
@@ -130,5 +105,15 @@ typedef struct
 void LCSENS_Init(LCSENS_t *_config);
 void LCSENS_Task(void);
 uint8_t LCSENS_TaskState(void);
+
+#define __LC_DELAY(__TIME__) \
+  do {\
+    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
+	LL_TIM_ClearFlag_UPDATE(TIM6);      /* Clear 1st dummy IT when starting the counter */\
+    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
+    while(0== LL_TIM_IsActiveFlag_UPDATE(TIM6))\
+	{\
+	}\
+  } while(0)
 
 #endif /* PULSER_LCCSENS_H_ */
