@@ -29,7 +29,7 @@ int main(void)
 #endif
 {
 	/*for debug*/CFG_Store(&config);
-	config.system.mcuFrequency= 16000000;
+	config.system.mcuFrequency= 24000000;
 	SYS_PreInit();
 	CFG_Load(&config);
 //	LL_VREFBUF_SetVoltageScaling(LL_VREFBUF_VOLTAGE_SCALE1);
@@ -39,7 +39,7 @@ int main(void)
 	config.pulser.mode= LCSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
 //	config.pulser.tracsens.enableErrorPatternCheck= true;
 //	config.nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.activePeriod_s= 60;
-	//config.sensors.flow.samplingPeriod_s= 60;
+	config.sensors.flow.samplingPeriod_s= 60;
 //  config.sensors.flow.burstSamplingPeriod_s= 30;
 //	config.sensors.flow.burstThreshold= 3000;
 //	config.sensors.flow.noflowSamplingPeriod_s= 300;
@@ -47,16 +47,16 @@ int main(void)
 //	config.sensors.flow.leakageSamplingPeriod_s= 300;
 	//config.nbiot.gkcoap.retryBackoffMin_s= 60;
 
-	/*for debug*/config.system.rteDisableSleep= true;
+	///*for debug*/config.system.rteDisableSleep= true;
 	//UTILI_Array_CopyString(config.system.fwVersion, "v1.7.N.0");
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= true;
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;
 	//config.nbiot.lwm2m.enabled= true; config.nbiot.gkcoap.enabled= false;
 	//config.nbiot.lwm2m.enabled= false; config.nbiot.gkcoap.enabled= true;
-	//config.nbiot.modemMode= DISABLE_ModemMode;
+	config.nbiot.modemMode= DISABLE_ModemMode;
 	//config.sensors.ADCSensorsSamplingInterval_ms= SECONDS_TO_MILISECONDS(30),
-	config.nbiot.gkcoap.enabled= true;
-	config.nbiot.modemMode= APPLICATION_ModemMode;
+	//config.nbiot.gkcoap.enabled= true;
+	//config.nbiot.modemMode= APPLICATION_ModemMode;
 
 	SYS_Init();
 	PULSER_Init(&(config.pulser));

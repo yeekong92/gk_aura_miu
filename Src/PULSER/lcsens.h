@@ -11,7 +11,7 @@
 #include "main.h"
 
 #define LCSENS_CFG_SENSOR_COUNT 				3
-#define LCSENS_CFG_MAX_DAC_STEP					3
+#define LCSENS_CFG_MAX_DAC_STEP					5
 #define LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE		0xFFFF
 #define LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE		0xFFFF
 
@@ -49,7 +49,7 @@
 #define LCSENS_COMP_SetInput(x)		LL_COMP_SetInputPlus(COMP2, x)
 #define LCSENS_DAC_Enable()			LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
-#define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
+#define LCSENS_DAC_SetValue(x)		DAC1->DHR12R1= x<< 4//LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
 
 typedef enum
 {
@@ -61,6 +61,7 @@ typedef enum
 typedef struct
 {
 	LCSENS_SamplingStrategy_t samplingStrategy;
+	uint32_t dacOnDelay;
 	uint8_t dacLevel[LCSENS_CFG_MAX_DAC_STEP];
 	uint32_t activationTime[LCSENS_CFG_MAX_DAC_STEP];
 	uint8_t currCount;

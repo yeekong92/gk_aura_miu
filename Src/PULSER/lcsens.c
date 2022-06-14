@@ -196,28 +196,38 @@ static void LCSENS_Sampling_Init(void)
 
 __STATIC_INLINE void LCSENS_Sampling_Initial(void)
 {
-	LCSENS_DAC_Enable();
+	//LCSENS_DAC_Enable();
 	LCSENS_OPAMP_Enable();
 	LCSENS_COMP_Enable();
 	pConfig->currBitmap= 0;
 	//__DSB();__DSB();__DSB();__DSB();
+	//LCSENS_DAC_SetValue(pConfig->sensor[0].dacLevel[0]);
+	//__LC_DELAY(100);
 }
 
 __STATIC_INLINE void LCSENS_Sampling_LC1(void)
 {
 	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO3);
-	LCSENS_DAC_SetValue(0);
 	LCSENS_IO_LC1_Enable();
 	LCSENS_IO_LC1_Activate();
 	LCSENS_IO_LC1_Sample();
-	pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);
 
-	for(int i= 0; i<LCSENS_CFG_MAX_DAC_STEP; i++)
+	__LC_DELAY(pConfig->sensor[0].dacOnDelay);/*useless pulse that cannot be counted*/
+	pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);
+	LCSENS_DAC_Enable();
+	LCSENS_DAC_SetValue(pConfig->sensor[0].dacLevel[0]);
+	__LC_DELAY(pConfig->sensor[0].activationTime[0]);
+
+	if(MULTI_DAC_SamplingStrategy== pConfig->sensor[0].samplingStrategy)
 	{
-		LCSENS_DAC_SetValue(pConfig->sensor[0].dacLevel[i]);
-		__LC_DELAY(pConfig->sensor[0].activationTime[i]);
+		for(int i= 1; i<LCSENS_CFG_MAX_DAC_STEP; i++)
+		{
+			LCSENS_DAC_SetValue(pConfig->sensor[0].dacLevel[i]);
+			__LC_DELAY(pConfig->sensor[0].activationTime[i]);
+		}
 	}
 
+	LCSENS_DAC_Disable();
 	LCSENS_IO_LC1_Disable();
 	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM2);
 	pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
@@ -228,18 +238,26 @@ __STATIC_INLINE void LCSENS_Sampling_LC1(void)
 __STATIC_INLINE void LCSENS_Sampling_LC2(void)
 {
 	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO1);
-	LCSENS_DAC_SetValue(pConfig->sensor[1].dacLevel[0]);
 	LCSENS_IO_LC2_Enable();
 	LCSENS_IO_LC2_Activate();
 	LCSENS_IO_LC2_Sample();
-	pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);
 
-	for(int i= 0; i<LCSENS_CFG_MAX_DAC_STEP; i++)
+	__LC_DELAY(pConfig->sensor[1].dacOnDelay);/*useless pulse that cannot be counted*/
+	pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);
+	LCSENS_DAC_Enable();
+	LCSENS_DAC_SetValue(pConfig->sensor[1].dacLevel[0]);
+	__LC_DELAY(pConfig->sensor[1].activationTime[0]);
+
+	if(MULTI_DAC_SamplingStrategy== pConfig->sensor[1].samplingStrategy)
 	{
-		LCSENS_DAC_SetValue(pConfig->sensor[1].dacLevel[i]);
-		__LC_DELAY(pConfig->sensor[1].activationTime[i]);
+		for(int i= 1; i<LCSENS_CFG_MAX_DAC_STEP; i++)
+		{
+			LCSENS_DAC_SetValue(pConfig->sensor[1].dacLevel[i]);
+			__LC_DELAY(pConfig->sensor[1].activationTime[i]);
+		}
 	}
 
+	LCSENS_DAC_Disable();
 	LCSENS_IO_LC2_Disable();
 	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM2);
 	pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
@@ -250,18 +268,26 @@ __STATIC_INLINE void LCSENS_Sampling_LC2(void)
 __STATIC_INLINE void LCSENS_Sampling_LC3(void)
 {
 	LCSENS_COMP_SetInput(LL_COMP_INPUT_PLUS_IO2);
-	LCSENS_DAC_SetValue(pConfig->sensor[2].dacLevel[0]);
 	LCSENS_IO_LC3_Enable();
 	LCSENS_IO_LC3_Activate();
 	LCSENS_IO_LC3_Sample();
-	pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);  /* Measure current value in LPTIM counter before starting oscillations */
 
-	for(int i= 0; i<LCSENS_CFG_MAX_DAC_STEP; i++)
+	__LC_DELAY(pConfig->sensor[2].dacOnDelay);/*useless pulse that cannot be counted*/
+	pConfig->prevCount= LL_LPTIM_GetCounter(LPTIM2);
+	LCSENS_DAC_Enable();
+	LCSENS_DAC_SetValue(pConfig->sensor[2].dacLevel[0]);
+	__LC_DELAY(pConfig->sensor[2].activationTime[0]);
+
+	if(MULTI_DAC_SamplingStrategy== pConfig->sensor[2].samplingStrategy)
 	{
-		LCSENS_DAC_SetValue(pConfig->sensor[2].dacLevel[i]);
-		__LC_DELAY(pConfig->sensor[2].activationTime[i]);
+		for(int i= 1; i<LCSENS_CFG_MAX_DAC_STEP; i++)
+		{
+			LCSENS_DAC_SetValue(pConfig->sensor[2].dacLevel[i]);
+			__LC_DELAY(pConfig->sensor[2].activationTime[i]);
+		}
 	}
 
+	LCSENS_DAC_Disable();
 	LCSENS_IO_LC3_Disable();
 	pConfig->currCount= LL_LPTIM_GetCounter(LPTIM2);
 	pConfig->currCount= (pConfig->currCount>= pConfig->prevCount)? (pConfig->currCount- pConfig->prevCount): (pConfig->currCount+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->prevCount));
@@ -273,7 +299,7 @@ __STATIC_INLINE void LCSENS_Sampling_Final(void)
 {
 	LCSENS_OPAMP_Disable();
 	LCSENS_COMP_Disable();
-	LCSENS_DAC_Disable();
+	//LCSENS_DAC_Disable();
 
 	/*start processing*/
 	pConfig->currTransitionVal= pConfig->transitionTable[pConfig->currBitmap];
@@ -398,8 +424,10 @@ __STATIC_INLINE void LCSENS_Tempo_Set(uint16_t _period)
     LL_LPTIM_StartCounter(LPTIM1, LL_LPTIM_OPERATING_MODE_CONTINUOUS);
 }
 
+__IO uint16_t samplingCount= 0;
 void LCSENS_Tempo_Task(void)
 {
+	samplingCount++;
 	LCSENS_Sampling_Initial();
 	LCSENS_Sampling_LC1();
 	LCSENS_Sampling_LC2();
@@ -430,6 +458,9 @@ void LCSENS_Init(LCSENS_t *_config)
 		}
 	}
 
+	pConfig->sensor[0].samplingStrategy= MULTI_DAC_SamplingStrategy;
+	pConfig->sensor[1].samplingStrategy= MULTI_DAC_SamplingStrategy;
+	pConfig->sensor[2].samplingStrategy= MULTI_DAC_SamplingStrategy;
 	pConfig->samplingTempo_hz= 32;//16;//15;
 	pConfig->samplingTempo= HZ_TO_32768HZ_COUNTER(pConfig->samplingTempo_hz);
 	pConfig->windowTempo_us= 31*2;/*need to be in step of 31us*/
@@ -462,10 +493,11 @@ void LCSENS_DoCalibration(void)
 	for(int i= 0; i< LCSENS_CFG_SENSOR_COUNT; i++)
 	{
 		pConfig->sensor[i].doCalib= true;
+		pConfig->sensor[i].dacOnDelay= 100;
 		for(int j= 0; j< LCSENS_CFG_MAX_DAC_STEP; j++)
 		{
 			pConfig->sensor[i].dacLevel[j]= 0;
-			pConfig->sensor[i].activationTime[j]= 200;
+			pConfig->sensor[i].activationTime[j]= 6;
 		}
 
 		_sensorToCalibCnt+= (true== pConfig->sensor[i].doCalib)? 1: 0;
@@ -492,10 +524,11 @@ void LCSENS_DoCalibration(void)
 	}while(0!= _sensorToCalibCnt);
 }
 
-uint8_t _timeStep= 10;
+uint8_t _actTime= 5;
+uint8_t _timeStep= 5;
 uint8_t _dacStep= 1;
-uint8_t _countPerStep= 3;
-uint8_t _dacStabilityMargin= 1;
+uint8_t _countPerStep= 1;
+uint8_t _dacStabilityMargin= 0;
 
 bool LCSENS_Calibration(uint8_t _sensorIndex)
 {
@@ -557,6 +590,13 @@ bool LCSENS_Calibration(uint8_t _sensorIndex)
 
 void LCSENS_Task(void)
 {
+	if(0== (samplingCount% pConfig->samplingTempo_hz)&& (samplingCount))
+	{
+		samplingCount= 0;
+		DBG_Print("LCCount [%d] [%d] [%d]\r\n", pConfig->sensor[0].currCount, pConfig->sensor[1].currCount, pConfig->sensor[2].currCount);
+		DBG_Print("LCBitmap [%c%c%c%c]\r\n", NIBBLE_TO_BINARY(pConfig->currBitmap));
+		DBG_Print("LCRev [%d] [%d]\r\n", pConfig->fwdRevolutionCnt, pConfig->bwdRevolutionCnt);
+	}
 }
 
 uint8_t LCSENS_TaskState(void)
