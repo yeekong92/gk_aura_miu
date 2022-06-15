@@ -82,6 +82,8 @@ typedef struct
 
 typedef struct
 {
+	int32_t rteOffsetValue;
+	int32_t rteLastSavedValue;
 	uint16_t samplingTempo_hz;
 	uint16_t samplingTempo;
 	uint16_t windowTempo_us;
@@ -101,9 +103,14 @@ typedef struct
 	uint32_t bwdTransitionCnt;
 	uint32_t fwdRevolutionCnt;
 	uint32_t bwdRevolutionCnt;
+	uint8_t currDirection;
 	LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
 }LCSENS_t;
 
+
+uint32_t LCSENS_GetValue(void);
+void LCSENS_SetValue(int32_t _value);
+uint8_t LCSENS_GetDirection(void);
 void LCSENS_Init(LCSENS_t *_config);
 void LCSENS_Task(void);
 uint8_t LCSENS_TaskState(void);

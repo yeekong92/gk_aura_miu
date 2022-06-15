@@ -256,9 +256,9 @@ void PULSER_Init(PULSER_t *_config)
 			break;
 
 		case LCSENS_Mode:
-			//PULSER_Value_Get= ;
-			//PULSER_SetValue= ;
-			//PULSER_GetDirection= ;
+			PULSER_GetValue= LCSENS_GetValue;
+			PULSER_SetValue= LCSENS_SetValue;
+			PULSER_GetDirection= LCSENS_GetDirection;
 			PULSER_DoTask= LCSENS_Task;
 			PULSER_GetTaskState= LCSENS_TaskState;
 
