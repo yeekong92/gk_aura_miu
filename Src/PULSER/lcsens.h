@@ -11,7 +11,7 @@
 #include "main.h"
 
 #define LCSENS_CFG_SENSOR_COUNT 				3
-#define LCSENS_CFG_MAX_DAC_STEP					5
+#define LCSENS_CFG_MAX_DAC_STEP					10
 #define LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE		0xFFFF
 #define LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE		0xFFFF
 
@@ -49,7 +49,8 @@
 #define LCSENS_COMP_SetInput(x)		LL_COMP_SetInputPlus(COMP2, x)
 #define LCSENS_DAC_Enable()			LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
-#define LCSENS_DAC_SetValue(x)		DAC1->DHR12R1= x<< 4//LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
+#define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
+#define LCSENS_GetCount()			(LPTIM2->CNT+ (lCntrMultiplier* (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE+ 1)))
 
 typedef enum
 {
@@ -112,7 +113,7 @@ uint8_t LCSENS_TaskState(void);
     TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
 	LL_TIM_ClearFlag_UPDATE(TIM6);      /* Clear 1st dummy IT when starting the counter */\
     TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
-    while(0== LL_TIM_IsActiveFlag_UPDATE(TIM6))\
+	while(0== LL_TIM_IsActiveFlag_UPDATE(TIM6))\
 	{\
 	}\
   } while(0)
