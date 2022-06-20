@@ -150,7 +150,7 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 			switch(_tlv->v[0])
 			{
 				case 0:
-					LCSENS_DoCalibration();
+					LCSENS_StaticCalibration();
 					{
 						float _reading= PULSER_ValueInLiter_Get();
 						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(_reading), 4);

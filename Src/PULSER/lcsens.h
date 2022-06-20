@@ -11,7 +11,7 @@
 #include "main.h"
 
 #define LCSENS_CFG_SENSOR_COUNT 				3
-#define LCSENS_CFG_MAX_DAC_STEP					5
+#define LCSENS_CFG_MAX_DAC_STEP					6
 #define LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE		0xFFFF
 #define LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE		0xFFFF
 
@@ -52,6 +52,7 @@
 #define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
 #define LCSENS_SaveCount()			(pConfig->tempCount= (LPTIM2->CNT))
 #define LCSENS_GetCount()			(((LPTIM2->CNT)>= pConfig->tempCount)? ((LPTIM2->CNT)- pConfig->tempCount): ((LPTIM2->CNT)+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->tempCount)))
+#define LCSENS_GetThreshold(x)		((uint8_t)(70*x/100))
 
 #define __LC_DELAY(__TIME__) \
   do {\
@@ -119,10 +120,14 @@ typedef struct
 	uint32_t fwdRevolutionCnt;
 	uint32_t bwdRevolutionCnt;
 	uint8_t currDirection;
-	__IO LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
+	uint8_t calib;
+	uint8_t dynamicCalibBitmap;
+	LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
 }LCSENS_t;
 
 
+void LCSENS_ScheduleCalibration(uint8_t _sensor);
+void LCSENS_StaticCalibration(void);
 uint32_t LCSENS_GetValue(void);
 void LCSENS_SetValue(int32_t _value);
 uint8_t LCSENS_GetDirection(void);
