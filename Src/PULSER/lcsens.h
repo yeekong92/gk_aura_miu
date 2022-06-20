@@ -11,7 +11,7 @@
 #include "main.h"
 
 #define LCSENS_CFG_SENSOR_COUNT 				3
-#define LCSENS_CFG_MAX_DAC_STEP					10
+#define LCSENS_CFG_MAX_DAC_STEP					5
 #define LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE		0xFFFF
 #define LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE		0xFFFF
 
@@ -50,7 +50,31 @@
 #define LCSENS_DAC_Enable()			LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
-#define LCSENS_GetCount()			(LPTIM2->CNT+ (lCntrMultiplier* (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE+ 1)))
+#define LCSENS_GetCount()			((LPTIM2->CNT)+ (LCSENS_lCntrMultiplier* (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE+ 1)))
+
+#define __LC_DELAY(__TIME__) \
+  do {\
+    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
+	LL_TIM_ClearFlag_UPDATE(TIM6);      /* Clear 1st dummy IT when starting the counter */\
+    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
+	while(0== LL_TIM_IsActiveFlag_UPDATE(TIM6))\
+	{\
+	}\
+  } while(0)
+
+#define __DUD() \
+	do {\
+		__DSB();__DSB();__DSB();__DSB();\
+		__DSB();__DSB();__DSB();__DSB();\
+		__DSB();__DSB();__DSB();__DSB();\
+		__DSB();__DSB();__DSB();__DSB();\
+	}while(0)
+
+#define __TINY_DUD() \
+	do {\
+		__DSB();__DSB();__DSB();__DSB();\
+	}while(0)
+
 
 typedef enum
 {
@@ -65,19 +89,15 @@ typedef struct
 	uint32_t dacOnDelay;
 	uint8_t dacLevel[LCSENS_CFG_MAX_DAC_STEP];
 	uint32_t activationTime[LCSENS_CFG_MAX_DAC_STEP];
+	uint8_t prevCount;
 	uint8_t currCount;
-	uint8_t minCount;
-	uint8_t maxCount;
 	uint8_t detectPercentage;
 	uint8_t detectThreshold;
 
 	/*for calibration*/
 	bool doCalib;
-	bool calibCompleted;
 	uint8_t calibStep;
-	uint8_t currDACIndex;
-	uint8_t prevDacLevel[LCSENS_CFG_MAX_DAC_STEP];
-	uint8_t prevCount;
+	uint8_t dacStep;
 }LCSENS_Sensor_t;
 
 typedef struct
@@ -86,15 +106,9 @@ typedef struct
 	int32_t rteLastSavedValue;
 	uint16_t samplingTempo_hz;
 	uint16_t samplingTempo;
-	uint16_t windowTempo_us;
-	uint16_t windowTempo;
-	uint32_t captureTime;
-	uint32_t dacRefreshTime;
-	int32_t count;/*lptim value*/
+	uint32_t tempCount;/*for calculation*/
 	uint8_t  currBitmap;
 	uint8_t  prevBitmap;
-	uint8_t  currCount;
-	uint8_t  prevCount;
 	uint8_t	 transitionTable[8];
 	uint8_t  initialTransitionVal;
 	uint8_t  currTransitionVal;
@@ -104,25 +118,16 @@ typedef struct
 	uint32_t fwdRevolutionCnt;
 	uint32_t bwdRevolutionCnt;
 	uint8_t currDirection;
-	LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
+	__IO LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
 }LCSENS_t;
 
 
 uint32_t LCSENS_GetValue(void);
 void LCSENS_SetValue(int32_t _value);
 uint8_t LCSENS_GetDirection(void);
+void LCSENS_StartCounting(void);
 void LCSENS_Init(LCSENS_t *_config);
 void LCSENS_Task(void);
 uint8_t LCSENS_TaskState(void);
-
-#define __LC_DELAY(__TIME__) \
-  do {\
-    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
-	LL_TIM_ClearFlag_UPDATE(TIM6);      /* Clear 1st dummy IT when starting the counter */\
-    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
-	while(0== LL_TIM_IsActiveFlag_UPDATE(TIM6))\
-	{\
-	}\
-  } while(0)
 
 #endif /* PULSER_LCCSENS_H_ */

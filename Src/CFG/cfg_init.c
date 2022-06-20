@@ -107,7 +107,6 @@ Config_t config= {
 		.pulser.tracsens.rteErrorPatternState= 0,
 		.pulser.tracsens.rteErrorPatternPreviousPulse= 0,
 		.pulser.tracsens.rteErrorPatternJustStarted= 0,
-		.pulser.lcsens.count= 0,
 		.pulser.lcsens.currBitmap= 0b0,
 		.pulser.lcsens.prevBitmap= 0b0,
 		.pulser.lcsens.transitionTable= {0},

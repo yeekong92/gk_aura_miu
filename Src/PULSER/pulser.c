@@ -150,6 +150,7 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 			switch(_tlv->v[0])
 			{
 				case 0:
+					LCSENS_DoCalibration();
 					{
 						float _reading= PULSER_ValueInLiter_Get();
 						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(_reading), 4);
@@ -263,6 +264,7 @@ void PULSER_Init(PULSER_t *_config)
 			PULSER_GetTaskState= LCSENS_TaskState;
 
 			LCSENS_Init(&(pConfig->lcsens));
+			LCSENS_StartCounting();
 			break;
 
 		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:
