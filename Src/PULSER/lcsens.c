@@ -186,8 +186,9 @@ static void LCSENS_LPTIM2_Init(void)
 {
 	LL_RCC_SetLPTIMClockSource(LL_RCC_LPTIM2_CLKSOURCE_LSE);
 
-    NVIC_SetPriority(LPTIM2_IRQn, SYS_CFG_PULSE_CNTR_PRIORITY);
-    NVIC_EnableIRQ(LPTIM2_IRQn);
+	/*lptim2 auto reload interrupt won't happen during lptim1 interrupt*/
+    //NVIC_SetPriority(LPTIM2_IRQn, SYS_CFG_PULSE_CNTR_PRIORITY);
+    //NVIC_EnableIRQ(LPTIM2_IRQn);
 
     LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_LPTIM2);
     LL_LPTIM_DeInit(LPTIM2);/*force lptim reset. p/s register wont reset when we do soft reboot without MCU reset*/
@@ -200,7 +201,7 @@ static void LCSENS_LPTIM2_Init(void)
     LL_LPTIM_ConfigClock(LPTIM2, LL_LPTIM_CLK_FILTER_NONE, LL_LPTIM_CLK_POLARITY_RISING);
     LL_LPTIM_TrigSw(LPTIM2);
     LL_LPTIM_SetInput1Src(LPTIM2, LL_LPTIM_INPUT1_SRC_COMP2);
-	LL_LPTIM_EnableIT_ARRM(LPTIM1);
+	//LL_LPTIM_EnableIT_ARRM(LPTIM2);
 
 	LPTIM2_SetAutoReloadMatchCallback(LCSENS_LPTIM2_AutoReloadMatchCallback);
 
@@ -276,10 +277,6 @@ static void LCSENS_Sampling_Init(void)
 
 __STATIC_INLINE void LCSENS_Sampling_Initial(void)
 {
-//	LCSENS_IO_LC1_Sample();
-//	LCSENS_IO_LC2_Sample();
-//	LCSENS_IO_LC3_Sample();
-
 	LCSENS_DAC_Enable();
 	LCSENS_COMP_Enable();
 	LCSENS_OPAMP_Enable();
@@ -295,7 +292,7 @@ __STATIC_INLINE void LCSENS_Sampling_LC1(void)
 	LCSENS_IO_LC1_Sample();
 
 	__LC_DELAY(pConfig->sensor[0].dacOnDelay);/*useless pulse that cannot be counted*/
-	pConfig->tempCount= LCSENS_GetCount();
+	LCSENS_SaveCount();/*save initial count*/
 	__LC_DELAY(pConfig->sensor[0].activationTime[0]);
 
 	if(MULTI_DAC_SamplingStrategy== pConfig->sensor[0].samplingStrategy)
@@ -307,10 +304,9 @@ __STATIC_INLINE void LCSENS_Sampling_LC1(void)
 		}
 	}
 
-	pConfig->sensor[0].currCount= (LCSENS_GetCount()- pConfig->tempCount);
+	pConfig->sensor[0].currCount= LCSENS_GetCount();
 	LCSENS_IO_LC1_Disable();
 	pConfig->currBitmap|= (pConfig->sensor[0].currCount<= pConfig->sensor[0].detectThreshold)? 0b100: 0b000;
-	//LCSENS_DAC_SetValue(0);
 }
 
 __STATIC_INLINE void LCSENS_Sampling_LC2(void)
@@ -323,7 +319,7 @@ __STATIC_INLINE void LCSENS_Sampling_LC2(void)
 	LCSENS_IO_LC2_Sample();
 
 	__LC_DELAY(pConfig->sensor[1].dacOnDelay);/*useless pulse that cannot be counted*/
-	pConfig->tempCount= LCSENS_GetCount();
+	LCSENS_SaveCount();/*save initial count*/
 	__LC_DELAY(pConfig->sensor[1].activationTime[0]);
 
 	if(MULTI_DAC_SamplingStrategy== pConfig->sensor[1].samplingStrategy)
@@ -336,9 +332,8 @@ __STATIC_INLINE void LCSENS_Sampling_LC2(void)
 	}
 
 	LCSENS_IO_LC2_Disable();
-	pConfig->sensor[1].currCount=  (LCSENS_GetCount()- pConfig->tempCount);
+	pConfig->sensor[1].currCount= LCSENS_GetCount();
 	pConfig->currBitmap|= (pConfig->sensor[1].currCount<= pConfig->sensor[1].detectThreshold)? 0b010: 0b000;
-	//LCSENS_DAC_SetValue(0);
 }
 
 __STATIC_INLINE void LCSENS_Sampling_LC3(void)
@@ -350,7 +345,7 @@ __STATIC_INLINE void LCSENS_Sampling_LC3(void)
 	LCSENS_IO_LC3_Sample();
 
 	__LC_DELAY(pConfig->sensor[2].dacOnDelay);/*useless pulse that cannot be counted*/
-	pConfig->tempCount= LCSENS_GetCount();
+	LCSENS_SaveCount();/*save initial count*/
 	__LC_DELAY(pConfig->sensor[2].activationTime[0]);
 
 	if(MULTI_DAC_SamplingStrategy== pConfig->sensor[2].samplingStrategy)
@@ -362,10 +357,9 @@ __STATIC_INLINE void LCSENS_Sampling_LC3(void)
 		}
 	}
 
-	pConfig->sensor[2].currCount= (LCSENS_GetCount()- pConfig->tempCount);
+	pConfig->sensor[2].currCount= LCSENS_GetCount();
 	LCSENS_IO_LC3_Disable();
 	pConfig->currBitmap|= (pConfig->sensor[2].currCount<= pConfig->sensor[2].detectThreshold)? 0b001: 0b000;
-	//LCSENS_DAC_SetValue(0);
 }
 
 __STATIC_INLINE void LCSENS_Sampling_Final(void)
@@ -373,11 +367,6 @@ __STATIC_INLINE void LCSENS_Sampling_Final(void)
 	LCSENS_OPAMP_Disable();
 	LCSENS_DAC_Disable();
 	LCSENS_COMP_Disable();
-
-//LCSENS_IO_LC1_Activate();
-//LCSENS_IO_LC2_Activate();
-//LCSENS_IO_LC3_Activate();
-
 
 	/*start processing*/
 	pConfig->currTransitionVal= pConfig->transitionTable[pConfig->currBitmap];

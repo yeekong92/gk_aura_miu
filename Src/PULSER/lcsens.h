@@ -50,7 +50,8 @@
 #define LCSENS_DAC_Enable()			LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
 #define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
-#define LCSENS_GetCount()			((LPTIM2->CNT)+ (LCSENS_lCntrMultiplier* (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE+ 1)))
+#define LCSENS_SaveCount()			(pConfig->tempCount= (LPTIM2->CNT))
+#define LCSENS_GetCount()			(((LPTIM2->CNT)>= pConfig->tempCount)? ((LPTIM2->CNT)- pConfig->tempCount): ((LPTIM2->CNT)+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->tempCount)))
 
 #define __LC_DELAY(__TIME__) \
   do {\
