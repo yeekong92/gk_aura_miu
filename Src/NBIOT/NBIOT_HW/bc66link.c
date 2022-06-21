@@ -14,6 +14,8 @@
 #include "batterysensor.h"
 #include "security.h"
 
+#define DBG_Print
+
 static void BC66LINK_SetTimeout(uint32_t _miliseconds);
 static bool BC66LINK_IsTimeout(void);
 

@@ -13,6 +13,8 @@
 #include "softwaremgt.h"
 #include "msg.h"
 
+#define DBG_Print
+
 bool _domne= false;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= COAP_Bc66LinkTransactionType,

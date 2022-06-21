@@ -19,8 +19,9 @@ void LCSENS_Sample(void);
 void LCSENS_Tempo_Task(void);
 void LCSENS_TempoSync_Task(void);
 
-static SYS_TaskState_t eTaskState= SLEEP_TaskState;
-static LCSENS_t *pConfig= NULL;
+__IO static SYS_TaskState_t eTaskState= SLEEP_TaskState;
+
+__IO static LCSENS_t *pConfig= NULL;
 __IO uint32_t LCSENS_lCntrMultiplier= 0;
 
 
@@ -337,8 +338,8 @@ __STATIC_INLINE void LCSENS_Sampling_LC2(void)
 		}
 	}
 
-	LCSENS_IO_LC2_Disable();
 	pConfig->sensor[1].currCount= LCSENS_GetCount();
+	LCSENS_IO_LC2_Disable();
 	pConfig->currBitmap|= (pConfig->sensor[1].currCount<= pConfig->sensor[1].detectThreshold)? 0b010: 0b000;
 }
 
@@ -451,7 +452,6 @@ __STATIC_INLINE void LCSENS_SampleSingle(uint8_t _sensor)
 __IO uint16_t samplingCount= 0;
 void LCSENS_Tempo_Task(void)
 {
-	samplingCount++;
 	LCSENS_Sampling_Initial();
 	LCSENS_Sampling_LC1();
 	LCSENS_Sampling_LC2();
@@ -459,6 +459,16 @@ void LCSENS_Tempo_Task(void)
 	LCSENS_Sampling_Final();
 	LCSENS_Process();
 	LCSENS_Calibration_Task();
+
+	samplingCount++;
+	if(0== (samplingCount% pConfig->samplingTempo_hz)&& (samplingCount))
+	{
+		samplingCount= 0;
+		DBG_Print("LCCount [%d] [%d] [%d]\r\n", pConfig->sensor[0].currCount, pConfig->sensor[1].currCount, pConfig->sensor[2].currCount);
+		DBG_Print("LCBitmap [%c%c%c%c]\r\n", NIBBLE_TO_BINARY(pConfig->currBitmap));
+		DBG_Print("LCRev [%d] [%d]\r\n", pConfig->fwdRevolutionCnt, pConfig->bwdRevolutionCnt);
+		//SYS_Wakeup();/*3wakeup to print*/
+	}
 }
 
 void LCSENS_ScheduleCalibration(uint8_t _sensor)
@@ -561,7 +571,7 @@ void LCSENS_Calibration_Task(void)
 
 __IO uint8_t _dacStep= 1;
 __IO uint8_t _countPerStep= 1;
-__IO uint8_t _dacStabilityMargin= 5;
+__IO uint8_t _dacStabilityMargin= 2;
 __IO uint8_t _timeStep= 15;
 __IO uint8_t _minActTime= 15;
 __IO uint8_t _maxActTime= 1/*_countPerStep*/* 30;
@@ -714,13 +724,6 @@ void LCSENS_Init(LCSENS_t *_config)
 
 void LCSENS_Task(void)
 {
-	if(0== (samplingCount% pConfig->samplingTempo_hz)&& (samplingCount))
-	{
-		samplingCount= 0;
-		DBG_Print("LCCount [%d] [%d] [%d]\r\n", pConfig->sensor[0].currCount, pConfig->sensor[1].currCount, pConfig->sensor[2].currCount);
-		DBG_Print("LCBitmap [%c%c%c%c]\r\n", NIBBLE_TO_BINARY(pConfig->currBitmap));
-		DBG_Print("LCRev [%d] [%d]\r\n", pConfig->fwdRevolutionCnt, pConfig->bwdRevolutionCnt);
-	}
 }
 
 uint8_t LCSENS_TaskState(void)

@@ -122,7 +122,7 @@ typedef struct
 	uint8_t currDirection;
 	uint8_t calib;
 	uint8_t dynamicCalibBitmap;
-	LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
+	__IO LCSENS_Sensor_t sensor[LCSENS_CFG_SENSOR_COUNT];
 }LCSENS_t;
 
 

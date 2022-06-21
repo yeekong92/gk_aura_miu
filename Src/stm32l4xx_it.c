@@ -5,6 +5,8 @@
 #include "common.h"
 #include "stm32l4xx_it.h"
 
+#define DBG_Print
+
 /******************************************************************************/
 /*           Cortex-M4 Processor Interruption and Exception Handlers          */
 /******************************************************************************/

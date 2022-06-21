@@ -10,6 +10,8 @@
 #include "bc66link.h"
 #include "bc66phy.h"
 
+#define DBG_Print
+
 void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 {
 	if(0!= BC66PHY_URCMsg_Depth())

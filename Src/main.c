@@ -40,7 +40,7 @@ int main(void)
 	config.pulser.weight_liter= 1;//LCSENS_Mode; TRACSENS_Mode
 //	config.pulser.tracsens.enableErrorPatternCheck= true;
 //	config.nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.activePeriod_s= 60;
-//	config.sensors.flow.samplingPeriod_s= 60;
+	config.sensors.flow.samplingPeriod_s= 60;
 //  config.sensors.flow.burstSamplingPeriod_s= 30;
 //	config.sensors.flow.burstThreshold= 3000;
 //	config.sensors.flow.noflowSamplingPeriod_s= 300;

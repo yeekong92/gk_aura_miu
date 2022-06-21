@@ -22,7 +22,6 @@
 
 SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 bool bKeepSleep= true;
-bool bLightSleep= false;
 
 static inline void SYS_JumpToMain(uint32_t programStartAddress)
 {
@@ -95,11 +94,6 @@ void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms)
 void SYS_Wakeup(void)
 {
 	bKeepSleep= false;
-}
-
-void SYS_LightSleep(bool _true)
-{
-	bLightSleep= _true;
 }
 
 bool SYS_IsTimeout(SYS_TaskId_t _taskId)
@@ -730,14 +724,7 @@ void SYS_Task(void)
 			bKeepSleep= true;
 			while(true== bKeepSleep)
 			{
-				if(true== bLightSleep)
-				{
-					SYSSLEEP_EnterLightSleep();
-				}
-				else
-				{
-					SYSSLEEP_EnterDeepSleep();
-				}
+				SYSSLEEP_EnterDeepSleep();
 			}
 		}
 		/*sync immediately after waking up seems to failed, thus we sync twice(sue me!)*/
@@ -763,78 +750,78 @@ const char* SYS_GetTaskIdName(SYS_TaskId_t _taskId)
 {
 	 switch(_taskId)
 	 {
-		 case NO_TASK_TaskId:
-			 return "NoTask";
-			 break;
-		case M95M01_TaskId:
-			 return "M95M01";
-			 break;
-		case BC66_PHY_TaskId:
-			 return "BC66_Phy";
-			 break;
-		case BC66_LINK_TaskId:
-			 return "BC66_Link";
-			 break;
-		case PULSER_TaskId:
-			 return "Pulse_Cntr";
-			 break;
-		case EXTI_TaskId:
-			 return "Exti";
-			 break;
-		case METER_Log_TaskId:
-			 return "Meter_Log";
-			 break;
-		case NBIOT_TaskId:
-			 return "Nbiot";
-			 break;
-		case NBIOT_GKCOAP_TaskId:
-			 return "Nbiot_GKCOAP";
-			 break;
-		case NBIOT_GKCOAP_REPORT_TaskId:
-			 return "Nbiot_GKCOAP_REPORT";
-			 break;
-		case NBIOT_LWOBJ_TaskId:
-			 return "Nbiot_LwM2M";
-			 break;
-		case NFC_TaskId:
-			 return "Nfc";
-			 break;
-		case RTC_TaskId:
-			 return "Rtc";
-			 break;
-		case MSG_TaskId:
-			 return "Msg";
-			 break;
-		case WMBUS_TaskId:
-			 return "Wmbus";
-			 break;
-		case DBG_TaskId:
-			 return "Dbg";
-			 break;
-		case SENSOR_TaskId:
-			 return "Sensor";
-			 break;
-		case FLOWSENSOR_TaskId:
-			 return "FlowSensor";
-			break;
-		case MCUADC_TaskId:
-			 return "McuAdc";
-			 break;
-		case DIAG_TaskId:
-			return "Diag";
-			break;
-		case ALARM_TaskId:
-			return "Alarm";
-			break;
-		case FAILSAFE_TaskId:
-			return "Failsafe";
-			break;
-		case LOGGER_TaskId:
-			return "Logger";
-			break;
-		case MAX_TaskId:
-			 return "MAX";
-			 break;
+//		 case NO_TASK_TaskId:
+//			 return "NoTask";
+//			 break;
+//		case M95M01_TaskId:
+//			 return "M95M01";
+//			 break;
+//		case BC66_PHY_TaskId:
+//			 return "BC66_Phy";
+//			 break;
+//		case BC66_LINK_TaskId:
+//			 return "BC66_Link";
+//			 break;
+//		case PULSER_TaskId:
+//			 return "Pulse_Cntr";
+//			 break;
+//		case EXTI_TaskId:
+//			 return "Exti";
+//			 break;
+//		case METER_Log_TaskId:
+//			 return "Meter_Log";
+//			 break;
+//		case NBIOT_TaskId:
+//			 return "Nbiot";
+//			 break;
+//		case NBIOT_GKCOAP_TaskId:
+//			 return "Nbiot_GKCOAP";
+//			 break;
+//		case NBIOT_GKCOAP_REPORT_TaskId:
+//			 return "Nbiot_GKCOAP_REPORT";
+//			 break;
+//		case NBIOT_LWOBJ_TaskId:
+//			 return "Nbiot_LwM2M";
+//			 break;
+//		case NFC_TaskId:
+//			 return "Nfc";
+//			 break;
+//		case RTC_TaskId:
+//			 return "Rtc";
+//			 break;
+//		case MSG_TaskId:
+//			 return "Msg";
+//			 break;
+//		case WMBUS_TaskId:
+//			 return "Wmbus";
+//			 break;
+//		case DBG_TaskId:
+//			 return "Dbg";
+//			 break;
+//		case SENSOR_TaskId:
+//			 return "Sensor";
+//			 break;
+//		case FLOWSENSOR_TaskId:
+//			 return "FlowSensor";
+//			break;
+//		case MCUADC_TaskId:
+//			 return "McuAdc";
+//			 break;
+//		case DIAG_TaskId:
+//			return "Diag";
+//			break;
+//		case ALARM_TaskId:
+//			return "Alarm";
+//			break;
+//		case FAILSAFE_TaskId:
+//			return "Failsafe";
+//			break;
+//		case LOGGER_TaskId:
+//			return "Logger";
+//			break;
+//		case MAX_TaskId:
+//			 return "MAX";
+//			 break;
 		default:
 			 return "";
 			 break;

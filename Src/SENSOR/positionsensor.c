@@ -142,7 +142,7 @@ void POSSENSOR_Callback_INT1(void)
 			break;
 	}
 
-	DBG_Print("#stat:>>>>>>>>>>>>>>>>>>>>>>>>>>>Tilt_detected\r\n");
+	//DBG_Print("#stat:>>>>>>>>>>>>>>>>>>>>>>>>>>>Tilt_detected\r\n");
 	POSSENSOR_6DExtended_Calibrate(config.sensors.position.intArmedThreshold, config.sensors.position.intDisarmedThreshold);
 	POSSENSOR_Tilt_Interrupt= SET;
 }
