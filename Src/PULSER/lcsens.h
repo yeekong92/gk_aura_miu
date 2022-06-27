@@ -11,7 +11,7 @@
 #include "main.h"
 
 #define LCSENS_CFG_SENSOR_COUNT 				3
-#define LCSENS_CFG_MAX_DAC_STEP					6
+#define LCSENS_CFG_MAX_DAC_STEP					10
 #define LCSENS_CFG_LPTIM1_AUTORELOAD_VALUE		0xFFFF
 #define LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE		0xFFFF
 
@@ -36,47 +36,36 @@
 #define LCSENS_IO_LC1_Disable()		LL_GPIO_ResetOutputPin(CN1_PIN_GPIO_Port, CN1_PIN_Pin)
 #define LCSENS_IO_LC2_Disable()		LL_GPIO_ResetOutputPin(CN2_PIN_GPIO_Port, CN2_PIN_Pin)
 #define LCSENS_IO_LC3_Disable()		LL_GPIO_ResetOutputPin(CN3_PIN_GPIO_Port, CN3_PIN_Pin)
-#define LCSENS_IO_LC1_Activate()	{LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_OUTPUT);}
-#define LCSENS_IO_LC2_Activate()	{LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_OUTPUT);}
-#define LCSENS_IO_LC3_Activate()	{LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_OUTPUT);}
-#define LCSENS_IO_LC1_Sample()		LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_ANALOG)
-#define LCSENS_IO_LC2_Sample()		LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_ANALOG)
-#define LCSENS_IO_LC3_Sample()		LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_ANALOG)
+#define LCSENS_IO_LC1_Activate()	{LC1_PIN_GPIO_Port->MODER&= 0xFFFFFF3F; LC1_PIN_GPIO_Port->MODER|= 0b01000000;}//LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_OUTPUT)
+#define LCSENS_IO_LC2_Activate()	{LC2_PIN_GPIO_Port->MODER&= 0xFFFFFCFF; LC2_PIN_GPIO_Port->MODER|= 0b0100000000;}//LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_OUTPUT)
+#define LCSENS_IO_LC3_Activate()	{LC3_PIN_GPIO_Port->MODER&= 0xFFFFCFFF; LC3_PIN_GPIO_Port->MODER|= 0b01000000000000;}//LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_OUTPUT)
+#define LCSENS_IO_Wait()			{__DSB();__DSB();__DSB();__DSB();__DSB();__DSB();__DSB();__DSB();}
+#define LCSENS_IO_LC1_Sample()		(LC1_PIN_GPIO_Port->MODER|= 0b11000000)//LL_GPIO_SetPinMode(LC1_PIN_GPIO_Port, LC1_PIN_Pin, LL_GPIO_MODE_ANALOG)
+#define LCSENS_IO_LC2_Sample()		(LC2_PIN_GPIO_Port->MODER|= 0b1100000000)//LL_GPIO_SetPinMode(LC2_PIN_GPIO_Port, LC2_PIN_Pin, LL_GPIO_MODE_ANALOG)
+#define LCSENS_IO_LC3_Sample()		(LC3_PIN_GPIO_Port->MODER|= 0b11000000000000)//LL_GPIO_SetPinMode(LC3_PIN_GPIO_Port, LC3_PIN_Pin, LL_GPIO_MODE_ANALOG)
 #define LCSENS_OPAMP_Enable()		LL_GPIO_SetOutputPin(OPAMP_PIN_GPIO_Port, OPAMP_PIN_Pin)
 #define LCSENS_OPAMP_Disable()		LL_GPIO_ResetOutputPin(OPAMP_PIN_GPIO_Port, OPAMP_PIN_Pin)
-#define LCSENS_COMP_Enable()		LL_COMP_Enable(COMP2)
-#define LCSENS_COMP_Disable()		LL_COMP_Disable(COMP2)
-#define LCSENS_COMP_SetInput(x)		LL_COMP_SetInputPlus(COMP2, x)
-#define LCSENS_DAC_Enable()			LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1)
-#define LCSENS_DAC_Disable()		LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
-#define LCSENS_DAC_SetValue(x)		LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
+#define LCSENS_COMP_Enable()		(COMP2->CSR|= 0b1)//LL_COMP_Enable(COMP2)
+#define LCSENS_COMP_Disable()		(COMP2->CSR&= 0xFFFFFFFE)//LL_COMP_Disable(COMP2)
+#define LCSENS_COMP_SetInput_LC1()	{COMP2->CSR&= 0xFFFFFE7F; COMP2->CSR|= 0b100000000;}//LL_COMP_SetInputPlus(COMP2, LL_COMP_INPUT_PLUS_IO3)
+#define LCSENS_COMP_SetInput_LC2()	{COMP2->CSR&= 0xFFFFFE7F; COMP2->CSR|= 0b000000000;}//LL_COMP_SetInputPlus(COMP2, LL_COMP_INPUT_PLUS_IO1)
+#define LCSENS_COMP_SetInput_LC3()	{COMP2->CSR&= 0xFFFFFE7F; COMP2->CSR|= 0b010000000;}//LL_COMP_SetInputPlus(COMP2, LL_COMP_INPUT_PLUS_IO2)
+#define LCSENS_DAC_Enable()			(DAC1->CR|= 0b1)//LL_DAC_Enable(DAC1, LL_DAC_CHANNEL_1)
+#define LCSENS_DAC_Disable()		(DAC1->CR&= 0xFFFFFFFE)//LL_DAC_Disable(DAC1, LL_DAC_CHANNEL_1)
+#define LCSENS_DAC_SetValue(x)		(DAC1->DHR12R1= x<< 4)//LL_DAC_ConvertData8RightAligned(DAC1, LL_DAC_CHANNEL_1, x)
 #define LCSENS_SaveCount()			(pConfig->tempCount= (LPTIM2->CNT))
 #define LCSENS_GetCount()			(((LPTIM2->CNT)>= pConfig->tempCount)? ((LPTIM2->CNT)- pConfig->tempCount): ((LPTIM2->CNT)+ (LCSENS_CFG_LPTIM2_AUTORELOAD_VALUE- pConfig->tempCount)))
 #define LCSENS_GetThreshold(x)		((uint8_t)(70*x/100))
 
 #define __LC_DELAY(__TIME__) \
   do {\
-    TIM6->ARR = (__TIME__);             /* Reload ARR value*/\
-	LL_TIM_ClearFlag_UPDATE(TIM6);      /* Clear 1st dummy IT when starting the counter */\
-    TIM6->CR1 |= TIM_CR1_CEN;           /* Start the counter (single-shot) */\
-	while(0== LL_TIM_IsActiveFlag_UPDATE(TIM6))\
+    TIM6->ARR= (__TIME__);          /* Reload ARR value*/\
+	TIM6->SR&= 0xFFFFFFFE;      	/* Clear 1st dummy IT when starting the counter */\
+    TIM6->CR1|= 0b1;       			/* Start the counter (single-shot) */\
+	while(!(TIM6->SR& 0b1))\
 	{\
 	}\
   } while(0)
-
-#define __DUD() \
-	do {\
-		__DSB();__DSB();__DSB();__DSB();\
-		__DSB();__DSB();__DSB();__DSB();\
-		__DSB();__DSB();__DSB();__DSB();\
-		__DSB();__DSB();__DSB();__DSB();\
-	}while(0)
-
-#define __TINY_DUD() \
-	do {\
-		__DSB();__DSB();__DSB();__DSB();\
-	}while(0)
-
 
 typedef enum
 {
