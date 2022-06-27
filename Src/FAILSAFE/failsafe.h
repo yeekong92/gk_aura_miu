@@ -87,6 +87,7 @@ typedef enum
 void FAILSAFE_PVD_DeInit(void);
 bool FAILSAFE_CFG_IsCorrupted(void);
 void FAILSAFE_SWDG_Clear(void);
+void FAILSAFE_IWDG_Clear(void);
 void FAILSAFE_TLVRequest(TLV_t *_tlv);
 void FAILSAFE_Save(void);
 void FAILSAFE_Init(FAILSAFE_t *_config);

@@ -20,8 +20,8 @@
 #include "failsafe.h"
 #include "diag.h"
 
-#define CFG_CONFIG_VERSION 				0x0014 /*Please increment this when modifying config*/
-#define CFG_MIN_CONFIG_VERSION			0x0012 /*minimum config version that can be forward-compatible*/
+#define CFG_CONFIG_VERSION 				0x0015 /*Please increment this when modifying config*/
+#define CFG_MIN_CONFIG_VERSION			0x0015 /*minimum config version that can be forward-compatible*/
 #define CFG_FW_VERSION_LEN				35
 #define CFG_HW_VERSION_LEN				35
 #define CFG_BOARD_ID_LEN				35 /*yyyyddmm*/
@@ -139,7 +139,7 @@ typedef struct __attribute__((aligned(8)))
 	uint64_t rteSysTick;
 	SYS_SysRequest_t rteSysRequest;
 	bool rteIsTurnedOn;
-	time_t rteHardShutdownTime;
+	time_t rteSysRequestTimeDelay;
 
 	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }System_t;

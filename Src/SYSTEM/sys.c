@@ -239,47 +239,40 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 	switch(_request)
 	{
 		case SOFT_REBOOT_SysRequest:
-			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= USER_Reset;
 			CFG_Store(&config);
 			SYS_Reset();
 			break;
 		case HARD_REBOOT_SysRequest:
-			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= USER_Reset;
 			SYS_SystemReset();//NVIC_SystemReset();
 			break;
 		case SOFT_SHUTDOWN_SysRequest:
-			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
 			CFG_Store(&config);
 			SYS_Save();
 			IOCTRL_MainPower_Enable(false);
 			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
-			while(1){FAILSAFE_SWDG_Clear();FAILSAFE_IWDG_Clear();}SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
+			while(1){FAILSAFE_SWDG_Clear();FAILSAFE_IWDG_Clear();}//SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case HARD_SHUTDOWN_SysRequest:
-			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
 			SYS_SetResetConfigFlag(true);
 			SYS_Save();
 			IOCTRL_MainPower_Enable(false);
 			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
-			while(1){FAILSAFE_SWDG_Clear();FAILSAFE_IWDG_Clear();}SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
+			while(1){FAILSAFE_SWDG_Clear();FAILSAFE_IWDG_Clear();}//SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
 			break;
 		case PVD_BOR_SHUTDOWN_SysRequest:
-			config.system.rteSysRequest= NONE_SysRequest;
 			CFG_Store(&config);
 			break;
 		case SWITCH_PARTITION_SysRequest:
-			config.system.rteSysRequest= NONE_SysRequest;
 			config.failsafe.rteResetFlags|= FWU_Reset;
 			CFG_Store(&config);
 			SYS_Save();
 			SYS_JumpToProgram(config.flash.partitionStartAddress, config.flash.partitionLength, config.flash.partitionChecksum);
 			break;
 		case DIV0_SysRequest:
-			config.system.rteSysRequest= NONE_SysRequest;
 			SCB->CCR |= 0x10;/*enable DIV_0_TRP*/
 			__IO uint8_t _0= 0;
 			_0= 1/ _0;
@@ -291,7 +284,6 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			CFG_Store(&config);
 			break;
 		default:
-			config.system.rteSysRequest= NONE_SysRequest;
 			break;
 	}
 }
@@ -602,11 +594,11 @@ void SYS_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
-		case HARD_SHUTDOWN_TIME_SysTLVTag:
+		case REQUEST_TIME_DELAY_SysTLVTag:
 			{
 				time_t _period_s;
 				memcpy((uint8_t *)&(_period_s), &( _tlv->v[0]), 4);
-				config.system.rteHardShutdownTime= SYS_GetTimestamp_s()+ _period_s;
+				config.system.rteSysRequestTimeDelay= SYS_GetTimestamp_s()+ _period_s;
 			}
 			break;
 
@@ -686,7 +678,7 @@ void SYS_Init(void)
 {
 	SYSSLEEP_Init();
 	config.system.rteSysRequest= NONE_SysRequest;
-	config.system.rteHardShutdownTime= 0;
+	config.system.rteSysRequestTimeDelay= 0;
 
 	RTC_Init();
 	SYSCLK_SyncTick();
@@ -701,14 +693,6 @@ void SYS_Task(void)
 	static uint8_t _extraCycle= SYS_CFG_EXTRA_AWAKE_CYCLE;
 	SYS_TaskState_t _taskState= SYS_GetTaskState();
 
-	if(0!= config.system.rteHardShutdownTime)/*Cautiounary measure to auto shutdown after production test*/
-	{
-		if(SYS_GetTimestamp_s()>= config.system.rteHardShutdownTime)
-		{
-			SYS_ExecuteRequest(HARD_SHUTDOWN_SysRequest);
-		}
-	}
-
 	if(
 			(0== _extraCycle--)
 			&&(RUN_TaskState!= _taskState)
@@ -716,7 +700,17 @@ void SYS_Task(void)
 		)
 	{
 		FAILSAFE_SWDG_Clear();/*clear software watchdog in every sleep*/
-		SYS_ExecuteRequest(config.system.rteSysRequest);/*execute system request when tasks are idle*/
+
+		if(NONE_SysRequest!= config.system.rteSysRequest)
+		{
+			if(SYS_GetTimestamp_s()>= config.system.rteSysRequestTimeDelay)
+			{
+				SYS_SysRequest_t _request= config.system.rteSysRequest;
+				config.system.rteSysRequest= NONE_SysRequest;/*always reset request*/
+				config.system.rteSysRequestTimeDelay= 0;
+				SYS_ExecuteRequest(_request);/*execute system request when tasks are idle*/
+			}
+		}
 
 		uint32_t _timestamp= SYS_GetTick_ms(), _timestamp2, _timestamp3;
 		if(false== config.system.rteDisableSleep)

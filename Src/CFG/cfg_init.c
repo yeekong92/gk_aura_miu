@@ -28,7 +28,7 @@ Config_t config= {
 		.flash.failsafeWordA= FAILSAVE_CFG_WORD_A,
 
 		.system.checksum= 0x09abcdef,
-		.system.mcuFrequency= 16000000, /*4000000 16000000 24000000 48000000 80000000*/
+		.system.mcuFrequency= 24000000, /*4000000 16000000 24000000 48000000 80000000*/
 		.system.transmissionType= NBIOT_Transmission,
 		.system.hours= 0x00,
 		.system.minutes= 0x00,
@@ -60,7 +60,7 @@ Config_t config= {
 		.system.rteSysTick= 0,
 		.system.rteSysRequest= NONE_SysRequest,
 		.system.rteIsTurnedOn= false,
-		.system.rteHardShutdownTime= 0,
+		.system.rteSysRequestTimeDelay= 0,
 
 		.failsafe.failsafeWordB= FAILSAVE_CFG_WORD_B,
 		.failsafe.SWDGTimeout_ms= 25000,//25000,/*IWDG will force reset maximum at about 32sec, SWDG must timeout before that so that we can save config */
