@@ -28,7 +28,7 @@ int MAIN_main(void)/*name changed so we don't enter here. Partition 0's main is 
 int main(void)
 #endif
 {
-	/*for debug*/CFG_Store(&config);
+	///*for debug*/CFG_Store(&config);
 	//config.system.mcuFrequency= 24000000;
 	SYS_PreInit();
 	CFG_Load(&config);

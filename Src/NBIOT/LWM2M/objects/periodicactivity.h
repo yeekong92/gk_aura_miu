@@ -63,6 +63,7 @@ typedef struct
 	uint32_t index;
 	uint32_t timestamp;
 	float meterReading;
+	float meterConsumption;
 	int8_t temperature;
 	uint8_t batteryLevel_percent;
 }PRACT_GetReadingRecord_t;
