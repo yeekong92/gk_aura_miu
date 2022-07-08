@@ -191,10 +191,11 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											//DBG_Print("LOGGER_ReadSync reading %d, read %d \r\n", _index+ i, _record->index);
 
 											cbor_init(&_cborstream, _cborbuf, PRACT_CFG_0_RECORD_CBOR_BYTE_LEN+ 1);/*+1, might be  a bug on cbor lib*/
-											cbor_serialize_array(&_cborstream, 5);
+											cbor_serialize_array(&_cborstream, 6);
 											cbor_serialize_int(&_cborstream, _record->index);
 											cbor_serialize_int(&_cborstream, _record->timestamp);
 											cbor_serialize_float(&_cborstream, _record->meterReading);
+											cbor_serialize_float(&_cborstream, _record->meterConsumption);
 											cbor_serialize_int(&_cborstream, (uint32_t)(_record->temperature));
 											cbor_serialize_int(&_cborstream, (uint32_t)(_record->batteryLevel_percent));
 

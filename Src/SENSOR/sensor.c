@@ -158,6 +158,82 @@ void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType)
 	}
 }
 
+bool SENSOR_GetFlag(SENSOR_Sensor_t _sensorType)
+{
+	switch(_sensorType)
+	{
+		case PBMAGCOUNT_Sensor:
+			return DIGISENSOR_PBMag_GetFlag();
+		case TAMPERINCOUNT_Sensor:
+			return DIGISENSOR_TamperIN_GetFlag();
+		case RSTAMPERCOUNT_Sensor:
+			return DIGISENSOR_RSTamper_GetFlag();
+		case TILTCOUNT_Sensor:
+			return POSSENSOR_Tilt_GetFlag();
+		case PIPE_BACKFLOW_FLAG_Sensor:
+			return FLOWSENSOR_GetFlag(BACKFLOWFLAG_FlowStats);
+		case PIPE_BURST_FLAG_Sensor:
+			return FLOWSENSOR_GetFlag(BURSTFLAG_FlowStats);
+		case PIPE_NOFLOW_FLAG_Sensor:
+			return FLOWSENSOR_GetFlag(NOFLOWFLAG_FlowStats);
+		case PIPE_LEAKAGE_FLAG_Sensor:
+			return FLOWSENSOR_GetFlag(LEAKAGEFLAG_FlowStats);
+		default:
+			break;
+	}
+
+	return false;
+}
+
+void SENSOR_SetFlag(SENSOR_Sensor_t _sensorType, bool _flag)
+{
+	switch(_sensorType)
+	{
+		case PBMAGCOUNT_Sensor:
+			if(false== _flag)
+			{
+				DIGISENSOR_PBMag_ClearCount();
+			}
+			DIGISENSOR_PBMag_SetFlag(_flag);
+			break;
+		case TAMPERINCOUNT_Sensor:
+			if(false== _flag)
+			{
+				DIGISENSOR_TamperIN_ClearCount();
+			}
+			DIGISENSOR_TamperIN_SetFlag(_flag);
+			break;
+		case RSTAMPERCOUNT_Sensor:
+			if(false== _flag)
+			{
+				DIGISENSOR_RSTamper_ClearCount();
+			}
+			DIGISENSOR_RSTamper_SetFlag(_flag);
+			break;
+		case TILTCOUNT_Sensor:
+			if(false== _flag)
+			{
+				POSSENSOR_Tilt_ClearCount();
+			}
+			POSSENSOR_Tilt_SetFlag(_flag);
+			break;
+		case PIPE_BACKFLOW_FLAG_Sensor:
+			FLOWSENSOR_SetFlag(BACKFLOWFLAG_FlowStats, _flag);
+			break;
+		case PIPE_BURST_FLAG_Sensor:
+			FLOWSENSOR_SetFlag(BURSTFLAG_FlowStats, _flag);
+			break;
+		case PIPE_NOFLOW_FLAG_Sensor:
+			FLOWSENSOR_SetFlag(NOFLOWFLAG_FlowStats, _flag);
+			break;
+		case PIPE_LEAKAGE_FLAG_Sensor:
+			FLOWSENSOR_SetFlag(LEAKAGEFLAG_FlowStats, _flag);
+			break;
+		default:
+			break;
+	}
+}
+
 uint8_t SENSORS_GetStatusCode(void)
 {
 	/* 0: tilt
@@ -233,6 +309,19 @@ void SENSOR_TLVRequest(TLV_t *_tlv)
 		case CLEAR_VALUE_SensorTLVTag:
 			{
 				SENSOR_ClearValue(_tlv->v[0]);
+			}
+			break;
+
+		case GET_FLAG_SensorTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				_tlv->rv[_tlv->rl++]= SENSOR_GetFlag(_tlv->v[0]);
+			}
+			break;
+
+		case SET_FLAG_SensorTLVTag:
+			{
+				SENSOR_SetFlag(_tlv->v[0], _tlv->v[1]);
 			}
 			break;
 

@@ -265,6 +265,8 @@ typedef enum
 	GET_VALUE_SensorTLVTag,
 	GET_ALL_VALUES_SensorTLVTag,
 	CLEAR_VALUE_SensorTLVTag,
+	GET_FLAG_SensorTLVTag,
+	SET_FLAG_SensorTLVTag,
 	MAX_SensorTLVTag,
 }SENSOR_SensorTLVTag_t;
 
@@ -299,6 +301,8 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 
 float SENSOR_GetValue(SENSOR_Sensor_t _sensorType);
 void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType);
+bool SENSOR_GetFlag(SENSOR_Sensor_t _sensorType);
+void SENSOR_SetFlag(SENSOR_Sensor_t _sensorType, bool _flag);
 uint8_t SENSORS_GetStatusCode(void);
 void SENSORS_SetStatusCode(uint8_t _value);
 void SENSOR_HibernateBattSensor(bool _true);

@@ -338,8 +338,10 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	{
 		switch(_configVersion)
 		{
-			case 0x000D:
+			case 0x0015:
 				{
+					_cfg->pulser.rtePrevValue_liter= 0;
+					_cfg->pulser.rtePrevValue2_liter= 0;
 				}
 
 				/*to add more:
@@ -355,12 +357,12 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 				System_t: Checksum OK(1296 bytes).
 				FAILSAFE_t: Checksum OK(384 bytes).
 				DIAG_t: Checksum OK(176 bytes).
-				PULSER_t: Checksum OK(208 bytes).
+				PULSER_t: Checksum OK(400 bytes).
 				LOG_t: Checksum OK(176 bytes).
-				NBIOT_t: Checksum OK(5936 bytes).
-				SENSOR_t: Checksum OK(240 bytes).
+				SENSOR_t: Checksum OK(296 bytes).
 				ALARM_t: Checksum OK(624 bytes).
-				Used: 9088 out of 12288 bytes. Remaining: 3200 bytes.
+				NBIOT_t: Checksum OK(4672 bytes).
+				Used: 8072 out of 12288 bytes. Remaining: 4216 bytes.
 				*/
 			break;/*break only on last case.*/
 

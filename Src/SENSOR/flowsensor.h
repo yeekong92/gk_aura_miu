@@ -86,6 +86,7 @@ typedef struct
 
 float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type);
 void FLOWSENSOR_SetFlag(FLOWSENSOR_FlowStats_t _type, bool _flag);
+bool FLOWSENSOR_GetFlag(FLOWSENSOR_FlowStats_t _type);
 void FLOWSENSOR_Init(FLOWSENSOR_t *_config);
 void FLOWSENSOR_Task(void);
 uint8_t FLOWSENSOR_TaskState(void);

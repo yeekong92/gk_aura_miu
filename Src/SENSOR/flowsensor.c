@@ -280,7 +280,6 @@ float FLOWSENSOR_Get(FLOWSENSOR_FlowStats_t _type)
 
 void FLOWSENSOR_SetFlag(FLOWSENSOR_FlowStats_t _type, bool _flag)
 {
-
 	switch(_type)
 	{
 		case BACKFLOWFLAG_FlowStats:
@@ -302,6 +301,25 @@ void FLOWSENSOR_SetFlag(FLOWSENSOR_FlowStats_t _type, bool _flag)
 		default:
 			break;
 	}
+}
+
+bool FLOWSENSOR_GetFlag(FLOWSENSOR_FlowStats_t _type)
+{
+	switch(_type)
+	{
+		case BACKFLOWFLAG_FlowStats:
+			return FLOWSENSOR_BackFlow_GetFlag();
+		case BURSTFLAG_FlowStats:
+			return FLOWSENSOR_Burst_GetFlag();
+		case NOFLOWFLAG_FlowStats:
+			return FLOWSENSOR_Noflow_GetFlag();
+		case LEAKAGEFLAG_FlowStats:
+			return FLOWSENSOR_Leakage_GetFlag();
+		default:
+			break;
+	}
+
+	return false;
 }
 
 void FLOWSENSOR_Init(FLOWSENSOR_t *_config)

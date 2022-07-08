@@ -67,13 +67,19 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 		TRACSENS_t tracsens;
 		LCSENS_t lcsens;
 	};
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	float rtePrevValue_liter;/*used as var to calculate hourly consumptions by lwm2m task*/
+	float rtePrevValue2_liter;/*used as var to calculate monthly consumptions by lwm2m task*/
+	uint8_t reserve[120];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }PULSER_t;
 
 uint32_t PULSER_Value_Get(void);
 void PULSER_Value_Set(int32_t _value);
 float PULSER_ValueInLiter_Get(void);
 void PULSER_ValueInLiter_Set(float _value);
+float PULSER_PrevValueInLiter_Get(void);
+void PULSER_PrevValueInLiter_Set(float _value);
+float PULSER_PrevValue2InLiter_Get(void);
+void PULSER_PrevValue2InLiter_Set(float _value);
 PULSER_CounterDirection_t PULSER_Direction(void);
 float PULSER_ConvertToMeterReading(uint32_t _pulseValue);
 int32_t PULSER_ConvertToPulseValue(float _meterReading);

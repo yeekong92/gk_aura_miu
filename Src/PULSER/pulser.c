@@ -66,6 +66,26 @@ void PULSER_ValueInLiter_Set(float _value)
 	PULSER_Value_Set(PULSER_ConvertToPulseValue(_value));
 }
 
+float PULSER_PrevValueInLiter_Get(void)
+{
+	return pConfig->rtePrevValue_liter;
+}
+
+void PULSER_PrevValueInLiter_Set(float _value)
+{
+	pConfig->rtePrevValue_liter= _value;
+}
+
+float PULSER_PrevValue2InLiter_Get(void)
+{
+	return pConfig->rtePrevValue2_liter;
+}
+
+void PULSER_PrevValue2InLiter_Set(float _value)
+{
+	pConfig->rtePrevValue2_liter= _value;
+}
+
 PULSER_CounterDirection_t PULSER_Direction(void)
 {
 	return PULSER_GetDirection();
