@@ -277,14 +277,14 @@ void PULSER_Init(PULSER_t *_config)
 			break;
 
 		case LCSENS_Mode:
-			PULSER_GetValue= LCSENS_GetValue;
-			PULSER_SetValue= LCSENS_SetValue;
-			PULSER_GetDirection= LCSENS_GetDirection;
-			PULSER_DoTask= LCSENS_Task;
-			PULSER_GetTaskState= LCSENS_TaskState;
-
-			LCSENS_Init(&(pConfig->lcsens));
-			LCSENS_StartCounting();
+//			PULSER_GetValue= LCSENS_GetValue;
+//			PULSER_SetValue= LCSENS_SetValue;
+//			PULSER_GetDirection= LCSENS_GetDirection;
+//			PULSER_DoTask= LCSENS_Task;
+//			PULSER_GetTaskState= LCSENS_TaskState;
+//
+//			LCSENS_Init(&(pConfig->lcsens));
+//			LCSENS_StartCounting();
 			break;
 
 		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:

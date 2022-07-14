@@ -824,11 +824,11 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= 100;
 			break;
 		case 100:
-			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10*/
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*/
 			sBC66Link.subState= 101;
 			break;
 		case 101:
-			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10*/
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*/
 			sBC66Link.subState= 102;
 			break;
 		case 102:
@@ -1293,11 +1293,11 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 			sBC66Link.subState= RAI_FLAG_BC66EndRequestState;
 			break;
 		case RAI_FLAG_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QNBIOTRAI=1\r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QNBIOTRAI=1\r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= RAI_SEND_BC66EndRequestState;
 			break;
 		case RAI_SEND_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 2);
+			//BC66PHY_TxRxJob("AT+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 2);
 			sBC66Link.subState= GET_CLK_BC66EndRequestState;
 			break;
 		case GET_CLK_BC66EndRequestState:

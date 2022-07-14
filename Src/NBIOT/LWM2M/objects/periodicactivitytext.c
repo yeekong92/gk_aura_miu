@@ -12,16 +12,16 @@ const char *const *const PRACT_TEXT[]=
 {
     (const char*[]) {
     	"Get Reading\0",
-    	"This activity returns the following:\r\n"
-		"1) Meter reading [liter]\r\n"
-		"2) Consumption [liter^3]\r\n"
-		"3) Temperature [Celsius]\r\n"
-		"4) Battery Level [%].\r\n"
+    	"This activity returns the following:"
+		"1) Meter reading [liter]"
+		"2) Consumption [liter^3]"
+		"3) Temperature [Celsius]"
+		"4) Battery Level [%]."/*no \r\n at the end please*/
     	"\0",
     },
     (const char*[]) {
     	"Get Status\0",
-    	"This activity returns device's status.\r\n"
+    	"This activity returns device's status."
 //		"1) No of transmission\r\n"
 //		"2) No of failed transmission\r\n"
 //		"3) No of attachment\r\n"
@@ -53,7 +53,7 @@ const char *const *const PRACT_TEXT[]=
 //		"29) Min ping latency [ms]\r\n"
 //		"30) Max ping latency [ms]\r\n"
 //		"31) Transmission power\r\n"
-//		"32) CE Mode\r\n"
+//		"32) CE Mode\r\n"/*no \r\n at the end please*/
 		"\0",
     },
     (const char*[]) {
