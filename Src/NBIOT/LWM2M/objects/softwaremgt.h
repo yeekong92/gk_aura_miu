@@ -23,7 +23,7 @@ typedef enum
 {
 	PKG_NAME_SwMgtResource= 0,
 	PKG_VERSION_SwMgtResource= 1,
-	FILLER0_SwMgtResource= 2,/*TODO: restructure so that we don't have to have fillers*/
+	PACKAGE_SwMgtResource= 2,/*TODO: restructure so that we don't have to have fillers*/
 	PACKAGE_URI_SwMgtResource= 3,
 	INSTALL_SwMgtResource= 4,
 	FILLER1_SwMgtResource= 5,

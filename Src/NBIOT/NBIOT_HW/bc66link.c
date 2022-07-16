@@ -857,6 +857,7 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			break;
 		case LED_PATTERN_ConfigureState:
 			BC66PHY_TxRxJob("AT+QLEDMODE=1\r\n", 1, rx_OK, 5, 2);/*Configure the Network LED Patterns*/
+			//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,0,”Quectel”\r\n", 1, rx_OK, 5, 2);/*Configure the Network LED Patterns*/
 			sBC66Link.subState= PSM_URC_ConfigureState;
 			break;
 		case PSM_URC_ConfigureState:

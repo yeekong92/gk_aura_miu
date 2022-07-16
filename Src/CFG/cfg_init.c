@@ -355,7 +355,7 @@ Config_t config= {
 		.nbiot.lwm2m.swmgt.resource= {
 				{.attr= {PKG_NAME_SwMgtResource, READ_ResourceOperation, STRING_ResourceType}, .observe= true},
 				{.attr= {PKG_VERSION_SwMgtResource, READ_ResourceOperation, STRING_ResourceType}, .observe= true},
-				{.attr= {FILLER0_SwMgtResource,  READ_ResourceOperation, INTEGER_ResourceType}},
+				{.attr= {PACKAGE_SwMgtResource,  WRITE_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {PACKAGE_URI_SwMgtResource, WRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.swmgt.uri, .valueMaxLen= SWMGT_CFG_URI_MAX_LEN},
 				{.attr= {INSTALL_SwMgtResource, EXECUTE_ResourceOperation, NONE_ResourceType}},
 				{.attr= {FILLER1_SwMgtResource,  READ_ResourceOperation, INTEGER_ResourceType}},
