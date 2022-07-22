@@ -726,11 +726,11 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 	{
 		case END_ProdBreakState:
 		case SET_MIN_FUNCT_ProdBreakState:
-			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 1, 1);
-			sBC66Link.subState= PWR_DOWN_ProdBreakState;
-			break;
+//			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 1, 1);
+//			sBC66Link.subState= PWR_DOWN_ProdBreakState;
+//			break;
 		case PWR_DOWN_ProdBreakState:
-			BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 1);/*force power down*/
+			BC66PHY_TxRxJob("AT+QPOWD=1\r\n", 1, rx_OK, 1, 0);/*force power down*/
 			sBC66Link.subState= PAUSE_1_ProdBreakState;
 			break;
 		case PAUSE_1_ProdBreakState:
