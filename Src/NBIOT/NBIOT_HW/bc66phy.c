@@ -31,6 +31,7 @@ __IO static uint16_t 	ubURCMsgIndex= 0;
 __IO static uint8_t 	ubURCArrayHead= 0;
 __IO static uint8_t 	ubURCArrayTail= 0;
 __IO static bool 		bInhibitDiag= false;
+__IO static bool 		bInhibitErrorReset= false;
 
 static BC66PHY_Job_t eBC66Job = {
 		.status= SUCCESS_Bc66PhyJobstatus,
@@ -495,7 +496,10 @@ bc66phy_job_resend:
 					{
 						/*this could be voltage dip, or transmission during PSM(erroneous).*/
 						_timeoutCount= 0;
-						BC66PHY_Reset();
+						if(false== bInhibitErrorReset)
+						{
+							BC66PHY_Reset();
+						}
 					}
 					eBC66Job.status= RESPONSE_TIMEOUT_Bc66PhyJobstatus;
 					eBC66Job.state= IDLE_Bc66PhyJobState;
@@ -518,6 +522,11 @@ bc66phy_job_resend:
 void BC66PHY_InhibitDiag(void)
 {
 	bInhibitDiag= true;
+}
+
+void BC66PHY_InhibitErrorReset(bool _true)
+{
+	bInhibitErrorReset= _true;
 }
 
 void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry)

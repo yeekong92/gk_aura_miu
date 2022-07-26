@@ -623,6 +623,7 @@ BC66LINK_InitLinkState_t BC66LINK_InitBaudrate(void)
 	{
 		case END_InitLinkState:
 		case CHECK_ECHO_InitLinkState:
+			BC66PHY_InhibitErrorReset(true);/*error reset will interrupt baudrate adjustment*/
 			BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 			sBC66Link.status.bResetExpected= false;
 			BC66PHY_TxRxJob("AT\r\n", 2, rx_EchoOK, 1, 0);
@@ -695,6 +696,7 @@ BC66LINK_InitLinkState_t BC66LINK_InitBaudrate(void)
 			}
 			break;
 		case SET_MCU_BAUD_InitLinkState:
+			BC66PHY_InhibitErrorReset(false);/*re-hibit*/
 			BC66PHY_InitBaudrate(_baudrateToSet);
 			SYS_Delay(300);/*need some delay for baud change i guess*/
 			sBC66Link.subState= DISABLE_ECHO_InitLinkState;
