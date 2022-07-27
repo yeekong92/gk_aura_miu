@@ -113,6 +113,10 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 			break;
 		case PULSER_FAULT_Sensor:
 			_value= (true== config.pulser.tracsens.rteErrorPatternCompensationStarted)? 1: 0;
+			break;
+		case QH_Sensor:
+			_value= ((int16_t)BATTSENSOR_GetRawQH())/ 1.0;/*signed int16*/
+			break;
 		default:
 			break;
 	}

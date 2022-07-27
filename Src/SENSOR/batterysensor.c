@@ -106,11 +106,18 @@ bool BATTSENSOR_IsDataNotReady(void)
 	return ((_value& 0b1)!= 0)? true: false;
 }
 
-uint32_t BATTSENSOR_GetQH(void)
+uint16_t BATTSENSOR_GetRawQH(void)
 {
 	uint16_t _value;
 
 	MAX17260_Register_ReadSingle(QH, &_value);
+
+	return _value;
+}
+
+uint32_t BATTSENSOR_GetQH(void)
+{
+	uint16_t _value= BATTSENSOR_GetRawQH();
 
 	return (0x8000* ulCapacityMultiplier)+ (0xFFFF- _value);
 }

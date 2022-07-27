@@ -46,6 +46,7 @@ typedef enum
 	PIPE_NOFLOW_FLAG_Sensor,
 	PIPE_LEAKAGE_FLAG_Sensor,
 	PULSER_FAULT_Sensor,
+	QH_Sensor,
 	MAX_Sensor,
 }SENSOR_Sensor_t;
 

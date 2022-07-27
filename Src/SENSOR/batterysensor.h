@@ -22,6 +22,7 @@ typedef enum
 bool BATTSENSOR_IsPOR(void);
 void BATTSENSOR_ClearPOR(void);
 bool BATTSENSOR_IsDataNotReady(void);
+uint16_t BATTSENSOR_GetRawQH(void);
 uint32_t BATTSENSOR_GetQH(void);
 uint16_t BATTSENSOR_GetRepCap(void);
 uint16_t BATTSENSOR_GetRepSOC(void);
