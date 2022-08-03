@@ -369,6 +369,7 @@ void BC66LINK_ResetJob(void)
 
 	}
 	BC66LINK_CancelTransaction();
+	BC66LINK_InvokeRecovery();
 	BC66LINK_SaveContext();/*save previous tx/rx time*/
 	sBC66Link.state= INITIAL_Bc66LinkState;
 	BC66PHY_ResetJob();
@@ -389,6 +390,21 @@ void BC66LINK_CancelTransaction(void)
 		eCurrentTrx= &eNoTrx;
 		sBC66Link.state= WAIT_REQUEST_Bc66LinkState;
     }
+}
+
+void BC66LINK_InvokeRecovery(void)
+{
+	if(NULL!= sBC66Link.coapCallback.Recovery)
+	{
+		BC66LINK_Coap_Recovery_t _recovery= {1/*fail state*/};
+		sBC66Link.coapCallback.Recovery((void *) (&_recovery));
+	}
+
+	if(NULL!= sBC66Link.lwm2mCallback.Recovery)
+	{
+		BC66LINK_Lwm2m_Recovery_t _recovery= {1/*fail state*/};
+		sBC66Link.lwm2mCallback.Recovery((void *) (&_recovery));
+	}
 }
 
 void BC66LINK_RequestRFSignalling(bool _enable, uint32_t _channel, uint8_t _dbm)
@@ -555,7 +571,7 @@ void BC66LINK_Task(void)
 				    }
 					break;
 				case REGISTERING_BC66LinkNetwork:/*network searching for network*//*for bc66, when waking up from PSM, cereg will be 2*/
-				case REGISTRATION_UNKWON_BC66LinkNetwork:/*when out of coverage, this will happen*/
+				case REGISTRATION_UNKNWON_BC66LinkNetwork:/*when out of coverage, this will happen*/
 					break;
 				case UNREGISTERED_BC66LinkNetwork:/*when sim card is lifted after connect, this will happen*/
 				case REGISTRATION_DENIED_BC66LinkNetwork:/*not sure what will cause this*/
@@ -1009,7 +1025,7 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 				if((0!= config.nbiot.maximumCSQRetry)/*if 0, we never turn off sara module*/
 					&&(
 							(config.nbiot.maximumCSQRetry< sBC66Link.status.csqAttemptCount)/*we going to stop trying*/
-							||(REGISTRATION_UNKWON_BC66LinkNetwork== sBC66Link.status.cereg.regStatus)/*sara it self has stopped trying (it will auto retry later though)*/
+							||(REGISTRATION_UNKNWON_BC66LinkNetwork== sBC66Link.status.cereg.regStatus)/*sara it self has stopped trying (it will auto retry later though)*/
 						)
 					)
 				{

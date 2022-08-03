@@ -46,7 +46,8 @@ typedef enum
 	PIPE_NOFLOW_FLAG_Sensor,
 	PIPE_LEAKAGE_FLAG_Sensor,
 	PULSER_FAULT_Sensor,
-	QH_Sensor,
+	CELLQH_Sensor,
+	CELLTIMER_Sensor,
 	MAX_Sensor,
 }SENSOR_Sensor_t;
 
@@ -277,6 +278,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint32_t checksum;/*compulsory checksum*/
 	uint8_t  version;
 
+	uint32_t taskInterval_ms;
 	uint32_t enableMask;
 	uint32_t ADCSensorsSamplingInterval_ms;/*miminum time between consecutive adc scanning(to mimimize power consumption) in milisecond*/
 	uint8_t acceleroRWRegisters[23];
@@ -287,6 +289,11 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 		float RSense;/*in ohm*/
 		float designCapacity;/*in Ah*/
 		float lowThreshold;
+
+		uint16_t rtePrevQH;
+		uint32_t rteQHMultiplier;/*for battery sensor QH (coulomb counter)*/
+		float rteMinCurrent;
+		float rteMaxCurrent;
 	}battery;
 
 	FLOWSENSOR_t flow;
@@ -297,7 +304,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 		uint8_t intDisarmedThreshold;/*30 degree*//*clearance from threshold of which 6d interrupt of the axis need to be disabled*/
 	}position;
 
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[112];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }SENSOR_t;
 
 float SENSOR_GetValue(SENSOR_Sensor_t _sensorType);

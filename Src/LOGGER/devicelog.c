@@ -87,9 +87,25 @@ void DEVICELOG_AppWrite_Callback(void)
 	{
 		pRte->logCount+= 1;
 		pRte->periodicLogCount+= 1;
-		//if(1== (pRte->periodicLogCount% 10))
+
+		/*don't want to log this too frequent*/
+		uint32_t _spacer= 1;
+		switch(config.nbiot.gkcoap.logTickType)
 		{
-			DIAG_Code(METER_LOG_MeterLogDCode, pRte->periodicLogCount);/*don't want to log this too frequent*/
+			case 0:
+				_spacer= 600;
+				break;
+			case 1:
+				_spacer= 60;
+				break;
+			case 2:
+				_spacer= 6;
+				break;
+
+		}
+		if(1== (pRte->periodicLogCount% _spacer))
+		{
+			DIAG_Code(METER_LOG_MeterLogDCode, pRte->periodicLogCount);
 		}
 	}
 	else if(TamperLog_TrxType== sTrx.type)

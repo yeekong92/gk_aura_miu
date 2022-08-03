@@ -9,10 +9,75 @@
 #include "batterysensor.h"
 #include "max17260.h"
 
-static void BATTSENSOR_SetCoulombCounter(void);
-static uint32_t ulCapacityMultiplier= 0;
-static float fMinCurrent= 99999;
-static float fMaxCurrent= 0;
+static void BATTSENSOR_DisplayRegisters(void)
+{
+	/*debug*/
+	int16_t _value;
+	uint32_t _totalTime= 0;
+	uint8_t _temp[2];
+	DBG_Print("#stat:snsr>>>>>>>>>>>>>>>>>>>>>>\r\n");
+	MAX17260_Register_ReadSingle(SOFT_WAKEUP, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:SOFT_WAKEUP> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(HIB_CFG, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:HIB_CFG> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(DESIGN_CAP, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:DESIGN_CAP> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(I_CHG_TERM, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:I_CHG_TERM> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(V_EMPTY, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:V_EMPTY> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(LEARN_CFG, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:LEARN_CFG> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(FILTER_CFG, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:FILTER_CFG> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(C_OFF, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:C_OFF> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(C_GAIN, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:C_GAIN> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(FULL_CAP, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:FULL_CAP> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(R_CELL, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:R_CELL> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(TIMER, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:TIMER> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	_totalTime= 0xFFFF& _value;
+	MAX17260_Register_ReadSingle(TIMER_H, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:TIMER_H> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	_totalTime|= _value<< 16;
+	MAX17260_Register_ReadSingle(CONFIG, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:CONFIG> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(CONFIG2, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:CONFIG2> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(MODEL_CFG, (uint16_t*)&_value);
+	_temp[0]= _value>> 8, _temp[1]= _value;
+	DBG_Print("#stat:snsr:MODEL_CFG> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	DBG_Print("#stat:snsr: -- \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+	MAX17260_Register_ReadSingle(QH, (uint16_t*)&_value);
+	DBG_Print("#stat:snsr:QH> %d \r\n", _value);
+	MAX17260_Register_ReadSingle(QH, (uint16_t*)&_value);
+	float _totalTime_f= ((float)_totalTime/ 1.0f)* 0.1758f;
+	DBG_Print("#stat:snsr:Total time> %f seconds.\r\n", _totalTime_f );
+	DBG_Print("#stat:snsr:Total time> %f minutes.\r\n", _totalTime_f/ 60);
+	DBG_Print("#stat:snsr:Total time> %f hours.\r\n", _totalTime_f/ 3600);
+	DBG_Print("#stat:snsr:Total time> %f days.\r\n", _totalTime_f/ (3600* 24));
+	DBG_Print("#stat:snsr:Total time> %f months.\r\n", _totalTime_f/ (30* 3600* 24));
+	DBG_Print("#stat:snsr>>>>>>>>>>>>>>>>>>>>>>\r\n");
+}
 
 static void BATTSENSOR_SetCoulombCounter(void)
 {
@@ -49,14 +114,28 @@ static void BATTSENSOR_SetCoulombCounter(void)
 
 static void BATTSENSOR_LWInit(void)
 {
-	uint16_t _HibCFG;
+	int16_t _value;
 
-	MAX17260_Register_ReadSingle(HIB_CFG, &_HibCFG);
+	MAX17260_Register_WriteSingle(0x60, 0x0F);
+	MAX17260_Register_WriteSingle(0xBB, 0x01);
+
+	HAL_Delay(500);
 
 	/*exit hibernate mode sequence*/
 	MAX17260_Register_WriteSingle(SOFT_WAKEUP, 0x90);
 	MAX17260_Register_WriteSingle(HIB_CFG, 0x00);
 	MAX17260_Register_WriteSingle(SOFT_WAKEUP, 0x00);
+	MAX17260_Register_WriteSingle(DESIGN_CAP, 0x7FF8);
+	MAX17260_Register_WriteSingle(I_CHG_TERM, 0x0000);
+	MAX17260_Register_WriteSingle(V_EMPTY, 0x9661);
+	MAX17260_Register_WriteSingle(AT_Q_RESIDUAL, 0x8000);
+	do{
+		MAX17260_Register_ReadSingle(AT_Q_RESIDUAL, &_value);
+	}while(0x00!= _value);
+	MAX17260_Register_WriteSingle(HIB_CFG, 0x870C);
+	MAX17260_Register_ReadSingle(STATUS, &_value);
+	MAX17260_Register_WriteSingle(STATUS, 0x8080);
+
 
 	MAX17260_Register_WriteSingle(DESIGN_CAP, 0x7FF8);
 	MAX17260_Register_WriteSingle(I_CHG_TERM, 0x1900);
@@ -65,7 +144,6 @@ static void BATTSENSOR_LWInit(void)
 	MAX17260_Register_WriteSingle(FILTER_CFG, 0xCEA4);
 	MAX17260_Register_WriteSingle(C_OFF, 0xFFFF);
 	MAX17260_Register_WriteSingle(C_GAIN, 0x0400);
-	MAX17260_Register_WriteSingle(FULL_CAP, 0x9474);
 	MAX17260_Register_WriteSingle(R_CELL, 0x0290);
 	MAX17260_Register_WriteSingle(TIMER, 0x0000);
 	MAX17260_Register_WriteSingle(TIMER_H, 0x0000);
@@ -73,11 +151,65 @@ static void BATTSENSOR_LWInit(void)
 	MAX17260_Register_WriteSingle(CONFIG2, 0x0658);
 	MAX17260_Register_WriteSingle(MODEL_CFG, 0x8000);
 	MAX17260_Register_WriteSingle(HIB_CFG, 0x8F0C);
+
+
+//	/*debug*/
+//	uint8_t _temp[2];
+//	MAX17260_Register_WriteSingle(I_CHG_TERM, 0);
+//	MAX17260_Register_WriteSingle(FULL_SOC_THR, 0x5000);
+//	MAX17260_Register_WriteSingle(FULL_CAP_REP, 0x9474);
+//	MAX17260_Register_ReadSingle(FULL_CAP_REP, (uint16_t*)&_value);
+//
+//	MAX17260_Register_WriteSingle(FULL_CAP_NOM, 0x9474);
+//	MAX17260_Register_ReadSingle(FULL_CAP_NOM, (uint16_t*)&_value);
+//
+//	MAX17260_Register_WriteSingle(FULL_CAP, 0x9474);
+//	MAX17260_Register_ReadSingle(FULL_CAP, (uint16_t*)&_value);
+//
+//	_temp[0]= _value>> 8, _temp[1]= _value;
+//	DBG_Print("#stat:snsr:FULL_CAP> 0x%s \r\n", UTILI_BytesToHexString(&_temp, 2, NULL));
+//
+//	MAX17260_Register_WriteSingle(DESIGN_CAP, BATTSENSOR_QH_OVERFLOW_VALUE- 1);
+//	MAX17260_Register_WriteSingle(I_CHG_TERM, 0x1900);
+//	MAX17260_Register_WriteSingle(V_EMPTY, 0x783F);
+//	MAX17260_Register_WriteSingle(LEARN_CFG, 0x44F6);
+//	MAX17260_Register_WriteSingle(FILTER_CFG, 0xCEA4);
+//	MAX17260_Register_WriteSingle(C_OFF, 0xFFFF);
+//	MAX17260_Register_WriteSingle(C_GAIN, 0x0400);
+//	MAX17260_Register_WriteSingle(FULL_CAP, 0x9474);
+//	MAX17260_Register_WriteSingle(R_CELL, 0x0290);
+//	MAX17260_Register_WriteSingle(TIMER, 0x0000);
+//	MAX17260_Register_WriteSingle(TIMER_H, 0x0000);
+//	MAX17260_Register_WriteSingle(CONFIG, 0x2210);
+//	MAX17260_Register_WriteSingle(CONFIG2, 0x0658);
+//	MAX17260_Register_WriteSingle(MODEL_CFG, 0x8000);
+//	MAX17260_Register_WriteSingle(HIB_CFG, 0x8F0C);
+//
+//	/*reset*/
+//	MAX17260_Register_WriteSingle(0x60, 0x0F);
+//	MAX17260_Register_WriteSingle(0xBB, 0x01);
+//
+//	HAL_Delay(500);
+//
+//	MAX17260_Register_WriteSingle(0x60, 0x90);
+//	MAX17260_Register_WriteSingle(0xBA, 0x00);
+//	MAX17260_Register_WriteSingle(0x60, 0x00);
+//	MAX17260_Register_WriteSingle(0x18, 0x7FF8);
+//	MAX17260_Register_WriteSingle(0x1E, 0x00);
+//	MAX17260_Register_WriteSingle(0x3A, 0x9661);
+//	MAX17260_Register_WriteSingle(0xDB, 0x8000);
+//	do{
+//		MAX17260_Register_ReadSingle(0xDB, &_value);
+//	}while(0x00!= _value);
+//	MAX17260_Register_WriteSingle(0xBA, 0x870C);
+//	MAX17260_Register_ReadSingle(0x00, &_value);
+//	MAX17260_Register_WriteSingle(0x00, 0x8080);
 }
 
-void BATTSENSOR_OverflowCallback(void)
+void BATTSENSOR_QHOverflowCallback(void)
 {
-	ulCapacityMultiplier++;
+	config.sensors.battery.rteQHMultiplier++;
+	DBG_Print("#stat:snsr:rteQHMultiplier> %u.\r\n", config.sensors.battery.rteQHMultiplier);
 }
 
 bool BATTSENSOR_IsPOR(void)
@@ -106,20 +238,26 @@ bool BATTSENSOR_IsDataNotReady(void)
 	return ((_value& 0b1)!= 0)? true: false;
 }
 
-uint16_t BATTSENSOR_GetRawQH(void)
+uint16_t BATTSENSOR_GetQH(void)
 {
 	uint16_t _value;
 
 	MAX17260_Register_ReadSingle(QH, &_value);
 
+	if(config.sensors.battery.rtePrevQH< _value)
+	{
+		BATTSENSOR_QHOverflowCallback(); /*manually detecting overflow*/
+	}
+	config.sensors.battery.rtePrevQH= _value;
+
 	return _value;
 }
 
-uint32_t BATTSENSOR_GetQH(void)
+uint32_t BATTSENSOR_GetTotalQH(void)
 {
-	uint16_t _value= BATTSENSOR_GetRawQH();
+	uint16_t _value= BATTSENSOR_GetQH();
 
-	return (0x8000* ulCapacityMultiplier)+ (0xFFFF- _value);
+	return (0x10000* config.sensors.battery.rteQHMultiplier)+ (0x10000- _value);
 }
 
 uint16_t BATTSENSOR_GetRepCap(void)
@@ -182,13 +320,13 @@ float BATTSENSOR_GetAvgCurrent(void)
 
 	if(0< _current)
 	{
-		if(fMinCurrent> _current)
+		if(config.sensors.battery.rteMinCurrent> _current)
 		{
-			fMinCurrent= _current;
+			config.sensors.battery.rteMinCurrent= _current;
 		}
-		else if(fMaxCurrent< _current)
+		else if(config.sensors.battery.rteMaxCurrent< _current)
 		{
-			fMaxCurrent= _current;
+			config.sensors.battery.rteMaxCurrent= _current;
 		}
 	}
 
@@ -197,17 +335,17 @@ float BATTSENSOR_GetAvgCurrent(void)
 
 float BATTSENSOR_GetMinCurrent(void)
 {
-	return fMinCurrent;
+	return config.sensors.battery.rteMinCurrent;
 }
 
 float BATTSENSOR_GetMaxCurrent(void)
 {
-	return fMaxCurrent;
+	return config.sensors.battery.rteMaxCurrent;
 }
 
 float BATTSENSOR_GetCurrentUsed(void)
 {
-	float _counter= BATTSENSOR_GetQH()/ 1.0;
+	float _counter= BATTSENSOR_GetTotalQH()/ 1.0;
 	float _oneUnit= (0.000005/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
 
 	return (_counter* _oneUnit);
@@ -215,14 +353,12 @@ float BATTSENSOR_GetCurrentUsed(void)
 
 float BATTSENSOR_GetCapacity(void)
 {
-	float _counter= BATTSENSOR_GetQH()/ 1.0;
-	float _oneUnit= (0.000005/ BATTSENSOR_CFG_RSENSE_VALUE);/*5uV / RSense*/
-
 	return (BATTSENSOR_CFG_DESIGN_CAPACITY- BATTSENSOR_GetCurrentUsed());
 }
 
 float BATTSENSOR_GetCapacityPercentage(void)
 {
+	BATTSENSOR_DisplayRegisters();/*for debug only*/
 	return ((BATTSENSOR_GetCapacity()/ BATTSENSOR_CFG_DESIGN_CAPACITY)* 100);
 }
 
@@ -246,6 +382,19 @@ float BATTSENSOR_GetAvgTemperature(void)
 	return (_value* _oneUnit);
 }
 
+float BATTSENSOR_GetTimer(void)
+{
+	uint16_t _value;
+	uint32_t _totalTime= 0;
+
+	MAX17260_Register_ReadSingle(TIMER, &_value);
+	_totalTime= 0xFFFF& _value;
+
+	MAX17260_Register_ReadSingle(TIMER_H, &_value);
+	_totalTime|= _value<< 16;
+
+	return (_totalTime/ 1.0f)* 0.1758f;
+}
 
 void BATTSENSOR_Hibernate(bool _enable, BATTSENSOR_BattSensorGain_t _gain)
 {

@@ -114,8 +114,12 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case PULSER_FAULT_Sensor:
 			_value= (true== config.pulser.tracsens.rteErrorPatternCompensationStarted)? 1: 0;
 			break;
-		case QH_Sensor:
-			_value= ((int16_t)BATTSENSOR_GetRawQH())/ 1.0;/*signed int16*/
+		case CELLQH_Sensor:
+			_value= BATTSENSOR_GetTotalQH()/ 1.0;
+			//_value= ((int16_t)BATTSENSOR_GetRawQH())/ 1.0;/*signed int16*/
+			break;
+		case CELLTIMER_Sensor:
+			_value= BATTSENSOR_GetTimer();
 			break;
 		default:
 			break;
@@ -354,8 +358,10 @@ void SENSOR_Task(void)
 	BATTSENSOR_Task();
 	FLOWSENSOR_Task();
 
-//	if(true== SYS_IsAwake(SENSOR_TaskId))
-//	{
+	if(true== SYS_IsAwake(SENSOR_TaskId))
+	{
+		__IO float _qh= SENSOR_GetValue(CELLQH_Sensor);/*QH need to be called periodically because we have to manually detect register overflow*/
+
 //		uint16_t _x, _y, _z;
 //		POSSENSOR_XYZ_Get(&_x, &_y, &_z);
 //		DBG_Print("\r\n------------------------------------\r\n");
@@ -367,8 +373,8 @@ void SENSOR_Task(void)
 //		DBG_Print("-------------- IntTemp: %d C.\r\n", (int32_t)INTSENSOR_Temperature_Get());
 //		DBG_Print("-------------- X: %u , Y: %u , Z: %u .\r\n", _x, _y, _z);
 //		DBG_Print("------------------------------------\r\n");
-//		SYS_Sleep(SENSOR_TaskId, 20000);
-//	}
+		SYS_Sleep(SENSOR_TaskId, pConfig->taskInterval_ms);
+	}
 }
 
 uint8_t SENSOR_TaskState(void)

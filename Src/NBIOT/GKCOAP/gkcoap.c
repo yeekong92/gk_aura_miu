@@ -95,6 +95,18 @@ void GKCOAP_Recovery(void *_param)
 		{
 			pConfig->rte.responseStatus= 1;/*failed*/
 		}
+
+		if(true== eBc66Trx.transactionInQueue)
+		{
+			eBc66Trx.transactionInQueue= false;
+		}
+
+		if(true== eBc66Trx.transactionInProgress)
+		{
+			eBc66Trx.transactionInProgress= false;
+		}
+
+
 	}
 }
 

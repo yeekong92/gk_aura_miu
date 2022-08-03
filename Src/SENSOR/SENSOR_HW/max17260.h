@@ -93,6 +93,7 @@ typedef enum {
         TIMER_H,
         R_SENSE_USER_MEM3 = 0xD0,
         SC_OCV_LIM,
+        V_GAIN,
         SOC_HOLD,
         MAX_PEAK_POWER,
         SUS_PEAK_POWER,

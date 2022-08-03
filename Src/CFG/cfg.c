@@ -73,13 +73,6 @@ static uint16_t CFG_GetConfigVersion(uint32_t _eepromAddress)
 	return _configVersion;
 }
 
-static bool CFG_GetUseDefaultConfigFlag(uint32_t _eepromAddress)
-{
-	uint8_t _flag= *((__IO uint8_t*)(_eepromAddress+ 6));/*2 bytes len, 7th bytes from top*/
-
-	return (_flag== 0)? false: true;
-}
-
 ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
 {
 	if(true== FAILSAFE_CFG_IsCorrupted())
@@ -318,15 +311,20 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 {
 	uint8_t _status= SUCCESS;
 	uint32_t _address= CFG_PARTITION_CONFIG_ADDR;
-	uint16_t _configVersion= config.flash.configVersion;
+	Flash_t _flash;
 	bool _useDefaultConfig= (0b1== (LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)& 0b1))? true: false;;
+
+	if(SUCCESS!= CFG_ReadSingleStruct((uint8_t *)&(_flash), sizeof(Flash_t), CFG_PARTITION_CONFIG_ADDR))
+	{
+		_flash.configVersion= 0;
+	}
 
 	if(true== _useDefaultConfig)
 	{
 		uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)& (~0b1);
 		LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags);
 	}
-	else if(_configVersion< CFG_MIN_CONFIG_VERSION)
+	else if(_flash.configVersion< CFG_MIN_CONFIG_VERSION)
 	{
 		/*limit of supported config backward*/	}
 	else
@@ -334,9 +332,9 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 		CFG_ReadStruct(_cfg, _address);
 	}
 
-	if(CFG_CONFIG_VERSION!= _configVersion)
+	if(CFG_CONFIG_VERSION!= _flash.configVersion)
 	{
-		switch(_configVersion)
+		switch(_flash.configVersion)
 		{
 			case 0x0015:
 				{
