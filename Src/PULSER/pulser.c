@@ -123,8 +123,13 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 
 		case SET_PARAMS_PulserTLVTag:
 			{
+				PULSER_Mode_t _prevMode= pConfig->mode;
 				pConfig->mode= (PULSER_Mode_t)_tlv->v[0];
 				memcpy((uint8_t *)&(pConfig->weight_liter), &( _tlv->v[1]), 4);
+				if(_prevMode!= pConfig->mode)
+				{
+					PULSER_Init(&(config.pulser));
+				}
 			}
 			break;
 
@@ -269,11 +274,16 @@ void PULSER_Init(PULSER_t *_config)
 
 	switch(pConfig->mode)
 	{
-		case REED_SW_Mode:
-			break;
+		case TRACSENS_Mode:
+		case TRACSENSi_Mode:
+			PULSER_GetValue= TRACSENS_GetValue;
+			PULSER_SetValue= TRACSENS_SetValue;
+			PULSER_GetDirection= TRACSENS_GetDirection;
+			//PULSER_DoTask= ;
+			//PULSER_GetTaskState= ;
 
-		case ELSTER_PR6_Mode:
-		case ELSTER_PR7_Mode:
+			TRACSENS_Init(&(pConfig->tracsens));
+			TRACSENS_StartCounting();
 			break;
 
 		case LCSENS_Mode:
@@ -287,20 +297,13 @@ void PULSER_Init(PULSER_t *_config)
 //			LCSENS_StartCounting();
 			break;
 
-		case TRACSENSw_Mode/*TRACSENSw and TRACSENS are exactly the same*/:
-		case TRACSENS_Mode:
-		case TRACSENSi_Mode:
-			PULSER_GetValue= TRACSENS_GetValue;
-			PULSER_SetValue= TRACSENS_SetValue;
-			PULSER_GetDirection= TRACSENS_GetDirection;
-			//PULSER_DoTask= ;
-			//PULSER_GetTaskState= ;
+		case ELSTER_Mode:
+			PULSER_GetValue= ELSTER_GetValue;
+			PULSER_SetValue= ELSTER_SetValue;
+			PULSER_GetDirection= ELSTER_GetDirection;
 
-			TRACSENS_Init(&(pConfig->tracsens));
-			TRACSENS_StartCounting();
-			break;
-
-		case MAGSENSE1_Mode:
+			ELSTER_Init(&(pConfig->elster));
+			ELSTER_StartCounting();
 			break;
 
 		default:

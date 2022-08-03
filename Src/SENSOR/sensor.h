@@ -287,7 +287,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	struct
 	{
 		float RSense;/*in ohm*/
-		float designCapacity;/*in Ah*/
+		float designCapacity_Ah;/*in Ah*/
 		float lowThreshold;
 
 		uint16_t rtePrevQH;

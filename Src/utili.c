@@ -241,33 +241,6 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_t _transmissionType, float _literPe
 
 	switch(_pulseCounterMode)
 	{
-		case REED_SW_Mode:
-			if(0.5== _literPerPulse)
-			{
-				_meterModelIndex= 0x00;
-			}
-			else if(5== _literPerPulse)
-			{
-				_meterModelIndex= 0x01;
-			}
-			break;
-		case ELSTER_PR6_Mode:
-			if(1== _literPerPulse)
-			{
-				_meterModelIndex= 0x05;
-			}
-			else if(10== _literPerPulse)
-			{
-				_meterModelIndex= 0x06;
-			}
-			break;
-		case LCSENS_Mode:
-			if(1== _literPerPulse)
-			{
-				_meterModelIndex= 0x07;
-			}
-			break;
-		case TRACSENSw_Mode:
 		case TRACSENS_Mode:
 		case TRACSENSi_Mode:
 			if(0.25== _literPerPulse)
@@ -279,12 +252,20 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_t _transmissionType, float _literPe
 				_meterModelIndex= 0x03;
 			}
 			break;
-		case MAGSENSE1_Mode:
-			break;
-		case ELSTER_PR7_Mode:
-			if(100== _literPerPulse)
+		case LCSENS_Mode:
+			if(1== _literPerPulse)
 			{
-				_meterModelIndex= 0x04;
+				_meterModelIndex= 0x07;
+			}
+			break;
+		case ELSTER_Mode:
+			if(1== _literPerPulse)
+			{
+				_meterModelIndex= 0x05;
+			}
+			else if(10== _literPerPulse)
+			{
+				_meterModelIndex= 0x06;
 			}
 			break;
 		default:

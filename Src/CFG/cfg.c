@@ -324,9 +324,9 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 		uint32_t _operationalFlags= LL_RTC_BAK_GetRegister(RTC, OPERATIONAL_FLAGS_BKPReg)& (~0b1);
 		LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags);
 	}
-	else if(_flash.configVersion< CFG_MIN_CONFIG_VERSION)
+	else if((_flash.configVersion< CFG_MIN_CONFIG_VERSION)|| (_flash.configVersion> CFG_CONFIG_VERSION))
 	{
-		/*limit of supported config backward*/	}
+		/*limit of supported config backward/forward*/	}
 	else
 	{
 		CFG_ReadStruct(_cfg, _address);

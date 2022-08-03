@@ -97,6 +97,8 @@ Config_t config= {
 
 		.pulser.mode= TRACSENS_Mode,
 		.pulser.weight_liter= 0.25,
+		.pulser.rtePrevValue_liter= 0,
+		.pulser.rtePrevValue2_liter= 0,
 		.pulser.tracsens.enableErrorPatternCheck= true,
 		.pulser.tracsens.useCompensatedValue= false,
 		.pulser.tracsens.errorPatternConfirmationCount= 36,//6,
@@ -117,6 +119,8 @@ Config_t config= {
 		.pulser.lcsens.bwdTransitionCnt= 0,
 		.pulser.lcsens.fwdRevolutionCnt= 0,
 		.pulser.lcsens.bwdRevolutionCnt= 0,
+		.pulser.elster.rteOffsetValue= 0,
+		.pulser.elster.rteLastSavedValue= 0,
 
 		.log.device.contextSaved= false,
 		.log.device.logConfigured= false,
@@ -142,7 +146,7 @@ Config_t config= {
 		.sensors.ADCSensorsSamplingInterval_ms= HOUR_TO_MILISECONDS(1),
 		.sensors.temperatureOffset= 0,
 		.sensors.battery.RSense= 0.1,/*in ohm*/
-		.sensors.battery.designCapacity= 19.0,/*in Ah*/
+		.sensors.battery.designCapacity_Ah= 14.0,/*Total 19.0. 3% discharge yearly. 12.0(15yrs) 14.0(10yrs)in Ah*/
 		.sensors.battery.lowThreshold= 3.0,
 		.sensors.battery.rtePrevQH= 0xFFFF,/*QH is counting down*/
 		.sensors.battery.rteQHMultiplier= 0,

@@ -9,21 +9,21 @@
 #define PULSECNTR_PULSECNTR_H_
 
 #include "main.h"
-#include "lcsens.h"
 #include "tracsens.h"
+#include "lcsens.h"
+#include "elster.h"
 
 #define PULSER_CFG_VERSION 0x01
 
 typedef enum
 {
-  REED_SW_Mode= 0,
-  TRACSENSw_Mode= 1, /*TRACSENSw(wmbus) and TRACSENS are exactly the same. WMBUS API given to SMK doesn't have value more than 2, thus we use back value 1*/
-  LCSENS_Mode= 2,
+  RESERVE0_Mode= 0,
+  RESERVE1_Mode= 1,
+  RESERVE2_Mode= 2,
   TRACSENS_Mode= 3,
-  MAGSENSE1_Mode= 4,
-  ELSTER_PR6_Mode= 5,
-  ELSTER_PR7_Mode= 6,
-  TRACSENSi_Mode= 7,/*TRACSENS but inverted*/
+  TRACSENSi_Mode= 4,/*TRACSENS but inverted*/
+  LCSENS_Mode= 5,
+  ELSTER_Mode= 6,
   PULSECNTR_UNSUPPORTED_Mode,
 } PULSER_Mode_t;
 
@@ -62,13 +62,13 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 
 	PULSER_Mode_t mode;
 	float weight_liter;
-	union
-	{
-		TRACSENS_t tracsens;
-		LCSENS_t lcsens;
-	};
 	float rtePrevValue_liter;/*used as var to calculate hourly consumptions by lwm2m task*/
 	float rtePrevValue2_liter;/*used as var to calculate monthly consumptions by lwm2m task*/
+
+	TRACSENS_t tracsens;
+	LCSENS_t lcsens;
+	ELSTER_t elster;
+
 	uint8_t reserve[120];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }PULSER_t;
 

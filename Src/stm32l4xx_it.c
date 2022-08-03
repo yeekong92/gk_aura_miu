@@ -455,6 +455,7 @@ void EXTI3_IRQHandler(void)/*This function handles external lines 3 interrupt re
 }
 
 __IO extern ITStatus DIGISENSOR_TamperIn_Interrupt;
+void ELSTER_CH1DPinCallback(void);
 void EXTI9_5_IRQHandler(void)/*This function handles external lines 5 to 9 interrupt request.*/
 {
 	if(LL_EXTI_IsActiveFlag_0_31(TAMPER_IN_EXTI_Line)!= RESET)
@@ -462,6 +463,13 @@ void EXTI9_5_IRQHandler(void)/*This function handles external lines 5 to 9 inter
 		LL_EXTI_ClearFlag_0_31(TAMPER_IN_EXTI_Line);
 		DIGISENSOR_TamperIn_Interrupt= SET;
 		SYS_Wakeup();
+	}
+
+	if(LL_EXTI_IsActiveFlag_0_31(LPTIM1_IN2_EXTI_Line)!= RESET)
+	{
+		LL_EXTI_ClearFlag_0_31(LPTIM1_IN2_EXTI_Line);
+		ELSTER_CH1DPinCallback();
+		SYS_Wakeup();/*no need to run Elster task up but we just wake up for precaution*/
 	}
 }
 

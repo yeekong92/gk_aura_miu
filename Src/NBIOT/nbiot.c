@@ -252,19 +252,28 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				switch(_tlv->v[0])
 				{
 					case 0:
-						pConfig->lwm2m.enabled= _tlv->v[_index++];
-						pConfig->lwm2m.enableBootstrap= _tlv->v[_index++];
-						_index+= UTILI_Array_CopyString(pConfig->lwm2m.serverIP, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->lwm2m.serverPort), _tlv->v+ _index);
-						_index+= UTILI_Array_CopyString(pConfig->lwm2m.endpointName, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.lifetime_s), _tlv->v+ _index);
-						pConfig->lwm2m.securityMode= _tlv->v[_index++];
-						_index+= UTILI_Array_CopyString(pConfig->lwm2m.pskId, _tlv->v+ _index);
-						_index+= UTILI_Array_CopyString(pConfig->lwm2m.psk, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.registerBackoff_s), _tlv->v+ _index);
-						pConfig->lwm2m.notifyACK= _tlv->v[_index++];
-						pConfig->lwm2m.notifyRAI= _tlv->v[_index++];
-						pConfig->lwm2m.reregisterAfterPSM= _tlv->v[_index++];
+						{
+							bool _prevEnabled= pConfig->gkcoap.enabled;
+
+							pConfig->lwm2m.enabled= _tlv->v[_index++];
+							pConfig->lwm2m.enableBootstrap= _tlv->v[_index++];
+							_index+= UTILI_Array_CopyString(pConfig->lwm2m.serverIP, _tlv->v+ _index);
+							_index+= UTILI_Array_Copy16_Ptr(&(pConfig->lwm2m.serverPort), _tlv->v+ _index);
+							_index+= UTILI_Array_CopyString(pConfig->lwm2m.endpointName, _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.lifetime_s), _tlv->v+ _index);
+							pConfig->lwm2m.securityMode= _tlv->v[_index++];
+							_index+= UTILI_Array_CopyString(pConfig->lwm2m.pskId, _tlv->v+ _index);
+							_index+= UTILI_Array_CopyString(pConfig->lwm2m.psk, _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.registerBackoff_s), _tlv->v+ _index);
+							pConfig->lwm2m.notifyACK= _tlv->v[_index++];
+							pConfig->lwm2m.notifyRAI= _tlv->v[_index++];
+							pConfig->lwm2m.reregisterAfterPSM= _tlv->v[_index++];
+
+							if(_prevEnabled!= pConfig->gkcoap.enabled)
+							{
+								LWM2M_Init(&(config.nbiot.lwm2m));
+							}
+						}
 						break;
 					case 1:
 						_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
@@ -377,24 +386,32 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 				switch(_tlv->v[0])
 				{
 					case 0:
-						pConfig->gkcoap.enabled= _tlv->v[_index++];
-						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.localPort), _tlv->v+ _index);
-						_index+= UTILI_Array_CopyString(pConfig->gkcoap.serverIP, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.serverPort), _tlv->v+ _index);
-						_index+= UTILI_Array_CopyString(pConfig->gkcoap.serverURI, _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.retryBackoffMin_s), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.retryBackoffMax_s), _tlv->v+ _index);
-						pConfig->gkcoap.retryMax= _tlv->v[_index++];
-						pConfig->gkcoap.packetType= _tlv->v[_index++];
-						pConfig->gkcoap.logTickType= _tlv->v[_index++];
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.logTickSize), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.logTickStartMask), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy64_Ptr(&(pConfig->gkcoap.reportStartMask), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.reportInterval_s), _tlv->v+ _index);
-						pConfig->gkcoap.reportTriggerType= _tlv->v[_index++];
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.reportTriggerLogCount), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteStartTime), _tlv->v+ _index);
-						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteNextTime), _tlv->v+ _index);
+						{
+							bool _prevEnabled= pConfig->gkcoap.enabled;
+							pConfig->gkcoap.enabled= _tlv->v[_index++];
+							_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.localPort), _tlv->v+ _index);
+							_index+= UTILI_Array_CopyString(pConfig->gkcoap.serverIP, _tlv->v+ _index);
+							_index+= UTILI_Array_Copy16_Ptr(&(pConfig->gkcoap.serverPort), _tlv->v+ _index);
+							_index+= UTILI_Array_CopyString(pConfig->gkcoap.serverURI, _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.retryBackoffMin_s), _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.retryBackoffMax_s), _tlv->v+ _index);
+							pConfig->gkcoap.retryMax= _tlv->v[_index++];
+							pConfig->gkcoap.packetType= _tlv->v[_index++];
+							pConfig->gkcoap.logTickType= _tlv->v[_index++];
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.logTickSize), _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.logTickStartMask), _tlv->v+ _index);
+							_index+= UTILI_Array_Copy64_Ptr(&(pConfig->gkcoap.reportStartMask), _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.reportInterval_s), _tlv->v+ _index);
+							pConfig->gkcoap.reportTriggerType= _tlv->v[_index++];
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.reportTriggerLogCount), _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteStartTime), _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteNextTime), _tlv->v+ _index);
+
+							if(_prevEnabled!= pConfig->gkcoap.enabled)
+							{
+								GKCOAP_Init(&(config.nbiot.gkcoap));
+							}
+						}
 						break;
 					case 1:
 						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->gkcoap.rteStartTime), _tlv->v+ _index);

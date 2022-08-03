@@ -10,7 +10,7 @@
 
 #include "main.h"
 
-#define BATTSENSOR_CFG_DESIGN_CAPACITY 	(config.sensors.battery.designCapacity)//19.0/*19AH*/
+#define BATTSENSOR_CFG_DESIGN_CAPACITY 	(config.sensors.battery.designCapacity_Ah)//19.0/*19AH*/
 #define BATTSENSOR_CFG_RSENSE_VALUE 	(config.sensors.battery.RSense)//0.1/*0.1Ohm*/
 
 typedef enum
