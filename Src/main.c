@@ -76,7 +76,7 @@ int main(void)
 	NBIOT_Init(&(config.nbiot));
 	//SLS32AIA_Init();/*not populated*/
 
-	//CFG_Store(&config);
+	CFG_Store(&config);
 
 	while( 3)
 	{
