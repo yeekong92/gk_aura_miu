@@ -330,43 +330,37 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	else
 	{
 		CFG_ReadStruct(_cfg, _address);
-	}
 
-	if(CFG_CONFIG_VERSION!= _flash.configVersion)
-	{
-		switch(_flash.configVersion)
+		if(CFG_CONFIG_VERSION!= _flash.configVersion)
 		{
-			case 0x0015:
-				{
-					_cfg->pulser.rtePrevValue_liter= 0;
-					_cfg->pulser.rtePrevValue2_liter= 0;
-				}
+			switch(_flash.configVersion)
+			{
+					/*to add more:
+				case 0xXXXX://previous config
+					{
+						//initialize newly added variable
+					}
+					*/
 
-				/*to add more:
-			case 0xXXXX://previous config
-				{
-					//initialize newly added variable
-				}
-				*/
+					/*
+					For backward compatibility make sure to adjust the reserve array to match the following size:
+					Flash_t: Checksum OK(48 bytes).
+					System_t: Checksum OK(1296 bytes).
+					FAILSAFE_t: Checksum OK(384 bytes).
+					DIAG_t: Checksum OK(176 bytes).
+					PULSER_t: Checksum OK(400 bytes).
+					LOG_t: Checksum OK(176 bytes).
+					SENSOR_t: Checksum OK(296 bytes).
+					ALARM_t: Checksum OK(624 bytes).
+					NBIOT_t: Checksum OK(4672 bytes).
+					Used: 8072 out of 12288 bytes. Remaining: 4216 bytes.
+					*/
+				break;/*break only on last case.*/
 
-				/*
-				For backward compatibility make sure to adjust the reserve array to match the following size:
-				Flash_t: Checksum OK(48 bytes).
-				System_t: Checksum OK(1296 bytes).
-				FAILSAFE_t: Checksum OK(384 bytes).
-				DIAG_t: Checksum OK(176 bytes).
-				PULSER_t: Checksum OK(400 bytes).
-				LOG_t: Checksum OK(176 bytes).
-				SENSOR_t: Checksum OK(296 bytes).
-				ALARM_t: Checksum OK(624 bytes).
-				NBIOT_t: Checksum OK(4672 bytes).
-				Used: 8072 out of 12288 bytes. Remaining: 4216 bytes.
-				*/
-			break;/*break only on last case.*/
-
-			default:
-				_status= ERROR;
-				break;
+				default:
+					_status= ERROR;
+					break;
+			}
 		}
 	}
 

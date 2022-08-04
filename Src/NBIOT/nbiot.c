@@ -271,7 +271,8 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 
 							if(_prevEnabled!= pConfig->gkcoap.enabled)
 							{
-								LWM2M_Init(&(config.nbiot.lwm2m));
+								//LWM2M_Init(&(config.nbiot.lwm2m));/*not sure consequence of this*/
+								SYS_Request(SOFT_REBOOT_SysRequest);
 							}
 						}
 						break;
@@ -409,7 +410,8 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 
 							if(_prevEnabled!= pConfig->gkcoap.enabled)
 							{
-								GKCOAP_Init(&(config.nbiot.gkcoap));
+								//GKCOAP_Init(&(config.nbiot.gkcoap));/*not sure consequence of this*/
+								SYS_Request(SOFT_REBOOT_SysRequest);
 							}
 						}
 						break;

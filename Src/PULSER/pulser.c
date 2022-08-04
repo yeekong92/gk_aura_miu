@@ -128,7 +128,8 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 				memcpy((uint8_t *)&(pConfig->weight_liter), &( _tlv->v[1]), 4);
 				if(_prevMode!= pConfig->mode)
 				{
-					PULSER_Init(&(config.pulser));
+					//PULSER_Init(&(config.pulser));/*not sure consequence of this*/
+					SYS_Request(SOFT_REBOOT_SysRequest);
 				}
 			}
 			break;

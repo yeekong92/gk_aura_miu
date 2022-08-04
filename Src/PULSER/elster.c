@@ -34,11 +34,12 @@ void ELSTER_Init(ELSTER_t *_config)
 
 	LL_GPIO_SetPinPull(LPTIM1_IN2_GPIO_Port, LPTIM1_IN2_Pin, LL_GPIO_PULL_NO);
 	LL_GPIO_SetPinMode(LPTIM1_IN2_GPIO_Port, LPTIM1_IN2_Pin, LL_GPIO_MODE_INPUT);
+	//LL_GPIO_SetPinSpeed(LPTIM1_IN2_GPIO_Port, LPTIM1_IN2_Pin, LL_GPIO_SPEED_FREQ_VERY_HIGH);
 
 	EXTI_InitStruct.Line_0_31= LPTIM1_IN2_EXTI_Line;
 	EXTI_InitStruct.LineCommand= ENABLE;
 	EXTI_InitStruct.Mode= LL_EXTI_MODE_IT;
-	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING;
+	EXTI_InitStruct.Trigger= LL_EXTI_TRIGGER_RISING_FALLING;
 	LL_EXTI_Init(&EXTI_InitStruct);
 
 	NVIC_SetPriority(LPTIM1_IN2_EXTI_IRQn, SYS_CFG_EXTI_PRIORITY);
@@ -52,7 +53,6 @@ void ELSTER_Init(ELSTER_t *_config)
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
-	GPIO_InitStruct.OutputType= LL_GPIO_OUTPUT_OPENDRAIN;
     GPIO_InitStruct.Alternate = LL_GPIO_AF_1;
     LL_GPIO_Init(LPTIM1_IN1_GPIO_Port, &GPIO_InitStruct);
     NVIC_SetPriority(LPTIM1_IRQn, SYS_CFG_PULSE_CNTR_PRIORITY); /* LPTIM1 interrupt Init */
@@ -68,7 +68,7 @@ void ELSTER_Init(ELSTER_t *_config)
     LL_LPTIM_SetCounterMode(LPTIM1, LL_LPTIM_COUNTER_MODE_EXTERNAL);
 
     /*TODO: check if need to apply glitch filter*/
-    LL_LPTIM_ConfigClock(LPTIM1, LL_LPTIM_CLK_FILTER_8, LL_LPTIM_CLK_POLARITY_FALLING);
+    LL_LPTIM_ConfigClock(LPTIM1, LL_LPTIM_CLK_FILTER_8, LL_LPTIM_CLK_POLARITY_RISING);
 
     LL_LPTIM_TrigSw(LPTIM1);
 }
@@ -107,6 +107,9 @@ void ELSTER_StartCounting(void)
 	LL_LPTIM_SetAutoReload(LPTIM1, ELSTER_CFG_AUTORELOAD_VALUE);
     LL_LPTIM_StartCounter(LPTIM1, LL_LPTIM_OPERATING_MODE_CONTINUOUS);
 
+    /*this is needed during power up as we always get extra pulse a bit while after start counting*/
+	UTILI_usDelay(250);/*reboot needs shorter delay somehow*/
+
     do/* 2 consecutive readings need to be the same*/
     {
     	lCntrErrorReading= LL_LPTIM_GetCounter(LPTIM1);
@@ -140,6 +143,7 @@ void ELSTER_CH1DPinCallback(void)
 		lBackwardFlowMarker= _value;
 		bIsBackward= true;
 	}
+	//DBG_Print("-------------- bIsBackward(%d). lBackwardPulse(%d). _value(%d). lBackwardFlowMarker(%d)\r\n", bIsBackward, lBackwardPulse, _value, lBackwardFlowMarker);
 }
 
 void ELSTER_StopCounting(void)
