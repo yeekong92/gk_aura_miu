@@ -111,6 +111,7 @@ typedef enum {
 
 ErrorStatus MAX17260_Register_WriteSingle(uint8_t _reg, uint16_t _value);
 ErrorStatus MAX17260_Register_ReadSingle(uint8_t _reg, uint16_t *_value);
+uint16_t MAX17260_Register_ReadSingleFast(uint8_t _reg);
 void MAX17260_Callback_Set(void* _callback);
 void MAX17260_Init(void);
 void MAX17260_Task(void);

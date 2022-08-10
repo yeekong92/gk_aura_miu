@@ -39,6 +39,7 @@ float BATTSENSOR_GetTemperature(void);
 float BATTSENSOR_GetAvgTemperature(void);
 float BATTSENSOR_GetTimer(void);
 void BATTSENSOR_Hibernate(bool _enable, BATTSENSOR_BattSensorGain_t _gain);
+void BATTSENSOR_LogRegisters(void);
 void BATTSENSOR_Init(void);
 void BATTSENSOR_Task(void);
 uint8_t BATTSENSOR_TaskState(void);

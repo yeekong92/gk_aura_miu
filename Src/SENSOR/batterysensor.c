@@ -402,6 +402,19 @@ void BATTSENSOR_Hibernate(bool _enable, BATTSENSOR_BattSensorGain_t _gain)
 	MAX17260_Register_WriteSingle(C_GAIN, (LOW_BattSensorGain== _gain)? 0x02BC: 0x0400);
 }
 
+void BATTSENSOR_LogRegisters(void)
+{
+	DIAG_Code(SOFT_WAKEUP_HIB_CFG_SensorDCode, (MAX17260_Register_ReadSingleFast(SOFT_WAKEUP)<< 16)| MAX17260_Register_ReadSingleFast(HIB_CFG));
+	DIAG_Code(DESIGN_CAP_I_CHG_TERM_SensorDCode, (MAX17260_Register_ReadSingleFast(DESIGN_CAP)<< 16)| MAX17260_Register_ReadSingleFast(I_CHG_TERM));
+	DIAG_Code(V_EMPTY_LEARN_CFG_SensorDCode, (MAX17260_Register_ReadSingleFast(V_EMPTY)<< 16)| MAX17260_Register_ReadSingleFast(LEARN_CFG));
+	DIAG_Code(FILTER_CFG_C_OFF_SensorDCode, (MAX17260_Register_ReadSingleFast(FILTER_CFG)<< 16)| MAX17260_Register_ReadSingleFast(C_OFF));
+	DIAG_Code(C_GAIN_FULL_CAP_SensorDCode, (MAX17260_Register_ReadSingleFast(C_GAIN)<< 16)| MAX17260_Register_ReadSingleFast(FULL_CAP));
+	DIAG_Code(R_CELL_SensorDCode, MAX17260_Register_ReadSingleFast(R_CELL));
+	DIAG_Code(TIMER_TIMER_H_SensorDCode, (MAX17260_Register_ReadSingleFast(TIMER)<< 16)| MAX17260_Register_ReadSingleFast(TIMER_H));
+	DIAG_Code(CONFIG_CONFIG2_SensorDCode, (MAX17260_Register_ReadSingleFast(CONFIG)<< 16)| MAX17260_Register_ReadSingleFast(CONFIG2));
+	DIAG_Code(MODEL_CFG_QH_SensorDCode, (MAX17260_Register_ReadSingleFast(MODEL_CFG)<< 16)| MAX17260_Register_ReadSingleFast(QH));
+}
+
 void BATTSENSOR_Init(void)
 {
 	MAX17260_Init();

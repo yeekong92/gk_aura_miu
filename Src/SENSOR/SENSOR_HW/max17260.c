@@ -62,6 +62,13 @@ ErrorStatus MAX17260_Register_ReadSingle(uint8_t _reg, uint16_t *_value)
 	return MAX17260_Register_Read(_reg, (uint8_t *)_value, 2);
 }
 
+uint16_t MAX17260_Register_ReadSingleFast(uint8_t _reg)
+{
+	uint16_t _value= 0xFFFF;
+	MAX17260_Register_Read(_reg, (uint8_t *)(&_value), 2);
+	return _value;
+}
+
 void MAX17260_Callback_Set(void* _callback)
 {
 	MAX17260_Callback_ALRT= _callback;
