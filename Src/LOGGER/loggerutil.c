@@ -122,21 +122,6 @@ void LOGGERUTIL_ConfigureLogTickStart(bool _startNow, bool _contextSaved)
 //	config.log.logIsConfigured= true;
 }
 
-bool LOGGERUTIL_LogIsConfigured(void)
-{
-	return 1;//config.log.logIsConfigured;
-}
-
-RTC_TickType_t LOGGERUTIL_GetLogTickType(void)
-{
-	return 1;//config.log.tickType;
-}
-
-uint32_t LOGGERUTIL_GetLogTickValue(void)
-{
-	return 1;//config.log.logTickValue;
-}
-
 bool LOGGERUTIL_GetWaitForStartTickFlag(void)
 {
 	return bWaitForStartTick;

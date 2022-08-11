@@ -13,9 +13,6 @@
 void LOGGERUTIL_RefactorSecondsTick(uint32_t _secondsTick);
 uint32_t LOGGERUTIL_TickInSeconds(RTC_TickType_t _tickType, uint32_t _tickValue);
 void LOGGERUTIL_ConfigureLogTickStart(bool _startNow, bool _contextSaved);
-bool LOGGERUTIL_LogIsConfigured(void);
-RTC_TickType_t LOGGERUTIL_GetLogTickType(void);
-uint32_t LOGGERUTIL_GetLogTickValue(void);
 bool LOGGERUTIL_GetWaitForStartTickFlag(void);
 void LOGGERUTIL_SetWaitForStartTickFlag(bool _wait);
 uint32_t LOGGERUTIL_GetStatusChangedLogCount(void);
