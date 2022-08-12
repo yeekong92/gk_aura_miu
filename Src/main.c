@@ -30,6 +30,7 @@ int main(void)
 {
 	///*for debug*/CFG_Store(&config);
 	//config.system.mcuFrequency= 24000000;
+	config.pulser.mode= LCSENS_Mode;// TODO: ifdef for LC cos of shared pins
 	SYS_PreInit();
 	CFG_Load(&config);
 

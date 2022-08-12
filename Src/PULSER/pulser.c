@@ -131,6 +131,7 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 					//PULSER_Init(&(config.pulser));/*not sure consequence of this*/
 					SYS_Request(SOFT_REBOOT_SysRequest);
 				}
+				LCSENS_StaticCalibration();
 			}
 			break;
 
@@ -176,7 +177,6 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 			switch(_tlv->v[0])
 			{
 				case 0:
-					LCSENS_StaticCalibration();
 					{
 						float _reading= PULSER_ValueInLiter_Get();
 						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(_reading), 4);
@@ -288,14 +288,14 @@ void PULSER_Init(PULSER_t *_config)
 			break;
 
 		case LCSENS_Mode:
-//			PULSER_GetValue= LCSENS_GetValue;
-//			PULSER_SetValue= LCSENS_SetValue;
-//			PULSER_GetDirection= LCSENS_GetDirection;
-//			PULSER_DoTask= LCSENS_Task;
-//			PULSER_GetTaskState= LCSENS_TaskState;
-//
-//			LCSENS_Init(&(pConfig->lcsens));
-//			LCSENS_StartCounting();
+			PULSER_GetValue= LCSENS_GetValue;
+			PULSER_SetValue= LCSENS_SetValue;
+			PULSER_GetDirection= LCSENS_GetDirection;
+			PULSER_DoTask= LCSENS_Task;
+			PULSER_GetTaskState= LCSENS_TaskState;
+
+			LCSENS_Init(&(pConfig->lcsens));
+			LCSENS_StartCounting();
 			break;
 
 		case ELSTER_Mode:
