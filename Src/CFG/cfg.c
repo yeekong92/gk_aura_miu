@@ -288,7 +288,7 @@ ErrorStatus CFG_Store(Config_t *_cfg)
 	uint32_t _eepromAddress= CFG_PARTITION_CONFIG_ADDR;
 
 	//IOCTRL_MainPower_Enable(true);/*IO_PINS_Power_Enable(true)*/;/*when writing to flash it's crucial to have the power on all the time*/
-	//LL_mDelay(5);/*untested delay supposedly for power stabilization. this delay is minor compared to writing to eeprom itself*/
+	LL_mDelay(5);/*untested delay supposedly for power stabilization. this delay is minor compared to writing to eeprom itself*/
 
 	_status= CFG_ErasePartition(PARTITION_CONFIG_FlashPartition);
 	_status|= CFG_WriteStruct((uint8_t *)&(_cfg->flash), 		sizeof(Flash_t), 		_eepromAddress); _eepromAddress+= sizeof(Flash_t);
