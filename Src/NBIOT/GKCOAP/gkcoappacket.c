@@ -489,14 +489,14 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 						GKCOAP_Register_Request();
 					}
 					break;
-//				case 0x05:/*Clear Alarm, 1 is clear*/
-//					if(1== _tlv.len)
-//					{
-//						SENSORS_SetStatusCode((_tlv.value[0]^ 0xFF)& SENSORS_GetStatusCode());
-//
-//						GKCOAP_Register_Request();
-//					}
-//					break;
+				case 0x05:/*Clear Alarm, 1 is clear*/
+					if(1== _tlv.len)
+					{
+						SENSORS_SetStatusCode((_tlv.value[0]^ 0xFF)& SENSORS_GetStatusCode());
+
+						GKCOAP_Register_Request();
+					}
+					break;
 //				case 0x06:/*Set Alarm Enabled Mask*/
 //					if((1== _tlv.len)|| (17== _tlv.len))
 //					{

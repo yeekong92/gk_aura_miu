@@ -734,6 +734,7 @@ void GKCOAP_Task(void)
 		GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
 
 		GKCOAP_Report_Request();
+
 		DBG_Print("GKCOAP_Report_Request.\r\n");
 	}
 

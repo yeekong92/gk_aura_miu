@@ -173,7 +173,7 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 				_bitmap|= (((0!= SENSOR_GetValue(TILTCOUNT_Sensor))? 1: 0)<< 1);
 				_bitmap|= (((0!= SENSOR_GetValue(TAMPERINCOUNT_Sensor))? 1: 0)<< 2);
 				_bitmap|= (((0!= SENSOR_GetValue(PULSER_FAULT_Sensor))? 1: 0)<< 3);
-				_bitmap|= (((10>= SENSOR_GetValue(CELLCAPACITY_PERCENTAGE_Sensor))? 1: 0)<< 4);
+				_bitmap|= (((config.sensors.battery.lowThreshold>= SENSOR_GetValue(CELLCAPACITY_PERCENTAGE_Sensor))? 1: 0)<< 4);
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_BACKFLOW_FLAG_Sensor))? 1: 0)<< 5);
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_BURST_FLAG_Sensor))? 1: 0)<< 6);
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_NOFLOW_FLAG_Sensor))? 1: 0)<< 7);
