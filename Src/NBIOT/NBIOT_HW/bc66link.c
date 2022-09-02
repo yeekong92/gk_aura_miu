@@ -1069,7 +1069,7 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 
 	if(true== sBC66Link.status.inPSMRecovering)
 	{
-		//BC66PHY_PauseJob_s(1);/*emulate delay*///TODO: determine delay
+		BC66PHY_PauseJob_s(1);/*emulate delay*///TODO: determine delay/*this delay is extremely important. when we wakeup from deepsleep, bc66 is unreponsive for at least 1 sec.*/
 		SYS_Delay(90);/*this delay is just to display debug message properly, can be removed*/
 		sBC66Link.status.inPSMRecovering= false;
 
