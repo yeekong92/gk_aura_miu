@@ -712,12 +712,12 @@ BC66LINK_InitLinkState_t BC66LINK_InitBaudrate(void)
 			}
 			break;
 		case SET_MCU_BAUD_InitLinkState:
-			BC66PHY_InhibitErrorReset(false);/*re-hibit*/
 			BC66PHY_InitBaudrate(_baudrateToSet);
 			SYS_Delay(300);/*need some delay for baud change i guess*/
 			sBC66Link.subState= DISABLE_ECHO_InitLinkState;
 			break;
 		case DISABLE_ECHO_InitLinkState:
+			BC66PHY_InhibitErrorReset(false);/*re-hibit*/
 			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
 			sBC66Link.subState= CMEERROR_InitLinkState;
 			break;
@@ -1069,7 +1069,7 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 
 	if(true== sBC66Link.status.inPSMRecovering)
 	{
-		BC66PHY_PauseJob_s(1);/*emulate delay*///TODO: determine delay/*this delay is extremely important. when we wakeup from deepsleep, bc66 is unreponsive for at least 1 sec.*/
+		BC66PHY_PauseJob_s(2);/*emulate delay*///TODO: determine delay/*this delay is extremely important. when waking up from deepsleep, bc66 uart is unreponsive for at least 1 sec.*/
 		SYS_Delay(90);/*this delay is just to display debug message properly, can be removed*/
 		sBC66Link.status.inPSMRecovering= false;
 
@@ -2522,7 +2522,7 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			sBC66Link.status.cmeErrorType= 0;
 			sBC66Link.urc.QLWURC.report_ack= false;
 			sBC66Link.urc.QLWURC.report_ack_status= 0xFF;
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 20, 1);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
 			_trx->state= 3;
 		break;
 
