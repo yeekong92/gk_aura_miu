@@ -13,7 +13,7 @@
 #include "periodicactivity.h"
 #include "msg.h"
 
-#define DBG_Print
+//#define DBG_Print
 
 uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_record)
 {

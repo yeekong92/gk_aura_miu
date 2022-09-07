@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "failsafe.h"
+#include "batterysensor.h"
 
 static FAILSAFE_t *pConfig;
 uint32_t FAILSAFE_ulSWDGCounter= 0;
@@ -397,7 +398,6 @@ void FAILSAFE_PeriodicCheck(void)
 
 	DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
 	DIAG_Code_f(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
-	BATTSENSOR_LogRegisters();
 
 	if((ucCurrBc66State== ucPrevBc66State)
 			&&(ucCurrBc66State!= (WAIT_REQUEST_Bc66LinkState<< 8))

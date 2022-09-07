@@ -12,7 +12,7 @@
 #include "datamonitoring.h"
 #include "cbor.h"
 
-#define DBG_Print
+//#define DBG_Print
 
 size_t DTMON_DecodeCBORFloat(const cbor_stream_t *_stream, size_t _offset, float *_val)
 {

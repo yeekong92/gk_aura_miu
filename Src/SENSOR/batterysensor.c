@@ -246,6 +246,7 @@ uint16_t BATTSENSOR_GetQH(void)
 
 	if(config.sensors.battery.rtePrevQH< _value)
 	{
+		DBG_Print("DH Overflow: rtePrevQH(%d) _value(%d)\r\n", config.sensors.battery.rtePrevQH, _value);
 		BATTSENSOR_QHOverflowCallback(); /*manually detecting overflow*/
 	}
 	config.sensors.battery.rtePrevQH= _value;

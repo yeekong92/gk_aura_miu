@@ -9,7 +9,7 @@
 #include "lwobject.h"
 #include "sensor.h"
 
-#define DBG_Print
+//#define DBG_Print
 
 LWOBJ_ValueType_t LWOBJ_ExecuteResource(LWOBJ_Obj_t *pLwObj, uint16_t _resourceId)
 {
