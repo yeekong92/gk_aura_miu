@@ -14,7 +14,7 @@ static uint16_t ucDbgHead[2]= {0, 0};
 static uint16_t ucDbgTail[2]= {0, 0};
 static uint8_t  pucDbgBuf[2][DBG_CFG_BUF_SIZE];
 
-static char pcChannelMarker[]= "<dbg#0>";
+static char pcChannelMarker[]= "  <dbg#0>";/*space added in front cos sometimes to overcome nbiot initial noise*/
 static char *cChannel;
 static uint8_t cChannelInd;
 
@@ -52,7 +52,7 @@ void DBG_Init(void)
 	{
 	}
 
-	cChannel= pcChannelMarker+ 5;
+	cChannel= pcChannelMarker+ 7;
 	cChannelInd= 0;
 }
 
@@ -94,7 +94,7 @@ void DBG_Task(void)
 			DBG_Awake();
 		}
 
-		if(7!= cChannelInd)
+		if(9!= cChannelInd)
 		{
 			_data= pcChannelMarker[cChannelInd++];
 			_sendData= true;
@@ -154,7 +154,7 @@ void DBG_Task(void)
 SYS_TaskState_t DBG_TaskState(void)
 {
 	if((false== LL_USART_IsActiveFlag_TC(USART1))
-		|| (7!= cChannelInd)
+		|| (9!= cChannelInd)
 		|| (ucDbgHead[0]!= ucDbgTail[0])
 		|| (ucDbgHead[1]!= ucDbgTail[1])
 		)
