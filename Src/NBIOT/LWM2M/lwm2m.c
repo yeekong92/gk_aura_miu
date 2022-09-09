@@ -887,13 +887,13 @@ void LWM2M_Task(void)
 	{
 		eBc66Trx.lwm2mType= CONFIGURE_Bc66LinkLwm2m;
 		eBc66Trx.lwm2m.Configure.enableBootstrap= pConfig->enableBootstrap;
-		eBc66Trx.lwm2m.Configure.serverIP= pConfig->serverIP;
-		eBc66Trx.lwm2m.Configure.serverPort= pConfig->serverPort;
-		eBc66Trx.lwm2m.Configure.endpointName= pConfig->endpointName;
-		eBc66Trx.lwm2m.Configure.lifetime= pConfig->lifetime_s;
-		eBc66Trx.lwm2m.Configure.securityMode= pConfig->securityMode;
-		eBc66Trx.lwm2m.Configure.pskId= pConfig->pskId;
-		eBc66Trx.lwm2m.Configure.psk= pConfig->psk;
+		eBc66Trx.lwm2m.Configure.serverIP= pConfig->defaultConnection.serverIP;
+		eBc66Trx.lwm2m.Configure.serverPort= pConfig->defaultConnection.serverPort;
+		eBc66Trx.lwm2m.Configure.endpointName= pConfig->defaultConnection.endpointName;
+		eBc66Trx.lwm2m.Configure.lifetime= pConfig->defaultConnection.lifetime_s;
+		eBc66Trx.lwm2m.Configure.securityMode= pConfig->defaultConnection.securityMode;
+		eBc66Trx.lwm2m.Configure.pskId= pConfig->defaultConnection.pskId;
+		eBc66Trx.lwm2m.Configure.psk= pConfig->defaultConnection.psk;
 
 		BC66LINK_Enqueue(&eBc66Trx);
 	}

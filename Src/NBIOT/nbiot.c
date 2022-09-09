@@ -185,13 +185,13 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 					case 0:
 						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.enabled;
 						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.enableBootstrap;
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.serverIP);
-						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->lwm2m.serverPort);
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.endpointName);
-						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->lwm2m.lifetime_s);
-						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.securityMode;
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.pskId);
-						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.psk);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.defaultConnection.serverIP);
+						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, pConfig->lwm2m.defaultConnection.serverPort);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.defaultConnection.endpointName);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->lwm2m.defaultConnection.lifetime_s);
+						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.defaultConnection.securityMode;
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.defaultConnection.pskId);
+						_tlv->rl+= UTILI_Array_CopyString(_tlv->rv+ _tlv->rl, pConfig->lwm2m.defaultConnection.psk);
 						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->lwm2m.registerBackoff_s);
 						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.notifyACK;
 						_tlv->rv[_tlv->rl++]= pConfig->lwm2m.notifyRAI;
@@ -257,13 +257,13 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 
 							pConfig->lwm2m.enabled= _tlv->v[_index++];
 							pConfig->lwm2m.enableBootstrap= _tlv->v[_index++];
-							_index+= UTILI_Array_CopyString(pConfig->lwm2m.serverIP, _tlv->v+ _index);
-							_index+= UTILI_Array_Copy16_Ptr(&(pConfig->lwm2m.serverPort), _tlv->v+ _index);
-							_index+= UTILI_Array_CopyString(pConfig->lwm2m.endpointName, _tlv->v+ _index);
-							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.lifetime_s), _tlv->v+ _index);
-							pConfig->lwm2m.securityMode= _tlv->v[_index++];
-							_index+= UTILI_Array_CopyString(pConfig->lwm2m.pskId, _tlv->v+ _index);
-							_index+= UTILI_Array_CopyString(pConfig->lwm2m.psk, _tlv->v+ _index);
+							_index+= UTILI_Array_CopyString(pConfig->lwm2m.defaultConnection.serverIP, _tlv->v+ _index);
+							_index+= UTILI_Array_Copy16_Ptr(&(pConfig->lwm2m.defaultConnection.serverPort), _tlv->v+ _index);
+							_index+= UTILI_Array_CopyString(pConfig->lwm2m.defaultConnection.endpointName, _tlv->v+ _index);
+							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.defaultConnection.lifetime_s), _tlv->v+ _index);
+							pConfig->lwm2m.defaultConnection.securityMode= _tlv->v[_index++];
+							_index+= UTILI_Array_CopyString(pConfig->lwm2m.defaultConnection.pskId, _tlv->v+ _index);
+							_index+= UTILI_Array_CopyString(pConfig->lwm2m.defaultConnection.psk, _tlv->v+ _index);
 							_index+= UTILI_Array_Copy32_Ptr(&(pConfig->lwm2m.registerBackoff_s), _tlv->v+ _index);
 							pConfig->lwm2m.notifyACK= _tlv->v[_index++];
 							pConfig->lwm2m.notifyRAI= _tlv->v[_index++];

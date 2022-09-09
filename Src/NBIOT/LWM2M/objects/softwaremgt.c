@@ -176,10 +176,35 @@ ErrorStatus SWMGT_ProcessPackageURI(LWOBJ_Obj_t *pLwObj)
 				return ERROR;
 			}
 
-			memcpy(pcIPAddr, _token, strlen(_token));
+			UTILI_Array_CopyString(pcIPAddr, _token);
 			wPort= atoi(strtok(NULL, "/"));
 			_token= strtok(NULL, "\0");
-			memcpy(pcURI, _token, strlen(_token));
+			UTILI_Array_CopyString(pcURI, _token);
+
+			eBc66Trx.coap.Lwm2mGet.serverIP= pcIPAddr;
+			eBc66Trx.coap.Lwm2mGet.serverPort= wPort;
+			eBc66Trx.coap.Lwm2mGet.serverURI= pcURI;
+			eBc66Trx.coap.Lwm2mGet.localPort= 56831;
+
+			if((0== strcmp(eBc66Trx.coap.Lwm2mGet.serverIP, config.nbiot.lwm2m.currentConnection.serverIP))&& (eBc66Trx.coap.Lwm2mGet.serverPort== config.nbiot.lwm2m.currentConnection.serverPort))
+			{
+				eBc66Trx.coap.Lwm2mGet.encMode= config.nbiot.lwm2m.currentConnection.securityMode;
+				eBc66Trx.coap.Lwm2mGet.pskId= config.nbiot.lwm2m.currentConnection.pskId;
+				eBc66Trx.coap.Lwm2mGet.psk= config.nbiot.lwm2m.currentConnection.psk;
+			}
+			else if((0== strcmp(eBc66Trx.coap.Lwm2mGet.serverIP, config.nbiot.lwm2m.defaultConnection.serverIP))&& (eBc66Trx.coap.Lwm2mGet.serverPort== config.nbiot.lwm2m.defaultConnection.serverPort))
+			{
+				eBc66Trx.coap.Lwm2mGet.encMode= config.nbiot.lwm2m.defaultConnection.securityMode;
+				eBc66Trx.coap.Lwm2mGet.pskId= config.nbiot.lwm2m.defaultConnection.pskId;
+				eBc66Trx.coap.Lwm2mGet.psk= config.nbiot.lwm2m.defaultConnection.psk;
+			}
+			else
+			{
+				eBc66Trx.coap.Lwm2mGet.encMode= NONE_Bc66LinkLwm2mSecurityMode;
+			}
+
+			/*convert lwm2m sec mode to coap sec mode*/
+			eBc66Trx.coap.Lwm2mGet.encMode= (PSK_Bc66LinkLwm2mSecurityMode== eBc66Trx.coap.Lwm2mGet.encMode)? PSK_Bc66LinkCoapEncryption: NONE_Bc66LinkCoapEncryption;
 
 			return SUCCESS;
 		}
@@ -361,13 +386,13 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						DBG_Print("Get_Packet_FotaState.\r\n");
 						if(pLwObj->rte.swMgt->swUpdate.flashWrittenBytes< pLwObj->rte.swMgt->swUpdate.flashSize)
 						{
-							eBc66Trx.coap.Lwm2mGet.localPort= 56831;
-							eBc66Trx.coap.Lwm2mGet.serverIP= pcIPAddr;
-							eBc66Trx.coap.Lwm2mGet.serverPort= wPort;
-							eBc66Trx.coap.Lwm2mGet.serverURI= pcURI;
-							eBc66Trx.coap.Lwm2mGet.encMode= NONE_Bc66LinkCoapEncryption;
-							eBc66Trx.coap.Lwm2mGet.pskId= 0;
-							eBc66Trx.coap.Lwm2mGet.psk= 0;
+//							eBc66Trx.coap.Lwm2mGet.localPort= 56831;
+//							eBc66Trx.coap.Lwm2mGet.serverIP= pcIPAddr;
+//							eBc66Trx.coap.Lwm2mGet.serverPort= wPort;
+//							eBc66Trx.coap.Lwm2mGet.serverURI= pcURI;
+//							eBc66Trx.coap.Lwm2mGet.encMode= NONE_Bc66LinkCoapEncryption;
+//							eBc66Trx.coap.Lwm2mGet.pskId= 0;
+//							eBc66Trx.coap.Lwm2mGet.psk= 0;
 							eBc66Trx.coap.Lwm2mGet.rxLength= 0;
 							eBc66Trx.coap.Lwm2mGet.rxData= (char *)pucBuffer+ 6;/*We shift the buffer by 6 since we also want to use the buffer for SysRequest which requires header*/
 							eBc66Trx.coap.Lwm2mGet.block2Code= pLwObj->rte.swMgt->swUpdate.currentBlock;

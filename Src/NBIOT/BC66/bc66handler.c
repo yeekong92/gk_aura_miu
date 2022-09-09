@@ -419,6 +419,25 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			{
 				_sBC66Link->urc.QLWNOTIFY= (uint8_t)atoi(_URCMsg+ strlen("+QLWNOTIFY:"));
 			}
+			else if(NULL!= strstr(_URCMsg, "+QLWCONFIG:"))
+			{
+				char *_token= strtok(_URCMsg+ strlen("+QLWCONFIG:"), ",");
+				uint8_t _bootstrapEnabled= atoi(_token);
+				if(0== _bootstrapEnabled)/*if this is 0, we have the latest one*/
+				{
+					_token= strtok(NULL, ",");
+					UTILI_Array_CopyString(config.nbiot.lwm2m.currentConnection.serverIP, _token);
+					config.nbiot.lwm2m.currentConnection.serverPort= atoi(strtok(NULL, ","));
+					_token= strtok(NULL, ",");
+					UTILI_Array_CopyString(config.nbiot.lwm2m.currentConnection.endpointName, _token);
+					config.nbiot.lwm2m.currentConnection.lifetime_s= atoi(strtok(NULL, ","));
+					config.nbiot.lwm2m.currentConnection.securityMode= (BC66LINK_Lwm2m_Security_Mode_t)atoi(strtok(NULL, ","));
+					_token= strtok(NULL, ",");
+					UTILI_Array_CopyString(config.nbiot.lwm2m.currentConnection.pskId, _token);
+					_token= strtok(NULL, ",");
+					UTILI_Array_CopyString(config.nbiot.lwm2m.currentConnection.psk, _token);
+				}
+			}
 			else if(NULL!= strstr(_URCMsg, "+QLWURC:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QLWURC:"), ",");

@@ -1326,7 +1326,7 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 			sBC66Link.subState= GET_CLK_BC66EndRequestState;
 			break;
 		case GET_CLK_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
+			BC66PHY_TxRxJob("AT+QCCLK?;+QLWCONFIG?\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= END_BC66EndRequestState;
 			break;
 	}
@@ -1964,7 +1964,7 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 					_strLen= strlen((char *)pucTxBuffer);
 				}
 				/*append new line*/
-				sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
+				sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");/*generate msg id and token*/
 
 				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 				_trx->state= 1;
@@ -2008,6 +2008,7 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 				_optionsCount++;
 
 				sprintf((char *)pucTxBuffer, "AT"
+						"+QCOAPHEAD=1;"
 						"+QCOAPOPTION="
 						"%d"
 						"%s"
@@ -2231,7 +2232,7 @@ void BC66LINK_LWM2M_Register(void *_param)
 			break;
 
 		case 3:
-			BC66PHY_TxRxJob("AT+QLWUPDATE=1,1\r\n", 1, rx_OK, 5, 1);
+			BC66PHY_TxRxJob("AT+QLWUPDATE=1,1;+QLWCONFIG?\r\n", 1, rx_OK, 5, 1);
 			_trx->status= SUCCESS_TransactionStatus;
 			_trx->txSent= true;
 			_trx->rxReceived= true;

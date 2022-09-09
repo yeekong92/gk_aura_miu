@@ -35,8 +35,6 @@ typedef struct
 
 typedef struct
 {
-	bool enabled;
-	bool enableBootstrap;
 	char serverIP[150];/*max 150 bytes*/
 	uint16_t serverPort;
 	char endpointName[150];/*max 150 bytes*/
@@ -44,6 +42,14 @@ typedef struct
 	BC66LINK_Lwm2m_Security_Mode_t securityMode;
 	char pskId[150];/*max 150 bytes*/
 	char psk[256];/*max 256 bytes, must be even and hex string*/
+}LWM2M_LWM2M_Connection_t;
+
+typedef struct
+{
+	bool enabled;
+	bool enableBootstrap;
+	LWM2M_LWM2M_Connection_t defaultConnection;
+	LWM2M_LWM2M_Connection_t currentConnection;
 	uint32_t registerBackoff_s;
 	uint8_t notifyACK;
 	uint8_t notifyRAI;
