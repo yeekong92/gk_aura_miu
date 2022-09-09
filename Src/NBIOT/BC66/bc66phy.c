@@ -5,7 +5,7 @@
  *      Author: muhammad.ahmad@georgekent.net
  */
 
-#include <bc66phy.h>
+#include <BC66/bc66phy.h>
 #include "common.h"
 #include "lpuart1.h"
 #include "ioctrl.h"

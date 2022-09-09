@@ -18,15 +18,16 @@
 bool _domne= false;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= COAP_Bc66LinkTransactionType,
+		.coapType= LWM2M_GET_Bc66LinkCoap,
 		.timeout_ms= 20000,
 		.TransactionCompletedCb= NULL,
 };
 __IO static uint8_t pucBuffer[1024];
-char cIPAddr[255];
+char pcIPAddr[255];
 uint16_t wPort;
-char cURI[255];
-static bool bCoapCreateDone= false;
-static uint8_t ucCoapCreateRetry= 0;
+char pcURI[255];
+//static bool bCoapCreateDone= false;
+//static uint8_t ucCoapCreateRetry= 0;
 uint8_t ucConfigOptionStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucSendStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucResponseStatus;/*0= success, 1= failed, 0xFF= pending*/
@@ -59,7 +60,7 @@ void SWMGT_Recovery(void *_param)
 
 	if(1== _recovery->state)/*fail, need to re-create using AT+QCOAPCREATE after failure*/
 	{
-		bCoapCreateDone= false;
+		eBc66Trx.coap.Lwm2mGet.created= false;
 		DBG_Print("GKCOAP Recovery triggered.\r\n");
 	}
 }
@@ -159,14 +160,26 @@ ErrorStatus SWMGT_ProcessPackageURI(LWOBJ_Obj_t *pLwObj)
 	{
 		char serverURI[SWMGT_CFG_URI_MAX_LEN]= {0};
 		memcpy(serverURI, pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string,  pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen);
-		if(NULL!= strstr(serverURI, "coap://"))
+		if(NULL!= strstr(serverURI, "coap"))
 		{
-			char *_token= strtok(serverURI+ strlen("coap://"), ":");
-			memcpy(cIPAddr, _token, strlen(_token));
+			char *_token;
+			if(NULL!= strstr(serverURI, "coap://"))
+			{
+				_token= strtok(serverURI+ strlen("coap://"), ":");
+			}
+			else if(NULL!= strstr(serverURI, "coaps://"))
+			{
+				_token= strtok(serverURI+ strlen("coaps://"), ":");
+			}
+			else
+			{
+				return ERROR;
+			}
+
+			memcpy(pcIPAddr, _token, strlen(_token));
 			wPort= atoi(strtok(NULL, "/"));
 			_token= strtok(NULL, "\0");
-			cURI[0]= '/';
-			memcpy(cURI+ 1, _token, strlen(_token));
+			memcpy(pcURI, _token, strlen(_token));
 
 			return SUCCESS;
 		}
@@ -217,6 +230,7 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 	//pLwObj->rte.swMgt->swUpdate.state= 0;
 	//pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	DOWNLOADED_SwMgtUpdateState;
 	//pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= DOWNLOADING_SwMgtUpdateResult;
+	eBc66Trx.coap.Lwm2mGet.created= false;
 }
 
 time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
@@ -241,34 +255,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			eBc66Trx.transactionCompleted= false;
 			switch(eBc66Trx.coapType)
 			{
-				case CREATE_Bc66LinkCoap:
-					if(SUCCESS_TransactionStatus== eBc66Trx.status)
-					{
-						bCoapCreateDone= true;
-						ucCoapCreateRetry= 0;
-					}
-					else
-					{
-						ucCoapCreateRetry++;
-						if(3<= ucCoapCreateRetry)
-						{
-							DBG_Print("GKCOAP Create retry exceeded.\r\n");
-							ucCoapCreateRetry= 0;
-							/*TODO: request bc66 reboot*/
-							SWMGT_Link_HardReset();
-						}
-					}
-					break;
-
-				case CONFIG_OPTION_Bc66LinkCoap:
-					ucConfigOptionStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
-					break;
-
-				case SEND_Bc66LinkCoap:
-					ucSendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
-					break;
-
-				case GK_POST_Bc66LinkCoap:
+				case LWM2M_GET_Bc66LinkCoap:
 					ucSendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
 					break;
 
@@ -286,6 +273,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				if(SUCCESS== SWMGT_ProcessPackageURI(pLwObj))
 				{
 					tTimestamp= SYS_GetTimestamp_s()+ 5;
+					_awakeTime= UTILI_GetSmallerTime(_awakeTime, tTimestamp);
 				}
 				else if(0!= strlen(pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string))
 				{
@@ -325,29 +313,12 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			break;
 		case DOWNLOAD_STARTED_SwMgtUpdateState:
 			_awakeTime= _currTime;
-			if(false== bCoapCreateDone)
-			{
-				eBc66Trx.coapType= CREATE_Bc66LinkCoap;
-				eBc66Trx.coap.Create.port= config.nbiot.gkcoap.localPort;
-				eBc66Trx.coap.Create.mode= NONE_Bc66LinkCoapEncryption;//config.nbiot.gkcoap.mode;
-				eBc66Trx.coap.Create.pskId= cPskId;//config.nbiot.gkcoap.pskId;
-				eBc66Trx.coap.Create.psk= cPsk;//config.nbiot.gkcoap.psk;
 
-				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
-				{
-					ucSendStatus= 0xFF;/*pending*/
-					ucResponseStatus= 0xFF;/*pending*/
-					pLwObj->rte.swMgt->swUpdate.state= GET_INFO_SwDownloadState;
-				}
-				break;
-			}
-			else
+			if(IDLE_SwDownloadState== pLwObj->rte.swMgt->swUpdate.state)
 			{
-				if(IDLE_SwDownloadState== pLwObj->rte.swMgt->swUpdate.state)
-				{
-					pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_INFO_SwDownloadState;
-				}
+				pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= ERASE_PARTITION_SwDownloadState;
 			}
+
 			switch(pLwObj->rte.swMgt->swUpdate.state)
 			{
 				case IDLE_SwDownloadState:
@@ -355,82 +326,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					pLwObj->rte.swMgt->swUpdate.isCompleted= false;
 					pLwObj->rte.swMgt->swUpdate.retryCount= 0;
 					pLwObj->rte.swMgt->swUpdate.isOnGoing= false;
-					pLwObj->rte.swMgt->swUpdate.currentPacket= 0;
-					pLwObj->rte.swMgt->swUpdate.flashWrittenBytes= 0x00;
-					pLwObj->rte.swMgt->swUpdate.flashChecksum= 0x0000;
 					pLwObj->rte.swMgt->swUpdate.status= 0;
-					break;
-				case GET_INFO_SwDownloadState:
-					{
-						uint16_t _len= SWMGT_PopulateSwUpdatePacket(0, 0, NULL, (uint8_t *)pucBuffer);
-						eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
-						eBc66Trx.coap.GKPost.uri= cURI;
-						eBc66Trx.coap.GKPost.ipAddr= cIPAddr;
-						eBc66Trx.coap.GKPost.port= wPort;
-						eBc66Trx.coap.GKPost.length= _len;
-						eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
-						eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
-						eBc66Trx.coap.GKPost.packetType= 0x32;//config.nbiot.gkcoap.packetType;
-						eBc66Trx.coap.GKPost.rxLength= 0;
-						eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
-
-						if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
-						{
-							ucSendStatus= 0xFF;/*pending*/
-							ucResponseStatus= 0xFF;/*pending*/
-							pLwObj->rte.swMgt->swUpdate.state= CHECK_INFO_SwDownloadState;
-						}
-					}
-					break;
-				case CHECK_INFO_SwDownloadState:
-					{
-						if((0== ucSendStatus)&& (0== ucResponseStatus))
-						{
-							pLwObj->rte.swMgt->swUpdate.retryCount= 0;
-							char _version[35];
-							uint16_t _size= strlen((char *)(eBc66Trx.coap.GKPost.rxData));
-							memcpy(_version, (char *)(config.system.fwVersion), strlen((char *)(config.system.fwVersion)));
-							_version[strlen((char *)(config.system.fwVersion))]= '\0';
-							memcpy(pLwObj->rte.swMgt->swUpdate.version, eBc66Trx.coap.GKPost.rxData, _size);
-							memcpy(&pLwObj->rte.swMgt->swUpdate.totalPacket, eBc66Trx.coap.GKPost.rxData+ _size+ 1, 4);
-							memcpy(&pLwObj->rte.swMgt->swUpdate.packetSize, eBc66Trx.coap.GKPost.rxData+ _size+ 1+ 4, 4);
-
-							if(0!= strcmp(_version, pLwObj->rte.swMgt->swUpdate.version))
-							{
-								DBG_Print("FW version: %s\r\n", _version);
-								DBG_Print("GKCOAP Fota version: %s\r\n", pLwObj->rte.swMgt->swUpdate.version);
-								pLwObj->resource[PKG_NAME_SwMgtResource].value.string= config.system.name;
-								pLwObj->resource[PKG_NAME_SwMgtResource].valueLen= strlen(config.system.name);
-								PRACT_NotifyResource(pLwObj, PKG_NAME_SwMgtResource, false);
-								pLwObj->resource[PKG_VERSION_SwMgtResource].value.string= pLwObj->rte.swMgt->swUpdate.version;
-								pLwObj->resource[PKG_VERSION_SwMgtResource].valueLen= strlen(pLwObj->rte.swMgt->swUpdate.version);
-								PRACT_NotifyResource(pLwObj, PKG_VERSION_SwMgtResource, false);
-								pLwObj->rte.swMgt->swUpdate.state= ERASE_PARTITION_SwDownloadState;
-
-								pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= DOWNLOAD_STARTED_SwMgtUpdateState;
-								PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
-								pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= DOWNLOADING_SwMgtUpdateResult;
-								PRACT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
-								pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	0;/*0: disabled*/
-								PRACT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
-							}
-							else
-							{
-								pLwObj->rte.swMgt->swUpdate.state= IDLE_SwDownloadState;/*no update required*/
-								pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
-								PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
-								pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= SUCCESSSFULLY_INSTALLED_SwMgtUpdateResult;
-								PRACT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
-								pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	1;/*1: enabled*/
-								PRACT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
-							}
-						}
-						else if((1== ucSendStatus)|| (1== ucResponseStatus))
-						{
-							DBG_Print("swMGT get info failed!");
-							pLwObj->rte.swMgt->swUpdate.state= SET_BACKOFF_SwDownloadState;
-						}
-					}
 					break;
 				case ERASE_PARTITION_SwDownloadState:
 					{
@@ -446,7 +342,12 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						if(SUCCESS== _tlv.rv[0])
 						{
 							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
-							pLwObj->rte.swMgt->swUpdate.currentPacket= 0;
+							pLwObj->rte.swMgt->swUpdate.currentBlock= 0;
+							pLwObj->rte.swMgt->swUpdate.isFirstBlock= true;
+							pLwObj->rte.swMgt->swUpdate.blockSize= 512;
+							pLwObj->rte.swMgt->swUpdate.flashWrittenBytes= 0x00;
+							pLwObj->rte.swMgt->swUpdate.flashSize= 0x01;
+							pLwObj->rte.swMgt->swUpdate.flashChecksum= 0x0000;
 						}
 						else
 						{
@@ -458,20 +359,18 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				case GET_PACKET_SwDownloadState:
 					{
 						DBG_Print("Get_Packet_FotaState.\r\n");
-						if(pLwObj->rte.swMgt->swUpdate.currentPacket< pLwObj->rte.swMgt->swUpdate.totalPacket)
+						if(pLwObj->rte.swMgt->swUpdate.flashWrittenBytes< pLwObj->rte.swMgt->swUpdate.flashSize)
 						{
-							uint16_t _len= SWMGT_PopulateSwUpdatePacket(1, pLwObj->rte.swMgt->swUpdate.currentPacket, pLwObj->rte.swMgt->swUpdate.version, (uint8_t *)pucBuffer);
-							eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
-							eBc66Trx.coap.GKPost.uri= cURI;
-							eBc66Trx.coap.GKPost.ipAddr= cIPAddr;
-							eBc66Trx.coap.GKPost.port= wPort;
-							eBc66Trx.coap.GKPost.length= _len;
-							eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
-							eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
-							eBc66Trx.coap.GKPost.packetType= 0x32;//config.nbiot.gkcoap.packetType;
-							eBc66Trx.coap.GKPost.rxLength= 0;
-							eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer+ 6;/*We can use same buffer as tx, as the txdata will be copied to bc66link own buffer.
-							We shift the buffer by 6 since we also want to use the buffer for SysRequest which requires header*/
+							eBc66Trx.coap.Lwm2mGet.localPort= 56831;
+							eBc66Trx.coap.Lwm2mGet.serverIP= pcIPAddr;
+							eBc66Trx.coap.Lwm2mGet.serverPort= wPort;
+							eBc66Trx.coap.Lwm2mGet.serverURI= pcURI;
+							eBc66Trx.coap.Lwm2mGet.encMode= NONE_Bc66LinkCoapEncryption;
+							eBc66Trx.coap.Lwm2mGet.pskId= 0;
+							eBc66Trx.coap.Lwm2mGet.psk= 0;
+							eBc66Trx.coap.Lwm2mGet.rxLength= 0;
+							eBc66Trx.coap.Lwm2mGet.rxData= (char *)pucBuffer+ 6;/*We shift the buffer by 6 since we also want to use the buffer for SysRequest which requires header*/
+							eBc66Trx.coap.Lwm2mGet.block2Code= pLwObj->rte.swMgt->swUpdate.currentBlock;
 
 							if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
 							{
@@ -489,13 +388,54 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				case STORE_PACKET_SwDownloadState:
 					if((0== ucSendStatus)&& (0== ucResponseStatus))
 					{
+						uint32_t _fwOffset= 0;/*block may not start with firmware in first block*/
 						pLwObj->rte.swMgt->swUpdate.retryCount= 0;
 
-						uint32_t _offset= pLwObj->rte.swMgt->swUpdate.currentPacket* pLwObj->rte.swMgt->swUpdate.packetSize;
-						uint16_t _length= (uint16_t)pLwObj->rte.swMgt->swUpdate.packetSize;
-						/*Note: We already shift 6 places from Get Packet*/
-						memcpy(pucBuffer, &_offset, 4);
+						if(true== pLwObj->rte.swMgt->swUpdate.isFirstBlock)
+						{
+							pLwObj->rte.swMgt->swUpdate.isFirstBlock= false;
+							pLwObj->rte.swMgt->swUpdate.blockSize= eBc66Trx.coap.Lwm2mGet.rxLength;
+
+							if(0== pLwObj->rte.swMgt->swUpdate.currentBlock)
+							{
+								/*4 bytes of each firmware section is the length:
+								 * |4 bytes partition1 Size| 4bytes reserved | partition1 Fw ...
+								 * |4 Bytes partition2 Size| 4bytes reserved | partition2 Fw ... |
+								 * at block 0, we can straight away get the length of partition1 Fw*/
+								memcpy(&(pLwObj->rte.swMgt->swUpdate.flashSize), eBc66Trx.coap.Lwm2mGet.rxData, 4);
+
+								/*if we are at partition1, we need to get block that contains partition2 Fw.*/
+								if(CFG_PARTITION_1== config.flash.partition)
+								{
+									pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
+									pLwObj->rte.swMgt->swUpdate.currentBlock= (4+ 4+ pLwObj->rte.swMgt->swUpdate.flashSize)/ pLwObj->rte.swMgt->swUpdate.blockSize;
+									pLwObj->rte.swMgt->swUpdate.isFirstBlock= true;
+									break;
+								}
+								else
+								{
+									/*we are at correct partition and block, can proceed with update*/
+									_fwOffset= 4+ 4;/*fw starts after length and reserved bytes*/
+									pLwObj->rte.swMgt->swUpdate.flashWriteAddress= CFG_PARTITION_1_ADDR;
+								}
+							}
+							else
+							{
+								/*at this point we already have partition1 length, we need to figure where in the currentBlock the partition2 starts*/
+								uint32_t _part2Offset= (pLwObj->rte.swMgt->swUpdate.currentBlock+ 1)* pLwObj->rte.swMgt->swUpdate.blockSize;/*get total downloaded*/
+								_part2Offset= _part2Offset- (4+ 4+ pLwObj->rte.swMgt->swUpdate.flashSize);/*get remain*/
+								_part2Offset= pLwObj->rte.swMgt->swUpdate.blockSize- _part2Offset;/*get offset*/
+
+								memcpy(&(pLwObj->rte.swMgt->swUpdate.flashSize), eBc66Trx.coap.Lwm2mGet.rxData+ _part2Offset, 4);
+								_fwOffset= _part2Offset+ 4+ 4;/*fw starts after length and reserved bytes*/
+								pLwObj->rte.swMgt->swUpdate.flashWriteAddress= CFG_PARTITION_2_ADDR;
+							}
+						}
+
+						uint16_t _length= (uint16_t)(pLwObj->rte.swMgt->swUpdate.blockSize- _fwOffset);
+						memcpy(pucBuffer, &pLwObj->rte.swMgt->swUpdate.flashWrittenBytes, 4);
 						memcpy(pucBuffer+ 4, &_length, 2);
+						memcpy(pucBuffer+ 6, eBc66Trx.coap.Lwm2mGet.rxData+ _fwOffset, _length);
 
 						TLV_t _tlv;
 						uint8_t _rv[1];
@@ -506,12 +446,13 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						SYS_TLVRequest(&_tlv);
 						if(SUCCESS== _tlv.rv[0])
 						{
-							pLwObj->rte.swMgt->swUpdate.flashChecksum= UTILI_GetChecksum(pLwObj->rte.swMgt->swUpdate.flashChecksum, pucBuffer+ 6, pLwObj->rte.swMgt->swUpdate.packetSize);
+							pLwObj->rte.swMgt->swUpdate.flashChecksum= UTILI_GetChecksum(pLwObj->rte.swMgt->swUpdate.flashChecksum, pucBuffer+ 6, _length);
 							pLwObj->rte.swMgt->swUpdate.flashWriteCount++;
-							pLwObj->rte.swMgt->swUpdate.flashWrittenBytes+= pLwObj->rte.swMgt->swUpdate.packetSize;
+							pLwObj->rte.swMgt->swUpdate.flashWrittenBytes+= _length;
+							pLwObj->rte.swMgt->swUpdate.flashWriteAddress+= _length;
 
 							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
-							pLwObj->rte.swMgt->swUpdate.currentPacket++;
+							pLwObj->rte.swMgt->swUpdate.currentBlock++;
 						}
 						else
 						{

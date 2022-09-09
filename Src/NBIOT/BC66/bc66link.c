@@ -37,6 +37,7 @@ void BC66LINK_COAP_SendStatus(void *_param);
 void BC66LINK_COAP_ConfigCommand(void *_param);
 void BC66LINK_COAP_AliSign(void *_param);
 void BC66LINK_COAP_GKPost(void *_param);
+void BC66LINK_COAP_LWM2MGet(void *_param);
 void BC66LINK_LWM2M_Configure(void *_param);
 void BC66LINK_LWM2M_Register(void *_param);
 void BC66LINK_LWM2M_Update(void *_param);
@@ -1130,6 +1131,11 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 						_isTransmission= true;
 						break;
 
+					case LWM2M_GET_Bc66LinkCoap:
+						eCurrentTrx->TransactionProcess= BC66LINK_COAP_LWM2MGet;
+						_isTransmission= true;
+						break;
+
 					default:
 						SYS_FailureHandler();
 						break;
@@ -1903,6 +1909,170 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 						_trx->state= 7;
 						DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 					}
+				}
+				else
+				{
+					_trx->status= ERROR_TransactionStatus;
+					_trx->txSent= true;
+					_trx->rxReceived= false;
+					_trx->state= 7;
+					DBG_Print("#stat:nb__: reply-wronglencrc >\r\n");
+				}
+			}
+			else if(/*(1== sBC66Link.urc.QCOAPSEND)|| */((0xFFFF!= sBC66Link.urc.QCOAPURC.rsp.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rsp.rspCode)))
+			{
+				_trx->status= ERROR_TransactionStatus;
+				_trx->txSent= true;
+				_trx->rxReceived= false;
+				_trx->state= 7;
+			}
+			break;
+
+		case 7:
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+			break;
+	}
+}
+
+void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file from coap server*/
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	uint32_t _strLen;
+
+	switch(_trx->state)
+	{
+		case 0:
+			if(false== _trx->coap.Lwm2mGet.created)
+			{
+				sprintf((char *)pucTxBuffer, "AT"
+						"+QCOAPCREATE="
+						"%d,"/*localport*/
+						"%d"/*mode*/,
+						_trx->coap.Lwm2mGet.localPort,
+						_trx->coap.Lwm2mGet.encMode
+						);
+				_strLen= strlen((char *)pucTxBuffer);
+				if(PSK_Bc66LinkCoapEncryption== _trx->coap.Lwm2mGet.encMode)
+				{
+					sprintf((char *)pucTxBuffer+ _strLen,
+							",%s"/*pskId*/
+							",%s"/*psk*/,
+							_trx->coap.Lwm2mGet.pskId,
+							_trx->coap.Lwm2mGet.psk
+							);
+					_strLen= strlen((char *)pucTxBuffer);
+				}
+				/*append new line*/
+				sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
+
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+				_trx->state= 1;
+				break;
+			}
+
+		case 1:
+			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())
+			{
+				_trx->coap.Lwm2mGet.created= true;
+				_trx->state= 2;
+			}
+			else
+			{
+				_trx->status= ERROR_TransactionStatus;
+				_trx->txSent= false;
+				_trx->rxReceived= false;
+				_trx->state= 7;
+			}
+			break;
+
+		case 2:
+			{
+				uint8_t _optionsCount= 0;
+				uint8_t _options[180]= {0};
+				uint8_t _uri[255]= {0};
+				memcpy(_uri, _trx->coap.Lwm2mGet.serverURI, strlen(_trx->coap.Lwm2mGet.serverURI));
+				char *_uriPath= strtok(_uri, "/");
+
+				while(NULL!= _uriPath)
+				{
+					if((strlen(_options)+ 1+ 2+ 1+ 1+ strlen(_uriPath)+ 1)< 180)
+					{
+						sprintf((char *)(_options+ strlen(_options)), ",11,\"%s\"", _uriPath);
+						_optionsCount++;
+					}
+					_uriPath= strtok(NULL, "/");
+				}
+
+				sprintf((char *)(_options+ strlen(_options)), ",23,\"%d\"", _trx->coap.Lwm2mGet.block2Code);
+				_optionsCount++;
+
+				sprintf((char *)pucTxBuffer, "AT"
+						"+QCOAPOPTION="
+						"%d"
+						"%s"
+						"\r\n",
+						_optionsCount,
+						_options);
+
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
+				_trx->state= 3;
+			}
+			break;
+
+		case 3:
+//			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())
+			{
+				_trx->state= 4;
+			}
+//			else
+//			{
+//				_trx->status= ERROR_TransactionStatus;
+//				_trx->txSent= false;
+//				_trx->rxReceived= false;
+//				_trx->state= 7;
+//			}
+			break;
+
+		case 4:
+			{
+				SYS_Delay(1000);/*temp cos option keep return error*/
+				sprintf((char *)pucTxBuffer, "AT"
+						"+QCOAPSEND="
+						"0,"/*type*///CON_Bc66LinkCoapMsgType
+						"1,"/*method/rspCode*///GET_Bc66LinkCoapMethod
+						"%s,"/*ipAddr*/
+						"%d,"/*port*/
+						"0"/*length*/
+						"\r\n",
+						_trx->coap.Lwm2mGet.serverIP,
+						_trx->coap.Lwm2mGet.serverPort
+						);
+
+				sBC66Link.urc.QCOAPSEND= 0xFF;
+				sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 0);
+				_trx->state= 5;
+			}
+			break;
+
+		case 5:
+
+		case 6:
+			if(/*(0== sBC66Link.urc.QCOAPSEND)&& */
+					(203== sBC66Link.urc.QCOAPURC.rsp.rspCode)/*valid*/
+					|| (205== sBC66Link.urc.QCOAPURC.rsp.rspCode)/*content*/
+					)
+			{
+				if(0!= sBC66Link.urc.QCOAPURC.rsp.len)
+				{
+					UTILI_HexStringToBytes(_trx->coap.Lwm2mGet.rxData, sBC66Link.urc.QCOAPURC.rsp.data, sBC66Link.urc.QCOAPURC.rsp.len);
+					_trx->coap.Lwm2mGet.rxLength= sBC66Link.urc.QCOAPURC.rsp.len;
+					_trx->status= SUCCESS_TransactionStatus;
+					_trx->txSent= true;
+					_trx->rxReceived= true;
+					_trx->state= 7;
+					DBG_Print("#stat:nb__: reply-success >\r\n");
 				}
 				else
 				{

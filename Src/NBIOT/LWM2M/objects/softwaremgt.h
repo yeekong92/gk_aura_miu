@@ -72,8 +72,6 @@ typedef enum
 typedef enum
 {
 	IDLE_SwDownloadState= 0,
-	GET_INFO_SwDownloadState,
-	CHECK_INFO_SwDownloadState,
 	ERASE_PARTITION_SwDownloadState,
 	GET_PACKET_SwDownloadState,
 	STORE_PACKET_SwDownloadState,
@@ -93,9 +91,17 @@ typedef struct
 	bool isCompleted;
 	bool isOnGoing;
 	uint8_t retryCount;
-	uint16_t currentPacket;
-	uint16_t totalPacket;
-	uint32_t packetSize;
+
+	//uint16_t currentPacket;
+	//uint16_t totalPacket;
+	//uint32_t packetSize;
+
+	bool isFirstBlock;
+	uint16_t currentBlock;
+	uint16_t blockSize;
+
+	uint32_t flashSize;
+	uint32_t flashWriteAddress;
 	uint16_t flashWriteTotal;
 	uint16_t flashWriteCount;
 	uint32_t flashWrittenBytes;

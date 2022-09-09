@@ -362,6 +362,7 @@ typedef enum
 	CONFIG_COMMAND_Bc66LinkCoap,
 	ALI_SIGN_Bc66LinkCoap,
 	GK_POST_Bc66LinkCoap,
+	LWM2M_GET_Bc66LinkCoap,
 } BC66LINK_Coap_t;
 
 typedef enum
@@ -394,6 +395,22 @@ typedef enum
 	NONE_Bc66LinkCoapEncryption= 0,
 	PSK_Bc66LinkCoapEncryption= 1,
 }BC66LINK_Coap_Encryption_Mode_t;
+
+typedef enum
+{
+	CON_Bc66LinkCoapMsgType= 0,
+	NON_Bc66LinkCoapMsgType= 1,
+	ACK_Bc66LinkCoapMsgType= 2,
+	RST_Bc66LinkCoapMsgType= 3,
+}BC66LINK_Coap_MsgType_t;
+
+typedef enum
+{
+	GET_Bc66LinkCoapMethod= 1,
+	POST_Bc66LinkCoapMethod= 2,
+	PUT_Bc66LinkCoapMethod= 3,
+	DELETE_Bc66LinkCoapMethod= 4,
+}BC66LINK_Coap_Method_t;
 
 typedef struct
 {
@@ -471,6 +488,21 @@ typedef struct
 
 typedef struct
 {
+	bool created;
+	uint16_t localPort;
+	char *serverIP;
+	uint16_t serverPort;
+	char *serverURI;
+	BC66LINK_Coap_Encryption_Mode_t encMode;
+	uint8_t *pskId;/*max 150 bytes*/
+	uint8_t *psk;/*max 256bytes, must be even and hex string*/
+	uint16_t block2Code;
+	uint16_t rxLength;
+	char *rxData;
+}BC66LINK_Coap_Lwm2mGet_t;
+
+typedef struct
+{
 	union
 	{
 		BC66LINK_Coap_Create_t Create;
@@ -483,6 +515,7 @@ typedef struct
 		BC66LINK_Coap_ConfigCommand_t ConfigCommand;
 		BC66LINK_Coap_AliSign_t AliSign;
 		BC66LINK_Coap_GKPost_t GKPost;
+		BC66LINK_Coap_Lwm2mGet_t Lwm2mGet;
 	};
 }BC66LINK_Coap_Transaction_t;
 
