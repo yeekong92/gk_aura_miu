@@ -1326,7 +1326,7 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 			sBC66Link.subState= GET_CLK_BC66EndRequestState;
 			break;
 		case GET_CLK_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QCCLK?;+QLWCONFIG?\r\n", 1, rx_OK, 1, 1);
+			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= END_BC66EndRequestState;
 			break;
 	}
