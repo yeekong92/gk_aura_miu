@@ -21,7 +21,6 @@ typedef enum
 extern void (*SYSCLK_InitWakeupClock)(void);
 
 void SYSCLK_InitSystemClock(uint32_t _frequency);
-uint32_t SYSCLK_GetTick_ms(void);
 uint64_t SYSCLK_GetTimestamp_ms(void);
 uint32_t SYSCLK_GetTimestamp_s(void);
 void SYSCLK_SyncTick(void);

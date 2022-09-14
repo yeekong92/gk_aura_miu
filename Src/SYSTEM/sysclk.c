@@ -167,14 +167,12 @@ void HAL_IncTick(void) /*overwrite __weak funct*/
 
 uint32_t HAL_GetTick(void) /*overwrite __weak funct*/
 {
+	/*note: Most ARM lib using HAL_GetTick took accounts of the wrap:
+	 * eg:
+	 * delta = (current - start); // The math works and accounts for the wrap
+	 * DON'T USE end = (start + x) type constructs.
+	 * */
 	return (uint32_t)/*config.system.*/SYSCLK_rteSysTick;
-}
-
-uint32_t SYSCLK_GetTick_ms(void)
-{
-	return
-			(uint32_t)/*config.system.*/SYSCLK_rteSysTick;
-			//RTC_GetTick_ms();
 }
 
 uint64_t SYSCLK_GetTimestamp_ms(void)

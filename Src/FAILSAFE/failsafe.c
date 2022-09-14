@@ -363,7 +363,7 @@ static uint8_t ucPrevBc66State, ucCurrBc66State;
 
 void FAILSAFE_PeriodicCheck_ResetFlags(void)
 {
-	ullPrevTick= SYS_GetTick_ms();
+	ullPrevTick= SYS_GetTimestamp_ms();
 	ucPrevBc66State= ucCurrBc66State= (BC66LINK_GetState()<< 8)| BC66LINK_GetSubState();
 }
 
@@ -378,7 +378,7 @@ void FAILSAFE_PeriodicCheck_Init(void)
 
 void FAILSAFE_PeriodicCheck(void)
 {
-	uint64_t _currTick= SYS_GetTick_ms();
+	uint64_t _currTick= SYS_GetTimestamp_ms();
 	if(_currTick< ullPrevTick)
 	{
 		float _drift= ((((ullPrevTick- _currTick))/1000)- pConfig->periodicCheckInterval_s)/ 1.0;

@@ -351,7 +351,7 @@ bool NCTAG_RFFieldIsPresent(void)
 
 void NFCTAG_Task(void)
 {
-	static time_t _timestamp;
+	static uint64_t _timestamp;
 	static uint8_t _failedCounter= 0;
 
 	if((0!= MSG_Msg_Depth())&& (NFC_TaskId== MSG_Msg_TaskId_Peek()))
@@ -394,7 +394,7 @@ void NFCTAG_Task(void)
 
 
 				//DBG_Print("NFCTag TX (%d ms)\r\n", SYS_GetTick_ms()- _timestamp);
-				_timestamp= SYS_GetTick_ms();
+				_timestamp= SYS_GetTimestamp_ms();
 			}
 
 //			MSG_t _msg= MSG_Msg_Dequeue();
@@ -417,8 +417,8 @@ void NFCTAG_Task(void)
 		if(1== NFCTAG_PowerPinGet())
 		{
 			NFCTAG_PowerPinSet(0);
-			time_t _timestamp2= SYS_GetTick_ms();
-			time_t _timestamp3= _timestamp2-_timestamp;
+			uint64_t _timestamp2= SYS_GetTimestamp_ms();
+			uint64_t _timestamp3= _timestamp2-_timestamp;
 			//DBG_Print("NFCTag power off after %d ms \r\n", (uint32_t)_timestamp3);
 		}
 	}
@@ -509,7 +509,7 @@ void NFCTAG_Task(void)
 				MSG_Msg_Enqueue(_msg);
 
 				//DBG_Print("NFCTag RX (%d ms)\r\n", SYS_GetTick_ms()- _timestamp);
-				_timestamp= SYS_GetTick_ms();
+				_timestamp= SYS_GetTimestamp_ms();
 			}
 		}
 

@@ -13,14 +13,14 @@ static void SYSSLEEP_SetMinSleepPeriod_ms(void);
 static void SYSSLEEP_SetSleepPeriod_ms(uint32_t _period_ms);
 static void SYSSLEEP_RequestAwakeTick(uint32_t _requestMs);
 
-#define SYSSLEEP_GetTick_ms SYSCLK_GetTick_ms
+#define SYSSLEEP_GetTick_ms SYS_GetTimestamp_ms
 
 __IO static uint64_t ulTickMultiplier= 0;//10518984(10 years of 30secs);
-__IO static uint32_t ulMinPeriod= 0;
+__IO static uint64_t ulMinPeriod= 0;
 __IO static uint64_t ulCurrRequest= 0x10000;
 __IO static uint64_t ulCurrRequestTimestamp= 0;
 __IO static uint64_t ulNextRequest= 0x10000;
-__IO static uint32_t tSleepAllowedTime= 0;
+__IO static uint64_t tSleepAllowedTime= 0;
 
 static void SYSSLEEP_SetMinSleepPeriod_ms(void)
 {
@@ -33,12 +33,12 @@ static void SYSSLEEP_SetMinSleepPeriod_ms(void)
 
 static void __attribute__((optimize("O0"))) SYSSLEEP_InhibitSleepPeriod_ms(uint16_t _period_ms)
 {
-	tSleepAllowedTime= SYSCLK_GetTick_ms() + _period_ms;
+	tSleepAllowedTime= SYSSLEEP_GetTick_ms() + _period_ms;
 }
 
 bool SYSSLEEP_SleepAllowed(void)
 {
-	return (SYSCLK_GetTick_ms()> tSleepAllowedTime)? true: false;
+	return (SYSSLEEP_GetTick_ms()> tSleepAllowedTime)? true: false;
 }
 
 static void SYSSLEEP_SetSleepPeriod_ms(uint32_t _period_ms)

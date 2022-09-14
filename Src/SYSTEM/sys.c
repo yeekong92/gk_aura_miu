@@ -64,11 +64,6 @@ static inline void SYS_JumpToProgram(uint32_t programStartAddress, uint32_t prog
 	}
 }
 
-uint32_t SYS_GetTick_ms()
-{
-	return SYSCLK_GetTick_ms(); //RTC_GetTick_ms();
-}
-
 uint64_t SYS_GetTimestamp_ms()
 {
 	return SYSCLK_GetTimestamp_ms();
@@ -325,6 +320,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_TIME_GetMinute(RTC) );//_time.Minutes;
 				_tlv->rv[_tlv->rl++]= UTILI_BCDToBin(LL_RTC_TIME_GetSecond(RTC) );//_time.Seconds;
 				_tlv->rv[_tlv->rl++]= config.system.utc;//_time.Seconds;
+				DBG_Print("SYSCLK_GetTick_ms:%u , %u \r\n", (uint32_t)(SYS_GetTimestamp_ms()>> 32), (uint32_t)SYS_GetTimestamp_ms());
 			}
 			break;
 
@@ -712,7 +708,7 @@ void SYS_Task(void)
 			}
 		}
 
-		uint32_t _timestamp= SYS_GetTick_ms(), _timestamp2, _timestamp3;
+		uint64_t _timestamp= SYS_GetTimestamp_ms(), _timestamp2, _timestamp3;
 		if(false== config.system.rteDisableSleep)
 		{
 			bKeepSleep= true;
@@ -725,7 +721,7 @@ void SYS_Task(void)
 		SYSCLK_SyncTick();
 		SYSCLK_SyncTick();
 
-		_timestamp2= SYS_GetTick_ms();
+		_timestamp2= SYS_GetTimestamp_ms();
 		_timestamp3= _timestamp2-_timestamp;
 //		if(_timestamp3>= 500)
 //			DIAG_Code(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));

@@ -11,7 +11,7 @@
 #include "main.h"
 #include "sys.h"
 
-#define SYSSLEEP_CFG_MIN_PERIOD				10
+#define SYSSLEEP_CFG_MIN_PERIOD				10UL
 #define SYSSLEEP_CFG_DEFAULT_NEXT_REQUEST	0x10000
 
 bool SYSSLEEP_SleepAllowed(void);

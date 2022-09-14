@@ -335,6 +335,13 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 		{
 			switch(_flash.configVersion)
 			{
+				case 0x0012://v1.5.N.62032a0 config
+				case 0x0013://previous config
+				case 0x0014://previous config
+				case 0x0015://previous config
+				case 0x0016://previous config
+				case 0x0017://previous config
+					break;
 					/*to add more:
 				case 0xXXXX://previous config
 					{
