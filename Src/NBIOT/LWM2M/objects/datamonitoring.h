@@ -21,6 +21,7 @@
 typedef enum
 {
 	ALARMS_DtmonInstance= 0,
+	BACKFLOW_DtmonInstance,
 	MAX_DtmonInstance,
 }DTMON_DtmonInstance_t;
 
