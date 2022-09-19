@@ -883,13 +883,24 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			break;
 		case LED_PATTERN_ConfigureState:
 			BC66PHY_TxRxJob("AT+QLEDMODE=1\r\n", 1, rx_OK, 5, 2);/*Configure the Network LED Patterns*/
-			//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,0,”George Kent”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
-			//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,1,”NIUBV0L”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
+			sBC66Link.subState= SET_LWM2M_DEVICE_OBJ_ConfigureState;
+			break;
+		case SET_LWM2M_DEVICE_OBJ_ConfigureState:
 			//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,2,”PUB1234567”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
-			//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,18,”BoardA.1”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
-			//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,19,”v1.C.N.abcdefg”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
 			//BC66PHY_TxRxJob("AT+QLWCFG="device",”George Kent”,”NIUBV0L”,”BoardA.1”,”v1.C.N.abcdefg”,”QuectelFwVersion”,”Water Meter”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M device object*/
 			//AT+QLWCFG="device"[,<manufacturer>,<model_no>,<hw_version>,<sw_version>,<fw_version>,<device_type>]
+			sprintf((char *)pucTxBuffer, "AT+QLWCFG=\"CR\",3,0,0,\"George Kent\";"
+					"+QLWCFG=\"CR\",3,0,1,\"%s\";"
+					//"+QLWCFG=\"CR\",3,0,2,\"%s\";"
+					"+QLWCFG=\"CR\",3,0,18,\"%s\";"
+					"+QLWCFG=\"CR\",3,0,19,\"%s\""
+					"\r\n",
+					config.system.meterSerialNo,
+					//config.system.serialNo,
+					config.system.hwVersion,
+					config.system.fwVersion
+					);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			sBC66Link.subState= PSM_URC_ConfigureState;
 			break;
 		case PSM_URC_ConfigureState:

@@ -64,6 +64,7 @@ typedef enum
 	DISABLE_ECHO2_ConfigureState,
 	CMEERROR_ConfigureState,
 	LED_PATTERN_ConfigureState,
+	SET_LWM2M_DEVICE_OBJ_ConfigureState,
 	PSM_URC_ConfigureState,
 	PDP_URC_ConfigureState,
 	CEREG_URC_ConfigureState,

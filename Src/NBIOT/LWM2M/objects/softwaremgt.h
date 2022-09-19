@@ -52,6 +52,7 @@ typedef enum
 	INITIAL_SwMgtUpdateResult= 0,
 	DOWNLOADING_SwMgtUpdateResult= 1,
 	SUCCESSSFULLY_INSTALLED_SwMgtUpdateResult= 2,
+	SUCCESSSFULLY_DOWNLOADED_SwMgtUpdateResult= 3,
 	NOT_ENOUGH_STORAGE_SwMgtUpdateResult= 50,
 	OUT_OF_MEMORY_SwMgtUpdateResult= 51,
 	CONNECTION_LOST_SwMgtUpdateResult= 52,
