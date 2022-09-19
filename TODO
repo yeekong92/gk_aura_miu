@@ -1,0 +1,33 @@
+TODO:
+<Add> DIAG to include Quectel Registration Status URC
+<Add> FLSV to include non-timer dependent task so that timer bug won't stop it from working
+<Bugfix> Nbiot status and sub-status code display for PC app and Android. Currently only status code visible.
+<Add> Script to generate firmware file for Decada:-
+		1- Length header
+		2- Unique code so that MCU won't download other vendor firmware
+		3- Firmware Integrity - simple hash
+<Add> LwM2M bacflow data delivery non-real time alarm as required by GovTech
+<Fix> separation of lwm2m handling from bc66link
+<Add> Wakaama support
+<Bugfix> Henry's device hang during network survey - move failsave bor/pvd to earlier
+<Bugfix> Device auto on when there's NFC without sending Turn On command. 
+<Test> LwM2M fota resumption
+<Add> Failsave reboot when MCU is idle for more than 2 days
+<FOTA>  Thai meters: 5
+		PTP - 10
+		PUB - 2
+		LAP - 2
+<Bug> GKCOAP restart intoduces wrong date logs
+<Bug> Old logs being flushed after GKCOAP FOTA, Software Watchdog triggered during this time
+		
+
+
+
+-------------------------------------------------------------------------------------
+In Progress:
+
+
+-------------------------------------------------------------------------------------
+Done:
+<Bugfix> Quectel Firmware Version displayed ATBC66... instead of BC66... (Untested)
+<Add> Backward compatible support for firmware v1.5.N and above

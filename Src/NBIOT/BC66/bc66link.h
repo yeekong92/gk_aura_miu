@@ -50,6 +50,7 @@ typedef enum
 	DISABLE_ECHO_InitLinkState,
 	CMEERROR_InitLinkState,
 	VERSION_InitLinkState,
+	CHECK_VERSION_InitLinkState,
 	SNO_InitLinkState,
 	END_InitLinkState,
 }BC66LINK_InitLinkState_t;

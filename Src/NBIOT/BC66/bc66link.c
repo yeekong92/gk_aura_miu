@@ -728,7 +728,14 @@ BC66LINK_InitLinkState_t BC66LINK_InitBaudrate(void)
 			break;
 		case VERSION_InitLinkState:
 			BC66PHY_TxRxJob2("AT+QGMR\r\n", 2, rx_QGMR, 5, 2, (char *)sBC66Link.BC66Version);/*Display Product Identification Information*/
-			sBC66Link.subState= SNO_InitLinkState;
+			sBC66Link.subState= CHECK_VERSION_InitLinkState;
+			break;
+		case CHECK_VERSION_InitLinkState:
+			{
+				uint8_t _offset= sBC66Link.BC66Version- (uint8_t *)strstr((char *)sBC66Link.BC66Version, "BC66");
+				memmove(sBC66Link.BC66Version, sBC66Link.BC66Version+ _offset, strlen(sBC66Link.BC66Version)- _offset);
+				sBC66Link.subState= SNO_InitLinkState;
+			}
 			break;
 		case SNO_InitLinkState:
 			BC66PHY_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/

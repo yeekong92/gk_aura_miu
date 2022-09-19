@@ -341,7 +341,40 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 				case 0x0015://previous config
 				case 0x0016://previous config
 				case 0x0017://previous config
-					break;
+					_cfg->nbiot.restartDelay_s= HOUR_TO_SECONDS(6);
+					/*All of the meters previously deployed are using gkcoap*/
+					_cfg->nbiot.gkcoap.enabled= true;
+					_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFF0000000000;/*0xYYMMDDhhmmss0000*/
+					_cfg->nbiot.gkcoap.reportInterval_s= HOUR_TO_SECONDS(6);//HOUR_TO_MILISECONDS(1);
+					_cfg->nbiot.gkcoap.packetType= 0x32;
+					_cfg->nbiot.gkcoap.logTickType= HOUR_TickType;
+					_cfg->nbiot.gkcoap.logTickSize= 1;
+					_cfg->nbiot.gkcoap.logTickStartMask= 0xFFFF0000;
+					/*Need to get previous pulser info*/
+					void *_pulserCfgAddr= (void *)CFG_CONFIG_ADDRESS_PULSER;
+					_cfg->pulser.mode= *((uint8_t *)(_pulserCfgAddr+ 5));
+					/*Also need to set their meter model*/
+					switch(_cfg->pulser.mode)
+					{
+						case TRACSENS_Mode:
+						case TRACSENSi_Mode:
+							/*pulser config is not forward compatible*/
+							_cfg->pulser.weight_liter= *((float *)(_pulserCfgAddr+ 8));/*after padding*/
+							if(0.25== _cfg->pulser.weight_liter)
+							{
+								_cfg->system.meterModel= 250;
+							}
+							else if(2.5== _cfg->pulser.weight_liter)
+							{
+								_cfg->system.meterModel= 251;
+							}
+							break;
+						case ELSTER_Mode:
+							/*pulser config and meter model already forward compatible*/
+							break;
+						default:
+							break;
+					}
 					/*to add more:
 				case 0xXXXX://previous config
 					{
