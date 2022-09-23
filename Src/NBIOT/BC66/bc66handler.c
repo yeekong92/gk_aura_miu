@@ -562,32 +562,7 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 				DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(UINTENTIONAL_RESET_Bc66PhyError));
 
 				/*Unintended reset occur*/
-				/*call recovery for Coap and Lwm2m*/
-				if(NULL!= _sBC66Link->coapCallback.Recovery)
-				{
-					BC66LINK_Coap_Recovery_t _recovery= {1/*fail state*/};
-					_sBC66Link->coapCallback.Recovery((void *) (&_recovery));
-				}
-
-				if(NULL!= _sBC66Link->lwm2mCallback.Recovery)
-				{
-					BC66LINK_Lwm2m_Recovery_t _recovery= {1/*fail state*/};
-					_sBC66Link->lwm2mCallback.Recovery((void *) (&_recovery));
-				}
-
-				while(true== BC66PHY_IsTxInProgress())
-				{
-
-				}
-				BC66LINK_CancelTransaction();
-				BC66LINK_SaveContext();/*save previous tx/rx time*/
-				while(0!= BC66LINK_QueueDepth())
-				{
-					 (void)BC66LINK_Dequeue();
-				}
-				_sBC66Link->state= INITIAL_Bc66LinkState;
-				BC66PHY_ResetJob();
-				BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
+				BC66LINK_ResetJob();
 			}
 		}
 	}

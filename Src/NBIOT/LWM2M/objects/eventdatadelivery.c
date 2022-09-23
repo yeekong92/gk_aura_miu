@@ -59,7 +59,7 @@ time_t EDD_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					{
 						case ALARMS_DtmonInstance:
 							break;
-						case BACKFLOW_DtmonInstance:
+						//case BACKFLOW_DtmonInstance:
 							break;
 					}
 				}

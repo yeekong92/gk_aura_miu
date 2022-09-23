@@ -407,6 +407,18 @@ void FAILSAFE_PeriodicCheck(void)
 		DIAG_Code(BC66_STATE_UNCHANGED_FailsafeDCode, ucCurrBc66State);
 		BC66LINK_ResetModem();
 	}
+
+	if(true== config.nbiot.gkcoap.enabled)
+	{
+		if(SYS_GetTimestamp_s()> config.nbiot.gkcoap.rteStartTime)
+		{
+			if(SYS_GetTimestamp_s()> (config.nbiot.gkcoap.rteNextTime+ 300))
+			{
+				DIAG_Code(GKCOAP_HANG_FailsafeDCode, ucCurrBc66State);
+				BC66LINK_ResetModem();
+			}
+		}
+	}
 }
 
 void FAILSAFE_Init(FAILSAFE_t *_config)

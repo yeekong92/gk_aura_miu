@@ -336,16 +336,16 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 			switch(_flash.configVersion)
 			{
 				case 0x0012://v1.5.N.62032a0 config
-				case 0x0013://previous config
-				case 0x0014://previous config
-				case 0x0015://previous config
-				case 0x0016://previous config
-				case 0x0017://previous config
-					_cfg->nbiot.restartDelay_s= HOUR_TO_SECONDS(6);
+				case 0x0013:
+				case 0x0014:
+				case 0x0015:
+				case 0x0016:
+				case 0x0017:
+					_cfg->nbiot.restartDelay_s= HOUR_TO_SECONDS(3);
 					/*All of the meters previously deployed are using gkcoap*/
 					_cfg->nbiot.gkcoap.enabled= true;
 					_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFF0000000000;/*0xYYMMDDhhmmss0000*/
-					_cfg->nbiot.gkcoap.reportInterval_s= HOUR_TO_SECONDS(6);//HOUR_TO_MILISECONDS(1);
+					_cfg->nbiot.gkcoap.reportInterval_s= HOUR_TO_SECONDS(3);//HOUR_TO_MILISECONDS(1);
 					_cfg->nbiot.gkcoap.packetType= 0x32;
 					_cfg->nbiot.gkcoap.logTickType= HOUR_TickType;
 					_cfg->nbiot.gkcoap.logTickSize= 1;
@@ -375,6 +375,14 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 						default:
 							break;
 					}
+				break;
+
+				case 0x0018:
+					{
+
+					}
+				break;
+
 					/*to add more:
 				case 0xXXXX://previous config
 					{
@@ -464,6 +472,14 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //	 memcpy(_cfg->nbiot.lwm2m.psk, "10203040\0",strlen("10203040")+1);
 
 	_cfg->alarm.backOffPeriod_ms= 300000;
+
+	//_cfg->nbiot.gkcoap.retryBackoffMin_s= 6;
+	//_cfg->nbiot.gkcoap.retryBackoffMax_s= 36;
+	//coaps://demo.gkmetering.com:5684/data/v1.C.N.0.bin
+	//coap://demo.gkmetering.com:5683/data/v1.C.N.0.bin
+	_cfg->sensors.battery.rteQHMultiplier= 0;
+	_cfg->sensors.battery.designCapacity_Ah= 14.0;/*Total 19.0. 3% discharge yearly. 12.0(15yrs) 14.0(10yrs)in Ah*/
+	_cfg->sensors.battery.lowThreshold= 5.0;
 
 
 	return _status;

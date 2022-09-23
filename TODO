@@ -19,6 +19,8 @@ TODO:
 		LAP - 2
 <Bug> GKCOAP restart intoduces wrong date logs
 <Bug> Old logs being flushed after GKCOAP FOTA, Software Watchdog triggered during this time
+<Bug> gkcoap trasnmission stopped
+<Bug> fota failed at 6 or 13
 		
 
 

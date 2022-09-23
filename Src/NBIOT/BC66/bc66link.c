@@ -85,6 +85,7 @@ const char *socketRx_OK[]= 		{"0,0", "OK"};
 const char *rx_CIMI[]= 			{NULL, "OK"};
 const char *rx_CGMR[]= 			{NULL, "OK"};
 const char *rx_QGMR[]= 			{NULL, "OK"};
+bool bSendUpdateBeforeNotify= false;
 
 static void BC66LINK_SetTimeout(uint32_t _miliseconds)
 {
@@ -362,6 +363,21 @@ void BC66LINK_ResetModem(void)
 	BC66PHY_Reset();
 }
 
+void BC66LINK_InvokeRecovery(void)
+{
+	if(NULL!= sBC66Link.coapCallback.Recovery)
+	{
+		BC66LINK_Coap_Recovery_t _recovery= {1/*fail state*/};
+		sBC66Link.coapCallback.Recovery((void *) (&_recovery));
+	}
+
+	if(NULL!= sBC66Link.lwm2mCallback.Recovery)
+	{
+		BC66LINK_Lwm2m_Recovery_t _recovery= {1/*fail state*/};
+		sBC66Link.lwm2mCallback.Recovery((void *) (&_recovery));
+	}
+}
+
 void BC66LINK_ResetJob(void)
 {
 	/*Unintended reset occur*/
@@ -379,33 +395,22 @@ void BC66LINK_ResetJob(void)
 
 void BC66LINK_CancelTransaction(void)
 {
-    if(true== eCurrentTrx->transactionInProgress)
-    {
-    	eCurrentTrx->status= ERROR_TransactionStatus;
-    	eCurrentTrx->transactionInProgress= false;
-    	eCurrentTrx->transactionCompleted= true;
-		if(NULL!= eCurrentTrx->TransactionCompletedCb)
-		{
-			eCurrentTrx->TransactionCompletedCb();
-		}
-		eCurrentTrx= &eNoTrx;
-		sBC66Link.state= WAIT_REQUEST_Bc66LinkState;
-    }
-}
-
-void BC66LINK_InvokeRecovery(void)
-{
-	if(NULL!= sBC66Link.coapCallback.Recovery)
+	while(eCurrentTrx!= NULL)
 	{
-		BC66LINK_Coap_Recovery_t _recovery= {1/*fail state*/};
-		sBC66Link.coapCallback.Recovery((void *) (&_recovery));
+	    if(true== eCurrentTrx->transactionInProgress)
+	    {
+	    	eCurrentTrx->status= ERROR_TransactionStatus;
+	    	eCurrentTrx->transactionInProgress= false;
+	    	eCurrentTrx->transactionCompleted= true;
+			if(NULL!= eCurrentTrx->TransactionCompletedCb)
+			{
+				eCurrentTrx->TransactionCompletedCb();
+			}
+	    }
+    	eCurrentTrx= BC66LINK_Dequeue();
 	}
-
-	if(NULL!= sBC66Link.lwm2mCallback.Recovery)
-	{
-		BC66LINK_Lwm2m_Recovery_t _recovery= {1/*fail state*/};
-		sBC66Link.lwm2mCallback.Recovery((void *) (&_recovery));
-	}
+	eCurrentTrx= &eNoTrx;
+	sBC66Link.state= WAIT_REQUEST_Bc66LinkState;
 }
 
 void BC66LINK_RequestRFSignalling(bool _enable, uint32_t _channel, uint8_t _dbm)
@@ -1352,6 +1357,8 @@ BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
 		case GET_CLK_BC66EndRequestState:
 			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= END_BC66EndRequestState;
+			bSendUpdateBeforeNotify= true;/*temp solution: device need to keep updating it's ip/port cos it's changing all the timew
+			when reached server(not really sure who change it though)*/
 			break;
 	}
 
@@ -2684,10 +2691,14 @@ void BC66LINK_LWM2M_Notify(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
-//		case 1:
-//			BC66PHY_TxRxJob("AT+QLWUPDATE=1,0\r\n", 1, rx_OK, 5, 1);
-//			_trx->state= 2;
-//			break;
+		case 1:
+			if(true== bSendUpdateBeforeNotify)
+			{
+				bSendUpdateBeforeNotify= false;
+				BC66PHY_TxRxJob("AT+QLWUPDATE=1,1\r\n", 1, rx_OK, 5, 1);
+				_trx->state= 2;
+				break;
+			}
 
 		case 2:
 			sprintf((char *)pucTxBuffer, "AT+QLWNOTIFY="

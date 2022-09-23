@@ -32,6 +32,7 @@ typedef enum
 	PRACT_GET_STATUS_ObjName,
 	PRACT_QUERY_ObjName,
 	DTMON_ALARMS_ObjName,
+	//DTMON_BACKFLOW_ObjName,
 	MAX_ObjName,
 }LWOBJ_ObjName_t;
 
