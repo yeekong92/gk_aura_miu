@@ -161,7 +161,7 @@ typedef enum
 typedef struct
 {
 	uint64_t sleepTimestamp;
-	uint32_t sleepPeriod;
+	uint64_t sleepPeriod;
 }SYS_TaskInfo_t;
 
 #define SYS_CFG_LPTIM2_PRIORITY		 		0

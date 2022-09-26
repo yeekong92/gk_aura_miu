@@ -362,7 +362,7 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				{
 					pLwObj->rte.dtMon->prevResultValue= _currResult;
 					/*append result*/
-					DTMON_Result_t _result=  {pLwObj->rte.dtMon->resultIndex, (uint32_t) SYS_GetTimestamp_s(), _currResult};
+					DTMON_Result_t _result=  {pLwObj->rte.dtMon->resultIndex, (uint32_t) SYS_GetTimestampUTC_s(), _currResult};
 					LOGGER_WriteSync(&(pLwObj->rte.dtMon->log), (void *)&_result);
 					pLwObj->rte.dtMon->resultIndex++;
 					DTMON_NotifyResource(pLwObj, RESULTS_DtmonResource, false);

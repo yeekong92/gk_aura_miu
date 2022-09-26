@@ -46,7 +46,7 @@ int main(void)
 //	config.sensors.flow.leakageSamplingPeriod_s= 300;
 	//config.nbiot.gkcoap.retryBackoffMin_s= 60;
 
-	///*for debug*/config.system.rteDisableSleep= true;
+	/*for debug*/config.system.rteDisableSleep= true;
 	//UTILI_Array_CopyString(config.system.fwVersion, "v1.7.N.0");
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= true;
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;

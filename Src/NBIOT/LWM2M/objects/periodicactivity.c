@@ -25,7 +25,7 @@ uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_recor
 			{
 				PRACT_GetReadingRecord_t *_pRecord= (PRACT_GetReadingRecord_t *)_record;
 				_pRecord->index= _index;
-				_pRecord->timestamp= (uint32_t) SYS_GetTimestamp_s();
+				_pRecord->timestamp= (uint32_t) SYS_GetTimestampUTC_s();
 				_pRecord->meterReading= PULSER_ValueInLiter_Get();
 				_pRecord->meterConsumption= _pRecord->meterReading- PULSER_PrevValueInLiter_Get();
 				PULSER_PrevValueInLiter_Set(_pRecord->meterReading);
@@ -39,7 +39,7 @@ uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_recor
 			{
 				PRACT_GetStatusRecord_t *_pRecord= (PRACT_GetStatusRecord_t *)_record;
 				_pRecord->index= _index;
-				_pRecord->timestamp= (uint32_t) SYS_GetTimestamp_s();
+				_pRecord->timestamp= (uint32_t) SYS_GetTimestampUTC_s();
 				_pRecord->stats= config.nbiot.stats;
 				_recordLen= sizeof(PRACT_GetStatusRecord_t);
 			}
@@ -49,7 +49,7 @@ uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_recor
 			{
 				PRACT_QueryRecord_t *_pRecord= (PRACT_QueryRecord_t *)_record;
 				_pRecord->index= _index;
-				_pRecord->timestamp= (uint32_t) SYS_GetTimestamp_s();
+				_pRecord->timestamp= (uint32_t) SYS_GetTimestampUTC_s();
 
 				MSG_t _msg= {0};
 				_msg.taskId= MSG_TaskId;

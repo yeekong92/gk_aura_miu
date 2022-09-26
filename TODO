@@ -21,6 +21,8 @@ TODO:
 <Bug> Old logs being flushed after GKCOAP FOTA, Software Watchdog triggered during this time
 <Bug> gkcoap trasnmission stopped
 <Bug> fota failed at 6 or 13
+<Bug> GKCOAP change transmit and log need reboot
+<Bug> masa reboot ADC haywire
 		
 
 

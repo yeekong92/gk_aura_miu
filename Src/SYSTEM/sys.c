@@ -74,6 +74,11 @@ uint32_t SYS_GetTimestamp_s()
 	return SYSCLK_GetTimestamp_s();
 }
 
+uint32_t SYS_GetTimestampUTC_s()
+{
+	return (SYSCLK_GetTimestamp_s()- (config.system.utc* 15* 60));
+}
+
 bool SYS_IsAwake(SYS_TaskId_t _taskId)
 {
 	return SYSSLEEP_IsAwake(_taskId);
