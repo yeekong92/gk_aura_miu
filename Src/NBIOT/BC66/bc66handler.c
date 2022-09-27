@@ -170,6 +170,30 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 									_sBC66Link->status.time.gmt);/*UTC*/
 
 			}
+			else if(NULL!= strstr(_URCMsg, "+QPING:"))
+			{
+				char *_token= strtok(_URCMsg+ strlen("+QPING:"), ",");
+				uint8_t _result= atoi(_token);
+				if(0== _result)/*successful*/
+				{
+					char *_next= strtok(NULL, ",");
+					//09:15:37: +QPING: 0,"118.189.126.182",32,665,51
+					//09:15:38: +QPING: 0,4,4,0,298,665,505
+					if(NULL== strchr(_next, '.'))/*we get 2 types of QPING, we want the one that doesn't return an IP*/
+					{
+						uint16_t _sent= atoi(_next);
+						uint16_t _rcvd= atoi(strtok(NULL, ","));
+						uint16_t _lost= atoi(strtok(NULL, ","));
+						config.nbiot.stats.pingLatency_ms=	config.nbiot.stats.avePingLatency_ms= atoi(strtok(NULL, ","));
+						config.nbiot.stats.minPingLatency_ms= atoi(strtok(NULL, ","));
+						config.nbiot.stats.maxPingLatency_ms= atoi(strtok(NULL, ","));
+					}
+				}
+				else
+				{
+					config.nbiot.stats.pingLatency_ms= 0xFFFF;
+				}
+			}
 			else if(NULL!= strstr(_URCMsg, "+QENG:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QENG:"), ",");

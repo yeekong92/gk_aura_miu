@@ -2167,6 +2167,19 @@ void BC66LINK_LWM2M_Configure(void *_param)
 //			BC66PHY_TxRxJob("AT+QLWDELOBJ=9\r\n", 1, rx_OK, 5, 2);
 //			_trx->state= 20;
 //			break;
+		case 19:
+			{
+				sprintf((char *)pucTxBuffer, "AT"
+						"+QPING=%d,"
+						"\"%s\""/*serverIP*/
+						"\r\n",
+						1,
+						_trx->lwm2m.Configure.serverIP
+						);
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+				_trx->state= 20;
+			}
+			break;
 		case 20:
 			BC66PHY_TxRxJob("AT+QLWCFG?\r\n", 1, rx_OK, 5, 2);
 			_trx->state= 21;
