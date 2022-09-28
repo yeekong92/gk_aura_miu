@@ -58,6 +58,7 @@ typedef struct
 	SWMGT_ResourceHolder_t swmgt;
 	PRACT_ResourceHolder_t pract;
 	DTMON_ResourceHolder_t dtmon;
+	//EDD_ResourceHolder_t edd;
 
 	uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }LWM2M_t;

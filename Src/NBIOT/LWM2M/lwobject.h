@@ -16,6 +16,7 @@
 #include "periodicactivity.h"
 #include "datamonitoring.h"
 #include "softwaremgt.h"
+#include "eventdatadelivery.h"
 
 #define LWOBJ_CFG_MAX_OBJECT_COUNT							15/*bc66 limitation.*/
 #define LWOBJ_CFG_MAX_INSTANCE_COUNT						4/*bc66 limitation.*/

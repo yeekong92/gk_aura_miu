@@ -21,21 +21,43 @@ typedef enum
 {
 	NAME_EDDResource= 0,
 	EVENT_DATA_VERSION_EDDResource= 1,
-	LATEST_EVENT_LOG_EDDResource= 2,/*TODO: restructure so that we don't have to have fillers*/
+	LATEST_EVENT_LOG_EDDResource= 2,
 	SCHEDULE_EDDResource= 3,
 	MAX_EDDResource,/*total count*/
 }EDD_EDDResource_t;
 
 typedef enum
 {
-	NON_RT_BACKFLOW_EDDAlarmType= 0,
-	MAX_EDDAlarmType
-}EDD_EDDAlarmType;
+	CUST_LEAKAGE_EDDAlarmCode= 100,
+	REVERSE_FLOW_NRT_EDDAlarmCode= 101,
+	REVERSE_FLOW_EDDAlarmCode= 102,
+	EMPTY_PIPE_EDDAlarmCode= 103,
+	TAMPER_EDDAlarmCode= 104,
+	HIGH_TEMP_EDDAlarmCode= 107,
+	LOW_TEMP_EDDAlarmCode= 108,
+	LOW_BATT_EDDAlarmCode= 109,
+	DBOARD_FAILURE_EDDAlarmCode= 112,
+	REBOOT_EDDAlarmCode= 113,
+	TIME_SYNC_EDDAlarmCode= 114,
+	MAX_EDDEventCode,
+}EDD_EDDAlarmCode_t;
+
+typedef struct
+{
+	uint16_t code;
+	uint16_t type;
+	uint32_t timestamp1;
+	bool alarm1;
+	uint32_t value1;
+	uint32_t timestamp2;
+	bool alarm2;
+	uint32_t value2;
+}EDD_EventPayload_t;
 
 typedef struct
 {
 	bool enabled;
-	float prevData[2];
+	float prevData;
 }EDD_Rte_t;
 
 typedef struct

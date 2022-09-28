@@ -83,6 +83,9 @@ typedef enum
 	/*[Description("SNSR:[x16]MODEL_CFG,[x16]QH")]*/ MODEL_CFG_QH_SensorDCode,
 	START_FlowSensorDCode= (0b00111111& FLOWSENSOR_TaskId)<< 8,
 	START_McuAdcDCode= (0b00111111& MCUADC_TaskId)<< 8,
+	/*[Description("MCUADC:Init Error> Disable Timeout")]*/DISABLE_TIMEOUT_MCUADCDCode,
+	/*[Description("MCUADC:Init Error> Calibration Timeout")]*/CALIBRATION_TIMEOUT_MCUADCDCode,
+	/*[Description("MCUADC:Init Error> AD Ready Timeout")]*/AD_READY_TIMEOUT_MCUADCDCode,
 	START_DiagDCode= (0b00111111& DIAG_TaskId)<< 8,
 	/*[Description("DIAG:RTC TIME")]*/RTC_TIMESTAMP_MS_DiagDCode,
 	START_AlarmDCode= (0b00111111& ALARM_TaskId)<< 8,
@@ -110,7 +113,7 @@ typedef enum
 	/*[Description("FLSV:[x32]MCU Reset> Low Power")]*/LOW_POWER_RESET_FailsafeDCode,
 	/*[Description("FLSV:[f32]RTC Drift(s)")]*/RTC_DRIFT_S_FailsafeDCode,
 	/*[Description("FLSV:BC66 State Unchanged")]*/BC66_STATE_UNCHANGED_FailsafeDCode,
-	/*[Description("FLSV:BC66 State Unchanged")]*/GKCOAP_HANG_FailsafeDCode,
+	/*[Description("FLSV:GKCOAP Hang")]*/GKCOAP_HANG_FailsafeDCode,
 	/*[Description("FLSV:[tm32]Task Sleep Status Bitmap")]*/TASK_SLEEP_STATUS_FailsafeDCode,
 }DIAG_DCode_t;
 

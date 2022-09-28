@@ -359,7 +359,7 @@ float BATTSENSOR_GetCapacity(void)
 
 float BATTSENSOR_GetCapacityPercentage(void)
 {
-	BATTSENSOR_DisplayRegisters();/*for debug only*/
+	//BATTSENSOR_DisplayRegisters();/*for debug only*/
 	return ((BATTSENSOR_GetCapacity()/ BATTSENSOR_CFG_DESIGN_CAPACITY)* 100);
 }
 

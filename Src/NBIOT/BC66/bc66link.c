@@ -713,6 +713,7 @@ BC66LINK_InitLinkState_t BC66LINK_InitBaudrate(void)
 					BC66PHY_InitBaudrate(9600);
 				}
 				SYS_Delay(300);/*need some delay for baud change i guess*/
+				BC66PHY_InhibitErrorReset(false);/*re-hibit*/
 				sBC66Link.subState= END_InitLinkState;
 				sBC66Link.state= INITIAL_Bc66LinkState;
 			}
@@ -723,7 +724,6 @@ BC66LINK_InitLinkState_t BC66LINK_InitBaudrate(void)
 			sBC66Link.subState= DISABLE_ECHO_InitLinkState;
 			break;
 		case DISABLE_ECHO_InitLinkState:
-			BC66PHY_InhibitErrorReset(false);/*re-hibit*/
 			BC66PHY_TxRxJob("ATE0\r\n", 2, rx_EchoATE0, 5, 2);/*disable echo*/
 			sBC66Link.subState= CMEERROR_InitLinkState;
 			break;
@@ -743,6 +743,7 @@ BC66LINK_InitLinkState_t BC66LINK_InitBaudrate(void)
 			}
 			break;
 		case SNO_InitLinkState:
+			BC66PHY_InhibitErrorReset(false);/*re-hibit*/
 			BC66PHY_TxRxJob("AT+CGSN=1\r\n", 1, rx_OK, 5, 2);/*get product serial number*/
 			sBC66Link.subState= END_InitLinkState;
 			break;

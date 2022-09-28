@@ -730,7 +730,7 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 			switch(_resourceNo)
 			{
 				case RECORD_PractResource:
-					if(true== _isSuccessful)
+					if((true== _isSuccessful)&& (0== _ackStatus))
 					{
 						/*increment Read index*/
 						_lwObj->resource[RECORD_READ_PractResource].value.integer+= _lwObj->rte.prAct->recordDispatched;
@@ -773,6 +773,11 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 	{
 		/*we need to reset observe flag*/
 		_lwObj->resource[_resourceNo].observe= false;
+	}
+	else if(1== _ackStatus)
+	{
+		/*notify rejected, we may need to re-register*/
+		LWM2M_RequestRegister();
 	}
 }
 

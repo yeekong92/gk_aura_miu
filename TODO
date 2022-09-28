@@ -22,13 +22,14 @@ TODO:
 <Bug> gkcoap trasnmission stopped
 <Bug> fota failed at 6 or 13
 <Bug> GKCOAP change transmit and log need reboot
-<Bug> masa reboot ADC haywire
+<Add> Lwm2m notify rejected handling - possibly re-register/reboot modem
 		
 
 
 
 -------------------------------------------------------------------------------------
 In Progress:
+<Bug> <monitoring> masa reboot ADC haywire
 
 
 -------------------------------------------------------------------------------------
