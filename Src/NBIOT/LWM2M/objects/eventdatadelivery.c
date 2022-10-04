@@ -18,6 +18,7 @@
  * particularly non-real time backflow alarm.
  * Thus writing to resource not supported and object usage is not proper*/
 
+float DTMON_DecodeCBORDataResource(uint8_t *_cborResource, uint16_t _cborResourceLen);
 
 uint16_t EDD_EncodeCBOREvent(EDD_EventPayload_t* _payload, uint8_t *_cborBuffer)
 {
@@ -110,35 +111,82 @@ time_t EDD_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 	 * 1. Check if there is event data from data monitoring object
 	 * 2. Notify server*/
 
-//	__IO float _currData= DTMON_DecodeCBORDataResource(
+//	__IO uint32_t _currBitmap= (uint32_t) DTMON_DecodeCBORDataResource(
 //			config.nbiot.lwm2m.lwObj[DTMON_ALARMS_ObjName].resource[REFERENCE_A_DtmonResource].value.opaque,
 //			config.nbiot.lwm2m.lwObj[DTMON_ALARMS_ObjName].resource[REFERENCE_A_DtmonResource].valueLen
 //			);
-//	_currData^= pLwObj->rte.edd.prevData;
-//	if(0!= _currData)
-//	{
-//		EDD_EventPayload_t= {0};
+//	uint32_t _deltaBitmap= _currBitmap^ pLwObj->rte.edd->prevBitmap;
 //
-//		if((0!= (_currData& (1<< 0)))|| (0!= (_currData& (1<< 1)))|| (0!= (_currData& (1<< 2))))
+//	if((0!= _deltaBitmap)
+//			&& (false!= pLwObj->resource[LATEST_EVENT_LOG_EDDResource].notify)/*not sure if server support array of payload, so we only transmit one at a time*/
+//			)
+//	{
+//		EDD_EventPayload_t _payload;
+//		_payload.code= 0;
+//
+//		if(0!= ((_deltaBitmap& (1<< 0)))|| (0!= (_deltaBitmap& (1<< 1)))|| (0!= (_deltaBitmap& (1<< 2))))/*TAMPER_EDDAlarmCode*/
+//		{
+//			_payload.code= TAMPER_EDDAlarmCode;
+//			_payload.type= 2;
+//			_payload.timestamp1= SYS_GetTimestampUTC_s();
+//			_payload.alarm1= (0!= ((_currBitmap& (1<< 0)))|| (0!= (_currBitmap& (1<< 1)))|| (0!= (_currBitmap& (1<< 2))))? 1: 0;
+//		}
+//		else if(0!= (_deltaBitmap& (1<< 3)))/*PULSER_FAULT_Sensor*/
 //		{
 //		}
-//		else if (0!= (_currData& (1<< 3)))/*PULSER_FAULT_Sensor*/
+//		else if(0!= (_deltaBitmap& (1<< 4)))/*Low Batt*/
+//		{
+//			_payload.code= LOW_BATT_EDDAlarmCode;
+//			_payload.type= 1;
+//			_payload.timestamp1= SYS_GetTimestampUTC_s();
+//			_payload.alarm1= (0!= (_currBitmap& (1<< 4)))? 1: 0;
+//		}
+//		else if(0!= (_deltaBitmap& (1<< 5)))/*back flow*/
+//		{
+//			_payload.code= REVERSE_FLOW_EDDAlarmCode;
+//			_payload.type= 1;
+//			_payload.timestamp1= SYS_GetTimestampUTC_s();
+//			_payload.alarm1= 0== (_deltaBitmap& (1<< 8))? 0: 1;
+//		}
+//		else if(0!= (_deltaBitmap& (1<< 6)))/*burst*/
 //		{
 //		}
-//		else if (0!= (_currData& (1<< 4)))/*Low Batt*/
+//		else if(0!= (_deltaBitmap& (1<< 7)))/*no flow*/
 //		{
+////			_payload.code= EMPTY_PIPE_EDDAlarmCode;
+////			_payload.type= 2;
+////			_payload.timestamp1= SYS_GetTimestampUTC_s();
+////			_payload.alarm1= (0!= (_deltaBitmap& (1<< 7)))? 1: 0;
+////			_payload.timestamp2= SYS_GetTimestampUTC_s();
+////			_payload.alarm2= (0!= (_deltaBitmap& (1<< 7)))? 1: 0;
 //		}
-//		else if (0!= (_currData& (1<< 5)))/*back flow*/
+//		else if(0!= (_deltaBitmap& (1<< 8)))/*leakage*/
 //		{
+//			_payload.code= CUST_LEAKAGE_EDDAlarmCode;
+//			_payload.type= 1;
+//			_payload.timestamp1= SYS_GetTimestampUTC_s();
+//			_payload.alarm1= (0!= (_currBitmap& (1<< 8)))? 1: 0;
 //		}
-//		else if (0!= (_currData& (1<< 6)))/*burst*/
+//		else if(0) /*REVERSE_FLOW_NRT*/
 //		{
+//			_payload.code= REVERSE_FLOW_NRT_EDDAlarmCode;
+//			_payload.type= 2;
+//			_payload.timestamp1= SYS_GetTimestampUTC_s();
+//			_payload.value1= (uint32_t)SENSOR_GetValue(PIPE_BACKFLOW_Sensor);
 //		}
-//		else if (0!= (_currData& (1<< 7)))/*no flow*/
+//		else if(0) /*REBOOT_EDDAlarmCode*/
 //		{
+//			_payload.code= REBOOT_EDDAlarmCode;
+//			_payload.type= 3;
+//			_payload.timestamp1= SYS_GetTimestampUTC_s();
+//			_payload.value1= config.failsafe.rteResetLogCounter;
 //		}
-//		else if (0!= (_currData& (1<< 8)))/*leakage*/
+//
+//		if(0!= _payload.code)
 //		{
+//			pLwObj->resource[LATEST_EVENT_LOG_EDDResource].valueLen=
+//					EDD_EncodeCBOREvent(&_payload, pLwObj->resource[LATEST_EVENT_LOG_EDDResource].value.opaque);
+//			EDD_NotifyResource(pLwObj, DATA_DtmonResource, false);
 //		}
 //	}
 

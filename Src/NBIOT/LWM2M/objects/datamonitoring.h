@@ -15,7 +15,7 @@
 
 #define DTMON_CFG_MASK_RESOURCE_LEN				13 /*"YYMMDDHHmmss\0"*/
 #define DTMON_CFG_START_MASK_RESOURCE_DEFAULT	"----------00"
-#define DTMON_CFG_DATA_REF_RESOURCE_LEN			(1+ sizeof(float))
+#define DTMON_CFG_DATA_REF_RESOURCE_LEN			(1/*array*/+ 9/*float*/*2/*bitmap, nrtbackflow*/)//(1+ sizeof(float))
 #define DTMON_CFG_DATA_REF_RESOURCE_DEFAULT		{0xFA, 0x00, 0x00, 0x00, 0x00}/*float value 0.0*/
 
 typedef enum
@@ -63,6 +63,7 @@ typedef struct
 	float leakageThreshold_lph;
 	uint32_t leakageSamplingPeriod_s;
 	uint8_t lowBatteryLevel_percent;
+	uint32_t nrtBackflowSamplingPeriod_s;/*pub requirement*/
 }DTMON_AlarmsSettings_t;
 
 typedef struct
@@ -110,6 +111,9 @@ typedef struct
 	uint32_t resultIndex;
 	uint32_t prevResultValue;
 	uint64_t samplingStartMask;
+	time_t backflowStartTime;
+	uint32_t resetLogCounter;
+	float nrtBackflowValue;
 }DTMON_Rte_t;
 
 typedef struct

@@ -59,6 +59,7 @@ typedef struct
 		PRACT_Rte_t *prAct;
 		DTMON_Rte_t *dtMon;
 		SWMGT_Rte_t *swMgt;
+		//EDD_Rte_t *edd;
 	}rte;
 
 }LWOBJ_Obj_t;

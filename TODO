@@ -23,6 +23,7 @@ TODO:
 <Bug> fota failed at 6 or 13
 <Bug> GKCOAP change transmit and log need reboot
 <Add> Lwm2m notify rejected handling - possibly re-register/reboot modem
+<bug> reverse flow after reboot messed up
 		
 
 

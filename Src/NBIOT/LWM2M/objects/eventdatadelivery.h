@@ -57,7 +57,7 @@ typedef struct
 typedef struct
 {
 	bool enabled;
-	float prevData;
+	uint8_t prevBitmap;
 }EDD_Rte_t;
 
 typedef struct

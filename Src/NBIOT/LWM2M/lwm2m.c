@@ -61,9 +61,11 @@ bool LWM2M_IsRegistered(void)
 	return bIsRegistered;
 }
 
+void DTMON_ReRegisterCallback(void);/*to invoke reboot alarm*/
 void LWM2M_RequestRegister(void)
 {
 	bRegisterIsRequested= true;
+	DTMON_ReRegisterCallback();
 }
 
 LWOBJ_Resource_t *LWM2M_GetResource(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)

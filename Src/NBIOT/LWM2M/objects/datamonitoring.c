@@ -14,6 +14,13 @@
 
 //#define DBG_Print
 
+bool bResetDetected= false;
+
+void DTMON_ReRegisterCallback(void)/*to invoke reboot alarm*/
+{
+	bResetDetected= true;/*cos object 3 reboot only reboot modem*/
+}
+
 size_t DTMON_DecodeCBORFloat(const cbor_stream_t *_stream, size_t _offset, float *_val)
 {
 	size_t _ret= 0;
@@ -36,7 +43,7 @@ size_t DTMON_DecodeCBORFloat(const cbor_stream_t *_stream, size_t _offset, float
 	return _ret;
 }
 
-uint16_t DTMON_EncodeCBORDataResource(float _data, uint8_t *_cborBuffer)
+uint16_t DTMON_EncodeCBORDataResource(float _data, float _nrtBackflow, uint8_t *_cborBuffer)
 {
 	cbor_stream_t _stream;
 	uint8_t *_buf= _cborBuffer;
@@ -44,7 +51,11 @@ uint16_t DTMON_EncodeCBORDataResource(float _data, uint8_t *_cborBuffer)
 
 	cbor_init(&_stream, _buf, _size+ 1);/*+1, might be  a bug on cbor lib*/
 
-	return cbor_serialize_float(&_stream, _data);
+	cbor_serialize_array(&_stream, 2);
+	cbor_serialize_float(&_stream, _data);
+	cbor_serialize_float(&_stream, _nrtBackflow);
+
+	return _stream.pos;
 }
 
 float DTMON_DecodeCBORDataResource(uint8_t *_cborResource, uint16_t _cborResourceLen)
@@ -123,6 +134,7 @@ void DTMON_DecodeCBORSettingsResource(DTMON_DtmonInstance_t _instance, uint8_t *
 				_offset+= DTMON_DecodeCBORFloat(&_stream, _offset, &(_settings->alarms.leakageThreshold_lph));
 				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.leakageSamplingPeriod_s));
 				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.lowBatteryLevel_percent));
+				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.nrtBackflowSamplingPeriod_s));
 
 				/*we need to sync with sensors settings*/
 				config.sensors.flow.backflowThreshold= _settings->alarms.backflowThreshold_l;
@@ -168,6 +180,23 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 					SENSOR_ClearValue(PIPE_LEAKAGE_FLAG_Sensor);
 				}
 
+				if(pLwObj->rte.dtMon->resetLogCounter!= config.failsafe.rteResetLogCounter)
+				{
+					pLwObj->rte.dtMon->resetLogCounter= config.failsafe.rteResetLogCounter;
+					bResetDetected= true;
+				}
+
+				//pLwObj->rte.dtMon->nrtBackflowValue= 0;
+				if((0== pLwObj->rte.dtMon->backflowStartTime)&& (0!= SENSOR_GetValue(PIPE_BACKFLOW_FLAG_Sensor)))
+				{
+					pLwObj->rte.dtMon->backflowStartTime= _currTime;
+				}
+				else if(_currTime>= ((pLwObj->rte.dtMon->backflowStartTime)+ pLwObj->rte.dtMon->settings.alarms.nrtBackflowSamplingPeriod_s))
+				{
+					pLwObj->rte.dtMon->backflowStartTime= 0;
+					pLwObj->rte.dtMon->nrtBackflowValue= SENSOR_GetValue(PIPE_BACKFLOW_Sensor);
+				}
+
 				uint32_t _bitmap= 0;
 				_bitmap|= (((0!= SENSOR_GetValue(PBMAGCOUNT_Sensor))? 1: 0)<< 0);
 				_bitmap|= (((0!= SENSOR_GetValue(TILTCOUNT_Sensor))? 1: 0)<< 1);
@@ -178,6 +207,10 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_BURST_FLAG_Sensor))? 1: 0)<< 6);
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_NOFLOW_FLAG_Sensor))? 1: 0)<< 7);
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_LEAKAGE_FLAG_Sensor))? 1: 0)<< 8);
+				_bitmap|= (((true== bResetDetected)? 1: 0)<< 9);
+				_bitmap|= (((0!= pLwObj->rte.dtMon->nrtBackflowValue)? 1: 0)<< 10);
+
+				bResetDetected= false;
 
 				_data= _bitmap/ 1.0;
 				if(_prevAlarmData!= _data)
@@ -244,7 +277,8 @@ void DTMON_RefreshResources(LWOBJ_Obj_t *pLwObj)
 	{
 		/*fill initial data*/
 		float _data= DTMON_SampleData(pLwObj);
-		pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORDataResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
+		pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORDataResource(_data,  pLwObj->rte.dtMon->nrtBackflowValue, pLwObj->resource[DATA_DtmonResource].value.opaque);
+		//pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORDataResource(0b11111111111/ 1.0, 99999.999, pLwObj->resource[DATA_DtmonResource].value.opaque);
 		pLwObj->rte.dtMon->prevData= _data;
 	}
 }
@@ -335,7 +369,8 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				DBG_Print("Dtmon Sampled\r\n");// currTime: %llu _currMask: %llu\r\n", _currTime, _currMask);
 
 				__IO float _data= DTMON_SampleData(pLwObj);
-				pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORDataResource(_data, pLwObj->resource[DATA_DtmonResource].value.opaque);
+				pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORDataResource(_data, pLwObj->rte.dtMon->nrtBackflowValue, pLwObj->resource[DATA_DtmonResource].value.opaque);
+				//pLwObj->resource[DATA_DtmonResource].valueLen= DTMON_EncodeCBORDataResource(0b11111111111/ 1.0, 99999.999, pLwObj->resource[DATA_DtmonResource].value.opaque);
 				if(_data!= pLwObj->rte.dtMon->prevData)
 				{
 					pLwObj->rte.dtMon->prevData= _data;
