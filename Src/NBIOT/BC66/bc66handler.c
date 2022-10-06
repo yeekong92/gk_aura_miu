@@ -477,6 +477,11 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				{
 					_token= strtok(NULL, ",");
 				}
+				else if(0== strcmp(_token, "lifetime_changed"))
+				{
+					_token= strtok(NULL, ",");
+					config.nbiot.lwm2m.currentConnection.lifetime_s= atoi(_token);
+				}
 				else if(0== strcmp(_token, "write"))
 				{
 					BC66LINK_Lwm2m_Request_t _request;

@@ -16,6 +16,7 @@
 #define LWM2M_CFG_MAX_INSTANCE_COUNT	4 /*bc66 limitation.*/
 #define LWM2M_CFG_MAX_RESOURCE_COUNT	14/*bc66 limitation.*/
 #define LWM2M_CFG_MAX_REQUEST_VALUE_LEN	BC66LINK_CFG_LWM2M_RESPONSE_MAX_LEN
+#define LWM2M_CFG_MAX_REQUEST			5/*we may get simultaneous observe*/
 
 typedef struct
 {
