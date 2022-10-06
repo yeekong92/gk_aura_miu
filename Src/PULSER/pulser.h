@@ -72,6 +72,7 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint8_t reserve[120];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }PULSER_t;
 
+PULSER_Mode_t PULSER_Mode_Get(void);
 uint32_t PULSER_Value_Get(void);
 void PULSER_Value_Set(int32_t _value);
 float PULSER_ValueInLiter_Get(void);

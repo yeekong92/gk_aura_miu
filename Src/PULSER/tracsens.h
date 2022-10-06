@@ -31,7 +31,7 @@ typedef struct
 	int32_t rteLastSavedValue;
 	uint32_t rteErrorPatternCount;
 	bool rteErrorPatternCompensationStarted;
-	uint8_t rteErrorPatternState;
+	TRACSENS_CounterErrorState_t rteErrorPatternState;
 	int32_t rteErrorPatternPreviousPulse;
 	bool rteErrorPatternJustStarted;
 }TRACSENS_t;

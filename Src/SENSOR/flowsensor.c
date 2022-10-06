@@ -50,6 +50,12 @@ static void FLOWSENSOR_BackFlow_Detect(void)
 		if(FORWARD_CounterDirection== pConfig->rte.backflow.prevDirection)/*backward transition*/
 		{
 			pConfig->rte.backflow.prevDirection= _currDir;
+			if((TRACSENS_Mode== PULSER_Mode_Get())|| (TRACSENSi_Mode== PULSER_Mode_Get()))
+			{
+				/*due to error pattern mechanism, the first pulse detected for backward flow is not reported as backward direction.
+				 * Only the second pulse and above. Thus we need to compensate this by adding one pulse to get true backflow pulse.*/
+				pConfig->rte.backflow.prevMarker+= 1;
+			}
 		}
 
 		uint32_t _thisBackflowValue= (pConfig->rte.backflow.prevMarker- _currValue);
@@ -402,7 +408,6 @@ void FLOWSENSOR_Task(void)
 			pConfig->status.flowrateMin= pConfig->status.flowrate;
 		}
 
-		FLOWSENSOR_BackFlow_Detect();
 		FLOWSENSOR_Burst_Detect();
 		FLOWSENSOR_Noflow_Detect();
 		FLOWSENSOR_Leakage_Detect();
@@ -410,6 +415,8 @@ void FLOWSENSOR_Task(void)
 		//DBG_Print(">>>curr:%f\r\n currentBf:%d\r\n flow:%f slowflow:%f\r\n",
 		//		_currentReading_l, pConfig->rte.backflow.currValue, pConfig->status.flowrate* 3600, pConfig->status.flowrateHourly* 3600);
 	}
+
+	FLOWSENSOR_BackFlow_Detect();/*backflow need to be detected in real time, not periodically*/
 
 }
 

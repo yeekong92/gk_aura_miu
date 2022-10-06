@@ -45,6 +45,11 @@ uint8_t PULSER_NoCallback5(void)
 	return SLEEP_TaskState;
 }
 
+PULSER_Mode_t PULSER_Mode_Get(void)
+{
+	return pConfig->mode;
+}
+
 uint32_t PULSER_Value_Get(void)
 {
 	return PULSER_GetValue();
