@@ -11,6 +11,9 @@
 #include "gkcoap.h"
 
 static NBIOT_t *pConfig;
+static bool bGKCOAPTaskEnabled= false;
+static bool bLWM2MTaskEnabled= false;
+
 
 void NBIOT_TLVRequest(TLV_t *_tlv)
 {
@@ -458,12 +461,14 @@ void NBIOT_Init(NBIOT_t *_config)
 
 	if(true== pConfig->lwm2m.enabled)
 	{
+		bLWM2MTaskEnabled= true;
 		LWM2M_Init(&(pConfig->lwm2m));
 	}
 
 	if(true== pConfig->gkcoap.enabled)
 	{
-		 GKCOAP_Init(&(pConfig->gkcoap));
+		bGKCOAPTaskEnabled= true;
+		GKCOAP_Init(&(pConfig->gkcoap));
 	}
 }
 
@@ -471,12 +476,12 @@ void NBIOT_Task(void)
 {
 	BC66LINK_Task();
 
-	if(true== pConfig->lwm2m.enabled)
+	if(true== bLWM2MTaskEnabled)
 	{
 		LWM2M_Task();
 	}
 
-	if(true== pConfig->gkcoap.enabled)
+	if(true== bGKCOAPTaskEnabled)
 	{
 		GKCOAP_Task();
 	}

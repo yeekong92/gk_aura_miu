@@ -80,7 +80,8 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	memcpy(_payloadBuf+ _payloadLen, &config.nbiot.iccid, 20);_payloadLen+= 20;
 
 	_payloadBuf[_payloadLen++]= config.sensors.enableMask;
-	memcpy(_payloadBuf+ _payloadLen, &config.sensors.battery.lowThreshold, 4);_payloadLen+= 4;
+	float _battLowThreshold= 2.8;
+	memcpy(_payloadBuf+ _payloadLen, &_battLowThreshold, 4);_payloadLen+= 4;
 
 	float _float;/*adjust from l/s to l/h*/
 	_float= config.sensors.flow.burstThreshold* 3600.0;

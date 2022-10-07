@@ -121,6 +121,8 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				{
 					sBC66Link.status.regDeniedCount++;
 				}
+
+				DIAG_Code(CEREG_NbiotDCode, _sBC66Link->status.cereg.regStatus);
 			}
 			else if(NULL!= strstr(_URCMsg, "+IP:"))
 			{
@@ -324,12 +326,25 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						BC66LINK_ResetModem();
 						break;
 				}
+
 				DIAG_Code(CME_ERROR_NbiotDCode, (_sBC66Link->state<< 24)| (_sBC66Link->subState<< 16)| _sBC66Link->status.cmeErrorType);
 			}
 			else if(NULL!= strstr(_URCMsg, "+CMEEERROR"))/*babi quectel inconsistent spelling*/
 			{
 				_sBC66Link->status.cmeErrorReceived= true;/*513 module not registered*/
 				_sBC66Link->status.cmeErrorType= atoi(_URCMsg+ strlen("+CMEEERROR:"));
+				switch(_sBC66Link->status.cmeErrorType)
+				{
+					case 10:
+					case 13:
+						DIAG_Code(SIM_ERROR_NbiotDCode, ++config.nbiot.stats.noOfSimError);
+						break;
+					case 847:
+						BC66LINK_ResetModem();
+						break;
+				}
+
+				DIAG_Code(CME_ERROR_NbiotDCode, (_sBC66Link->state<< 24)| (_sBC66Link->subState<< 16)| _sBC66Link->status.cmeErrorType);
 			}
 			else if(NULL!= strstr(_URCMsg, "+CSCON:"))
 			{
@@ -445,6 +460,8 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			else if(NULL!= strstr(_URCMsg, "+QLWNOTIFY:"))
 			{
 				_sBC66Link->urc.QLWNOTIFY= (uint8_t)atoi(_URCMsg+ strlen("+QLWNOTIFY:"));
+
+				DIAG_Code(NOTIFY_NbiotDCode, _sBC66Link->urc.QLWNOTIFY);
 			}
 			else if(NULL!= strstr(_URCMsg, "+QLWCONFIG:"))
 			{

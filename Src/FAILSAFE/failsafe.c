@@ -379,7 +379,7 @@ void FAILSAFE_PeriodicCheck_Init(void)
 void FAILSAFE_PeriodicCheck(void)
 {
 	static uint32_t ulNoOfLogReported= 0;
-	static uint32_t tLastLogReported= 0;
+	static uint32_t tsLastLogReported= 0;
 
 	uint64_t _currTick= SYS_GetTimestamp_ms();
 	if(_currTick< ullPrevTick)
@@ -422,9 +422,10 @@ void FAILSAFE_PeriodicCheck(void)
 			}
 		}
 
-		if(SYS_GetTimestamp_s()> (tLastLogReported+ (config.nbiot.gkcoap.reportInterval_s* 4)))
+		if(SYS_GetTimestamp_s()> (tsLastLogReported+ (config.nbiot.gkcoap.reportInterval_s* 4)))
 		{
-			if(ulNoOfLogReported== config.nbiot.gkcoap.rte.report.noOfLogsReported)
+			if((0!= config.nbiot.gkcoap.rte.report.noOfLogsReported)&&
+					(ulNoOfLogReported== config.nbiot.gkcoap.rte.report.noOfLogsReported))
 			{
 				DIAG_Code(GKCOAP_HANG_FailsafeDCode, ucCurrBc66State);
 				SYS_FailureHandler_Critical();
@@ -432,7 +433,7 @@ void FAILSAFE_PeriodicCheck(void)
 			else
 			{
 				ulNoOfLogReported= config.nbiot.gkcoap.rte.report.noOfLogsReported;
-				tLastLogReported= SYS_GetTimestamp_s();
+				tsLastLogReported= SYS_GetTimestamp_s();
 			}
 		}
 	}

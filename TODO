@@ -1,12 +1,10 @@
 TODO:
-<Add> DIAG to include Quectel Registration Status URC
 <Add> FLSV to include non-timer dependent task so that timer bug won't stop it from working
 <Bugfix> Nbiot status and sub-status code display for PC app and Android. Currently only status code visible.
 <Add> Script to generate firmware file for Decada:-
 		1- Length header
 		2- Unique code so that MCU won't download other vendor firmware
 		3- Firmware Integrity - simple hash
-<Add> LwM2M bacflow data delivery non-real time alarm as required by GovTech
 <Fix> separation of lwm2m handling from bc66link
 <Add> Wakaama support
 <Bugfix> Henry's device hang during network survey - move failsave bor/pvd to earlier
@@ -19,11 +17,15 @@ TODO:
 		LAP - 2
 <Bug> GKCOAP restart intoduces wrong date logs
 <Bug> Old logs being flushed after GKCOAP FOTA, Software Watchdog triggered during this time
-<Bug> gkcoap trasnmission stopped
 <Bug> fota failed at 6 or 13
 <Bug> GKCOAP change transmit and log need reboot
 <Add> Lwm2m notify rejected handling - possibly re-register/reboot modem
-<bug> reverse flow after reboot messed up
+<lwm2m failsafe> when notify = 1 received -> re-register
+<lwm2m failsafe> when log >= 1 day transmit ->re-register
+<lwm2m failsafe> when log >= 2 day transmit ->reboot
+<diag> embed modem reset cause information instead of just volt/curr.
+<diag pc> color codded/ inline radio log
+<Bug> inaccurate fuel gauge. Vincent notice fast drop until negative.
 		
 
 
@@ -31,9 +33,16 @@ TODO:
 -------------------------------------------------------------------------------------
 In Progress:
 <Bug> <monitoring> masa reboot ADC haywire
+<Bug> <monitoring> gkcoap trasnmission stopped - sometimes bc66 became idle and returned cmeerror 847 which is now handled by rebooting the modem.
+<bug> <monitoring> reverse flow messed up - reverse flow checking changed to realtime from periodic.
+
 
 
 -------------------------------------------------------------------------------------
 Done:
+<Add> LwM2M bacflow data delivery non-real time alarm as required by GovTech
 <Bugfix> Quectel Firmware Version displayed ATBC66... instead of BC66... (Untested)
 <Add> Backward compatible support for firmware v1.5.N and above
+<diag> DIAG to include Quectel Registration Status URC - include cereg and notify
+<Bug> GKCOAP voltage low report - lowvoltage threshold is used by server, since we changed to battery level, 
+		this threshold is higher than reported voltage, thus server detected low voltage and reported on portal.
