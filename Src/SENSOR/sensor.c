@@ -360,7 +360,6 @@ void SENSOR_Task(void)
 	if(true== SYS_IsAwake(SENSOR_TaskId))
 	{
 		__IO float _qh= SENSOR_GetValue(CELLQH_Sensor);/*QH need to be called periodically because we have to manually detect register overflow*/
-		BATTSENSOR_LogRegisters();
 
 //		uint16_t _x, _y, _z;
 //		POSSENSOR_XYZ_Get(&_x, &_y, &_z);

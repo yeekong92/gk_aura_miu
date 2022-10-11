@@ -208,8 +208,14 @@ static void BATTSENSOR_LWInit(void)
 
 void BATTSENSOR_QHOverflowCallback(void)
 {
-	config.sensors.battery.rteQHMultiplier++;
-	DBG_Print("#stat:snsr:rteQHMultiplier> %u.\r\n", config.sensors.battery.rteQHMultiplier);
+	uint32_t _qhMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
+	LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, ++_qhMultiplier);
+
+	DBG_Print("#stat:snsr:rteQHMultiplier> %u.\r\n", _qhMultiplier);
+
+	DIAG_Code(QH_MULTIPLIER_SensorDCode, _qhMultiplier);
+
+	BATTSENSOR_LogRegisters();
 }
 
 bool BATTSENSOR_IsPOR(void)
@@ -240,16 +246,20 @@ bool BATTSENSOR_IsDataNotReady(void)
 
 uint16_t BATTSENSOR_GetQH(void)
 {
+	uint16_t _prevValue= (uint16_t)LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg);
 	uint16_t _value;
 
 	MAX17260_Register_ReadSingle(QH, &_value);
 
-	if(config.sensors.battery.rtePrevQH< _value)
+	if(_prevValue< _value)
 	{
-		DBG_Print("DH Overflow: rtePrevQH(%d) _value(%d)\r\n", config.sensors.battery.rtePrevQH, _value);
+		DBG_Print("DH Overflow: rtePrevQH(%d) _value(%d)\r\n", _prevValue, _value);
+		DIAG_Code(QH_OVERFLOWED_SensorDCode, (_value<< 16)| _prevValue);
+
 		BATTSENSOR_QHOverflowCallback(); /*manually detecting overflow*/
 	}
-	config.sensors.battery.rtePrevQH= _value;
+
+	LL_RTC_BAK_SetRegister(RTC, SNSR_QH_PREV_BKPReg, _value);
 
 	return _value;
 }
@@ -257,8 +267,9 @@ uint16_t BATTSENSOR_GetQH(void)
 uint32_t BATTSENSOR_GetTotalQH(void)
 {
 	uint16_t _value= BATTSENSOR_GetQH();
+	uint32_t _qhMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
 
-	return (0x10000* config.sensors.battery.rteQHMultiplier)+ (0x10000- _value);
+	return (0x10000* _qhMultiplier)+ (0x10000- _value);
 }
 
 uint16_t BATTSENSOR_GetRepCap(void)

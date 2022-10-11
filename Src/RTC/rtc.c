@@ -67,6 +67,10 @@ void RTC_Init(void)
 	{
 		RTC_DateTime_Update(RTC_CFG_DFT_WEEKDAY, RTC_CFG_DFT_DAY, RTC_CFG_DFT_MONTH, RTC_CFG_DFT_YEAR, RTC_CFG_DFT_HOURS, RTC_CFG_DFT_MINUTES, RTC_CFG_DFT_SECONDS);
 		DBG_Print("ERROR: RTC Register not valid\r\n");
+
+		/*special case: we need to init these registers too(after battery is initially plugged in)*/
+		LL_RTC_BAK_SetRegister(RTC, SNSR_QH_PREV_BKPReg, 0xFFFF);/*QH is counting down*/
+		LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, 0);
 	}
 }
 

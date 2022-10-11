@@ -341,11 +341,12 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 				case 0x0015:
 				case 0x0016:
 				case 0x0017:
+				case 0x0018:
 					_cfg->nbiot.restartDelay_s= HOUR_TO_SECONDS(3);
 					/*All of the meters previously deployed are using gkcoap*/
 					_cfg->nbiot.gkcoap.enabled= true;
 					_cfg->nbiot.gkcoap.reportStartMask= 0xFFFFFF0000000000;/*0xYYMMDDhhmmss0000*/
-					_cfg->nbiot.gkcoap.reportInterval_s= HOUR_TO_SECONDS(3);//HOUR_TO_MILISECONDS(1);
+					_cfg->nbiot.gkcoap.reportInterval_s= HOUR_TO_SECONDS(1);//HOUR_TO_MILISECONDS(1);
 					_cfg->nbiot.gkcoap.packetType= 0x32;
 					_cfg->nbiot.gkcoap.logTickType= HOUR_TickType;
 					_cfg->nbiot.gkcoap.logTickSize= 1;
@@ -375,13 +376,15 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 						default:
 							break;
 					}
-				break;
+					_cfg->sensors.battery.designCapacity_Ah= 14.0;/*Total 19.0. 3% discharge yearly. 12.0(15yrs) 14.0(10yrs)in Ah*/
+					_cfg->sensors.battery.lowThreshold= 10.0;
 
-				case 0x0018:
-					{
-
-					}
-				break;
+				case 0x0019:
+					/*at 0x0020 we start to migrate QH monitoring variables to RTC registers for better reliability*/
+					/*force reset the counter since previous flash variables were highly unreliable*/
+					LL_RTC_BAK_SetRegister(RTC, SNSR_QH_PREV_BKPReg, 0xFFFF);/*QH is counting down*/
+					LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, 0);
+					break;
 
 					/*to add more:
 				case 0xXXXX://previous config
@@ -477,9 +480,6 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//_cfg->nbiot.gkcoap.retryBackoffMax_s= 36;
 	//coaps://demo.gkmetering.com:5684/data/v1.C.N.0.bin
 	//coap://demo.gkmetering.com:5683/data/v1.C.N.0.bin
-	_cfg->sensors.battery.rteQHMultiplier= 0;
-	_cfg->sensors.battery.designCapacity_Ah= 14.0;/*Total 19.0. 3% discharge yearly. 12.0(15yrs) 14.0(10yrs)in Ah*/
-	_cfg->sensors.battery.lowThreshold= 5.0;
 
 
 	return _status;
