@@ -43,4 +43,7 @@ type %1\%1.p1.hex %1\%1.p2.hex >>%1\%1.h2x
 if exist "%1\%1.h3x"  del /F "%1\%1.h3x" 
 type %1\%1.p0.hex %1\%1.h2x >>%1\%1.h3x
 
+::convert to binary for OTA server format
+..\aura_binary_cli %1\%1.h2x %1\%1.bin 16
+
 popd
