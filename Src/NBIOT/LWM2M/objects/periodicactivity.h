@@ -19,6 +19,12 @@
 
 typedef enum
 {
+	NEXT_RUN_TIME_PractDiagCode,
+	NEXT_DISPATCH_TIME_PractDiagCode,
+}PRACT_PractDiagCode_t;
+
+typedef enum
+{
 	GET_READING_PractInstance= 0,
 	GET_STATUS_PractInstance,
 	QUERY_PractInstance,

@@ -2002,6 +2002,11 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 				_trx->state= 1;
 				break;
 			}
+			else
+			{
+				_trx->state= 2;
+				break;
+			}
 
 		case 1:
 			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())

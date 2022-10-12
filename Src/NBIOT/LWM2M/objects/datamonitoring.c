@@ -12,9 +12,19 @@
 #include "datamonitoring.h"
 #include "cbor.h"
 
-//#define DBG_Print
+#define DBG_Print
 
 bool bResetDetected= false;
+
+void DTMON_Diag(DTMON_DtmonInstance_t _instance, DTMON_DtmonDiagCode_t _code, uint32_t _value)
+{
+	switch(_instance)
+	{
+		case ALARMS_DtmonInstance:
+			DIAG_Code((NEXT_SAMPLE_TIME_DtmonDiagCode== _code)?ALARM_NEXT_SAMPLE_TIME_NbiotLwm2mCode: ALARM_STOP_SAMPLE_TIME_NbiotLwm2mCode, _value);
+			break;
+	}
+}
 
 void DTMON_ReRegisterCallback(void)/*to invoke reboot alarm*/
 {
@@ -361,6 +371,8 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			pLwObj->rte.dtMon->nextSamplingTime= pLwObj->rte.dtMon->startSamplingTime;
 			pLwObj->rte.dtMon->stopSamplingTime= pLwObj->rte.dtMon->startSamplingTime+ pLwObj->resource[SAMPLING_RUN_PERIOD_DtmonResource].value.integer;
 			pLwObj->rte.dtMon->state= STARTED_DtmonState;
+			DTMON_Diag(pLwObj->instance, NEXT_SAMPLE_TIME_DtmonDiagCode, pLwObj->rte.dtMon->nextSamplingTime);
+			DTMON_Diag(pLwObj->instance, STOP_TIME_DtmonDiagCode, pLwObj->rte.dtMon->stopSamplingTime);
 
 		case STARTED_DtmonState:
 			if(_currTime>= pLwObj->rte.dtMon->nextSamplingTime)
@@ -408,6 +420,7 @@ time_t DTMON_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 			if(_currTime>= pLwObj->rte.dtMon->stopSamplingTime)
 			{
 				DBG_Print("Dtmon Stop. \r\n");
+
 				pLwObj->rte.dtMon->state= STOPPED_DtmonState;
 
 				_awakeTime= _currTime+ LWOBJ_CFG_MIN_SLEEP_TIME_S;/*to immediately start next cycle to check for start condition*/

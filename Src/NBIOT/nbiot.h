@@ -88,12 +88,6 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint32_t rteEdrx;
 	uint32_t rtePagingTime;
 
-	NBIOT_Stats_t stats;//+16-8-6
-	uint8_t reserve1[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
-
-	LWM2M_t lwm2m;
-	GKCOAP_t gkcoap;
-
 	uint32_t rteTotalLatency_ms;
 	uint32_t rteTotalPingLatency_ms;
 	int32_t rteSignalSampleCount;
@@ -103,7 +97,14 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	int32_t rteTotalRsrq;
 	uint32_t rteTotalTxPower;
 
-	uint8_t reserve2[96];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	NBIOT_Stats_t stats;//+16-8-6
+	uint8_t reserve1[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+
+	GKCOAP_t gkcoap;
+	uint8_t reserve2[96];
+
+	LWM2M_t lwm2m;
+	uint8_t reserve3[96];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }NBIOT_t;
 
 void NBIOT_TLVRequest(TLV_t *_tlv);

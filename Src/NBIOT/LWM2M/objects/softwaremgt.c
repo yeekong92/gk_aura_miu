@@ -13,7 +13,7 @@
 #include "softwaremgt.h"
 #include "msg.h"
 
-//#define DBG_Print
+#define DBG_Print
 
 bool _domne= false;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
@@ -34,6 +34,16 @@ uint8_t ucResponseStatus;/*0= success, 1= failed, 0xFF= pending*/
 time_t tTimestamp;
 static char *cPskId= "";
 static char *cPsk= "";
+
+void SWGT_Diag_UpdateState(LWOBJ_Obj_t *pLwObj)
+{
+	DIAG_Code(SWGT_STATE_NbiotLwm2mCode,
+			(pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer<< 24)|
+			(pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer<< 16)|
+			(pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer<< 8)|
+			(pLwObj->rte.swMgt->swUpdate.state<< 0)
+	);
+}
 
 void SWMGT_Link_HardReset(void)
 {
@@ -96,6 +106,8 @@ void SWMGT_RefreshResources(LWOBJ_Obj_t *pLwObj)
 
 void SWMGT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
 {
+	SWGT_Diag_UpdateState(pLwObj);
+
 	if((false== _force) && (false== pLwObj->resource[_resourceNo].observe))
 	{
 		return;
@@ -256,6 +268,14 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 	//pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	DOWNLOADED_SwMgtUpdateState;
 	//pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= DOWNLOADING_SwMgtUpdateResult;
 	eBc66Trx.coap.Lwm2mGet.created= false;
+
+	if(DOWNLOAD_STARTED_SwMgtUpdateState== pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer)
+	{
+		if(GET_PACKET_SwDownloadState< pLwObj->rte.swMgt->swUpdate.state)
+		{
+			pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
+		}
+	}
 }
 
 time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
@@ -270,7 +290,8 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 
 	if(IDLE_SwDownloadState!= pLwObj->rte.swMgt->swUpdate.state)
 	{
-		if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress))
+		if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress)
+		   || (false== BC66LINK_TransmissionIsReady()))/*Check if we can already transmit or not.*/
 		{
 			return LWOBJ_CFG_MIN_SLEEP_TIME_S;
 		}
@@ -405,6 +426,8 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 								ucSendStatus= 0xFF;/*pending*/
 								ucResponseStatus= 0xFF;/*pending*/
 								pLwObj->rte.swMgt->swUpdate.state= STORE_PACKET_SwDownloadState;
+
+								DIAG_Code(SWGT_CURR_BLOCK_NbiotLwm2mCode, eBc66Trx.coap.Lwm2mGet.block2Code);
 							}
 						}
 						else
@@ -417,7 +440,6 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					if((0== ucSendStatus)&& (0== ucResponseStatus))
 					{
 						uint32_t _fwOffset= 0;/*block may not start with firmware in first block*/
-						pLwObj->rte.swMgt->swUpdate.retryCount= 0;
 
 						if(true== pLwObj->rte.swMgt->swUpdate.isFirstBlock)
 						{
@@ -481,11 +503,20 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 
 							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
 							pLwObj->rte.swMgt->swUpdate.currentBlock++;
+							pLwObj->rte.swMgt->swUpdate.retryCount= 0;
 						}
 						else
 						{
-							pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
-							pLwObj->rte.swMgt->swUpdate.status= (uint8_t)INTEGRITY_FAILURE_SwMgtUpdateResult;
+							if(pLwObj->rte.swMgt->swUpdate.retryCount< 3)
+							{
+								pLwObj->rte.swMgt->swUpdate.retryCount++;
+								pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
+							}
+							else
+							{
+								pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
+								pLwObj->rte.swMgt->swUpdate.status= (uint8_t)INTEGRITY_FAILURE_SwMgtUpdateResult;
+							}
 						}
 					}
 					else if((1== ucSendStatus)|| (1== ucResponseStatus))
@@ -508,6 +539,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						tTimestamp= SYS_GetTimestamp_s()+ (2*3600);
 						DBG_Print("Suspend.\r\n");
 					}
+					DIAG_Code(SWGT_BACKOFF_NbiotLwm2mCode, tTimestamp);
 					break;
 				case BACKOFF_SwDownloadState:
 					if(SYS_GetTimestamp_s()>= tTimestamp)

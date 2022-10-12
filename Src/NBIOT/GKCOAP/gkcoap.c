@@ -81,7 +81,7 @@ void GKCOAP_Recovery(void *_param)
 
 	DBG_Print("GKCOAP Recovery.\r\n");
 
-	if(1== _recovery->state)/*fail, need to re-create using AT+QCOAPCREATE after failure*/
+	if(0!= _recovery->state)/*fail, need to re-create using AT+QCOAPCREATE after failure*/
 	{
 		bCoapCreateDone= false;
 		DBG_Print("GKCOAP Recovery triggered.\r\n");

@@ -40,6 +40,7 @@ In Progress:
 
 -------------------------------------------------------------------------------------
 Done:
+<Add> Lwm2m dispatch diversification for PUB
 <Add> LwM2M bacflow data delivery non-real time alarm as required by GovTech
 <Bugfix> Quectel Firmware Version displayed ATBC66... instead of BC66... (Untested)
 <Add> Backward compatible support for firmware v1.5.N and above

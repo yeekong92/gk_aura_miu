@@ -14,6 +14,8 @@
 
 void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 {
+	static bool bNewNetworkRegistration= false;/*for diag spacing*/
+
 	if(0!= BC66PHY_URCMsg_Depth())
 	{
 		uint8_t _depth= BC66PHY_URCMsg_Depth();
@@ -103,6 +105,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			{
 				char* _paramString = _URCMsg+ strlen("+CEREG:");
 				char* _marker;
+
 				_sBC66Link->status.cereg.regStatus= (BC66LINK_Network_t)strtol(_paramString, &_marker, 10);
 				_sBC66Link->status.cereg.trackingAreaCode= strtol(_marker+ 1, &_marker, 16);
 				_sBC66Link->status.cereg.cellId= strtol(_marker+ 1, &_marker, 16);
@@ -123,6 +126,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 
 				DIAG_Code(CEREG_NbiotDCode, _sBC66Link->status.cereg.regStatus);
+				bNewNetworkRegistration= (1== _sBC66Link->status.cereg.regStatus)?true: false;
 			}
 			else if(NULL!= strstr(_URCMsg, "+IP:"))
 			{
@@ -252,13 +256,16 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						config.nbiot.stats.minTxPower= (config.nbiot.stats.txPower< config.nbiot.stats.minTxPower)? config.nbiot.stats.txPower: config.nbiot.stats.minTxPower;
 						config.nbiot.stats.maxTxPower= (config.nbiot.stats.txPower> config.nbiot.stats.maxTxPower)? config.nbiot.stats.txPower: config.nbiot.stats.maxTxPower;
 
-						DIAG_Code(EARFCN_NbiotDCode, _sBC66Link->urc.QENG.earfcn);
-						DIAG_Code(EARFCNOFFSET_PCI_NbiotDCode, (_sBC66Link->urc.QENG.earfcnOffset<< 16)| _sBC66Link->urc.QENG.pci);
-						DIAG_Code(CELL_ID_NbiotDCode, _sBC66Link->urc.QENG.cellID);
-						DIAG_Code(RSRP_RSRQ_NbiotDCode, (_sBC66Link->urc.QENG.rsrp<< 16)| _sBC66Link->urc.QENG.rsrq);
-						DIAG_Code(RSSI_SINR_NbiotDCode, (_sBC66Link->urc.QENG.rssi<< 16)| _sBC66Link->urc.QENG.sinr);
-						DIAG_Code(BAND_TAC_NbiotDCode, (_sBC66Link->urc.QENG.band<< 16)| _sBC66Link->urc.QENG.tac);
-						DIAG_Code(ECL_TXPOWER_OPRMODE_NbiotDCode, (_sBC66Link->urc.QENG.ecl<< 24)| (_sBC66Link->urc.QENG.txPwr<< 8)| _sBC66Link->urc.QENG.oprMode);
+						if(true== bNewNetworkRegistration)
+						{
+							DIAG_Code(EARFCN_NbiotDCode, _sBC66Link->urc.QENG.earfcn);
+							DIAG_Code(EARFCNOFFSET_PCI_NbiotDCode, (_sBC66Link->urc.QENG.earfcnOffset<< 16)| _sBC66Link->urc.QENG.pci);
+							DIAG_Code(CELL_ID_NbiotDCode, _sBC66Link->urc.QENG.cellID);
+							DIAG_Code(RSRP_RSRQ_NbiotDCode, (_sBC66Link->urc.QENG.rsrp<< 16)| _sBC66Link->urc.QENG.rsrq);
+							DIAG_Code(RSSI_SINR_NbiotDCode, (_sBC66Link->urc.QENG.rssi<< 16)| _sBC66Link->urc.QENG.sinr);
+							DIAG_Code(BAND_TAC_NbiotDCode, (_sBC66Link->urc.QENG.band<< 16)| _sBC66Link->urc.QENG.tac);
+							DIAG_Code(ECL_TXPOWER_OPRMODE_NbiotDCode, (_sBC66Link->urc.QENG.ecl<< 24)| (_sBC66Link->urc.QENG.txPwr<< 8)| _sBC66Link->urc.QENG.oprMode);
+						}
 						break;
 					case 1:
 						_sBC66Link->urc.QENG.neighborEarfcn= atoi(strtok(NULL, ","));
@@ -286,10 +293,12 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						_sBC66Link->urc.QENG.sleepDuration= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.rxTime= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.txTime= atoi(strtok(NULL, ","));
-
-						DIAG_Code(SLEEP_DURATION_NbiotDCode, _sBC66Link->urc.QENG.sleepDuration);
-						DIAG_Code(RX_TIME_NbiotDCode, _sBC66Link->urc.QENG.rxTime);
-						DIAG_Code(TX_TIME_NbiotDCode, _sBC66Link->urc.QENG.txTime);
+						if(true== bNewNetworkRegistration)
+						{
+							DIAG_Code(SLEEP_DURATION_NbiotDCode, _sBC66Link->urc.QENG.sleepDuration);
+							DIAG_Code(RX_TIME_NbiotDCode, _sBC66Link->urc.QENG.rxTime);
+							DIAG_Code(TX_TIME_NbiotDCode, _sBC66Link->urc.QENG.txTime);
+						}
 						break;
 					case 4:
 						_sBC66Link->urc.QENG.emmState= atoi(strtok(NULL, ","));
@@ -298,6 +307,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						_sBC66Link->urc.QENG.plmnType= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.selectePlmn= atoi(strtok(NULL, ","));
 						_sBC66Link->urc.QENG.err= atoi(strtok(NULL, ","));
+						bNewNetworkRegistration = false;
 						break;
 				}
 			}

@@ -18,6 +18,13 @@
 #define DTMON_CFG_DATA_REF_RESOURCE_LEN			(1/*array*/+ 9/*float*/*2/*bitmap, nrtbackflow*/)//(1+ sizeof(float))
 #define DTMON_CFG_DATA_REF_RESOURCE_DEFAULT		{0xFA, 0x00, 0x00, 0x00, 0x00}/*float value 0.0*/
 
+
+typedef enum
+{
+	NEXT_SAMPLE_TIME_DtmonDiagCode,
+	STOP_TIME_DtmonDiagCode,
+}DTMON_DtmonDiagCode_t;
+
 typedef enum
 {
 	ALARMS_DtmonInstance= 0,

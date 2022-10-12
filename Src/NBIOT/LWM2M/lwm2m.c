@@ -51,7 +51,7 @@ void LWM2M_Recovery(void *_param)
 
 	DBG_Print("LWM2M Recovery.\r\n");
 
-	if(1== _recovery->state)/*fail, need to configure and re-register*/
+	if(0!= _recovery->state)/*fail, need to configure and re-register*/
 	{
 		bIsConfigured= false;
 		LWM2M_RequestRegister();
@@ -793,10 +793,55 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 	}
 }
 
+void LWM2M_CustomInit(void)
+{
+	if(true== pConfig->diversifyPract0DispatchMask)
+	{
+		pConfig->diversifyPract0DispatchMask= false;/*this is a one time thing, as default mask value.*/
+
+		for(int i= 0; i< MAX_ObjName; i++)
+		{
+			if(PRACT_ObjType== pConfig->lwObj[i].type)
+			{
+				/*get start offset*/
+				char _sMaskString[7];
+				memcpy(_sMaskString, pConfig->lwObj[i].resource[RECORD_DISPATCH_START_MASK_PractResource].value.string+ 6, 6);
+				_sMaskString[6]= '\0';
+				uint32_t _offset_s= atoi(_sMaskString+ 4);
+				_sMaskString[4]= '\0';
+				_offset_s+= atoi(_sMaskString+ 2)* 60;
+				_sMaskString[2]= '\0';
+				_offset_s+= atoi(_sMaskString)* 3600;
+
+				/*diversify based on serial number*/
+				char _sNoString[5];
+				memcpy(_sNoString, config.system.meterSerialNo+ (strlen(config.system.meterSerialNo)- 4), 4);
+				_sNoString[4]= '\0';
+				__IO uint32_t _seconds= atoi(_sNoString);
+				_seconds= (_seconds* pConfig->pract0DispatchMaskInterval)% pConfig->pract0DispatchMaskPeriod;
+				_seconds+= _offset_s;
+				uint8_t _hour= _seconds/ 3600;
+				_seconds-= (_hour* 3600);
+				uint8_t _minute= _seconds/ 60;
+				_seconds-= (_minute* 60);
+
+				/*write back to mask*/
+				_hour= UTILI_BinToBCD(_hour);
+				_minute= UTILI_BinToBCD(_minute);
+				_seconds= UTILI_BinToBCD(_seconds);
+				UTILI_BytesToHexString(&_hour, 1, pConfig->lwObj[i].resource[RECORD_DISPATCH_START_MASK_PractResource].value.string+ 6);
+				UTILI_BytesToHexString(&_minute, 1, pConfig->lwObj[i].resource[RECORD_DISPATCH_START_MASK_PractResource].value.string+ 8);
+				UTILI_BytesToHexString(&_seconds, 1, pConfig->lwObj[i].resource[RECORD_DISPATCH_START_MASK_PractResource].value.string+ 10);
+			}
+		}
+	}
+}
+
 void LWM2M_Init(LWM2M_t *_config)
 {
 	pConfig= _config;
 
+	LWM2M_CustomInit();
 	LWOBJ_Init();
 
 	BC66LINK_LWM2M_SetWriteRequestCallback(LWM2M_WriteRequest);

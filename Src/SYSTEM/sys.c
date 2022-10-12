@@ -374,6 +374,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						break;
 					case METER_SERIAL_NO_InfoTLVTag:
 						_string= config.system.meterSerialNo;
+						config.nbiot.lwm2m.diversifyPract0DispatchMask= true;/*special: diversification relies on sno*/
 						break;
 					case CONFIG_InfoTLVTag:
 						{
