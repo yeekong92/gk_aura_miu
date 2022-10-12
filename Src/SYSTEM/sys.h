@@ -54,8 +54,8 @@ typedef enum
 	PULSER_ERRPATT_CNT_BKPReg= LL_RTC_BKP_DR6,/*pulser error pattern count (for tracsens)*/
 	PULSER_CNTR_DIR_BKPReg= LL_RTC_BKP_DR7,/*pulser counter direction(for tracsens)*/
 	OPERATIONAL_FLAGS_BKPReg= LL_RTC_BKP_DR8,/*general operational flags*/
-//	_BKPReg= LL_RTC_BKP_DR9,
-//	_BKPReg= LL_RTC_BKP_DR10,
+	SNSR_QH_PREV_BKPReg= LL_RTC_BKP_DR9,/*battery sensor qh overflow monitoring flag*/
+	SNSR_QH_MULT_BKPReg= LL_RTC_BKP_DR10,/*battery sensor qh multiplier*/
 //	_BKPReg= LL_RTC_BKP_DR11,
 //	_BKPReg= LL_RTC_BKP_DR12,
 //	_BKPReg= LL_RTC_BKP_DR13,
