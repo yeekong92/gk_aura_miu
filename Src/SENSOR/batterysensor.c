@@ -9,6 +9,8 @@
 #include "batterysensor.h"
 #include "max17260.h"
 
+static SENSOR_t *pConfig;
+
 static void BATTSENSOR_DisplayRegisters(void)
 {
 	/*debug*/
@@ -208,12 +210,12 @@ static void BATTSENSOR_LWInit(void)
 
 void BATTSENSOR_QHOverflowCallback(void)
 {
-	uint32_t _qhMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
-	LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, ++_qhMultiplier);
+	pConfig->battery.rteQHMultiplier++;
+	LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, pConfig->battery.rteQHMultiplier);
 
-	DBG_Print("#stat:snsr:rteQHMultiplier> %u.\r\n", _qhMultiplier);
+	DBG_Print("#stat:snsr:rteQHMultiplier> %u.\r\n", pConfig->battery.rteQHMultiplier);
 
-	DIAG_Code(QH_MULTIPLIER_SensorDCode, _qhMultiplier);
+	DIAG_Code(QH_MULTIPLIER_SensorDCode, pConfig->battery.rteQHMultiplier);
 
 	BATTSENSOR_LogRegisters();
 }
@@ -246,20 +248,20 @@ bool BATTSENSOR_IsDataNotReady(void)
 
 uint16_t BATTSENSOR_GetQH(void)
 {
-	uint16_t _prevValue= (uint16_t)LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg);
 	uint16_t _value;
 
 	MAX17260_Register_ReadSingle(QH, &_value);
 
-	if(_prevValue< _value)
+	if(pConfig->battery.rtePrevQH< _value)
 	{
-		DBG_Print("DH Overflow: rtePrevQH(%d) _value(%d)\r\n", _prevValue, _value);
-		DIAG_Code(QH_OVERFLOWED_SensorDCode, (_value<< 16)| _prevValue);
+		DBG_Print("DH Overflow: rtePrevQH(%d) _value(%d)\r\n", pConfig->battery.rtePrevQH, _value);
+		DIAG_Code(QH_OVERFLOWED_SensorDCode, (_value<< 16)| pConfig->battery.rtePrevQH);
 
 		BATTSENSOR_QHOverflowCallback(); /*manually detecting overflow*/
 	}
 
-	LL_RTC_BAK_SetRegister(RTC, SNSR_QH_PREV_BKPReg, _value);
+	pConfig->battery.rtePrevQH= _value;
+	LL_RTC_BAK_SetRegister(RTC, SNSR_QH_PREV_BKPReg, (0== _value)? 1: pConfig->battery.rtePrevQH);/*we are not writing zero to detect if RTC memory reset*/
 
 	return _value;
 }
@@ -267,9 +269,8 @@ uint16_t BATTSENSOR_GetQH(void)
 uint32_t BATTSENSOR_GetTotalQH(void)
 {
 	uint16_t _value= BATTSENSOR_GetQH();
-	uint32_t _qhMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
 
-	return (0x10000* _qhMultiplier)+ (0x10000- _value);
+	return (0x10000* pConfig->battery.rteQHMultiplier)+ (0x10000- _value);
 }
 
 uint16_t BATTSENSOR_GetRepCap(void)
@@ -332,13 +333,13 @@ float BATTSENSOR_GetAvgCurrent(void)
 
 	if(0< _current)
 	{
-		if(config.sensors.battery.rteMinCurrent> _current)
+		if(pConfig->battery.rteMinCurrent> _current)
 		{
-			config.sensors.battery.rteMinCurrent= _current;
+			pConfig->battery.rteMinCurrent= _current;
 		}
-		else if(config.sensors.battery.rteMaxCurrent< _current)
+		else if(pConfig->battery.rteMaxCurrent< _current)
 		{
-			config.sensors.battery.rteMaxCurrent= _current;
+			pConfig->battery.rteMaxCurrent= _current;
 		}
 	}
 
@@ -347,12 +348,12 @@ float BATTSENSOR_GetAvgCurrent(void)
 
 float BATTSENSOR_GetMinCurrent(void)
 {
-	return config.sensors.battery.rteMinCurrent;
+	return pConfig->battery.rteMinCurrent;
 }
 
 float BATTSENSOR_GetMaxCurrent(void)
 {
-	return config.sensors.battery.rteMaxCurrent;
+	return pConfig->battery.rteMaxCurrent;
 }
 
 float BATTSENSOR_GetCurrentUsed(void)
@@ -427,8 +428,20 @@ void BATTSENSOR_LogRegisters(void)
 	DIAG_Code(MODEL_CFG_QH_SensorDCode, (MAX17260_Register_ReadSingleFast(MODEL_CFG)<< 16)| MAX17260_Register_ReadSingleFast(QH));
 }
 
-void BATTSENSOR_Init(void)
+void BATTSENSOR_Init(SENSOR_t *_config)
 {
+	pConfig= _config;
+
+	/*we use RTC, but it was also not reliable, thus we also use config*/
+	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg))/*if 0 we assume MCU RTC reset, cos we're not writing 0*/
+	{
+		pConfig->battery.rtePrevQH= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg);
+	}
+	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg))/*if 0 we assume MCU RTC reset, cos we're not writing 0*/
+	{
+		pConfig->battery.rteQHMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
+	}
+
 	MAX17260_Init();
 	if(true== BATTSENSOR_IsPOR())
 	{

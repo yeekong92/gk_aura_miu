@@ -290,8 +290,8 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 		float designCapacity_Ah;/*in Ah*/
 		float lowThreshold;
 
-		uint16_t deprecated1;
-		uint32_t deprecated2;
+		uint16_t rtePrevQH;
+		uint32_t rteQHMultiplier;
 		float rteMinCurrent;
 		float rteMaxCurrent;
 	}battery;

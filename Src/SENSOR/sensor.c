@@ -345,7 +345,7 @@ void SENSOR_Init(SENSOR_t *_config)
 	POSSENSOR_Init();
 	DIGISENSOR_Init();
 	INTSENSOR_Init();
-	BATTSENSOR_Init();
+	BATTSENSOR_Init(pConfig);
 	FLOWSENSOR_Init(&(pConfig->flow));
 }
 
