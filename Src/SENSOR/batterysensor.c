@@ -252,7 +252,7 @@ uint16_t BATTSENSOR_GetQH(void)
 
 	MAX17260_Register_ReadSingle(QH, &_value);
 
-	if(pConfig->battery.rtePrevQH< _value)
+	if((pConfig->battery.rtePrevQH!= _value)&& (0xFFFF== _value))
 	{
 		DBG_Print("DH Overflow: rtePrevQH(%d) _value(%d)\r\n", pConfig->battery.rtePrevQH, _value);
 		DIAG_Code(QH_OVERFLOWED_SensorDCode, (_value<< 16)| pConfig->battery.rtePrevQH);
@@ -432,16 +432,6 @@ void BATTSENSOR_Init(SENSOR_t *_config)
 {
 	pConfig= _config;
 
-	/*we use RTC, but it was also not reliable, thus we also use config*/
-	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg))/*if 0 we assume MCU RTC reset, cos we're not writing 0*/
-	{
-		pConfig->battery.rtePrevQH= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg);
-	}
-	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg))/*if 0 we assume MCU RTC reset, cos we're not writing 0*/
-	{
-		pConfig->battery.rteQHMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
-	}
-
 	MAX17260_Init();
 	if(true== BATTSENSOR_IsPOR())
 	{
@@ -449,6 +439,18 @@ void BATTSENSOR_Init(SENSOR_t *_config)
 		//BATTSENSOR_SetCoulombCounter();
 		BATTSENSOR_LWInit();
 		BATTSENSOR_ClearPOR();
+	}
+
+	/*we use RTC, but it was also not reliable, thus we also use config*/
+	/*update, below also failed (seems like the sensor also reset). So we get prev from init*/
+//	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg))/*if 0 we assume MCU RTC reset, cos we're not writing 0*/
+//	{
+//		pConfig->battery.rtePrevQH= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg);
+//	}
+	MAX17260_Register_ReadSingle(QH, &(pConfig->battery.rtePrevQH));
+	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg))/*if 0 we assume MCU RTC reset, cos we're not writing 0*/
+	{
+		pConfig->battery.rteQHMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
 	}
 }
 

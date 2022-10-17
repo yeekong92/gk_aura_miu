@@ -98,7 +98,9 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint32_t rteTotalTxPower;
 
 	NBIOT_Stats_t stats;//+16-8-6
-	uint8_t reserve1[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	bool 	enableRRCDrop;
+	uint16_t RRCDropPeriod_s;
+	uint8_t reserve1[29];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 
 	GKCOAP_t gkcoap;
 	uint8_t reserve2[96];

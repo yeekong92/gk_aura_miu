@@ -26,8 +26,8 @@ __IO static uint8_t pucLogBuffer[GKCOAP_CFG_LOG_BUFFER_SIZE];
 __IO static uint8_t pucMsgBuf[GKCOPA_CFG_MSG_BUFFER_SIZE];
 __IO static GKCOAP_COAP_Request_t eRequest;
 
-static bool bCoapCreateDone= false;
-static uint8_t ucCoapCreateRetry= 0;
+//static bool bCoapCreateDone= false;
+//static uint8_t ucCoapCreateRetry= 0;
 static char *cPskId= "";
 static char *cPsk= "";
 
@@ -83,7 +83,7 @@ void GKCOAP_Recovery(void *_param)
 
 	if(0!= _recovery->state)/*fail, need to re-create using AT+QCOAPCREATE after failure*/
 	{
-		bCoapCreateDone= false;
+//		bCoapCreateDone= false;
 		DBG_Print("GKCOAP Recovery triggered.\r\n");
 
 		if(0xFF== pConfig->rte.sendStatus)
@@ -141,6 +141,7 @@ void GKCOAP_Register_App(void)
 				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->serverIP;
 				eBc66Trx.coap.GKPost.port= pConfig->serverPort;
+				eBc66Trx.coap.GKPost.localPort= pConfig->localPort;
 				eBc66Trx.coap.GKPost.length= _len;
 				eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
 				eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
@@ -654,32 +655,32 @@ void GKCOAP_Task(void)
 		eBc66Trx.transactionCompleted= false;
 		switch(eBc66Trx.coapType)
 		{
-			case CREATE_Bc66LinkCoap:
-				if(SUCCESS_TransactionStatus== eBc66Trx.status)
-				{
-					bCoapCreateDone= true;
-					ucCoapCreateRetry= 0;
-				}
-				else
-				{
-					ucCoapCreateRetry++;
-					if(3<= ucCoapCreateRetry)
-					{
-						DBG_Print("GKCOAP Create retry exceeded.\r\n");
-						ucCoapCreateRetry= 0;
-						/*TODO: request bc66 reboot*/
-						GKCOAP_Link_HardReset();
-					}
-				}
-				break;
-
-			case CONFIG_OPTION_Bc66LinkCoap:
-				pConfig->rte.configOptionStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
-				break;
-
-			case SEND_Bc66LinkCoap:
-				pConfig->rte.sendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
-				break;
+//			case CREATE_Bc66LinkCoap:
+//				if(SUCCESS_TransactionStatus== eBc66Trx.status)
+//				{
+//					bCoapCreateDone= true;
+//					ucCoapCreateRetry= 0;
+//				}
+//				else
+//				{
+//					ucCoapCreateRetry++;
+//					if(3<= ucCoapCreateRetry)
+//					{
+//						DBG_Print("GKCOAP Create retry exceeded.\r\n");
+//						ucCoapCreateRetry= 0;
+//						/*TODO: request bc66 reboot*/
+//						GKCOAP_Link_HardReset();
+//					}
+//				}
+//				break;
+//
+//			case CONFIG_OPTION_Bc66LinkCoap:
+//				pConfig->rte.configOptionStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
+//				break;
+//
+//			case SEND_Bc66LinkCoap:
+//				pConfig->rte.sendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
+//				break;
 
 			case GK_POST_Bc66LinkCoap:
 				pConfig->rte.sendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
@@ -698,18 +699,18 @@ void GKCOAP_Task(void)
 		return;
 	}
 
-	if(false== bCoapCreateDone)
-	{
-		eBc66Trx.coapType= CREATE_Bc66LinkCoap;
-		eBc66Trx.coap.Create.port= pConfig->localPort;
-		eBc66Trx.coap.Create.mode= NONE_Bc66LinkCoapEncryption;//pConfig->mode;
-		eBc66Trx.coap.Create.pskId= cPskId;//pConfig->pskId;
-		eBc66Trx.coap.Create.psk= cPsk;//pConfig->psk;
-
-		BC66LINK_Enqueue(&eBc66Trx);
-		//DBG_Print("#stat:nb__: >>>>>>>>>>>>>>>>>>>>>CREATE_Bc66LinkCoap>%d\r\n", BC66LINK_QueueDepth());
-	}
-	else
+//	if(false== bCoapCreateDone)
+//	{
+//		eBc66Trx.coapType= CREATE_Bc66LinkCoap;
+//		eBc66Trx.coap.Create.port= pConfig->localPort;
+//		eBc66Trx.coap.Create.mode= NONE_Bc66LinkCoapEncryption;//pConfig->mode;
+//		eBc66Trx.coap.Create.pskId= cPskId;//pConfig->pskId;
+//		eBc66Trx.coap.Create.psk= cPsk;//pConfig->psk;
+//
+//		BC66LINK_Enqueue(&eBc66Trx);
+//		//DBG_Print("#stat:nb__: >>>>>>>>>>>>>>>>>>>>>CREATE_Bc66LinkCoap>%d\r\n", BC66LINK_QueueDepth());
+//	}
+//	else
 	{
 		if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
 		{

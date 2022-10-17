@@ -25,21 +25,23 @@ BC66LINK_RFSignallingState_t BC66LINK_RFSignalling(void);
 BC66LINK_ConfigureState_t BC66LINK_Configure(void);
 BC66LINK_AttachmentState_t BC66LINK_Attachment(void);
 BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void);
-BC66LINK_EndRequestState_t BC66LINK_EndRequest(void);
+BC66LINK_ExitSleepState_t BC66LINK_ExitSleep(void);
+BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void);
 BC66LINK_DisableState_t BC66LINK_Disable(void);
-void BC66LINK_COAP_Create(void *_param);
-void BC66LINK_COAP_Delete(void *_param);
-void BC66LINK_COAP_AddResource(void *_param);
-void BC66LINK_COAP_ConfigHead(void *_param);
-void BC66LINK_COAP_ConfigOption(void *_param);
-void BC66LINK_COAP_Send(void *_param);
-void BC66LINK_COAP_SendStatus(void *_param);
-void BC66LINK_COAP_ConfigCommand(void *_param);
-void BC66LINK_COAP_AliSign(void *_param);
+//void BC66LINK_COAP_Create(void *_param);
+//void BC66LINK_COAP_Delete(void *_param);
+//void BC66LINK_COAP_AddResource(void *_param);
+//void BC66LINK_COAP_ConfigHead(void *_param);
+//void BC66LINK_COAP_ConfigOption(void *_param);
+//void BC66LINK_COAP_Send(void *_param);
+//void BC66LINK_COAP_SendStatus(void *_param);
+//void BC66LINK_COAP_ConfigCommand(void *_param);
+//void BC66LINK_COAP_AliSign(void *_param);
 void BC66LINK_COAP_GKPost(void *_param);
 void BC66LINK_COAP_LWM2MGet(void *_param);
 void BC66LINK_LWM2M_Configure(void *_param);
 void BC66LINK_LWM2M_Register(void *_param);
+void BC66LINK_LWM2M_PostRegister(void *_param);/*we need some information post lw registration*/
 void BC66LINK_LWM2M_Update(void *_param);
 void BC66LINK_LWM2M_Deregister(void *_param);
 void BC66LINK_LWM2M_AddObject(void *_param);
@@ -152,6 +154,21 @@ void BC66LINK_COAP_SetRecoveryCallback(void (*Recovery)(void *))
 	sBC66Link.coapCallback.Recovery= Recovery;
 }
 
+void BC66LINK_COAP_SetResponseCallback2(void (*Response)(void *))
+{
+	sBC66Link.coapCallback2.Response= Response;
+}
+
+void BC66LINK_COAP_SetRequestCallback2(void (*Request)(void *))
+{
+	sBC66Link.coapCallback2.Request= Request;
+}
+
+void BC66LINK_COAP_SetRecoveryCallback2(void (*Recovery)(void *))
+{
+	sBC66Link.coapCallback2.Recovery= Recovery;
+}
+
 void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *))
 {
 	sBC66Link.lwm2mCallback.WriteRequest= WriteRequest;
@@ -177,6 +194,11 @@ void BC66LINK_LWM2M_SetRecoveryCallback(void (*Recovery)(void *))
 	sBC66Link.lwm2mCallback.Recovery= Recovery;
 }
 
+void BC66LINK_LWM2M_SetRegisterCallback(void (*Register)(void *))
+{
+	sBC66Link.lwm2mCallback.Register= Register;
+}
+
 void BC66LINK_ClearIP(void)
 {
 	sBC66Link.status.ip[0]= '\0';
@@ -196,7 +218,7 @@ void BC66LINK_StatusInit(void)
 	sBC66Link.status.bResetExpected= false;/*we use this to rule out unintended bc66 reset*/
 	sBC66Link.status.isConnected= false;
 	sBC66Link.status.inPSM= false;
-	sBC66Link.status.inPSMRecovering= false;
+	sBC66Link.status.inhibitSleep= false;
 
 //	sBC66Link.status.ufotas01Received= false;
 //	sBC66Link.status.isWaitingForUfotas01= false;
@@ -244,7 +266,8 @@ void BC66LINK_StatusInit(void)
 //		sBC66Link.coapPort= config.info.coapPort2;
 //	}
 
-	sBC66Link.urc.QLWREG= 1;/*not registered*/
+	sBC66Link.urc.QLWREG= UNKNWON_Lwm2mRegStatus;
+	sBC66Link.coapContext= 0;
 
 	if(true== eCurrentTrx->transactionInProgress)/*sometime sara reset while transaction is still happening*/
 	{
@@ -323,14 +346,14 @@ uint8_t BC66LINK_NetworkDeniedCount(void)
 bool BC66LINK_TransmissionIsReady(void)
 {
 	return (
-			((WAIT_REQUEST_Bc66LinkState== sBC66Link.state)|| (END_REQUEST_Bc66LinkState== sBC66Link.state))
+			((WAIT_REQUEST_Bc66LinkState== sBC66Link.state)|| (EXIT_SLEEP_Bc66LinkState== sBC66Link.state)|| (ENTER_SLEEP_Bc66LinkState== sBC66Link.state))
 			&&(true== BC66LINK_NetworkIsRegistered())
 			)? true: false;
 }
 
-bool BC66LINK_LWM2MIsRegistered(void)
+BC66LINK_Lwm2mRegStatus BC66LINK_LWM2MRegistrationState(void)
 {
-	return (0== sBC66Link.urc.QLWREG)? true: false;
+	return (BC66LINK_Lwm2mRegStatus) sBC66Link.urc.QLWREG;
 }
 
 bool BC66LINK_IsInBackOff(void)
@@ -553,27 +576,16 @@ void BC66LINK_Task(void)
 					/*network is still ok, no need to do anything, just wait for request*/
 				    if(0!= BC66LINK_QueueDepth())/*transaction queued by other task*/
 				    {
-						if(true== sBC66Link.status.inPSM)
+						if(((true== sBC66Link.status.inPSM)|| (false== sBC66Link.status.isConnected))
+								&& (false== sBC66Link.status.PSMExitTriggered))
 						{
-							/*In deep sleep, wakeup using PSM_EINT pin and immediate AT command.*/
-							DBG_Print("Exiting PSM\r\n");
-							BC66LINK_ClearIP();
-							BC66PHY_ExitPSM();
-							BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
-							sBC66Link.status.inPSM= false;
-							sBC66Link.status.inPSMRecovering= true;
+							sBC66Link.status.PSMExitTriggered= true; /*sBC66Link.status.isConnected may stay false even after waking up*/
+					    	sBC66Link.state= EXIT_SLEEP_Bc66LinkState;
 						}
 						else
 						{
-							if(false== sBC66Link.status.isConnected)
-							{
-								/*In light sleep, wakeup using AT command.*/
-								DBG_Print("Exiting Light Sleep\r\n");
-								BC66PHY_ExitPSM();/*TODO: sometimes we need this even for light sleep*/
-								BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
-							}
+					    	sBC66Link.state= PROCESS_REQUEST_Bc66LinkState;
 						}
-				    	sBC66Link.state= PROCESS_REQUEST_Bc66LinkState;
 				    }
 					break;
 				case REGISTERING_BC66LinkNetwork:/*network searching for network*//*for bc66, when waking up from PSM, cereg will be 2*/
@@ -591,11 +603,15 @@ void BC66LINK_Task(void)
 			break;
 
 		case PROCESS_REQUEST_Bc66LinkState:
-			BC66LINK_StateTransition(PROCESS_REQUEST_Bc66LinkState, END_REQUEST_Bc66LinkState, BC66LINK_ProcessRequest(), END_ProcessRequestState);
+			BC66LINK_StateTransition(PROCESS_REQUEST_Bc66LinkState, ENTER_SLEEP_Bc66LinkState, BC66LINK_ProcessRequest(), END_ProcessRequestState);
 			break;
 
-		case END_REQUEST_Bc66LinkState:
-			BC66LINK_StateTransition(END_REQUEST_Bc66LinkState, WAIT_REQUEST_Bc66LinkState, BC66LINK_EndRequest(), END_BC66EndRequestState);
+		case EXIT_SLEEP_Bc66LinkState:
+			BC66LINK_StateTransition(EXIT_SLEEP_Bc66LinkState, WAIT_REQUEST_Bc66LinkState, BC66LINK_ExitSleep(), END_ExitSleepState);
+			break;
+
+		case ENTER_SLEEP_Bc66LinkState:
+			BC66LINK_StateTransition(ENTER_SLEEP_Bc66LinkState, WAIT_REQUEST_Bc66LinkState, BC66LINK_EnterSleep(), END_EnterSleepState);
 			break;
 
 		case DISABLE_Bc66LinkState:
@@ -856,15 +872,20 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= 100;
 			break;
 		case 100:
-			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*/
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*/
 			sBC66Link.subState= 101;
 			break;
 		case 101:
-			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*/
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*/
 			sBC66Link.subState= 102;
 			break;
 		case 102:
 			BC66PHY_TxRxJob("AT+QCFG=\"dsevent\",1\r\n", 1, rx_OK, 1, 1);
+			sBC66Link.subState= 103;
+			break;
+		case 103:
+			/*rai enable when we bc66 send ping. should we off this? since ping may not receive downlink*//*off it to be safe*/
+			BC66PHY_TxRxJob("AT+QLWCFG=\"rai_enable\",0\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= RESET_ConfigureState;
 			break;
 		case RESET_ConfigureState:
@@ -889,24 +910,6 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			break;
 		case LED_PATTERN_ConfigureState:
 			BC66PHY_TxRxJob("AT+QLEDMODE=1\r\n", 1, rx_OK, 5, 2);/*Configure the Network LED Patterns*/
-			sBC66Link.subState= SET_LWM2M_DEVICE_OBJ_ConfigureState;
-			break;
-		case SET_LWM2M_DEVICE_OBJ_ConfigureState:
-			//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,2,”PUB1234567”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
-			//BC66PHY_TxRxJob("AT+QLWCFG="device",”George Kent”,”NIUBV0L”,”BoardA.1”,”v1.C.N.abcdefg”,”QuectelFwVersion”,”Water Meter”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M device object*/
-			//AT+QLWCFG="device"[,<manufacturer>,<model_no>,<hw_version>,<sw_version>,<fw_version>,<device_type>]
-			sprintf((char *)pucTxBuffer, "AT+QLWCFG=\"CR\",3,0,0,\"George Kent\";"
-					"+QLWCFG=\"CR\",3,0,1,\"%s\";"
-					//"+QLWCFG=\"CR\",3,0,2,\"%s\";"
-					"+QLWCFG=\"CR\",3,0,18,\"%s\";"
-					"+QLWCFG=\"CR\",3,0,19,\"%s\""
-					"\r\n",
-					config.system.meterSerialNo,
-					//config.system.serialNo,
-					config.system.hwVersion,
-					config.system.fwVersion
-					);
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			sBC66Link.subState= PSM_URC_ConfigureState;
 			break;
 		case PSM_URC_ConfigureState:
@@ -1081,11 +1084,32 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 					sBC66Link.status.csqAttemptCount= 0;
 					sBC66Link.status.regDeniedCount= 0;
 				}
-				sBC66Link.subState= RAI_INIT_AttachmentState;
+				sBC66Link.subState= BS_CLK_SYNC_AttachmentState;
 			}
 			break;
+		case BS_CLK_SYNC_AttachmentState:/*sync clock with telco base station*/
+			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
+			sBC66Link.subState= RAI_INIT_AttachmentState;
+			break;
 		case RAI_INIT_AttachmentState:
-			BC66PHY_TxRxJob("AT+QIOPEN=1,0,\"UDP\",\"223.25.247.73\",2100\r\n", 1, rx_OK, 1, 1);
+			if(true== config.nbiot.enableRRCDrop)
+			{
+				char *_ip= "223.25.247.73\0";
+				uint16_t _port= 2100;
+
+				if(true== config.nbiot.lwm2m.enabled)
+				{
+					_ip= config.nbiot.lwm2m.defaultConnection.serverIP;
+					_port= config.nbiot.lwm2m.defaultConnection.serverPort;
+				}
+				else if(true== config.nbiot.gkcoap.enabled)
+				{
+					_ip= config.nbiot.gkcoap.serverIP;
+					_port= config.nbiot.gkcoap.serverPort;
+				}
+				sprintf((char *)pucTxBuffer, "AT+QIOPEN=1,0,\"UDP\",\"%s\",%d\r\n", _ip, _port);/*set APN*/
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 1, 1);
+			}
 			sBC66Link.subState= END_AttachmentState;
 			break;
 	}
@@ -1098,15 +1122,6 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 	static bool _isTransmission= false;
 	static uint64_t _timestamp;
 
-	if(true== sBC66Link.status.inPSMRecovering)
-	{
-		BC66PHY_PauseJob_s(2);/*emulate delay*///TODO: determine delay/*this delay is extremely important. when waking up from deepsleep, bc66 uart is unreponsive for at least 1 sec.*/
-		SYS_Delay(90);/*this delay is just to display debug message properly, can be removed*/
-		sBC66Link.status.inPSMRecovering= false;
-
-	    return PROCESSING_ProcessRequestState;
-	}
-
 	if((0!= BC66LINK_QueueDepth())&& (false== eCurrentTrx->transactionInProgress)&& (eCurrentTrx->TransactionProcess== NULL))
     {
     	eCurrentTrx= BC66LINK_Dequeue();
@@ -1117,44 +1132,44 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     		case COAP_Bc66LinkTransactionType:
     			switch(eCurrentTrx->coapType)
     			{
-					case CREATE_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Create;
-						break;
-
-					case DELETE_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Delete;
-						break;
-
-					case ADD_RESOURCE_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_AddResource;
-						break;
-
-					case CONFIG_HEAD_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigHead;
-						break;
-
-					case CONFIG_OPTION_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigOption;
-						break;
-
-					case SEND_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Send;
-						_isTransmission= true;
-						break;
-
-					case SEND_STATUS_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_SendStatus;
-						_isTransmission= true;
-						break;
-
-					case CONFIG_COMMAND_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigCommand;
-						break;
-
-					case ALI_SIGN_Bc66LinkCoap:
-						eCurrentTrx->TransactionProcess= BC66LINK_COAP_AliSign;
-						_isTransmission= true;
-						break;
+//					case CREATE_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Create;
+//						break;
+//
+//					case DELETE_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Delete;
+//						break;
+//
+//					case ADD_RESOURCE_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_AddResource;
+//						break;
+//
+//					case CONFIG_HEAD_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigHead;
+//						break;
+//
+//					case CONFIG_OPTION_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigOption;
+//						break;
+//
+//					case SEND_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_Send;
+//						_isTransmission= true;
+//						break;
+//
+//					case SEND_STATUS_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_SendStatus;
+//						_isTransmission= true;
+//						break;
+//
+//					case CONFIG_COMMAND_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_ConfigCommand;
+//						break;
+//
+//					case ALI_SIGN_Bc66LinkCoap:
+//						eCurrentTrx->TransactionProcess= BC66LINK_COAP_AliSign;
+//						_isTransmission= true;
+//						break;
 
 					case GK_POST_Bc66LinkCoap:
 						eCurrentTrx->TransactionProcess= BC66LINK_COAP_GKPost;
@@ -1182,6 +1197,13 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
 					case REGISTER_Bc66LinkLwm2m:
 						eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_Register;
 						_isTransmission= true;
+						sBC66Link.status.inhibitSleep= true;
+						break;
+
+					case POSTREGISTER_Bc66LinkLwm2m:
+						eCurrentTrx->TransactionProcess= BC66LINK_LWM2M_PostRegister;
+						_isTransmission= true;
+						sBC66Link.status.inhibitSleep= false;
 						break;
 
     				case UPDATE_Bc66LinkLwm2m:
@@ -1300,66 +1322,98 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     return PROCESSING_ProcessRequestState;
 }
 
-BC66LINK_EndRequestState_t BC66LINK_EndRequest(void)
+BC66LINK_ExitSleepState_t BC66LINK_ExitSleep(void)
 {
-	static uint64_t _endTimestamp;
 	switch(sBC66Link.subState)
 	{
-		case END_BC66EndRequestState:
-		case START_BC66EndRequestState:
-			_endTimestamp= SYS_GetTimestamp_ms();
-			sBC66Link.subState= WAIT_IDLE_BC66EndRequestState;
+		case END_ExitSleepState:
+		case START_ExitSleepState:
+			BC66PHY_ExitPSM();/*wakeup using PSM_EINT - sometimes need even for light sleep, jic*/
+			BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
+			sBC66Link.subState= WAIT_ExitSleepState;
 			break;
-		case WAIT_IDLE_BC66EndRequestState:
-			if(0!= BC66LINK_QueueDepth())
+		case WAIT_ExitSleepState:
+			if(true== sBC66Link.status.inPSM)
 			{
-				sBC66Link.subState= END_BC66EndRequestState;/*continue with next request*/
+				DBG_Print("Exiting PSM\r\n");
+				/*waking up from deep sleep*/
+				sBC66Link.status.inPSM= false;
+				BC66LINK_ClearIP();
+				BC66PHY_PauseJob_s(2);/*emulate delay*///TODO: determine delay/*this delay is extremely important. when waking up from deepsleep, bc66 uart is unreponsive for at least 1 sec.*/
+				SYS_Delay(90);/*this delay is just to display debug message properly, can be removed*/
 			}
-			else if(20<= (SYS_GetTimestamp_ms()- _endTimestamp))
+			else
 			{
-				if(true== config.nbiot.lwm2m.enabled)
-				{
-					sBC66Link.subState= WAIT_DOWNLINK_BC66EndRequestState;
-				}
-				else
-				{
-					sBC66Link.subState= QENG_0_BC66EndRequestState;
-				}
+				DBG_Print("Exiting Light Sleep\r\n");
+				/*waking up from light sleep*/
+				/*no need to do much*/
 			}
+			sBC66Link.subState= WAIT_CSCON_1_ExitSleepState;
 			break;
-		case WAIT_DOWNLINK_BC66EndRequestState:/*wait for lwm2m downlink*/
-			//BC66PHY_PauseJob_s(5);
-			sBC66Link.subState= QENG_0_BC66EndRequestState;
+		case WAIT_CSCON_1_ExitSleepState:/*wait for CSCON= 1*/
+			if(false== sBC66Link.status.isConnected)
+			{
+				BC66PHY_PauseJob_s(2);
+			}
+			sBC66Link.subState= WAIT_CSCON_2_ExitSleepState;
 			break;
-		case QENG_0_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=0\r\n", 1, rx_OK, 5, 1);
-			sBC66Link.subState= QENG_1_BC66EndRequestState;
+		case WAIT_CSCON_2_ExitSleepState:/*wait for CSCON= 1, redundant to be safe*/
+			if(false== sBC66Link.status.isConnected)
+			{
+				BC66PHY_PauseJob_s(2);
+			}
+			sBC66Link.subState= WAIT_CSCON_3_ExitSleepState;
 			break;
-		case QENG_1_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=1\r\n", 1, rx_OK, 5, 1);
-			sBC66Link.subState= QENG_2_BC66EndRequestState;
+		case WAIT_CSCON_3_ExitSleepState:/*wait for CSCON= 1, redundant to be safe*/
+			if(false== sBC66Link.status.isConnected)
+			{
+				BC66PHY_ExitPSM();/*something is wrong, jic wakeup using PSM_EINT */
+				BC66PHY_PauseJob_s(2);
+			}
+			sBC66Link.subState= GET_QENG_ExitSleepState;
 			break;
-		case QENG_2_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=2\r\n", 1, rx_OK, 5, 1);
-			sBC66Link.subState= QENG_3_BC66EndRequestState;
+		case GET_QENG_ExitSleepState:
+			BC66PHY_TxRxJob("AT+QENG=0;+QENG=1;+QENG=2;+QENG=3\r\n", 1, rx_OK, 5, 1);
+			sBC66Link.subState= GET_CLK_ExitSleepState;
 			break;
-		case QENG_3_BC66EndRequestState:
-			BC66PHY_TxRxJob("AT+QENG=3\r\n", 1, rx_OK, 5, 1);
-			sBC66Link.subState= RAI_FLAG_BC66EndRequestState;
-			break;
-		case RAI_FLAG_BC66EndRequestState:
-			//BC66PHY_TxRxJob("AT+QNBIOTRAI=1\r\n", 1, rx_OK, 5, 2);
-			sBC66Link.subState= RAI_SEND_BC66EndRequestState;
-			break;
-		case RAI_SEND_BC66EndRequestState:
-			//BC66PHY_TxRxJob("AT+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 2);
-			sBC66Link.subState= GET_CLK_BC66EndRequestState;
-			break;
-		case GET_CLK_BC66EndRequestState:
+		case GET_CLK_ExitSleepState:
 			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
-			sBC66Link.subState= END_BC66EndRequestState;
+			sBC66Link.subState= END_ExitSleepState;
 			bSendUpdateBeforeNotify= true;/*temp solution: device need to keep updating it's ip/port cos it's changing all the timew
 			when reached server(not really sure who change it though)*/
+			break;
+	}
+
+	return sBC66Link.subState;
+}
+
+BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
+{
+	static time_t _sleepTime_s= 0;
+	switch(sBC66Link.subState)
+	{
+		case END_EnterSleepState:
+		case START_EnterSleepState:
+			_sleepTime_s= SYS_GetTimestamp_s()+ config.nbiot.RRCDropPeriod_s;
+			sBC66Link.subState= WAIT_EnterSleepState;
+			break;
+		case WAIT_EnterSleepState:
+			if((false== config.nbiot.enableRRCDrop)
+					|| (0!= BC66LINK_QueueDepth())/*cancel sleep if got new transmission/ already slept*/
+					|| (true== sBC66Link.status.inPSM)
+					|| (false== sBC66Link.status.isConnected)
+					|| (true== sBC66Link.status.inhibitSleep))
+			{
+				sBC66Link.subState= END_EnterSleepState;
+			}
+			else if( SYS_GetTimestamp_s()>= _sleepTime_s)
+			{
+				sBC66Link.subState= RAI_SEND_EnterSleepState;
+			}
+			break;
+		case RAI_SEND_EnterSleepState:
+			BC66PHY_TxRxJob("AT+QNBIOTRAI=1;+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 0);/*no retry, dont want to trigger modem reset*/
+			sBC66Link.subState= END_EnterSleepState;
 			break;
 	}
 
@@ -1405,336 +1459,344 @@ BC66LINK_DisableState_t BC66LINK_Disable(void)
 	return sBC66Link.subState;
 }
 
-void BC66LINK_COAP_Create(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-
-	switch(_trx->state)
-	{
-		case 0:
-		case 1:
-			if(PSK_Bc66LinkCoapEncryption== _trx->coap.Create.mode)
-			{
-				sprintf((char *)pucTxBuffer, "AT"
-						"+QCOAPCREATE="
-						"%d,"/*localport*/
-						"%d,"/*mode*/
-						"%s,"/*pskId*/
-						"%s"/*psk*/
-						"\r\n",
-						_trx->coap.Create.port,
-						_trx->coap.Create.mode,
-						_trx->coap.Create.pskId,
-						_trx->coap.Create.psk
-						);
-			}
-			else
-			{
-				sprintf((char *)pucTxBuffer, "AT"
-						"+QCOAPCREATE="
-						"%d,"/*localport*/
-						"%d"/*mode*/
-						"\r\n",
-						_trx->coap.Create.port,
-						_trx->coap.Create.mode
-						);
-			}
-
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-
-			//DBG_Print("#stat:nb__: >>>>>>>>>>>>>>>>>>>>>QCOAPCREATE>%d\r\n", BC66LINK_QueueDepth());
-			_trx->state= 2;
-		break;
-
-		case 2:
-
-		case 3:
-			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
-			_trx->txSent= true;
-			_trx->rxReceived= true;
-			_trx->transactionInProgress= false;
-			_trx->transactionCompleted= true;
-			_trx->state= 4;
-			break;
-
-		case 4:
-			break;
-
-	}
-}
-
-void BC66LINK_COAP_Delete(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-
-	switch(_trx->state)
-	{
-		case 0:
-		case 1:
-			sprintf((char *)pucTxBuffer, "AT"
-					"+QCOAPDEL"
-					"\r\n"
-					);
-
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
-		break;
-
-		case 2:
-
-		case 3:
-			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
-			_trx->txSent= true;
-			_trx->rxReceived= true;
-			_trx->transactionInProgress= false;
-			_trx->transactionCompleted= true;
-			_trx->state= 4;
-			break;
-
-		case 4:
-			break;
-
-	}
-}
-
-void BC66LINK_COAP_AddResource(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-
-	switch(_trx->state)
-	{
-		case 0:
-		case 1:
-			sprintf((char *)pucTxBuffer, "AT"
-					"+QCOAPADDRES="
-					"%d,"/*length*/
-					"%s,"/*resource*/
-					"\r\n",
-					_trx->coap.AddResource.length,
-					_trx->coap.AddResource.resourceName
-					);
-
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
-		break;
-
-		case 2:
-
-		case 3:
-			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
-			_trx->txSent= true;
-			_trx->rxReceived= true;
-			_trx->transactionInProgress= false;
-			_trx->transactionCompleted= true;
-			_trx->state= 4;
-			break;
-
-		case 4:
-			break;
-
-	}
-}
-
-void BC66LINK_COAP_ConfigHead(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-
-	switch(_trx->state)
-	{
-		case 0:
-		case 1:
-			if((2== _trx->coap.ConfigHead.mode)|| (5== _trx->coap.ConfigHead.mode))
-			{
-				sprintf((char *)pucTxBuffer, "AT"
-						"+QCOAPHEAD=="
-						"%d,"/*mode*/
-						"%d,"/*msgid*/
-						"%d,"/*tkl*/
-						"%s"/*token*/
-						"\r\n",
-						_trx->coap.ConfigHead.mode,
-						_trx->coap.ConfigHead.msgid,
-						_trx->coap.ConfigHead.tokenLength,
-						_trx->coap.ConfigHead.token
-						);
-			}
-			else
-			{
-				sprintf((char *)pucTxBuffer, "AT"
-						"+QCOAPHEAD=="
-						"%d,"/*mode*/
-						"%d,"/*msgid*/
-						"%s"/*token*/
-						"\r\n",
-						_trx->coap.ConfigHead.mode,
-						_trx->coap.ConfigHead.msgid,
-						_trx->coap.ConfigHead.token
-						);
-			}
-
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
-		break;
-
-		case 2:
-
-		case 3:
-			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
-			_trx->txSent= true;
-			_trx->rxReceived= true;
-			_trx->transactionInProgress= false;
-			_trx->transactionCompleted= true;
-			_trx->state= 4;
-			break;
-
-		case 4:
-			break;
-
-	}
-}
-
-void BC66LINK_COAP_ConfigOption(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-
-	switch(_trx->state)
-	{
-		case 0:
-		case 1:
-			sprintf((char *)pucTxBuffer, "AT"
-					"+QCOAPOPTION="
-					"%d",
-					_trx->coap.ConfigOption.optCount
-					);
-			uint32_t _strLen= strlen((char *)pucTxBuffer);
-			for(int i= 0; i< _trx->coap.ConfigOption.optCount; i++)
-			{
-				sprintf((char *)(pucTxBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
-				_strLen= strlen((char *)pucTxBuffer);
-			}
-			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
-
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
-		break;
-
-		case 2:
-
-		case 3:
-			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
-			_trx->txSent= true;
-			_trx->rxReceived= true;
-			_trx->transactionInProgress= false;
-			_trx->transactionCompleted= true;
-			_trx->state= 4;
-			break;
-
-		case 4:
-			break;
-
-	}
-}
-
-void BC66LINK_COAP_Send(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-
-	switch(_trx->state)
-	{
-		case 0:
-		case 1:
-			sprintf((char *)pucTxBuffer, "AT"
-					"+QCOAPSEND="
-					"%d,"/*type*/
-					"%d,"/*method/rspCode*/
-					"%s,"/*ipAddr*/
-					"%d,"/*port*/
-					"%d,",/*length*/
-					_trx->coap.Send.type,
-					_trx->coap.Send.methodRspcode,
-					_trx->coap.Send.ipAddr,
-					_trx->coap.Send.port,
-					_trx->coap.Send.length
-					);
-			uint32_t _strLen= strlen((char *)pucTxBuffer);
-			if(0== _trx->coap.Send.length)
-			{
-				_strLen--;/*remove the last ','*/
-			}
-			else
-			{
-				for(int i= 0; i< _trx->coap.Send.length; i++)
-				{
-					sprintf((char *)(pucTxBuffer+ _strLen), "%02X", _trx->coap.Send.data[i]);
-					_strLen+= 2;
-				}
-			}
-			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
-
-			sBC66Link.urc.QCOAPSEND= 0xFF;
-			sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
-			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-			_trx->state= 2;
-		break;
-
-		case 2:
-
-		case 3:
-			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rsp.rspCode))/*lwm2m successfully registered*/
-			{
-				_trx->status= SUCCESS_TransactionStatus;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
-				_trx->state= 4;
-			}
-			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rsp.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rsp.rspCode)))/*lwm2m successfully registered*/
-			{
-				_trx->status= ERROR_TransactionStatus;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
-				_trx->state= 4;
-			}
-			break;
-
-		case 4:
-			break;
-
-	}
-}
-
-void BC66LINK_COAP_SendStatus(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-	_trx->status= SUCCESS_TransactionStatus;
-	_trx->txSent= true;
-	_trx->rxReceived= true;
-	_trx->transactionInProgress= false;
-	_trx->transactionCompleted= true;
-}
-
-void BC66LINK_COAP_ConfigCommand(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-	_trx->status= SUCCESS_TransactionStatus;
-	_trx->txSent= true;
-	_trx->rxReceived= true;
-	_trx->transactionInProgress= false;
-	_trx->transactionCompleted= true;
-}
-
-void BC66LINK_COAP_AliSign(void *_param)
-{
-	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-	_trx->status= SUCCESS_TransactionStatus;
-	_trx->txSent= true;
-	_trx->rxReceived= true;
-	_trx->transactionInProgress= false;
-	_trx->transactionCompleted= true;
-}
+//void BC66LINK_COAP_Create(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//
+//	switch(_trx->state)
+//	{
+//		case 0:
+//			/*moved to gkpost. need to constantly check coap create before transmit*/
+//			_trx->status= SUCCESS_TransactionStatus;
+//			_trx->txSent= true;
+//			_trx->rxReceived= true;
+//			_trx->transactionInProgress= false;
+//			_trx->transactionCompleted= true;
+//			_trx->state= 4;
+//			break;
+//		case 1:
+//			if(PSK_Bc66LinkCoapEncryption== _trx->coap.Create.mode)
+//			{
+//				sprintf((char *)pucTxBuffer, "AT"
+//						"+QCOAPCREATE="
+//						"%d,"/*localport*/
+//						"%d,"/*mode*/
+//						"%s,"/*pskId*/
+//						"%s"/*psk*/
+//						"\r\n",
+//						_trx->coap.Create.port,
+//						_trx->coap.Create.mode,
+//						_trx->coap.Create.pskId,
+//						_trx->coap.Create.psk
+//						);
+//			}
+//			else
+//			{
+//				sprintf((char *)pucTxBuffer, "AT"
+//						"+QCOAPCREATE="
+//						"%d,"/*localport*/
+//						"%d"/*mode*/
+//						"\r\n",
+//						_trx->coap.Create.port,
+//						_trx->coap.Create.mode
+//						);
+//			}
+//
+//			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+//
+//			//DBG_Print("#stat:nb__: >>>>>>>>>>>>>>>>>>>>>QCOAPCREATE>%d\r\n", BC66LINK_QueueDepth());
+//			_trx->state= 2;
+//		break;
+//
+//		case 2:
+//
+//		case 3:
+//			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
+//			_trx->txSent= true;
+//			_trx->rxReceived= true;
+//			_trx->transactionInProgress= false;
+//			_trx->transactionCompleted= true;
+//			_trx->state= 4;
+//			break;
+//
+//		case 4:
+//			break;
+//
+//	}
+//}
+//
+//void BC66LINK_COAP_Delete(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//
+//	switch(_trx->state)
+//	{
+//		case 0:
+//		case 1:
+//			sprintf((char *)pucTxBuffer, "AT"
+//					"+QCOAPDEL"
+//					"\r\n"
+//					);
+//
+//			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+//			_trx->state= 2;
+//		break;
+//
+//		case 2:
+//
+//		case 3:
+//			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
+//			_trx->txSent= true;
+//			_trx->rxReceived= true;
+//			_trx->transactionInProgress= false;
+//			_trx->transactionCompleted= true;
+//			_trx->state= 4;
+//			break;
+//
+//		case 4:
+//			break;
+//
+//	}
+//}
+//
+//void BC66LINK_COAP_AddResource(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//
+//	switch(_trx->state)
+//	{
+//		case 0:
+//		case 1:
+//			sprintf((char *)pucTxBuffer, "AT"
+//					"+QCOAPADDRES="
+//					"%d,"/*length*/
+//					"%s,"/*resource*/
+//					"\r\n",
+//					_trx->coap.AddResource.length,
+//					_trx->coap.AddResource.resourceName
+//					);
+//
+//			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+//			_trx->state= 2;
+//		break;
+//
+//		case 2:
+//
+//		case 3:
+//			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
+//			_trx->txSent= true;
+//			_trx->rxReceived= true;
+//			_trx->transactionInProgress= false;
+//			_trx->transactionCompleted= true;
+//			_trx->state= 4;
+//			break;
+//
+//		case 4:
+//			break;
+//
+//	}
+//}
+//
+//void BC66LINK_COAP_ConfigHead(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//
+//	switch(_trx->state)
+//	{
+//		case 0:
+//		case 1:
+//			if((2== _trx->coap.ConfigHead.mode)|| (5== _trx->coap.ConfigHead.mode))
+//			{
+//				sprintf((char *)pucTxBuffer, "AT"
+//						"+QCOAPHEAD=="
+//						"%d,"/*mode*/
+//						"%d,"/*msgid*/
+//						"%d,"/*tkl*/
+//						"%s"/*token*/
+//						"\r\n",
+//						_trx->coap.ConfigHead.mode,
+//						_trx->coap.ConfigHead.msgid,
+//						_trx->coap.ConfigHead.tokenLength,
+//						_trx->coap.ConfigHead.token
+//						);
+//			}
+//			else
+//			{
+//				sprintf((char *)pucTxBuffer, "AT"
+//						"+QCOAPHEAD=="
+//						"%d,"/*mode*/
+//						"%d,"/*msgid*/
+//						"%s"/*token*/
+//						"\r\n",
+//						_trx->coap.ConfigHead.mode,
+//						_trx->coap.ConfigHead.msgid,
+//						_trx->coap.ConfigHead.token
+//						);
+//			}
+//
+//			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+//			_trx->state= 2;
+//		break;
+//
+//		case 2:
+//
+//		case 3:
+//			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
+//			_trx->txSent= true;
+//			_trx->rxReceived= true;
+//			_trx->transactionInProgress= false;
+//			_trx->transactionCompleted= true;
+//			_trx->state= 4;
+//			break;
+//
+//		case 4:
+//			break;
+//
+//	}
+//}
+//
+//void BC66LINK_COAP_ConfigOption(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//
+//	switch(_trx->state)
+//	{
+//		case 0:
+//		case 1:
+//			sprintf((char *)pucTxBuffer, "AT"
+//					"+QCOAPOPTION="
+//					"%d",
+//					_trx->coap.ConfigOption.optCount
+//					);
+//			uint32_t _strLen= strlen((char *)pucTxBuffer);
+//			for(int i= 0; i< _trx->coap.ConfigOption.optCount; i++)
+//			{
+//				sprintf((char *)(pucTxBuffer+ _strLen), ",%d,\"%s\"", _trx->coap.ConfigOption.optName[i], _trx->coap.ConfigOption.optValue[i]);
+//				_strLen= strlen((char *)pucTxBuffer);
+//			}
+//			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
+//
+//			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+//			_trx->state= 2;
+//		break;
+//
+//		case 2:
+//
+//		case 3:
+//			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())? SUCCESS_TransactionStatus: ERROR_TransactionStatus;
+//			_trx->txSent= true;
+//			_trx->rxReceived= true;
+//			_trx->transactionInProgress= false;
+//			_trx->transactionCompleted= true;
+//			_trx->state= 4;
+//			break;
+//
+//		case 4:
+//			break;
+//
+//	}
+//}
+//
+//void BC66LINK_COAP_Send(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//
+//	switch(_trx->state)
+//	{
+//		case 0:
+//		case 1:
+//			sprintf((char *)pucTxBuffer, "AT"
+//					"+QCOAPSEND="
+//					"%d,"/*type*/
+//					"%d,"/*method/rspCode*/
+//					"%s,"/*ipAddr*/
+//					"%d,"/*port*/
+//					"%d,",/*length*/
+//					_trx->coap.Send.type,
+//					_trx->coap.Send.methodRspcode,
+//					_trx->coap.Send.ipAddr,
+//					_trx->coap.Send.port,
+//					_trx->coap.Send.length
+//					);
+//			uint32_t _strLen= strlen((char *)pucTxBuffer);
+//			if(0== _trx->coap.Send.length)
+//			{
+//				_strLen--;/*remove the last ','*/
+//			}
+//			else
+//			{
+//				for(int i= 0; i< _trx->coap.Send.length; i++)
+//				{
+//					sprintf((char *)(pucTxBuffer+ _strLen), "%02X", _trx->coap.Send.data[i]);
+//					_strLen+= 2;
+//				}
+//			}
+//			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");
+//
+//			sBC66Link.urc.QCOAPSEND= 0xFF;
+//			sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
+//			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+//			_trx->state= 2;
+//		break;
+//
+//		case 2:
+//
+//		case 3:
+//			if((0== sBC66Link.urc.QCOAPSEND)&& (203== sBC66Link.urc.QCOAPURC.rsp.rspCode))/*lwm2m successfully registered*/
+//			{
+//				_trx->status= SUCCESS_TransactionStatus;
+//				_trx->txSent= true;
+//				_trx->rxReceived= true;
+//				_trx->transactionInProgress= false;
+//				_trx->transactionCompleted= true;
+//				_trx->state= 4;
+//			}
+//			else if((1== sBC66Link.urc.QCOAPSEND)|| ((0xFFFF!= sBC66Link.urc.QCOAPURC.rsp.rspCode)&& (203!= sBC66Link.urc.QCOAPURC.rsp.rspCode)))/*lwm2m successfully registered*/
+//			{
+//				_trx->status= ERROR_TransactionStatus;
+//				_trx->txSent= true;
+//				_trx->rxReceived= true;
+//				_trx->transactionInProgress= false;
+//				_trx->transactionCompleted= true;
+//				_trx->state= 4;
+//			}
+//			break;
+//
+//		case 4:
+//			break;
+//
+//	}
+//}
+//
+//void BC66LINK_COAP_SendStatus(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//	_trx->status= SUCCESS_TransactionStatus;
+//	_trx->txSent= true;
+//	_trx->rxReceived= true;
+//	_trx->transactionInProgress= false;
+//	_trx->transactionCompleted= true;
+//}
+//
+//void BC66LINK_COAP_ConfigCommand(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//	_trx->status= SUCCESS_TransactionStatus;
+//	_trx->txSent= true;
+//	_trx->rxReceived= true;
+//	_trx->transactionInProgress= false;
+//	_trx->transactionCompleted= true;
+//}
+//
+//void BC66LINK_COAP_AliSign(void *_param)
+//{
+//	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+//	_trx->status= SUCCESS_TransactionStatus;
+//	_trx->txSent= true;
+//	_trx->rxReceived= true;
+//	_trx->transactionInProgress= false;
+//	_trx->transactionCompleted= true;
+//}
 
 void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK packet header, footer and encryption*/
 {
@@ -1747,6 +1809,52 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 	switch(_trx->state)
 	{
 		case 0:
+			if(0== sBC66Link.coapContext)
+			{
+				_trx->state= 101;
+				break;
+			}
+			else if(1!= sBC66Link.coapContext)
+			{
+				BC66PHY_TxRxJob("AT+QCOAPDEL\r\n", 1, rx_OK, 5, 2);/*when gkcoap already use the coap context. only one can be*/
+				_trx->state= 101;
+				break;
+			}
+			else
+			{
+				_trx->state= 2;
+				break;
+			}
+
+		case 101:
+			sprintf((char *)pucTxBuffer, "AT"
+					"+QCOAPCREATE="
+					"%d,"/*localport*/
+					"%d"/*mode*/
+					"\r\n",
+					_trx->coap.GKPost.localPort,
+					NONE_Bc66LinkCoapEncryption
+					);
+
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 102;
+			break;
+
+		case 102:
+			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())
+			{
+				sBC66Link.coapContext= 1;
+				_trx->state= 1;
+			}
+			else
+			{
+				_trx->status= ERROR_TransactionStatus;
+				_trx->txSent= false;
+				_trx->rxReceived= false;
+				_trx->state= 7;
+			}
+			break;
+
 		case 1:
 			//sBC66Link.status.rssi = 99;/*we don't have to set this to 99 cos it tend to fail and deadlock everything at BC66LINK_TransmissionIsReady(). we can afford to miss csq value*/
 			BC66PHY_TxRxJob("AT+CSQ\r\n", 1, rx_OK, 5, 2);
@@ -1975,44 +2083,55 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 	switch(_trx->state)
 	{
 		case 0:
-			if(false== _trx->coap.Lwm2mGet.created)
+			if(0== sBC66Link.coapContext)
 			{
-				sprintf((char *)pucTxBuffer, "AT"
-						"+QCOAPCREATE="
-						"%d,"/*localport*/
-						"%d"/*mode*/,
-						_trx->coap.Lwm2mGet.localPort,
-						_trx->coap.Lwm2mGet.encMode
-						);
-				_strLen= strlen((char *)pucTxBuffer);
-				if(PSK_Bc66LinkCoapEncryption== _trx->coap.Lwm2mGet.encMode)
-				{
-					sprintf((char *)pucTxBuffer+ _strLen,
-							",%s"/*pskId*/
-							",%s"/*psk*/,
-							_trx->coap.Lwm2mGet.pskId,
-							_trx->coap.Lwm2mGet.psk
-							);
-					_strLen= strlen((char *)pucTxBuffer);
-				}
-				/*append new line*/
-				sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");/*generate msg id and token*/
-
-				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+				_trx->state= 1;
+				break;
+			}
+			else if(2!= sBC66Link.coapContext)//(false== _trx->coap.Lwm2mGet.created)
+			{
+				BC66PHY_TxRxJob("AT+QCOAPDEL\r\n", 1, rx_OK, 5, 2);/*when gkcoap already use the coap context. only one can be*/
 				_trx->state= 1;
 				break;
 			}
 			else
 			{
-				_trx->state= 2;
+				_trx->state= 3;
 				break;
 			}
 
 		case 1:
+			sprintf((char *)pucTxBuffer, "AT"
+					"+QCOAPCREATE="
+					"%d,"/*localport*/
+					"%d"/*mode*/,
+					_trx->coap.Lwm2mGet.localPort,
+					_trx->coap.Lwm2mGet.encMode
+					);
+			_strLen= strlen((char *)pucTxBuffer);
+			if(PSK_Bc66LinkCoapEncryption== _trx->coap.Lwm2mGet.encMode)
+			{
+				sprintf((char *)pucTxBuffer+ _strLen,
+						",%s"/*pskId*/
+						",%s"/*psk*/,
+						_trx->coap.Lwm2mGet.pskId,
+						_trx->coap.Lwm2mGet.psk
+						);
+				_strLen= strlen((char *)pucTxBuffer);
+			}
+			/*append new line*/
+			sprintf((char *)(pucTxBuffer+ _strLen), "\r\n");/*generate msg id and token*/
+
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 2;
+			break;
+
+		case 2:
 			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())
 			{
 				_trx->coap.Lwm2mGet.created= true;
-				_trx->state= 2;
+				sBC66Link.coapContext= 2;
+				_trx->state= 3;
 			}
 			else
 			{
@@ -2023,7 +2142,7 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 			}
 			break;
 
-		case 2:
+		case 3:
 			{
 				uint8_t _optionsCount= 0;
 				uint8_t _options[180]= {0};
@@ -2054,14 +2173,14 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 						_options);
 
 				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
-				_trx->state= 3;
+				_trx->state= 4;
 			}
 			break;
 
-		case 3:
+		case 4:
 //			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())
 			{
-				_trx->state= 4;
+				_trx->state= 5;
 			}
 //			else
 //			{
@@ -2072,7 +2191,7 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 //			}
 			break;
 
-		case 4:
+		case 5:
 			{
 				SYS_Delay(1000);/*temp cos option keep return error*/
 				sprintf((char *)pucTxBuffer, "AT"
@@ -2090,11 +2209,8 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 				sBC66Link.urc.QCOAPSEND= 0xFF;
 				sBC66Link.urc.QCOAPURC.rsp.rspCode= 0xFFFF;
 				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 0);
-				_trx->state= 5;
+				_trx->state= 6;
 			}
-			break;
-
-		case 5:
 
 		case 6:
 			if(/*(0== sBC66Link.urc.QCOAPSEND)&& */
@@ -2139,6 +2255,7 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 
 void BC66LINK_LWM2M_Configure(void *_param)
 {
+	static bool _deviceObjectConfigured= false;
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
 
 	switch(_trx->state)
@@ -2173,23 +2290,28 @@ void BC66LINK_LWM2M_Configure(void *_param)
 //			BC66PHY_TxRxJob("AT+QLWDELOBJ=9\r\n", 1, rx_OK, 5, 2);
 //			_trx->state= 20;
 //			break;
-		case 19:
+		case 7:
+			if(false== _deviceObjectConfigured)
 			{
-				sprintf((char *)pucTxBuffer, "AT"
-						"+QPING=%d,"
-						"\"%s\""/*serverIP*/
+				_deviceObjectConfigured= true;
+				//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,2,”PUB1234567”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
+				//BC66PHY_TxRxJob("AT+QLWCFG="device",”George Kent”,”NIUBV0L”,”BoardA.1”,”v1.C.N.abcdefg”,”QuectelFwVersion”,”Water Meter”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M device object*/
+				//AT+QLWCFG="device"[,<manufacturer>,<model_no>,<hw_version>,<sw_version>,<fw_version>,<device_type>]
+				sprintf((char *)pucTxBuffer, "AT+QLWCFG=\"CR\",3,0,0,\"George Kent\";"
+						"+QLWCFG=\"CR\",3,0,1,\"%s\";"
+						//"+QLWCFG=\"CR\",3,0,2,\"%s\";"
+						"+QLWCFG=\"CR\",3,0,18,\"%s\";"
+						"+QLWCFG=\"CR\",3,0,19,\"%s\""
 						"\r\n",
-						1,
-						_trx->lwm2m.Configure.serverIP
+						config.system.meterSerialNo,
+						//config.system.serialNo,
+						config.system.hwVersion,
+						config.system.fwVersion
 						);
 				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-				_trx->state= 20;
+				_trx->state= 21;
+				break;
 			}
-			break;
-		case 20:
-			BC66PHY_TxRxJob("AT+QLWCFG?\r\n", 1, rx_OK, 5, 2);
-			_trx->state= 21;
-			break;
 
 		case 21:
 			if(PSK_Bc66LinkLwm2mSecurityMode== _trx->lwm2m.Configure.securityMode)
@@ -2231,18 +2353,16 @@ void BC66LINK_LWM2M_Configure(void *_param)
 
 			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			_trx->state= 22;
-		break;
+			break;
 
 		case 22:
-			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())
-			{
-				_trx->status= SUCCESS_TransactionStatus;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
-				_trx->state= 23;
-			}
+			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())?
+					SUCCESS_TransactionStatus: ERROR_TransactionStatus;
+			_trx->txSent= true;
+			_trx->rxReceived= true;
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+			_trx->state= 23;
 			break;
 
 		case 23:
@@ -2259,46 +2379,70 @@ void BC66LINK_LWM2M_Register(void *_param)
 	{
 		case 0:
 		case 1:
-			sBC66Link.urc.QLWREG= 0xFF;/*unset the indication of registration*/
+			sBC66Link.urc.QLWREG= ONGOING_Lwm2mRegStatus;/*unset the indication of registration*/
 			BC66PHY_TxRxJob("AT+QLWREG\r\n", 1, rx_OK, 5, 2);
 			_trx->state= 2;
 			break;
 
 		case 2:
-			if(0== sBC66Link.urc.QLWREG)/*lwm2m successfully registered*/
-			{
-				_trx->state= 3;
-			}
-			else if(1== sBC66Link.urc.QLWREG)/*lwm2m failed to register*/
-			{
-				_trx->status= ERROR_TransactionStatus;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				//_trx->transactionInProgress= false;
-				//_trx->transactionCompleted= true;
-				//config.nbiot.transmitFailed++;
-				_trx->state= 4;
-			}
+			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())?
+					SUCCESS_TransactionStatus: ERROR_TransactionStatus;
+			_trx->txSent= true;
+			_trx->rxReceived= true;
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+			_trx->state= 3;
 			break;
 
 		case 3:
-			BC66PHY_TxRxJob("AT+QLWUPDATE=1,1;+QLWCONFIG?\r\n", 1, rx_OK, 5, 1);
-			_trx->status= SUCCESS_TransactionStatus;
-			_trx->txSent= true;
-			_trx->rxReceived= true;
-			//_trx->transactionInProgress= false;
-			//_trx->transactionCompleted= true;
-			_trx->state= 4;
 			break;
 
+	}
+}
+
+void BC66LINK_LWM2M_PostRegister(void *_param)
+{
+	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+
+	switch(_trx->state)
+	{
+		case 0:
+		case 1:
+		case 2:
+		case 3:
 		case 4:
 		case 5:
-		case 6:
-		case 7:
+			BC66PHY_TxRxJob("AT+QLWCONFIG?;"/*get bootstrap server info*/
+					"+QLWCFG?;"/*get config quectel*/
+					//"+QLWUPDATE=1,1;"/*update queue mode jic*//*blocked, no need to change server's setting*/
+					"+QENG=0;+QENG=1;+QENG=2;+QENG=3"/*get network info*/
+					"\r\n", 1, rx_OK, 5, 1);
+			_trx->state= 6;
+			break;
 
-		case 12:
+		case 6:
+			sprintf((char *)pucTxBuffer, "AT"
+					"+QPING=%d,"/*for TTL information*/
+					"\"%s\""/*serverIP*/
+					"\r\n",
+					1,
+					_trx->lwm2m.PostRegister.pingServerIP
+					);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+			_trx->state= 7;
+			break;
+
+		case 7:
+			_trx->status= (SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())?
+					SUCCESS_TransactionStatus: ERROR_TransactionStatus;
+			_trx->txSent= true;
+			_trx->rxReceived= true;
 			_trx->transactionInProgress= false;
 			_trx->transactionCompleted= true;
+			_trx->state= 8;
+			break;
+
+		case 8:
 			break;
 
 	}
@@ -2714,7 +2858,13 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			if(true== bSendUpdateBeforeNotify)
 			{
 				bSendUpdateBeforeNotify= false;
-				BC66PHY_TxRxJob("AT+QLWUPDATE=1,1\r\n", 1, rx_OK, 5, 1);
+				sprintf((char *)pucTxBuffer, "AT+QLWUPDATE="
+						"0,"/*mode: lifetime*/
+						"%d"/*lifetime*/
+						"\r\n",
+						_trx->lwm2m.Notify.lifetime
+						);
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
 				_trx->state= 2;
 				break;
 			}

@@ -384,6 +384,10 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					/*force reset the counter since previous flash variables were highly unreliable*/
 					LL_RTC_BAK_SetRegister(RTC, SNSR_QH_PREV_BKPReg, 0xFFFF);/*QH is counting down*/
 					LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, 0);
+
+				case 0x0020:
+					_cfg->nbiot.enableRRCDrop= true;
+					_cfg->nbiot.RRCDropPeriod_s= 3;
 					break;
 
 					/*to add more:

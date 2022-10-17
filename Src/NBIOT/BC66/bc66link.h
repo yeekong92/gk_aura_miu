@@ -29,7 +29,8 @@ typedef enum
 	ATTACHMENT_Bc66LinkState,
 	WAIT_REQUEST_Bc66LinkState,
 	PROCESS_REQUEST_Bc66LinkState,
-	END_REQUEST_Bc66LinkState,
+	EXIT_SLEEP_Bc66LinkState,
+	ENTER_SLEEP_Bc66LinkState,
 	DISABLE_Bc66LinkState,
 
 	/*below are experimental*/
@@ -64,7 +65,6 @@ typedef enum
 	DISABLE_ECHO2_ConfigureState,
 	CMEERROR_ConfigureState,
 	LED_PATTERN_ConfigureState,
-	SET_LWM2M_DEVICE_OBJ_ConfigureState,
 	PSM_URC_ConfigureState,
 	PDP_URC_ConfigureState,
 	CEREG_URC_ConfigureState,
@@ -87,6 +87,7 @@ typedef enum
 	CSQ_AttachmentState,
 	WAIT_AttachmentState,
 	CHECK_AttachmentState,
+	BS_CLK_SYNC_AttachmentState,
 	RAI_INIT_AttachmentState,
 	END_AttachmentState,
 }BC66LINK_AttachmentState_t;
@@ -121,18 +122,23 @@ typedef enum
 
 typedef enum
 {
-	START_BC66EndRequestState= 0,
-	WAIT_IDLE_BC66EndRequestState,
-	WAIT_DOWNLINK_BC66EndRequestState,
-	QENG_0_BC66EndRequestState,
-	QENG_1_BC66EndRequestState,
-	QENG_2_BC66EndRequestState,
-	QENG_3_BC66EndRequestState,
-	RAI_FLAG_BC66EndRequestState,
-	RAI_SEND_BC66EndRequestState,
-	GET_CLK_BC66EndRequestState,
-	END_BC66EndRequestState,
-}BC66LINK_EndRequestState_t;
+	START_ExitSleepState= 0,
+	WAIT_ExitSleepState,
+	WAIT_CSCON_1_ExitSleepState,
+	WAIT_CSCON_2_ExitSleepState,
+	WAIT_CSCON_3_ExitSleepState,
+	GET_QENG_ExitSleepState,
+	GET_CLK_ExitSleepState,
+	END_ExitSleepState,
+}BC66LINK_ExitSleepState_t;
+
+typedef enum
+{
+	START_EnterSleepState= 0,
+	WAIT_EnterSleepState,
+	RAI_SEND_EnterSleepState,
+	END_EnterSleepState,
+}BC66LINK_EnterSleepState_t;
 
 typedef enum
 {
@@ -184,7 +190,8 @@ typedef struct
 		bool bResetExpected;/*we use this to rule out unintended bc66 reset*/
 		bool isConnected;
 		bool inPSM;
-		bool inPSMRecovering;
+		bool PSMExitTriggered;
+		bool inhibitSleep;
 
 		struct
 		{
@@ -318,6 +325,7 @@ typedef struct
 		}QENG;
 	}urc;
 
+	uint8_t coapContext;
 	struct
 	{
 		void (*Response)(void *);
@@ -327,11 +335,19 @@ typedef struct
 
 	struct
 	{
+		void (*Response)(void *);
+		void (*Request)(void *);
+		void (*Recovery)(void *);
+	}coapCallback2;/*to cater for Lwm2m coap*/
+
+	struct
+	{
 		void (*WriteRequest)(void *);
 		void (*ReadRequest)(void *);
 		void (*ExecuteRequest)(void *);
 		void (*ObserveRequest)(void *);
 		void (*Recovery)(void *);
+		void (*Register)(void *);
 	}lwm2mCallback;
 
 	struct
@@ -354,15 +370,15 @@ typedef enum
 
 typedef enum
 {
-	CREATE_Bc66LinkCoap= 0,
-	DELETE_Bc66LinkCoap,
-	ADD_RESOURCE_Bc66LinkCoap,
-	CONFIG_HEAD_Bc66LinkCoap,
-	CONFIG_OPTION_Bc66LinkCoap,
-	SEND_Bc66LinkCoap,
-	SEND_STATUS_Bc66LinkCoap,
-	CONFIG_COMMAND_Bc66LinkCoap,
-	ALI_SIGN_Bc66LinkCoap,
+//	CREATE_Bc66LinkCoap= 0,
+//	DELETE_Bc66LinkCoap,
+//	ADD_RESOURCE_Bc66LinkCoap,
+//	CONFIG_HEAD_Bc66LinkCoap,
+//	CONFIG_OPTION_Bc66LinkCoap,
+//	SEND_Bc66LinkCoap,
+//	SEND_STATUS_Bc66LinkCoap,
+//	CONFIG_COMMAND_Bc66LinkCoap,
+//	ALI_SIGN_Bc66LinkCoap,
 	GK_POST_Bc66LinkCoap,
 	LWM2M_GET_Bc66LinkCoap,
 } BC66LINK_Coap_t;
@@ -371,6 +387,7 @@ typedef enum
 {
 	CONFIGURE_Bc66LinkLwm2m= 0,
 	REGISTER_Bc66LinkLwm2m,
+	POSTREGISTER_Bc66LinkLwm2m,
 	UPDATE_Bc66LinkLwm2m,
 	DEREGISTER_Bc66LinkLwm2m,
 	ADD_OBJECT_Bc66LinkLwm2m,
@@ -386,11 +403,18 @@ typedef enum
 
 typedef enum
 {
+	REGISTERED_Lwm2mRegStatus= 0,
+	REJECTED_Lwm2mRegStatus= 1,
+	ONGOING_Lwm2mRegStatus= 0xFF,
+	UNKNWON_Lwm2mRegStatus= 0xFE,
+} BC66LINK_Lwm2mRegStatus;
+
+typedef enum
+{
 	SUCCESS_TransactionStatus= 0,
 	ERROR_TransactionStatus,
 	TIMEOUT_TransactionStatus,
 } BC66LINK_Transaction_Status;
-
 
 typedef enum
 {
@@ -414,72 +438,73 @@ typedef enum
 	DELETE_Bc66LinkCoapMethod= 4,
 }BC66LINK_Coap_Method_t;
 
-typedef struct
-{
-	uint16_t port;
-	BC66LINK_Coap_Encryption_Mode_t mode;
-	uint8_t *pskId;/*max 150 bytes*/
-	uint8_t *psk;/*max 256 bytes, must be even and hex string*/
-}BC66LINK_Coap_Create_t;
-
-typedef struct
-{
-}BC66LINK_Coap_Delete_t;
-
-typedef struct
-{
-	uint16_t length;
-	char * resourceName;
-}BC66LINK_Coap_AddResource_t;
-
-typedef struct
-{
-	uint8_t mode;
-	uint16_t msgid;
-	uint8_t tokenLength;
-	char *token;
-}BC66LINK_Coap_ConfigHead_t;
-
-typedef struct
-{
-	uint8_t optCount;/*1-12*/
-	uint8_t optName[12];
-	char* optValue[12];
-}BC66LINK_Coap_ConfigOption_t;
-
-typedef struct
-{
-	uint8_t type;
-	uint16_t methodRspcode;
-	char *ipAddr;
-	uint16_t port;
-	uint16_t length;
-	char *data;
-}BC66LINK_Coap_Send_t;
-
-typedef struct
-{
-}BC66LINK_Coap_SendStatus_t;
-
-typedef struct
-{
-	uint8_t showra;
-	uint8_t showrspopt;
-}BC66LINK_Coap_ConfigCommand_t;
-
-typedef struct
-{
-	char *deviceId;
-	char *deviceName;
-	char *deviceSecretKey;
-	char *productKey;
-}BC66LINK_Coap_AliSign_t;
+//typedef struct
+//{
+//	uint16_t port;
+//	BC66LINK_Coap_Encryption_Mode_t mode;
+//	uint8_t *pskId;/*max 150 bytes*/
+//	uint8_t *psk;/*max 256 bytes, must be even and hex string*/
+//}BC66LINK_Coap_Create_t;
+//
+//typedef struct
+//{
+//}BC66LINK_Coap_Delete_t;
+//
+//typedef struct
+//{
+//	uint16_t length;
+//	char * resourceName;
+//}BC66LINK_Coap_AddResource_t;
+//
+//typedef struct
+//{
+//	uint8_t mode;
+//	uint16_t msgid;
+//	uint8_t tokenLength;
+//	char *token;
+//}BC66LINK_Coap_ConfigHead_t;
+//
+//typedef struct
+//{
+//	uint8_t optCount;/*1-12*/
+//	uint8_t optName[12];
+//	char* optValue[12];
+//}BC66LINK_Coap_ConfigOption_t;
+//
+//typedef struct
+//{
+//	uint8_t type;
+//	uint16_t methodRspcode;
+//	char *ipAddr;
+//	uint16_t port;
+//	uint16_t length;
+//	char *data;
+//}BC66LINK_Coap_Send_t;
+//
+//typedef struct
+//{
+//}BC66LINK_Coap_SendStatus_t;
+//
+//typedef struct
+//{
+//	uint8_t showra;
+//	uint8_t showrspopt;
+//}BC66LINK_Coap_ConfigCommand_t;
+//
+//typedef struct
+//{
+//	char *deviceId;
+//	char *deviceName;
+//	char *deviceSecretKey;
+//	char *productKey;
+//}BC66LINK_Coap_AliSign_t;
 
 typedef struct
 {
 	char *uri;
 	char *ipAddr;
 	uint16_t port;
+	uint16_t localPort;
 	uint16_t length;
 	char *data;
 	char *imei;
@@ -507,15 +532,15 @@ typedef struct
 {
 	union
 	{
-		BC66LINK_Coap_Create_t Create;
-		BC66LINK_Coap_Delete_t Delete;
-		BC66LINK_Coap_AddResource_t AddResource;
-		BC66LINK_Coap_ConfigHead_t ConfigHead;
-		BC66LINK_Coap_ConfigOption_t ConfigOption;
-		BC66LINK_Coap_Send_t Send;
-		BC66LINK_Coap_SendStatus_t SendStatus;
-		BC66LINK_Coap_ConfigCommand_t ConfigCommand;
-		BC66LINK_Coap_AliSign_t AliSign;
+//		BC66LINK_Coap_Create_t Create;
+//		BC66LINK_Coap_Delete_t Delete;
+//		BC66LINK_Coap_AddResource_t AddResource;
+//		BC66LINK_Coap_ConfigHead_t ConfigHead;
+//		BC66LINK_Coap_ConfigOption_t ConfigOption;
+//		BC66LINK_Coap_Send_t Send;
+//		BC66LINK_Coap_SendStatus_t SendStatus;
+//		BC66LINK_Coap_ConfigCommand_t ConfigCommand;
+//		BC66LINK_Coap_AliSign_t AliSign;
 		BC66LINK_Coap_GKPost_t GKPost;
 		BC66LINK_Coap_Lwm2mGet_t Lwm2mGet;
 	};
@@ -595,6 +620,11 @@ typedef struct
 
 typedef struct
 {
+	uint8_t *pingServerIP;/*max 150 bytes*/
+}BC66LINK_Lwm2m_PostRegister_t;
+
+typedef struct
+{
 
 
 }BC66LINK_Lwm2m_Update_t;
@@ -648,6 +678,7 @@ typedef struct
 
 typedef struct
 {
+	uint32_t lifetime;/*for notify*/
 	uint32_t objectId;
 	uint32_t instanceId;
 	uint32_t resourceId;
@@ -667,6 +698,7 @@ typedef struct
 	union
 	{
 		BC66LINK_Lwm2m_Configure_t Configure;
+		BC66LINK_Lwm2m_PostRegister_t PostRegister;
 		BC66LINK_Lwm2m_Update_t Update;
 		BC66LINK_Lwm2m_Add_Object_t AddObject;
 		BC66LINK_Lwm2m_Write_Response_t WriteResponse;
@@ -728,6 +760,11 @@ typedef struct
 	uint8_t state;
 }BC66LINK_Lwm2m_Recovery_t;
 
+typedef struct
+{
+	uint8_t state;
+}BC66LINK_Lwm2m_Register_t;
+
 extern BC66LINK_t sBC66Link;
 
 extern const char *rx_reset[];
@@ -750,10 +787,15 @@ BC66LINK_Transaction_t *BC66LINK_Dequeue(void);
 void BC66LINK_COAP_SetResponseCallback(void (*Response)(void *));
 void BC66LINK_COAP_SetRequestCallback(void (*Request)(void *));
 void BC66LINK_COAP_SetRecoveryCallback(void (*Recovery)(void *));
+void BC66LINK_COAP_SetResponseCallback2(void (*Response)(void *));
+void BC66LINK_COAP_SetRequestCallback2(void (*Request)(void *));
+void BC66LINK_COAP_SetRecoveryCallback2(void (*Recovery)(void *));
 void BC66LINK_LWM2M_SetWriteRequestCallback(void (*WriteRequest)(void *));
 void BC66LINK_LWM2M_SetReadRequestCallback(void (*ReadRequest)(void *));
 void BC66LINK_LWM2M_SetExecuteRequestCallback(void (*ExecuteRequest)(void *));
 void BC66LINK_LWM2M_SetObserveRequestCallback(void (*ObserveRequest)(void *));
+void BC66LINK_LWM2M_SetRecoveryCallback(void (*Recovery)(void *));
+void BC66LINK_LWM2M_SetRegisterCallback(void (*Register)(void *));
 void BC66LINK_StatusInit(void);
 void BC66LINK_Init(void);
 void BC66LINK_Enable(bool _enable);
@@ -764,7 +806,7 @@ bool BC66LINK_NetworkIsRegistered(void);
 uint8_t BC66LINK_RegistrationStatus();
 uint8_t BC66LINK_NetworkDeniedCount(void);
 bool BC66LINK_TransmissionIsReady(void);
-bool BC66LINK_LWM2MIsRegistered(void);
+BC66LINK_Lwm2mRegStatus BC66LINK_LWM2MRegistrationState(void);
 bool BC66LINK_IsInBackOff(void);
 bool BC66LINK_IsInPSM(void);
 uint8_t BC66LINK_GetState(void);

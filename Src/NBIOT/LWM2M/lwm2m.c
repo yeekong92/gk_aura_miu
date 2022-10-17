@@ -18,7 +18,7 @@
 static LWM2M_t *pConfig;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= LWM2M_Bc66LinkTransactionType,
-		.timeout_ms= 40000,
+		.timeout_ms= 90000,
 		.TransactionCompletedCb= NULL,
 };
 __IO static LOGGER_Transaction_t eLoggerTrx;
@@ -31,6 +31,7 @@ __IO static uint8_t ucRequestTail= 0;
 static bool bIsConfigured= false;
 static bool bIsRegistered= false;
 static bool bRegisterIsRequested= true;
+static bool bPostRegisterIsRequested= false;
 
 static void LWM2M_SetTimeout_s(uint32_t _seconds)
 {
@@ -53,10 +54,18 @@ void LWM2M_Recovery(void *_param)
 
 	if(0!= _recovery->state)/*fail, need to configure and re-register*/
 	{
+		bIsRegistered= false;
 		bIsConfigured= false;
 		LWM2M_RequestRegister();
 		DBG_Print("LWM2M Recovery triggered.\r\n");
 	}
+}
+
+void LWM2M_Register(void *_param)
+{
+	BC66LINK_Lwm2m_Register_t *_register= (BC66LINK_Lwm2m_Register_t *)_param;
+	bIsRegistered= (0== _register->state)? true: false;
+	bPostRegisterIsRequested=  true;
 }
 
 bool LWM2M_IsRegistered(void)
@@ -624,6 +633,7 @@ process_observe_request_restart:
 							eBc66Trx.lwm2m.ObserveResponse.result= CONTENT_Bc66LinkLwm2mRequestResult;
 							eBc66Trx.lwm2m.ObserveResponse.valueType= (BC66LINK_Lwm2m_Value_Type_t)pConfig->lwObj[i].resource[j].attr.type;
 							pConfig->lwObj[i].resource[j].observe= (0== eRequest[ucRequestTail].flag)? true: false;
+							pConfig->lwObj[i].resource[j].notify= pConfig->lwObj[i].resource[j].observe;/*for PRACT, it's best to flush everything, jic modem reboot in the middle of previous notify*/
 							LWM2M_FillValues(&pConfig->lwObj[i], j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.ObserveResponse.len));
 						}
 
@@ -693,6 +703,7 @@ void LWM2M_ProcessNotify(void)
 				pConfig->lwObj[_i].resource[_j].notify= false;
 
 				eBc66Trx.lwm2mType= NOTIFY_Bc66LinkLwm2m;
+				eBc66Trx.lwm2m.Notify.lifetime= pConfig->currentConnection.lifetime_s;
 				eBc66Trx.lwm2m.Notify.objectId= pConfig->lwObj[_i].id;
 				eBc66Trx.lwm2m.Notify.instanceId= pConfig->lwObj[_i].instance;
 				eBc66Trx.lwm2m.Notify.resourceId= pConfig->lwObj[_i].resource[_j].attr.id;
@@ -803,23 +814,28 @@ void LWM2M_CustomInit(void)
 		{
 			if(PRACT_ObjType== pConfig->lwObj[i].type)
 			{
-				/*get start offset*/
-				char _sMaskString[7];
-				memcpy(_sMaskString, pConfig->lwObj[i].resource[RECORD_DISPATCH_START_MASK_PractResource].value.string+ 6, 6);
-				_sMaskString[6]= '\0';
-				uint32_t _offset_s= atoi(_sMaskString+ 4);
-				_sMaskString[4]= '\0';
-				_offset_s+= atoi(_sMaskString+ 2)* 60;
-				_sMaskString[2]= '\0';
-				_offset_s+= atoi(_sMaskString)* 3600;
+				/*get start offset*//*blocked: new flag added for offset (easier to modify)*/
+//				char _sMaskString[7];
+//				memcpy(_sMaskString, pConfig->lwObj[i].resource[RECORD_DISPATCH_START_MASK_PractResource].value.string+ 6, 6);
+//				_sMaskString[6]= '\0';
+//				uint32_t _offset_s= atoi(_sMaskString+ 4);
+//				_sMaskString[4]= '\0';
+//				_offset_s+= atoi(_sMaskString+ 2)* 60;
+//				_sMaskString[2]= '\0';
+//				_offset_s+= atoi(_sMaskString)* 3600;
 
 				/*diversify based on serial number*/
 				char _sNoString[5];
 				memcpy(_sNoString, config.system.meterSerialNo+ (strlen(config.system.meterSerialNo)- 4), 4);
+				if((_sNoString[3]< 0x30)|| (_sNoString[3]> 0x39))/*last digit may not be a number*/
+				{
+					memcpy(_sNoString, config.system.meterSerialNo+ (strlen(config.system.meterSerialNo)- 5), 4);
+				}
 				_sNoString[4]= '\0';
 				__IO uint32_t _seconds= atoi(_sNoString);
 				_seconds= (_seconds* pConfig->pract0DispatchMaskInterval)% pConfig->pract0DispatchMaskPeriod;
-				_seconds+= _offset_s;
+				_seconds+= pConfig->pract0DispatchMaskOffset;
+//				_seconds+= _offset_s;/*blocked: new flag added for offset (easier to modify)*/
 				uint8_t _hour= _seconds/ 3600;
 				_seconds-= (_hour* 3600);
 				uint8_t _minute= _seconds/ 60;
@@ -849,6 +865,7 @@ void LWM2M_Init(LWM2M_t *_config)
 	BC66LINK_LWM2M_SetObserveRequestCallback(LWM2M_ObserveRequest);
 	BC66LINK_LWM2M_SetExecuteRequestCallback(LWM2M_ExecuteRequest);
 	BC66LINK_LWM2M_SetRecoveryCallback(LWM2M_Recovery);
+	BC66LINK_LWM2M_SetRegisterCallback(LWM2M_Register);
 
 
 //	RTC_AlarmStartMarker_t _marker;
@@ -890,7 +907,6 @@ void LWM2M_Task(void)
 		{
 			if(SUCCESS_TransactionStatus== eBc66Trx.status)
 			{
-				bIsRegistered= true;
 				if(true== bRegisterIsRequested)
 				{
 					bRegisterIsRequested= false;
@@ -902,9 +918,20 @@ void LWM2M_Task(void)
 				bRegisterIsRequested= false;
 			}
 		}
-		else if((DEREGISTER_Bc66LinkLwm2m== eBc66Trx.lwm2mType)&& (SUCCESS_TransactionStatus== eBc66Trx.status))
+		else if((DEREGISTER_Bc66LinkLwm2m== eBc66Trx.lwm2mType))
 		{
-			bIsRegistered= false;
+			if(SUCCESS_TransactionStatus== eBc66Trx.status)
+			{
+				bIsConfigured= false;
+				bIsRegistered= false;
+			}
+			else
+			{
+				if(true== bRegisterIsRequested)
+				{
+					bRegisterIsRequested= false;/*normally this is triggered manually from user, they need to trigger registration again*/
+				}
+			}
 		}
 		else if(NOTIFY_Bc66LinkLwm2m== eBc66Trx.lwm2mType)
 		{
@@ -961,9 +988,18 @@ void LWM2M_Task(void)
 	}
 	else if(true== bRegisterIsRequested)
 	{
-		if((false== bIsRegistered)|| (false== BC66LINK_LWM2MIsRegistered()))/*haven't register*/
+		if(false== bIsRegistered)/*haven't register*/
 		{
 			LWM2M_ClearObserve();/*observe/notify are not supposed to run on new registration*/
+
+			UTILI_Array_CopyString(pConfig->currentConnection.serverIP, pConfig->defaultConnection.serverIP);
+			pConfig->currentConnection.serverPort= pConfig->defaultConnection.serverPort;
+			UTILI_Array_CopyString(pConfig->currentConnection.endpointName, pConfig->defaultConnection.endpointName);
+			pConfig->currentConnection.lifetime_s= pConfig->defaultConnection.lifetime_s;
+			pConfig->currentConnection.securityMode= pConfig->defaultConnection.securityMode;
+			UTILI_Array_CopyString(pConfig->currentConnection.pskId, pConfig->defaultConnection.pskId);
+			UTILI_Array_CopyString(pConfig->currentConnection.psk, pConfig->defaultConnection.psk);
+
 			eBc66Trx.lwm2mType= REGISTER_Bc66LinkLwm2m;
 
 			BC66LINK_Enqueue(&eBc66Trx);
@@ -974,6 +1010,14 @@ void LWM2M_Task(void)
 
 			BC66LINK_Enqueue(&eBc66Trx);
 		}
+	}
+	else if(true== bPostRegisterIsRequested)
+	{
+		bPostRegisterIsRequested= false;
+		eBc66Trx.lwm2mType= POSTREGISTER_Bc66LinkLwm2m;
+		eBc66Trx.lwm2m.PostRegister.pingServerIP= pConfig->currentConnection.serverIP;
+
+		BC66LINK_Enqueue(&eBc66Trx);
 	}
 	else if(eRequest[ucRequestTail].resourceIndex!= eRequest[ucRequestTail].resourceCount)/*still have unfinished business, ignore*/
 	{

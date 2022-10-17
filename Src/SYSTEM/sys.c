@@ -19,6 +19,7 @@
 #include "bc66link.h"
 #include "failsafe.h"
 #include "ioctrl.h"
+#include "security.h"
 
 SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 bool bKeepSleep= true;
@@ -288,6 +289,37 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 	}
 }
 
+static uint8_t *SYS_GetKeyPtr(uint8_t _keyNo)
+{
+	uint8_t *_keyPtr= NULL;
+
+	switch(_keyNo)
+	{
+		case 0:
+			_keyPtr= config.system.key.master;
+			break;
+		case 1:
+			_keyPtr= config.system.key.cfg.user;
+			break;
+		case 2:
+			_keyPtr= config.system.key.opr.a;
+			break;
+		case 3:
+			_keyPtr= config.system.key.opr.b;
+			break;
+		case 4:
+			_keyPtr= config.system.key.cfg.prod;
+			break;
+		case 5:
+			_keyPtr= config.system.key.cfg.dev;
+			break;
+		default:
+			break;
+	}
+
+	return _keyPtr;
+}
+
 void SYS_TLVRequest(TLV_t *_tlv)
 {
 	_tlv->rv[0]= SUCCESS;
@@ -374,7 +406,6 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						break;
 					case METER_SERIAL_NO_InfoTLVTag:
 						_string= config.system.meterSerialNo;
-						config.nbiot.lwm2m.diversifyPract0DispatchMask= true;/*special: diversification relies on sno*/
 						break;
 					case CONFIG_InfoTLVTag:
 						{
@@ -466,6 +497,8 @@ void SYS_TLVRequest(TLV_t *_tlv)
 					case METER_SERIAL_NO_InfoTLVTag:
 						_string= config.system.meterSerialNo;
 						_maxLen= CFG_SERIAL_NO_LEN;
+
+						config.nbiot.lwm2m.diversifyPract0DispatchMask= true;/*special: diversification relies on sno*/
 						break;
 					case CONFIG_InfoTLVTag:
 						_tlv->rv[0]= ERROR;
@@ -620,6 +653,51 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						IOCTRL_RadioPSM_Init(true, IOCTRL_RadioPSMPin_RTCOUT);	/*will output 512Hz*/
 					}
 					break;
+				}
+			}
+			break;
+
+		case READ_KEY_SysTLVTag:
+			{
+				uint8_t _keyNo= _tlv->v[0];
+				uint16_t _keyLen=  MAKEWORD(_tlv->v[2], _tlv->v[1]);
+				uint8_t *_key= &(_tlv->v[3]);
+				uint8_t *_keyPtr= SYS_GetKeyPtr(_keyNo);
+
+				if(
+						(16!= _keyLen)
+						/*either key0 is provided(key read) or same key is provided(key confirmation)*/
+						|| ((false== UTILI_IsArrayTheSame(&config.system.key.master[0], _key, _keyLen))&& (false== UTILI_IsArrayTheSame(_keyPtr, _key, _keyLen)))
+				  )
+				{
+					_tlv->rv[0]= ERROR;
+				}
+				else
+				{
+					memcpy(_tlv->rv+ _tlv->rl, _keyPtr, _keyLen);
+					_tlv->rl+= _keyLen;
+				}
+			}
+			break;
+
+		case WRITE_KEY_SysTLVTag:
+			{
+				uint8_t _keyNo= _tlv->v[0];
+				uint16_t _keyLen=  MAKEWORD(_tlv->v[2], _tlv->v[1]);
+				uint8_t *_currKey= &(_tlv->v[3]);
+				uint8_t *_newKey= _currKey+ _keyLen;
+				uint8_t *_keyPtr= SYS_GetKeyPtr(_keyNo);
+
+				if((NULL== _keyPtr)
+						|| ((false== UTILI_IsArrayTheSame(&config.system.key.master[0], _currKey, _keyLen))&& (false== UTILI_IsArrayTheSame(_keyPtr, _currKey, _keyLen) ))
+						)
+				{
+					_tlv->rv[0]= ERROR;
+				}
+				else
+				{
+					memcpy(_keyPtr, _newKey, _keyLen);
+					SECURE_KeyChange(_keyNo, _keyPtr, _keyLen);
 				}
 			}
 			break;

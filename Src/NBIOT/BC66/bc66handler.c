@@ -332,7 +332,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					case 13:
 						DIAG_Code(SIM_ERROR_NbiotDCode, ++config.nbiot.stats.noOfSimError);
 						break;
-					case 847:
+					case 847:/*idle state*/
 						BC66LINK_ResetModem();
 						break;
 				}
@@ -349,7 +349,13 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					case 13:
 						DIAG_Code(SIM_ERROR_NbiotDCode, ++config.nbiot.stats.noOfSimError);
 						break;
-					case 847:
+					case 847:/*idle state*/
+						BC66LINK_ResetModem();
+						break;
+					case 1:/*lw other error*//*this error occurs specifically when we send notify after cscon=0. due to unknown behavior, we should reset the modem(for now)*/
+					case 4:/*lw not register error*//*this error occurs specifically when we send update after cscon=0. due to unknown behavior, we should reset the modem(for now)*/
+					case 7:/*lw disable error*/
+					case 32:/*keep connecting error*/
 						BC66LINK_ResetModem();
 						break;
 				}
@@ -359,6 +365,10 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			else if(NULL!= strstr(_URCMsg, "+CSCON:"))
 			{
 				_sBC66Link->status.isConnected= (atoi(_URCMsg+ strlen("+CSCON:"))== 0)? false: true;
+//				if((false== _sBC66Link->status.isConnected)&& (true== config.nbiot.lwm2m.lwObj[SOFTWARE_MANAGEMENT_ObjName].resource[UPDATE_STATE_SwMgtResource].observe))
+//				{
+//					config.nbiot.lwm2m.lwObj[SOFTWARE_MANAGEMENT_ObjName].resource[UPDATE_STATE_SwMgtResource].notify= true;
+//				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+QNBIOTEVENT:"))
 			{
@@ -366,6 +376,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				if(0== strcmp(_token, "ENTERPSM"))
 				{
 					_sBC66Link->status.inPSM= true;
+					sBC66Link.status.PSMExitTriggered= false;
 					BC66PHY_Sleep();
 				}
 				else if(0== strcmp(_token, "EXITPSM"))
@@ -391,17 +402,22 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					/*convert string to integer respond code, because strtok(NULL.. needs to be in sequence*/
 					_sBC66Link->urc.QCOAPURC.rsp.rspCode= (atoi(strtok(_stringRspCode, "."))* 100)+ atoi(strtok(NULL, ","));
 
-					if(NULL!= _sBC66Link->coapCallback.Response)
+					BC66LINK_Coap_Response_t _response;
+
+					_response.type= _sBC66Link->urc.QCOAPURC.rsp.type;
+					_response.rspCode= _sBC66Link->urc.QCOAPURC.rsp.rspCode;
+					_response.messageId= _sBC66Link->urc.QCOAPURC.rsp.messageId;
+					_response.len= _sBC66Link->urc.QCOAPURC.rsp.len;
+					_response.data= _sBC66Link->urc.QCOAPURC.rsp.data;
+
+					if((1== sBC66Link.coapContext)&& (NULL!= _sBC66Link->coapCallback.Response))
 					{
-						BC66LINK_Coap_Response_t _response;
-
-						_response.type= _sBC66Link->urc.QCOAPURC.rsp.type;
-						_response.rspCode= _sBC66Link->urc.QCOAPURC.rsp.rspCode;
-						_response.messageId= _sBC66Link->urc.QCOAPURC.rsp.messageId;
-						_response.len= _sBC66Link->urc.QCOAPURC.rsp.len;
-						_response.data= _sBC66Link->urc.QCOAPURC.rsp.data;
-
 						_sBC66Link->coapCallback.Response((void *) (&_response));
+					}
+
+					if((2== sBC66Link.coapContext)&& (NULL!= _sBC66Link->coapCallback2.Response))
+					{
+						_sBC66Link->coapCallback2.Response((void *) (&_response));
 					}
 				}
 				else if(0== strcmp(_token, "req"))
@@ -419,28 +435,50 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_request.len= atoi(strtok(NULL, ","));
 					_request.data= strtok(NULL, ",");
 
-					if(NULL!= _sBC66Link->coapCallback.Request)
+					if((1== sBC66Link.coapContext)&& (NULL!= _sBC66Link->coapCallback.Request))
 					{
 						_sBC66Link->coapCallback.Request((void *) (&_request));
+					}
+
+					if((2== sBC66Link.coapContext)&& (NULL!= _sBC66Link->coapCallback2.Request))
+					{
+						_sBC66Link->coapCallback2.Request((void *) (&_request));
 					}
 				}
 				else if(0== strcmp(_token, "recovered"))
 				{
-					_sBC66Link->status.inPSMRecovering= false;
-
 					BC66LINK_Coap_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));
 
+					if(0!= _recovery.state)
+					{
+						sBC66Link.coapContext= 0;
+					}
+
 					if(NULL!= _sBC66Link->coapCallback.Recovery)
 					{
 						_sBC66Link->coapCallback.Recovery((void *) (&_recovery));
+					}
+
+					if(NULL!= _sBC66Link->coapCallback2.Recovery)
+					{
+						_sBC66Link->coapCallback2.Recovery((void *) (&_recovery));
 					}
 				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+QLWREG:"))
 			{
 				_sBC66Link->urc.QLWREG= (uint8_t)atoi(_URCMsg+ strlen("+QLWREG:"));
+
+				BC66LINK_Lwm2m_Register_t _register;
+
+				_register.state= _sBC66Link->urc.QLWREG;
+
+				if(NULL!= _sBC66Link->lwm2mCallback.Register)
+				{
+					_sBC66Link->lwm2mCallback.Register((void *) (&_register));
+				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+QLWDEREG:"))
 			{
@@ -580,8 +618,6 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 				else if(0== strcmp(_token, "recovered"))
 				{
-					_sBC66Link->status.inPSMRecovering= false;
-
 					BC66LINK_Lwm2m_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));

@@ -62,8 +62,9 @@ typedef struct
 	bool diversifyPract0DispatchMask;
 	uint32_t pract0DispatchMaskInterval;
 	uint32_t pract0DispatchMaskPeriod;
+	uint32_t pract0DispatchMaskOffset;
 
-	uint8_t reserve[27];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[23];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }LWM2M_t;
 
 bool LWM2M_IsRegistered(void);

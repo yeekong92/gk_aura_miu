@@ -39,7 +39,7 @@ typedef enum
 	/*[Description("LOGG:Meter Log")]*/METER_LOG_MeterLogDCode,
 	START_NbiotDCode= (0b00111111& NBIOT_TaskId)<< 8,
 	/*[Description("NBIT:[8]Modem Reset,[16]Volt(mV),[i8]Temp(C)")]*/MODEM_RESET_NbiotDCode,
-	/*[Description("NBIT:[16]BC66 State,[16]CME Error")]*/CME_ERROR_NbiotDCode,
+	/*[Description("NBIT:[bcs8]BC66 State,[8]BC66 SubState,[16]CME Error")]*/CME_ERROR_NbiotDCode,
 	/*[Description("NBIT:SIM Error")]*/SIM_ERROR_NbiotDCode,
 	/*[Description("NBIT:Transmission")]*/TXRX_ATTEMPT_NbiotDCode,
 	/*[Description("NBIT:Transmission Failed")]*/TXRX_FAILED_NbiotDCode,

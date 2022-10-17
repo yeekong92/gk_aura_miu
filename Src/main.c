@@ -47,6 +47,8 @@ int main(void)
 	//config.nbiot.gkcoap.retryBackoffMin_s= 60;
 
 	///*for debug*/config.system.rteDisableSleep= true;
+	//config.nbiot.enableRRCDrop= true;
+	//config.nbiot.RRCDropPeriod_s= 3;
 	//UTILI_Array_CopyString(config.system.fwVersion, "v1.7.N.0");
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= true;
 	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;

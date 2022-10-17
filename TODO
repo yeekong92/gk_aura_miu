@@ -1,10 +1,6 @@
 TODO:
 <Add> FLSV to include non-timer dependent task so that timer bug won't stop it from working
 <Bugfix> Nbiot status and sub-status code display for PC app and Android. Currently only status code visible.
-<Add> Script to generate firmware file for Decada:-
-		1- Length header
-		2- Unique code so that MCU won't download other vendor firmware
-		3- Firmware Integrity - simple hash
 <Fix> separation of lwm2m handling from bc66link
 <Add> Wakaama support
 <Bugfix> Henry's device hang during network survey - move failsave bor/pvd to earlier
@@ -19,14 +15,12 @@ TODO:
 <Bug> Old logs being flushed after GKCOAP FOTA, Software Watchdog triggered during this time
 <Bug> fota failed at 6 or 13
 <Bug> GKCOAP change transmit and log need reboot
-<Add> Lwm2m notify rejected handling - possibly re-register/reboot modem
 <lwm2m failsafe> when notify = 1 received -> re-register
 <lwm2m failsafe> when log >= 1 day transmit ->re-register
 <lwm2m failsafe> when log >= 2 day transmit ->reboot
 <diag> embed modem reset cause information instead of just volt/curr.
 <diag pc> color codded/ inline radio log
-<Bug> inaccurate fuel gauge. Vincent notice fast drop until negative.
-		
+<add> historical prac read from timestamp
 
 
 
@@ -35,7 +29,17 @@ In Progress:
 <Bug> <monitoring> masa reboot ADC haywire
 <Bug> <monitoring> gkcoap trasnmission stopped - sometimes bc66 became idle and returned cmeerror 847 which is now handled by rebooting the modem.
 <bug> <monitoring> reverse flow messed up - reverse flow checking changed to realtime from periodic.
-
+<bc66error> <monitoring> send notify when immediately cscon=0 - detect the cme error and reboot modem
+<Bug> inaccurate fuel gauge. Vincent notice fast drop until negative.
+<Add> handle swmgt file doesnt exist +QCOAPURC: "rsp",2,4.04,49728
+<Add> handle swmgt file not recognized
+<Add> handle swmgt file contains old firmware
+<Add> Script to generate firmware file for Decada:-
+		1- Length header
+		2- Unique code so that MCU won't download other vendor firmware
+		3- Firmware Integrity - simple hash
+<Add> Lwm2m notify rejected handling - possibly re-register/reboot modem
+		
 
 
 -------------------------------------------------------------------------------------
