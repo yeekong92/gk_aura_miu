@@ -11,7 +11,7 @@
 #include "lwobject.h"
 #include "eventdatadelivery.h"
 
-//#define DBG_Print
+#define DBG_Print
 
 /*NOTE:
  * This object is created just to accommodate PUB-GovTech Decada integration,

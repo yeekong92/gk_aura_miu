@@ -213,7 +213,7 @@ void BATTSENSOR_QHOverflowCallback(void)
 	pConfig->battery.rteQHMultiplier++;
 	LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, pConfig->battery.rteQHMultiplier);
 
-	DBG_Print("#stat:snsr:rteQHMultiplier> %u.\r\n", pConfig->battery.rteQHMultiplier);
+	//DBG_Print("#stat:snsr:rteQHMultiplier> %u.\r\n", pConfig->battery.rteQHMultiplier);
 
 	DIAG_Code(QH_MULTIPLIER_SensorDCode, pConfig->battery.rteQHMultiplier);
 
@@ -254,7 +254,7 @@ uint16_t BATTSENSOR_GetQH(void)
 
 	if((pConfig->battery.rtePrevQH!= _value)&& (0xFFFF== _value))
 	{
-		DBG_Print("DH Overflow: rtePrevQH(%d) _value(%d)\r\n", pConfig->battery.rtePrevQH, _value);
+		//DBG_Print("DH Overflow: rtePrevQH(%d) _value(%d)\r\n", pConfig->battery.rtePrevQH, _value);
 		DIAG_Code(QH_OVERFLOWED_SensorDCode, (_value<< 16)| pConfig->battery.rtePrevQH);
 
 		BATTSENSOR_QHOverflowCallback(); /*manually detecting overflow*/
@@ -448,7 +448,7 @@ void BATTSENSOR_Init(SENSOR_t *_config)
 //		pConfig->battery.rtePrevQH= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg);
 //	}
 	MAX17260_Register_ReadSingle(QH, &(pConfig->battery.rtePrevQH));
-	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg))/*if 0 we assume MCU RTC reset, cos we're not writing 0*/
+	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg))
 	{
 		pConfig->battery.rteQHMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
 	}

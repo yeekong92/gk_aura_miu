@@ -13,7 +13,7 @@
 #include "msg.h"
 #include "security.h"
 
-//#define DBG_Print(...)
+#define DBG_Print(...)
 
 __IO ITStatus NFCTAG_Interrupt_GPO= RESET;
 __IO uint8_t pucNfctagRxBuf[NFCTAG_RXTX_BUF_SIZE];

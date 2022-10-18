@@ -215,6 +215,11 @@ void DIGISENSOR_Task(void)
 		//DBG_Print("#stat:DIGISENSOR_PBMag_Interrupt >\r\n");
 	}
 
+	if(true== DIGISENSOR_PBMag_IsActive())
+	{
+		bPBMagFlag= true;
+	}
+
 	if(SET== DIGISENSOR_TamperIn_Interrupt)
 	{
 		DIGISENSOR_TamperIn_Interrupt= RESET;

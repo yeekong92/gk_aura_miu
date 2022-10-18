@@ -382,12 +382,13 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 				case 0x0019:
 					/*at 0x0020 we start to migrate QH monitoring variables to RTC registers for better reliability*/
 					/*force reset the counter since previous flash variables were highly unreliable*/
-					LL_RTC_BAK_SetRegister(RTC, SNSR_QH_PREV_BKPReg, 0xFFFF);/*QH is counting down*/
-					LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, 0);
+					_cfg->sensors.battery.rteQHMultiplier= 0;
+					LL_RTC_BAK_SetRegister(RTC, SNSR_QH_MULT_BKPReg, _cfg->sensors.battery.rteQHMultiplier);
 
 				case 0x0020:
 					_cfg->nbiot.enableRRCDrop= true;
 					_cfg->nbiot.RRCDropPeriod_s= 3;
+					_cfg->nbiot.gkcoap.alarmActivePeriod_s= 600;/*active for 10 mins for ptp*/
 					break;
 
 					/*to add more:

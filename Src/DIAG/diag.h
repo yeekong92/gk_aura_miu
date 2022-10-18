@@ -62,6 +62,7 @@ typedef enum
 	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
 	/*[Description("GKCOAP:[ts32]Report Start Time")]*/REPORT_START_TIME_GKCoapDCode,
 	/*[Description("GKCOAP:[ts32]Report Next Time")]*/REPORT_NEXT_TIME_GKCoapDCode,
+	/*[Description("GKCOAP:[8]Status Code Changed")]*/STATUS_CODE_CHANGED_GKCoapDCode,
 	START_NbiotGkCoapReportDCode= (0b00111111& NBIOT_GKCOAP_REPORT_TaskId)<< 8,
 	START_NbiotGkCoapPktDCode= (0b00111111& NBIOT_GKCOAP_PKT_TaskId)<< 8,
 	START_NbiotLwm2mCode= (0b00111111& NBIOT_LWOBJ_TaskId)<< 8,

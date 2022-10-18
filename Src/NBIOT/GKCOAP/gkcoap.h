@@ -185,7 +185,10 @@ typedef struct
 
 	GKCOAP_Rte_t rte;
 
-	uint8_t reserve[32];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint32_t alarmActivePeriod_s;
+	time_t rteAlarmClearTimestamp;
+
+	uint8_t reserve[24];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }GKCOAP_t;
 
 void GKCOAP_Link_HardReset(void);

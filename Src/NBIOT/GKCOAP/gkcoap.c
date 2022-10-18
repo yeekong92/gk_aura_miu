@@ -14,6 +14,8 @@
 #include "sensor.h"
 #include "msg.h"
 
+#define DBG_Print
+
 static GKCOAP_t *pConfig;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= COAP_Bc66LinkTransactionType,
@@ -25,11 +27,6 @@ __IO static uint8_t pucBuffer[GKCOAP_CFG_BUFFER_SIZE];
 __IO static uint8_t pucLogBuffer[GKCOAP_CFG_LOG_BUFFER_SIZE];
 __IO static uint8_t pucMsgBuf[GKCOPA_CFG_MSG_BUFFER_SIZE];
 __IO static GKCOAP_COAP_Request_t eRequest;
-
-//static bool bCoapCreateDone= false;
-//static uint8_t ucCoapCreateRetry= 0;
-static char *cPskId= "";
-static char *cPsk= "";
 
 static void GKCOAP_SetTimeout_s(uint32_t _seconds)
 {
@@ -83,7 +80,6 @@ void GKCOAP_Recovery(void *_param)
 
 	if(0!= _recovery->state)/*fail, need to re-create using AT+QCOAPCREATE after failure*/
 	{
-//		bCoapCreateDone= false;
 		DBG_Print("GKCOAP Recovery triggered.\r\n");
 
 		if(0xFF== pConfig->rte.sendStatus)
@@ -105,8 +101,6 @@ void GKCOAP_Recovery(void *_param)
 		{
 			eBc66Trx.transactionInProgress= false;
 		}
-
-
 	}
 }
 
@@ -610,14 +604,45 @@ void GKCOAP_Fota_App(void)
 	}
 }
 
-void GKCOAP_Init(GKCOAP_t *_config)
+void GKCOAP_AlarmTask(void)
 {
-	pConfig= _config;
+	time_t _currTime= SYS_GetTimestamp_s();
+	static uint8_t _prevStatusCode= 0;
+	uint8_t _currStatusCode= SENSORS_GetStatusCode();
 
-	BC66LINK_COAP_SetResponseCallback(GKCOAP_Response);
-	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
-	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
+	if(_currStatusCode!= _prevStatusCode)
+	{
+		DIAG_Code(STATUS_CODE_CHANGED_GKCoapDCode, _currStatusCode);
+		if(_currStatusCode> _prevStatusCode)/*only care for new flag set, not cleared*/
+		{
+			 if(LOGGER_DeviceLog_GetLogCount()> pConfig->rte.report.noOfLogsReported)
+			 {
+				GKCOAP_Report_Request();
+				DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
+				_prevStatusCode= _currStatusCode;
+				pConfig->rteAlarmClearTimestamp= _currTime+ pConfig->alarmActivePeriod_s;
+			 }
+		}
+		else
+		{
+			_prevStatusCode= _currStatusCode;
+		}
+	}
 
+	if(
+		(0!= pConfig->alarmActivePeriod_s)
+		&&(0!= pConfig->rteAlarmClearTimestamp)
+		&&(_currTime>= pConfig->rteAlarmClearTimestamp)
+	)
+	{
+		pConfig->rteAlarmClearTimestamp= 0;
+		SENSORS_SetStatusCode(0x00);
+		DIAG_Code(REPORT_NEXT_TIME_GKCoapDCode, SENSORS_GetStatusCode());
+	}
+}
+
+void GKCOAP_PeriodicReportInit(void)
+{
 	//if(0== pConfig->rteStartTime)
 	{
 		pConfig->rteStartTime= pConfig->rteNextTime= UTILI_Mask_GetMatchedTimeFromNow(pConfig->reportStartMask);
@@ -628,13 +653,40 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	//DBG_Print("Start time: %s\r\n", asctime(localtime(&(pConfig->rteStartTime))));
 	//DBG_Print("\r\n\r\n");
 
+	DEVICELOG_EnablePeriodicLog(true);
+	DEVICELOG_EnableTamperLog(true);/*PTP wants this*/
+
 	RTC_AlarmStartMarker_t _marker;
 	_marker.date=  pConfig->logTickStartMask>> 24;
 	_marker.hour=  pConfig->logTickStartMask>> 16;
 	_marker.minute=  pConfig->logTickStartMask>> 8;
 	_marker.second=  pConfig->logTickStartMask>> 0;
-	DEVICELOG_EnablePeriodicLog(true);
 	DEVICELOG_StartLog(NOTSTARTED_StartType, pConfig->logTickType, pConfig->logTickSize, _marker);
+}
+
+void GKCOAP_PeriodicReportTask(void)
+{
+	if(GKCOAP_Report_IsTimeout())
+	{
+		pConfig->rteNextTime= UTILI_ComputeNextTime(SYS_GetTimestamp_s(), pConfig->rteStartTime, pConfig->reportInterval_s);
+		DIAG_Code(REPORT_NEXT_TIME_GKCoapDCode, pConfig->rteNextTime);
+		GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
+
+		GKCOAP_Report_Request();
+
+		DBG_Print("GKCOAP_Report_Request.\r\n");
+	}
+}
+
+void GKCOAP_Init(GKCOAP_t *_config)
+{
+	pConfig= _config;
+
+	BC66LINK_COAP_SetResponseCallback(GKCOAP_Response);
+	BC66LINK_COAP_SetRequestCallback(GKCOAP_Request);
+	BC66LINK_COAP_SetRecoveryCallback(GKCOAP_Recovery);/*this is important, we may need to re-create COAP after deep sleep*/
+
+	GKCOAP_PeriodicReportInit();
 
 	pConfig->rte.reg.isRequested= true;/*send register after every reset*/
 	pConfig->rte.reg.isCompleted= false;
@@ -655,33 +707,6 @@ void GKCOAP_Task(void)
 		eBc66Trx.transactionCompleted= false;
 		switch(eBc66Trx.coapType)
 		{
-//			case CREATE_Bc66LinkCoap:
-//				if(SUCCESS_TransactionStatus== eBc66Trx.status)
-//				{
-//					bCoapCreateDone= true;
-//					ucCoapCreateRetry= 0;
-//				}
-//				else
-//				{
-//					ucCoapCreateRetry++;
-//					if(3<= ucCoapCreateRetry)
-//					{
-//						DBG_Print("GKCOAP Create retry exceeded.\r\n");
-//						ucCoapCreateRetry= 0;
-//						/*TODO: request bc66 reboot*/
-//						GKCOAP_Link_HardReset();
-//					}
-//				}
-//				break;
-//
-//			case CONFIG_OPTION_Bc66LinkCoap:
-//				pConfig->rte.configOptionStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
-//				break;
-//
-//			case SEND_Bc66LinkCoap:
-//				pConfig->rte.sendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
-//				break;
-
 			case GK_POST_Bc66LinkCoap:
 				pConfig->rte.sendStatus= (SUCCESS_TransactionStatus== eBc66Trx.status)? 0: 1;
 				break;
@@ -698,66 +723,23 @@ void GKCOAP_Task(void)
 		/*TODO: intermittent network disruption handling required, for example device is de-attached halfway.*/
 		return;
 	}
-
-//	if(false== bCoapCreateDone)
-//	{
-//		eBc66Trx.coapType= CREATE_Bc66LinkCoap;
-//		eBc66Trx.coap.Create.port= pConfig->localPort;
-//		eBc66Trx.coap.Create.mode= NONE_Bc66LinkCoapEncryption;//pConfig->mode;
-//		eBc66Trx.coap.Create.pskId= cPskId;//pConfig->pskId;
-//		eBc66Trx.coap.Create.psk= cPsk;//pConfig->psk;
-//
-//		BC66LINK_Enqueue(&eBc66Trx);
-//		//DBG_Print("#stat:nb__: >>>>>>>>>>>>>>>>>>>>>CREATE_Bc66LinkCoap>%d\r\n", BC66LINK_QueueDepth());
-//	}
-//	else
+	if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
 	{
-		if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
-		{
-			GKCOAP_Register_App();
-		}
-
-		if((GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
-		{
-			GKCOAP_Report_App();
-		}
-
-		if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& (GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state))
-		{
-			GKCOAP_Fota_App();
-		}
+		GKCOAP_Register_App();
 	}
 
-	if(GKCOAP_Report_IsTimeout())
+	if((GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
 	{
-		pConfig->rteNextTime= UTILI_ComputeNextTime(SYS_GetTimestamp_s(), pConfig->rteStartTime, pConfig->reportInterval_s);
-		DIAG_Code(REPORT_NEXT_TIME_GKCoapDCode, pConfig->rteNextTime);
-		GKCOAP_Report_SetTimeout_s(pConfig->rteNextTime-  SYS_GetTimestamp_s());
-
-		GKCOAP_Report_Request();
-
-		DBG_Print("GKCOAP_Report_Request.\r\n");
+		GKCOAP_Report_App();
 	}
 
-//	/*todo: temporary for esd test*/
-//	static uint8_t _prevStatusCode= 0;
-//	uint8_t _currStatusCode= SENSORS_GetStatusCode();
-//	if(_currStatusCode!= _prevStatusCode)
-//	{
-//		if(_currStatusCode> _prevStatusCode)/*only care for new flag set, not cleared*/
-//		{
-//			 if(LOGGER_DeviceLog_GetLogCount()> pConfig->rte.report.noOfLogsReported)
-//			 {
-//				GKCOAP_Report_Request();
-//				DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
-//				_prevStatusCode= _currStatusCode;
-//			 }
-//		}
-//		else
-//		{
-//			_prevStatusCode= _currStatusCode;
-//		}
-//	}
+	if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& (GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state))
+	{
+		GKCOAP_Fota_App();
+	}
+
+	GKCOAP_AlarmTask();
+	GKCOAP_PeriodicReportTask();
 }
 
 uint8_t GKCOAP_TaskState(void)

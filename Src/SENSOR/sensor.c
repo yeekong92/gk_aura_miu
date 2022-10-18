@@ -255,28 +255,28 @@ uint8_t SENSORS_GetStatusCode(void)
 	 * */
 	uint8_t _statusCode= 0;
 
-	_statusCode|= (((0!= SENSOR_GetValue(TILTCOUNT_Sensor))? 1: 0)<< 0);
-	_statusCode|= (((0!= SENSOR_GetValue(PBMAGCOUNT_Sensor))? 1: 0)<< 1);
-	_statusCode|= (((0!= SENSOR_GetValue(PIPE_BACKFLOW_FLAG_Sensor))? 1: 0)<< 2);
+	_statusCode|= (((true== POSSENSOR_Tilt_GetFlag())? 1: 0)<< 0);
+	_statusCode|= (((true== DIGISENSOR_PBMag_GetFlag())? 1: 0)<< 1);
+	_statusCode|= (((true== FLOWSENSOR_GetFlag(BACKFLOWFLAG_FlowStats))? 1: 0)<< 2);
 	_statusCode|= (((pConfig->battery.lowThreshold>= SENSOR_GetValue(CELLCAPACITY_PERCENTAGE_Sensor))? 1: 0)<< 3);
-	_statusCode|= (((0!= SENSOR_GetValue(TAMPERINCOUNT_Sensor))? 1: 0)<< 4);
-	_statusCode|= (((0!= SENSOR_GetValue(PIPE_BURST_FLAG_Sensor))? 1: 0)<< 5);
-	_statusCode|= (((0!= SENSOR_GetValue(PIPE_NOFLOW_FLAG_Sensor))? 1: 0)<< 6);
-	_statusCode|= (((0!= SENSOR_GetValue(PIPE_LEAKAGE_FLAG_Sensor))? 1: 0)<< 7);
+	_statusCode|= (((true== DIGISENSOR_TamperIN_GetFlag())? 1: 0)<< 4);
+	_statusCode|= (((true== FLOWSENSOR_GetFlag(BURSTFLAG_FlowStats))? 1: 0)<< 5);
+	_statusCode|= (((true== FLOWSENSOR_GetFlag(NOFLOWFLAG_FlowStats))? 1: 0)<< 6);
+	_statusCode|= (((true== FLOWSENSOR_GetFlag(LEAKAGEFLAG_FlowStats))? 1: 0)<< 7);
 
 	return _statusCode;//(_statusCode& pConfig->statusEnabledMask);
 }
 
 void SENSORS_SetStatusCode(uint8_t _value)
 {
-	if(0b00000001& _value) SENSOR_ClearValue(TILTCOUNT_Sensor);
-	if(0b00000010& _value) SENSOR_ClearValue(PBMAGCOUNT_Sensor);
-	if(0b00000100& _value) SENSOR_ClearValue(PIPE_BACKFLOW_FLAG_Sensor);
-	if(0b00001000& _value) SENSOR_ClearValue(CELLCAPACITY_PERCENTAGE_Sensor);
-	if(0b00010000& _value) SENSOR_ClearValue(TAMPERINCOUNT_Sensor);
-	if(0b00100000& _value) SENSOR_ClearValue(PIPE_BURST_FLAG_Sensor);
-	if(0b01000000& _value) SENSOR_ClearValue(PIPE_NOFLOW_FLAG_Sensor);
-	if(0b10000000& _value) SENSOR_ClearValue(PIPE_LEAKAGE_FLAG_Sensor);
+	if(0b00000001& _value) SENSOR_SetFlag(TILTCOUNT_Sensor, 0);
+	if(0b00000010& _value) SENSOR_SetFlag(PBMAGCOUNT_Sensor, 0);
+	if(0b00000100& _value) SENSOR_SetFlag(PIPE_BACKFLOW_FLAG_Sensor, 0);
+	if(0b00001000& _value) SENSOR_SetFlag(CELLCAPACITY_PERCENTAGE_Sensor, 0);
+	if(0b00010000& _value) SENSOR_SetFlag(TAMPERINCOUNT_Sensor, 0);
+	if(0b00100000& _value) SENSOR_SetFlag(PIPE_BURST_FLAG_Sensor, 0);
+	if(0b01000000& _value) SENSOR_SetFlag(PIPE_NOFLOW_FLAG_Sensor, 0);
+	if(0b10000000& _value) SENSOR_SetFlag(PIPE_LEAKAGE_FLAG_Sensor, 0);
 }
 
 void SENSOR_HibernateBattSensor(bool _true)
