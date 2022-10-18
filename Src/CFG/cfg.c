@@ -388,7 +388,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 				case 0x0020:
 					_cfg->nbiot.enableRRCDrop= true;
 					_cfg->nbiot.RRCDropPeriod_s= 3;
-					_cfg->nbiot.gkcoap.alarmActivePeriod_s= 600;/*active for 10 mins for ptp*/
+					_cfg->nbiot.gkcoap.alarmActivePeriod_s= 120;/*active for 2 mins by default for ptp*/
 					break;
 
 					/*to add more:
@@ -485,6 +485,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//_cfg->nbiot.gkcoap.retryBackoffMax_s= 36;
 	//coaps://demo.gkmetering.com:5684/data/v1.C.N.0.bin
 	//coap://demo.gkmetering.com:5683/data/v1.C.N.0.bin
+
+	//_cfg->nbiot.gkcoap.alarmActivePeriod_s= 120;/*active for 10 mins for ptp*/
 
 
 	return _status;

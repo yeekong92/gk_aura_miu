@@ -302,11 +302,15 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 	{
 		pLwObj->written= false;
 		SWMGT_RefreshResources(pLwObj);
+
+		if(INITIAL_SwMgtUpdateState== pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer)
+		{
+			tTimestamp= 0;/*open to process uri*/
+		}
 	}
 
 	if(IDLE_SwDownloadState!= pLwObj->rte.swMgt->swUpdate.state)
 	{
-
 		if((true== eBc66Trx.transactionInQueue)|| (true== eBc66Trx.transactionInProgress)
 		   || (false== BC66LINK_TransmissionIsReady()))/*Check if we can already transmit or not.*/
 		{
@@ -541,6 +545,11 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 
 						//uint16_t _length= (uint16_t)(pLwObj->rte.swMgt->swUpdate.blockSize- _fwOffset);
 						uint16_t _length= (uint16_t)(eBc66Trx.coap.Lwm2mGet.rxLength- _fwOffset);
+						uint32_t _remaining= pLwObj->rte.swMgt->swUpdate.flashSize- pLwObj->rte.swMgt->swUpdate.flashWrittenBytes;
+						if(_length> _remaining)/*last packet may contain more bytes than needed*/
+						{
+							_length= _remaining;
+						}
 						memcpy(pucBuffer, &pLwObj->rte.swMgt->swUpdate.flashWrittenBytes, 4);
 						memcpy(pucBuffer+ 4, &_length, 2);
 						memcpy(pucBuffer+ 6, eBc66Trx.coap.Lwm2mGet.rxData+ _fwOffset, _length);

@@ -872,11 +872,11 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= 100;
 			break;
 		case 100:
-			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*/
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*/
 			sBC66Link.subState= 101;
 			break;
 		case 101:
-			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*/
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*/
 			sBC66Link.subState= 102;
 			break;
 		case 102:
@@ -1348,39 +1348,14 @@ BC66LINK_ExitSleepState_t BC66LINK_ExitSleep(void)
 				/*waking up from light sleep*/
 				/*no need to do much*/
 			}
-			sBC66Link.subState= WAIT_CSCON_1_ExitSleepState;
+			sBC66Link.subState= WAIT_CSCON_ExitSleepState;
 			break;
-		case WAIT_CSCON_1_ExitSleepState:/*wait for CSCON= 1*/
+		case WAIT_CSCON_ExitSleepState:/*wait for CSCON= 1*/
 			if(false== sBC66Link.status.isConnected)
 			{
-				BC66PHY_PauseJob_s(2);
+				BC66PHY_PauseJob_s(1);
 			}
-			sBC66Link.subState= WAIT_CSCON_2_ExitSleepState;
-			break;
-		case WAIT_CSCON_2_ExitSleepState:/*wait for CSCON= 1, redundant to be safe*/
-			if(false== sBC66Link.status.isConnected)
-			{
-				BC66PHY_PauseJob_s(2);
-			}
-			sBC66Link.subState= WAIT_CSCON_3_ExitSleepState;
-			break;
-		case WAIT_CSCON_3_ExitSleepState:/*wait for CSCON= 1, redundant to be safe*/
-			if(false== sBC66Link.status.isConnected)
-			{
-				BC66PHY_ExitPSM();/*something is wrong, jic wakeup using PSM_EINT */
-				BC66PHY_PauseJob_s(2);
-			}
-			sBC66Link.subState= GET_QENG_ExitSleepState;
-			break;
-		case GET_QENG_ExitSleepState:
-			BC66PHY_TxRxJob("AT+QENG=0;+QENG=1;+QENG=2;+QENG=3\r\n", 1, rx_OK, 5, 1);
-			sBC66Link.subState= GET_CLK_ExitSleepState;
-			break;
-		case GET_CLK_ExitSleepState:
-			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= END_ExitSleepState;
-			bSendUpdateBeforeNotify= true;/*temp solution: device need to keep updating it's ip/port cos it's changing all the timew
-			when reached server(not really sure who change it though)*/
 			break;
 	}
 
@@ -1408,8 +1383,18 @@ BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
 			}
 			else if( SYS_GetTimestamp_s()>= _sleepTime_s)
 			{
-				sBC66Link.subState= RAI_SEND_EnterSleepState;
+				sBC66Link.subState= GET_QENG_EnterSleepState;
 			}
+			break;
+		case GET_QENG_EnterSleepState:
+			BC66PHY_TxRxJob("AT+QENG=0;+QENG=1;+QENG=2;+QENG=3\r\n", 1, rx_OK, 5, 1);
+			sBC66Link.subState= GET_CLK_EnterSleepState;
+			break;
+		case GET_CLK_EnterSleepState:
+			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
+			sBC66Link.subState= RAI_SEND_EnterSleepState;
+			bSendUpdateBeforeNotify= true;/*temp solution: device need to keep updating it's ip/port cos it's changing all the timew
+			when reached server(not really sure who change it though)*/
 			break;
 		case RAI_SEND_EnterSleepState:
 			BC66PHY_TxRxJob("AT+QNBIOTRAI=1;+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 0);/*no retry, dont want to trigger modem reset*/

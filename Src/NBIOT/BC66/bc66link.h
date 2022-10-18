@@ -124,11 +124,7 @@ typedef enum
 {
 	START_ExitSleepState= 0,
 	WAIT_ExitSleepState,
-	WAIT_CSCON_1_ExitSleepState,
-	WAIT_CSCON_2_ExitSleepState,
-	WAIT_CSCON_3_ExitSleepState,
-	GET_QENG_ExitSleepState,
-	GET_CLK_ExitSleepState,
+	WAIT_CSCON_ExitSleepState,
 	END_ExitSleepState,
 }BC66LINK_ExitSleepState_t;
 
@@ -136,6 +132,8 @@ typedef enum
 {
 	START_EnterSleepState= 0,
 	WAIT_EnterSleepState,
+	GET_QENG_EnterSleepState,
+	GET_CLK_EnterSleepState,
 	RAI_SEND_EnterSleepState,
 	END_EnterSleepState,
 }BC66LINK_EnterSleepState_t;

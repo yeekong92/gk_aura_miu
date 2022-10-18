@@ -138,7 +138,7 @@ static uint32_t NBIOT_PACKET_PopulateRadioParam(uint8_t _packetVersion, uint8_t 
 	_buffer[4]= 	LL_RTC_DATE_GetMonth(RTC);/* 4 bit */
 	_buffer[5]= 	LL_RTC_DATE_GetYear(RTC);/* 7 bit (0-99years) */
 
-	_buffer[6]= (sBC66Link.status.inPSM== true)? 1: 0;
+	_buffer[6]= (uint8_t)SENSOR_GetValue(CELLCAPACITY_PERCENTAGE_Sensor);/*replaced with battery level, jic needed in the future*///(sBC66Link.status.inPSM== true)? 1: 0;
 
 	_buffer[7]= sBC66Link.status.cereg.regStatus;
 	memcpy(_buffer+ 8, (uint8_t*)&(sBC66Link.status.cereg.trackingAreaCode), 2);

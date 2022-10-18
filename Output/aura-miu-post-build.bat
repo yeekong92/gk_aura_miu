@@ -46,4 +46,8 @@ type %1\%1.p0.hex %1\%1.h2x >>%1\%1.h3x
 ::convert to binary for OTA server format
 ..\aura_binary_cli %1\%1.h2x %1\%1.bin 16
 
+::test firmware file for leshan
+type %1\%1.p1.hex %1\%1.p2.hex >>%1\vF.F.N.test.h2x
+..\aura_binary_cli %1\vF.F.N.test.h2x %1\vF.F.N.test.bin 16
+
 popd

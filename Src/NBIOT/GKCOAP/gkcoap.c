@@ -132,6 +132,7 @@ void GKCOAP_Register_App(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateRegisterPacket((uint8_t *)pucBuffer);
 				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
+				eBc66Trx.timeout_ms= 40000;/*longer timeout for reg as per racing condition with lwm2m*/
 				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->serverIP;
 				eBc66Trx.coap.GKPost.port= pConfig->serverPort;
@@ -286,6 +287,7 @@ void GKCOAP_Report_App(void)
 				 * The func will cut the log array when the status field different from previous's.*/
 				uint16_t _len= GKCOAPPKT_BuildReportingPacket(pConfig->packetType, sBC66Link.status.rssi, &pConfig->rte.report.noOfLogsToReport, pucLogBuffer, pucBuffer);
 				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
+				eBc66Trx.timeout_ms= 20000;
 				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->serverIP;
 				eBc66Trx.coap.GKPost.port= pConfig->serverPort;
@@ -397,6 +399,7 @@ void GKCOAP_Fota_App(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateFotaPacket(0, 0, NULL, (uint8_t *)pucBuffer);
 				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
+				eBc66Trx.timeout_ms= 20000;
 				eBc66Trx.coap.GKPost.uri= pConfig->fotaServerURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->fotaServerIP;
 				eBc66Trx.coap.GKPost.port= pConfig->fotaServerPort;
@@ -475,6 +478,7 @@ void GKCOAP_Fota_App(void)
 				{
 					uint16_t _len= GKCOAPPKT_PopulateFotaPacket(1, pConfig->rte.fota.currentPacket, pConfig->rte.fota.version, (uint8_t *)pucBuffer);
 					eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
+					eBc66Trx.timeout_ms= 20000;
 					eBc66Trx.coap.GKPost.uri= pConfig->fotaServerURI;
 					eBc66Trx.coap.GKPost.ipAddr= pConfig->fotaServerIP;
 					eBc66Trx.coap.GKPost.port= pConfig->fotaServerPort;
@@ -635,8 +639,17 @@ void GKCOAP_AlarmTask(void)
 		&&(_currTime>= pConfig->rteAlarmClearTimestamp)
 	)
 	{
-		pConfig->rteAlarmClearTimestamp= 0;
-		SENSORS_SetStatusCode(0x00);
+		SENSORS_SetStatusCode(0xFF);
+		/*check persistent magnet, required by PTP*/
+		if(true== DIGISENSOR_PBMag_IsActive())
+		{
+			/*extend clear time*/
+			pConfig->rteAlarmClearTimestamp= _currTime+ pConfig->alarmActivePeriod_s;
+		}
+		else
+		{
+			pConfig->rteAlarmClearTimestamp= 0;
+		}
 		DIAG_Code(REPORT_NEXT_TIME_GKCoapDCode, SENSORS_GetStatusCode());
 	}
 }
