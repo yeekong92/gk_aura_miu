@@ -498,7 +498,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						_string= config.system.meterSerialNo;
 						_maxLen= CFG_SERIAL_NO_LEN;
 
-						config.nbiot.lwm2m.diversifyPract0DispatchMask= true;/*special: diversification relies on sno*/
+						config.nbiot.lwm2m.diversifyPractDispatchMask= true;/*special: diversification relies on sno*/
 						break;
 					case CONFIG_InfoTLVTag:
 						_tlv->rv[0]= ERROR;

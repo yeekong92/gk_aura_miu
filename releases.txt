@@ -1,0 +1,34 @@
+_____________________________
+Firmware Release:
+v2.1.N.41b1e89
+==============================
+- Firmware release for Aura NBIOT:
+Bugs fix/ Feature Added:
+<Add> Lwm2m dispatch diversification for PUB
+<Add> LwM2M bacflow data delivery non-real time alarm as required by GovTech
+<Bugfix> Quectel Firmware Version displayed ATBC66... instead of BC66... (Untested)
+<Add> Backward compatible support for firmware v1.5.N and above
+<diag> DIAG to include Quectel Registration Status URC - include cereg and notify
+<Bug> GKCOAP voltage low report - lowvoltage threshold is used by server, since we changed to battery level, 
+		this threshold is higher than reported voltage, thus server detected low voltage and reported on portal.
+<Bug> <monitoring> masa reboot ADC haywire
+<Bug> <monitoring> gkcoap trasnmission stopped - sometimes bc66 became idle and returned cmeerror 847 which is now handled by rebooting the modem.
+<bug> <monitoring> reverse flow messed up - reverse flow checking changed to realtime from periodic.
+<bc66error> <monitoring> send notify when immediately cscon=0 - detect the cme error and reboot modem
+<Bug> inaccurate fuel gauge. Vincent notice fast drop until negative.
+<Add> handle swmgt file doesnt exist +QCOAPURC: "rsp",2,4.04,49728
+<Add> handle swmgt file not recognized
+<Add> handle swmgt file contains old firmware
+<Add> Script to generate firmware file for Decada:-
+		1- Length header
+		2- Unique code so that MCU won't download other vendor firmware
+		3- Firmware Integrity - simple hash
+<Add> Lwm2m notify rejected handling - possibly re-register/reboot modem
+
+config version: 0021
+
+
+app compatibility:
+Aura Interface App V1.1.3
+Aura Settings App V0.0.1
+Aura Production App V1.2.2

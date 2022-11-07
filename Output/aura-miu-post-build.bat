@@ -44,10 +44,13 @@ if exist "%1\%1.h3x"  del /F "%1\%1.h3x"
 type %1\%1.p0.hex %1\%1.h2x >>%1\%1.h3x
 
 ::convert to binary for OTA server format
+if exist "%1\%1.bin"  del /F "%1\%1.bin" 
 ..\aura_binary_cli %1\%1.h2x %1\%1.bin 16
 
 ::test firmware file for leshan
+if exist "%1\vF.F.N.test.h2x"  del /F "%1\vF.F.N.test.h2x" 
 type %1\%1.p1.hex %1\%1.p2.hex >>%1\vF.F.N.test.h2x
+if exist "%1\vF.F.N.test.bin"  del /F "%1\vF.F.N.test.bin" 
 ..\aura_binary_cli %1\vF.F.N.test.h2x %1\vF.F.N.test.bin 16
 
 popd

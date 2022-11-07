@@ -36,6 +36,11 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				uint8_t _len= strlen(_token   );
 
 				memcpy(config.nbiot.imei, _token, (_len> NBIOT_CFG_IMEI_LEN)? NBIOT_CFG_IMEI_LEN: _len);
+
+				if('\0'== config.nbiot.lwm2m.defaultConnection.endpointName[0])
+				{
+					sprintf(config.nbiot.lwm2m.defaultConnection.endpointName, "urn:imei:%s", config.nbiot.imei);
+				}
 			}
 			else if(NULL!= strstr(_URCMsg, "+QCCID:"))
 			{
@@ -373,10 +378,12 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			else if(NULL!= strstr(_URCMsg, "+QNBIOTEVENT:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QNBIOTEVENT:"), ",");
-				if(0== strcmp(_token, "ENTERPSM"))
+				if((0== strcmp(_token, "ENTERPSM"))
+					||(0== strcmp(_token, "ENTERDEEPSLEEP")))
 				{
 					_sBC66Link->status.inPSM= true;
-					sBC66Link.status.PSMExitTriggered= false;
+					_sBC66Link->status.sendLwUpdate= true;
+					_sBC66Link->status.PSMExitTriggered= false;
 					BC66PHY_Sleep();
 				}
 				else if(0== strcmp(_token, "EXITPSM"))

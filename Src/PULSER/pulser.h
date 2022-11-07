@@ -69,7 +69,8 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	LCSENS_t lcsens;
 	ELSTER_t elster;
 
-	uint8_t reserve[120];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint32_t rtePrevErrorPatternCount;/*used as var to meter faulty alarm by sensor task for lwm2m*/
+	uint8_t reserve[116];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }PULSER_t;
 
 PULSER_Mode_t PULSER_Mode_Get(void);

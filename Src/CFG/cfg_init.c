@@ -121,6 +121,7 @@ Config_t config= {
 		.pulser.lcsens.bwdRevolutionCnt= 0,
 		.pulser.elster.rteOffsetValue= 0,
 		.pulser.elster.rteLastSavedValue= 0,
+		.pulser.rtePrevErrorPatternCount= 0,
 
 		.log.device.contextSaved= false,
 		.log.device.logConfigured= false,
@@ -154,7 +155,7 @@ Config_t config= {
 		.sensors.battery.rteMaxCurrent= 0,
 		.sensors.flow.enabled= true,
 		.sensors.flow.samplingPeriod_s= 60,
-		.sensors.flow.samplingTimeMultiplier= 0,
+		.sensors.flow.samplingTimeMultiplier= 1,
 		.sensors.flow.backflowThreshold= 16,
 		.sensors.flow.burstSamplingPeriod_s= 604800,
 		.sensors.flow.burstThreshold= 3500,
@@ -268,11 +269,11 @@ Config_t config= {
 		.nbiot.rteTotalRsrq= 0,
 		.nbiot.rteTotalTxPower= 0,
 		.nbiot.enableRRCDrop= true,
-		.nbiot.RRCDropPeriod_s= 3,
+		.nbiot.RRCDropPeriod_s= 8,
 		.nbiot.gkcoap.enabled= false,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		//.nbiot.gkcoap.activeServer= 1,
-		.nbiot.gkcoap.serverIP= "223.25.247.73",
+		.nbiot.gkcoap.serverIP= "18.142.171.195",//"223.25.247.73",
 		.nbiot.gkcoap.serverPort= 5653,
 		.nbiot.gkcoap.serverURI= "/device",
 		.nbiot.gkcoap.fotaServerIP= "223.25.247.73",
@@ -312,11 +313,11 @@ Config_t config= {
 		.nbiot.lwm2m.enableBootstrap= false,
 		.nbiot.lwm2m.defaultConnection.serverIP= "demo.gkmetering.com",//"lwm2m.thingsboard.cloud",//"223.25.247.73", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
 		.nbiot.lwm2m.defaultConnection.serverPort= 5683,//36002,//5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
-		.nbiot.lwm2m.defaultConnection.endpointName= "gk-default-endpoint",//"gk-test-00",
+		.nbiot.lwm2m.defaultConnection.endpointName= "",//"urn:imei:867997039346084",//"urn:imei:867997039345904",//"urn:imei:867997039346084",//"gk-default-endpoint",//"gk-test-00",
 		.nbiot.lwm2m.defaultConnection.lifetime_s= 86400,
-		.nbiot.lwm2m.defaultConnection.securityMode= NONE_Bc66LinkLwm2mSecurityMode, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
-		.nbiot.lwm2m.defaultConnection.pskId= "867997030045602",
-		.nbiot.lwm2m.defaultConnection.psk= "00112233445566778899AABBCCDDEEFF",
+		.nbiot.lwm2m.defaultConnection.securityMode= PSK_Bc66LinkLwm2mSecurityMode,//NONE_Bc66LinkLwm2mSecurityMode, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
+		.nbiot.lwm2m.defaultConnection.pskId= "GK",
+		.nbiot.lwm2m.defaultConnection.psk= "6B552929767446753678",
 		.nbiot.lwm2m.currentConnection.serverIP= "",
 		.nbiot.lwm2m.currentConnection.serverPort= 5683,
 		.nbiot.lwm2m.currentConnection.endpointName= "",
@@ -324,7 +325,7 @@ Config_t config= {
 		.nbiot.lwm2m.currentConnection.securityMode= NONE_Bc66LinkLwm2mSecurityMode,
 		.nbiot.lwm2m.currentConnection.pskId= "",
 		.nbiot.lwm2m.currentConnection.psk= "",
-		.nbiot.lwm2m.registerBackoff_s= 3600,
+		.nbiot.lwm2m.registerBackoff_s= 28800,
 		.nbiot.lwm2m.notifyACK= 1,
 		.nbiot.lwm2m.notifyRAI= 0,/*set to 0 by default because we have separate RAI handling*/
 		.nbiot.lwm2m.reregisterAfterPSM= false,
@@ -410,7 +411,7 @@ Config_t config= {
 				{.attr= {RECORD_TAIL_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_READ_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.pract.recordDispatchStartMask[GET_READING_PractInstance], .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
-				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 43200},
+				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 86400},
 		},
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].runState= STOPPED_PractRunState,
 		.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].log.partition= M95M01_PARTITION_PRACT_0,
@@ -425,14 +426,14 @@ Config_t config= {
 				{.attr= {DESC_PractResource, READ_ResourceOperation, STRING_ResourceType}},
 				{.attr= {SETTINGS_PractResource, READWRITE_ResourceOperation, OPAQUE_ResourceType}, .value.opaque= config.nbiot.lwm2m.pract.practSetting1, .valueMaxLen= PRACT_CFG_1_SETTINGS_RESOURCE_MAX_LEN},
 				{.attr= {START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.pract.startMask[GET_STATUS_PractInstance], .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
-				{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 86400},
+				{.attr= {PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 86400/2},/*when we have sent this, we have to wait until 12 hours to have a new one sampled*/
 				{.attr= {RUN_PERIOD_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 10000},
 				{.attr= {RECORD_PractResource, READ_ResourceOperation, OPAQUE_ResourceType}},
 				{.attr= {RECORD_HEAD_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_TAIL_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_READ_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .value.string= config.nbiot.lwm2m.pract.recordDispatchStartMask[GET_STATUS_PractInstance], .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
-				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 864000},
+				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 86400*21},
 		},
 		.nbiot.lwm2m.pract.rte[GET_STATUS_PractInstance].runState= STOPPED_PractRunState,
 		.nbiot.lwm2m.pract.rte[GET_STATUS_PractInstance].log.partition= M95M01_PARTITION_PRACT_1,
@@ -495,8 +496,8 @@ Config_t config= {
 		.nbiot.lwm2m.dtmon.referenceA[ALARMS_DtmonInstance]= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
 		.nbiot.lwm2m.dtmon.referenceB[ALARMS_DtmonInstance]= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
 		.nbiot.lwm2m.dtmon.referenceC[ALARMS_DtmonInstance]= DTMON_CFG_DATA_REF_RESOURCE_DEFAULT,
-		.nbiot.lwm2m.diversifyPract0DispatchMask= false,/*no point diversify before sno injection*/
-		.nbiot.lwm2m.pract0DispatchMaskInterval= 3,
-		.nbiot.lwm2m.pract0DispatchMaskPeriod= 7199,
-		.nbiot.lwm2m.pract0DispatchMaskOffset= 3600,/*pub: 1am - 4am transmit but we chose 1am - 3am to account for transmission buffer*/
+		.nbiot.lwm2m.diversifyPractDispatchMask= false,/*no point diversify before sno injection*/
+		.nbiot.lwm2m.practDispatchMaskInterval= 3,
+		.nbiot.lwm2m.practDispatchMaskPeriod= 7199,
+		.nbiot.lwm2m.practDispatchMaskOffset= 3600,/*pub: 1am - 4am transmit but we chose 1am - 3am to account for transmission buffer*/
 };

@@ -43,6 +43,8 @@
 #include "printf_config.h"
 #endif
 
+#define PRINTF_DISABLE_SUPPORT_EXPONENTIAL
+
 
 // 'ntoa' conversion buffer size, this must be big enough to hold one converted
 // numeric number including padded zeros (dynamically created on stack)

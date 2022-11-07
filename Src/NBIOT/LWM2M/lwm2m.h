@@ -59,10 +59,10 @@ typedef struct
 	SWMGT_ResourceHolder_t swmgt;
 	PRACT_ResourceHolder_t pract;
 	DTMON_ResourceHolder_t dtmon;
-	bool diversifyPract0DispatchMask;
-	uint32_t pract0DispatchMaskInterval;
-	uint32_t pract0DispatchMaskPeriod;
-	uint32_t pract0DispatchMaskOffset;
+	bool diversifyPractDispatchMask;
+	uint32_t practDispatchMaskInterval;
+	uint32_t practDispatchMaskPeriod;
+	uint32_t practDispatchMaskOffset;
 
 	uint8_t reserve[23];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }LWM2M_t;

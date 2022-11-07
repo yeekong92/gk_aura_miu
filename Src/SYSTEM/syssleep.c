@@ -75,7 +75,7 @@ static void SYSSLEEP_SetSleepPeriod_ms(uint32_t _period_ms)
 	LL_RTC_EnableWriteProtection(RTC);
 
 	ulCurrRequestTimestamp= SYSSLEEP_GetTick_ms();
-	SYSSLEEP_InhibitSleepPeriod_ms(8);/*delay to make sure WKUP has enabled and run before going to sleep*/
+	SYSSLEEP_InhibitSleepPeriod_ms(9);/*delay to make sure WKUP has enabled and run before going to sleep*/
 	//DBG_Print("_autoReloadValue : %u.\r\n", (uint32_t)_autoReloadValue);
 }
 

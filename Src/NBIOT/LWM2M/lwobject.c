@@ -121,7 +121,8 @@ void LWOBJ_Task(void)
 		}
 		else
 		{
-			_sleepPeriod_ms= (((_awakeTime*1000)+ 100)- SYS_GetTimestamp_ms());
+			//_sleepPeriod_ms= (((_awakeTime*1000)+ 100)- SYS_GetTimestamp_ms());
+			_sleepPeriod_ms= (((_awakeTime*1000)+ 9)- SYS_GetTimestamp_ms());
 			DBG_Print("NBIOT_LWM2M sleep: %d. \r\n", (uint32_t)_sleepPeriod_ms);
 		}
 		SYS_Sleep(NBIOT_LWOBJ_TaskId, _sleepPeriod_ms);

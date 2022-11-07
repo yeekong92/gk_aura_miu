@@ -130,6 +130,7 @@ typedef enum
 	/*[Description("FLSV:[f32]RTC Drift(s)")]*/RTC_DRIFT_S_FailsafeDCode,
 	/*[Description("FLSV:BC66 State Unchanged")]*/BC66_STATE_UNCHANGED_FailsafeDCode,
 	/*[Description("FLSV:GKCOAP Hang")]*/GKCOAP_HANG_FailsafeDCode,
+	/*[Description("FLSV:LWM2M Readings Not Dispatched")]*/LWM2M_READINGS_NOT_DISPATCHED_FailsafeDCode,
 	/*[Description("FLSV:[tm32]Task Sleep Status Bitmap")]*/TASK_SLEEP_STATUS_FailsafeDCode,
 }DIAG_DCode_t;
 

@@ -800,30 +800,21 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 	else if(1== _ackStatus)
 	{
 		/*notify rejected, we may need to re-register*/
-		LWM2M_RequestRegister();
+		/*this won't do it cos of auto register*///LWM2M_RequestRegister();
+		BC66LINK_ResetModem();/*Quickfix: reboot modem to force registration*/
 	}
 }
 
 void LWM2M_CustomInit(void)
 {
-	if(true== pConfig->diversifyPract0DispatchMask)
+	if(true== pConfig->diversifyPractDispatchMask)
 	{
-		pConfig->diversifyPract0DispatchMask= false;/*this is a one time thing, as default mask value.*/
+		pConfig->diversifyPractDispatchMask= false;/*this is a one time thing, as default mask value.*/
 
 		for(int i= 0; i< MAX_ObjName; i++)
 		{
 			if(PRACT_ObjType== pConfig->lwObj[i].type)
 			{
-				/*get start offset*//*blocked: new flag added for offset (easier to modify)*/
-//				char _sMaskString[7];
-//				memcpy(_sMaskString, pConfig->lwObj[i].resource[RECORD_DISPATCH_START_MASK_PractResource].value.string+ 6, 6);
-//				_sMaskString[6]= '\0';
-//				uint32_t _offset_s= atoi(_sMaskString+ 4);
-//				_sMaskString[4]= '\0';
-//				_offset_s+= atoi(_sMaskString+ 2)* 60;
-//				_sMaskString[2]= '\0';
-//				_offset_s+= atoi(_sMaskString)* 3600;
-
 				/*diversify based on serial number*/
 				char _sNoString[5];
 				memcpy(_sNoString, config.system.meterSerialNo+ (strlen(config.system.meterSerialNo)- 4), 4);
@@ -833,9 +824,8 @@ void LWM2M_CustomInit(void)
 				}
 				_sNoString[4]= '\0';
 				__IO uint32_t _seconds= atoi(_sNoString);
-				_seconds= (_seconds* pConfig->pract0DispatchMaskInterval)% pConfig->pract0DispatchMaskPeriod;
-				_seconds+= pConfig->pract0DispatchMaskOffset;
-//				_seconds+= _offset_s;/*blocked: new flag added for offset (easier to modify)*/
+				_seconds= (_seconds* pConfig->practDispatchMaskInterval)% pConfig->practDispatchMaskPeriod;
+				_seconds+= pConfig->practDispatchMaskOffset;
 				uint8_t _hour= _seconds/ 3600;
 				_seconds-= (_hour* 3600);
 				uint8_t _minute= _seconds/ 60;

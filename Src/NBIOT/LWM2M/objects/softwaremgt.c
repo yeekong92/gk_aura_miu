@@ -26,15 +26,10 @@ __IO static uint8_t pucBuffer[1024];
 char pcIPAddr[255];
 uint16_t wPort;
 char pcURI[255];
-//static bool bCoapCreateDone= false;
-//static uint8_t ucCoapCreateRetry= 0;
 uint8_t ucConfigOptionStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucSendStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucResponseStatus;/*0= success, 1= failed, 0xFF= pending*/
 time_t tTimestamp= 0;
-static char *cPskId= "";
-static char *cPsk= "";
-uint16_t uwServerChecksum= 0;
 
 void SWGT_Diag_UpdateState(LWOBJ_Obj_t *pLwObj)
 {
@@ -461,7 +456,8 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						}
 						else
 						{
-							if(uwServerChecksum== pLwObj->rte.swMgt->swUpdate.flashChecksum)
+							uint16_t _checksum= CFG_GetFWUChecksum(0x0000, (uint8_t *)( pLwObj->rte.swMgt->swUpdate.flashWriteAddress- pLwObj->rte.swMgt->swUpdate.flashWrittenBytes), pLwObj->rte.swMgt->swUpdate.flashWrittenBytes);
+							if(_checksum== pLwObj->rte.swMgt->swUpdate.flashChecksum)
 							{
 								pLwObj->rte.swMgt->swUpdate.state= DOWNLOADED_SwDownloadState;
 							}
@@ -528,7 +524,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 
 							_version= eBc66Trx.coap.Lwm2mGet.rxData[_fwOffset++];
 							_id= eBc66Trx.coap.Lwm2mGet.rxData[_fwOffset++];
-							memcpy(&uwServerChecksum, eBc66Trx.coap.Lwm2mGet.rxData+ _fwOffset, 2);
+							memcpy(&pLwObj->rte.swMgt->swUpdate.flashChecksum, eBc66Trx.coap.Lwm2mGet.rxData+ _fwOffset, 2);
 							_fwOffset+= 2;/*fw starts after length and reserved bytes*/
 
 							char _currVersionStr[2]= {config.system.fwVersion[1], config.system.fwVersion[3]};
@@ -563,7 +559,6 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						SYS_TLVRequest(&_tlv);
 						if(SUCCESS== _tlv.rv[0])
 						{
-							pLwObj->rte.swMgt->swUpdate.flashChecksum= UTILI_GetChecksum(pLwObj->rte.swMgt->swUpdate.flashChecksum, pucBuffer+ 6, _length);
 							pLwObj->rte.swMgt->swUpdate.flashWriteCount++;
 							pLwObj->rte.swMgt->swUpdate.flashWrittenBytes+= _length;
 							pLwObj->rte.swMgt->swUpdate.flashWriteAddress+= _length;

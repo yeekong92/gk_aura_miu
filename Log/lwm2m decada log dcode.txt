@@ -1,0 +1,1180 @@
+
+<20-Oct-2022>
+03:48:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 03:53:50 
+03:48:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+03:48:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+03:48:52: NBIT: Transmission: 9659 
+03:48:55: NBIT: Notify: 0 
+03:48:56: NBIT: Transmission: 9660 
+03:48:57: NBIT: Notify: 0 
+03:49:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+03:53:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 03:58:50 
+03:53:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+03:53:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+03:53:53: NBIT: Transmission: 9661 
+03:53:55: NBIT: Notify: 0 
+03:53:56: NBIT: Transmission: 9662 
+03:53:57: NBIT: Notify: 0 
+03:54:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+03:57:25: SNSR: Temp(C): 30  Volt(mV): 2989 
+                                 Average Current (uA): 0 
+03:58:00: GKCOAP: Report Next Time: 20-Oct-2022 04:08:00 
+03:58:01: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+03:58:03: NBIT: Transmission: 9663 
+03:58:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 45983 
+                                 Rx Time(s): 2619 
+                                 Tx Time(s): 259 
+03:58:11: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+03:58:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:03:50 
+03:58:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+03:58:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+03:58:53: NBIT: Transmission: 9664 
+04:00:23: NBIT: Transmission Failed: 72 
+04:00:24: NBIT: CME Error: 32  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Error: UINTENTIONAL 
+04:00:25: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+04:00:27: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: DISABLED 
+04:00:37: SNSR: Average Current (uA): 2359.375 
+04:00:37: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+04:00:47: NBIT: Cereg: 2 
+04:00:53: NBIT: Cereg: 1 
+04:00:55: NBIT: Transmission: 9665 
+                                 Transmission: 9666 
+04:00:56: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 11  RSSI: -75 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 0 
+                                 Rx Time(s): 32 
+                                 Tx Time(s): 2 
+04:00:57: NBIT: Transmission: 9667 
+                                 CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+04:01:02: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+04:01:07: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+04:01:12: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_TIMEOUT 
+                                 Transmission: 9668 
+04:01:13: NBIT: Transmission: 9669 
+04:01:14: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+04:01:21: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+04:01:26: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+04:01:30: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_TIMEOUT 
+                                 Transmission: 9670 
+04:01:31: NBIT: Transmission: 9671 
+04:01:32: NBIT: Transmission: 9672 
+04:01:34: NBIT: Notify: 0 
+                                 Transmission: 9673 
+04:01:36: NBIT: Transmission: 9674 
+                                 Notify: 0 
+04:01:37: NBIT: Transmission: 9675 
+04:01:38: NBIT: Transmission: 9676 
+                                 Notify: 0 
+04:01:39: NBIT: Transmission: 9677 
+04:01:40: NBIT: Transmission: 9678 
+04:01:41: NBIT: Notify: 0 
+04:01:42: NBIT: Transmission: 9679 
+04:01:43: NBIT: Transmission: 9680 
+04:01:44: NBIT: Notify: 0 
+04:01:45: NBIT: Transmission: 9681 
+04:01:46: NBIT: Notify: 0 
+04:01:47: NBIT: Transmission: 9682 
+04:01:48: NBIT: Notify: 0 
+04:01:58: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+04:03:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:08:50 
+04:03:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+04:03:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+04:03:52: NBIT: Transmission: 9683 
+04:03:54: NBIT: Notify: 0 
+04:04:04: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+04:08:00: GKCOAP: Report Next Time: 20-Oct-2022 04:18:00 
+04:08:01: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+04:08:04: NBIT: Transmission: 9684 
+04:08:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -75 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 3313 
+                                 Rx Time(s): 604 
+                                 Tx Time(s): 59 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+04:08:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:13:50 
+04:08:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+04:08:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+04:08:52: NBIT: Transmission: 9685 
+04:08:54: NBIT: Notify: 0 
+04:08:55: NBIT: Transmission: 9686 
+04:08:57: NBIT: Notify: 0 
+04:09:03: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+04:13:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:18:50 
+04:13:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+04:13:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+04:13:52: NBIT: Transmission: 9687 
+04:13:55: NBIT: Notify: 0 
+04:14:47: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+04:14:57: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+04:14:58: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+04:15:32: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+04:16:31: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+04:16:32: NBIT: Cereg: 0 
+                                 Cereg: 2 
+04:16:56: FLSV: MCU Reset> Software Watchdog: 08020E64 
+                                 Task Sleep Status Bitmap: NBIOT_TaskId NBIOT_GKCOAP_TaskId NBIOT_LWOBJ_TaskId DBG_TaskId  
+04:16:56: LWM2M: Reading Next Run Time: 20-Oct-2022 04:17:00 
+                                 Reading Next Dispatch Time: 20-Oct-2022 04:18:50 
+                                 Status Next Run Time: 21-Oct-2022 03:00:00 
+                                 Status Next Dispatch Time: 29-Oct-2022 00:00:00 
+                                 Query Next Dispatch Time: 21-Oct-2022 00:00:00 
+04:16:56: GKCOAP: Report Start Time: 20-Oct-2022 04:17:00 
+04:16:56: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:16:56: LWM2M: Query Next Run Time: 21-Oct-2022 00:00:00 
+04:16:56: SNSR: Temp(C): 30  Volt(mV): 2983 
+                                 Average Current (uA): 17843.75 
+04:16:58: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Power State: DISABLED 
+04:17:08: SNSR: Average Current (uA): 4453.125 
+04:17:08: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:17:18: NBIT: Cereg: 2 
+04:17:21: NBIT: Cereg: 1 
+04:17:23: GKCOAP: Report Next Time: 20-Oct-2022 04:27:00 
+04:17:27: NBIT: Transmission: 9688 
+                                 Transmission: 9689 
+04:17:29: NBIT: Transmission: 9690 
+04:17:36: NBIT: Transmission: 9691 
+04:17:37: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 0 
+                                 Rx Time(s): 129 
+                                 Tx Time(s): 18 
+04:17:39: NBIT: Transmission: 9692 
+04:17:40: NBIT: Transmission: 9693 
+04:17:41: NBIT: Transmission: 9694 
+04:17:43: NBIT: Notify: 0 
+04:17:44: NBIT: Transmission: 9695 
+04:17:45: NBIT: Transmission: 9696 
+                                 Notify: 0 
+04:17:46: NBIT: Transmission: 9697 
+04:17:47: NBIT: Transmission: 9698 
+04:17:48: NBIT: Notify: 0 
+                                 Transmission: 9699 
+04:17:50: NBIT: Transmission: 9700 
+                                 Notify: 0 
+04:17:51: NBIT: Transmission: 9701 
+04:17:52: NBIT: Transmission: 9702 
+04:17:54: NBIT: Notify: 0 
+                                 Transmission: 9703 
+04:17:56: NBIT: Notify: 0 
+                                 Transmission: 9704 
+04:17:57: NBIT: Notify: 0 
+04:18:07: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Power State: SLEEP 
+04:18:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:23:50 
+04:18:50: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Error: RESP_ERR 
+                                 Temp(C): 30  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:18:52: NBIT: Transmission: 9705 
+04:18:54: NBIT: Notify: 0 
+04:19:00: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Power State: SLEEP 
+04:23:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:28:50 
+04:23:50: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Error: RESP_ERR 
+04:23:51: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:23:52: NBIT: Transmission: 9706 
+04:23:54: NBIT: Notify: 0 
+04:23:55: NBIT: Transmission: 9707 
+04:23:57: NBIT: Notify: 0 
+04:24:04: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Power State: SLEEP 
+04:27:00: GKCOAP: Report Next Time: 20-Oct-2022 04:37:00 
+04:28:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:33:50 
+04:28:50: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Error: RESP_ERR 
+04:28:51: NBIT: Temp(C): 30  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:28:52: NBIT: Cereg: 0 
+                                 Cereg: 2 
+04:29:15: FLSV: MCU Reset> Software Watchdog: 08030AB4 
+                                 Task Sleep Status Bitmap: NBIOT_TaskId NBIOT_GKCOAP_TaskId NBIOT_LWOBJ_TaskId DBG_TaskId  
+04:29:15: LWM2M: Reading Next Run Time: 20-Oct-2022 04:29:20 
+                                 Reading Next Dispatch Time: 20-Oct-2022 04:33:50 
+                                 Status Next Run Time: 21-Oct-2022 03:00:00 
+                                 Status Next Dispatch Time: 29-Oct-2022 00:00:00 
+                                 Query Next Dispatch Time: 21-Oct-2022 00:00:00 
+04:29:15: GKCOAP: Report Start Time: 20-Oct-2022 04:30:00 
+04:29:15: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:29:15: LWM2M: Query Next Run Time: 21-Oct-2022 00:00:00 
+04:29:15: SNSR: Temp(C): 29  Volt(mV): 2983 
+                                 Average Current (uA): 16625 
+04:29:17: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: DISABLED 
+04:29:27: SNSR: Average Current (uA): 4187.5 
+04:29:27: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:29:37: NBIT: Cereg: 2 
+04:29:46: NBIT: Cereg: 1 
+04:29:53: NBIT: Transmission: 9708 
+                                 Transmission: 9709 
+04:30:00: GKCOAP: Report Next Time: 20-Oct-2022 04:40:00 
+04:30:03: NBIT: Transmission: 9710 
+                                 Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -8  RSRP: -1 
+                                 SINR: 10  RSSI: -74 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 0 
+                                 Rx Time(s): 152 
+                                 Tx Time(s): 19 
+04:30:05: NBIT: Transmission: 9711 
+04:30:06: NBIT: Transmission: 9712 
+04:30:07: NBIT: Transmission: 9713 
+04:30:09: NBIT: Notify: 0 
+04:30:10: NBIT: Transmission: 9714 
+04:30:12: NBIT: Transmission: 9715 
+                                 Notify: 0 
+04:30:13: NBIT: Transmission: 9716 
+04:30:14: NBIT: Transmission: 9717 
+04:30:15: NBIT: Notify: 0 
+                                 Transmission: 9718 
+04:30:17: NBIT: Transmission: 9719 
+                                 Notify: 0 
+04:30:18: NBIT: Transmission: 9720 
+04:30:19: NBIT: Transmission: 9721 
+04:30:20: NBIT: Notify: 0 
+04:30:21: NBIT: Transmission: 9722 
+04:30:22: NBIT: Notify: 0 
+04:30:23: NBIT: Transmission: 9723 
+04:30:24: NBIT: Notify: 0 
+04:30:34: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+04:33:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:38:50 
+04:33:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+04:33:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:33:52: NBIT: Transmission: 9724 
+04:33:54: NBIT: Notify: 0 
+04:33:55: NBIT: Transmission: 9725 
+04:33:57: NBIT: Notify: 0 
+04:34:00: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+04:38:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:43:50 
+04:38:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+04:38:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:38:52: NBIT: Transmission: 9726 
+04:38:54: NBIT: Notify: 0 
+04:38:55: NBIT: Transmission: 9727 
+04:38:56: NBIT: Notify: 0 
+04:39:04: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+04:40:00: GKCOAP: Report Next Time: 20-Oct-2022 04:50:00 
+04:43:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:48:50 
+04:43:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+04:43:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:43:52: NBIT: Transmission: 9728 
+04:43:55: NBIT: Notify: 0 
+04:43:56: NBIT: Transmission: 9729 
+04:43:57: NBIT: Notify: 0 
+04:44:03: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+04:49:05: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:53:50 
+04:49:05: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+04:49:06: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:49:08: NBIT: Transmission: 9730 
+04:49:10: NBIT: Notify: 0 
+04:49:11: NBIT: Transmission: 9731 
+04:49:12: NBIT: Notify: 0 
+04:49:21: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+04:50:00: GKCOAP: Report Next Time: 20-Oct-2022 05:00:00 
+04:53:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 04:58:50 
+04:53:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+04:53:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:53:52: NBIT: Transmission: 9732 
+04:53:55: NBIT: Notify: 0 
+04:53:56: NBIT: Transmission: 9733 
+04:53:57: NBIT: Notify: 0 
+04:54:03: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+04:58:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:03:50 
+04:58:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+04:58:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+04:58:52: NBIT: Transmission: 9734 
+04:58:54: NBIT: Notify: 0 
+04:58:55: NBIT: Transmission: 9735 
+04:58:56: NBIT: Notify: 0 
+04:59:03: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:00:00: GKCOAP: Report Next Time: 20-Oct-2022 05:10:00 
+05:00:00: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+05:00:01: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:00:02: NBIT: Transmission: 9736 
+05:00:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -8  RSRP: -1 
+                                 SINR: 10  RSSI: -74 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 16204 
+                                 Rx Time(s): 952 
+                                 Tx Time(s): 103 
+05:00:11: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:03:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:08:50 
+05:03:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+05:03:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:03:52: NBIT: Transmission: 9737 
+05:03:54: NBIT: Notify: 0 
+05:03:56: NBIT: Transmission: 9738 
+05:03:57: NBIT: Notify: 0 
+05:04:03: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:08:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:13:50 
+05:08:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+05:08:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:08:52: NBIT: Transmission: 9739 
+05:08:55: NBIT: Notify: 0 
+05:08:56: NBIT: Transmission: 9740 
+05:08:57: NBIT: Notify: 0 
+05:09:03: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:10:00: GKCOAP: Report Next Time: 20-Oct-2022 05:20:00 
+05:10:00: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+05:10:01: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:10:02: NBIT: Transmission: 9741 
+05:10:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 21536 
+                                 Rx Time(s): 1201 
+                                 Tx Time(s): 127 
+05:10:11: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:13:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:18:50 
+05:13:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+05:13:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:13:52: NBIT: Transmission: 9742 
+05:13:56: NBIT: Notify: 0 
+05:13:57: NBIT: Transmission: 9743 
+05:13:58: NBIT: Notify: 0 
+05:14:03: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:18:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:23:50 
+05:18:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+05:18:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:18:52: NBIT: Transmission: 9744 
+05:18:54: NBIT: Notify: 0 
+05:18:55: NBIT: Transmission: 9745 
+05:18:56: NBIT: Notify: 0 
+05:19:00: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:20:00: GKCOAP: Report Next Time: 20-Oct-2022 05:30:00 
+05:20:00: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+05:20:01: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:20:02: NBIT: Transmission: 9746 
+05:20:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 26898 
+                                 Rx Time(s): 1429 
+                                 Tx Time(s): 153 
+05:20:11: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:23:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:28:50 
+05:23:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+05:23:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:23:53: NBIT: Transmission: 9747 
+05:24:49: NBIT: Cereg: 0 
+                                 Cereg: 2 
+05:24:50: NBIT: Cereg: 1 
+05:25:23: NBIT: Transmission Failed: 73 
+05:25:24: NBIT: CME Error: 32  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+                                 Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+                                 Temp(C): 29  Volt(mV): 2983  Modem Error: UINTENTIONAL 
+05:25:25: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:25:27: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: DISABLED 
+05:25:37: SNSR: Average Current (uA): 2484.375 
+05:25:37: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:25:47: NBIT: Cereg: 2 
+05:25:52: NBIT: Cereg: 1 
+05:25:55: NBIT: Transmission: 9748 
+                                 Transmission: 9749 
+05:25:56: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -8  RSRP: -1 
+                                 SINR: 10  RSSI: -75 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 0 
+                                 Rx Time(s): 47 
+                                 Tx Time(s): 2 
+                                 Transmission: 9750 
+                                 CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+05:26:01: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+05:26:06: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+05:26:11: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_TIMEOUT 
+                                 Transmission: 9751 
+05:26:12: NBIT: Transmission: 9752 
+05:26:14: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+05:26:19: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+05:26:24: NBIT: CME Error: 3  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+05:26:27: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_TIMEOUT 
+05:26:28: NBIT: Transmission: 9753 
+                                 Transmission: 9754 
+05:26:29: NBIT: Transmission: 9755 
+05:26:30: NBIT: Transmission: 9756 
+05:26:31: NBIT: Transmission: 9757 
+05:26:32: NBIT: Notify: 0 
+                                 Transmission: 9758 
+05:26:34: NBIT: Transmission: 9759 
+                                 Notify: 0 
+05:26:35: NBIT: Transmission: 9760 
+05:26:36: NBIT: Transmission: 9761 
+05:26:37: NBIT: Notify: 0 
+                                 Transmission: 9762 
+05:26:39: NBIT: Transmission: 9763 
+05:26:40: NBIT: Notify: 0 
+05:26:41: NBIT: Transmission: 9764 
+05:26:42: NBIT: Notify: 0 
+05:26:43: NBIT: Transmission: 9765 
+05:26:44: NBIT: Notify: 0 
+05:26:45: NBIT: Transmission: 9766 
+05:26:46: NBIT: Notify: 0 
+05:26:54: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:28:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:33:50 
+05:28:50: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Error: RESP_ERR 
+05:28:51: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: ACTIVE 
+05:28:52: NBIT: Transmission: 9767 
+05:28:54: NBIT: Notify: 0 
+05:29:00: NBIT: Temp(C): 29  Volt(mV): 2983  Modem Power State: SLEEP 
+05:29:15: SNSR: Temp(C): 29  Volt(mV): 2983 
+                                 Average Current (uA): 2234.375 
+05:30:00: GKCOAP: Report Next Time: 20-Oct-2022 05:40:00 
+05:30:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:30:02: NBIT: Transmission: 9768 
+05:30:12: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -9  RSRP: -1 
+                                 SINR: 10  RSSI: -74 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 1588 
+                                 Rx Time(s): 587 
+                                 Tx Time(s): 59 
+05:30:13: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:33:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:38:50 
+05:33:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+05:33:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:33:53: NBIT: Transmission: 9769 
+05:34:07: NBIT: Cereg: 1 
+05:35:12: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:35:23: NBIT: Transmission Failed: 74 
+05:35:24: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+05:35:27: NBIT: CME Error: 32  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Error: UINTENTIONAL 
+05:35:28: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:35:29: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: DISABLED 
+05:35:39: SNSR: Average Current (uA): 1656.25 
+05:35:40: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:35:49: NBIT: Cereg: 2 
+05:35:51: NBIT: Cereg: 1 
+05:35:55: NBIT: Transmission: 9770 
+05:36:05: NBIT: Transmission: 9771 
+05:36:06: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -8  RSRP: -1 
+                                 SINR: 10  RSSI: -74 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 0 
+                                 Rx Time(s): 110 
+                                 Tx Time(s): 18 
+05:36:08: NBIT: Transmission: 9772 
+                                 Transmission: 9773 
+05:36:10: NBIT: Transmission: 9774 
+05:36:12: NBIT: Notify: 0 
+                                 Transmission: 9775 
+05:36:14: NBIT: Transmission: 9776 
+                                 Notify: 0 
+05:36:15: NBIT: Transmission: 9777 
+05:36:16: NBIT: Transmission: 9778 
+05:36:17: NBIT: Notify: 0 
+                                 Transmission: 9779 
+05:36:19: NBIT: Transmission: 9780 
+                                 Notify: 0 
+05:36:20: NBIT: Transmission: 9781 
+05:36:21: NBIT: Transmission: 9782 
+05:36:22: NBIT: Notify: 0 
+05:36:23: NBIT: Transmission: 9783 
+05:36:24: NBIT: Notify: 0 
+05:36:25: NBIT: Transmission: 9784 
+05:36:26: NBIT: Notify: 0 
+05:36:36: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:39:00: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:43:50 
+05:39:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:39:02: NBIT: Transmission: 9785 
+05:39:04: NBIT: Notify: 0 
+05:39:16: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:40:00: GKCOAP: Report Next Time: 20-Oct-2022 05:50:00 
+05:40:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:40:02: NBIT: Transmission: 9786 
+05:40:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 230  ECL: 0 
+                                 Sleep Duration: 1707 
+                                 Rx Time(s): 479 
+                                 Tx Time(s): 58 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:43:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:48:50 
+05:43:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+05:43:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:43:52: NBIT: Transmission: 9787 
+05:43:54: NBIT: Notify: 0 
+05:43:55: NBIT: Transmission: 9788 
+05:43:56: NBIT: Notify: 0 
+05:44:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:46:40: LWM2M: Status Next Run Time: 20-Oct-2022 06:00:00 
+05:48:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:53:50 
+05:48:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+05:48:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:48:52: NBIT: Transmission: 9789 
+05:48:54: NBIT: Notify: 0 
+05:48:55: NBIT: Transmission: 9790 
+05:48:57: NBIT: Notify: 0 
+05:49:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:50:00: GKCOAP: Report Next Time: 20-Oct-2022 06:00:00 
+05:50:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:50:02: NBIT: Transmission: 9791 
+05:50:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -8  RSRP: -1 
+                                 SINR: 10  RSSI: -74 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 7036 
+                                 Rx Time(s): 738 
+                                 Tx Time(s): 83 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:53:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 05:58:50 
+05:53:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+05:53:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:53:52: NBIT: Transmission: 9792 
+05:53:54: NBIT: Notify: 0 
+05:53:55: NBIT: Transmission: 9793 
+05:53:57: NBIT: Notify: 0 
+05:54:03: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 9136 
+                                 Rx Time(s): 832 
+                                 Tx Time(s): 92 
+05:54:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+05:58:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:03:50 
+05:58:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+05:58:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+05:58:52: NBIT: Transmission: 9794 
+05:58:54: NBIT: Notify: 0 
+05:58:55: NBIT: Transmission: 9795 
+05:58:56: NBIT: Notify: 0 
+05:59:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:00:00: GKCOAP: Report Next Time: 20-Oct-2022 06:10:00 
+06:00:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:00:03: NBIT: Transmission: 9796 
+06:00:04: NBIT: Cereg: 0 
+                                 Cereg: 2 
+                                 Cereg: 1 
+06:00:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 12365 
+                                 Rx Time(s): 1004 
+                                 Tx Time(s): 110 
+06:00:55: NBIT: Transmission: 9797 
+                                 CME Error: 33  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+06:01:00: NBIT: CME Error: 33  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+06:01:05: NBIT: CME Error: 33  BC66 SubState: 0  BC66 State: PROCESS_REQUEST_Bc66LinkState 
+06:01:10: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_TIMEOUT 
+                                 Transmission: 9798 
+06:01:11: NBIT: Transmission: 9799 
+06:01:13: NBIT: Transmission: 9800 
+06:01:14: NBIT: Transmission: 9801 
+06:01:15: NBIT: Notify: 0 
+06:01:16: NBIT: Transmission: 9802 
+06:01:17: NBIT: Transmission: 9803 
+06:01:18: NBIT: Notify: 0 
+                                 Transmission: 9804 
+06:01:20: NBIT: Transmission: 9805 
+                                 Notify: 0 
+06:01:21: NBIT: Transmission: 9806 
+06:01:22: NBIT: Transmission: 9807 
+06:01:23: NBIT: Notify: 0 
+                                 Transmission: 9808 
+06:01:25: NBIT: Transmission: 9809 
+06:01:26: NBIT: Notify: 0 
+06:01:33: NBIT: Transmission: 9810 
+                                 Notify: 0 
+06:02:02: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:03:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:08:50 
+06:03:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+06:03:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:03:52: NBIT: Transmission: 9811 
+06:03:54: NBIT: Notify: 0 
+06:04:01: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:08:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:13:50 
+06:08:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+06:08:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:08:53: NBIT: Transmission: 9812 
+06:08:55: NBIT: Notify: 0 
+06:08:56: NBIT: Transmission: 9813 
+06:08:57: NBIT: Notify: 0 
+06:09:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:10:00: GKCOAP: Report Next Time: 20-Oct-2022 06:20:00 
+06:10:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+06:10:01: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:10:02: NBIT: Transmission: 9814 
+06:10:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 16698 
+                                 Rx Time(s): 2059 
+                                 Tx Time(s): 175 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:13:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:18:50 
+06:13:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+06:13:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:13:52: NBIT: Transmission: 9815 
+06:13:54: NBIT: Notify: 0 
+06:13:55: NBIT: Transmission: 9816 
+06:13:57: NBIT: Notify: 0 
+06:14:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:18:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:23:50 
+06:18:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+06:18:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:18:52: NBIT: Transmission: 9817 
+06:18:54: NBIT: Notify: 0 
+06:18:56: NBIT: Transmission: 9818 
+06:18:57: NBIT: Notify: 0 
+06:19:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:20:00: GKCOAP: Report Next Time: 20-Oct-2022 06:30:00 
+06:20:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+06:20:01: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:20:02: NBIT: Transmission: 9819 
+06:20:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 22030 
+                                 Rx Time(s): 2308 
+                                 Tx Time(s): 200 
+06:20:11: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:23:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:28:50 
+06:23:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+06:23:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:23:52: NBIT: Transmission: 9820 
+06:23:54: NBIT: Notify: 0 
+06:23:55: NBIT: Transmission: 9821 
+06:23:56: NBIT: Notify: 0 
+06:24:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:28:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:33:50 
+06:28:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+06:28:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+06:28:52: NBIT: Transmission: 9822 
+06:28:54: NBIT: Notify: 0 
+06:28:55: NBIT: Transmission: 9823 
+06:28:57: NBIT: Notify: 0 
+06:29:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+06:29:15: SNSR: Temp(C): 30  Volt(mV): 2989 
+                                 Average Current (uA): 6203.125 
+06:30:00: GKCOAP: Report Next Time: 20-Oct-2022 06:40:00 
+06:30:00: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:30:02: NBIT: Transmission: 9824 
+06:30:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 11  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 27392 
+                                 Rx Time(s): 2532 
+                                 Tx Time(s): 224 
+06:30:11: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+06:33:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:38:50 
+06:33:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+06:33:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:33:52: NBIT: Transmission: 9825 
+06:33:55: NBIT: Notify: 0 
+06:33:56: NBIT: Transmission: 9826 
+06:33:57: NBIT: Notify: 0 
+06:34:00: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+06:38:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:43:50 
+06:38:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+06:38:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:38:52: NBIT: Transmission: 9827 
+06:38:55: NBIT: Notify: 0 
+                                 Transmission: 9828 
+06:38:57: NBIT: Notify: 0 
+06:39:04: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+06:40:00: GKCOAP: Report Next Time: 20-Oct-2022 06:50:00 
+06:40:00: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:40:02: NBIT: Transmission: 9829 
+06:40:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 32740 
+                                 Rx Time(s): 2759 
+                                 Tx Time(s): 249 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+06:43:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:48:50 
+06:43:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+06:43:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:43:52: NBIT: Transmission: 9830 
+06:43:55: NBIT: Notify: 0 
+06:43:56: NBIT: Transmission: 9831 
+06:43:57: NBIT: Notify: 0 
+06:44:03: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 34840 
+                                 Rx Time(s): 2848 
+                                 Tx Time(s): 259 
+06:44:04: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+06:48:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:53:50 
+06:48:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+06:48:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:48:52: NBIT: Transmission: 9832 
+06:48:56: NBIT: Notify: 0 
+06:48:57: NBIT: Transmission: 9833 
+06:48:58: NBIT: Notify: 0 
+06:49:03: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+06:50:00: GKCOAP: Report Next Time: 20-Oct-2022 07:00:00 
+06:50:00: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:50:02: NBIT: Transmission: 9834 
+06:50:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -8  RSRP: -1 
+                                 SINR: 10  RSSI: -74 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 38069 
+                                 Rx Time(s): 3010 
+                                 Tx Time(s): 275 
+06:50:11: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+06:53:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 06:58:50 
+06:53:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+06:53:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:53:52: NBIT: Transmission: 9835 
+06:53:54: NBIT: Notify: 0 
+06:53:55: NBIT: Transmission: 9836 
+06:53:57: NBIT: Notify: 0 
+06:54:03: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+06:58:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:03:50 
+06:58:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+06:58:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+06:58:52: NBIT: Transmission: 9837 
+06:58:55: NBIT: Notify: 0 
+06:58:56: NBIT: Transmission: 9838 
+06:58:57: NBIT: Notify: 0 
+06:59:04: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:00:00: GKCOAP: Report Next Time: 20-Oct-2022 07:10:00 
+07:00:00: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+07:00:01: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:00:03: NBIT: Transmission: 9839 
+07:00:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 43390 
+                                 Rx Time(s): 3257 
+                                 Tx Time(s): 300 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:03:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:08:50 
+07:03:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+07:03:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:03:52: NBIT: Transmission: 9840 
+07:03:54: NBIT: Notify: 0 
+07:03:55: NBIT: Transmission: 9841 
+07:03:56: NBIT: Notify: 0 
+07:04:04: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:08:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:13:50 
+07:08:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+07:08:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:08:52: NBIT: Transmission: 9842 
+07:08:55: NBIT: Notify: 0 
+07:08:56: NBIT: Transmission: 9843 
+07:08:57: NBIT: Notify: 0 
+07:09:01: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:10:00: GKCOAP: Report Next Time: 20-Oct-2022 07:20:00 
+07:10:00: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+07:10:01: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:10:02: NBIT: Transmission: 9844 
+07:10:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 48742 
+                                 Rx Time(s): 3500 
+                                 Tx Time(s): 325 
+07:10:11: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:13:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:18:50 
+07:13:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+07:13:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:13:52: NBIT: Transmission: 9845 
+07:13:55: NBIT: Notify: 0 
+07:13:56: NBIT: Transmission: 9846 
+07:13:57: NBIT: Notify: 0 
+07:14:03: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:18:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:23:50 
+07:18:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+07:18:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:18:52: NBIT: Transmission: 9847 
+07:18:54: NBIT: Notify: 0 
+07:18:55: NBIT: Transmission: 9848 
+07:18:57: NBIT: Notify: 0 
+07:19:04: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:20:00: GKCOAP: Report Next Time: 20-Oct-2022 07:30:00 
+07:20:00: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+07:20:01: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:20:02: NBIT: Transmission: 9849 
+07:20:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 54064 
+                                 Rx Time(s): 3752 
+                                 Tx Time(s): 349 
+                                 Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:23:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:28:50 
+07:23:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+07:23:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:23:52: NBIT: Transmission: 9850 
+07:23:56: NBIT: Notify: 0 
+07:23:57: NBIT: Transmission: 9851 
+07:23:58: NBIT: Notify: 0 
+07:24:04: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:28:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:33:50 
+07:28:50: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Error: RESP_ERR 
+07:28:51: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: ACTIVE 
+07:28:52: NBIT: Transmission: 9852 
+07:28:55: NBIT: Notify: 0 
+07:28:56: NBIT: Transmission: 9853 
+07:28:57: NBIT: Notify: 0 
+07:29:03: NBIT: Temp(C): 30  Volt(mV): 2990  Modem Power State: SLEEP 
+07:29:15: SNSR: Temp(C): 30  Volt(mV): 2990 
+                                 Average Current (uA): 6390.625 
+07:30:00: GKCOAP: Report Next Time: 20-Oct-2022 07:40:00 
+07:30:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+07:30:01: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:30:02: NBIT: Transmission: 9854 
+07:30:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -8  RSRP: -1 
+                                 SINR: 10  RSSI: -75 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 59395 
+                                 Rx Time(s): 3999 
+                                 Tx Time(s): 375 
+07:30:11: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+07:33:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:38:50 
+07:33:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+07:33:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:33:52: NBIT: Transmission: 9855 
+07:33:55: NBIT: Notify: 0 
+07:33:56: NBIT: Transmission: 9856 
+07:33:57: NBIT: Notify: 0 
+07:34:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+07:38:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:43:50 
+07:38:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+07:38:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:38:52: NBIT: Transmission: 9857 
+07:38:54: NBIT: Notify: 0 
+07:38:55: NBIT: Transmission: 9858 
+07:38:57: NBIT: Notify: 0 
+07:39:00: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -75 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 64257 
+                                 Rx Time(s): 4158 
+                                 Tx Time(s): 393 
+07:39:01: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+07:40:00: GKCOAP: Report Next Time: 20-Oct-2022 07:50:00 
+07:40:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+07:40:01: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:40:02: NBIT: Transmission: 9859 
+07:40:10: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -9  RSRP: -1 
+                                 SINR: 9  RSSI: -74 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 64747 
+                                 Rx Time(s): 4230 
+                                 Tx Time(s): 399 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+07:43:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:48:50 
+07:43:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+07:43:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:43:52: NBIT: Transmission: 9860 
+07:43:55: NBIT: Notify: 0 
+07:43:56: NBIT: Transmission: 9861 
+07:43:57: NBIT: Notify: 0 
+07:44:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+07:48:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:53:50 
+07:48:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+07:48:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:48:52: NBIT: Transmission: 9862 
+07:48:54: NBIT: Notify: 0 
+07:48:55: NBIT: Transmission: 9863 
+07:48:56: NBIT: Notify: 0 
+07:49:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+07:50:00: GKCOAP: Report Next Time: 20-Oct-2022 08:00:00 
+07:50:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+07:50:01: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:50:02: NBIT: Transmission: 9864 
+07:50:08: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 70079 
+                                 Rx Time(s): 4466 
+                                 Tx Time(s): 423 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+07:53:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 07:58:50 
+07:53:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+07:53:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:53:52: NBIT: Transmission: 9865 
+07:53:55: NBIT: Notify: 0 
+07:53:56: NBIT: Transmission: 9866 
+07:53:57: NBIT: Notify: 0 
+07:54:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+07:58:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 08:03:50 
+07:58:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+07:58:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+07:58:52: NBIT: Transmission: 9867 
+07:58:54: NBIT: Notify: 0 
+07:58:55: NBIT: Transmission: 9868 
+07:58:56: NBIT: Notify: 0 
+07:59:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+08:00:00: GKCOAP: Report Next Time: 20-Oct-2022 08:10:00 
+08:00:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:00:02: NBIT: Transmission: 9869 
+08:00:20: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -75 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 20  ECL: 0 
+                                 Sleep Duration: 75430 
+                                 Rx Time(s): 4796 
+                                 Tx Time(s): 449 
+08:00:21: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+08:03:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 08:08:50 
+08:03:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+08:03:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:03:53: NBIT: Transmission: 9870 
+08:03:55: NBIT: Notify: 0 
+08:03:56: NBIT: Transmission: 9871 
+08:03:57: NBIT: Notify: 0 
+08:04:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+08:08:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 08:13:50 
+08:08:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+08:08:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:08:52: NBIT: Transmission: 9872 
+08:08:55: NBIT: Notify: 0 
+08:08:56: NBIT: Transmission: 9873 
+08:08:57: NBIT: Notify: 0 
+08:09:04: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+08:10:00: GKCOAP: Report Next Time: 20-Oct-2022 08:20:00 
+08:10:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:10:02: NBIT: Transmission: 9874 
+08:10:09: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 11  RSSI: -75 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 20  ECL: 0 
+                                 Sleep Duration: 80649 
+                                 Rx Time(s): 5040 
+                                 Tx Time(s): 474 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+08:13:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 08:18:50 
+08:13:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+08:13:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:13:52: NBIT: Transmission: 9875 
+08:13:54: NBIT: Notify: 0 
+08:13:55: NBIT: Transmission: 9876 
+08:13:57: NBIT: Notify: 0 
+08:14:01: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+08:18:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 08:23:50 
+08:18:50: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+08:18:51: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:18:52: NBIT: Transmission: 9877 
+08:18:54: NBIT: Notify: 0 
+08:18:55: NBIT: Transmission: 9878 
+08:18:57: NBIT: Notify: 0 
+08:19:03: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Power State: SLEEP 
+08:20:00: GKCOAP: Report Next Time: 20-Oct-2022 08:30:00 
+08:20:00: NBIT: Temp(C): 30  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+                                 Temp(C): 30  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:20:02: NBIT: Transmission: 9879 
+08:20:09: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 10  RSSI: -76 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 86018 
+                                 Rx Time(s): 5261 
+                                 Tx Time(s): 498 
+08:30:01: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:30:02: NBIT: Transmission: 9884 
+08:30:09: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -8  RSRP: -1 
+                                 SINR: 10  RSSI: -74 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 30  ECL: 0 
+                                 Sleep Duration: 91357 
+                                 Rx Time(s): 5509 
+                                 Tx Time(s): 522 
+08:30:10: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Power State: SLEEP 
+08:33:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 08:38:50 
+08:33:50: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Error: RESP_ERR 
+08:33:51: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:33:52: NBIT: Transmission: 9885 
+08:33:54: NBIT: Notify: 0 
+08:33:55: NBIT: Transmission: 9886 
+08:33:57: NBIT: Notify: 0 
+08:34:04: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Power State: SLEEP 
+08:38:50: LWM2M: Reading Next Dispatch Time: 20-Oct-2022 08:43:50 
+08:38:50: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+08:38:51: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:38:52: NBIT: Transmission: 9887 
+08:38:55: NBIT: Notify: 0 
+08:38:57: NBIT: Transmission: 9888 
+08:38:58: NBIT: Notify: 0 
+08:39:03: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -9  RSRP: -1 
+                                 SINR: 13  RSSI: -68 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: -20  ECL: 255 
+                                 Sleep Duration: 96218 
+                                 Rx Time(s): 5694 
+                                 Tx Time(s): 541 
+                                 Temp(C): 29  Volt(mV): 2989  Modem Power State: SLEEP 
+08:40:00: GKCOAP: Report Next Time: 20-Oct-2022 08:50:00 
+08:40:00: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Error: RESP_ERR 
+                                 Cereg: 1 
+08:40:01: NBIT: Temp(C): 29  Volt(mV): 2989  Modem Power State: ACTIVE 
+08:40:02: NBIT: Transmission: 9889 
+08:40:07: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 12  RSSI: -71 
+                                 TAC: 29801  Band: 8 
+                                 Opr Mode: 3  Tx Power: 0  ECL: 0 
+08:40:08: NBIT: Sleep Duration: 96689 
+                                 Rx Time(s): 5749 
+                                 Tx Time(s): 546 
+                                 Temp(C): 29  Volt(mV): 2989  Modem Power State: SLEEP 

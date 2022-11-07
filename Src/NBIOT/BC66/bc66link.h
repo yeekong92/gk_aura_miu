@@ -190,6 +190,7 @@ typedef struct
 		bool inPSM;
 		bool PSMExitTriggered;
 		bool inhibitSleep;
+		bool sendLwUpdate;/*to resume lwm2m, jic*/
 
 		struct
 		{

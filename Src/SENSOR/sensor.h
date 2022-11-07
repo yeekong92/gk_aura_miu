@@ -269,6 +269,8 @@ typedef enum
 	CLEAR_VALUE_SensorTLVTag,
 	GET_FLAG_SensorTLVTag,
 	SET_FLAG_SensorTLVTag,
+	GET_CONFIG_SensorTLVTag,
+	SET_CONFIG_SensorTLVTag,
 	MAX_SensorTLVTag,
 }SENSOR_SensorTLVTag_t;
 

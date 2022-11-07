@@ -101,7 +101,7 @@ uint16_t DTMON_EncodeCBORSettingsResource(DTMON_DtmonInstance_t _instance, DTMON
 			_settings->alarms.leakageThreshold_lph= config.sensors.flow.leakageThreshold;
 			_settings->alarms.leakageSamplingPeriod_s= config.sensors.flow.leakageSamplingPeriod_s;
 
-			cbor_serialize_array(&_stream, 8);
+			cbor_serialize_array(&_stream, 9);
 			cbor_serialize_int(&_stream, _settings->alarms.activePeriod_s);
 			cbor_serialize_int(&_stream, _settings->alarms.backflowThreshold_l);
 			cbor_serialize_float(&_stream, _settings->alarms.burstThreshold_lph);
@@ -110,6 +110,7 @@ uint16_t DTMON_EncodeCBORSettingsResource(DTMON_DtmonInstance_t _instance, DTMON
 			cbor_serialize_float(&_stream, _settings->alarms.leakageThreshold_lph);
 			cbor_serialize_int(&_stream, _settings->alarms.leakageSamplingPeriod_s);
 			cbor_serialize_int(&_stream, _settings->alarms.lowBatteryLevel_percent);
+			cbor_serialize_int(&_stream, _settings->alarms.nrtBackflowSamplingPeriod_s);
 			break;
 		}
 
@@ -134,7 +135,7 @@ void DTMON_DecodeCBORSettingsResource(DTMON_DtmonInstance_t _instance, uint8_t *
 			size_t _arraySize= 0;
 			size_t _offset= 0;
 			_offset+= cbor_deserialize_array(&_stream, _offset, &_arraySize);
-			if(8== _arraySize)
+			if(9== _arraySize)
 			{
 				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.activePeriod_s));
 				_offset+= cbor_deserialize_int(&_stream, _offset, (int *)&(_settings->alarms.backflowThreshold_l));
@@ -154,6 +155,8 @@ void DTMON_DecodeCBORSettingsResource(DTMON_DtmonInstance_t _instance, uint8_t *
 				config.sensors.flow.leakageThreshold= _settings->alarms.leakageThreshold_lph;
 				config.sensors.flow.leakageSamplingPeriod_s= _settings->alarms.leakageSamplingPeriod_s;
 				FLOWSENSOR_Init(&(config.sensors.flow));
+
+				config.sensors.battery.lowThreshold= _settings->alarms.lowBatteryLevel_percent;
 			}
 			break;
 		}

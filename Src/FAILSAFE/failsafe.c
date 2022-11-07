@@ -360,11 +360,42 @@ void FAILSAFE_Save(void)
 
 static uint64_t ullPrevTick;
 static uint8_t ucPrevBc66State, ucCurrBc66State;
+static uint32_t ulLogInterval= 3600;
 
 void FAILSAFE_PeriodicCheck_ResetFlags(void)
 {
 	ullPrevTick= SYS_GetTimestamp_ms();
 	ucPrevBc66State= ucCurrBc66State= (BC66LINK_GetState()<< 8)| BC66LINK_GetSubState();
+}
+
+void FAILSAFE_PeriodicCheck_SetLogAlarm(void)
+{
+	/*to ensure we wake up the device on time for logging*/
+	if((true== config.nbiot.lwm2m.enabled)&& (false== config.nbiot.gkcoap.enabled))
+	{
+		RTC_AlarmStartMarker_t _startMarker= {0x00, 0x00, 0x00, 0x01};
+		RTC_TickType_t _tickType;
+		LWOBJ_Obj_t *_readings= &(config.nbiot.lwm2m.lwObj[GET_READING_PractInstance]);
+		ulLogInterval= _readings->resource[PERIODIC_INTERVAL_PractResource].value.integer;
+
+		if(0== (ulLogInterval% (60* 60* 24)))/*day*/
+		{
+			_tickType= DAY_TickType;
+		}
+		else if(0== (ulLogInterval% (60* 60)))/*hour*/
+		{
+			_tickType= HOUR_TickType;
+		}
+		else if(0== (ulLogInterval% (60)))/*minute*/
+		{
+			_tickType= MINUTE_TickType;
+		}
+		else
+		{
+			_tickType= SECOND_TickType;
+		}
+		RTCALARM_A_Enable(_tickType, _startMarker);
+	}
 }
 
 void FAILSAFE_PeriodicCheck_Init(void)
@@ -374,6 +405,8 @@ void FAILSAFE_PeriodicCheck_Init(void)
 	{
 		ucPrevBc66State= 1;
 	}
+
+	FAILSAFE_PeriodicCheck_SetLogAlarm();
 }
 
 void FAILSAFE_PeriodicCheck(void)
@@ -435,6 +468,42 @@ void FAILSAFE_PeriodicCheck(void)
 				ulNoOfLogReported= config.nbiot.gkcoap.rte.report.noOfLogsReported;
 				tsLastLogReported= SYS_GetTimestamp_s();
 			}
+		}
+	}
+
+	if(true== config.nbiot.lwm2m.enabled)
+	{
+		static uint8_t _ignoreCycle= 12;
+		LWOBJ_Obj_t *_readings= &(config.nbiot.lwm2m.lwObj[PRACT_GET_READING_ObjName]);
+
+		if(0== _ignoreCycle)/*dont want to keep rebooting*/
+		{
+			uint32_t _expectedDispatch= _readings->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer/ _readings->resource[PERIODIC_INTERVAL_PractResource].value.integer;
+			int32_t _toDispatch= _readings->resource[RECORD_HEAD_PractResource].value.integer- _readings->resource[RECORD_READ_PractResource].value.integer;
+
+			if((_expectedDispatch* 6)<= _toDispatch)/*check if we're EXTREMELY behind on logs*/
+			{
+				DIAG_Code(LWM2M_READINGS_NOT_DISPATCHED_FailsafeDCode, ucCurrBc66State);
+				SYS_FailureHandler_Critical();
+			}
+			else if((_expectedDispatch* 2)<= _toDispatch)/*check if we're behind on logs*/
+			{
+				/*this can be cause of:
+				 * 1. We did not receive observe on readings
+				 * 2. We are not registered to server*/
+				DIAG_Code(LWM2M_READINGS_NOT_DISPATCHED_FailsafeDCode, ucCurrBc66State);
+				BC66LINK_ResetModem();/*this would initiate registration*/
+			}
+		}
+		else
+		{
+			_ignoreCycle-- ;
+		}
+
+		if(ulLogInterval!= _readings->resource[PERIODIC_INTERVAL_PractResource].value.integer)
+		{
+			/*log interval has changed*/
+			FAILSAFE_PeriodicCheck_SetLogAlarm();
 		}
 	}
 }

@@ -623,14 +623,10 @@ void GKCOAP_AlarmTask(void)
 			 {
 				GKCOAP_Report_Request();
 				DBG_Print("GKCOAP_Report_Request. reason: alarm\r\n");
-				_prevStatusCode= _currStatusCode;
 				pConfig->rteAlarmClearTimestamp= _currTime+ pConfig->alarmActivePeriod_s;
 			 }
 		}
-		else
-		{
-			_prevStatusCode= _currStatusCode;
-		}
+		_prevStatusCode= _currStatusCode;
 	}
 
 	if(

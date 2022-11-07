@@ -12,6 +12,7 @@
 #include "digitalsensor.h"
 #include "batterysensor.h"
 #include "flowsensor.h"
+#include "utili.h"
 
 static SENSOR_t *pConfig;
 
@@ -112,7 +113,7 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 			_value= FLOWSENSOR_Get(LEAKAGEFLAG_FlowStats);
 			break;
 		case PULSER_FAULT_Sensor:
-			_value= (true== config.pulser.tracsens.rteErrorPatternCompensationStarted)? 1: 0;
+			_value= (true== TRACSENS_ErrorDetected())? 1: 0;
 			break;
 		case CELLQH_Sensor:
 			_value= BATTSENSOR_GetTotalQH()/ 1.0;
@@ -160,6 +161,9 @@ void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType)
 			break;
 		case PIPE_LEAKAGE_FLAG_Sensor:
 			FLOWSENSOR_SetFlag(LEAKAGEFLAG_FlowStats, false);
+			break;
+		case PULSER_FAULT_Sensor:
+			TRACSENS_ClearError();
 			break;
 		default:
 			break;
@@ -329,6 +333,74 @@ void SENSOR_TLVRequest(TLV_t *_tlv)
 		case SET_FLAG_SensorTLVTag:
 			{
 				SENSOR_SetFlag(_tlv->v[0], _tlv->v[1]);
+			}
+			break;
+
+		case GET_CONFIG_SensorTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+//					case 0:
+//						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->taskInterval_ms);
+//						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->enableMask);
+//						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->ADCSensorsSamplingInterval_ms);
+//						_tlv->rv[_tlv->rl]=  pConfig->temperatureOffset;_tlv->rl++;
+//						break;
+//					case 1:
+//						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->battery.RSense);
+//						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->battery.designCapacity_Ah);
+//						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->battery.lowThreshold);
+//						break;
+					case 2:
+						_tlv->rv[_tlv->rl]=  pConfig->flow.enabled;_tlv->rl++;
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->flow.samplingPeriod_s);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->flow.backflowThreshold);
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->flow.burstSamplingPeriod_s);
+						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pConfig->flow.burstThreshold), 4);_tlv->rl+= 4;
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->flow.noflowSamplingPeriod_s);
+						memcpy(_tlv->rv+ _tlv->rl, (uint8_t *)&(pConfig->flow.leakageThreshold), 4);_tlv->rl+= 4;
+						_tlv->rl+= UTILI_Array_Copy32(_tlv->rv+ _tlv->rl, pConfig->flow.leakageSamplingPeriod_s);
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
+			}
+			break;
+
+		case SET_CONFIG_SensorTLVTag:
+			{
+				uint16_t _index= 1;
+				_tlv->rv[_tlv->rl]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+//					case 0:
+//						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->taskInterval_ms), _tlv->v+ _index);
+//						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->enableMask), _tlv->v+ _index);
+//						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->ADCSensorsSamplingInterval_ms), _tlv->v+ _index);
+//						 pConfig->temperatureOffset=_tlv->v[_index]; _index++;
+//						break;
+//					case 1:
+//						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->battery.RSense), _tlv->v+ _index);
+//						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->battery.designCapacity_Ah), _tlv->v+ _index);
+//						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->battery.lowThreshold), _tlv->v+ _index);
+//						break;
+					case 2:
+						pConfig->flow.enabled=_tlv->v[_index]; _index++;
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->flow.samplingPeriod_s), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->flow.backflowThreshold), _tlv->v+ _index);
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->flow.burstSamplingPeriod_s), _tlv->v+ _index);
+						memcpy(&(pConfig->flow.burstThreshold), _tlv->v+ _index, 4);_index+= 4;
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->flow.noflowSamplingPeriod_s), _tlv->v+ _index);
+						memcpy(&(pConfig->flow.leakageThreshold), _tlv->v+ _index, 4); _index+= 4;
+						_index+= UTILI_Array_Copy32_Ptr(&(pConfig->flow.leakageSamplingPeriod_s), _tlv->v+ _index);
+						FLOWSENSOR_Init(&(config.sensors.flow));
+						break;
+					default:
+						_tlv->rv[0]= ERROR;
+						return;
+				}
 			}
 			break;
 

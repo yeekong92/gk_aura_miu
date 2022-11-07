@@ -211,11 +211,6 @@ void DEVICELOG_EnableTamperLog(bool _enable)
 	}
 }
 
-void DEVICELOG_IsArmed(void)
-{
-	return bIsArmed;
-}
-
 static uint32_t DEVICELOG_TickSizeToTickSize_s(DEVICELOG_TickType_t _tickType, uint32_t _tickSize)
 {
 	switch(_tickType)

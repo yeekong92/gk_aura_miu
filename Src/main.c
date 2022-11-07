@@ -28,41 +28,10 @@ int MAIN_main(void)/*name changed so we don't enter here. Partition 0's main is 
 int main(void)
 #endif
 {
-	///*for debug*/CFG_Store(&config);
-	//config.system.mcuFrequency= 24000000;
-	//config.pulser.mode= LCSENS_Mode;// TODO: ifdef for LC cos of shared pins
 	SYS_PreInit();
 	CFG_Load(&config);
 
-//	config.pulser.mode= LCSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
-//	config.pulser.weight_liter= 1;//LCSENS_Mode; TRACSENS_Mode
-//	config.pulser.tracsens.enableErrorPatternCheck= true;
-//	config.nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.activePeriod_s= 60;
-//	config.sensors.flow.samplingPeriod_s= 60;
-//  config.sensors.flow.burstSamplingPeriod_s= 30;
-//	config.sensors.flow.burstThreshold= 3000;
-//	config.sensors.flow.noflowSamplingPeriod_s= 300;
-//	config.sensors.flow.leakageThreshold= 16;
-//	config.sensors.flow.leakageSamplingPeriod_s= 300;
-	//config.nbiot.gkcoap.retryBackoffMin_s= 60;
-
 	///*for debug*/config.system.rteDisableSleep= true;
-	//config.nbiot.enableRRCDrop= true;
-	//config.nbiot.RRCDropPeriod_s= 3;
-	//UTILI_Array_CopyString(config.system.fwVersion, "v1.7.N.0");
-	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= true;
-	//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;
-	//config.nbiot.lwm2m.enabled= true; config.nbiot.gkcoap.enabled= false;
-	//config.nbiot.lwm2m.enabled= false; config.nbiot.gkcoap.enabled= true;
-	//config.nbiot.modemMode= DISABLE_ModemMode;
-	//config.sensors.ADCSensorsSamplingInterval_ms= SECONDS_TO_MILISECONDS(30),
-//	config.nbiot.gkcoap.enabled= true;
-//	config.nbiot.modemMode= APPLICATION_ModemMode;
-//	config.nbiot.gkcoap.logTickType= 1;
-//	config.nbiot.gkcoap.logTickSize= 1;
-//	config.nbiot.gkcoap.logTickStartMask= 0xFFFFFF00;
-//	config.nbiot.gkcoap.reportStartMask= 0xFFFFFFFFFF000000;/*0xYYMMDDhhmmss0000*/
-//	config.nbiot.gkcoap.reportInterval_s= 300;
 
 	SYS_Init();
 	PULSER_Init(&(config.pulser));
@@ -74,7 +43,7 @@ int main(void)
 	SENSOR_Init(&(config.sensors));
 
 	DBG_Init();
-	//ALARM_Init(&(config.alarm));
+	//ALARM_Init(&(config.alarm));/*not used*/
 	LOGGER_Init(&(config.log));
 	NBIOT_Init(&(config.nbiot));
 	//SLS32AIA_Init();/*not populated*/
@@ -118,4 +87,33 @@ void assert_failed(uint8_t *file, uint32_t line)
 }
 #endif /* USE_FULL_ASSERT */
 
-/************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+/*black hole
+ *
+
+//	config.pulser.mode= LCSENS_Mode;//LCSENS_Mode; TRACSENS_Mode
+//	config.pulser.weight_liter= 1;//LCSENS_Mode; TRACSENS_Mode
+//	config.pulser.tracsens.enableErrorPatternCheck= true;
+//	config.nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.activePeriod_s= 3600;
+//	config.sensors.flow.samplingPeriod_s= 60;
+//	config.sensors.flow.burstSamplingPeriod_s= 300;
+//	config.sensors.flow.burstThreshold= 3000;
+//	config.sensors.flow.noflowSamplingPeriod_s= 300;
+//	config.sensors.flow.leakageThreshold= 16;
+//	config.sensors.flow.leakageSamplingPeriod_s= 3600;
+	//config.nbiot.gkcoap.retryBackoffMin_s= 60;
+	//	config.nbiot.enableRRCDrop= false;
+	//	config.nbiot.RRCDropPeriod_s= 8;
+		//UTILI_Array_CopyString(config.system.fwVersion, "v1.7.N.0");
+		//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= true;
+		//config.nbiot.lwm2m.enabled= config.nbiot.gkcoap.enabled= false;
+		//config.nbiot.lwm2m.enabled= true; config.nbiot.gkcoap.enabled= false;
+		//config.nbiot.lwm2m.enabled= false; config.nbiot.gkcoap.enabled= true;
+		//config.nbiot.modemMode= DISABLE_ModemMode;
+		//config.sensors.ADCSensorsSamplingInterval_ms= SECONDS_TO_MILISECONDS(30),
+	//	config.nbiot.gkcoap.enabled= true;
+	//	config.nbiot.modemMode= APPLICATION_ModemMode;
+	//	config.nbiot.gkcoap.logTickType= 1;
+	//	config.nbiot.gkcoap.logTickSize= 1;
+	//	config.nbiot.gkcoap.logTickStartMask= 0xFFFFFF00;
+	//	config.nbiot.gkcoap.reportStartMask= 0xFFFFFFFFFF000000;/*0xYYMMDDhhmmss0000*/
+

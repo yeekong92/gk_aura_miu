@@ -87,7 +87,6 @@ const char *socketRx_OK[]= 		{"0,0", "OK"};
 const char *rx_CIMI[]= 			{NULL, "OK"};
 const char *rx_CGMR[]= 			{NULL, "OK"};
 const char *rx_QGMR[]= 			{NULL, "OK"};
-bool bSendUpdateBeforeNotify= false;
 
 static void BC66LINK_SetTimeout(uint32_t _miliseconds)
 {
@@ -219,6 +218,7 @@ void BC66LINK_StatusInit(void)
 	sBC66Link.status.isConnected= false;
 	sBC66Link.status.inPSM= false;
 	sBC66Link.status.inhibitSleep= false;
+	sBC66Link.status.sendLwUpdate= false;/*by default we send*/
 
 //	sBC66Link.status.ufotas01Received= false;
 //	sBC66Link.status.isWaitingForUfotas01= false;
@@ -1393,12 +1393,12 @@ BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
 		case GET_CLK_EnterSleepState:
 			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
 			sBC66Link.subState= RAI_SEND_EnterSleepState;
-			bSendUpdateBeforeNotify= true;/*temp solution: device need to keep updating it's ip/port cos it's changing all the timew
-			when reached server(not really sure who change it though)*/
 			break;
 		case RAI_SEND_EnterSleepState:
 			BC66PHY_TxRxJob("AT+QNBIOTRAI=1;+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 0);/*no retry, dont want to trigger modem reset*/
 			sBC66Link.subState= END_EnterSleepState;
+			sBC66Link.status.sendLwUpdate= true;/*temp solution: for lwm2m plain connection, ip/port will always change by NAT. so we need to keep updating the connection(which rely on oprt number)
+			For plain and DTLS, this is used to get downlink command.*/
 			break;
 	}
 
@@ -2282,14 +2282,16 @@ void BC66LINK_LWM2M_Configure(void *_param)
 				//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,2,”PUB1234567”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
 				//BC66PHY_TxRxJob("AT+QLWCFG="device",”George Kent”,”NIUBV0L”,”BoardA.1”,”v1.C.N.abcdefg”,”QuectelFwVersion”,”Water Meter”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M device object*/
 				//AT+QLWCFG="device"[,<manufacturer>,<model_no>,<hw_version>,<sw_version>,<fw_version>,<device_type>]
-				sprintf((char *)pucTxBuffer, "AT+QLWCFG=\"CR\",3,0,0,\"George Kent\";"
+				sprintf((char *)pucTxBuffer, "AT+QLWCFG=\"CR\",3,0,0,\"George Kent(M) Berhad\";"
 						"+QLWCFG=\"CR\",3,0,1,\"%s\";"
 						//"+QLWCFG=\"CR\",3,0,2,\"%s\";"
+						"+QLWCFG=\"CR\",3,0,17,\"%s:%s\";"
 						"+QLWCFG=\"CR\",3,0,18,\"%s\";"
 						"+QLWCFG=\"CR\",3,0,19,\"%s\""
 						"\r\n",
-						config.system.meterSerialNo,
+						"NRP-B0LV",//config.system.meterSerialNo,
 						//config.system.serialNo,
+						config.system.meterSerialNo, config.system.serialNo,
 						config.system.hwVersion,
 						config.system.fwVersion
 						);
@@ -2840,19 +2842,19 @@ void BC66LINK_LWM2M_Notify(void *_param)
 	{
 		case 0:
 		case 1:
-			if(true== bSendUpdateBeforeNotify)
-			{
-				bSendUpdateBeforeNotify= false;
-				sprintf((char *)pucTxBuffer, "AT+QLWUPDATE="
-						"0,"/*mode: lifetime*/
-						"%d"/*lifetime*/
-						"\r\n",
-						_trx->lwm2m.Notify.lifetime
-						);
-				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
-				_trx->state= 2;
-				break;
-			}
+//			if(true== sBC66Link.status.updateBeforeNotify)
+//			{
+//				sBC66Link.status.updateBeforeNotify= false;
+//				sprintf((char *)pucTxBuffer, "AT+QLWUPDATE="
+//						"0,"/*mode: lifetime*/
+//						"%d"/*lifetime*/
+//						"\r\n",
+//						_trx->lwm2m.Notify.lifetime
+//						);
+//				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
+//				_trx->state= 2;
+//				break;
+//			}
 
 		case 2:
 			sprintf((char *)pucTxBuffer, "AT+QLWNOTIFY="
@@ -2896,12 +2898,11 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->status= SUCCESS_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
 				_trx->state= 5;
 			}
 			else if((1== sBC66Link.urc.QLWNOTIFY)
+					||(9== sBC66Link.urc.QLWNOTIFY)
 					|| ((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType))/*parameter value error*/
 					|| ((true== sBC66Link.urc.QLWURC.report_ack)&& (0!= sBC66Link.urc.QLWURC.report_ack_status))
 					)
@@ -2909,15 +2910,37 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
-				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
+				if((1== sBC66Link.urc.QLWNOTIFY)|| (9== sBC66Link.urc.QLWNOTIFY))
+				{
+					_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWNOTIFY;
+				}
+				else
+				{
+					_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
+				}
 				//config.nbiot.transmitFailed++;
 				_trx->state= 5;
 			}
 			break;
 
 		case 5:
+			if(true== sBC66Link.status.sendLwUpdate)
+			{
+				sBC66Link.status.sendLwUpdate= false;
+				sprintf((char *)pucTxBuffer, "AT+QLWUPDATE="
+						"0,"/*mode: lifetime*/
+						"%d"/*lifetime*/
+						"\r\n",
+						_trx->lwm2m.Notify.lifetime
+						);
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
+			}
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+			_trx->state= 6;
+			break;
+
+		case 6:
 			break;
 
 	}
@@ -2946,7 +2969,11 @@ void BC66LINK_LWM2M_Status(void *_param)
 uint8_t BC66LINK_TaskState(void)
 {
 	SYS_TaskState_t _taskState=
-			((0!= BC66LINK_QueueDepth())&& (sBC66Link.state!= PROCESS_REQUEST_Bc66LinkState))? /**/
+			(
+					(0!= BC66LINK_QueueDepth())
+					&&(sBC66Link.state!= PROCESS_REQUEST_Bc66LinkState)
+					&&(sBC66Link.state!= ENTER_SLEEP_Bc66LinkState)
+			)? /**/
 			RUN_TaskState: SLEEP_TaskState;
 
 	return (_taskState| BC66PHY_TaskState());

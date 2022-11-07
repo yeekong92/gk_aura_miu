@@ -109,9 +109,11 @@ void MSG_SyncTask(MSG_t *_msg)
 			case SENSOR_TLVTag:
 				SENSOR_TLVRequest(&_tlv);
 				break;
+				/* blocked to save code size
 			case ALARM_TLVTag:
 				ALARM_TLVRequest(&_tlv);
 				break;
+				*/
 			case DIAGNOSTIC_TLVTag:
 				DIAG_TLVRequest(&_tlv);
 				break;

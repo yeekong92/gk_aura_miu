@@ -313,4 +313,19 @@ uint8_t TRACSENS_GetDirection(void)
 	return eCounterDirection;
 }
 
+bool TRACSENS_ErrorDetected(void)
+{
+	if((true== pConfig->rteErrorPatternCompensationStarted)&&
+			(config.pulser.rtePrevErrorPatternCount!= pConfig->rteErrorPatternCount))
+	{
+		return true;
+	}
+
+	return false;
+}
+
+void TRACSENS_ClearError(void)
+{
+	config.pulser.rtePrevErrorPatternCount= pConfig->rteErrorPatternCount;
+}
 

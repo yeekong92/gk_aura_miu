@@ -80,6 +80,7 @@ static void FLOWSENSOR_BackFlow_Detect(void)
 		{
 			_prevBackflowValue= 0;
 			pConfig->rte.backflow.prevDirection= _currDir;
+			pConfig->status.backflowDetected= false;
 		}
 
 		if(_currValue> pConfig->rte.backflow.prevValue)
@@ -112,7 +113,6 @@ void FLOWSENSOR_BackFlow_SetFlag(bool _flag)
 		pConfig->rte.backflow.valueMarker= pConfig->rte.backflow.currValue;
 	}
 	pConfig->status.backflowFlag= _flag;
-	pConfig->status.backflowDetected= _flag;
 }
 
 uint8_t FLOWSENSOR_BackFlow_GetDetected(void)
@@ -142,13 +142,12 @@ static void FLOWSENSOR_Burst_Detect(void)
 
 bool FLOWSENSOR_Burst_GetFlag(void)
 {
-	return pConfig->status.burstDetected;
+	return pConfig->status.burstFlag;
 }
 
 void FLOWSENSOR_Burst_SetFlag(bool _flag)
 {
-	pConfig->status.burstDetected= _flag;
-	pConfig->status.burstDetected= _flag;
+	pConfig->status.burstFlag= _flag;
 }
 
 uint8_t FLOWSENSOR_Burst_GetDetected(void)
@@ -167,7 +166,7 @@ static void FLOWSENSOR_Noflow_Detect(void)
 	}
 	else if(0!= pConfig->status.flowrate)
 	{
-		pConfig->status.noflowFlag= false;
+		pConfig->status.noflowDetected= false;
 		pConfig->rte.noflow.samplingCount= 0;/*reset*/
 	}
 	else
@@ -184,7 +183,6 @@ bool FLOWSENSOR_Noflow_GetFlag(void)
 void FLOWSENSOR_Noflow_SetFlag(bool _flag)
 {
 	pConfig->status.noflowFlag= _flag;
-	pConfig->status.noflowDetected= _flag;
 }
 
 uint8_t FLOWSENSOR_Noflow_GetDetected(void)
@@ -202,11 +200,11 @@ static void FLOWSENSOR_Leakage_Detect(void)
 		pConfig->rte.leakage.samplingCount= 0;/*reset*/
 	}
 	else if(
-			(pConfig->leakageThreshold< pConfig->status.flowrateHourly)
+			(pConfig->leakageThreshold< (pConfig->status.flowrateHourly* 3600))
 			|| (0>= pConfig->status.flowrateHourly)
 			)
 	{
-		pConfig->status.leakageFlag= false;
+		pConfig->status.leakageDetected= false;
 		pConfig->rte.leakage.samplingCount= 0;/*reset*/
 	}
 	else
@@ -223,7 +221,6 @@ bool FLOWSENSOR_Leakage_GetFlag(void)
 void FLOWSENSOR_Leakage_SetFlag(bool _flag)
 {
 	pConfig->status.leakageFlag= _flag;
-	pConfig->status.leakageDetected= _flag;
 }
 
 uint8_t FLOWSENSOR_Leakage_GetDetected(void)
@@ -412,8 +409,8 @@ void FLOWSENSOR_Task(void)
 		FLOWSENSOR_Noflow_Detect();
 		FLOWSENSOR_Leakage_Detect();
 
-		//DBG_Print(">>>curr:%f\r\n currentBf:%d\r\n flow:%f slowflow:%f\r\n",
-		//		_currentReading_l, pConfig->rte.backflow.currValue, pConfig->status.flowrate* 3600, pConfig->status.flowrateHourly* 3600);
+//		DBG_Print(">>>curr:%f\r\n currentBf:%d\r\n flow:%f slowflow:%f\r\n",
+//				_currentReading_l, pConfig->rte.backflow.currValue, pConfig->status.flowrate* 3600, pConfig->status.flowrateHourly* 3600);
 	}
 
 	FLOWSENSOR_BackFlow_Detect();/*backflow need to be detected in real time, not periodically*/

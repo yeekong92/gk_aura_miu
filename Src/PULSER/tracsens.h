@@ -46,5 +46,7 @@ void TRACSENS_StopCounting(void);
 uint32_t TRACSENS_GetValue(void);
 void TRACSENS_SetValue(int32_t _value);
 uint8_t TRACSENS_GetDirection(void);
+bool TRACSENS_ErrorDetected(void);
+void TRACSENS_ClearError(void);
 
 #endif /* PULSECNTR_TRACSENS_H_ */

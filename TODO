@@ -21,7 +21,14 @@ TODO:
 <diag> embed modem reset cause information instead of just volt/curr.
 <diag pc> color codded/ inline radio log
 <add> historical prac read from timestamp
-
+<bug> gkcoap always log status changed
+<bug> lwm2m cheksum calculated twice during retransmission
+<Add> auto lwm2m urn endpoint generator based on imei
+<test> test key exhange
+<Add> migrate lwm2m key to keystore
+<bug> not accurate log time 0000
+<bug> slow flow infinity
+<Add> clear meterfaulty alarm
 
 
 -------------------------------------------------------------------------------------
@@ -39,6 +46,8 @@ In Progress:
 		2- Unique code so that MCU won't download other vendor firmware
 		3- Firmware Integrity - simple hash
 <Add> Lwm2m notify rejected handling - possibly re-register/reboot modem
+<Add> Failsave for not sending logs after certain period
+<Add> Failsave for waking up to log(use reduddancy alarm to wake up device)
 		
 
 
