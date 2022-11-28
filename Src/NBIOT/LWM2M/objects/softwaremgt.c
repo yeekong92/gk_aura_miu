@@ -35,8 +35,8 @@ void SWGT_Diag_UpdateState(LWOBJ_Obj_t *pLwObj)
 {
 	DIAG_Code(SWGT_STATE_NbiotLwm2mCode,
 			(pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer<< 24)|
-			(pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer<< 16)|
-			(pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer<< 8)|
+			(pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer<< 16)|
+			(pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer<< 8)|
 			(pLwObj->rte.swMgt->swUpdate.state<< 0)
 	);
 }
@@ -69,12 +69,12 @@ void SWMGT_Recovery(void *_param)
 {
 	BC66LINK_Coap_Recovery_t *_recovery= (BC66LINK_Coap_Recovery_t *)_param;
 
-	DBG_Print("GKCOAP Recovery.\r\n");
+	//DBG_Print("GKCOAP Recovery.\r\n");
 
 	if(1== _recovery->state)/*fail, need to re-create using AT+QCOAPCREATE after failure*/
 	{
 		eBc66Trx.coap.Lwm2mGet.created= false;
-		DBG_Print("GKCOAP Recovery triggered.\r\n");
+		//DBG_Print("GKCOAP Recovery triggered.\r\n");
 	}
 }
 
@@ -138,29 +138,31 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 			break;
 
 		case ACTIVATE_SwMgtResource:
-			/*do a bank switch*/
-			DBG_Print("SWMGT_Activate.\r\n");
-			TLV_t _tlv;
-			uint8_t _v[6];
-			uint8_t _rv[1];
-			_tlv.Tg= SYS_TLVTag;
-			_tlv.t= SWITCH_FLASH_SysTLVTag;
-			_tlv.v= _v;
-			_tlv.rv= _rv;
-			_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
-			memcpy(_v+ 1, &pLwObj->rte.swMgt->swUpdate.flashWrittenBytes, 4);
-			memcpy(_v+ 5, &pLwObj->rte.swMgt->swUpdate.flashChecksum, 2);
-			SYS_TLVRequest(&_tlv);
+			{
+				/*do a bank switch*/
+				//DBG_Print("SWMGT_Activate.\r\n");
+				TLV_t _tlv;
+				uint8_t _v[6];
+				uint8_t _rv[1];
+				_tlv.Tg= SYS_TLVTag;
+				_tlv.t= SWITCH_FLASH_SysTLVTag;
+				_tlv.v= _v;
+				_tlv.rv= _rv;
+				_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
+				memcpy(_v+ 1, &pLwObj->rte.swMgt->swUpdate.flashWrittenBytes, 4);
+				memcpy(_v+ 5, &pLwObj->rte.swMgt->swUpdate.flashChecksum, 2);
+				SYS_TLVRequest(&_tlv);
 
-			pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
-			pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
-			PRACT_NotifyResource(pLwObj, PACKAGE_URI_SwMgtResource, false);
-			pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
-			PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
-			pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	1;/*1: enabled*/
-			PRACT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
-			pLwObj->rte.swMgt->swUpdate.state= IDLE_SwDownloadState;
-			_domne= true;
+				pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
+				pLwObj->resource[PACKAGE_URI_SwMgtResource].value.string[0]= '\0';
+				PRACT_NotifyResource(pLwObj, PACKAGE_URI_SwMgtResource, false);
+				pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
+				PRACT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
+				pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	1;/*1: enabled*/
+				PRACT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
+				pLwObj->rte.swMgt->swUpdate.state= IDLE_SwDownloadState;
+				_domne= true;
+			}
 			break;
 
 		case DEACTIVATE_SwMgtResource:
@@ -374,7 +376,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				}
 				else
 				{
-					DBG_Print("SwMgt download started. \r\n");
+					//DBG_Print("SwMgt download started. \r\n");
 					pLwObj->rte.swMgt->swUpdate.state= IDLE_SwDownloadState;
 				}
 				_awakeTime= _currTime;
@@ -431,7 +433,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					break;
 				case GET_PACKET_SwDownloadState:
 					{
-						DBG_Print("Get_Packet_FotaState.\r\n");
+						//DBG_Print("Get_Packet_FotaState.\r\n");
 						if(pLwObj->rte.swMgt->swUpdate.flashWrittenBytes< pLwObj->rte.swMgt->swUpdate.flashSize)
 						{
 //							eBc66Trx.coap.Lwm2mGet.localPort= 56831;
@@ -463,6 +465,8 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							}
 							else
 							{
+								DBG_Print("CHECKSUM FAILED! received %d, calculated %d",pLwObj->rte.swMgt->swUpdate.flashChecksum, _checksum);
+								DIAG_Code(SWGT_CRC_ERROR_NbiotLwm2mCode,(_checksum<< 16)| (pLwObj->rte.swMgt->swUpdate.flashChecksum<< 0));
 								/*no need to update*/
 								pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
 								pLwObj->rte.swMgt->swUpdate.status= (uint8_t)INTEGRITY_FAILURE_SwMgtUpdateResult;
@@ -589,6 +593,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					else if((1== ucSendStatus)|| (1== ucResponseStatus))
 					{
 						DBG_Print("STORE_PACKET failed!");
+						DIAG_Code(SWGT_STORE_ERROR_NbiotLwm2mCode, pLwObj->rte.swMgt->swUpdate.flashWrittenBytes);
 						pLwObj->rte.swMgt->swUpdate.state= SET_BACKOFF_SwDownloadState;
 					}
 					break;
@@ -598,13 +603,13 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						pLwObj->rte.swMgt->swUpdate.retryCount++;
 						tTimestamp= SYS_GetTimestamp_s()+ UTILI_GetRandom(config.nbiot.gkcoap.retryBackoffMin_s, config.nbiot.gkcoap.retryBackoffMax_s);
 						pLwObj->rte.swMgt->swUpdate.state= BACKOFF_SwDownloadState;
-						DBG_Print("Backoff.\r\n");
+						//DBG_Print("Backoff.\r\n");
 					}
 					else
 					{
 						pLwObj->rte.swMgt->swUpdate.state= SUSPEND_SwDownloadState;
 						tTimestamp= SYS_GetTimestamp_s()+ (2*3600);
-						DBG_Print("Suspend.\r\n");
+						//DBG_Print("Suspend.\r\n");
 					}
 					DIAG_Code(SWGT_BACKOFF_NbiotLwm2mCode, tTimestamp);
 					break;

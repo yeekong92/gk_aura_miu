@@ -254,6 +254,7 @@ typedef struct
 		uint8_t QLWOBSRSP;
 		uint8_t QLWEXERSP;
 		uint8_t QLWNOTIFY;
+		uint8_t QLWUPDATE;
 		struct
 		{
 			uint8_t ping;
@@ -273,6 +274,7 @@ typedef struct
 			uint8_t binding_changed;
 			uint8_t min_period_changed;
 			uint8_t max_period_changed;
+			uint8_t recovered;
 		}QLWURC;
 
 		struct

@@ -13,5 +13,7 @@
 
 void BC66HANDLER_URC(BC66LINK_t *_sBC66Link);
 void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link);
+bool BC66HANDLER_GetUnintentionalResetFlag(void);
+bool BC66HANDLER_ClearUnintentionalResetFlag(void);
 
 #endif /* NBIOT_BC66HANDLER_H_ */

@@ -15,6 +15,8 @@
 #include "datamonitoring.h"
 #include "softwaremgt.h"
 
+#define DBG_Print
+
 static LWM2M_t *pConfig;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= LWM2M_Bc66LinkTransactionType,
@@ -77,7 +79,6 @@ void DTMON_ReRegisterCallback(void);/*to invoke reboot alarm*/
 void LWM2M_RequestRegister(void)
 {
 	bRegisterIsRequested= true;
-	DTMON_ReRegisterCallback();
 }
 
 LWOBJ_Resource_t *LWM2M_GetResource(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)

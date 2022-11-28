@@ -9,6 +9,7 @@
 #define FAILSAFE_FAILSAFE_H_
 
 #include "main.h"
+#include "rtcalarm.h"
 
 #define FAILSAFE_CFG_VERSION			0x01
 #define FAILSAVE_CFG_RESET_LOG_COUNT	16
@@ -72,7 +73,9 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint32_t rtePC;
 	uint32_t rteResetFlags;
 
-	uint8_t reserve[128];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint32_t saveConfigInterval_s;
+
+	uint8_t reserve[124];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }FAILSAFE_t;
 
 typedef enum

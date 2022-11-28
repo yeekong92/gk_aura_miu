@@ -14,8 +14,6 @@
 
 #define DBG_Print
 
-bool bResetDetected= false;
-
 void DTMON_Diag(DTMON_DtmonInstance_t _instance, DTMON_DtmonDiagCode_t _code, uint32_t _value)
 {
 	switch(_instance)
@@ -24,11 +22,6 @@ void DTMON_Diag(DTMON_DtmonInstance_t _instance, DTMON_DtmonDiagCode_t _code, ui
 			DIAG_Code((NEXT_SAMPLE_TIME_DtmonDiagCode== _code)?ALARM_NEXT_SAMPLE_TIME_NbiotLwm2mCode: ALARM_STOP_SAMPLE_TIME_NbiotLwm2mCode, _value);
 			break;
 	}
-}
-
-void DTMON_ReRegisterCallback(void)/*to invoke reboot alarm*/
-{
-	bResetDetected= true;/*cos object 3 reboot only reboot modem*/
 }
 
 size_t DTMON_DecodeCBORFloat(const cbor_stream_t *_stream, size_t _offset, float *_val)
@@ -168,6 +161,7 @@ void DTMON_DecodeCBORSettingsResource(DTMON_DtmonInstance_t _instance, uint8_t *
 
 float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 {
+	static bool bResetDetected= true; /*by default reset is detected*/
 	float _data= -1;
 	switch(pLwObj->instance)
 	{
@@ -193,12 +187,6 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 					SENSOR_ClearValue(PIPE_LEAKAGE_FLAG_Sensor);
 				}
 
-				if(pLwObj->rte.dtMon->resetLogCounter!= config.failsafe.rteResetLogCounter)
-				{
-					pLwObj->rte.dtMon->resetLogCounter= config.failsafe.rteResetLogCounter;
-					bResetDetected= true;
-				}
-
 				//pLwObj->rte.dtMon->nrtBackflowValue= 0;
 				if((0== pLwObj->rte.dtMon->backflowStartTime)&& (0!= SENSOR_GetValue(PIPE_BACKFLOW_FLAG_Sensor)))
 				{
@@ -220,7 +208,8 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_BURST_FLAG_Sensor))? 1: 0)<< 6);
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_NOFLOW_FLAG_Sensor))? 1: 0)<< 7);
 				_bitmap|= (((0!= SENSOR_GetValue(PIPE_LEAKAGE_FLAG_Sensor))? 1: 0)<< 8);
-				_bitmap|= (((true== bResetDetected)? 1: 0)<< 9);
+				_bitmap|= (((true== bResetDetected)? 1: 0)<< 9);/*treat as reboot alarm*/
+				_bitmap|= (((0!= SENSOR_GetValue(UNINTENTITONAL_MODEM_RESET_FLAG_Sensor))? 1: 0)<< 9); /*treat as reboot alarm as well*/
 				_bitmap|= (((0!= pLwObj->rte.dtMon->nrtBackflowValue)? 1: 0)<< 10);
 
 				bResetDetected= false;

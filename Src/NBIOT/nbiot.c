@@ -447,6 +447,40 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
+		case NBIOT_LWMWM_LOG_NbiotTLVTag:
+			{
+				_tlv->rv[_tlv->rl++]= _tlv->v[0];
+				switch(_tlv->v[0])
+				{
+					case 0:/*get metric*/
+						{
+							LWOBJ_Obj_t *_obj= &(pConfig->lwm2m.lwObj[_tlv->v[1]]);
+							_tlv->rv[_tlv->rl++]= _obj->rte.prAct->log.partition;
+							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->rte.prAct->log.head);
+							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->rte.prAct->log.elementCount);
+							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->rte.prAct->log.elementMax);
+							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->rte.prAct->log.elementSize);
+						}
+						break;
+
+					case 1:/*get log*/
+						{
+							uint16_t _index= 1;
+							LWOBJ_Obj_t *_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
+							uint16_t _logIndex;
+							uint16_t _logCount;
+							_index+= UTILI_Array_Copy16_Ptr(&_logIndex, _tlv->v+ _index);
+							_index+= UTILI_Array_Copy16_Ptr(&_logCount, _tlv->v+ _index);
+							if(SUCCESS== LOGGER_ReadSync(&(_obj->rte.prAct->log), _logIndex, _logCount, _tlv->rv+ _tlv->rl))
+							{
+								_tlv->rl+= _logCount+ _obj->rte.prAct->log.elementSize;
+							}
+						}
+						break;
+				}
+			}
+			break;
+
 		default:
 			_tlv->rv[0]= ERROR;
 			break;

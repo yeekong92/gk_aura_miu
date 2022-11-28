@@ -267,6 +267,7 @@ void BC66LINK_StatusInit(void)
 //	}
 
 	sBC66Link.urc.QLWREG= UNKNWON_Lwm2mRegStatus;
+	sBC66Link.urc.QLWURC.recovered= 0;/*initially lwm2m context is "recovered"*/
 	sBC66Link.coapContext= 0;
 
 	if(true== eCurrentTrx->transactionInProgress)/*sometime sara reset while transaction is still happening*/
@@ -1836,6 +1837,8 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= false;
 				_trx->rxReceived= false;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
 				_trx->state= 7;
 			}
 			break;
@@ -1871,6 +1874,8 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= false;
 				_trx->rxReceived= false;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
 				_trx->state= 7;
 			}
 			break;
@@ -2012,6 +2017,8 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 							_trx->status= SUCCESS_TransactionStatus;
 							_trx->txSent= true;
 							_trx->rxReceived= true;
+							_trx->transactionInProgress= false;
+							_trx->transactionCompleted= true;
 							_trx->state= 7;
 							DBG_Print("#stat:nb__: reply-success >\r\n");
 						}
@@ -2021,6 +2028,8 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 							_trx->status= ERROR_TransactionStatus;
 							_trx->txSent= true;
 							_trx->rxReceived= false;
+							_trx->transactionInProgress= false;
+							_trx->transactionCompleted= true;
 							_trx->state= 7;
 							DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 						}
@@ -2031,6 +2040,8 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 						_trx->status= ERROR_TransactionStatus;
 						_trx->txSent= true;
 						_trx->rxReceived= false;
+						_trx->transactionInProgress= false;
+						_trx->transactionCompleted= true;
 						_trx->state= 7;
 						DBG_Print("#stat:nb__: reply-wrongcrc >\r\n");
 					}
@@ -2040,6 +2051,8 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 					_trx->status= ERROR_TransactionStatus;
 					_trx->txSent= true;
 					_trx->rxReceived= false;
+					_trx->transactionInProgress= false;
+					_trx->transactionCompleted= true;
 					_trx->state= 7;
 					DBG_Print("#stat:nb__: reply-wronglencrc >\r\n");
 				}
@@ -2049,13 +2062,13 @@ void BC66LINK_COAP_GKPost(void *_param)/*modification of Send to include GK pack
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= false;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
 				_trx->state= 7;
 			}
 			break;
 
 		case 7:
-			_trx->transactionInProgress= false;
-			_trx->transactionCompleted= true;
 			break;
 	}
 }
@@ -2068,6 +2081,9 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 	switch(_trx->state)
 	{
 		case 0:
+			/*jic, fota inhibit this flag by not going to deep sleep*/
+			sBC66Link.status.sendLwUpdate= true;/*we need update for decad mqtt reconnection*/
+
 			if(0== sBC66Link.coapContext)
 			{
 				_trx->state= 1;
@@ -2123,6 +2139,8 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= false;
 				_trx->rxReceived= false;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
 				_trx->state= 7;
 			}
 			break;
@@ -2157,24 +2175,17 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 						_optionsCount,
 						_options);
 
+				if(_trx->coap.Lwm2mGet.block2Code>= 100)/*we expect bc66 return error*/
+				{
+					BC66PHY_HaltErrorCount(1 +1);/*+1 retry as in BC66PHY_TxRxJob*/
+				}
 				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
 				_trx->state= 4;
 			}
 			break;
 
 		case 4:
-//			if(SUCCESS_Bc66PhyJobstatus== BC66PHY_GetJobStatus())
-			{
-				_trx->state= 5;
-			}
-//			else
-//			{
-//				_trx->status= ERROR_TransactionStatus;
-//				_trx->txSent= false;
-//				_trx->rxReceived= false;
-//				_trx->state= 7;
-//			}
-			break;
+			_trx->state= 5;
 
 		case 5:
 			{
@@ -2210,6 +2221,8 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 					_trx->status= SUCCESS_TransactionStatus;
 					_trx->txSent= true;
 					_trx->rxReceived= true;
+					_trx->transactionInProgress= false;
+					_trx->transactionCompleted= true;
 					_trx->state= 7;
 					DBG_Print("#stat:nb__: reply-success >\r\n");
 				}
@@ -2218,6 +2231,8 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 					_trx->status= ERROR_TransactionStatus;
 					_trx->txSent= true;
 					_trx->rxReceived= false;
+					_trx->transactionInProgress= false;
+					_trx->transactionCompleted= true;
 					_trx->state= 7;
 					DBG_Print("#stat:nb__: reply-wronglencrc >\r\n");
 				}
@@ -2227,13 +2242,13 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= false;
+				_trx->transactionInProgress= false;
+				_trx->transactionCompleted= true;
 				_trx->state= 7;
 			}
 			break;
 
 		case 7:
-			_trx->transactionInProgress= false;
-			_trx->transactionCompleted= true;
 			break;
 	}
 }
@@ -2841,20 +2856,39 @@ void BC66LINK_LWM2M_Notify(void *_param)
 	switch(_trx->state)
 	{
 		case 0:
+			if(0!= sBC66Link.urc.QLWURC.recovered)
+			{
+				BC66PHY_PauseJob_s(1);/*emulate delay*/
+				break;
+			}
 		case 1:
-//			if(true== sBC66Link.status.updateBeforeNotify)
-//			{
-//				sBC66Link.status.updateBeforeNotify= false;
-//				sprintf((char *)pucTxBuffer, "AT+QLWUPDATE="
-//						"0,"/*mode: lifetime*/
-//						"%d"/*lifetime*/
-//						"\r\n",
-//						_trx->lwm2m.Notify.lifetime
-//						);
-//				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
-//				_trx->state= 2;
-//				break;
-//			}
+			if(true== sBC66Link.status.sendLwUpdate)
+			{
+				sBC66Link.status.sendLwUpdate= false;
+				sprintf((char *)pucTxBuffer, "AT+QLWUPDATE="
+						"0,"/*mode: lifetime*/
+						"%d"/*lifetime*/
+						"\r\n",
+						_trx->lwm2m.Notify.lifetime
+						);
+				sBC66Link.urc.QLWUPDATE= 0xFF;
+				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
+				_trx->state= 10;
+			}
+			else
+			{
+				BC66PHY_JobTransition();/*to not sleep, since no job now*/
+				_trx->state= 2;
+			}
+			break;
+
+		case 10:
+			if(0== sBC66Link.urc.QLWUPDATE)/*decada use this to reconnect mqtt, so we need to wait until server acked this*/
+			{
+				BC66PHY_PauseJob_s(config.nbiot.downlinkWaitPeriod_s);/*emulate delay*//*decada need some delay to reconnect mqtt*/
+				_trx->state= 2;
+			}
+			break;
 
 		case 2:
 			sprintf((char *)pucTxBuffer, "AT+QLWNOTIFY="
@@ -2924,17 +2958,17 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			break;
 
 		case 5:
-			if(true== sBC66Link.status.sendLwUpdate)
-			{
-				sBC66Link.status.sendLwUpdate= false;
-				sprintf((char *)pucTxBuffer, "AT+QLWUPDATE="
-						"0,"/*mode: lifetime*/
-						"%d"/*lifetime*/
-						"\r\n",
-						_trx->lwm2m.Notify.lifetime
-						);
-				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
-			}
+//			if(true== sBC66Link.status.sendLwUpdate)
+//			{
+//				sBC66Link.status.sendLwUpdate= false;
+//				sprintf((char *)pucTxBuffer, "AT+QLWUPDATE="
+//						"0,"/*mode: lifetime*/
+//						"%d"/*lifetime*/
+//						"\r\n",
+//						_trx->lwm2m.Notify.lifetime
+//						);
+//				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
+//			}
 			_trx->transactionInProgress= false;
 			_trx->transactionCompleted= true;
 			_trx->state= 6;
@@ -2969,11 +3003,7 @@ void BC66LINK_LWM2M_Status(void *_param)
 uint8_t BC66LINK_TaskState(void)
 {
 	SYS_TaskState_t _taskState=
-			(
-					(0!= BC66LINK_QueueDepth())
-					&&(sBC66Link.state!= PROCESS_REQUEST_Bc66LinkState)
-					&&(sBC66Link.state!= ENTER_SLEEP_Bc66LinkState)
-			)? /**/
+			((0!= BC66LINK_QueueDepth())&& (sBC66Link.state!= PROCESS_REQUEST_Bc66LinkState))? /**/
 			RUN_TaskState: SLEEP_TaskState;
 
 	return (_taskState| BC66PHY_TaskState());

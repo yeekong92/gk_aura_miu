@@ -143,6 +143,7 @@ void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char 
 void BC66PHY_PauseJob_s(uint16_t _period);
 void BC66PHY_JobTransition(void);
 void BC66PHY_ResetJob(void);
+void BC66PHY_HaltErrorCount(uint8_t _cycle);
 bool BC66PHY_IsIdle(void);
 BC66PHY_Job_Status BC66PHY_GetJobStatus(void);
 uint8_t BC66PHY_TaskState(void);

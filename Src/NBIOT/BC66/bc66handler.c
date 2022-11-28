@@ -12,6 +12,8 @@
 
 #define DBG_Print
 
+static bool bUnintentionalResetDetected= false;
+
 void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 {
 	static bool bNewNetworkRegistration= false;/*for diag spacing*/
@@ -384,6 +386,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_sBC66Link->status.inPSM= true;
 					_sBC66Link->status.sendLwUpdate= true;
 					_sBC66Link->status.PSMExitTriggered= false;
+					_sBC66Link->urc.QLWURC.recovered= 0xFF;/*need to check this flag before transmit notify*/
 					BC66PHY_Sleep();
 				}
 				else if(0== strcmp(_token, "EXITPSM"))
@@ -518,6 +521,16 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 
 				DIAG_Code(NOTIFY_NbiotDCode, _sBC66Link->urc.QLWNOTIFY);
 			}
+			else if(NULL!= strstr(_URCMsg, "+QLWUPDATE:"))
+			{
+				/*qlupdate will return following:
+				 * 	04:16:36: +QLWUPDATE: 23391
+					04:16:36: OK
+					04:16:37: +QLWUPDATE: 0,23391 <-- this is confirmation server has received.we want this.
+				 */
+				char *_token= strtok(_URCMsg+ strlen("+QLWUPDATE:"), ",");
+				_sBC66Link->urc.QLWUPDATE= (uint8_t)atoi(_token);
+			}
 			else if(NULL!= strstr(_URCMsg, "+QLWCONFIG:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QLWCONFIG:"), ",");
@@ -629,6 +642,8 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 
 					_recovery.state= atoi(strtok(NULL, ","));
 
+					_sBC66Link->urc.QLWURC.recovered= _recovery.state;
+
 					if(NULL!= _sBC66Link->lwm2mCallback.Recovery)
 					{
 						_sBC66Link->lwm2mCallback.Recovery((void *) (&_recovery));
@@ -662,10 +677,21 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 			{
 				DBG_Print("BC66HANDLER_Reset triggered.\r\n");
 				DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(UINTENTIONAL_RESET_Bc66PhyError));
+				bUnintentionalResetDetected=  true;
 
 				/*Unintended reset occur*/
 				BC66LINK_ResetJob();
 			}
 		}
 	}
+}
+
+bool BC66HANDLER_GetUnintentionalResetFlag(void)
+{
+	return bUnintentionalResetDetected;
+}
+
+bool BC66HANDLER_ClearUnintentionalResetFlag(void)
+{
+	bUnintentionalResetDetected= false;
 }

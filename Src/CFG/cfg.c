@@ -388,7 +388,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 				case 0x0020:
 				case 0x0021:
 					/*mainly to set Decada default values*/
-					_cfg->system.meterModel= 250;
+					_cfg->system.meterModel= 253;
 					_cfg->pulser.weight_liter= 0.25;
 					_cfg->pulser.tracsens.enableErrorPatternCheck= true;
 
@@ -425,7 +425,16 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					_cfg->nbiot.lwm2m.practDispatchMaskInterval= 3;
 					_cfg->nbiot.lwm2m.practDispatchMaskPeriod= 7199;
 					_cfg->nbiot.lwm2m.practDispatchMaskOffset= 3600;/*pub: 1am - 4am transmit but we chose 1am - 3am to account for transmission buffer*/
-					break;
+
+				case 0x0022:
+					_cfg->nbiot.restartDelay_s= HOUR_TO_SECONDS(8);
+					_cfg->nbiot.RRCDropPeriod_s= 3;
+					_cfg->nbiot.downlinkWaitPeriod_s= 2;
+
+					_cfg->nbiot.lwm2m.diversifyPractDispatchMask= true;/*special: diversification relies on sno*/
+					_cfg->nbiot.lwm2m.practDispatchMaskInterval= 30;//increased from 3 cos don't want to busy decada so much;
+
+					_cfg->failsafe.saveConfigInterval_s= HOUR_TO_SECONDS(24);/*stm32l4 guaranteed write cycle max 10K*/
 
 					/*to add more:
 				case 0xXXXX://previous config
@@ -436,16 +445,17 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 					/*
 					For backward compatibility make sure to adjust the reserve array to match the following size:
+					Checksum OK(48 bytes).
 					Flash_t: Checksum OK(48 bytes).
 					System_t: Checksum OK(1296 bytes).
 					FAILSAFE_t: Checksum OK(384 bytes).
 					DIAG_t: Checksum OK(176 bytes).
-					PULSER_t: Checksum OK(400 bytes).
+					PULSER_t: Checksum OK(432 bytes).
 					LOG_t: Checksum OK(176 bytes).
 					SENSOR_t: Checksum OK(296 bytes).
 					ALARM_t: Checksum OK(624 bytes).
-					NBIOT_t: Checksum OK(4672 bytes).
-					Used: 8072 out of 12288 bytes. Remaining: 4216 bytes.
+					NBIOT_t: Checksum OK(5640 bytes).
+					Used: 9072 out of 12288 bytes. Remaining: 3216 bytes.
 					*/
 				break;/*break only on last case.*/
 
@@ -526,7 +536,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 
 	//DBG_Print("battery.lowThreshold offset:%d\r\n", (void*)&config.sensors.battery.lowThreshold-(void*)&config);
-	DBG_Print("nbiot.RRCDropPeriod_s offset:%d\r\n", (void*)&config.nbiot.RRCDropPeriod_s-(void*)&config);
+	//DBG_Print("nbiot.RRCDropPeriod_s offset:%d\r\n", (void*)&config.nbiot.RRCDropPeriod_s-(void*)&config);
 
 	return _status;
 }

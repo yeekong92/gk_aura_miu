@@ -244,13 +244,13 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	{
 		DIAG_Code(TASK_SLEEP_STATUS_FailsafeDCode, _taskSleepStatus);
 		DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");
-		for(int _i= 0; _i< (sizeof(uint32_t)* 8); _i++)
-		{
-			if(0!= (_taskSleepStatus& (1UL<< _i)))
-			{
-				DBG_Print("Task %s didn't sleep.\r\n", SYS_GetTaskIdName(_i));
-			}
-		}
+//		for(int _i= 0; _i< (sizeof(uint32_t)* 8); _i++)
+//		{
+//			if(0!= (_taskSleepStatus& (1UL<< _i)))
+//			{
+//				DBG_Print("Task %s didn't sleep.\r\n", SYS_GetTaskIdName(_i));
+//			}
+//		}
 	}
 	if(0!= (USER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
 	if(0!= (SHUTDOWN_Reset& pConfig->rteResetFlags))
@@ -359,16 +359,112 @@ void FAILSAFE_Save(void)
 }
 
 static uint64_t ullPrevTick;
-static uint8_t ucPrevBc66State, ucCurrBc66State;
-static uint32_t ulLogInterval= 3600;
-
-void FAILSAFE_PeriodicCheck_ResetFlags(void)
+void FAILSAFE_PeriodicCheck_RTCDrift_Init(void)
 {
 	ullPrevTick= SYS_GetTimestamp_ms();
+}
+
+void FAILSAFE_PeriodicCheck_RTCDrift(void)
+{
+	uint64_t _currTick= SYS_GetTimestamp_ms();
+	if(_currTick< ullPrevTick)
+	{
+		float _drift= ((((ullPrevTick- _currTick))/1000)- pConfig->periodicCheckInterval_s)/ 1.0;
+		if(_drift> FAILSAVE_CFG_RTC_DRIFT_MAX_S)
+		{
+			DIAG_Code(RTC_DRIFT_S_FailsafeDCode, -1* _drift);
+		}
+	}
+	else
+	{
+		float _drift= (((_currTick- ullPrevTick))/1000.0)- (pConfig->periodicCheckInterval_s/1.0);
+		if(_drift> FAILSAVE_CFG_RTC_DRIFT_MAX_S)
+		{
+			DIAG_Code(RTC_DRIFT_S_FailsafeDCode, _drift);
+		}
+	}
+}
+
+void FAILSAFE_PeriodicCheck_LogSensor(void)
+{
+	DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
+	DIAG_Code_f(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
+}
+
+void FAILSAFE_PeriodicCheck_SaveConfig(void)
+{
+	/*typically important during brown out reset*/
+	static uint32_t _nextSaveTime= 0;
+	uint32_t _currTime= SYS_GetTimestamp_s();
+
+	if(_nextSaveTime<= _currTime)
+	{
+		_nextSaveTime= _currTime+ pConfig->saveConfigInterval_s;
+		CFG_Store(&config);
+	}
+}
+
+static uint8_t ucPrevBc66State, ucCurrBc66State;
+
+void FAILSAFE_PeriodicCheck_Nbiot_Init(void)
+{
+	ucPrevBc66State= ucCurrBc66State= (BC66LINK_GetState()<< 8)| BC66LINK_GetSubState();
+
+	if(0== ucPrevBc66State)/*since we call periodic task straight away, we don't want to simply re-reset BC66(taht starts with state 0*/
+	{
+		ucPrevBc66State= 1;
+	}
+}
+
+void FAILSAFE_PeriodicCheck_Nbiot(void)
+{
+	if((ucCurrBc66State== ucPrevBc66State)
+			&&(ucCurrBc66State!= (WAIT_REQUEST_Bc66LinkState<< 8))
+			&&(ucCurrBc66State!= ((DISABLE_Bc66LinkState<< 8)| CHECK_FOR_ENABLE_DisableState)))/*can further check this state with restart timer*/
+	{
+		/*state unchanged*/
+		DIAG_Code(BC66_STATE_UNCHANGED_FailsafeDCode, ucCurrBc66State);
+		BC66LINK_ResetModem();
+	}
+
 	ucPrevBc66State= ucCurrBc66State= (BC66LINK_GetState()<< 8)| BC66LINK_GetSubState();
 }
 
-void FAILSAFE_PeriodicCheck_SetLogAlarm(void)
+void FAILSAFE_PeriodicCheck_NbiotGKCOAP(void)
+{
+	static uint32_t ulNoOfLogReported= 0;
+	static uint32_t tsLastLogReported= 0;
+
+	if(true== config.nbiot.gkcoap.enabled)
+	{
+		if(SYS_GetTimestamp_s()> config.nbiot.gkcoap.rteStartTime)
+		{
+			if(SYS_GetTimestamp_s()> (config.nbiot.gkcoap.rteNextTime+ 300))
+			{
+				DIAG_Code(GKCOAP_HANG_FailsafeDCode, ucCurrBc66State);
+				BC66LINK_ResetModem();
+			}
+		}
+
+		if(SYS_GetTimestamp_s()> (tsLastLogReported+ (config.nbiot.gkcoap.reportInterval_s* 4)))
+		{
+			if((0!= config.nbiot.gkcoap.rte.report.noOfLogsReported)&&
+					(ulNoOfLogReported== config.nbiot.gkcoap.rte.report.noOfLogsReported))
+			{
+				DIAG_Code(GKCOAP_HANG_FailsafeDCode, ucCurrBc66State);
+				SYS_FailureHandler_Critical();
+			}
+			else
+			{
+				ulNoOfLogReported= config.nbiot.gkcoap.rte.report.noOfLogsReported;
+				tsLastLogReported= SYS_GetTimestamp_s();
+			}
+		}
+	}
+}
+
+static uint32_t ulLogInterval= 3600;
+void FAILSAFE_PeriodicCheck_NbiotLWM2M_SetLogAlarm(void)
 {
 	/*to ensure we wake up the device on time for logging*/
 	if((true== config.nbiot.lwm2m.enabled)&& (false== config.nbiot.gkcoap.enabled))
@@ -398,79 +494,13 @@ void FAILSAFE_PeriodicCheck_SetLogAlarm(void)
 	}
 }
 
-void FAILSAFE_PeriodicCheck_Init(void)
+void FAILSAFE_PeriodicCheck_NbiotLWM2M_Init(void)
 {
-	FAILSAFE_PeriodicCheck_ResetFlags();
-	if(0== ucPrevBc66State)/*since we call periodic task straight away, we don't want to simply re-reset BC66(taht starts with state 0*/
-	{
-		ucPrevBc66State= 1;
-	}
-
-	FAILSAFE_PeriodicCheck_SetLogAlarm();
+	FAILSAFE_PeriodicCheck_NbiotLWM2M_SetLogAlarm();
 }
 
-void FAILSAFE_PeriodicCheck(void)
+void FAILSAFE_PeriodicCheck_NbiotLWM2M(void)
 {
-	static uint32_t ulNoOfLogReported= 0;
-	static uint32_t tsLastLogReported= 0;
-
-	uint64_t _currTick= SYS_GetTimestamp_ms();
-	if(_currTick< ullPrevTick)
-	{
-		float _drift= ((((ullPrevTick- _currTick))/1000)- pConfig->periodicCheckInterval_s)/ 1.0;
-		if(_drift> FAILSAVE_CFG_RTC_DRIFT_MAX_S)
-		{
-			DIAG_Code(RTC_DRIFT_S_FailsafeDCode, -1* _drift);
-		}
-	}
-	else
-	{
-		float _drift= (((_currTick- ullPrevTick))/1000.0)- (pConfig->periodicCheckInterval_s/1.0);
-		if(_drift> FAILSAVE_CFG_RTC_DRIFT_MAX_S)
-		{
-			DIAG_Code(RTC_DRIFT_S_FailsafeDCode, _drift);
-		}
-	}
-
-	DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
-	DIAG_Code_f(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
-
-	if((ucCurrBc66State== ucPrevBc66State)
-			&&(ucCurrBc66State!= (WAIT_REQUEST_Bc66LinkState<< 8))
-			&&(ucCurrBc66State!= ((DISABLE_Bc66LinkState<< 8)| CHECK_FOR_ENABLE_DisableState)))/*can further check this state with restart timer*/
-	{
-		/*state unchanged*/
-		DIAG_Code(BC66_STATE_UNCHANGED_FailsafeDCode, ucCurrBc66State);
-		BC66LINK_ResetModem();
-	}
-
-	if(true== config.nbiot.gkcoap.enabled)
-	{
-		if(SYS_GetTimestamp_s()> config.nbiot.gkcoap.rteStartTime)
-		{
-			if(SYS_GetTimestamp_s()> (config.nbiot.gkcoap.rteNextTime+ 300))
-			{
-				DIAG_Code(GKCOAP_HANG_FailsafeDCode, ucCurrBc66State);
-				BC66LINK_ResetModem();
-			}
-		}
-
-		if(SYS_GetTimestamp_s()> (tsLastLogReported+ (config.nbiot.gkcoap.reportInterval_s* 4)))
-		{
-			if((0!= config.nbiot.gkcoap.rte.report.noOfLogsReported)&&
-					(ulNoOfLogReported== config.nbiot.gkcoap.rte.report.noOfLogsReported))
-			{
-				DIAG_Code(GKCOAP_HANG_FailsafeDCode, ucCurrBc66State);
-				SYS_FailureHandler_Critical();
-			}
-			else
-			{
-				ulNoOfLogReported= config.nbiot.gkcoap.rte.report.noOfLogsReported;
-				tsLastLogReported= SYS_GetTimestamp_s();
-			}
-		}
-	}
-
 	if(true== config.nbiot.lwm2m.enabled)
 	{
 		static uint8_t _ignoreCycle= 12;
@@ -503,9 +533,26 @@ void FAILSAFE_PeriodicCheck(void)
 		if(ulLogInterval!= _readings->resource[PERIODIC_INTERVAL_PractResource].value.integer)
 		{
 			/*log interval has changed*/
-			FAILSAFE_PeriodicCheck_SetLogAlarm();
+			FAILSAFE_PeriodicCheck_NbiotLWM2M_SetLogAlarm();
 		}
 	}
+}
+
+void FAILSAFE_PeriodicCheck_Init(void)
+{
+	FAILSAFE_PeriodicCheck_RTCDrift_Init();
+	FAILSAFE_PeriodicCheck_Nbiot_Init();
+	FAILSAFE_PeriodicCheck_NbiotLWM2M_Init();
+}
+
+void FAILSAFE_PeriodicCheck(void)
+{
+	FAILSAFE_PeriodicCheck_RTCDrift();
+	FAILSAFE_PeriodicCheck_LogSensor();
+	FAILSAFE_PeriodicCheck_SaveConfig();
+	FAILSAFE_PeriodicCheck_Nbiot();
+	FAILSAFE_PeriodicCheck_NbiotGKCOAP();
+	FAILSAFE_PeriodicCheck_NbiotLWM2M();
 }
 
 void FAILSAFE_Init(FAILSAFE_t *_config)
@@ -526,9 +573,8 @@ void FAILSAFE_Task(void)
 {
 	if(true== SYS_IsAwake(FAILSAFE_TaskId))
 	{
-		DBG_Print("FAILSAFE_PeriodicCheck.\r\n");
+		//DBG_Print("FAILSAFE_PeriodicCheck.\r\n");
 		FAILSAFE_PeriodicCheck();
-		FAILSAFE_PeriodicCheck_ResetFlags();
 		SYS_Sleep(FAILSAFE_TaskId, pConfig->periodicCheckInterval_s* 1000);
 	}
 

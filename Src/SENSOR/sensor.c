@@ -122,6 +122,9 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case CELLTIMER_Sensor:
 			_value= BATTSENSOR_GetTimer();
 			break;
+		case UNINTENTITONAL_MODEM_RESET_FLAG_Sensor:
+			_value= (true== BC66HANDLER_GetUnintentionalResetFlag())? 1: 0;
+			break;
 		default:
 			break;
 	}
@@ -164,6 +167,9 @@ void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType)
 			break;
 		case PULSER_FAULT_Sensor:
 			TRACSENS_ClearError();
+			break;
+		case UNINTENTITONAL_MODEM_RESET_FLAG_Sensor:
+			BC66HANDLER_ClearUnintentionalResetFlag();
 			break;
 		default:
 			break;

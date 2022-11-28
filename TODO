@@ -15,20 +15,14 @@ TODO:
 <Bug> Old logs being flushed after GKCOAP FOTA, Software Watchdog triggered during this time
 <Bug> fota failed at 6 or 13
 <Bug> GKCOAP change transmit and log need reboot
-<lwm2m failsafe> when notify = 1 received -> re-register
-<lwm2m failsafe> when log >= 1 day transmit ->re-register
-<lwm2m failsafe> when log >= 2 day transmit ->reboot
 <diag> embed modem reset cause information instead of just volt/curr.
 <diag pc> color codded/ inline radio log
 <add> historical prac read from timestamp
 <bug> gkcoap always log status changed
-<bug> lwm2m cheksum calculated twice during retransmission
-<Add> auto lwm2m urn endpoint generator based on imei
 <test> test key exhange
 <Add> migrate lwm2m key to keystore
 <bug> not accurate log time 0000
 <bug> slow flow infinity
-<Add> clear meterfaulty alarm
 
 
 -------------------------------------------------------------------------------------
@@ -48,6 +42,12 @@ In Progress:
 <Add> Lwm2m notify rejected handling - possibly re-register/reboot modem
 <Add> Failsave for not sending logs after certain period
 <Add> Failsave for waking up to log(use reduddancy alarm to wake up device)
+<Add> clear meterfaulty alarm
+<Add> auto lwm2m urn endpoint generator based on imei
+<bug> lwm2m cheksum calculated twice during retransmission
+<lwm2m failsafe> when notify = 1 received -> re-register
+<lwm2m failsafe> when log >= 1 day transmit ->re-register
+<lwm2m failsafe> when log >= 2 day transmit ->reboot
 		
 
 
@@ -60,3 +60,4 @@ Done:
 <diag> DIAG to include Quectel Registration Status URC - include cereg and notify
 <Bug> GKCOAP voltage low report - lowvoltage threshold is used by server, since we changed to battery level, 
 		this threshold is higher than reported voltage, thus server detected low voltage and reported on portal.
+<Add> failsave save config every day

@@ -48,6 +48,7 @@ typedef enum
 	GKCOAP_GET_CONFIG_NbiotTLVTag,
 	GKCOAP_SET_CONFIG_NbiotTLVTag,
 	GKCOAP_REQUEST_NbiotTLVTag,
+	NBIOT_LWMWM_LOG_NbiotTLVTag,
 	MAX_NbiotTLVTag,
 }NBIOT_NbiotTLVTag_t;
 
@@ -100,7 +101,8 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	NBIOT_Stats_t stats;//+16-8-6
 	bool 	enableRRCDrop;
 	uint16_t RRCDropPeriod_s;
-	uint8_t reserve1[29];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint16_t downlinkWaitPeriod_s;
+	uint8_t reserve1[27];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 
 	GKCOAP_t gkcoap;
 	uint8_t reserve2[96];

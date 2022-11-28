@@ -78,6 +78,7 @@ Config_t config= {
 		.failsafe.rteResetLogCounter= 0,
 		.failsafe.rtePC= 0,
 		.failsafe.rteResetFlags= 0,
+		.failsafe.saveConfigInterval_s= HOUR_TO_SECONDS(24),/*stm32l4 guaranteed write cycle max 10K*/
 
 		.diagnostic.queue.storage= 0,
 		.diagnostic.queue.head= 0,
@@ -269,7 +270,8 @@ Config_t config= {
 		.nbiot.rteTotalRsrq= 0,
 		.nbiot.rteTotalTxPower= 0,
 		.nbiot.enableRRCDrop= true,
-		.nbiot.RRCDropPeriod_s= 8,
+		.nbiot.RRCDropPeriod_s= 3,
+		.nbiot.downlinkWaitPeriod_s= 2,/*decada needs at least 2 seconds to reconnet mqtt, 5 seconds to send downlink command*/
 		.nbiot.gkcoap.enabled= false,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		//.nbiot.gkcoap.activeServer= 1,

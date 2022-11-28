@@ -77,6 +77,8 @@ typedef enum
 	/*[Description("LWM2M:[us8]Update State, [ur8]Update Result, [as8]Activation State, [ds8]Download State")]*/SWGT_STATE_NbiotLwm2mCode,
 	/*[Description("LWM2M:[ts32]Swmgt Backoff, Next Get Time")]*/SWGT_BACKOFF_NbiotLwm2mCode,
 	/*[Description("LWM2M:[16]Swmgt Current Block")]*/SWGT_CURR_BLOCK_NbiotLwm2mCode,
+	/*[Description("LWM2M:[x32]Swmgt Store Error]*/SWGT_STORE_ERROR_NbiotLwm2mCode,
+	/*[Description("LWM2M:[x16]Calculated, [x16]Expected CRC"]*/SWGT_CRC_ERROR_NbiotLwm2mCode,
 	START_NFCDCode= (0b00111111& NFC_TaskId)<< 8,
 	/*[Description("NFC:Init Failed")]*/INIT_FAILED_NFCDCode,
 	START_RTCDCode= (0b00111111& RTC_TaskId)<< 8,

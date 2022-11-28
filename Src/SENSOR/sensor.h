@@ -48,6 +48,7 @@ typedef enum
 	PULSER_FAULT_Sensor,
 	CELLQH_Sensor,
 	CELLTIMER_Sensor,
+	UNINTENTITONAL_MODEM_RESET_FLAG_Sensor,
 	MAX_Sensor,
 }SENSOR_Sensor_t;
 

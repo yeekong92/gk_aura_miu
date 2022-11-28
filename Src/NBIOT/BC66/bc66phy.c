@@ -359,6 +359,7 @@ char* BC66PHY_URCMsg_Peek(void)
 	return _msg;
 }
 
+static uint8_t _ERRORCountHaltCycle= 0;
 void BC66PHY_Job(void)
 {
 	static uint8_t _ERRORCount= 0, _timeoutCount= 0;
@@ -431,13 +432,22 @@ void BC66PHY_Job(void)
 								{
 									(void *)BC66PHY_ReplyMsg_Dequeue();
 
-									_ERRORCount++;
-									if(3<= _ERRORCount)
+									if(0== _ERRORCountHaltCycle)/*some command we expect ERROR like coap block2 option*/
+									{
+										_ERRORCount++;
+									}
+									else
+									{
+										_ERRORCountHaltCycle--;
+									}
+									//DBG_Print("_ERRORCount: %d.\r\n", _ERRORCount);
+									if(4<= _ERRORCount)
 									{
 										/*this could be transmission error, we need to reboot the modem and call Recovery for Coap and Lwm2m in reset handler.*/
 										_ERRORCount= 0;
 										BC66PHY_Reset();
 										eBC66Job.status= RESPONSE_ERROR_Bc66PhyJobstatus;
+										//DBG_Print("Reset modem\r\n");
 
 										if(false== bInhibitDiag)
 										{
@@ -471,7 +481,7 @@ void BC66PHY_Job(void)
 
 				if(RESPONSE_ERROR_Bc66PhyJobstatus!= eBC66Job.status)
 				{
-					_ERRORCount= 0;
+					//_ERRORCount= 0;/*this is blocked because network command may be forever failed but if non network command passed, it will reset. so no point*/
 					_timeoutCount= 0;
 					eBC66Job.status= SUCCESS_Bc66PhyJobstatus;
 					//DBG_Print("BC66PHY_STATUS_SUCCESS.\r\n");
@@ -573,6 +583,11 @@ void BC66PHY_ResetJob(void)
 {
 	eBC66Job.state= IDLE_Bc66PhyJobState;
 	eBC66Job.status= RESPONSE_ERROR_Bc66PhyJobstatus;/*BC66PHY_STATUS_SUCCESS;*/
+}
+
+void BC66PHY_HaltErrorCount(uint8_t _cycle)
+{
+	_ERRORCountHaltCycle= _cycle;
 }
 
 bool BC66PHY_IsIdle(void)
