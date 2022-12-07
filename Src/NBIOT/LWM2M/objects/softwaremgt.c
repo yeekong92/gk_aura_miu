@@ -534,7 +534,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							char _currVersionStr[2]= {config.system.fwVersion[1], config.system.fwVersion[3]};
 							UTILI_HexStringToBytes(&_currVersion, _currVersionStr, 1);
 
-							if((_version<= _currVersion)|| (_id!= 0xB1))
+							if(/*(_version<= _currVersion)|| */(_id!= 0xB1))
 							{
 								/*no need to update*/
 								pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;

@@ -1,0 +1,40 @@
+Transmission retries
+Transmission retries are handled by the Nbiot Modem and Network. 
+Nevertheless the energy budget allows 1 retry per week for casses like packet integrity error.
+MIU also allowed 1 server registration per month (case where server reboots).
+
+Data points Aggregation from previously missed Transmission
+MIU can store up to 61 days hourly logs. 
+Logs transmission that was not acknowledged by server can be accumulated up to 61 days (server offline case).
+Once the server connection is established, all the backlogs will be transmitted.
+
+Minimum requirements for radio parameters such as 
+To achieve 15 years, MIU need to operate in coverage area with either ECL 0 or ECL 1. Operating beyond this case will result in reduced battery life.
+Operating in coverage area ECL 2 limit the MIU lifetime to maximum 13 years only.
+
+Firmware upgrades OTA or local
+The energy budget includes up to 3 times Over-The-Air update. Local firmware update via NFC can be done up to 50 times.
+
+Configuration changes
+Configuration of transmission more than once per day will result in reduced MIU lifetime. 
+Configuration of transmission less than once per day may or may not increase MIU lifetime due to battery self-discharge rate over the years.
+  
+Number of immediate alarms/alerts
+The energy budget includes 1 alarm every month for 15 years.
+
+Larger than normal packet sizes
+MIU limit packet size to be maximum 512 bytes. Packet size more than 512  will be trauncated into separate packets.
+
+Temperature
+The energy budget is applicable for MIU operating temperature from 40 degree celcius and below.
+
+Any other parameter or environmental conditions that may affect the battery life.
+No information abvailable at the time of writing.
+
+Describe how long the meter will continue to operate normally after the “Low Battery Alarm” has been activated. 
+By default MIU sets low battery level at 10%. 
+
+Describe if the meter will transmit a “Last Gasp” transmission prior to the End of Battery life, and what data that message contains. 
+MIU will not transmit "Last Gasp" trasnmission.
+
+Describe what commercial assurance the collaborator is prepared to commit to for a 15 year warranty / battery life, and under what circumstances that would or would not apply. 

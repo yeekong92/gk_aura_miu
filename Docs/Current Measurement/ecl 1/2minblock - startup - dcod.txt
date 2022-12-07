@@ -1,0 +1,49 @@
+
+<05-Dec-2022>
+15:12:21: FLSV: MCU Reset> User: 00000000 
+15:12:21: LWM2M: Reading Next Run Time: 05-Dec-2022 15:12:30 
+                                 Reading Next Dispatch Time: 05-Dec-2022 15:15:00 
+                                 Status Next Run Time: 06-Dec-2022 01:00:00 
+                                 Status Next Dispatch Time: 23-Dec-2022 00:00:00 
+                                 Query Next Dispatch Time: 06-Dec-2022 00:00:00 
+15:12:21: NBIT: Temp(C): 26  Volt(mV): 2994  Modem Power State: ACTIVE 
+15:12:21: LWM2M: Query Next Run Time: 06-Dec-2022 00:00:00 
+15:12:21: SNSR: Temp(C): 26  Volt(mV): 2994 
+                                 Average Current (uA): 453.125 
+15:12:23: NBIT: Temp(C): 26  Volt(mV): 2994  Modem Power State: DISABLED 
+15:12:33: SNSR: Average Current (uA): 140.625 
+15:12:33: NBIT: Temp(C): 26  Volt(mV): 2994  Modem Power State: ACTIVE 
+15:12:43: NBIT: Cereg: 2 
+15:12:47: NBIT: Cereg: 1 
+15:12:54: NBIT: Transmission: 1873 
+15:13:04: NBIT: Transmission: 1874 
+15:13:05: NBIT: Earfcn: 3701 
+                                 Pci: 299  EarfcnOffset: 2 
+                                 Cell ID: 03F91A7A 
+                                 RSRQ: -7  RSRP: -1 
+                                 SINR: 11  RSSI: -104 
+                                 TAC: 29901  Band: 8 
+                                 Opr Mode: 3  Tx Power: 230  ECL: 1 
+                                 Sleep Duration: 0 
+                                 Rx Time(s): 116 
+                                 Tx Time(s): 28 
+15:13:06: NBIT: Transmission: 1875 
+15:13:07: NBIT: Transmission: 1876 
+15:13:08: NBIT: Transmission: 1877 
+15:13:10: NBIT: Notify: 0 
+15:13:11: NBIT: Transmission: 1878 
+15:13:12: NBIT: Transmission: 1879 
+15:13:13: NBIT: Notify: 0 
+                                 Transmission: 1880 
+15:13:15: NBIT: Transmission: 1881 
+                                 Notify: 0 
+15:13:16: NBIT: Transmission: 1882 
+15:13:17: NBIT: Transmission: 1883 
+15:13:18: NBIT: Notify: 0 
+                                 Transmission: 1884 
+15:13:20: NBIT: Transmission: 1885 
+15:13:21: NBIT: Notify: 0 
+15:13:22: NBIT: Transmission: 1886 
+15:13:23: NBIT: Notify: 0 
+15:13:30: NBIT: Temp(C): 26  Volt(mV): 2994  Modem Power State: SLEEP 
+15:13:37: NBIT: Temp(C): 26  Volt(mV): 2994  Modem Power State: SLEEP 
