@@ -48,6 +48,16 @@ static bool LWM2M_IsTimeout(void)
 	return (true== SYS_IsAwake(NBIOT_LWM2M_TaskId));
 }
 
+void LWM2M_Diag(DIAG_DCode_t _dcode, uint32_t _objectId, uint32_t _instanceId, uint32_t _resourceId, uint32_t _param, uint32_t _status)
+{
+	DIAG_Code(_dcode,
+			(_status<< 28)|
+			(_param<< 24)|
+			(_resourceId<< 20)|
+			(_instanceId<< 16)|
+			((_objectId)& 0x0000FFFF));
+}
+
 void LWM2M_Recovery(void *_param)
 {
 	BC66LINK_Lwm2m_Recovery_t *_recovery= (BC66LINK_Lwm2m_Recovery_t *)_param;
@@ -404,88 +414,111 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 
 void LWM2M_WriteRequest(void *_param)
 {
+	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
+	uint8_t _requestStatus= 0;
 	if(eRequest[ucRequestHead].resourceIndex!= eRequest[ucRequestHead].resourceCount)/*still have unfinished business, ignore*/
 	{
-		return;
+		_requestStatus= 1;
 	}
+	else
+	{
+		eRequest[ucRequestHead].lwm2mType= WRITE_RESPONSE_Bc66LinkLwm2m;
+		eRequest[ucRequestHead].messageId= _request->messageId;
+		eRequest[ucRequestHead].objectId= _request->objectId;
+		eRequest[ucRequestHead].instanceId= _request->instanceId;
+		eRequest[ucRequestHead].resourceIndex= 0;
+		eRequest[ucRequestHead].resourceCount= 1;
+		eRequest[ucRequestHead].resourceIds[eRequest[ucRequestHead].resourceIndex]= _request->resourceId;
+		eRequest[ucRequestHead].valueType= _request->valueType;
+		eRequest[ucRequestHead].len= _request->len;
+		memcpy(eRequest[ucRequestHead].value, _request->value, _request->len);
+		eRequest[ucRequestHead].index= _request->index;
 
-	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
-	eRequest[ucRequestHead].lwm2mType= WRITE_RESPONSE_Bc66LinkLwm2m;
-	eRequest[ucRequestHead].messageId= _request->messageId;
-	eRequest[ucRequestHead].objectId= _request->objectId;
-	eRequest[ucRequestHead].instanceId= _request->instanceId;
-	eRequest[ucRequestHead].resourceIndex= 0;
-	eRequest[ucRequestHead].resourceCount= 1;
-	eRequest[ucRequestHead].resourceIds[eRequest[ucRequestHead].resourceIndex]= _request->resourceId;
-	eRequest[ucRequestHead].valueType= _request->valueType;
-	eRequest[ucRequestHead].len= _request->len;
-	memcpy(eRequest[ucRequestHead].value, _request->value, _request->len);
-	eRequest[ucRequestHead].index= _request->index;
-
-	ucRequestHead= (++ucRequestHead)% LWM2M_CFG_MAX_REQUEST;
+		ucRequestHead= (++ucRequestHead)% LWM2M_CFG_MAX_REQUEST;
+	}
+	LWM2M_Diag(REQUEST_NbiotLwm2mDCode, _request->objectId, _request->instanceId, _request->resourceId,
+			WRITE_RESPONSE_Bc66LinkLwm2m, _requestStatus);
 }
 
 void LWM2M_ReadRequest(void *_param)
 {
+	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
+	uint8_t _requestStatus= 0;
 	if(eRequest[ucRequestHead].resourceIndex!= eRequest[ucRequestHead].resourceCount)/*still have unfinished business, ignore*/
 	{
-		return;
+		_requestStatus= 1;
 	}
+	else
+	{
+		eRequest[ucRequestHead].lwm2mType= READ_RESPONSE_Bc66LinkLwm2m;
+		eRequest[ucRequestHead].messageId= _request->messageId;
+		eRequest[ucRequestHead].objectId= _request->objectId;
+		eRequest[ucRequestHead].instanceId= _request->instanceId;
+		eRequest[ucRequestHead].resourceIndex= 0;
+		eRequest[ucRequestHead].resourceCount= 1;
+		eRequest[ucRequestHead].resourceIds[eRequest[ucRequestHead].resourceIndex]= _request->resourceId;
 
-	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
-	eRequest[ucRequestHead].lwm2mType= READ_RESPONSE_Bc66LinkLwm2m;
-	eRequest[ucRequestHead].messageId= _request->messageId;
-	eRequest[ucRequestHead].objectId= _request->objectId;
-	eRequest[ucRequestHead].instanceId= _request->instanceId;
-	eRequest[ucRequestHead].resourceIndex= 0;
-	eRequest[ucRequestHead].resourceCount= 1;
-	eRequest[ucRequestHead].resourceIds[eRequest[ucRequestHead].resourceIndex]= _request->resourceId;
-
-	ucRequestHead= (++ucRequestHead)% LWM2M_CFG_MAX_REQUEST;
+		ucRequestHead= (++ucRequestHead)% LWM2M_CFG_MAX_REQUEST;
+	}
+	LWM2M_Diag(REQUEST_NbiotLwm2mDCode, _request->objectId, _request->instanceId, _request->resourceId,
+			READ_RESPONSE_Bc66LinkLwm2m, _requestStatus);
 }
 
 void LWM2M_ObserveRequest(void *_param)
 {
+	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
+	uint8_t _requestStatus= 0;
 	if(eRequest[ucRequestHead].resourceIndex!= eRequest[ucRequestHead].resourceCount)/*still have unfinished business, ignore*/
 	{
-		return;
+		_requestStatus= 1;
 	}
+	else
+	{
+		eRequest[ucRequestHead].lwm2mType= OBSERVE_RESPONSE_Bc66LinkLwm2m;
+		eRequest[ucRequestHead].messageId= _request->messageId;
+		eRequest[ucRequestHead].objectId= _request->objectId;
+		eRequest[ucRequestHead].instanceId= _request->instanceId;
+		eRequest[ucRequestHead].resourceIndex= 0;
+		eRequest[ucRequestHead].resourceCount= 1;
+		eRequest[ucRequestHead].resourceIds[eRequest[ucRequestHead].resourceIndex]= _request->resourceId;
+		eRequest[ucRequestHead].flag= _request->flag;
 
-	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
-	eRequest[ucRequestHead].lwm2mType= OBSERVE_RESPONSE_Bc66LinkLwm2m;
-	eRequest[ucRequestHead].messageId= _request->messageId;
-	eRequest[ucRequestHead].objectId= _request->objectId;
-	eRequest[ucRequestHead].instanceId= _request->instanceId;
-	eRequest[ucRequestHead].resourceIndex= 0;
-	eRequest[ucRequestHead].resourceCount= 1;
-	eRequest[ucRequestHead].resourceIds[eRequest[ucRequestHead].resourceIndex]= _request->resourceId;
-	eRequest[ucRequestHead].flag= _request->flag;
-
-	ucRequestHead= (++ucRequestHead)% LWM2M_CFG_MAX_REQUEST;
+		ucRequestHead= (++ucRequestHead)% LWM2M_CFG_MAX_REQUEST;
+	}
+	LWM2M_Diag(REQUEST_NbiotLwm2mDCode, _request->objectId, _request->instanceId, _request->resourceId,
+			OBSERVE_RESPONSE_Bc66LinkLwm2m, _requestStatus);
 }
 
 void LWM2M_ExecuteRequest(void *_param)
 {
+	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
+	uint8_t _requestStatus= 0;
 	if(eRequest[ucRequestHead].resourceIndex!= eRequest[ucRequestHead].resourceCount)/*still have unfinished business, ignore*/
 	{
-		return;
+		_requestStatus= 1;
 	}
+	else
+	{
+		eRequest[ucRequestHead].lwm2mType= EXECUTE_RESPONSE_Bc66LinkLwm2m;
+		eRequest[ucRequestHead].messageId= _request->messageId;
+		eRequest[ucRequestHead].objectId= _request->objectId;
+		eRequest[ucRequestHead].instanceId= _request->instanceId;
+		eRequest[ucRequestHead].resourceIndex= 0;
+		eRequest[ucRequestHead].resourceCount= 1;
+		eRequest[ucRequestHead].resourceIds[eRequest[ucRequestHead].resourceIndex]= _request->resourceId;
 
-	BC66LINK_Lwm2m_Request_t *_request= (BC66LINK_Lwm2m_Request_t *)_param;
-	eRequest[ucRequestHead].lwm2mType= EXECUTE_RESPONSE_Bc66LinkLwm2m;
-	eRequest[ucRequestHead].messageId= _request->messageId;
-	eRequest[ucRequestHead].objectId= _request->objectId;
-	eRequest[ucRequestHead].instanceId= _request->instanceId;
-	eRequest[ucRequestHead].resourceIndex= 0;
-	eRequest[ucRequestHead].resourceCount= 1;
-	eRequest[ucRequestHead].resourceIds[eRequest[ucRequestHead].resourceIndex]= _request->resourceId;
-
-	ucRequestHead= (++ucRequestHead)% LWM2M_CFG_MAX_REQUEST;
+		ucRequestHead= (++ucRequestHead)% LWM2M_CFG_MAX_REQUEST;
+	}
+	LWM2M_Diag(REQUEST_NbiotLwm2mDCode, _request->objectId, _request->instanceId, _request->resourceId,
+			EXECUTE_RESPONSE_Bc66LinkLwm2m, _requestStatus);
 }
 
 void LWM2M_ProcessWriteRequest(void)
 {
 	eBc66Trx.lwm2m.WriteResponse.messageId= eRequest[ucRequestTail].messageId;
+	eBc66Trx.lwm2m.WriteResponse.objectId= eRequest[ucRequestTail].objectId;
+	eBc66Trx.lwm2m.WriteResponse.instanceId= eRequest[ucRequestTail].instanceId;
+	eBc66Trx.lwm2m.WriteResponse.resourceId= eRequest[ucRequestTail].resourceIds[eRequest[ucRequestTail].resourceIndex];
 	eBc66Trx.lwm2m.WriteResponse.result= NOTFOUND_Bc66LinkLwm2mRequestResult;
 
 	for(int i= 0; i< MAX_ObjName; i++)
@@ -508,7 +541,7 @@ void LWM2M_ProcessWriteRequest(void)
 					else
 					{
 						LWM2M_WriteValues(&pConfig->lwObj[i], j, eRequest[ucRequestTail].valueType, (char *) eRequest[ucRequestTail].value, eRequest[ucRequestTail].len);
-						eBc66Trx.lwm2m.ExecuteResponse.result= CHANGED_Bc66LinkLwm2mRequestResult;
+						eBc66Trx.lwm2m.WriteResponse.result= CHANGED_Bc66LinkLwm2mRequestResult;
 						break;
 					}
 				}
@@ -657,6 +690,9 @@ process_observe_request_restart:
 void LWM2M_ProcessExecuteRequest(void)
 {
 	eBc66Trx.lwm2m.ExecuteResponse.messageId= eRequest[ucRequestTail].messageId;
+	eBc66Trx.lwm2m.ExecuteResponse.objectId= eRequest[ucRequestTail].objectId;
+	eBc66Trx.lwm2m.ExecuteResponse.instanceId= eRequest[ucRequestTail].instanceId;
+	eBc66Trx.lwm2m.ExecuteResponse.resourceId= eRequest[ucRequestTail].resourceIds[eRequest[ucRequestTail].resourceIndex];
 	eBc66Trx.lwm2m.ExecuteResponse.result= NOTFOUND_Bc66LinkLwm2mRequestResult;
 
 	for(int i= 0; i< MAX_ObjName; i++)

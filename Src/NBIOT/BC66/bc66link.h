@@ -16,6 +16,8 @@
 #define BC66LINK_CFG_DFT_BAUDRATE					9600
 #define BC66LINK_CFG_LWM2M_RESPONSE_MAX_LEN			1024
 
+#define BC66LINK_CFG_LWM2M_RECOVERY_WAIT_S			60/*we need to wait few seconds before sending lwupdate, for ecl2 this can be very long*/
+
 typedef enum
 {
 	INITIAL_Bc66LinkState= 100,
@@ -641,6 +643,9 @@ typedef struct
 typedef struct
 {
 	uint32_t messageId;
+	uint32_t objectId;/*for diag*/
+	uint32_t instanceId;/*for diag*/
+	uint32_t resourceId;/*for diag*/
 	BC66LINK_Lwm2m_Request_Result_t	result;
 }BC66LINK_Lwm2m_Write_Response_t;
 
@@ -674,6 +679,9 @@ typedef struct
 typedef struct
 {
 	uint32_t messageId;
+	uint32_t objectId;/*for diag*/
+	uint32_t instanceId;/*for diag*/
+	uint32_t resourceId;/*for diag*/
 	BC66LINK_Lwm2m_Request_Result_t	result;
 }BC66LINK_Lwm2m_Execute_Response_t;
 

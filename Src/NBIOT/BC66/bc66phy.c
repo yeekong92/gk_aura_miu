@@ -501,7 +501,10 @@ bc66phy_job_resend:
 				}
 				else
 				{
-					_timeoutCount++;
+					if(NULL!= eBC66Job.txString)/*for pause job, we set tx=null, not count as error*/
+					{
+						_timeoutCount++;
+					}
 					if(3<= _timeoutCount)
 					{
 						/*this could be voltage dip, or transmission during PSM(erroneous).*/

@@ -20,13 +20,13 @@ void PRACT_Diag(PRACT_PractInstance_t _instance, PRACT_PractDiagCode_t _code, ui
 	switch(_instance)
 	{
 		case GET_READING_PractInstance:
-			DIAG_Code((NEXT_RUN_TIME_PractDiagCode== _code)?READING_NEXT_RUN_TIME_NbiotLwm2mCode: READING_NEXT_DISPATCH_TIME_NbiotLwm2mCode, _value);
+			DIAG_Code((NEXT_RUN_TIME_PractDiagCode== _code)?READING_NEXT_RUN_TIME_NbiotLwm2mDCode: READING_NEXT_DISPATCH_TIME_NbiotLwm2mDCode, _value);
 			break;
 		case GET_STATUS_PractInstance:
-			DIAG_Code((NEXT_RUN_TIME_PractDiagCode== _code)?STATUS_NEXT_RUN_TIME_NbiotLwm2mCode: STATUS_NEXT_DISPATCH_TIME_NbiotLwm2mCode, _value);
+			DIAG_Code((NEXT_RUN_TIME_PractDiagCode== _code)?STATUS_NEXT_RUN_TIME_NbiotLwm2mDCode: STATUS_NEXT_DISPATCH_TIME_NbiotLwm2mDCode, _value);
 			break;
 		case QUERY_PractInstance:
-			DIAG_Code((NEXT_RUN_TIME_PractDiagCode== _code)?QUERY_NEXT_RUN_TIME_NbiotLwm2mCode: QUERY_NEXT_DISPATCH_TIME_NbiotLwm2mCode, _value);
+			DIAG_Code((NEXT_RUN_TIME_PractDiagCode== _code)?QUERY_NEXT_RUN_TIME_NbiotLwm2mDCode: QUERY_NEXT_DISPATCH_TIME_NbiotLwm2mDCode, _value);
 			break;
 	}
 }

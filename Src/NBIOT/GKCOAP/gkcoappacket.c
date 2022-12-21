@@ -122,7 +122,7 @@ uint16_t GKCOAPPKT_PopulateRegisterPacket(uint8_t *_payloadBuf)
 	{
 		_payloadBuf[_payloadLen++]= config.system.utc;
 	}
-	_payloadBuf[_payloadLen++]= 0x00;/*msg payload type: 0x00*/
+	_payloadBuf[_payloadLen++]= 0x00;/*reg payload type: 0x00*/
 
 	return _payloadLen;
 }
@@ -330,6 +330,22 @@ uint16_t GKCOAPPKT_PopulateFotaPacket(uint8_t _type, uint32_t _currPacket, char 
 			_payloadLen+= 4;
 			break;
 	}
+
+	return _payloadLen;
+}
+
+uint16_t GKCOAPPKT_PopulateMsgPacket(uint8_t *_payloadBuf, uint8_t *_msg, uint16_t _msgLen)
+{
+	uint16_t _payloadLen= 0;
+	uint8_t _packetVersion= (0xF0& config.nbiot.gkcoap.packetType);
+
+	memcpy(_payloadBuf+ _payloadLen, _msg, _msgLen);_payloadLen+= _msgLen;
+
+	if((0x20== _packetVersion)|| (0x30== _packetVersion)|| (0x40== _packetVersion))
+	{
+		_payloadBuf[_payloadLen++]= config.system.utc;
+	}
+	_payloadBuf[_payloadLen++]= 0x02;/*msg payload type: 0x02*/
 
 	return _payloadLen;
 }

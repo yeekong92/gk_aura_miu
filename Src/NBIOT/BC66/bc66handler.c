@@ -268,9 +268,9 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 							DIAG_Code(EARFCN_NbiotDCode, _sBC66Link->urc.QENG.earfcn);
 							DIAG_Code(EARFCNOFFSET_PCI_NbiotDCode, (_sBC66Link->urc.QENG.earfcnOffset<< 16)| _sBC66Link->urc.QENG.pci);
 							DIAG_Code(CELL_ID_NbiotDCode, _sBC66Link->urc.QENG.cellID);
-							DIAG_Code(RSRP_RSRQ_NbiotDCode, (_sBC66Link->urc.QENG.rsrp<< 16)| _sBC66Link->urc.QENG.rsrq);
-							DIAG_Code(RSSI_SINR_NbiotDCode, (_sBC66Link->urc.QENG.rssi<< 16)| _sBC66Link->urc.QENG.sinr);
-							DIAG_Code(BAND_TAC_NbiotDCode, (_sBC66Link->urc.QENG.band<< 16)| _sBC66Link->urc.QENG.tac);
+							DIAG_Code(RSRP_RSRQ_NbiotDCode, (_sBC66Link->urc.QENG.rsrp<< 16)| (0xFFFF& _sBC66Link->urc.QENG.rsrq));
+							DIAG_Code(RSSI_SINR_NbiotDCode, (_sBC66Link->urc.QENG.rssi<< 16)| (0xFFFF& _sBC66Link->urc.QENG.sinr));
+							DIAG_Code(BAND_TAC_NbiotDCode, (_sBC66Link->urc.QENG.band<< 16)| (0xFFFF& _sBC66Link->urc.QENG.tac));
 							DIAG_Code(ECL_TXPOWER_OPRMODE_NbiotDCode, (_sBC66Link->urc.QENG.ecl<< 24)| (_sBC66Link->urc.QENG.txPwr<< 8)| _sBC66Link->urc.QENG.oprMode);
 						}
 						break;
@@ -518,8 +518,6 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			else if(NULL!= strstr(_URCMsg, "+QLWNOTIFY:"))
 			{
 				_sBC66Link->urc.QLWNOTIFY= (uint8_t)atoi(_URCMsg+ strlen("+QLWNOTIFY:"));
-
-				DIAG_Code(NOTIFY_NbiotDCode, _sBC66Link->urc.QLWNOTIFY);
 			}
 			else if(NULL!= strstr(_URCMsg, "+QLWUPDATE:"))
 			{

@@ -873,11 +873,11 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= 100;
 			break;
 		case 100:
-			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*/
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
 			sBC66Link.subState= 101;
 			break;
 		case 101:
-			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*/
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
 			sBC66Link.subState= 102;
 			break;
 		case 102:
@@ -886,7 +886,23 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			break;
 		case 103:
 			/*rai enable when we bc66 send ping. should we off this? since ping may not receive downlink*//*off it to be safe*/
-			BC66PHY_TxRxJob("AT+QLWCFG=\"rai_enable\",0\r\n", 1, rx_OK, 1, 1);
+			//BC66PHY_TxRxJob("AT+QLWCFG=\"rai_enable\",0\r\n", 1, rx_OK, 1, 1);
+			sprintf((char *)pucTxBuffer, "AT"
+					"+QLWCFG=\"rai_enable\",0;"
+					"+QLWCFG=\"CR\",3,0,0,\"George Kent(M) Berhad\";"
+					"+QLWCFG=\"CR\",3,0,1,\"%s\";"
+					//"+QLWCFG=\"CR\",3,0,2,\"%s\";"
+					"+QLWCFG=\"CR\",3,0,17,\"%s:%s\";"
+					"+QLWCFG=\"CR\",3,0,18,\"%s\";"
+					"+QLWCFG=\"CR\",3,0,19,\"%s\""
+					"\r\n",
+					"NRP-B0LV",//config.system.meterSerialNo,
+					//config.system.serialNo,
+					config.system.meterSerialNo, config.system.serialNo,
+					config.system.hwVersion,
+					config.system.fwVersion
+					);
+			BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 			sBC66Link.subState= RESET_ConfigureState;
 			break;
 		case RESET_ConfigureState:
@@ -1270,7 +1286,10 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     	if(true== _isTransmission)
     	{
     		_timestamp= SYS_GetTimestamp_ms();
-			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, ++config.nbiot.stats.noOfTransmission);
+    		if(0== ((++config.nbiot.stats.noOfTransmission)% 10))
+    		{
+    			DIAG_Code(TXRX_ATTEMPT_NbiotDCode, config.nbiot.stats.noOfTransmission);
+    		}
     	}
     }
 
@@ -2253,6 +2272,16 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 	}
 }
 
+void BC66LINK_LWM2M_Diag(DIAG_DCode_t _dcode, uint32_t _objectId, uint32_t _instanceId, uint32_t _resourceId, uint32_t _param, uint32_t _status)
+{
+	DIAG_Code(_dcode,
+			(_status<< 28)|
+			(_param<< 24)|
+			(_resourceId<< 20)|
+			(_instanceId<< 16)|
+			((_objectId)& 0x0000FFFF));
+}
+
 void BC66LINK_LWM2M_Configure(void *_param)
 {
 	static bool _deviceObjectConfigured= false;
@@ -2290,30 +2319,40 @@ void BC66LINK_LWM2M_Configure(void *_param)
 //			BC66PHY_TxRxJob("AT+QLWDELOBJ=9\r\n", 1, rx_OK, 5, 2);
 //			_trx->state= 20;
 //			break;
-		case 7:
-			if(false== _deviceObjectConfigured)
-			{
-				_deviceObjectConfigured= true;
-				//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,2,”PUB1234567”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
-				//BC66PHY_TxRxJob("AT+QLWCFG="device",”George Kent”,”NIUBV0L”,”BoardA.1”,”v1.C.N.abcdefg”,”QuectelFwVersion”,”Water Meter”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M device object*/
-				//AT+QLWCFG="device"[,<manufacturer>,<model_no>,<hw_version>,<sw_version>,<fw_version>,<device_type>]
-				sprintf((char *)pucTxBuffer, "AT+QLWCFG=\"CR\",3,0,0,\"George Kent(M) Berhad\";"
-						"+QLWCFG=\"CR\",3,0,1,\"%s\";"
-						//"+QLWCFG=\"CR\",3,0,2,\"%s\";"
-						"+QLWCFG=\"CR\",3,0,17,\"%s:%s\";"
-						"+QLWCFG=\"CR\",3,0,18,\"%s\";"
-						"+QLWCFG=\"CR\",3,0,19,\"%s\""
-						"\r\n",
-						"NRP-B0LV",//config.system.meterSerialNo,
-						//config.system.serialNo,
-						config.system.meterSerialNo, config.system.serialNo,
-						config.system.hwVersion,
-						config.system.fwVersion
-						);
-				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
-				_trx->state= 21;
-				break;
-			}
+//		case 7:
+//			if(false== _deviceObjectConfigured)
+//			{
+//				_deviceObjectConfigured= true;
+//				//BC66PHY_TxRxJob("AT+QLWCFG=”CR”,3,0,2,”PUB1234567”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M Device Object's resource*/
+//				//BC66PHY_TxRxJob("AT+QLWCFG="device",”George Kent”,”NIUBV0L”,”BoardA.1”,”v1.C.N.abcdefg”,”QuectelFwVersion”,”Water Meter”\r\n", 1, rx_OK, 5, 2);/*Change LwM2M device object*/
+//				//AT+QLWCFG="device"[,<manufacturer>,<model_no>,<hw_version>,<sw_version>,<fw_version>,<device_type>]
+//				sprintf((char *)pucTxBuffer, "AT+QLWCFG=\"CR\",3,0,0,\"George Kent(M) Berhad\";"
+//						"+QLWCFG=\"CR\",3,0,1,\"%s\";"
+//						//"+QLWCFG=\"CR\",3,0,2,\"%s\";"
+//						"+QLWCFG=\"CR\",3,0,17,\"%s:%s\";"
+//						"+QLWCFG=\"CR\",3,0,18,\"%s\";"
+//						"+QLWCFG=\"CR\",3,0,19,\"%s\""
+//						"\r\n",
+//						"NRP-B0LV",//config.system.meterSerialNo,
+//						//config.system.serialNo,
+//						config.system.meterSerialNo, config.system.serialNo,
+//						config.system.hwVersion,
+//						config.system.fwVersion
+//						);
+//				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
+//				_trx->state= 20;/*a bit delay for the config to take effect?*/
+//			}
+//			else
+//			{
+//				BC66PHY_JobTransition();/*to not sleep, since no job now*/
+//				_trx->state= 21;
+//			}
+//			break;
+//
+//		case 20:
+//			BC66PHY_PauseJob_s(1);/*emulate 1s delay*//*a bit delay for the config to take effect?*/
+//			_trx->state= 21;
+//			break;
 
 		case 21:
 			if(PSK_Bc66LinkLwm2mSecurityMode== _trx->lwm2m.Configure.securityMode)
@@ -2622,8 +2661,6 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 				_trx->status= SUCCESS_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				_trx->state= 4;
 			}
 			else if((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType)) /*parameter value error*/
@@ -2631,14 +2668,23 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			break;
 
 		case 4:
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+
+			BC66LINK_LWM2M_Diag(WRITE_RESPONSE_NbiotLwm2mDCode,
+					_trx->lwm2m.WriteResponse.objectId,
+					_trx->lwm2m.WriteResponse.instanceId, _trx->lwm2m.WriteResponse.resourceId,
+					_trx->lwm2m.WriteResponse.result, sBC66Link.urc.QLWWRRSP);
+			_trx->state= 5;
+			break;
+
+		case 5:
 			break;
 
 	}
@@ -2689,8 +2735,6 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 				_trx->status= SUCCESS_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				_trx->state= 4;
 			}
 			else if((READ_RESPONSE_Bc66LinkLwm2m== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWRDRSP))
@@ -2698,8 +2742,6 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 				_trx->status= SUCCESS_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				_trx->state= 4;
 			}
 			else if((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType)) /*parameter value error*/
@@ -2707,14 +2749,23 @@ void BC66LINK_LWM2M_ReadResponse(void *_param)
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			break;
 
 		case 4:
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+
+			BC66LINK_LWM2M_Diag(READ_RESPONSE_NbiotLwm2mDCode,
+					_trx->lwm2m.ReadResponse.objectId,
+					_trx->lwm2m.ReadResponse.instanceId, _trx->lwm2m.ReadResponse.resourceId,
+					_trx->lwm2m.ReadResponse.index, sBC66Link.urc.QLWRDRSP);
+			_trx->state= 5;
+			break;
+
+		case 5:
 			break;
 
 	}
@@ -2751,8 +2802,6 @@ void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 				_trx->status= SUCCESS_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				_trx->state= 4;
 			}
 			else if((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType)) /*parameter value error*/
@@ -2760,14 +2809,23 @@ void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			break;
 
 		case 4:
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+
+			BC66LINK_LWM2M_Diag(EXECUTE_RESPONSE_NbiotLwm2mDCode,
+					_trx->lwm2m.ExecuteResponse.objectId,
+					_trx->lwm2m.ExecuteResponse.instanceId, _trx->lwm2m.ExecuteResponse.resourceId,
+					_trx->lwm2m.ExecuteResponse.result, sBC66Link.urc.QLWWRRSP);
+			_trx->state= 5;
+			break;
+
+		case 5:
 			break;
 
 	}
@@ -2818,8 +2876,6 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 				_trx->status= SUCCESS_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				_trx->state= 4;
 			}
 			else if((OBSERVE_RESPONSE_Bc66LinkLwm2m== _trx->lwm2mType)&& (0== sBC66Link.urc.QLWOBSRSP))
@@ -2827,8 +2883,6 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 				_trx->status= SUCCESS_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				_trx->state= 4;
 			}
 			else if((true== sBC66Link.status.cmeErrorReceived)&& (3== sBC66Link.status.cmeErrorType)) /*parameter value error*/
@@ -2836,14 +2890,23 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
-				_trx->transactionInProgress= false;
-				_trx->transactionCompleted= true;
 				//config.nbiot.transmitFailed++;
 				_trx->state= 4;
 			}
 			break;
 
 		case 4:
+			_trx->transactionInProgress= false;
+			_trx->transactionCompleted= true;
+
+			BC66LINK_LWM2M_Diag(OBSERVE_RESPONSE_NbiotLwm2mDCode,
+					_trx->lwm2m.ReadResponse.objectId,
+					_trx->lwm2m.ReadResponse.instanceId, _trx->lwm2m.ReadResponse.resourceId,
+					_trx->lwm2m.ReadResponse.index, sBC66Link.urc.QLWRDRSP);
+			_trx->state= 5;
+			break;
+
+		case 5:
 			break;
 
 	}
@@ -2852,6 +2915,7 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 void BC66LINK_LWM2M_Notify(void *_param)
 {
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
+	static int8_t _recoveryWaitCountdown= BC66LINK_CFG_LWM2M_RECOVERY_WAIT_S;
 
 	switch(_trx->state)
 	{
@@ -2859,9 +2923,13 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			if(0!= sBC66Link.urc.QLWURC.recovered)
 			{
 				BC66PHY_PauseJob_s(1);/*emulate delay*/
-				break;
+				if(0<= --_recoveryWaitCountdown)
+				{
+					break;
+				}
 			}
 		case 1:
+			_recoveryWaitCountdown= BC66LINK_CFG_LWM2M_RECOVERY_WAIT_S;
 			if(true== sBC66Link.status.sendLwUpdate)
 			{
 				sBC66Link.status.sendLwUpdate= false;
@@ -2887,6 +2955,14 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			{
 				BC66PHY_PauseJob_s(config.nbiot.downlinkWaitPeriod_s);/*emulate delay*//*decada need some delay to reconnect mqtt*/
 				_trx->state= 2;
+			}
+			else if(0!= sBC66Link.urc.QLWURC.recovered)/*we may get failed recovery after we forced update*/
+			{
+				_trx->status= ERROR_TransactionStatus;
+				_trx->txSent= true;
+				_trx->rxReceived= true;
+				sBC66Link.urc.QLWURC.report_ack_status= 0xFF;/*to flag unknown error*/
+				_trx->state= 5;
 			}
 			break;
 
@@ -2971,6 +3047,11 @@ void BC66LINK_LWM2M_Notify(void *_param)
 //			}
 			_trx->transactionInProgress= false;
 			_trx->transactionCompleted= true;
+
+			BC66LINK_LWM2M_Diag(NOTIFY_NbiotLwm2mDCode,
+					_trx->lwm2m.Notify.objectId,
+					_trx->lwm2m.Notify.instanceId, _trx->lwm2m.Notify.resourceId,
+					_trx->status, _trx->lwm2m.Notify.ackStatus);
 			_trx->state= 6;
 			break;
 

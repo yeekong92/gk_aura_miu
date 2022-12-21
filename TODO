@@ -24,8 +24,15 @@ TODO:
 <bug> not accurate log time 0000
 <bug> slow flow infinity
 
-<new bug> fix failsafe time drift everytimne
-<new bug> fix dcod rsrp displaying -1
+<bug> fix failsafe time drift everytimne
+<bug> fix dcod rsrp displaying -1
+<bug> investigate and fix pulser faulty issue.
+<bug> one of the PUB miu displayed negative temperature
+<bug> investigate why gkcoap reboot the miu
+<add> lw downlink diag (read/write/exe)
+<bug> figure out why bc66 reset after waking up from deep sleep(use current probe)
+<bug> does notify have retransmission
+<bug> ecl2 reset during transmission, is it firmware or hardware?
 
 
 -------------------------------------------------------------------------------------

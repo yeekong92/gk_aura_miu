@@ -19,7 +19,7 @@ void DTMON_Diag(DTMON_DtmonInstance_t _instance, DTMON_DtmonDiagCode_t _code, ui
 	switch(_instance)
 	{
 		case ALARMS_DtmonInstance:
-			DIAG_Code((NEXT_SAMPLE_TIME_DtmonDiagCode== _code)?ALARM_NEXT_SAMPLE_TIME_NbiotLwm2mCode: ALARM_STOP_SAMPLE_TIME_NbiotLwm2mCode, _value);
+			DIAG_Code((NEXT_SAMPLE_TIME_DtmonDiagCode== _code)?ALARM_NEXT_SAMPLE_TIME_NbiotLwm2mDCode: ALARM_STOP_SAMPLE_TIME_NbiotLwm2mDCode, _value);
 			break;
 	}
 }

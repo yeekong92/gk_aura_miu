@@ -14,7 +14,7 @@
 #define GKCOAP_CFG_BUFFER_SIZE			(128*4)
 #define GKCOAP_CFG_LOG_COUNT_MAX		31
 #define GKCOAP_CFG_LOG_BUFFER_SIZE		(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
-#define GKCOPA_CFG_MSG_BUFFER_SIZE		(/*flash msg header*/8+ /*fota packet*/128)
+#define GKCOAP_CFG_MSG_BUFFER_SIZE		(/*flash msg header*/8+ /*fota packet*/128)
 
 typedef struct
 {
@@ -81,6 +81,18 @@ typedef enum
 	Complete_FotaState,
 	Max_FotaState
 } GKCOAP_FotaState_t;
+
+typedef enum
+{
+	GKCOAP_MSG_STATE_IDLE,
+	GKCOAP_MSG_STATE_SEND_PACKET,
+	GKCOAP_MSG_STATE_CHECK_SEND_PACKET,
+	GKCOAP_MSG_STATE_SET_BACKOFF,
+	GKCOAP_MSG_STATE_BACKOFF,
+	GKCOAP_MSG_STATE_FAILED,
+	GKCOAP_MSG_STATE_COMPLETE,
+	GKCOAP_MSG_STATE_MAX
+} GKCOAP_MSG_STATE_t;
 
 typedef struct
 {
@@ -157,6 +169,15 @@ typedef struct
 
 }GKCOAP_Rte_t;
 
+typedef struct{
+
+	struct
+	{
+		GKCOAP_MSG_STATE_t state;
+		uint8_t retryCount;
+	}msg;
+}GKCOAP_Rte2_t;
+
 typedef struct
 {
 	bool enabled;
@@ -188,7 +209,9 @@ typedef struct
 	uint32_t alarmActivePeriod_s;
 	time_t rteAlarmClearTimestamp;
 
-	uint8_t reserve[24];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	GKCOAP_Rte2_t rte2;
+
+	uint8_t reserve[22];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }GKCOAP_t;
 
 void GKCOAP_Link_HardReset(void);

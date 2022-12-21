@@ -232,18 +232,19 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 		}
 	}
 
-	if(0!= (NMI_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: NMI\r\n");}
-	if(0!= (HARDFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: HARDFAULT\r\n");}
-	if(0!= (MEMANAGE_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: MEMANAGE\r\n");}
-	if(0!= (BUSFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: BUSFAULT\r\n");}
-	if(0!= (USAGEFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: USAGEFAULT\r\n");}
-	if(0!= (SVC_HANDLER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: SVC_HANDLER\r\n");}
-	if(0!= (DEBUG_MON_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: DEBUG_MON\r\n");}
-	if(0!= (PENDSV_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: PENDSV\r\n");}
+	const char _reseTypeSoftwareString[]= "Reset Type: SOFTWARE:";
+	if(0!= (NMI_Reset& pConfig->rteResetFlags)){DBG_Print("%s: NMI\r\n", _reseTypeSoftwareString);}
+	if(0!= (HARDFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("%s: HARDFAULT\r\n", _reseTypeSoftwareString);}
+	if(0!= (MEMANAGE_Reset& pConfig->rteResetFlags)){DBG_Print("%s: MEMANAGE\r\n", _reseTypeSoftwareString);}
+	if(0!= (BUSFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("%s: BUSFAULT\r\n", _reseTypeSoftwareString);}
+	if(0!= (USAGEFAULT_Reset& pConfig->rteResetFlags)){DBG_Print("%s: USAGEFAULT\r\n", _reseTypeSoftwareString);}
+	if(0!= (SVC_HANDLER_Reset& pConfig->rteResetFlags)){DBG_Print("%s: SVC_HANDLER\r\n", _reseTypeSoftwareString);}
+	if(0!= (DEBUG_MON_Reset& pConfig->rteResetFlags)){DBG_Print("%s: DEBUG_MON\r\n", _reseTypeSoftwareString);}
+	if(0!= (PENDSV_Reset& pConfig->rteResetFlags)){DBG_Print("%s: PENDSV\r\n", _reseTypeSoftwareString);}
 	if(0!= (SWDG_Reset& pConfig->rteResetFlags))
 	{
 		DIAG_Code(TASK_SLEEP_STATUS_FailsafeDCode, _taskSleepStatus);
-		DBG_Print("Reset Type: SOFTWARE: SWDG\r\n");
+		DBG_Print("%s: SWDG\r\n", _reseTypeSoftwareString);
 //		for(int _i= 0; _i< (sizeof(uint32_t)* 8); _i++)
 //		{
 //			if(0!= (_taskSleepStatus& (1UL<< _i)))
@@ -252,15 +253,15 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 //			}
 //		}
 	}
-	if(0!= (USER_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: USER\r\n");}
+	if(0!= (USER_Reset& pConfig->rteResetFlags)){DBG_Print("%s: USER\r\n", _reseTypeSoftwareString);}
 	if(0!= (SHUTDOWN_Reset& pConfig->rteResetFlags))
 	{
 		//_latchPower= false;/*this has become an indicator rather than flag because we place while loop when shutdown rather than reset*/
-		DBG_Print("Reset Type: SOFTWARE: SHUTDOWN\r\n");
+		DBG_Print("%s: SHUTDOWN\r\n", _reseTypeSoftwareString);
 	}
-	if(0!= (FWU_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: FWU\r\n");}
-	if(0!= (FS_CORR_CFG_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: FS_CORR_CFG\r\n");}
-	if(0!= (PVD_PVM_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: SOFTWARE: PVD_PVM\r\n");}
+	if(0!= (FWU_Reset& pConfig->rteResetFlags)){DBG_Print("%s: FWU\r\n", _reseTypeSoftwareString);}
+	if(0!= (FS_CORR_CFG_Reset& pConfig->rteResetFlags)){DBG_Print("%s: FS_CORR_CFG\r\n", _reseTypeSoftwareString);}
+	if(0!= (PVD_PVM_Reset& pConfig->rteResetFlags)){DBG_Print("%s: PVD_PVM\r\n", _reseTypeSoftwareString);}
 	if(0!= (FIREWALL_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: FIREWALL\r\n");}
 	if(0!= (OB_LOAD_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: OPTION BYTES LOADER\r\n");}
 	if(0!= (NRST_PIN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: NRST PIN\r\n");}
@@ -383,6 +384,7 @@ void FAILSAFE_PeriodicCheck_RTCDrift(void)
 			DIAG_Code(RTC_DRIFT_S_FailsafeDCode, _drift);
 		}
 	}
+	ullPrevTick= _currTick;
 }
 
 void FAILSAFE_PeriodicCheck_LogSensor(void)

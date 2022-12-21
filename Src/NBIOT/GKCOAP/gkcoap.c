@@ -19,13 +19,13 @@
 static GKCOAP_t *pConfig;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= COAP_Bc66LinkTransactionType,
-		.timeout_ms= 20000,
+		.timeout_ms= 60000/*long timeout for ecl2*/,//20000,
 		.TransactionCompletedCb= NULL,
 };
 __IO static LOGGER_Transaction_t eLoggerTrx;
 __IO static uint8_t pucBuffer[GKCOAP_CFG_BUFFER_SIZE];
 __IO static uint8_t pucLogBuffer[GKCOAP_CFG_LOG_BUFFER_SIZE];
-__IO static uint8_t pucMsgBuf[GKCOPA_CFG_MSG_BUFFER_SIZE];
+__IO static uint8_t pucMsgBuf[GKCOAP_CFG_MSG_BUFFER_SIZE];
 __IO static GKCOAP_COAP_Request_t eRequest;
 
 static void GKCOAP_SetTimeout_s(uint32_t _seconds)
@@ -132,7 +132,7 @@ void GKCOAP_Register_App(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateRegisterPacket((uint8_t *)pucBuffer);
 				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
-				eBc66Trx.timeout_ms= 40000;/*longer timeout for reg as per racing condition with lwm2m*/
+				eBc66Trx.timeout_ms= 60000/*long timeout for ecl2*/;//40000;/*longer timeout for reg as per racing condition with lwm2m*/
 				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->serverIP;
 				eBc66Trx.coap.GKPost.port= pConfig->serverPort;
@@ -287,7 +287,7 @@ void GKCOAP_Report_App(void)
 				 * The func will cut the log array when the status field different from previous's.*/
 				uint16_t _len= GKCOAPPKT_BuildReportingPacket(pConfig->packetType, sBC66Link.status.rssi, &pConfig->rte.report.noOfLogsToReport, pucLogBuffer, pucBuffer);
 				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
-				eBc66Trx.timeout_ms= 20000;
+				eBc66Trx.timeout_ms= 60000/*long timeout for ecl2*/;//20000;
 				eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->serverIP;
 				eBc66Trx.coap.GKPost.port= pConfig->serverPort;
@@ -399,7 +399,7 @@ void GKCOAP_Fota_App(void)
 			{
 				uint16_t _len= GKCOAPPKT_PopulateFotaPacket(0, 0, NULL, (uint8_t *)pucBuffer);
 				eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
-				eBc66Trx.timeout_ms= 20000;
+				eBc66Trx.timeout_ms= 60000/*long timeout for ecl2*/;//20000;
 				eBc66Trx.coap.GKPost.uri= pConfig->fotaServerURI;
 				eBc66Trx.coap.GKPost.ipAddr= pConfig->fotaServerIP;
 				eBc66Trx.coap.GKPost.port= pConfig->fotaServerPort;
@@ -478,7 +478,7 @@ void GKCOAP_Fota_App(void)
 				{
 					uint16_t _len= GKCOAPPKT_PopulateFotaPacket(1, pConfig->rte.fota.currentPacket, pConfig->rte.fota.version, (uint8_t *)pucBuffer);
 					eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
-					eBc66Trx.timeout_ms= 20000;
+					eBc66Trx.timeout_ms= 60000/*long timeout for ecl2*/;//20000;
 					eBc66Trx.coap.GKPost.uri= pConfig->fotaServerURI;
 					eBc66Trx.coap.GKPost.ipAddr= pConfig->fotaServerIP;
 					eBc66Trx.coap.GKPost.port= pConfig->fotaServerPort;
@@ -608,6 +608,95 @@ void GKCOAP_Fota_App(void)
 	}
 }
 
+void GKCOAP_Msg_App(void)
+{
+	switch(pConfig->rte2.msg.state)
+	{
+		case GKCOAP_MSG_STATE_IDLE:
+			if((0!= MSG_Msg_Depth())&& (NBIOT_GKCOAP_PKT_TaskId== MSG_Msg_TaskId_Peek()))
+			{
+				MSG_t _msg= MSG_Msg_Dequeue();
+				if(GKCOAP_CFG_MSG_BUFFER_SIZE>= _msg.bufferLen)
+				{
+					uint16_t _len= GKCOAPPKT_PopulateMsgPacket(pucBuffer, _msg.buffer, _msg.bufferLen);
+					eBc66Trx.coapType= GK_POST_Bc66LinkCoap;
+					eBc66Trx.timeout_ms= 60000/*long timeout for ecl2*/;//20000;
+					eBc66Trx.coap.GKPost.uri= pConfig->serverURI;
+					eBc66Trx.coap.GKPost.ipAddr= pConfig->serverIP;
+					eBc66Trx.coap.GKPost.port= pConfig->serverPort;
+					eBc66Trx.coap.GKPost.localPort= pConfig->localPort;
+					eBc66Trx.coap.GKPost.length= _len;
+					eBc66Trx.coap.GKPost.data= (char *)pucBuffer;
+					eBc66Trx.coap.GKPost.imei= config.nbiot.imei;
+					eBc66Trx.coap.GKPost.packetType= pConfig->packetType;
+					eBc66Trx.coap.GKPost.rxLength= 0;
+					eBc66Trx.coap.GKPost.rxData= (char *)pucBuffer;/*we can use same buffer as tx, as the txdata will be copied to bc66link own buffer*/
+
+					if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+					{
+						pConfig->rte.sendStatus= 0xFF;/*pending*/
+						pConfig->rte.responseStatus= 0xFF;/*pending*/
+						pConfig->rte2.msg.state= GKCOAP_MSG_STATE_CHECK_SEND_PACKET;
+					}
+				}
+			}
+			break;
+
+		case GKCOAP_MSG_STATE_CHECK_SEND_PACKET:
+			if((0== pConfig->rte.sendStatus)&& (0== pConfig->rte.responseStatus))
+			{
+				if(SUCCESS== GKCOAPPKT_ProcessDownlinkPacket(eBc66Trx.coap.GKPost.rxData, eBc66Trx.coap.GKPost.rxLength))
+				{
+					pConfig->rte2.msg.state= GKCOAP_MSG_STATE_COMPLETE;
+				}
+				else
+				{
+					pConfig->rte2.msg.state= GKCOAP_MSG_STATE_SET_BACKOFF;
+				}
+			}
+			else if((1== pConfig->rte.sendStatus)|| (1== pConfig->rte.responseStatus))
+			{
+				pConfig->rte2.msg.state= GKCOAP_MSG_STATE_SET_BACKOFF;
+			}
+			break;
+
+		case GKCOAP_MSG_STATE_SET_BACKOFF:
+			if(pConfig->rte2.msg.retryCount< pConfig->retryMax)
+			{
+				pConfig->rte2.msg.retryCount++;
+				DBG_Print("GKCOAP Msg Backoff(%d/ %d).\r\n", pConfig->rte2.msg.retryCount, pConfig->retryMax);
+				GKCOAP_SetTimeout_s(UTILI_GetRandom(pConfig->retryBackoffMin_s, pConfig->retryBackoffMax_s));
+				pConfig->rte2.msg.state= GKCOAP_MSG_STATE_BACKOFF;
+			}
+			else
+			{
+				/*failed*/
+				pConfig->rte2.msg.state= GKCOAP_MSG_STATE_FAILED;
+			}
+			break;
+
+		case GKCOAP_REG_STATE_BACKOFF:
+			if(true== GKCOAP_IsTimeout())
+			{
+				pConfig->rte2.msg.state= GKCOAP_MSG_STATE_SEND_PACKET;/*retry*/
+			}
+			break;
+
+		case GKCOAP_MSG_STATE_FAILED:
+			DBG_Print("GKCOAP Msg Failed.\r\n");
+			pConfig->rte2.msg.state= GKCOAP_MSG_STATE_IDLE;
+			break;
+
+		case GKCOAP_MSG_STATE_COMPLETE:
+			DBG_Print("GKCOAP Msg Completed.\r\n");
+			pConfig->rte2.msg.state= GKCOAP_MSG_STATE_IDLE;
+			break;
+
+		default:
+			break;
+	}
+}
+
 void GKCOAP_AlarmTask(void)
 {
 	time_t _currTime= SYS_GetTimestamp_s();
@@ -702,6 +791,8 @@ void GKCOAP_Init(GKCOAP_t *_config)
 	pConfig->rte.reg.state= GKCOAP_REG_STATE_IDLE;
 	pConfig->rte.report.state= GKCOAP_REPORT_STATE_IDLE;
 	pConfig->rte.fota.state= Idle_FotaState;/*todo: fota continued after reset*/
+	pConfig->rte2.msg.state= GKCOAP_MSG_STATE_IDLE;
+	pConfig->rte2.msg.retryCount= 0;
 }
 
 void GKCOAP_Task(void)
@@ -732,17 +823,34 @@ void GKCOAP_Task(void)
 		/*TODO: intermittent network disruption handling required, for example device is de-attached halfway.*/
 		return;
 	}
-	if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
+	if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)
+			&& (GKCOAP_MSG_STATE_IDLE== pConfig->rte2.msg.state)
+			&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state))
+			)
 	{
 		GKCOAP_Register_App();
 	}
 
-	if((GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state)&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state)))
+	if((GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state)
+			&& (GKCOAP_MSG_STATE_IDLE== pConfig->rte2.msg.state)
+			&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state))
+			)
 	{
 		GKCOAP_Report_App();
 	}
 
-	if((GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)&& (GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state))
+	if((GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state)
+			&& (GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)
+			&& ((Idle_FotaState== pConfig->rte.fota.state)|| (Suspend_FotaState== pConfig->rte.fota.state))
+			)
+	{
+		GKCOAP_Msg_App();
+	}
+
+	if((GKCOAP_REG_STATE_IDLE== pConfig->rte.reg.state)
+			&& (GKCOAP_REPORT_STATE_IDLE== pConfig->rte.report.state)
+			&& (GKCOAP_MSG_STATE_IDLE== pConfig->rte2.msg.state)
+			)
 	{
 		GKCOAP_Fota_App();
 	}
