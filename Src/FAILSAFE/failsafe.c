@@ -496,30 +496,35 @@ void FAILSAFE_PeriodicCheck_NbiotLWM2M_SetLogAlarm(void)
 	}
 }
 
+static uint16_t uwIgnoreCycle= 12;
 void FAILSAFE_PeriodicCheck_NbiotLWM2M_Init(void)
 {
 	FAILSAFE_PeriodicCheck_NbiotLWM2M_SetLogAlarm();
+	uwIgnoreCycle= pConfig->lwm2mIgnoreCycle;
 }
 
 void FAILSAFE_PeriodicCheck_NbiotLWM2M(void)
 {
 	if(true== config.nbiot.lwm2m.enabled)
 	{
-		static uint8_t _ignoreCycle= 12;
 		LWOBJ_Obj_t *_readings= &(config.nbiot.lwm2m.lwObj[PRACT_GET_READING_ObjName]);
 
-		if(0== _ignoreCycle)/*dont want to keep rebooting*/
+		if(0== uwIgnoreCycle)/*dont want to keep rebooting*/
 		{
 			uint32_t _expectedDispatch= _readings->resource[RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource].value.integer/ _readings->resource[PERIODIC_INTERVAL_PractResource].value.integer;
 			int32_t _toDispatch= _readings->resource[RECORD_HEAD_PractResource].value.integer- _readings->resource[RECORD_READ_PractResource].value.integer;
 
-			if((_expectedDispatch* 6)<= _toDispatch)/*check if we're EXTREMELY behind on logs*/
+			if((0!= pConfig->lwm2mMultiplierMargin)&&
+					((_expectedDispatch* (uint32_t)(pConfig->lwm2mMultiplierMargin))<= _toDispatch))/*check if we're EXTREMELY behind on logs*/
 			{
+				uwIgnoreCycle= pConfig->lwm2mIgnoreCycle;/*jic*/
 				DIAG_Code(LWM2M_READINGS_NOT_DISPATCHED_FailsafeDCode, ucCurrBc66State);
 				SYS_FailureHandler_Critical();
 			}
-			else if((_expectedDispatch* 2)<= _toDispatch)/*check if we're behind on logs*/
+			else if((0!= pConfig->lwm2mAdditionMargin)&&
+					((_expectedDispatch+ (uint32_t)(pConfig->lwm2mAdditionMargin))<= _toDispatch))/*check if we're behind on logs*/
 			{
+				uwIgnoreCycle= pConfig->lwm2mIgnoreCycle;/*to not always rebooting modem*/
 				/*this can be cause of:
 				 * 1. We did not receive observe on readings
 				 * 2. We are not registered to server*/
@@ -529,7 +534,7 @@ void FAILSAFE_PeriodicCheck_NbiotLWM2M(void)
 		}
 		else
 		{
-			_ignoreCycle-- ;
+			uwIgnoreCycle-- ;
 		}
 
 		if(ulLogInterval!= _readings->resource[PERIODIC_INTERVAL_PractResource].value.integer)

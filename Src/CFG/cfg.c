@@ -471,6 +471,11 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					_cfg->pulser.tracsens.rteErrorPatternPreviousPulse= 0;
 					_cfg->pulser.tracsens.rteErrorPatternJustStarted= false;
 
+				case 0x0026:
+					_cfg->failsafe.lwm2mIgnoreCycle= 12;
+					_cfg->failsafe.lwm2mAdditionMargin= 6;
+					_cfg->failsafe.lwm2mMultiplierMargin= 3;
+
 					/*to add more:
 				case 0xXXXX://previous config
 					{
@@ -578,6 +583,10 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//DBG_Print("tracsens.rteErrorPatternState offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternState-(void*)&config, config.pulser.tracsens.rteErrorPatternState);
 	//DBG_Print("tracsens.rteErrorPatternPreviousPulse offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternPreviousPulse-(void*)&config, config.pulser.tracsens.rteErrorPatternPreviousPulse);
 	//DBG_Print("tracsens.rteErrorPatternJustStarted offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternJustStarted-(void*)&config, config.pulser.tracsens.rteErrorPatternJustStarted);
+
+	_cfg->failsafe.lwm2mIgnoreCycle= 12;
+	_cfg->failsafe.lwm2mAdditionMargin= 3;
+	_cfg->failsafe.lwm2mMultiplierMargin= 3;
 
 	return _status;
 }
