@@ -873,11 +873,11 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= 100;
 			break;
 		case 100:
-			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
 			sBC66Link.subState= 101;
 			break;
 		case 101:
-			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
 			sBC66Link.subState= 102;
 			break;
 		case 102:
@@ -1368,6 +1368,10 @@ BC66LINK_ExitSleepState_t BC66LINK_ExitSleep(void)
 				/*waking up from light sleep*/
 				/*no need to do much*/
 			}
+			sBC66Link.subState= DISABLE_SLEEP_ExitSleepState;
+			break;
+		case DISABLE_SLEEP_ExitSleepState:/*so that we can manually control deepsleep*/
+			BC66PHY_TxRxJob("AT+QSCLK=0\r\n", 1, rx_OK, 5, 1);
 			sBC66Link.subState= WAIT_CSCON_ExitSleepState;
 			break;
 		case WAIT_CSCON_ExitSleepState:/*wait for CSCON= 1*/
@@ -1390,6 +1394,7 @@ BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
 		case END_EnterSleepState:
 		case START_EnterSleepState:
 			_sleepTime_s= SYS_GetTimestamp_s()+ config.nbiot.RRCDropPeriod_s;
+			BC66PHY_JobTransition();/*compulsory, otherwise mcu sleep longer*/
 			sBC66Link.subState= WAIT_EnterSleepState;
 			break;
 		case WAIT_EnterSleepState:
@@ -1405,6 +1410,10 @@ BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
 			{
 				sBC66Link.subState= GET_QENG_EnterSleepState;
 			}
+			else
+			{
+				BC66PHY_PauseJob_s(1);/*compulsory, otherwise mcu sleep longer*/
+			}
 			break;
 		case GET_QENG_EnterSleepState:
 			BC66PHY_TxRxJob("AT+QENG=0;+QENG=1;+QENG=2;+QENG=3\r\n", 1, rx_OK, 5, 1);
@@ -1412,10 +1421,14 @@ BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
 			break;
 		case GET_CLK_EnterSleepState:
 			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
-			sBC66Link.subState= RAI_SEND_EnterSleepState;
+			sBC66Link.subState= ENTER_PSM_EnterSleepState;
 			break;
-		case RAI_SEND_EnterSleepState:
+		case ENTER_PSM_EnterSleepState: /*we enter PSM by sending RAI flag*/
 			BC66PHY_TxRxJob("AT+QNBIOTRAI=1;+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 0);/*no retry, dont want to trigger modem reset*/
+			sBC66Link.subState= ENTER_DEEP_SLEEP_EnterSleepState;
+			break;
+		case ENTER_DEEP_SLEEP_EnterSleepState:
+			BC66PHY_TxRxJob("AT+QSCLK=1;+QRELLOCK\r\n", 1, rx_OK, 5, 1);/*enable back deep sleep, disable AT*/
 			sBC66Link.subState= END_EnterSleepState;
 			sBC66Link.status.sendLwUpdate= true;/*temp solution: for lwm2m plain connection, ip/port will always change by NAT. so we need to keep updating the connection(which rely on oprt number)
 			For plain and DTLS, this is used to get downlink command.*/
