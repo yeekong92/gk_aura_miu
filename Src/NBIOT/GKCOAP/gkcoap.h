@@ -14,7 +14,7 @@
 #define GKCOAP_CFG_BUFFER_SIZE			(128*4)
 #define GKCOAP_CFG_LOG_COUNT_MAX		31
 #define GKCOAP_CFG_LOG_BUFFER_SIZE		(GKCOAP_CFG_LOG_COUNT_MAX* sizeof(DEVICELOG_Log_t))
-#define GKCOAP_CFG_MSG_BUFFER_SIZE		(/*flash msg header*/8+ /*fota packet*/128)
+#define GKCOAP_CFG_MSG_BUFFER_SIZE		(256)//(/*flash msg header*/8+ /*fota packet*/128)
 
 typedef struct
 {
