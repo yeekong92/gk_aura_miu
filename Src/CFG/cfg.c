@@ -482,7 +482,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 				case 0x0025:
 				case 0x0026:
 					_cfg->failsafe.lwm2mIgnoreCycle= 12;
-					_cfg->failsafe.lwm2mAdditionMargin= 3;
+					_cfg->failsafe.lwm2mAdditionMargin= 2;
 					_cfg->failsafe.lwm2mMultiplierMargin= 3;
 
 					/*to add more:
