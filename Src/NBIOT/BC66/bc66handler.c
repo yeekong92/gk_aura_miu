@@ -380,18 +380,26 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 			else if(NULL!= strstr(_URCMsg, "+QNBIOTEVENT:"))
 			{
 				char *_token= strtok(_URCMsg+ strlen("+QNBIOTEVENT:"), ",");
-				if((0== strcmp(_token, "ENTERPSM"))
-					||(0== strcmp(_token, "ENTERDEEPSLEEP")))
+
+				if(0== strcmp(_token, "ENTERPSM"))
 				{
 					_sBC66Link->status.inPSM= true;
 					_sBC66Link->status.sendLwUpdate= true;
 					_sBC66Link->status.PSMExitTriggered= false;
+					BC66PHY_Sleep();
+				}
+
+				if(0== strcmp(_token, "ENTERDEEPSLEEP"))
+				{
+					_sBC66Link->status.inDeepSleep= true;
 					_sBC66Link->urc.QLWURC.recovered= 0xFF;/*need to check this flag before transmit notify*/
 					BC66PHY_Sleep();
 				}
-				else if(0== strcmp(_token, "EXITPSM"))
+
+				if(0== strcmp(_token, "EXITPSM"))
 				{
 					_sBC66Link->status.inPSM= false;
+					_sBC66Link->status.inDeepSleep= false;/*use this flag cos it doesnt has its own exit flag*/
 					BC66PHY_Wakeup();
 				}
 			}
@@ -460,6 +468,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					BC66LINK_Coap_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));
+					DIAG_Code(COAP_RECOVERED_NbiotDCode, _recovery.state);
 
 					if(0!= _recovery.state)
 					{
@@ -484,6 +493,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				BC66LINK_Lwm2m_Register_t _register;
 
 				_register.state= _sBC66Link->urc.QLWREG;
+				_sBC66Link->status.qlwregReceived= true;
 
 				if(NULL!= _sBC66Link->lwm2mCallback.Register)
 				{
@@ -639,6 +649,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					BC66LINK_Lwm2m_Recovery_t _recovery;
 
 					_recovery.state= atoi(strtok(NULL, ","));
+					DIAG_Code(LWM2M_RECOVERED_NbiotDCode, _recovery.state);
 
 					_sBC66Link->urc.QLWURC.recovered= _recovery.state;
 

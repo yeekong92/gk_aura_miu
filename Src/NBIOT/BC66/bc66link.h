@@ -193,8 +193,10 @@ typedef struct
 		bool isConnected;
 		bool inPSM;
 		bool PSMExitTriggered;
+		bool inDeepSleep;
 		bool inhibitSleep;
 		bool sendLwUpdate;/*to resume lwm2m, jic*/
+		bool qlwregReceived;
 
 		struct
 		{
