@@ -359,7 +359,6 @@ char* BC66PHY_URCMsg_Peek(void)
 	return _msg;
 }
 
-static uint8_t _ERRORCountHaltCycle= 0;
 void BC66PHY_Job(void)
 {
 	static uint8_t _ERRORCount= 0, _timeoutCount= 0;
@@ -432,14 +431,8 @@ void BC66PHY_Job(void)
 								{
 									(void *)BC66PHY_ReplyMsg_Dequeue();
 
-									if(0== _ERRORCountHaltCycle)/*some command we expect ERROR like coap block2 option*/
-									{
-										_ERRORCount++;
-									}
-									else
-									{
-										_ERRORCountHaltCycle--;
-									}
+									_ERRORCount++;
+
 									//DBG_Print("_ERRORCount: %d.\r\n", _ERRORCount);
 									if(4<= _ERRORCount)
 									{
@@ -518,7 +511,7 @@ bc66phy_job_resend:
 					eBC66Job.state= IDLE_Bc66PhyJobState;
 					//DBG_Print("BC66PHY_STATUS_RESPONSE_TIMEOUT.\r\n");
 
-					if(false== bInhibitDiag)
+					if((false== bInhibitDiag)&& (NULL!= eBC66Job.txString))
 					{
 						DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(RESP_TIMEOUT_Bc66PhyError));
 					}
@@ -557,15 +550,8 @@ void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char *
 
 void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer)
 {
-	eBC66Job.state= PREPARING_Bc66PhyJobState;
-	eBC66Job.txString=  (char *)_txString;
-	eBC66Job.expectedRxCnt= _expectedRxCnt;
-	eBC66Job.expectedRx= _expectedRx;
-	eBC66Job.timeout= _timeout;
-	eBC66Job.noOfRetry= _noOfRetry;
+	BC66PHY_TxRxJob(_txString, _expectedRxCnt, _expectedRx, _timeout, _noOfRetry);
 	eBC66Job.rxBuffer= _rxBuffer;
-
-	bInhibitDiag= false;
 }
 
 void BC66PHY_PauseJob_s(uint16_t _period)
@@ -586,11 +572,6 @@ void BC66PHY_ResetJob(void)
 {
 	eBC66Job.state= IDLE_Bc66PhyJobState;
 	eBC66Job.status= RESPONSE_ERROR_Bc66PhyJobstatus;/*BC66PHY_STATUS_SUCCESS;*/
-}
-
-void BC66PHY_HaltErrorCount(uint8_t _cycle)
-{
-	_ERRORCountHaltCycle= _cycle;
 }
 
 bool BC66PHY_IsIdle(void)
