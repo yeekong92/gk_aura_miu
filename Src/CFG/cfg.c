@@ -179,6 +179,14 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 		if(_flashData!= _data)/*rewrite would failed, need to erase again.*/
 		{
 			_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, _data);
+			if(HAL_OK!= _status)
+			{
+				_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, _data);
+				if(HAL_OK!= _status)
+				{
+					_status= HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, _address, _data);
+				}
+			}
 		}
 		_address+= 8;
 		_writeBuffer+= 8;
@@ -471,6 +479,12 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					_cfg->pulser.tracsens.rteErrorPatternPreviousPulse= 0;
 					_cfg->pulser.tracsens.rteErrorPatternJustStarted= false;
 
+				case 0x0025:
+				case 0x0026:
+					_cfg->failsafe.lwm2mIgnoreCycle= 12;
+					_cfg->failsafe.lwm2mAdditionMargin= 2;
+					_cfg->failsafe.lwm2mMultiplierMargin= 3;
+
 					/*to add more:
 				case 0xXXXX://previous config
 					{
@@ -578,6 +592,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//DBG_Print("tracsens.rteErrorPatternState offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternState-(void*)&config, config.pulser.tracsens.rteErrorPatternState);
 	//DBG_Print("tracsens.rteErrorPatternPreviousPulse offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternPreviousPulse-(void*)&config, config.pulser.tracsens.rteErrorPatternPreviousPulse);
 	//DBG_Print("tracsens.rteErrorPatternJustStarted offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternJustStarted-(void*)&config, config.pulser.tracsens.rteErrorPatternJustStarted);
+	//DBG_Print("_cfg->system.fwVersion offset:%d\r\n", (void*)&config.system.fwVersion-(void*)&config);
 
 	return _status;
 }

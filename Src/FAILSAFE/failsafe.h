@@ -75,7 +75,11 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 
 	uint32_t saveConfigInterval_s;
 
-	uint8_t reserve[124];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint16_t lwm2mIgnoreCycle;
+	uint16_t lwm2mAdditionMargin;/*error margin before we reboot the modem*/
+	uint16_t lwm2mMultiplierMargin;/*error margin before we reboot the mcu*/
+
+	uint8_t reserve[118];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }FAILSAFE_t;
 
 typedef enum

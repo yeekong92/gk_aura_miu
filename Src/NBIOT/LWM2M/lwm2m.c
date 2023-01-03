@@ -73,11 +73,17 @@ void LWM2M_Recovery(void *_param)
 	}
 }
 
+void LWM2M_ClearPendingRequest(void)
+{
+	eRequest[ucRequestTail].resourceIndex= eRequest[ucRequestTail].resourceCount;
+}
+
 void LWM2M_Register(void *_param)
 {
 	BC66LINK_Lwm2m_Register_t *_register= (BC66LINK_Lwm2m_Register_t *)_param;
 	bIsRegistered= (0== _register->state)? true: false;
 	bPostRegisterIsRequested=  true;
+	LWM2M_ClearPendingRequest();/*remove whatever pending*/
 }
 
 bool LWM2M_IsRegistered(void)

@@ -126,6 +126,7 @@ typedef enum
 {
 	START_ExitSleepState= 0,
 	WAIT_ExitSleepState,
+	DISABLE_SLEEP_ExitSleepState,
 	WAIT_CSCON_ExitSleepState,
 	END_ExitSleepState,
 }BC66LINK_ExitSleepState_t;
@@ -136,7 +137,8 @@ typedef enum
 	WAIT_EnterSleepState,
 	GET_QENG_EnterSleepState,
 	GET_CLK_EnterSleepState,
-	RAI_SEND_EnterSleepState,
+	ENTER_PSM_EnterSleepState,
+	ENTER_DEEP_SLEEP_EnterSleepState,
 	END_EnterSleepState,
 }BC66LINK_EnterSleepState_t;
 
@@ -191,8 +193,10 @@ typedef struct
 		bool isConnected;
 		bool inPSM;
 		bool PSMExitTriggered;
+		bool inDeepSleep;
 		bool inhibitSleep;
 		bool sendLwUpdate;/*to resume lwm2m, jic*/
+		bool qlwregReceived;
 
 		struct
 		{

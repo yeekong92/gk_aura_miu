@@ -79,6 +79,9 @@ Config_t config= {
 		.failsafe.rtePC= 0,
 		.failsafe.rteResetFlags= 0,
 		.failsafe.saveConfigInterval_s= HOUR_TO_SECONDS(24),/*stm32l4 guaranteed write cycle max 10K*/
+		.failsafe.lwm2mIgnoreCycle= 12,
+		.failsafe.lwm2mAdditionMargin= 3,/*decada time window is within 1am to 4am*/
+		.failsafe.lwm2mMultiplierMargin= 3,/*decada KPI is within maximum 3 days*/
 
 		.diagnostic.queue.storage= 0,
 		.diagnostic.queue.head= 0,

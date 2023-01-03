@@ -35,6 +35,16 @@ TODO:
 <bug> ecl2 reset during transmission, is it firmware or hardware?
 
 
+<bug> lwm2m: after/during fota, modem cant send update and notify
+<bug> modem deep sleep immediately after wake up - either make variable option or use AT command to stop premature deepsleep
+<bug> in ecl2, fota failed because of crc error. most likely error in flash erase
+<bug> cant handle multiple observe command at the same time, suggest to handle coap and lwm2m register at different time
+<bug> sometimes after waking up from deep sleep we get observe command which was not handled due to waiting for update response
+<bug> lwm2m downlink write error
+<bug> notify log not tally
+<bug> downlink/fota behaviour during ping
+<bug> msg task only limited to 128 but dcode can go up to 249 bytes
+
 -------------------------------------------------------------------------------------
 In Progress:
 <Bug> <monitoring> masa reboot ADC haywire
@@ -58,6 +68,7 @@ In Progress:
 <lwm2m failsafe> when notify = 1 received -> re-register
 <lwm2m failsafe> when log >= 1 day transmit ->re-register
 <lwm2m failsafe> when log >= 2 day transmit ->reboot
+<bug> still cannot get 100% transmission- failsafe modem and mcu reset is make configurable, by default 6 hour and 3 days
 		
 
 

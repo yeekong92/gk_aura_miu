@@ -59,6 +59,8 @@ typedef enum
 	/*[Description("NBIT:[me8]Modem Error,[16]Volt(mV),[i8]Temp(C)")]*/MODEM_ERROR_NbiotDCode,
 	/*[Description("NBIT:Cereg")]*/CEREG_NbiotDCode,
 	/*[Description("NBIT:Notify")]*/NOTIFY_NbiotDCode,/*deprecated*/
+	/*[Description("NBIT:Coap Recovered")]*/COAP_RECOVERED_NbiotDCode,
+	/*[Description("NBIT:Lwm2m Recovered")]*/LWM2M_RECOVERED_NbiotDCode,
 	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
 	/*[Description("GKCOAP:[ts32]Report Start Time")]*/REPORT_START_TIME_GKCoapDCode,
 	/*[Description("GKCOAP:[ts32]Report Next Time")]*/REPORT_NEXT_TIME_GKCoapDCode,

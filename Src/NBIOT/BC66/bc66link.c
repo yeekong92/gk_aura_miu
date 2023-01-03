@@ -81,6 +81,7 @@ const char *rx_ATI[]=			{"Quectel_Ltd","Quectel_BC66", NULL, "OK"};
 /*new bc66 fw change echoreply from AT\r\n to AT\r*/
 const char *rx_EchoOK[]=		{"AT\r", "OK"};/*echo like "AT+IPR=115200"+"OK" will get reduced to "AT\r", "OK" cos "+IPR=115200" is treated as URCMsg*/
 const char *rx_OK[]= 			{"OK", "OK", "OK", "OK", "OK", "OK"};
+const char *rx_ERROR[]= 		{"ERROR"};
 const char *socket_OK[]= 		{"0", "OK"};
 const char *socketRx_OK[]= 		{"0,0", "OK"};
 //const char *rx_NUESTATS[]= 		{"NUESTATS: \"CELL\"", "OK"};
@@ -873,11 +874,11 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 			sBC66Link.subState= 100;
 			break;
 		case 100:
-			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
+			BC66PHY_TxRxJob("AT+QCFG=\"initlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
 			sBC66Link.subState= 101;
 			break;
 		case 101:
-			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",5\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
+			BC66PHY_TxRxJob("AT+QCFG=\"atlocktime\",10\r\n", 1, rx_OK, 1, 1);/*default is 10, tested with 5*//*update: set back to 10 since we have rrc drop*//*update set to 1*/
 			sBC66Link.subState= 102;
 			break;
 		case 102:
@@ -1368,6 +1369,10 @@ BC66LINK_ExitSleepState_t BC66LINK_ExitSleep(void)
 				/*waking up from light sleep*/
 				/*no need to do much*/
 			}
+			sBC66Link.subState= DISABLE_SLEEP_ExitSleepState;
+			break;
+		case DISABLE_SLEEP_ExitSleepState:/*so that we can manually control deepsleep*/
+			BC66PHY_TxRxJob("AT+QSCLK=0\r\n", 1, rx_OK, 5, 1);
 			sBC66Link.subState= WAIT_CSCON_ExitSleepState;
 			break;
 		case WAIT_CSCON_ExitSleepState:/*wait for CSCON= 1*/
@@ -1390,20 +1395,27 @@ BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
 		case END_EnterSleepState:
 		case START_EnterSleepState:
 			_sleepTime_s= SYS_GetTimestamp_s()+ config.nbiot.RRCDropPeriod_s;
+			BC66PHY_JobTransition();/*compulsory, otherwise mcu sleep longer*/
 			sBC66Link.subState= WAIT_EnterSleepState;
 			break;
 		case WAIT_EnterSleepState:
 			if((false== config.nbiot.enableRRCDrop)
 					|| (0!= BC66LINK_QueueDepth())/*cancel sleep if got new transmission/ already slept*/
-					|| (true== sBC66Link.status.inPSM)
-					|| (false== sBC66Link.status.isConnected)
 					|| (true== sBC66Link.status.inhibitSleep))
 			{
 				sBC66Link.subState= END_EnterSleepState;
 			}
+			else if((true== sBC66Link.status.inPSM)|| (false== sBC66Link.status.isConnected))
+			{
+				sBC66Link.subState= ENTER_DEEP_SLEEP_EnterSleepState;
+			}
 			else if( SYS_GetTimestamp_s()>= _sleepTime_s)
 			{
 				sBC66Link.subState= GET_QENG_EnterSleepState;
+			}
+			else
+			{
+				BC66PHY_PauseJob_s(1);/*compulsory, otherwise mcu sleep longer*/
 			}
 			break;
 		case GET_QENG_EnterSleepState:
@@ -1412,10 +1424,21 @@ BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
 			break;
 		case GET_CLK_EnterSleepState:
 			BC66PHY_TxRxJob("AT+QCCLK?\r\n", 1, rx_OK, 1, 1);
-			sBC66Link.subState= RAI_SEND_EnterSleepState;
+			sBC66Link.subState= ENTER_PSM_EnterSleepState;
 			break;
-		case RAI_SEND_EnterSleepState:
+		case ENTER_PSM_EnterSleepState: /*we enter PSM by sending RAI flag*/
 			BC66PHY_TxRxJob("AT+QNBIOTRAI=1;+QISEND=0,1,\"M\" \r\n", 1, rx_OK, 5, 0);/*no retry, dont want to trigger modem reset*/
+			sBC66Link.subState= ENTER_DEEP_SLEEP_EnterSleepState;
+			break;
+		case ENTER_DEEP_SLEEP_EnterSleepState:
+			if(false== sBC66Link.status.inDeepSleep)
+			{
+				BC66PHY_TxRxJob("AT+QSCLK=1;+QRELLOCK\r\n", 1, rx_OK, 5, 1);/*enable back deep sleep, disable AT*/
+			}
+			else
+			{
+				BC66PHY_JobTransition();
+			}
 			sBC66Link.subState= END_EnterSleepState;
 			sBC66Link.status.sendLwUpdate= true;/*temp solution: for lwm2m plain connection, ip/port will always change by NAT. so we need to keep updating the connection(which rely on oprt number)
 			For plain and DTLS, this is used to get downlink command.*/
@@ -2194,11 +2217,14 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 						_optionsCount,
 						_options);
 
-				if(_trx->coap.Lwm2mGet.block2Code>= 100)/*we expect bc66 return error*/
+				if(_trx->coap.Lwm2mGet.block2Code>= 100)
 				{
-					BC66PHY_HaltErrorCount(1 +1);/*+1 retry as in BC66PHY_TxRxJob*/
+					BC66PHY_TxRxJob(pucTxBuffer, 1, rx_ERROR, 5, 1);/*we expect bc66 return ERROR for block2 more >= 100, but still pass*/
 				}
-				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
+				else
+				{
+					BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 1);
+				}
 				_trx->state= 4;
 			}
 			break;
@@ -2208,7 +2234,7 @@ void BC66LINK_COAP_LWM2MGet(void *_param)/*mainly to get firmawre binary file fr
 
 		case 5:
 			{
-				SYS_Delay(1000);/*temp cos option keep return error*/
+				//SYS_Delay(1000);/*temp cos option keep return error*/
 				sprintf((char *)pucTxBuffer, "AT"
 						"+QCOAPSEND="
 						"0,"/*type*///CON_Bc66LinkCoapMsgType
@@ -2640,7 +2666,7 @@ void BC66LINK_LWM2M_WriteResponse(void *_param)
 		case 1:
 			sprintf((char *)pucTxBuffer, "AT+QLWWRRSP="
 					"%d,"/*messageId*/
-					"%d,"			/*result*/
+					"%d"			/*result*/
 					"\r\n",
 					_trx->lwm2m.WriteResponse.messageId,
 					(uint8_t)_trx->lwm2m.WriteResponse.result
@@ -2781,7 +2807,7 @@ void BC66LINK_LWM2M_ExecuteResponse(void *_param)
 		case 1:
 			sprintf((char *)pucTxBuffer, "AT+QLWEXERSP="
 					"%d,"/*messageId*/
-					"%d,"/*result*/
+					"%d"/*result*/
 					"\r\n",
 					_trx->lwm2m.ExecuteResponse.messageId,
 					(uint8_t)_trx->lwm2m.ExecuteResponse.result
@@ -2915,21 +2941,31 @@ void BC66LINK_LWM2M_ObserveResponse(void *_param)
 void BC66LINK_LWM2M_Notify(void *_param)
 {
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
-	static int8_t _recoveryWaitCountdown= BC66LINK_CFG_LWM2M_RECOVERY_WAIT_S;
+	static int8_t _recoveryWaitCountdown;
 
 	switch(_trx->state)
 	{
 		case 0:
-			if(0!= sBC66Link.urc.QLWURC.recovered)
+			_recoveryWaitCountdown= BC66LINK_CFG_LWM2M_RECOVERY_WAIT_S;
+			sBC66Link.status.qlwregReceived= false;/*we may get recovered or reg in the middle*/
+			_trx->state= 0x0F;
+		case 0x0F:
+			if((0== _recoveryWaitCountdown)||
+					(true== sBC66Link.status.qlwregReceived)||
+					//blocked cos we want to allow the modem to complete its auto registration when recovered = 3((0!= sBC66Link.urc.QLWURC.recovered)&& (0xFF!= sBC66Link.urc.QLWURC.recovered))|| /*we may get failed recovery after we forced update*/
+					(true== sBC66Link.status.inPSM))
+			{
+				BC66PHY_JobTransition();/*to not sleep, since no job now*/
+				_trx->state= 10;
+				break;
+			}
+			else if(0!= sBC66Link.urc.QLWURC.recovered)
 			{
 				BC66PHY_PauseJob_s(1);/*emulate delay*/
-				if(0<= --_recoveryWaitCountdown)
-				{
-					break;
-				}
+				--_recoveryWaitCountdown;
+				break;
 			}
 		case 1:
-			_recoveryWaitCountdown= BC66LINK_CFG_LWM2M_RECOVERY_WAIT_S;
 			if(true== sBC66Link.status.sendLwUpdate)
 			{
 				sBC66Link.status.sendLwUpdate= false;
@@ -2951,18 +2987,31 @@ void BC66LINK_LWM2M_Notify(void *_param)
 			break;
 
 		case 10:
-			if(0== sBC66Link.urc.QLWUPDATE)/*decada use this to reconnect mqtt, so we need to wait until server acked this*/
-			{
-				BC66PHY_PauseJob_s(config.nbiot.downlinkWaitPeriod_s);/*emulate delay*//*decada need some delay to reconnect mqtt*/
-				_trx->state= 2;
-			}
-			else if(0!= sBC66Link.urc.QLWURC.recovered)/*we may get failed recovery after we forced update*/
+			if((0== _recoveryWaitCountdown)||
+					(true== sBC66Link.status.qlwregReceived)||
+					(0!= sBC66Link.urc.QLWURC.recovered)|| /*we may get failed recovery after we forced update*/
+					(true== sBC66Link.status.inPSM))/*modem may even go back to sleep babi betul*/
 			{
 				_trx->status= ERROR_TransactionStatus;
 				_trx->txSent= true;
 				_trx->rxReceived= true;
 				sBC66Link.urc.QLWURC.report_ack_status= 0xFF;/*to flag unknown error*/
 				_trx->state= 5;
+				 if((0== _recoveryWaitCountdown)/*|| (0!= sBC66Link.urc.QLWURC.recovered)*/)
+				 {
+					 /*tricky situation, we always hang here. just reboot?*/
+					 BC66LINK_ResetModem();
+				 }
+			}
+			else if(0== sBC66Link.urc.QLWUPDATE)/*decada use this to reconnect mqtt, so we need to wait until server acked this*/
+			{
+				BC66PHY_PauseJob_s(config.nbiot.downlinkWaitPeriod_s);/*emulate delay*//*decada need some delay to reconnect mqtt*/
+				_trx->state= 2;
+			}
+			else
+			{
+				--_recoveryWaitCountdown;
+				BC66PHY_PauseJob_s(1);/*to avoid mcu sleeping long while waiting*/
 			}
 			break;
 
@@ -3009,6 +3058,7 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				_trx->txSent= true;
 				_trx->rxReceived= true;
 				_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
+				BC66PHY_JobTransition();/*compulsory, otherwise mcu sleep longer*/
 				_trx->state= 5;
 			}
 			else if((1== sBC66Link.urc.QLWNOTIFY)
@@ -3029,7 +3079,12 @@ void BC66LINK_LWM2M_Notify(void *_param)
 					_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
 				}
 				//config.nbiot.transmitFailed++;
+				BC66PHY_JobTransition();/*compulsory, otherwise mcu sleep longer*/
 				_trx->state= 5;
+			}
+			else
+			{
+				BC66PHY_PauseJob_s(1);/*to avoid mcu sleeping long while waiting*/
 			}
 			break;
 

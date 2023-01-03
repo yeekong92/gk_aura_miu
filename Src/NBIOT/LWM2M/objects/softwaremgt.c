@@ -32,16 +32,16 @@ uint8_t ucResponseStatus;/*0= success, 1= failed, 0xFF= pending*/
 bool bCheckURI= false;
 time_t tFetchTimestamp= 0;
 
-void SWMGT_ResetToInitial(LWOBJ_Obj_t *pLwObj);
+void SWMGT_ResetToInitial(LWOBJ_Obj_t *pLwObj, bool _setResult);
 
 void SWGT_Diag_UpdateState(LWOBJ_Obj_t *pLwObj)
 {
-	DIAG_Code(SWGT_STATE_NbiotLwm2mDCode,
-			(pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer<< 24)|
-			(pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer<< 16)|
-			(pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer<< 8)|
-			(pLwObj->rte.swMgt->swUpdate.state<< 0)
-	);
+//	DIAG_Code(SWGT_STATE_NbiotLwm2mDCode,
+//			(pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer<< 24)|
+//			(pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer<< 16)|
+//			(pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer<< 8)|
+//			((pLwObj->rte.swMgt->swUpdate.state<< 0)& 0x000000FF)
+//	);
 }
 
 void SWMGT_Link_HardReset(void)
@@ -134,7 +134,7 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 	switch(_resourceNo)
 	{
 		case UNINSTALL_SwMgtResource:
-			SWMGT_ResetToInitial(pLwObj);
+			SWMGT_ResetToInitial(pLwObj, true);
 			break;
 
 		case INSTALL_SwMgtResource:
@@ -160,29 +160,32 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 				memcpy(_v+ 5, &pLwObj->rte.swMgt->swUpdate.flashChecksum, 2);
 				SYS_TLVRequest(&_tlv);
 
-				SWMGT_ResetToInitial(pLwObj);
+				SWMGT_ResetToInitial(pLwObj, true);
 
-				pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	1;/*1: enabled*/
+				pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	ENABLED_SwMgtActivationState;/*1: enabled*/
 				SWMGT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
 				_domne= true;
 			}
 			break;
 
 		case DEACTIVATE_SwMgtResource:
-			SWMGT_ResetToInitial(pLwObj);
+			SWMGT_ResetToInitial(pLwObj, true);
 			break;
 	}
 }
 
-void SWMGT_ResetToInitial(LWOBJ_Obj_t *pLwObj)
+void SWMGT_ResetToInitial(LWOBJ_Obj_t *pLwObj, bool _setResult)
 {
 	pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer=	INITIAL_SwMgtUpdateState;
 	SWMGT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
 
-	pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= INITIAL_SwMgtUpdateResult;
-	SWMGT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
+	if(true== _setResult)
+	{
+		pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= INITIAL_SwMgtUpdateResult;
+		SWMGT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
+	}
 
-	pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	0;/*1: enabled*/
+	pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	DISABLED_SwMgtActivationState;/*1: enabled*/
 	SWMGT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
 
 	pLwObj->resource[PACKAGE_URI_SwMgtResource].valueLen= 0;
@@ -278,9 +281,9 @@ void SWMGT_Init(LWOBJ_Obj_t *pLwObj)
 
 	if(DOWNLOAD_STARTED_SwMgtUpdateState== pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer)
 	{
-		if(GET_PACKET_SwDownloadState< pLwObj->rte.swMgt->swUpdate.state)
+		if(REST_SwDownloadState< pLwObj->rte.swMgt->swUpdate.state)
 		{
-			pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
+			pLwObj->rte.swMgt->swUpdate.state= REST_SwDownloadState;
 		}
 	}
 	else
@@ -382,7 +385,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 						SYS_TLVRequest(&_tlv);
 						if(SUCCESS== _tlv.rv[0])
 						{
-							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= REST_SwDownloadState;
 							pLwObj->rte.swMgt->swUpdate.currentBlock= 0;
 							pLwObj->rte.swMgt->swUpdate.isFirstBlock= true;
 							pLwObj->rte.swMgt->swUpdate.blockSize= 512;
@@ -396,6 +399,11 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							pLwObj->rte.swMgt->swUpdate.status= (uint8_t)NOT_ENOUGH_STORAGE_SwMgtUpdateResult;
 						}
 					}
+					break;
+				case REST_SwDownloadState:/*to mitigate ecl 2 ota error*/
+					tFetchTimestamp= SYS_GetTimestamp_s()+ 1;
+					_awakeTime= UTILI_GetSmallerTime(_awakeTime, tFetchTimestamp);
+					pLwObj->rte.swMgt->swUpdate.state= GET_PACKET_SwDownloadState;
 					break;
 				case GET_PACKET_SwDownloadState:
 					{
@@ -466,7 +474,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 								/*if we are at partition1, we need to get block that contains partition2 Fw.*/
 								if(CFG_PARTITION_1== config.flash.partition)
 								{
-									pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
+									pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= REST_SwDownloadState;
 									pLwObj->rte.swMgt->swUpdate.currentBlock= (4+ 4+ pLwObj->rte.swMgt->swUpdate.flashSize)/ pLwObj->rte.swMgt->swUpdate.blockSize;
 									pLwObj->rte.swMgt->swUpdate.isFirstBlock= true;
 									break;
@@ -533,7 +541,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							pLwObj->rte.swMgt->swUpdate.flashWrittenBytes+= _length;
 							pLwObj->rte.swMgt->swUpdate.flashWriteAddress+= _length;
 
-							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
+							pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= REST_SwDownloadState;
 							pLwObj->rte.swMgt->swUpdate.currentBlock++;
 							pLwObj->rte.swMgt->swUpdate.retryCount= 0;
 						}
@@ -542,7 +550,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							if(pLwObj->rte.swMgt->swUpdate.retryCount< 3)
 							{
 								pLwObj->rte.swMgt->swUpdate.retryCount++;
-								pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= GET_PACKET_SwDownloadState;
+								pLwObj->rte.swMgt->swUpdate.state= pLwObj->rte.swMgt->swUpdate.prevState= REST_SwDownloadState;
 							}
 							else
 							{
@@ -602,6 +610,8 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 					}
 					break;
 				case DOWNLOADED_SwDownloadState:
+					SWMGT_Link_HardReset();/*lwupdate becomes unresponsive after we finished ota,
+					//its safer to reset modem, to put modem in known state*/
 					pLwObj->resource[UPDATE_STATE_SwMgtResource].value.integer= DOWNLOADED_SwMgtUpdateState;
 					SWMGT_NotifyResource(pLwObj, UPDATE_STATE_SwMgtResource, false);
 					pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= SUCCESSSFULLY_DOWNLOADED_SwMgtUpdateResult;
@@ -610,7 +620,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 				case FAILED_SwDownloadState:
 					pLwObj->resource[UPDATE_RESULT_SwMgtResource].value.integer= pLwObj->rte.swMgt->swUpdate.status;
 					SWMGT_NotifyResource(pLwObj, UPDATE_RESULT_SwMgtResource, false);
-					SWMGT_ResetToInitial(pLwObj);
+					SWMGT_ResetToInitial(pLwObj, false);
 					break;
 				default:
 					break;

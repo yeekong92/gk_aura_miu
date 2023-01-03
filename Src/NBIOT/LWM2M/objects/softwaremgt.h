@@ -66,14 +66,15 @@ typedef enum
 
 typedef enum
 {
-	DISABLED_SwMgtInstance= 0,
-	ENABLED_SwMgtInstance,
+	DISABLED_SwMgtActivationState= 0,
+	ENABLED_SwMgtActivationState,
 }SWMGT_SwMgtActivationState_t;
 
 typedef enum
 {
 	IDLE_SwDownloadState= 0,
 	ERASE_PARTITION_SwDownloadState,
+	REST_SwDownloadState,
 	GET_PACKET_SwDownloadState,
 	STORE_PACKET_SwDownloadState,
 	SET_BACKOFF_SwDownloadState,
