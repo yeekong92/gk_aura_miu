@@ -49,6 +49,8 @@ typedef enum
 	CELLQH_Sensor,
 	CELLTIMER_Sensor,
 	UNINTENTITONAL_MODEM_RESET_FLAG_Sensor,
+	NFC_ACCESS_FLAG_Sensor,
+	NFC_INVALID_ACCESS_FLAG_Sensor,
 	MAX_Sensor,
 }SENSOR_Sensor_t;
 

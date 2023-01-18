@@ -75,6 +75,10 @@ NFCTAG_Status_t NFCTAG_Mailbox_DeInit( void );
 NFCTAG_Status_t NFCTAG_Mailbox_Write(const uint8_t * const _pData, const uint16_t _NbBytes );
 NFCTAG_Status_t NFCTAG_Mailbox_Read( uint8_t * const _pData, uint16_t * const _pLength );
 bool NCTAG_RFFieldIsPresent(void);
+bool NFCTAG_GetNFCAccessFlag(void);
+void NFCTAG_ClearNFCAccessFlag(void);
+bool NFCTAG_GetNFCInvalidAccessFlag(void);
+void NFCTAG_ClearNFCInvalidAccessFlag(void);
 void NFCTAG_Task(void);
 uint8_t NFCTAG_TaskState(void);
 

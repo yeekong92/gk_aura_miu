@@ -19,6 +19,9 @@ __IO ITStatus NFCTAG_Interrupt_GPO= RESET;
 __IO uint8_t pucNfctagRxBuf[NFCTAG_RXTX_BUF_SIZE];
 __IO uint8_t pucNfctagTxBuf[NFCTAG_RXTX_BUF_SIZE];
 
+static bool bNFCAccessFlag= false;
+static bool bNFCInvalidAccessFlag= false;
+
 void st25_error(NFCTAG_Status_t status)
 {
   if(status > NFCTAG_NACK)
@@ -349,6 +352,26 @@ bool NCTAG_RFFieldIsPresent(void)
 	return false;
 }
 
+bool NFCTAG_GetNFCAccessFlag(void)
+{
+	return bNFCAccessFlag;
+}
+
+void NFCTAG_ClearNFCAccessFlag(void)
+{
+	bNFCAccessFlag= false;
+}
+
+bool NFCTAG_GetNFCInvalidAccessFlag(void)
+{
+	return bNFCInvalidAccessFlag;
+}
+
+void NFCTAG_ClearNFCInvalidAccessFlag(void)
+{
+	bNFCInvalidAccessFlag= false;
+}
+
 void NFCTAG_Task(void)
 {
 	static uint64_t _timestamp;
@@ -391,6 +414,7 @@ void NFCTAG_Task(void)
 
 				SECURE_ECB_Encrypt((uint8_t*)pucNfctagTxBuf, _txLen);
 				NFCTAG_Mailbox_Write((uint8_t*)pucNfctagTxBuf, _txLen);
+				bNFCAccessFlag= true;
 
 
 				//DBG_Print("NFCTag TX (%d ms)\r\n", SYS_GetTick_ms()- _timestamp);
@@ -408,6 +432,8 @@ void NFCTAG_Task(void)
 //			SECURE_ECB_Encrypt((uint8_t *)_msg.buffer, _bufferLen);
 //			NFCTAG_Mailbox_Write(_msg.buffer, _bufferLen);
 		}
+
+		bNFCAccessFlag= (true== bNFCAccessFlag)? false: true;
 	}
 
 	/*Power pin timeout need to be placed after NFC tx because
@@ -559,5 +585,3 @@ uint8_t NFCTAG_TaskState(void)
 {
 	return false;
 }
-
-
