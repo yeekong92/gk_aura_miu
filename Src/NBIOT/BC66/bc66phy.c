@@ -33,6 +33,8 @@ __IO static uint8_t 	ubURCArrayTail= 0;
 __IO static bool 		bInhibitDiag= false;
 __IO static bool 		bInhibitErrorReset= false;
 
+__IO static bool 		bHardReset= false;
+
 static BC66PHY_Job_t eBC66Job = {
 		.status= SUCCESS_Bc66PhyJobstatus,
 		.state= IDLE_Bc66PhyJobState,
@@ -577,6 +579,16 @@ void BC66PHY_ResetJob(void)
 bool BC66PHY_IsIdle(void)
 {
 	return (IDLE_Bc66PhyJobState== eBC66Job.state);
+}
+
+bool BC66PHY_IsHardReset(void)
+{
+	return bHardReset;
+}
+
+void BC66PHY_ClearHardResetFlag(void)
+{
+	bHardReset= false;
 }
 
 BC66PHY_Job_Status BC66PHY_GetJobStatus(void)

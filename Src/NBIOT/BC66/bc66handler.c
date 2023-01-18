@@ -685,8 +685,16 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 			if(false== _sBC66Link->status.bResetExpected)
 			{
 				DBG_Print("BC66HANDLER_Reset triggered.\r\n");
-				DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(UINTENTIONAL_RESET_Bc66PhyError));
-				bUnintentionalResetDetected=  true;
+				if(true== BC66PHY_IsHardReset())
+				{
+					DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(HARD_RESET_Bc66PhyError));
+					BC66PHY_ClearHardResetFlag();
+				}
+				else
+				{
+					DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(UINTENTIONAL_RESET_Bc66PhyError));
+					bUnintentionalResetDetected=  true;
+				}
 
 				/*Unintended reset occur*/
 				BC66LINK_ResetJob();
@@ -700,7 +708,7 @@ bool BC66HANDLER_GetUnintentionalResetFlag(void)
 	return bUnintentionalResetDetected;
 }
 
-bool BC66HANDLER_ClearUnintentionalResetFlag(void)
+void BC66HANDLER_ClearUnintentionalResetFlag(void)
 {
 	bUnintentionalResetDetected= false;
 }
