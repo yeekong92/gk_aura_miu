@@ -298,7 +298,7 @@ void DTMON_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
 	}
 	else
 	{
-		pLwObj->resource[_resourceNo].notify= true;
+		pLwObj->resource[_resourceNo].notifyState= DO_NOTIFY_NotifyState;
 	}
 }
 

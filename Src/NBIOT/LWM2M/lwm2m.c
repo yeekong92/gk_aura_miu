@@ -35,6 +35,8 @@ static bool bIsRegistered= false;
 static bool bRegisterIsRequested= true;
 static bool bPostRegisterIsRequested= false;
 
+static uint32_t ulNotifyRetryTime= 0;
+
 static void LWM2M_SetTimeout_s(uint32_t _seconds)
 {
 	if(0!= _seconds)
@@ -58,6 +60,12 @@ void LWM2M_Diag(DIAG_DCode_t _dcode, uint32_t _objectId, uint32_t _instanceId, u
 			((_objectId)& 0x0000FFFF));
 }
 
+void LWM2M_ClearPendingRequest(void)
+{
+	ucRequestHead= ucRequestTail= 0;
+	eRequest[ucRequestTail].resourceIndex= eRequest[ucRequestTail].resourceCount= 1;
+}
+
 void LWM2M_Recovery(void *_param)
 {
 	BC66LINK_Lwm2m_Recovery_t *_recovery= (BC66LINK_Lwm2m_Recovery_t *)_param;
@@ -73,17 +81,11 @@ void LWM2M_Recovery(void *_param)
 	}
 }
 
-void LWM2M_ClearPendingRequest(void)
-{
-	eRequest[ucRequestTail].resourceIndex= eRequest[ucRequestTail].resourceCount;
-}
-
 void LWM2M_Register(void *_param)
 {
 	BC66LINK_Lwm2m_Register_t *_register= (BC66LINK_Lwm2m_Register_t *)_param;
 	bIsRegistered= (0== _register->state)? true: false;
 	bPostRegisterIsRequested=  true;
-	LWM2M_ClearPendingRequest();/*remove whatever pending*/
 }
 
 bool LWM2M_IsRegistered(void)
@@ -95,6 +97,7 @@ void DTMON_ReRegisterCallback(void);/*to invoke reboot alarm*/
 void LWM2M_RequestRegister(void)
 {
 	bRegisterIsRequested= true;
+	LWM2M_ClearPendingRequest();/*remove whatever pending, e.g. read, write observe etc*/
 }
 
 LWOBJ_Resource_t *LWM2M_GetResource(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)
@@ -673,7 +676,7 @@ process_observe_request_restart:
 							eBc66Trx.lwm2m.ObserveResponse.result= CONTENT_Bc66LinkLwm2mRequestResult;
 							eBc66Trx.lwm2m.ObserveResponse.valueType= (BC66LINK_Lwm2m_Value_Type_t)pConfig->lwObj[i].resource[j].attr.type;
 							pConfig->lwObj[i].resource[j].observe= (0== eRequest[ucRequestTail].flag)? true: false;
-							pConfig->lwObj[i].resource[j].notify= pConfig->lwObj[i].resource[j].observe;/*for PRACT, it's best to flush everything, jic modem reboot in the middle of previous notify*/
+							pConfig->lwObj[i].resource[j].notifyState= (true== pConfig->lwObj[i].resource[j].observe)? DO_NOTIFY_NotifyState: IDLE_NotifyState;/*for PRACT, it's best to flush everything, jic modem reboot in the middle of previous notify*/
 							LWM2M_FillValues(&pConfig->lwObj[i], j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.ObserveResponse.len));
 						}
 
@@ -726,6 +729,38 @@ void LWM2M_ProcessExecuteRequest(void)
 	}
 }
 
+ErrorStatus LWM2M_SendNotify(uint8_t _obj, uint8_t _rsc)
+{
+	if((true== pConfig->reregisterAfterPSM)&& (true== BC66LINK_IsInPSM())&& (false== bRegisterIsRequested))/*for some server, connection is lost after PSM (perhaps due to diff port when reconnect)*/
+	{
+		bRegisterIsRequested= true;
+	}
+	else
+	{
+		eBc66Trx.lwm2mType= NOTIFY_Bc66LinkLwm2m;
+		eBc66Trx.lwm2m.Notify.lifetime= pConfig->currentConnection.lifetime_s;
+		eBc66Trx.lwm2m.Notify.objectId= pConfig->lwObj[_obj].id;
+		eBc66Trx.lwm2m.Notify.instanceId= pConfig->lwObj[_obj].instance;
+		eBc66Trx.lwm2m.Notify.resourceId= pConfig->lwObj[_obj].resource[_rsc].attr.id;
+		eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_Lwm2m_Value_Type_t)pConfig->lwObj[_obj].resource[_rsc].attr.type;
+		eBc66Trx.lwm2m.Notify.value= (char *)pucValueBuffer;
+		eBc66Trx.lwm2m.Notify.index= 0;/*TODO: utilise this rather than sending separate packets*/
+		eBc66Trx.lwm2m.Notify.ack= pConfig->notifyACK;
+		eBc66Trx.lwm2m.Notify.raiFlag= pConfig->notifyRAI;
+		eBc66Trx.lwm2m.Notify.objectIndex= _obj;
+		eBc66Trx.lwm2m.Notify.resourceIndex= _rsc;
+
+		LWM2M_FillValues(&pConfig->lwObj[_obj], _rsc, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.Notify.len));
+
+		if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+		{
+			return SUCCESS;
+		}
+	}
+
+	return ERROR;
+}
+
 void LWM2M_ProcessNotify(void)
 {
 	static uint8_t _i= 0;
@@ -735,33 +770,24 @@ void LWM2M_ProcessNotify(void)
 	{
 		for(; _j< pConfig->lwObj[_i].resourceCount; _j++)
 		{
-			if(true== pConfig->lwObj[_i].resource[_j].notify)
+			if((FIRST_RETRY_NotifyState== pConfig->lwObj[_i].resource[_j].notifyState)
+					||(SECOND_RETRY_NotifyState== pConfig->lwObj[_i].resource[_j].notifyState))
 			{
-				if((true== pConfig->reregisterAfterPSM)&& (true== BC66LINK_IsInPSM())&& (false== bRegisterIsRequested))/*for some server, connection is lost after PSM (perhaps due to diff port when reconnect)*/
+				if(SYS_GetTimestamp_s()> ulNotifyRetryTime)
 				{
-					bRegisterIsRequested= true;
-					break;
+					if(SUCCESS== LWM2M_SendNotify(_i, _j))
+					{
+						pConfig->lwObj[_i].resource[_j].notifyState= (FIRST_RETRY_NotifyState== pConfig->lwObj[_i].resource[_j].notifyState)? SECOND_RETRY_NotifyState: IDLE_NotifyState;
+						return;/*exit, we do one by one*/
+					}
 				}
+			}
 
-				pConfig->lwObj[_i].resource[_j].notify= false;
-
-				eBc66Trx.lwm2mType= NOTIFY_Bc66LinkLwm2m;
-				eBc66Trx.lwm2m.Notify.lifetime= pConfig->currentConnection.lifetime_s;
-				eBc66Trx.lwm2m.Notify.objectId= pConfig->lwObj[_i].id;
-				eBc66Trx.lwm2m.Notify.instanceId= pConfig->lwObj[_i].instance;
-				eBc66Trx.lwm2m.Notify.resourceId= pConfig->lwObj[_i].resource[_j].attr.id;
-				eBc66Trx.lwm2m.Notify.valueType= (BC66LINK_Lwm2m_Value_Type_t)pConfig->lwObj[_i].resource[_j].attr.type;
-				eBc66Trx.lwm2m.Notify.value= (char *)pucValueBuffer;
-				eBc66Trx.lwm2m.Notify.index= 0;/*TODO: utilise this rather than sending separate packets*/
-				eBc66Trx.lwm2m.Notify.ack= pConfig->notifyACK;
-				eBc66Trx.lwm2m.Notify.raiFlag= pConfig->notifyRAI;
-				eBc66Trx.lwm2m.Notify.objectIndex= _i;
-				eBc66Trx.lwm2m.Notify.resourceIndex= _j;
-
-				LWM2M_FillValues(&pConfig->lwObj[_i], _j, (char *) pucValueBuffer, &(eBc66Trx.lwm2m.Notify.len));
-
-				if(SUCCESS== BC66LINK_Enqueue(&eBc66Trx))
+			if(DO_NOTIFY_NotifyState== pConfig->lwObj[_i].resource[_j].notifyState)
+			{
+				if(SUCCESS== LWM2M_SendNotify(_i, _j))
 				{
+					pConfig->lwObj[_i].resource[_j].notifyState= IDLE_NotifyState;
 					_j++;
 				}
 				return;/*exit, we do one by one*/
@@ -781,7 +807,7 @@ void LWM2M_ClearObserve(void)
 		for(int j= 0; j< pConfig->lwObj[i].resourceCount; j++)
 		{
 			pConfig->lwObj[i].resource[j].observe= false;
-			pConfig->lwObj[i].resource[j].notify= false;
+			pConfig->lwObj[i].resource[j].notifyState= IDLE_NotifyState;
 		}
 	}
 
@@ -803,7 +829,7 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 						_lwObj->rte.prAct->recordDispatched= 0;
 						if(true== _lwObj->resource[RECORD_READ_PractResource].observe)
 						{
-							_lwObj->resource[RECORD_READ_PractResource].notify= true;
+							_lwObj->resource[RECORD_READ_PractResource].notifyState= DO_NOTIFY_NotifyState;
 						}
 
 						/*check if we still need to notify(we might truncate previously because of buffer size)*/
@@ -811,7 +837,7 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 						{
 							if(true== _lwObj->resource[RECORD_PractResource].observe)
 							{
-								_lwObj->resource[RECORD_PractResource].notify= true;
+								_lwObj->resource[RECORD_PractResource].notifyState= DO_NOTIFY_NotifyState;
 							}
 						}
 					}
@@ -845,6 +871,16 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 		/*notify rejected, we may need to re-register*/
 		/*this won't do it cos of auto register*///LWM2M_RequestRegister();
 		BC66LINK_ResetModem();/*Quickfix: reboot modem to force registration*/
+	}
+	else if((false== _isSuccessful)|| (0!= _ackStatus))/*other issue, timeout or link issue*/
+	{
+		/*need to backoff and resend*/
+		if(IDLE_NotifyState== _lwObj->resource[_resourceNo].notifyState)
+		{
+			_lwObj->resource[_resourceNo].notifyState= FIRST_RETRY_NotifyState;
+		}
+
+		ulNotifyRetryTime+= SYS_GetTimestamp_s()+ 360;/*retry after 6 minutes of failure notify*/
 	}
 }
 

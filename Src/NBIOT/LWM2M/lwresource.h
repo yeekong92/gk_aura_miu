@@ -47,11 +47,19 @@ typedef struct
 	LWOBJ_ResourceType_t type;
 }LWOBJ_ResourceAttr_t;
 
+typedef enum
+{
+	IDLE_NotifyState= 0,
+	DO_NOTIFY_NotifyState= 1,
+	FIRST_RETRY_NotifyState= 2,
+	SECOND_RETRY_NotifyState= 3,
+}LWOBJ_NotifyState_t;
+
 typedef struct
 {
 	LWOBJ_ResourceAttr_t attr;
 	bool observe;
-	bool notify;
+	LWOBJ_NotifyState_t notifyState;
 	bool written;
 	uint16_t valueMaxLen;
 	uint16_t valueLen;
