@@ -694,8 +694,9 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				}
 				else
 				{
-					memcpy(_tlv->rv+ _tlv->rl, _keyPtr, _keyLen);
-					_tlv->rl+= _keyLen;
+					_tlv->rv[_tlv->rl++]= _keyNo;
+					_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _keyLen);
+					_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, _keyPtr, _keyLen);
 				}
 			}
 			break;
