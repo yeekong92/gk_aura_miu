@@ -27,7 +27,7 @@ void UTILI_Init(void)
 	_seed^= LL_GetUID_Word0();
 	_seed^= LL_GetUID_Word1();
 	_seed^= LL_GetUID_Word2();
-	_seed^= UTILI_msTimeStamp();
+	_seed^= (uint32_t)(SYS_GetTimestamp_ms());
 
 	srand(_seed);/*set random seed once*/
 }
