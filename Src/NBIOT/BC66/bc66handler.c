@@ -12,11 +12,12 @@
 
 #define DBG_Print
 
-static bool bUnintentionalResetDetected= false;
+__IO static bool bUnintentionalResetDetected= false;
 
 void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 {
 	static bool bNewNetworkRegistration= false;/*for diag spacing*/
+	static uint32_t ulPrevMessageId= 0;/*to remove duplication*/
 
 	if(0!= BC66PHY_URCMsg_Depth())
 	{
@@ -51,8 +52,8 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 
 				memcpy(config.nbiot.iccid, _token, (_len> NBIOT_CFG_ICCID_LEN)? NBIOT_CFG_ICCID_LEN: _len);
 			}
-			else if(NULL!= strstr(_URCMsg, "+CGPADDR:"))//else if(NULL!= strstr(_URCMsg, "+CGPADDR: "))
-			{
+//			else if(NULL!= strstr(_URCMsg, "+CGPADDR:"))//else if(NULL!= strstr(_URCMsg, "+CGPADDR: "))
+//			{
 //				(void)strtok(_URCMsg+ strlen("+CGPADDR:"), ",");/*cid, not used*/
 //				char *_token= strtok(NULL, ",");
 //				if(NULL!= _token)
@@ -60,7 +61,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 //					uint8_t _len= strlen(_token   );
 //					memcpy(config.info.pdpAddress, _token, (_len> CONFIG_BC66_PDP_ADDR_LEN)? CONFIG_BC66_PDP_ADDR_LEN: _len);
 //				}
-			}
+//			}
 			else if(NULL!= strstr(_URCMsg, "+CGATT:"))
 			{
 				if(0== strcmp(_URCMsg+ strlen("+CGATT:"), "0"))
@@ -318,17 +319,17 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						break;
 				}
 			}
-			else if(NULL!= strstr(_URCMsg, "+NPSMR:"))
-			{
-				if(0== strcmp(_URCMsg+ strlen("+NPSMR:"), "0"))
-				{
-					_sBC66Link->status.inPowerSavingMode= false;
-				}
-				else if(0== strcmp(_URCMsg+ strlen("+NPSMR:"), "1"))
-				{
-					_sBC66Link->status.inPowerSavingMode= true;
-				}
-			}
+//			else if(NULL!= strstr(_URCMsg, "+NPSMR:"))
+//			{
+//				if(0== strcmp(_URCMsg+ strlen("+NPSMR:"), "0"))
+//				{
+//					_sBC66Link->status.inPowerSavingMode= false;
+//				}
+//				else if(0== strcmp(_URCMsg+ strlen("+NPSMR:"), "1"))
+//				{
+//					_sBC66Link->status.inPowerSavingMode= true;
+//				}
+//			}
 			else if(NULL!= strstr(_URCMsg, "+CMEERROR"))
 			{
 				_sBC66Link->status.cmeErrorReceived= true;/*513 module not registered*/
@@ -415,27 +416,32 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					_sBC66Link->urc.QCOAPURC.rsp.type= atoi(strtok(NULL, ","));
 					char *_stringRspCode= strtok(NULL, ",");
 					_sBC66Link->urc.QCOAPURC.rsp.messageId= atoi(strtok(NULL, ","));
-					_sBC66Link->urc.QCOAPURC.rsp.len= atoi(strtok(NULL, ","));
-					_sBC66Link->urc.QCOAPURC.rsp.data= strtok(NULL, ",");
-					/*convert string to integer respond code, because strtok(NULL.. needs to be in sequence*/
-					_sBC66Link->urc.QCOAPURC.rsp.rspCode= (atoi(strtok(_stringRspCode, "."))* 100)+ atoi(strtok(NULL, ","));
-
-					BC66LINK_Coap_Response_t _response;
-
-					_response.type= _sBC66Link->urc.QCOAPURC.rsp.type;
-					_response.rspCode= _sBC66Link->urc.QCOAPURC.rsp.rspCode;
-					_response.messageId= _sBC66Link->urc.QCOAPURC.rsp.messageId;
-					_response.len= _sBC66Link->urc.QCOAPURC.rsp.len;
-					_response.data= _sBC66Link->urc.QCOAPURC.rsp.data;
-
-					if((1== sBC66Link.coapContext)&& (NULL!= _sBC66Link->coapCallback.Response))
+					if(ulPrevMessageId!= _sBC66Link->urc.QCOAPURC.rsp.messageId)/*to not send duplication*/
 					{
-						_sBC66Link->coapCallback.Response((void *) (&_response));
-					}
+						ulPrevMessageId= _sBC66Link->urc.QCOAPURC.rsp.messageId;
 
-					if((2== sBC66Link.coapContext)&& (NULL!= _sBC66Link->coapCallback2.Response))
-					{
-						_sBC66Link->coapCallback2.Response((void *) (&_response));
+						_sBC66Link->urc.QCOAPURC.rsp.len= atoi(strtok(NULL, ","));
+						_sBC66Link->urc.QCOAPURC.rsp.data= strtok(NULL, ",");
+						/*convert string to integer respond code, because strtok(NULL.. needs to be in sequence*/
+						_sBC66Link->urc.QCOAPURC.rsp.rspCode= (atoi(strtok(_stringRspCode, "."))* 100)+ atoi(strtok(NULL, ","));
+
+						BC66LINK_Coap_Response_t _response;
+
+						_response.type= _sBC66Link->urc.QCOAPURC.rsp.type;
+						_response.rspCode= _sBC66Link->urc.QCOAPURC.rsp.rspCode;
+						_response.messageId= _sBC66Link->urc.QCOAPURC.rsp.messageId;
+						_response.len= _sBC66Link->urc.QCOAPURC.rsp.len;
+						_response.data= _sBC66Link->urc.QCOAPURC.rsp.data;
+
+						if((1== sBC66Link.coapContext)&& (NULL!= _sBC66Link->coapCallback.Response))
+						{
+							_sBC66Link->coapCallback.Response((void *) (&_response));
+						}
+
+						if((2== sBC66Link.coapContext)&& (NULL!= _sBC66Link->coapCallback2.Response))
+						{
+							_sBC66Link->coapCallback2.Response((void *) (&_response));
+						}
 					}
 				}
 				else if(0== strcmp(_token, "req"))
@@ -580,68 +586,85 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 					BC66LINK_Lwm2m_Request_t _request;
 					char *_hexString;
 
-					_sBC66Link->urc.QLWURC.write= true;
 					_request.messageId= atoi(strtok(NULL, ","));
-					_request.objectId= atoi(strtok(NULL, ","));
-					_request.instanceId= atoi(strtok(NULL, ","));
-					_request.resourceId= atoi(strtok(NULL, ","));
-					_request.valueType= atoi(strtok(NULL, ","));
-					_request.len= atoi(strtok(NULL, ","));
-					_request.value= strtok(NULL, ",");
-					if(OPAQUE_Bc66LinkLwm2mValueType== _request.valueType)/*if value type is opaque, convert hexstring to bytes*/
+					if(ulPrevMessageId!= _request.messageId)/*to not acked on previous duplicated message*/
 					{
-						UTILI_HexStringToBytes(_request.value, _request.value, _request.len);/*can use back same buffer because the final size is reduced by have*/
-					}
+						ulPrevMessageId= _request.messageId;
+						_sBC66Link->urc.QLWURC.write= true;
+						_request.objectId= atoi(strtok(NULL, ","));
+						_request.instanceId= atoi(strtok(NULL, ","));
+						_request.resourceId= atoi(strtok(NULL, ","));
+						_request.valueType= atoi(strtok(NULL, ","));
+						_request.len= atoi(strtok(NULL, ","));
+						_request.value= strtok(NULL, ",");
+						if(OPAQUE_Bc66LinkLwm2mValueType== _request.valueType)/*if value type is opaque, convert hexstring to bytes*/
+						{
+							UTILI_HexStringToBytes(_request.value, _request.value, _request.len);/*can use back same buffer because the final size is reduced by have*/
+						}
 
-					if(NULL!= _sBC66Link->lwm2mCallback.WriteRequest)
-					{
-						_sBC66Link->lwm2mCallback.WriteRequest((void *) (&_request));
+						if(NULL!= _sBC66Link->lwm2mCallback.WriteRequest)
+						{
+							_sBC66Link->lwm2mCallback.WriteRequest((void *) (&_request));
+						}
 					}
 				}
 				else if(0== strcmp(_token, "read"))
 				{
 					BC66LINK_Lwm2m_Request_t _request;
 
-					_sBC66Link->urc.QLWURC.read= true;
 					_request.messageId= atoi(strtok(NULL, ","));
-					_request.objectId= atoi(strtok(NULL, ","));
-					_request.instanceId= atoi(strtok(NULL, ","));
-					_request.resourceId= atoi(strtok(NULL, ","));
-
-					if(NULL!= _sBC66Link->lwm2mCallback.ReadRequest)
+					if(ulPrevMessageId!= _request.messageId)/*to not acked on previous duplicated message*/
 					{
-						_sBC66Link->lwm2mCallback.ReadRequest((void *) (&_request));
+						ulPrevMessageId= _request.messageId;
+						_sBC66Link->urc.QLWURC.read= true;
+						_request.objectId= atoi(strtok(NULL, ","));
+						_request.instanceId= atoi(strtok(NULL, ","));
+						_request.resourceId= atoi(strtok(NULL, ","));
+
+						if(NULL!= _sBC66Link->lwm2mCallback.ReadRequest)
+						{
+							_sBC66Link->lwm2mCallback.ReadRequest((void *) (&_request));
+						}
 					}
 				}
 				else if(0== strcmp(_token, "execute"))
 				{
 					BC66LINK_Lwm2m_Request_t _request;
 
-					_sBC66Link->urc.QLWURC.execute= true;
 					_request.messageId= atoi(strtok(NULL, ","));
-					_request.objectId= atoi(strtok(NULL, ","));
-					_request.instanceId= atoi(strtok(NULL, ","));
-					_request.resourceId= atoi(strtok(NULL, ","));
-
-					if(NULL!= _sBC66Link->lwm2mCallback.ExecuteRequest)
+					if(ulPrevMessageId!= _request.messageId)/*to not acked on previous duplicated message*/
 					{
-						_sBC66Link->lwm2mCallback.ExecuteRequest((void *) (&_request));
+						ulPrevMessageId= _request.messageId;
+						_sBC66Link->urc.QLWURC.execute= true;
+						_request.objectId= atoi(strtok(NULL, ","));
+						_request.instanceId= atoi(strtok(NULL, ","));
+						_request.resourceId= atoi(strtok(NULL, ","));
+
+						if(NULL!= _sBC66Link->lwm2mCallback.ExecuteRequest)
+						{
+							_sBC66Link->lwm2mCallback.ExecuteRequest((void *) (&_request));
+						}
 					}
 				}
 				else if(0== strcmp(_token, "observe"))
 				{
 					BC66LINK_Lwm2m_Request_t _request;
 
-					_sBC66Link->urc.QLWURC.observe= true;
 					_request.messageId= atoi(strtok(NULL, ","));
-					_request.flag= atoi(strtok(NULL, ","));
-					_request.objectId= atoi(strtok(NULL, ","));
-					_request.instanceId= atoi(strtok(NULL, ","));
-					_request.resourceId= atoi(strtok(NULL, ","));
-
-					if(NULL!= _sBC66Link->lwm2mCallback.ObserveRequest)
+					if(ulPrevMessageId!= _request.messageId)/*to not acked on previous duplicated message*/
 					{
-						_sBC66Link->lwm2mCallback.ObserveRequest((void *) (&_request));
+						ulPrevMessageId= _request.messageId;
+
+						_sBC66Link->urc.QLWURC.observe= true;
+						_request.flag= atoi(strtok(NULL, ","));
+						_request.objectId= atoi(strtok(NULL, ","));
+						_request.instanceId= atoi(strtok(NULL, ","));
+						_request.resourceId= atoi(strtok(NULL, ","));
+
+						if(NULL!= _sBC66Link->lwm2mCallback.ObserveRequest)
+						{
+							_sBC66Link->lwm2mCallback.ObserveRequest((void *) (&_request));
+						}
 					}
 				}
 				else if(0== strcmp(_token, "recovered"))
@@ -660,15 +683,20 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 				}
 				else if(0== strcmp(_token, "report_ack"))
 				{
-					_sBC66Link->urc.QLWURC.report_ack= true;
 					_sBC66Link->urc.QLWURC.report_ack_status= atoi(strtok(NULL, ","));
 					_sBC66Link->urc.QLWURC.report_ack_messageId= atoi(strtok(NULL, ","));
+
+					if(ulPrevMessageId!= _sBC66Link->urc.QLWURC.report_ack_messageId)/*to not acked on previous duplicated message*/
+					{
+						ulPrevMessageId= _sBC66Link->urc.QLWURC.report_ack_messageId;
+						_sBC66Link->urc.QLWURC.report_ack= true;
+					}
 				}
-				else if(0== strcmp(_token, "report"))
-				{
-					_sBC66Link->urc.QLWURC.report= true;
-					_sBC66Link->urc.QLWURC.report_messageId= atoi(strtok(NULL, ","));
-				}
+//				else if(0== strcmp(_token, "report"))
+//				{
+//					_sBC66Link->urc.QLWURC.report= true;
+//					_sBC66Link->urc.QLWURC.report_messageId= atoi(strtok(NULL, ","));
+//				}
 			}
 
 			BC66PHY_URCMsg_Dequeue();
@@ -688,7 +716,6 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 				if(true== BC66PHY_IsHardReset())
 				{
 					DIAG_Code(MODEM_ERROR_NbiotDCode, BC66PHY_DiagCode(HARD_RESET_Bc66PhyError));
-					BC66PHY_ClearHardResetFlag();
 				}
 				else
 				{
@@ -699,6 +726,7 @@ void BC66HANDLER_Reset(BC66LINK_t *_sBC66Link)
 				/*Unintended reset occur*/
 				BC66LINK_ResetJob();
 			}
+			BC66PHY_ClearHardResetFlag();/*reagrdless, this flag must be cleard*/
 		}
 	}
 }

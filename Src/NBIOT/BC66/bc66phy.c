@@ -180,6 +180,7 @@ void BC66PHY_Reset(void)
 	BC66PHY_ResetPin(1);
 	SYS_Delay(50);/*50ms atleast*/
 	BC66PHY_ResetPin(0);
+	bHardReset= true;
 }
 
 void BC66PHY_ExitPSM(void)
@@ -559,6 +560,12 @@ void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char 
 void BC66PHY_PauseJob_s(uint16_t _period)
 {
 	BC66PHY_TxRxJob(NULL, 5, rx_OK, _period, 0);
+	bInhibitDiag= true;
+}
+
+void BC66PHY_WakeupUsingAT(uint16_t _waitPeriod)
+{
+	BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, _waitPeriod, 2);
 	bInhibitDiag= true;
 }
 
