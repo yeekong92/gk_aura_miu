@@ -53,6 +53,7 @@ typedef enum
 	DO_NOTIFY_NotifyState= 1,
 	FIRST_RETRY_NotifyState= 2,
 	SECOND_RETRY_NotifyState= 3,
+	RETRY_DONE_NotifyState= 4,
 }LWOBJ_NotifyState_t;
 
 typedef struct

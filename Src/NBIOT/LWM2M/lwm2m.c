@@ -35,7 +35,7 @@ static bool bIsRegistered= false;
 static bool bRegisterIsRequested= true;
 static bool bPostRegisterIsRequested= false;
 
-static uint32_t ulNotifyRetryTime= 0;
+__IO static uint32_t ulNotifyRetryTime= 0;
 
 static void LWM2M_SetTimeout_s(uint32_t _seconds)
 {
@@ -777,7 +777,7 @@ void LWM2M_ProcessNotify(void)
 				{
 					if(SUCCESS== LWM2M_SendNotify(_i, _j))
 					{
-						pConfig->lwObj[_i].resource[_j].notifyState= (FIRST_RETRY_NotifyState== pConfig->lwObj[_i].resource[_j].notifyState)? SECOND_RETRY_NotifyState: IDLE_NotifyState;
+						pConfig->lwObj[_i].resource[_j].notifyState= (FIRST_RETRY_NotifyState== pConfig->lwObj[_i].resource[_j].notifyState)? SECOND_RETRY_NotifyState: RETRY_DONE_NotifyState;
 						return;/*exit, we do one by one*/
 					}
 				}
@@ -814,7 +814,7 @@ void LWM2M_ClearObserve(void)
 	return;
 }
 
-void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)
+void LWM2M_NotifyCallback(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)
 {
 	switch(_lwObj->type)
 	{
@@ -879,8 +879,34 @@ void LWM2M_NotifyCallbacks(bool _isSuccessful, uint8_t _ackStatus, LWOBJ_Obj_t *
 		{
 			_lwObj->resource[_resourceNo].notifyState= FIRST_RETRY_NotifyState;
 		}
+		else if(RETRY_DONE_NotifyState== _lwObj->resource[_resourceNo].notifyState)
+		{
+			_lwObj->resource[_resourceNo].notifyState= IDLE_NotifyState;
+		}
 
-		ulNotifyRetryTime+= SYS_GetTimestamp_s()+ 360;/*retry after 6 minutes of failure notify*/
+		ulNotifyRetryTime= SYS_GetTimestamp_s()+ UTILI_GetRandom(config.nbiot.lwm2m.notifyRetryBackoffMin_s, config.nbiot.lwm2m.notifyRetryBackoffMax_s);
+	}
+}
+
+void SWMGT_Activate(LWOBJ_Obj_t *pLwObj);
+void LWM2M_ExecuteCallback(bool _isSuccessful, LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo)
+{
+	switch(_lwObj->type)
+	{
+		case SOFTWARE_MANAGEMENT_ObjName:
+			switch(_resourceNo)
+			{
+				case ACTIVATE_SwMgtResource:
+					if(true== _isSuccessful)
+					{
+						SWMGT_Activate(_lwObj);
+					}
+					break;
+			}
+			break;
+
+		default:
+			break;
 	}
 }
 
@@ -1004,9 +1030,15 @@ void LWM2M_Task(void)
 		}
 		else if(NOTIFY_Bc66LinkLwm2m== eBc66Trx.lwm2mType)
 		{
-			LWM2M_NotifyCallbacks((SUCCESS_TransactionStatus== eBc66Trx.status)? true: false, eBc66Trx.lwm2m.Notify.ackStatus,
+			LWM2M_NotifyCallback((SUCCESS_TransactionStatus== eBc66Trx.status)? true: false, eBc66Trx.lwm2m.Notify.ackStatus,
 					&(pConfig->lwObj[eBc66Trx.lwm2m.Notify.objectIndex]),
 					eBc66Trx.lwm2m.Notify.resourceIndex);
+		}
+		else if(EXECUTE_RESPONSE_Bc66LinkLwm2m== eBc66Trx.lwm2mType)
+		{
+			LWM2M_ExecuteCallback((SUCCESS_TransactionStatus== eBc66Trx.status)? true: false,
+					&(pConfig->lwObj[eBc66Trx.lwm2m.ExecuteResponse.objectId]),
+					eBc66Trx.lwm2m.ExecuteResponse.resourceId);
 		}
 	}
 

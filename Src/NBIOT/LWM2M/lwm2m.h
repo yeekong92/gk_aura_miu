@@ -63,8 +63,10 @@ typedef struct
 	uint32_t practDispatchMaskInterval;
 	uint32_t practDispatchMaskPeriod;
 	uint32_t practDispatchMaskOffset;
+	uint16_t notifyRetryBackoffMin_s;
+	uint16_t notifyRetryBackoffMax_s;
 
-	uint8_t reserve[23];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	uint8_t reserve[19];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 }LWM2M_t;
 
 bool LWM2M_IsRegistered(void);
