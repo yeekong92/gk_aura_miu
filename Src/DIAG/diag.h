@@ -58,7 +58,7 @@ typedef enum
 	/*[Description("NBIT:[ts32]Modem Disabled. Restart Time")]*/MODEM_DISABLED_NbiotDCode,
 	/*[Description("NBIT:[me8]Modem Error,[16]Volt(mV),[i8]Temp(C)")]*/MODEM_ERROR_NbiotDCode,
 	/*[Description("NBIT:Cereg")]*/CEREG_NbiotDCode,
-	/*[Description("NBIT:Notify")]*/NOTIFY_NbiotDCode,/*deprecated*/
+	/*[Description("NBIT:Notify")]*/NOTIFY_NbiotDCode,
 	/*[Description("NBIT:Coap Recovered")]*/COAP_RECOVERED_NbiotDCode,
 	/*[Description("NBIT:Lwm2m Recovered")]*/LWM2M_RECOVERED_NbiotDCode,
 	START_NbiotGkCoapDCode= (0b00111111& NBIOT_GKCOAP_TaskId)<< 8,
@@ -79,14 +79,14 @@ typedef enum
 	/*[Description("LWM2M:[us8]Update State, [ur8]Update Result, [as8]Activation State, [ds8]Download State")]*/SWGT_STATE_NbiotLwm2mDCode,
 	/*[Description("LWM2M:[ts32]Swmgt Backoff, Next Get Time")]*/SWGT_BACKOFF_NbiotLwm2mDCode,
 	/*[Description("LWM2M:[16]Swmgt Current Block")]*/SWGT_CURR_BLOCK_NbiotLwm2mDCode,
-	/*[Description("LWM2M:[x32]Swmgt Store Error]*/SWGT_STORE_ERROR_NbiotLwm2mDCode,
-	/*[Description("LWM2M:[x16]Swmgt Calculated, [x16]Expected CRC"]*/SWGT_CRC_ERROR_NbiotLwm2mDCode,/*new*/
-	/*[Description("LWM2M:[4]Ack,[4]Status,[4],[4],[16]Notify")]*/NOTIFY_NbiotLwm2mDCode,/*new*/
-	/*[Description("LWM2M:[4]Index,[4]Status,[4],[4],[16]Read")]*/READ_RESPONSE_NbiotLwm2mDCode,/*new*/
-	/*[Description("LWM2M:[4]Index,[4]Status,[4],[4],[16]Observe")]*/OBSERVE_RESPONSE_NbiotLwm2mDCode,/*new*/
-	/*[Description("LWM2M:[4]Result,[4]Status,[4],[4],[16]Write")]*/WRITE_RESPONSE_NbiotLwm2mDCode,/*new*/
-	/*[Description("LWM2M:[4]Result,[4]Status,[4],[4],[16]Execute")]*/EXECUTE_RESPONSE_NbiotLwm2mDCode,/*new*/
-	/*[Description("LWM2M:[4]Status,[4]Type,[4],[4],[16]Request")]*/REQUEST_NbiotLwm2mDCode,/*new*/
+	/*[Description("LWM2M:[x32]Swmgt Store Error")]*/SWGT_STORE_ERROR_NbiotLwm2mDCode,
+	/*[Description("LWM2M:[x16]Swmgt Calculated, [x16]Expected CRC")]*/SWGT_CRC_ERROR_NbiotLwm2mDCode,
+	/*[Description("LWM2M:[4]Ack,[4]Status,[4],[4],[16]Notify")]*/NOTIFY_NbiotLwm2mDCode,
+	/*[Description("LWM2M:[4]Index,[4]Status,[4],[4],[16]Read")]*/READ_RESPONSE_NbiotLwm2mDCode,
+	/*[Description("LWM2M:[4]Index,[4]Status,[4],[4],[16]Observe")]*/OBSERVE_RESPONSE_NbiotLwm2mDCode,
+	/*[Description("LWM2M:[4]Result,[4]Status,[4],[4],[16]Write")]*/WRITE_RESPONSE_NbiotLwm2mDCode,
+	/*[Description("LWM2M:[4]Result,[4]Status,[4],[4],[16]Execute")]*/EXECUTE_RESPONSE_NbiotLwm2mDCode,
+	/*[Description("LWM2M:[4]Status,[4]Type,[4],[4],[16]Request")]*/REQUEST_NbiotLwm2mDCode,
 	START_NFCDCode= (0b00111111& NFC_TaskId)<< 8,
 	/*[Description("NFC:Init Failed")]*/INIT_FAILED_NFCDCode,
 	START_RTCDCode= (0b00111111& RTC_TaskId)<< 8,

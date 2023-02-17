@@ -337,6 +337,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 		/*limit of supported config backward/forward*/	}
 	else
 	{
+		NBIOT_t _nbiot= _cfg->nbiot;
+
 		CFG_ReadStruct(_cfg, _address);
 
 		if(CFG_CONFIG_VERSION!= _flash.configVersion)
@@ -395,27 +397,20 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 				case 0x0020:
 				case 0x0021:
-//					/*mainly to set Decada default values*/
-//					_cfg->system.meterModel= 253;
-//					_cfg->pulser.weight_liter= 0.25;
-//					_cfg->pulser.tracsens.enableErrorPatternCheck= true;
-//
+					_cfg->pulser.tracsens.enableErrorPatternCheck= true;
+
 //					_cfg->nbiot.gkcoap.enabled= true;
 //					_cfg->nbiot.gkcoap.alarmActivePeriod_s= 1440;//120;/*active for 2 mins by default for ptp*/
 //
-//					_cfg->nbiot.enableRRCDrop= true;
-//					_cfg->nbiot.RRCDropPeriod_s= 8;
 //					_cfg->nbiot.lwm2m.enabled= true;
 //					_cfg->nbiot.lwm2m.enableBootstrap= true;
 //					_cfg->nbiot.lwm2m.registerBackoff_s= 28800;
-//					UTILI_Array_CopyString(_cfg->nbiot.lwm2m.defaultConnection.serverIP, "118.189.126.182");
-//					_cfg->nbiot.lwm2m.defaultConnection.serverPort= 5682;
+//					UTILI_Array_CopyString(_cfg->nbiot.lwm2m.defaultConnection.serverIP, "18.142.171.195");
+//					_cfg->nbiot.lwm2m.defaultConnection.serverPort= 5784;
 //					_cfg->nbiot.lwm2m.defaultConnection.endpointName[0]= '\0';/*to auto set endpoint name as PUB's Decada format.*/
 //					_cfg->nbiot.lwm2m.defaultConnection.securityMode= PSK_Bc66LinkLwm2mSecurityMode;
 //					UTILI_Array_CopyString(_cfg->nbiot.lwm2m.defaultConnection.pskId, "GK");
 //					UTILI_Array_CopyString(_cfg->nbiot.lwm2m.defaultConnection.psk, "6B552929767446753678");
-//					_cfg->nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.activePeriod_s= 86400;
-//					_cfg->nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.nrtBackflowSamplingPeriod_s= 86400;
 //
 //					LWOBJ_Obj_t *_readings= &(_cfg->nbiot.lwm2m.lwObj[PRACT_GET_READING_ObjName]);
 //					_readings->resource[PERIODIC_INTERVAL_PractResource].value.integer= 3600;
@@ -429,22 +424,19 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //					UTILI_Array_CopyString(_status->resource[START_MASK_PractResource].value.string, "--------0000");
 //					UTILI_Array_CopyString(_status->resource[RECORD_DISPATCH_START_MASK_PractResource].value.string,"------000000");
 //
+//					_cfg->nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.activePeriod_s= 86400;
+//					_cfg->nbiot.lwm2m.dtmon.rte[ALARMS_DtmonInstance].settings.alarms.nrtBackflowSamplingPeriod_s= 86400;
+//
 //					_cfg->nbiot.lwm2m.diversifyPractDispatchMask= true;/*special: diversification relies on sno*/
 //					_cfg->nbiot.lwm2m.practDispatchMaskInterval= 3;
 //					_cfg->nbiot.lwm2m.practDispatchMaskPeriod= 7199;
 //					_cfg->nbiot.lwm2m.practDispatchMaskOffset= 3600;/*pub: 1am - 4am transmit but we chose 1am - 3am to account for transmission buffer*/
 
 				case 0x0022:
-//					_cfg->nbiot.restartDelay_s= HOUR_TO_SECONDS(8);
-//					_cfg->nbiot.RRCDropPeriod_s= 3;
-//					_cfg->nbiot.downlinkWaitPeriod_s= 2;
-//
-//					_cfg->nbiot.lwm2m.diversifyPractDispatchMask= true;/*special: diversification relies on sno*/
-//					_cfg->nbiot.lwm2m.practDispatchMaskInterval= 30;//increased from 3 cos don't want to busy decada so much;
-//
-//					_cfg->failsafe.saveConfigInterval_s= HOUR_TO_SECONDS(24);/*stm32l4 guaranteed write cycle max 10K*/
+					_cfg->failsafe.saveConfigInterval_s= HOUR_TO_SECONDS(24);/*stm32l4 guaranteed write cycle max 10K*/
 
 				case 0x0023:
+					/*for PUB battery test unit settings*/
 //					_cfg->nbiot.restartDelay_s= MINUTE_TO_SECONDS(30);
 //
 //					UTILI_Array_CopyString(_cfg->nbiot.lwm2m.defaultConnection.serverIP, "118.189.126.182");
@@ -467,10 +459,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //					UTILI_Array_CopyString(_status->resource[RECORD_DISPATCH_START_MASK_PractResource].value.string,"------000000");
 
 				case 0x0024:
-					/*previously we set to 4,4 but thats not the culprit, now we set back to tested values*/
-					_cfg->nbiot.RRCDropPeriod_s= 3;
-					_cfg->nbiot.downlinkWaitPeriod_s= 2;
-					_cfg->nbiot.restartDelay_s= HOUR_TO_SECONDS(8);
+					_cfg->nbiot= _nbiot;
 
 					/*RTC weren't initialized properly thus these error pattern count messed up*/
 					_cfg->pulser.tracsens.rteErrorPatternCount= 0;
@@ -484,6 +473,14 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					_cfg->failsafe.lwm2mIgnoreCycle= 12;
 					_cfg->failsafe.lwm2mAdditionMargin= 2;
 					_cfg->failsafe.lwm2mMultiplierMargin= 3;
+				case 0x0027:
+					_cfg->nbiot.enableAttachOnMagnetTamper= true;
+					_cfg->nbiot.enableAttachOnPulserThreshold= true;
+					_cfg->nbiot.pulserThresholdValueForAttach_liter= 100; /*must be more than production flow test value*/
+					_cfg->nbiot.enableAttachOnTiltTamper= false;
+					_cfg->nbiot.tiltTamperAttachBackoff_s= HOUR_TO_SECONDS(3);/*roughly handling during installation*/
+					_cfg->nbiot.lwm2m.notifyRetryBackoffMin_s= 300;
+					_cfg->nbiot.lwm2m.notifyRetryBackoffMax_s= 900;
 
 					/*to add more:
 				case 0xXXXX://previous config

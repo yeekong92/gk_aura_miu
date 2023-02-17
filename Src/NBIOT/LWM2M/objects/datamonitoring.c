@@ -185,6 +185,9 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 					SENSOR_ClearValue(PIPE_BURST_FLAG_Sensor);
 					SENSOR_ClearValue(PIPE_NOFLOW_FLAG_Sensor);
 					SENSOR_ClearValue(PIPE_LEAKAGE_FLAG_Sensor);
+					SENSOR_ClearValue(UNINTENTITONAL_MODEM_RESET_FLAG_Sensor);
+					SENSOR_ClearValue(NFC_ACCESS_FLAG_Sensor);
+					SENSOR_ClearValue(NFC_INVALID_ACCESS_FLAG_Sensor);
 				}
 
 				//pLwObj->rte.dtMon->nrtBackflowValue= 0;
@@ -211,6 +214,8 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 				_bitmap|= (((true== bResetDetected)? 1: 0)<< 9);/*treat as reboot alarm*/
 				_bitmap|= (((0!= SENSOR_GetValue(UNINTENTITONAL_MODEM_RESET_FLAG_Sensor))? 1: 0)<< 9); /*treat as reboot alarm as well*/
 				_bitmap|= (((0!= pLwObj->rte.dtMon->nrtBackflowValue)? 1: 0)<< 10);
+				_bitmap|= (((0!= SENSOR_GetValue(NFC_ACCESS_FLAG_Sensor))? 1: 0)<< 11); /*treat as reboot alarm as well*/
+				_bitmap|= (((0!= SENSOR_GetValue(NFC_INVALID_ACCESS_FLAG_Sensor))? 1: 0)<< 12); /*treat as reboot alarm as well*/
 
 				bResetDetected= false;
 
@@ -293,7 +298,7 @@ void DTMON_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
 	}
 	else
 	{
-		pLwObj->resource[_resourceNo].notify= true;
+		pLwObj->resource[_resourceNo].notifyState= DO_NOTIFY_NotifyState;
 	}
 }
 

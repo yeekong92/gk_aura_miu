@@ -62,6 +62,7 @@ typedef enum
 	SET_PERIODIC_LOG_LoggerTLVTag,
 	GET_TAMPER_LOG_LoggerTLVTag,
 	SET_TAMPER_LOG_LoggerTLVTag,
+	GET_DEVICE_LOG_LoggerTLVTag,
 }LOGGER_LoggerTLVTag_t;
 
 /*TO EXPORT OUT TO CFG*/

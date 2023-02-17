@@ -33,6 +33,8 @@ __IO static uint8_t 	ubURCArrayTail= 0;
 __IO static bool 		bInhibitDiag= false;
 __IO static bool 		bInhibitErrorReset= false;
 
+__IO static bool 		bHardReset= false;
+
 static BC66PHY_Job_t eBC66Job = {
 		.status= SUCCESS_Bc66PhyJobstatus,
 		.state= IDLE_Bc66PhyJobState,
@@ -178,6 +180,7 @@ void BC66PHY_Reset(void)
 	BC66PHY_ResetPin(1);
 	SYS_Delay(50);/*50ms atleast*/
 	BC66PHY_ResetPin(0);
+	bHardReset= true;
 }
 
 void BC66PHY_ExitPSM(void)
@@ -560,6 +563,12 @@ void BC66PHY_PauseJob_s(uint16_t _period)
 	bInhibitDiag= true;
 }
 
+void BC66PHY_WakeupUsingAT(uint16_t _waitPeriod)
+{
+	BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, _waitPeriod, 2);
+	bInhibitDiag= true;
+}
+
 void BC66PHY_JobTransition(void)
 {
 	if(PREPARING_Bc66PhyJobState!= eBC66Job.state)
@@ -577,6 +586,16 @@ void BC66PHY_ResetJob(void)
 bool BC66PHY_IsIdle(void)
 {
 	return (IDLE_Bc66PhyJobState== eBC66Job.state);
+}
+
+bool BC66PHY_IsHardReset(void)
+{
+	return bHardReset;
+}
+
+void BC66PHY_ClearHardResetFlag(void)
+{
+	bHardReset= false;
 }
 
 BC66PHY_Job_Status BC66PHY_GetJobStatus(void)

@@ -48,6 +48,8 @@ int main(void)
 	NBIOT_Init(&(config.nbiot));
 	//SLS32AIA_Init();/*not populated*/
 
+	UTILI_Init();
+
 	CFG_Store(&config);
 
 	while( 3)

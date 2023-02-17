@@ -15,7 +15,6 @@
 
 #define DBG_Print
 
-bool _domne= false;
 __IO static BC66LINK_Transaction_t eBc66Trx= {
 		.type= COAP_Bc66LinkTransactionType,
 		.coapType= LWM2M_GET_Bc66LinkCoap,
@@ -31,6 +30,9 @@ uint8_t ucSendStatus;/*0= success, 1= failed, 0xFF= pending*/
 uint8_t ucResponseStatus;/*0= success, 1= failed, 0xFF= pending*/
 bool bCheckURI= false;
 time_t tFetchTimestamp= 0;
+TLV_t eTlv;
+uint8_t pucV[7];
+uint8_t pucRv[2];
 
 void SWMGT_ResetToInitial(LWOBJ_Obj_t *pLwObj, bool _setResult);
 
@@ -125,7 +127,7 @@ void SWMGT_NotifyResource(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo, bool _force)
 	}
 	else
 	{
-		pLwObj->resource[_resourceNo].notify= true;
+		pLwObj->resource[_resourceNo].notifyState= DO_NOTIFY_NotifyState;
 	}
 }
 
@@ -146,25 +148,20 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 
 		case ACTIVATE_SwMgtResource:
 			{
+				SWMGT_ResetToInitial(pLwObj, true);
+
 				/*do a bank switch*/
 				//DBG_Print("SWMGT_Activate.\r\n");
-				TLV_t _tlv;
-				uint8_t _v[6];
-				uint8_t _rv[1];
-				_tlv.Tg= SYS_TLVTag;
-				_tlv.t= SWITCH_FLASH_SysTLVTag;
-				_tlv.v= _v;
-				_tlv.rv= _rv;
-				_v[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
-				memcpy(_v+ 1, &pLwObj->rte.swMgt->swUpdate.flashWrittenBytes, 4);
-				memcpy(_v+ 5, &pLwObj->rte.swMgt->swUpdate.flashChecksum, 2);
-				SYS_TLVRequest(&_tlv);
-
-				SWMGT_ResetToInitial(pLwObj, true);
+				eTlv.Tg= SYS_TLVTag;
+				eTlv.t= SWITCH_FLASH_SysTLVTag;
+				eTlv.v= pucV;
+				eTlv.rv= pucRv;
+				pucV[0]= (uint8_t)((config.flash.partition== CFG_PARTITION_1)? CFG_PARTITION_2: CFG_PARTITION_1);
+				memcpy(pucV+ 1, &pLwObj->rte.swMgt->swUpdate.flashWrittenBytes, 4);
+				memcpy(pucV+ 5, &pLwObj->rte.swMgt->swUpdate.flashChecksum, 2);
 
 				pLwObj->resource[ACTIVATION_STATE_SwMgtResource].value.integer=	ENABLED_SwMgtActivationState;/*1: enabled*/
 				SWMGT_NotifyResource(pLwObj, ACTIVATION_STATE_SwMgtResource, false);
-				_domne= true;
 			}
 			break;
 
@@ -172,6 +169,12 @@ void SWMGT_Execute(LWOBJ_Obj_t *pLwObj, uint8_t _resourceNo)
 			SWMGT_ResetToInitial(pLwObj, true);
 			break;
 	}
+}
+
+void SWMGT_Activate(LWOBJ_Obj_t *pLwObj)
+{
+	/*pLwObj ni tak leh pakai,kene check balik value dia*/
+	SYS_TLVRequest(&eTlv);
 }
 
 void SWMGT_ResetToInitial(LWOBJ_Obj_t *pLwObj, bool _setResult)
@@ -440,7 +443,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							else
 							{
 								DBG_Print("CHECKSUM FAILED! received %d, calculated %d",pLwObj->rte.swMgt->swUpdate.flashChecksum, _checksum);
-								DIAG_Code(SWGT_CRC_ERROR_NbiotLwm2mDCode,(_checksum<< 16)| (pLwObj->rte.swMgt->swUpdate.flashChecksum<< 0));
+								DIAG_Code(SWGT_CRC_ERROR_NbiotLwm2mDCode, (pLwObj->rte.swMgt->swUpdate.flashChecksum<< 16)| (_checksum<< 0));
 								/*no need to update*/
 								pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;
 								pLwObj->rte.swMgt->swUpdate.status= (uint8_t)INTEGRITY_FAILURE_SwMgtUpdateResult;
@@ -508,7 +511,7 @@ time_t SWMGT_Task(LWOBJ_Obj_t *pLwObj, time_t _currTime, uint64_t _currMask)
 							char _currVersionStr[2]= {config.system.fwVersion[1], config.system.fwVersion[3]};
 							UTILI_HexStringToBytes(&_currVersion, _currVersionStr, 1);
 
-							if((_version<= _currVersion)|| (_id!= 0xB1))
+							if(/*(_version<= _currVersion)||*/ (_id!= 0xB1))
 							{
 								/*no need to update*/
 								pLwObj->rte.swMgt->swUpdate.state= FAILED_SwDownloadState;

@@ -125,6 +125,12 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case UNINTENTITONAL_MODEM_RESET_FLAG_Sensor:
 			_value= (true== BC66HANDLER_GetUnintentionalResetFlag())? 1: 0;
 			break;
+		case NFC_ACCESS_FLAG_Sensor:
+			_value= (true== NFCTAG_GetNFCAccessFlag())? 1: 0;
+			break;
+		case NFC_INVALID_ACCESS_FLAG_Sensor:
+			_value= (true== NFCTAG_GetNFCInvalidAccessFlag())? 1: 0;
+			break;
 		default:
 			break;
 	}
@@ -170,6 +176,12 @@ void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType)
 			break;
 		case UNINTENTITONAL_MODEM_RESET_FLAG_Sensor:
 			BC66HANDLER_ClearUnintentionalResetFlag();
+			break;
+		case NFC_ACCESS_FLAG_Sensor:
+			NFCTAG_ClearNFCAccessFlag();
+			break;
+		case NFC_INVALID_ACCESS_FLAG_Sensor:
+			NFCTAG_ClearNFCInvalidAccessFlag();
 			break;
 		default:
 			break;

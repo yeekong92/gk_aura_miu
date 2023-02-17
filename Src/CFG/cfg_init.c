@@ -275,10 +275,17 @@ Config_t config= {
 		.nbiot.enableRRCDrop= true,
 		.nbiot.RRCDropPeriod_s= 3,
 		.nbiot.downlinkWaitPeriod_s= 2,/*decada needs at least 2 seconds to reconnet mqtt, 5 seconds to send downlink command*/
+		.nbiot.enableAttachOnMagnetTamper= true,
+		.nbiot.enableAttachOnPulserThreshold= true,
+		.nbiot.pulserThresholdValueForAttach_liter= 100, /*must be more than production flow test value*/
+		.nbiot.enableAttachOnTiltTamper= false,
+		.nbiot.tiltTamperAttachBackoff_s= HOUR_TO_SECONDS(3),/*roughly handling during installation*/
+		.nbiot.enableGkcoapOnAttach= true,
+		.nbiot.enableLwm2mOnAttach= true,
 		.nbiot.gkcoap.enabled= false,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		//.nbiot.gkcoap.activeServer= 1,
-		.nbiot.gkcoap.serverIP= "18.142.171.195",//"223.25.247.73",
+		.nbiot.gkcoap.serverIP= "223.25.247.73",
 		.nbiot.gkcoap.serverPort= 5653,
 		.nbiot.gkcoap.serverURI= "/device",
 		.nbiot.gkcoap.fotaServerIP= "223.25.247.73",
@@ -315,9 +322,9 @@ Config_t config= {
 		.nbiot.gkcoap.alarmActivePeriod_s= 120,
 		.nbiot.gkcoap.rteAlarmClearTimestamp= 0,
 		.nbiot.lwm2m.enabled= false,
-		.nbiot.lwm2m.enableBootstrap= false,
-		.nbiot.lwm2m.defaultConnection.serverIP= "demo.gkmetering.com",//"lwm2m.thingsboard.cloud",//"223.25.247.73", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
-		.nbiot.lwm2m.defaultConnection.serverPort= 5683,//36002,//5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
+		.nbiot.lwm2m.enableBootstrap= true,
+		.nbiot.lwm2m.defaultConnection.serverIP= "18.142.171.195",//"lwm2m.thingsboard.cloud",//"223.25.247.73", /*"leshan.eclipseprojects.io" "demo.gkmetering.com"*/
+		.nbiot.lwm2m.defaultConnection.serverPort= 5784,//36002,//5683,/*5683 5684(psk) 5783(bootstrap) 5784(bootstrap-PSK)*/
 		.nbiot.lwm2m.defaultConnection.endpointName= "",//"urn:imei:867997039346084",//"urn:imei:867997039345904",//"urn:imei:867997039346084",//"gk-default-endpoint",//"gk-test-00",
 		.nbiot.lwm2m.defaultConnection.lifetime_s= 86400,
 		.nbiot.lwm2m.defaultConnection.securityMode= PSK_Bc66LinkLwm2mSecurityMode,//NONE_Bc66LinkLwm2mSecurityMode, /*BC66LINK_LWM2M_SECURITY_MODE_NONE BC66LINK_LWM2M_SECURITY_MODE_PSK*/
@@ -459,7 +466,7 @@ Config_t config= {
 				{.attr= {RECORD_HEAD_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_TAIL_PractResource, READ_ResourceOperation, INTEGER_ResourceType}},
 				{.attr= {RECORD_READ_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}},
-				{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .value.string= config.nbiot.lwm2m.pract.recordDispatchStartMask[QUERY_PractInstance], .notify= false, .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
+				{.attr= {RECORD_DISPATCH_START_MASK_PractResource, READWRITE_ResourceOperation, STRING_ResourceType}, .observe= false, .value.string= config.nbiot.lwm2m.pract.recordDispatchStartMask[QUERY_PractInstance], .notifyState= IDLE_NotifyState, .valueMaxLen= PRACT_CFG_MASK_RESOURCE_LEN},
 				{.attr= {RECORD_DISPATCH_PERIODIC_INTERVAL_PractResource, READWRITE_ResourceOperation, INTEGER_ResourceType}, .value.integer= 86400},
 		},
 		.nbiot.lwm2m.pract.rte[QUERY_PractInstance].runState= STOPPED_PractRunState,
@@ -505,4 +512,6 @@ Config_t config= {
 		.nbiot.lwm2m.practDispatchMaskInterval= 3,
 		.nbiot.lwm2m.practDispatchMaskPeriod= 7199,
 		.nbiot.lwm2m.practDispatchMaskOffset= 3600,/*pub: 1am - 4am transmit but we chose 1am - 3am to account for transmission buffer*/
+		.nbiot.lwm2m.notifyRetryBackoffMin_s= 300,
+		.nbiot.lwm2m.notifyRetryBackoffMax_s= 900,
 };

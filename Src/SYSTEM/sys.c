@@ -165,6 +165,36 @@ void SYS_SetResetConfigFlag(bool _reset)
 	LL_RTC_BAK_SetRegister(RTC, OPERATIONAL_FLAGS_BKPReg, _operationalFlags| ((true== _reset)? 0b1: 0b0));
 }
 
+void SYS_Shutdown(bool _softShutdown)
+{
+	config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
+	BC66LINK_ResetModem();/*jic*/SYS_EnableModemPower(false);
+	if(true== _softShutdown)
+	{
+		CFG_Store(&config);
+	}
+	else
+	{
+		SYS_SetResetConfigFlag(true);
+	}
+	SYS_Save();
+	SENSOR_HibernateBattSensor(true);/*this will hibernate current sensor to 6u, otherwise it might stay 19u.*/
+	SYS_Delay(700);/*jic*/
+
+	FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
+	__disable_irq();
+	__disable_fault_irq();
+	/*enable or disable wake up pins here if used*/
+	__HAL_PWR_CLEAR_FLAG(PWR_FLAG_WU);/*clear wakeup pin state*/
+
+	IOCTRL_MainPower_Enable(false);
+	while(1)
+	{
+		HAL_PWREx_EnterSHUTDOWNMode();
+	}
+	/*at this point power will be drained by the modem.*/
+}
+
 void SYS_FailureHandler(void)
 {
 
@@ -249,20 +279,10 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			SYS_SystemReset();//NVIC_SystemReset();
 			break;
 		case SOFT_SHUTDOWN_SysRequest:
-			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
-			CFG_Store(&config);
-			SYS_Save();
-			IOCTRL_MainPower_Enable(false);
-			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
-			while(1){FAILSAFE_SWDG_Clear();FAILSAFE_IWDG_Clear();}//SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
+			SYS_Shutdown(true);
 			break;
 		case HARD_SHUTDOWN_SysRequest:
-			config.failsafe.rteResetFlags|= SHUTDOWN_Reset;
-			SYS_SetResetConfigFlag(true);
-			SYS_Save();
-			IOCTRL_MainPower_Enable(false);
-			FAILSAFE_PVD_DeInit();/*needed as we don't want to trigger PVD reboot*/
-			while(1){FAILSAFE_SWDG_Clear();FAILSAFE_IWDG_Clear();}//SYS_SystemReset();//NVIC_SystemReset();/*replaced draining loop with reset because we don't know what happen to mcu behavior at certain voltage*/
+			SYS_Shutdown(false);
 			break;
 		case PVD_BOR_SHUTDOWN_SysRequest:
 			CFG_Store(&config);
@@ -674,8 +694,9 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				}
 				else
 				{
-					memcpy(_tlv->rv+ _tlv->rl, _keyPtr, _keyLen);
-					_tlv->rl+= _keyLen;
+					_tlv->rv[_tlv->rl++]= _keyNo;
+					_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _keyLen);
+					_tlv->rl+= UTILI_Array_Copy(_tlv->rv+ _tlv->rl, _keyPtr, _keyLen);
 				}
 			}
 			break;

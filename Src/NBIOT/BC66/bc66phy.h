@@ -77,6 +77,7 @@ typedef enum
   ERROR_RECEIVED_Bc66PhyError,
   RESP_ERR_Bc66PhyError,
   RESP_TIMEOUT_Bc66PhyError,
+  HARD_RESET_Bc66PhyError,
 } BC66PHY_Error;
 
 typedef enum
@@ -141,10 +142,13 @@ void BC66PHY_InhibitErrorReset(bool _true);
 void BC66PHY_TxRxJob(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry);
 void BC66PHY_TxRxJob2(__IO char *_txString, uint8_t _expectedRxCnt,  const char **_expectedRx, uint16_t _timeout, uint8_t _noOfRetry, char* _rxBuffer);
 void BC66PHY_PauseJob_s(uint16_t _period);
+void BC66PHY_WakeupUsingAT(uint16_t _waitPeriod);
 void BC66PHY_JobTransition(void);
 void BC66PHY_ResetJob(void);
 void BC66PHY_HaltErrorCount(uint8_t _cycle);
 bool BC66PHY_IsIdle(void);
+bool BC66PHY_IsHardReset(void);
+void BC66PHY_ClearHardResetFlag(void);
 BC66PHY_Job_Status BC66PHY_GetJobStatus(void);
 uint8_t BC66PHY_TaskState(void);
 

@@ -176,7 +176,7 @@ typedef struct
 		uint16_t cgpaddrRetried;//temp
 		bool cmeErrorReceived;
 		uint16_t cmeErrorType;
-		bool inPowerSavingMode;
+		//bool inPowerSavingMode;
 		bool cpsmsIsEnabled;
 		uint8_t cpsmsTauValue;
 		uint8_t cpsmsActiveTimeValue;
@@ -270,7 +270,7 @@ typedef struct
 			bool execute;
 			bool observe;
 			uint8_t bs_finished;
-			bool report;
+			//bool report;
 			bool report_ack;
 			uint32_t report_messageId;
 			uint8_t report_ack_status;
@@ -819,6 +819,7 @@ bool BC66LINK_NetworkIsRegistered(void);
 uint8_t BC66LINK_RegistrationStatus();
 uint8_t BC66LINK_NetworkDeniedCount(void);
 bool BC66LINK_TransmissionIsReady(void);
+bool BC66LINK_ModemDisabled(void);
 BC66LINK_Lwm2mRegStatus BC66LINK_LWM2MRegistrationState(void);
 bool BC66LINK_IsInBackOff(void);
 bool BC66LINK_IsInPSM(void);

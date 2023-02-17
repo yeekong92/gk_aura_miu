@@ -353,6 +353,14 @@ bool BC66LINK_TransmissionIsReady(void)
 			)? true: false;
 }
 
+bool BC66LINK_ModemDisabled(void)
+{
+	return (
+			(DISABLE_Bc66LinkState== sBC66Link.state)
+			||(DISABLE_ModemMode== config.nbiot.modemMode)
+			)? true: false;
+}
+
 BC66LINK_Lwm2mRegStatus BC66LINK_LWM2MRegistrationState(void)
 {
 	return (BC66LINK_Lwm2mRegStatus) sBC66Link.urc.QLWREG;
@@ -598,6 +606,7 @@ void BC66LINK_Task(void)
 					//break;/*TODO: this is only experimental to check for autoconnect. remove/handle accordingly*/
 				default:
 					/*when network remove our profile this case could happen, so we simply reset sara*/
+					BC66LINK_CancelTransaction();/*need to clear queue otherwise we will trigger swdg*/
 					sBC66Link.state= DISABLE_Bc66LinkState;
 					//bDoBackoff= false;/*but dont back off, restart immediately*/
 					break;
@@ -621,28 +630,28 @@ void BC66LINK_Task(void)
 			break;
 
 		/*BELOW ARE EXPERIMENTAL*/
-
-			/*replaced by AT_QBAND after cfun=1. untested. instructed by LW*/
-		case SET_BAND_LIST_Bc66LinkState:
-			BC66PHY_TxRxJob("AT+QBANDSL=1,3,8,5,20\r\n", 1, rx_OK, 5, 2);/*Set B8,B5 and B20 as the preferred bands to be searched.*/
-			break;
-
-		case ENABLE_EXT_ERROR_REPORTING_Bc66LinkState:/*failed on new bc66 firmware*/
-			BC66PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
-			break;
-
-		case RAI_UDP_OPEN_Bc66LinkState:
-			BC66PHY_TxRxJob("AT+QIOPEN=1,0,\"UDP\",\"223.25.247.73\",2100\r\n", 1, rx_OK, 1, 1);
-			break;
-
-		case SET_TIME_ZONE_Bc66LinkState:
-			BC66PHY_TxRxJob("AT+CTZU=3\r\n", 1, rx_OK, 1, 1);/*update Local time to RTC*/
-			break;
-
-		case FACTORY_RESET_Bc66LinkState:
-			//BC66PHY_TxRxJob("AT+QCFG=\"nvrestore\",0\r\n", 1, rx_OK, 5, 2);
-			BC66PHY_TxRxJob("AT+QPRTPARA=3\r\n", 1, rx_OK, 5, 2);
-			break;
+//
+//			/*replaced by AT_QBAND after cfun=1. untested. instructed by LW*/
+//		case SET_BAND_LIST_Bc66LinkState:
+//			BC66PHY_TxRxJob("AT+QBANDSL=1,3,8,5,20\r\n", 1, rx_OK, 5, 2);/*Set B8,B5 and B20 as the preferred bands to be searched.*/
+//			break;
+//
+//		case ENABLE_EXT_ERROR_REPORTING_Bc66LinkState:/*failed on new bc66 firmware*/
+//			BC66PHY_TxRxJob("AT+CEER\r\n", 1, rx_OK, 5, 2);/*this will give us extended error report*//*can only be called when cfun=1*/
+//			break;
+//
+//		case RAI_UDP_OPEN_Bc66LinkState:
+//			BC66PHY_TxRxJob("AT+QIOPEN=1,0,\"UDP\",\"223.25.247.73\",2100\r\n", 1, rx_OK, 1, 1);
+//			break;
+//
+//		case SET_TIME_ZONE_Bc66LinkState:
+//			BC66PHY_TxRxJob("AT+CTZU=3\r\n", 1, rx_OK, 1, 1);/*update Local time to RTC*/
+//			break;
+//
+//		case FACTORY_RESET_Bc66LinkState:
+//			//BC66PHY_TxRxJob("AT+QCFG=\"nvrestore\",0\r\n", 1, rx_OK, 5, 2);
+//			BC66PHY_TxRxJob("AT+QPRTPARA=3\r\n", 1, rx_OK, 5, 2);
+//			break;
 
 		default:
 			SYS_FailureHandler();
@@ -1103,6 +1112,23 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 					sBC66Link.status.regDeniedCount= 0;
 				}
 				sBC66Link.subState= BS_CLK_SYNC_AttachmentState;
+
+				if((true== config.nbiot.enableGkcoapOnAttach)&& (false== config.nbiot.gkcoap.enabled))
+				{
+					config.nbiot.gkcoap.enabled= true;
+					SYS_Request(SOFT_REBOOT_SysRequest);
+				}
+
+				if((true== config.nbiot.enableLwm2mOnAttach)&& (false== config.nbiot.lwm2m.enabled))
+				{
+					config.nbiot.lwm2m.enabled= true;
+					SYS_Request(SOFT_REBOOT_SysRequest);
+				}
+
+				if(157680000== config.nbiot.restartDelay_s)
+				{
+					config.nbiot.restartDelay_s= DAY_TO_SECONDS(1);
+				}
 			}
 			break;
 		case BS_CLK_SYNC_AttachmentState:/*sync clock with telco base station*/
@@ -1350,7 +1376,7 @@ BC66LINK_ExitSleepState_t BC66LINK_ExitSleep(void)
 		case END_ExitSleepState:
 		case START_ExitSleepState:
 			BC66PHY_ExitPSM();/*wakeup using PSM_EINT - sometimes need even for light sleep, jic*/
-			BC66PHY_TxRxJob("AT\r\n", 1, rx_OK, 1, 2);
+			BC66PHY_WakeupUsingAT(1);/*to make uart responsive again*/
 			sBC66Link.subState= WAIT_ExitSleepState;
 			break;
 		case WAIT_ExitSleepState:
@@ -2993,9 +3019,9 @@ void BC66LINK_LWM2M_Notify(void *_param)
 					(true== sBC66Link.status.inPSM))/*modem may even go back to sleep babi betul*/
 			{
 				_trx->status= ERROR_TransactionStatus;
-				_trx->txSent= true;
-				_trx->rxReceived= true;
-				sBC66Link.urc.QLWURC.report_ack_status= 0xFF;/*to flag unknown error*/
+				_trx->txSent= true;/*dummy*/
+				_trx->rxReceived= true;/*dummy*/
+				_trx->lwm2m.Notify.ackStatus= 2;/*packet not sent.*/
 				_trx->state= 5;
 				 if((0== _recoveryWaitCountdown)/*|| (0!= sBC66Link.urc.QLWURC.recovered)*/)
 				 {
@@ -3076,7 +3102,7 @@ void BC66LINK_LWM2M_Notify(void *_param)
 				}
 				else
 				{
-					_trx->lwm2m.Notify.ackStatus= sBC66Link.urc.QLWURC.report_ack_status;
+					_trx->lwm2m.Notify.ackStatus= 2;/*packet not sent.*//*locked cos value 1 already used by qlwnotify urc*///sBC66Link.urc.QLWURC.report_ack_status;
 				}
 				//config.nbiot.transmitFailed++;
 				BC66PHY_JobTransition();/*compulsory, otherwise mcu sleep longer*/
