@@ -147,6 +147,11 @@ void M95M01_Init(void)
 	eEepromSpiTrx.CSPin= M95M01_CSPin;
 	eEepromSpiTrx.TransactionCompletedCb= NULL;
 	SPI1_Init();
+
+//	for(int i= 0; i< 9; i++)
+//	{
+//		DBG_Print("eeprom[%d] size: %d\r\n", i, ulEepromSize[i]);
+//	}
 }
 
 static void M95M01_SetTimeout(uint32_t _ms)

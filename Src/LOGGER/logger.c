@@ -256,6 +256,31 @@ void LOGGER_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
+		case GET_DEVICE_LOG_LoggerTLVTag:
+			{
+				uint16_t _index= 0;
+				LOGGER_Transaction_t _trx= {0};
+
+				_index+= UTILI_Array_Copy16_Ptr((uint8_t *)&_trx.logIndex, _tlv->v+ _index);
+				_index+= UTILI_Array_Copy16_Ptr((uint8_t *)&_trx.logCount, _tlv->v+ _index);
+				_trx.transactionType= TRANSACTION_TYPE_DEVICELOG_READ;
+				_trx.logBuffer= _tlv->rv+ _tlv->rl;
+				_trx.TransactionCompletedCb= NULL;
+				if(SUCCESS== LOGGER_Enqueue(&_trx))
+				{
+					while(false== _trx.transactionCompleted)
+					{
+						LOGGER_Task();/*sue me for doing this here :p*/
+					}
+					_tlv->rl+= _trx.logCount* sizeof(DEVICELOG_Log_t);
+				}
+				else
+				{
+					_tlv->rv[0]= ERROR;
+				}
+			}
+			break;
+
 		default:
 			_tlv->rv[0]= ERROR;
 			break;
