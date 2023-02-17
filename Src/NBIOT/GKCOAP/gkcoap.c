@@ -549,7 +549,7 @@ void GKCOAP_Fota_App(void)
 			{
 				DBG_Print("Switch_Bank_FotaState.\r\n");
 				TLV_t _tlv;
-				uint8_t _v[6];
+				uint8_t _v[7];
 				uint8_t _rv[1];
 				_tlv.Tg= SYS_TLVTag;
 				_tlv.t= SWITCH_FLASH_SysTLVTag;

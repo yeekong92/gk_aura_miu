@@ -48,7 +48,7 @@ typedef enum
 	GKCOAP_GET_CONFIG_NbiotTLVTag,
 	GKCOAP_SET_CONFIG_NbiotTLVTag,
 	GKCOAP_REQUEST_NbiotTLVTag,
-	NBIOT_LWMWM_LOG_NbiotTLVTag,
+	LWMWM_LOG_NbiotTLVTag,
 	MAX_NbiotTLVTag,
 }NBIOT_NbiotTLVTag_t;
 
@@ -102,7 +102,14 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	bool 	enableRRCDrop;
 	uint16_t RRCDropPeriod_s;
 	uint16_t downlinkWaitPeriod_s;
-	uint8_t reserve1[27];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	bool enableAttachOnMagnetTamper;
+	bool enableAttachOnPulserThreshold;
+	float pulserThresholdValueForAttach_liter;
+	bool enableAttachOnTiltTamper;
+	uint16_t tiltTamperAttachBackoff_s;
+	bool enableGkcoapOnAttach;
+	bool enableLwm2mOnAttach;
+	uint8_t reserve1[16];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 
 	GKCOAP_t gkcoap;
 	uint8_t reserve2[96];

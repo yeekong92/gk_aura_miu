@@ -219,7 +219,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_tlv->rv[_tlv->rl++]= _rsc->attr.operation;
 						_tlv->rv[_tlv->rl++]= _rsc->attr.type;
 						_tlv->rv[_tlv->rl++]= _rsc->observe;
-						_tlv->rv[_tlv->rl++]= _rsc->notify;
+						_tlv->rv[_tlv->rl++]= _rsc->notifyState;
 						_tlv->rv[_tlv->rl++]= _rsc->written;
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _rsc->valueLen);
 						_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _rsc->valueMaxLen);
@@ -294,7 +294,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 						_rsc->attr.operation= _tlv->v[_index++];
 						_rsc->attr.type= _tlv->v[_index++];
 						_rsc->observe= _tlv->v[_index++];
-						_rsc->notify= _tlv->v[_index++];
+						_rsc->notifyState= _tlv->v[_index++];
 						_rsc->written= _tlv->v[_index++];
 						if(EXECUTE_ResourceOperation!= _rsc->attr.operation)
 						{
@@ -447,7 +447,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 			}
 			break;
 
-		case NBIOT_LWMWM_LOG_NbiotTLVTag:
+		case LWMWM_LOG_NbiotTLVTag:
 			{
 				_tlv->rv[_tlv->rl++]= _tlv->v[0];
 				switch(_tlv->v[0])
@@ -455,6 +455,7 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 					case 0:/*get metric*/
 						{
 							LWOBJ_Obj_t *_obj= &(pConfig->lwm2m.lwObj[_tlv->v[1]]);
+							_tlv->rv[_tlv->rl++]= _tlv->v[1];
 							_tlv->rv[_tlv->rl++]= _obj->rte.prAct->log.partition;
 							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->rte.prAct->log.head);
 							_tlv->rl+= UTILI_Array_Copy16(_tlv->rv+ _tlv->rl, _obj->rte.prAct->log.elementCount);
@@ -469,11 +470,16 @@ void NBIOT_TLVRequest(TLV_t *_tlv)
 							LWOBJ_Obj_t *_obj= &(pConfig->lwm2m.lwObj[_tlv->v[_index++]]);
 							uint16_t _logIndex;
 							uint16_t _logCount;
+							_tlv->rv[_tlv->rl++]= _tlv->v[1];
 							_index+= UTILI_Array_Copy16_Ptr(&_logIndex, _tlv->v+ _index);
 							_index+= UTILI_Array_Copy16_Ptr(&_logCount, _tlv->v+ _index);
 							if(SUCCESS== LOGGER_ReadSync(&(_obj->rte.prAct->log), _logIndex, _logCount, _tlv->rv+ _tlv->rl))
 							{
-								_tlv->rl+= _logCount+ _obj->rte.prAct->log.elementSize;
+								_tlv->rl+= _logCount* _obj->rte.prAct->log.elementSize;
+							}
+							else
+							{
+								_tlv->rv[0]= ERROR;
 							}
 						}
 						break;
@@ -506,18 +512,78 @@ void NBIOT_Init(NBIOT_t *_config)
 	}
 }
 
+void NBIOT_AutoAttachTask(void)/*this task will check sensors parameter to reboot modem(force connection)*/
+{
+	static float _prevPBMagCount= 0;
+	static bool _pulserThresholdChecked= false;
+	static float _prevTiltCount= 0;
+	static time_t _tiltTamperConnectBackofEndTime= 0;
+
+	time_t _currTime= SYS_GetTimestamp_s();
+	bool _rebootModem= false;
+
+	if(true== pConfig->enableAttachOnMagnetTamper)
+	{
+		float _currPBMagCount= SENSOR_GetValue(PBMAGCOUNT_Sensor);
+		if(_currPBMagCount> _prevPBMagCount)
+		{
+			_rebootModem= true;
+		}
+		_prevPBMagCount= _currPBMagCount;
+	}
+
+	if(true== pConfig->enableAttachOnPulserThreshold)
+	{
+		if((false== _pulserThresholdChecked)&& (PULSER_ValueInLiter_Get()>= pConfig->pulserThresholdValueForAttach_liter))
+		{
+			_pulserThresholdChecked= true;
+			_rebootModem= true;
+		}
+		else if((true== _pulserThresholdChecked)&& (PULSER_ValueInLiter_Get()< pConfig->pulserThresholdValueForAttach_liter))
+		{
+			_pulserThresholdChecked= false;/*reset back when reverse flow, aka gk production flow test jic*/
+		}
+	}
+
+	if(true== pConfig->enableAttachOnTiltTamper)
+	{
+		float _currTiltCount= SENSOR_GetValue(TILTCOUNT_Sensor);
+		if((_currTiltCount> _prevTiltCount)&& (_currTime>= _tiltTamperConnectBackofEndTime))
+		{
+			_tiltTamperConnectBackofEndTime= _currTime+ pConfig->tiltTamperAttachBackoff_s;
+			_rebootModem= true;
+		}
+		_prevPBMagCount= _currTiltCount;
+	}
+
+	if(true== _rebootModem)
+	{
+		_rebootModem= false;
+		if(true== BC66LINK_ModemDisabled())/*only reboot when modem is already disabled*/
+		{
+			pConfig->modemMode= APPLICATION_ModemMode;/*needed jic its in disabled state*/
+			BC66LINK_ResetModem();
+		}
+	}
+}
+
 void NBIOT_Task(void)
 {
 	BC66LINK_Task();
 
-	if(true== bLWM2MTaskEnabled)
+	if((true== bLWM2MTaskEnabled)|| (true== bGKCOAPTaskEnabled))
 	{
-		LWM2M_Task();
-	}
+		NBIOT_AutoAttachTask();
 
-	if(true== bGKCOAPTaskEnabled)
-	{
-		GKCOAP_Task();
+		if(true== bLWM2MTaskEnabled)
+		{
+			LWM2M_Task();
+		}
+
+		if(true== bGKCOAPTaskEnabled)
+		{
+			GKCOAP_Task();
+		}
 	}
 }
 
