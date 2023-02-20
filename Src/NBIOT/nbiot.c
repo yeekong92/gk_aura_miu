@@ -561,8 +561,7 @@ void NBIOT_AutoAttachTask(void)/*this task will check sensors parameter to reboo
 		_rebootModem= false;
 		if(true== BC66LINK_ModemDisabled())/*only reboot when modem is already disabled*/
 		{
-			pConfig->modemMode= APPLICATION_ModemMode;/*needed jic its in disabled state*/
-			BC66LINK_ResetModem();
+			BC66LINK_ResetJob();/*reset job is preferred to reset modem to confirm modem restart*/
 		}
 	}
 }
@@ -573,8 +572,6 @@ void NBIOT_Task(void)
 
 	if((true== bLWM2MTaskEnabled)|| (true== bGKCOAPTaskEnabled))
 	{
-		NBIOT_AutoAttachTask();
-
 		if(true== bLWM2MTaskEnabled)
 		{
 			LWM2M_Task();
@@ -584,6 +581,10 @@ void NBIOT_Task(void)
 		{
 			GKCOAP_Task();
 		}
+	}
+	else
+	{
+		NBIOT_AutoAttachTask();
 	}
 }
 
