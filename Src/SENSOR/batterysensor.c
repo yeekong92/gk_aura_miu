@@ -11,6 +11,7 @@
 
 static SENSOR_t *pConfig;
 
+#ifdef COMMENT
 static void BATTSENSOR_DisplayRegisters(void)
 {
 	/*debug*/
@@ -80,7 +81,9 @@ static void BATTSENSOR_DisplayRegisters(void)
 	DBG_Print("#stat:snsr:Total time> %f months.\r\n", _totalTime_f/ (30* 3600* 24));
 	DBG_Print("#stat:snsr>>>>>>>>>>>>>>>>>>>>>>\r\n");
 }
+#endif
 
+#ifdef COMMENT
 static void BATTSENSOR_SetCoulombCounter(void)
 {
 	/*init MAX17260 as coulomb counter*/
@@ -113,6 +116,7 @@ static void BATTSENSOR_SetCoulombCounter(void)
 	_value|= (0x1<< 3);
 	MAX17260_Register_WriteSingle(CONFIG, _value);
 }
+#endif
 
 static void BATTSENSOR_LWInit(void)
 {

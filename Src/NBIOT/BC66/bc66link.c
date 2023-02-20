@@ -71,22 +71,22 @@ BC66LINK_t sBC66Link={
 					};
 
 const char *rx_reset[]= 		{"RbbRDY"};
-const char *rx_resetFull[]= 	{NULL, "F1:", "V0:", "00:", "01:", "U0:", "T0:", "Leaving the BROM" "OK"};
-const char *rx_reboot_part0[]= 	{"REBOOTING"};
-const char *rx_reboot_part1[]= 	{"OK", "OK", "REBOOTING"};
-const char *rx_reboot_part2[]= 	{NULL, "REBOOT_CAUSE_APPLICATION_AT", "u-blox ", "OK"};
+//const char *rx_resetFull[]= 	{NULL, "F1:", "V0:", "00:", "01:", "U0:", "T0:", "Leaving the BROM" "OK"};
+//const char *rx_reboot_part0[]= 	{"REBOOTING"};
+//const char *rx_reboot_part1[]= 	{"OK", "OK", "REBOOTING"};
+//const char *rx_reboot_part2[]= 	{NULL, "REBOOT_CAUSE_APPLICATION_AT", "u-blox ", "OK"};
 const char *rx_EchoATE0[]=		{"ATE0","OK"};
-const char *rx_ATI[]=			{"Quectel_Ltd","Quectel_BC66", NULL, "OK"};
-//const char *rx_EchoOK[]=		{"ATOK"};/*echo like "AT+IPR=115200"+"OK" will get reduced to "ATOK" cos "+IPR=115200" is treated as URCMsg*/
-/*new bc66 fw change echoreply from AT\r\n to AT\r*/
+//const char *rx_ATI[]=			{"Quectel_Ltd","Quectel_BC66", NULL, "OK"};
+////const char *rx_EchoOK[]=		{"ATOK"};/*echo like "AT+IPR=115200"+"OK" will get reduced to "ATOK" cos "+IPR=115200" is treated as URCMsg*/
+///*new bc66 fw change echoreply from AT\r\n to AT\r*/
 const char *rx_EchoOK[]=		{"AT\r", "OK"};/*echo like "AT+IPR=115200"+"OK" will get reduced to "AT\r", "OK" cos "+IPR=115200" is treated as URCMsg*/
 const char *rx_OK[]= 			{"OK", "OK", "OK", "OK", "OK", "OK"};
 const char *rx_ERROR[]= 		{"ERROR"};
-const char *socket_OK[]= 		{"0", "OK"};
-const char *socketRx_OK[]= 		{"0,0", "OK"};
-//const char *rx_NUESTATS[]= 		{"NUESTATS: \"CELL\"", "OK"};
+//const char *socket_OK[]= 		{"0", "OK"};
+//const char *socketRx_OK[]= 		{"0,0", "OK"};
+////const char *rx_NUESTATS[]= 		{"NUESTATS: \"CELL\"", "OK"};
 const char *rx_CIMI[]= 			{NULL, "OK"};
-const char *rx_CGMR[]= 			{NULL, "OK"};
+//const char *rx_CGMR[]= 			{NULL, "OK"};
 const char *rx_QGMR[]= 			{NULL, "OK"};
 
 static void BC66LINK_SetTimeout(uint32_t _miliseconds)
@@ -2336,7 +2336,7 @@ void BC66LINK_LWM2M_Diag(DIAG_DCode_t _dcode, uint32_t _objectId, uint32_t _inst
 
 void BC66LINK_LWM2M_Configure(void *_param)
 {
-	static bool _deviceObjectConfigured= false;
+	//static bool _deviceObjectConfigured= false;
 	BC66LINK_Transaction_t *_trx= (BC66LINK_Transaction_t *)_param;
 
 	switch(_trx->state)

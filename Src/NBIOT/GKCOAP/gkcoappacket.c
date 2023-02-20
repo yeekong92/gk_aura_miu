@@ -533,85 +533,85 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 //						GKCOAP_Register_Request();
 //					}
 //					break;
-				case 0x07:/*Set Low-battery threshold*/
-					if(4== _tlv.len)
-					{
-						memcpy(&config.sensors.battery.lowThreshold, _tlv.value, 4);
-
-						GKCOAP_Register_Request();
-					}
-					break;
-				case 0x08:/*Set Pipe parameter*/
-					if(24== _tlv.len)
-					{
-						float adjustedThreshold;/*adjust from l/hr to l/s*/
-						memcpy(&adjustedThreshold, &_tlv.value[0], 4);
-						adjustedThreshold/= 3600.0;
-						memcpy(&config.sensors.flow.burstThreshold, &adjustedThreshold, 4);
-						memcpy(&config.sensors.flow.burstSamplingPeriod_s, &_tlv.value[4], 4);
-						memcpy(&config.sensors.flow.noflowSamplingPeriod_s, &_tlv.value[8], 4);
-						memcpy(&adjustedThreshold, &_tlv.value[12], 4);
-						adjustedThreshold/= 3600.0;
-						memcpy(&config.sensors.flow.leakageThreshold, &adjustedThreshold, 4);
-						memcpy(&config.sensors.flow.leakageSamplingPeriod_s, &_tlv.value[16], 4);
-						memcpy(&config.sensors.flow.backflowThreshold, &_tlv.value[20], 4);
-
-						GKCOAP_Register_Request();
-					}
-					FLOWSENSOR_Init(&(config.sensors.flow));
-					break;
-				case 0x09:/*Set IP/Port*/
-					if(42== _tlv.len)
-					{
-						memcpy(&config.nbiot.gkcoap.serverIP, &_tlv.value[0], 16);
-						memcpy(&config.nbiot.gkcoap.serverPort, &_tlv.value[16], 5);
-						memcpy(&config.nbiot.gkcoap.serverIP, &_tlv.value[21], 16);
-						memcpy(&config.nbiot.gkcoap.serverPort, &_tlv.value[37], 5);
-
-						GKCOAP_Register_Request();
-					}
-					break;
-				case 0x0A:/*Set Active IP/Port*/
-					if(1== _tlv.len)
-					{
-						if(1== _tlv.value[0])
-						{
-							//config.nbiot.gkcoap.activeServer= 1;
-						}
-						else if(2== _tlv.value[0])
-						{
-							//config.nbiot.gkcoap.activeServer= 2;
-						}
-
-						GKCOAP_Register_Request();
-					}
-					break;
-				case 0x0B:/*set APN*/
-					if(33== _tlv.len)
-					{
-						memcpy(&config.nbiot.apn, &_tlv.value[0], 33);
-						GKCOAP_Register_Request();
-					}
-					break;
-				case 0x0C:/*set nbiot network param*/
-					if(16== _tlv.len)
-					{
-						memcpy(&config.nbiot.periodicTau, &_tlv.value[0], 4);
-						memcpy(&config.nbiot.activeTime, &_tlv.value[4], 4);
-						memcpy(&config.nbiot.pagingTime, &_tlv.value[8], 4);
-						memcpy(&config.nbiot.edrx, &_tlv.value[12], 4);
-
-						GKCOAP_Register_Request();
-					}
-					break;
-				case 0x0D:/*set sara attach backoff*/
-					if(4== _tlv.len)
-					{
-						memcpy(&config.nbiot.restartDelay_s, &_tlv.value[0], 4);
-
-						GKCOAP_Register_Request();
-					}
-					break;
+//				case 0x07:/*Set Low-battery threshold*/
+//					if(4== _tlv.len)
+//					{
+//						memcpy(&config.sensors.battery.lowThreshold, _tlv.value, 4);
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
+//				case 0x08:/*Set Pipe parameter*/
+//					if(24== _tlv.len)
+//					{
+//						float adjustedThreshold;/*adjust from l/hr to l/s*/
+//						memcpy(&adjustedThreshold, &_tlv.value[0], 4);
+//						adjustedThreshold/= 3600.0;
+//						memcpy(&config.sensors.flow.burstThreshold, &adjustedThreshold, 4);
+//						memcpy(&config.sensors.flow.burstSamplingPeriod_s, &_tlv.value[4], 4);
+//						memcpy(&config.sensors.flow.noflowSamplingPeriod_s, &_tlv.value[8], 4);
+//						memcpy(&adjustedThreshold, &_tlv.value[12], 4);
+//						adjustedThreshold/= 3600.0;
+//						memcpy(&config.sensors.flow.leakageThreshold, &adjustedThreshold, 4);
+//						memcpy(&config.sensors.flow.leakageSamplingPeriod_s, &_tlv.value[16], 4);
+//						memcpy(&config.sensors.flow.backflowThreshold, &_tlv.value[20], 4);
+//
+//						GKCOAP_Register_Request();
+//					}
+//					FLOWSENSOR_Init(&(config.sensors.flow));
+//					break;
+//				case 0x09:/*Set IP/Port*/
+//					if(42== _tlv.len)
+//					{
+//						memcpy(&config.nbiot.gkcoap.serverIP, &_tlv.value[0], 16);
+//						memcpy(&config.nbiot.gkcoap.serverPort, &_tlv.value[16], 5);
+//						memcpy(&config.nbiot.gkcoap.serverIP, &_tlv.value[21], 16);
+//						memcpy(&config.nbiot.gkcoap.serverPort, &_tlv.value[37], 5);
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
+//				case 0x0A:/*Set Active IP/Port*/
+//					if(1== _tlv.len)
+//					{
+//						if(1== _tlv.value[0])
+//						{
+//							//config.nbiot.gkcoap.activeServer= 1;
+//						}
+//						else if(2== _tlv.value[0])
+//						{
+//							//config.nbiot.gkcoap.activeServer= 2;
+//						}
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
+//				case 0x0B:/*set APN*/
+//					if(33== _tlv.len)
+//					{
+//						memcpy(&config.nbiot.apn, &_tlv.value[0], 33);
+//						GKCOAP_Register_Request();
+//					}
+//					break;
+//				case 0x0C:/*set nbiot network param*/
+//					if(16== _tlv.len)
+//					{
+//						memcpy(&config.nbiot.periodicTau, &_tlv.value[0], 4);
+//						memcpy(&config.nbiot.activeTime, &_tlv.value[4], 4);
+//						memcpy(&config.nbiot.pagingTime, &_tlv.value[8], 4);
+//						memcpy(&config.nbiot.edrx, &_tlv.value[12], 4);
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
+//				case 0x0D:/*set sara attach backoff*/
+//					if(4== _tlv.len)
+//					{
+//						memcpy(&config.nbiot.restartDelay_s, &_tlv.value[0], 4);
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
 				case 0x0E:/*reset sara*/
 					if(0== _tlv.len)
 					{
@@ -620,14 +620,14 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 						GKCOAP_Register_Request();
 					}
 					break;
-				case 0x0F:/*set flow rate interval*/
-					if(4== _tlv.len)
-					{
-						memcpy(&config.sensors.flow.samplingPeriod_s, &_tlv.value[0], 4);
-
-						GKCOAP_Register_Request();
-					}
-					break;
+//				case 0x0F:/*set flow rate interval*/
+//					if(4== _tlv.len)
+//					{
+//						memcpy(&config.sensors.flow.samplingPeriod_s, &_tlv.value[0], 4);
+//
+//						GKCOAP_Register_Request();
+//					}
+//					break;
 				case 0x10:/*key change*/
 					if(35== _tlv.len)
 					{
