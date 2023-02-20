@@ -66,12 +66,14 @@ uint32_t CFG_GetFWUChecksum(uint16_t _crc, uint8_t *_buf, uint32_t _len) /*TODO:
     return _crc;
 }
 
+#ifdef COMMENT
 static uint16_t CFG_GetConfigVersion(uint32_t _eepromAddress)
 {
 	uint16_t _configVersion= *((__IO uint16_t*)(_eepromAddress+ 4));/*2 bytes len, 5th bytes from top*/
 
 	return _configVersion;
 }
+#endif
 
 ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _address)
 {
@@ -571,7 +573,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 //	 memcpy(_cfg->nbiot.lwm2m.pskId, "A00001867997034736777\0",strlen("A00001867997034736777")+1);
 //	 memcpy(_cfg->nbiot.lwm2m.psk, "10203040\0",strlen("10203040")+1);
 
-	_cfg->alarm.backOffPeriod_ms= 300000;
+	//_cfg->alarm.backOffPeriod_ms= 300000;
 
 	//_cfg->nbiot.gkcoap.retryBackoffMin_s= 6;
 	//_cfg->nbiot.gkcoap.retryBackoffMax_s= 36;
