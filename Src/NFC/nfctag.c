@@ -433,7 +433,7 @@ void NFCTAG_Task(void)
 //			NFCTAG_Mailbox_Write(_msg.buffer, _bufferLen);
 		}
 
-		bNFCAccessFlag= (true== bNFCAccessFlag)? false: true;
+		bNFCInvalidAccessFlag= (true== bNFCAccessFlag)? false: true;
 	}
 
 	/*Power pin timeout need to be placed after NFC tx because

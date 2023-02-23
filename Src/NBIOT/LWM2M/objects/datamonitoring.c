@@ -214,8 +214,8 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 				_bitmap|= (((true== bResetDetected)? 1: 0)<< 9);/*treat as reboot alarm*/
 				_bitmap|= (((0!= SENSOR_GetValue(UNINTENTITONAL_MODEM_RESET_FLAG_Sensor))? 1: 0)<< 9); /*treat as reboot alarm as well*/
 				_bitmap|= (((0!= pLwObj->rte.dtMon->nrtBackflowValue)? 1: 0)<< 10);
-				_bitmap|= (((0!= SENSOR_GetValue(NFC_ACCESS_FLAG_Sensor))? 1: 0)<< 11); /*treat as reboot alarm as well*/
-				_bitmap|= (((0!= SENSOR_GetValue(NFC_INVALID_ACCESS_FLAG_Sensor))? 1: 0)<< 12); /*treat as reboot alarm as well*/
+				_bitmap|= (((0!= SENSOR_GetValue(NFC_ACCESS_FLAG_Sensor))? 1: 0)<< 11);
+				_bitmap|= (((0!= SENSOR_GetValue(NFC_INVALID_ACCESS_FLAG_Sensor))? 1: 0)<< 12);
 
 				bResetDetected= false;
 
