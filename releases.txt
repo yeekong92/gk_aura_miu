@@ -1,4 +1,40 @@
-_____________________________
+_____________________________________
+Firmware Release:
+v2.4.N.8ba7339
+==============================
+- Firmware release for Aura NBIOT:
+Bugs fix:
+1) Reboot alarm fired every modem reboot - Seggregate between unintended modem reboot and hard modem reboot
+2) MIU hang during shutdown (can’t reproduced)- Suspected MIU didn’t shutdown properly. Implement new shutdown method by first turning off the peripheral and interrupt and after that goes to deep sleep mode loop
+3) Notify did not wait for lwm2m recovered. - The issue is not notify did not wait for lwm2m recovered, but the modem is in PSM state. This is proper handling for this unpredictable behaviour, we rely on failsafe to reboot the modem. Solved by implmenting notify external retry.
+4) Notify sent late - The issue is not notify sent late but notify timeout after 1 minute. non-issue for notify handling. Solved by implmenting notify external retry.
+5) Error in replying lwm2m request - The issue caused by auto LWRegister during QLWUpdate. When we saw the auto register we immediately reboot the modem. unfortunately, the existing request did not cleared properly. Fix the pending request clearing.
+6) Software watchdog triggered when cereg 3 received during waking up from deep sleep - Queue is not cleared before disabling the modem due to cereg 3 received.
+7) LwM2M FOTA intermittent failure for ECL 2 - Previous packet repetition mistaken for current packet fetch.
+
+Feature Added:
+1) Add NFC access alarm
+2) Add NFC invalid access alarm
+3) Add nbiot activation via magnet tamper
+4) Add nbiot activation via tilt tamper
+5) Add nbiot activation via pulser threshold
+6) Secure key exchange via NFC
+7) auto change nbiot restart delay
+8) disable coap logging before activation, unless set
+9) disable lwm2m logging before activation, unless set
+10) config backward compatible
+
+
+config size: 9072
+config version: 0025
+
+
+app compatibility:
+Aura Interface App V1.1.9
+Aura Settings App V0.0.1
+Aura Production App V1.2.3
+
+_____________________
 Firmware Release:
 v2.1.N.41b1e89
 ==============================
