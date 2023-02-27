@@ -1,0 +1,1 @@
+Copy SDK contents into executable folder.

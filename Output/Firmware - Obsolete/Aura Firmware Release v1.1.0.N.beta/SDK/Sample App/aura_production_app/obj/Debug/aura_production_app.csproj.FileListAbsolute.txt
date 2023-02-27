@@ -1,0 +1,14 @@
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\bin\Debug\aura_production_app.exe.config
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\bin\Debug\aura_production_app.exe
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\bin\Debug\aura_production_app.pdb
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\bin\Debug\GKMAuraCommLtd.dll
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\bin\Debug\QLicense.dll
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\bin\Debug\GKMAuraCommLtd.pdb
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\obj\Debug\aura_production_app.csproj.AssemblyReference.cache
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\obj\Debug\aura_production_app.Form1.resources
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\obj\Debug\aura_production_app.Properties.Resources.resources
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\obj\Debug\aura_production_app.csproj.GenerateResource.cache
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\obj\Debug\aura_production_app.csproj.CoreCompileInputs.cache
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\obj\Debug\aura_production_app.csproj.CopyComplete
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\obj\Debug\aura_production_app.exe
+C:\Users\muhgi_000\Documents\George Kent\_project_aura\_sw_aura-pc-app\aura_app\aura_production_app\obj\Debug\aura_production_app.pdb
