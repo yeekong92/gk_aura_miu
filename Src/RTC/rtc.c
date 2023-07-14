@@ -207,10 +207,18 @@ void RTC_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 	config.system.day= RTC_DateStruct.Day= _date;
 	config.system.month= RTC_DateStruct.Month= _month;
 	config.system.year= RTC_DateStruct.Year= _year;
-	LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct);
-	LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct);
-
-	LL_RTC_BAK_SetRegister(RTC, RTC_SYNC_BKPReg, RTC_CFG_SYNC_WORD);/*indication time had been set*/
+	for(int _i= 0; _i< 4; _i++)
+	{
+		if(SUCCESS== LL_RTC_TIME_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_TimeStruct))
+		{
+			if(SUCCESS== LL_RTC_DATE_Init(RTC, LL_RTC_FORMAT_BCD, &RTC_DateStruct))
+			{
+				LL_RTC_BAK_SetRegister(RTC, RTC_SYNC_BKPReg, RTC_CFG_SYNC_WORD);/*indication time had been set*/
+				break;
+			}
+		}
+		LL_mDelay(1+ _i);
+	}
 }
 
 void RTC_DateTime_UpdateConfig(void)

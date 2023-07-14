@@ -137,7 +137,7 @@ typedef enum
 	/*[Description("FLSV:[x32]MCU Reset> Internal Watchdog")]*/IWDG_RESET_FailsafeDCode,
 	/*[Description("FLSV:[x32]MCU Reset> Window Watchdog")]*/WWDG_RESET_FailsafeDCode,
 	/*[Description("FLSV:[x32]MCU Reset> Low Power")]*/LOW_POWER_RESET_FailsafeDCode,
-	/*[Description("FLSV:[f32]RTC Drift(s)")]*/RTC_DRIFT_S_FailsafeDCode,
+	/*[Description("FLSV:[32]RTC Drift(s)")]*/RTC_DRIFT_S_FailsafeDCode,
 	/*[Description("FLSV:BC66 State Unchanged")]*/BC66_STATE_UNCHANGED_FailsafeDCode,
 	/*[Description("FLSV:GKCOAP Hang")]*/GKCOAP_HANG_FailsafeDCode,
 	/*[Description("FLSV:LWM2M Readings Not Dispatched")]*/LWM2M_READINGS_NOT_DISPATCHED_FailsafeDCode,

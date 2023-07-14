@@ -237,6 +237,7 @@ void BC66LINK_StatusInit(void)
 //	sBC66Link.status.ceregAttemptCount= 0;
 	sBC66Link.status.regDeniedCount= 0;
 	//	sBC66Link.status.isAttached= false;
+	//  sBC66Link.status.timeIsSynced= false;
 
 //
 //	sBC66Link.status.eDrx.actType= 0;

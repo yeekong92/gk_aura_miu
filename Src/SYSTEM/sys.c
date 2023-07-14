@@ -221,6 +221,7 @@ void SYS_DateTime_Update(uint8_t _weekday, uint8_t _date, uint8_t _month, uint8_
 	RTC_DateTime_Update(_weekday, _date, _month, _year, _hour, _minute, _second);
 	config.system.utc= _utc;
 	SYSCLK_SyncTick();
+	SYSCLK_SyncTick();
 }
 
 void SYS_PreInit(void)
@@ -615,6 +616,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 				{
 					_tlv->rv[0]= CFG_WriteProgram(_address, &( _tlv->v[6]), _length);
 					SYSCLK_SyncTick();/*rtc sync is needed since writing to flash suspend the mcu*/
+					SYSCLK_SyncTick();
 				}
 			}
 			break;
@@ -782,6 +784,7 @@ void SYS_Init(void)
 	config.system.rteSysRequestTimeDelay= 0;
 
 	RTC_Init();
+	SYSCLK_SyncTick();
 	SYSCLK_SyncTick();
 }
 
