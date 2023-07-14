@@ -388,8 +388,19 @@ void FAILSAFE_RTCDrift_Check(void)
 
 void FAILSAFE_PeriodicCheck_LogSensor(void)
 {
-	DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
-	DIAG_Code_f(AVECURRENT_UA_SensorDCode, SENSOR_GetValue(AVECURRENT_Sensor));
+	static uint8_t _skip= 0;
+	float _aveCurr= SENSOR_GetValue(AVECURRENT_Sensor);
+
+	if((100< _aveCurr)|| (0== _skip))/*to not overcrowded the log with this message, only log if MIU not sleep*/
+	{
+		DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
+		DIAG_Code_f(AVECURRENT_UA_SensorDCode, _aveCurr);
+	}
+
+	if(12== ++_skip)
+	{
+		_skip= 0;
+	}
 }
 
 void FAILSAFE_PeriodicCheck_SaveConfig(void)
