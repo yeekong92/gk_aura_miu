@@ -239,7 +239,7 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						config.nbiot.stats.txPower= _sBC66Link->urc.QENG.txPwr;
 						config.nbiot.stats.ceMode= _sBC66Link->urc.QENG.oprMode;
 						config.nbiot.stats.ecl= _sBC66Link->urc.QENG.ecl;
-						config.nbiot.stats.battVoltage_mV= (uint16_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor);
+						config.nbiot.stats.battVoltage_mV= (uint16_t)SENSOR_GetValue(VCELL_Sensor);
 						config.nbiot.rteSignalSampleCount++;
 						config.nbiot.rteTotalRsrp+= config.nbiot.stats.rsrp;
 						config.nbiot.rteTotalRssi+= config.nbiot.stats.rssi;
