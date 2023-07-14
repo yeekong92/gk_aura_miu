@@ -488,7 +488,7 @@ void SYS_TLVRequest(TLV_t *_tlv)
 						break;
 					case BOARD_ID_InfoTLVTag:
 						_string= config.system.boardId;
-						_maxLen= CFG_MFC_DATE_LEN;
+						_maxLen= CFG_BOARD_ID_LEN;
 						break;
 					case MFC_DATE_InfoTLVTag:
 						_string= config.system.mfcDate;
