@@ -252,7 +252,15 @@ bool BATTSENSOR_IsDataNotReady(void)
 
 uint16_t BATTSENSOR_GetQH(void)
 {
-	uint16_t _value;
+	static uint16_t _value= 0;
+	static uint32_t _lastTs= 0;
+	uint32_t _currTS= SYS_GetTimestamp_s();
+
+	if(_currTS== _lastTs) /*simple backoff to reduce load on shared i2c line. NFC writing to mailbox may fail when I2C busy.*/
+	{
+		return _value;
+	}
+	_lastTs= _currTS;
 
 	MAX17260_Register_ReadSingle(QH, &_value);
 
