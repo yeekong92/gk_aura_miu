@@ -452,9 +452,19 @@ void BATTSENSOR_Init(SENSOR_t *_config)
 //		pConfig->battery.rtePrevQH= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_PREV_BKPReg);
 //	}
 	MAX17260_Register_ReadSingle(QH, &(pConfig->battery.rtePrevQH));
+	uint32_t _savedMultiplier= pConfig->battery.rteQHMultiplier;
 	if(0!= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg))
 	{
 		pConfig->battery.rteQHMultiplier= LL_RTC_BAK_GetRegister(RTC, SNSR_QH_MULT_BKPReg);
+		if(0>= BATTSENSOR_GetCapacityPercentage())/*battery less than 0, possibly the RTC register not valid*/
+		{
+			pConfig->battery.rteQHMultiplier= _savedMultiplier;
+		}
+	}
+
+	if(0>= BATTSENSOR_GetCapacityPercentage())/*still not valid*/
+	{
+		pConfig->battery.rteQHMultiplier= 1;/*set dummy*/
 	}
 }
 
