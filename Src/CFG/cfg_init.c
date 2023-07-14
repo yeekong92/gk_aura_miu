@@ -282,6 +282,7 @@ Config_t config= {
 		.nbiot.tiltTamperAttachBackoff_s= HOUR_TO_SECONDS(3),/*roughly handling during installation*/
 		.nbiot.enableGkcoapOnAttach= true,
 		.nbiot.enableLwm2mOnAttach= true,
+		.nbiot.backoffOnCereg0= false,
 		.nbiot.gkcoap.enabled= false,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		//.nbiot.gkcoap.activeServer= 1,

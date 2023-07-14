@@ -602,7 +602,18 @@ void BC66LINK_Task(void)
 				case REGISTERING_BC66LinkNetwork:/*network searching for network*//*for bc66, when waking up from PSM, cereg will be 2*/
 				case REGISTRATION_UNKNWON_BC66LinkNetwork:/*when out of coverage, this will happen*/
 					break;
-				case UNREGISTERED_BC66LinkNetwork:/*when sim card is lifted after connect, this will happen*/
+				case UNREGISTERED_BC66LinkNetwork:
+					/*this will happen when:
+					 * 1) sim card is lifted after connect
+					 * 2) telco release context while in PSM (like vietnam telco, SAWACO case
+					 * */
+					///*too risky cos not enough time to test*/if(true== BC66LINK_SIMIsPresent())
+					{
+						if(false== config.nbiot.backoffOnCereg0)
+						{
+							break;/*we wait for telco to re-register again, cereg:0 to cereg:1*/
+						}
+					}
 				case REGISTRATION_DENIED_BC66LinkNetwork:/*not sure what will cause this*/
 					//break;/*TODO: this is only experimental to check for autoconnect. remove/handle accordingly*/
 				default:

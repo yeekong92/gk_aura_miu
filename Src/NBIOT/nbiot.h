@@ -109,7 +109,8 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	uint16_t tiltTamperAttachBackoff_s;
 	bool enableGkcoapOnAttach;
 	bool enableLwm2mOnAttach;
-	uint8_t reserve1[16];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	bool backoffOnCereg0;
+	uint8_t reserve1[15];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 
 	GKCOAP_t gkcoap;
 	uint8_t reserve2[96];
