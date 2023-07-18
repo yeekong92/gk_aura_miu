@@ -155,6 +155,8 @@ M95M01_Transaction_t *M95M01_Dequeue(void);
 void M95M01_Init(void);
 void M95M01_Transaction(void);
 M95M01_Transaction_Status M95M01_GetTrxStatus(void);
+bool M95M01_GetM95M01AccessErrorFlag(void);
+void M95M01_ClearM95M01AccessErrorFlag(void);
 uint8_t M95M01_TransactionState(void);
 
 #endif /* METER_LOG_M95M01_H_ */
