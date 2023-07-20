@@ -16,7 +16,7 @@
 #include "pulser.h"
 #include "sensor.h"
 
-static uint8_t pucBuffer[GKCOAPPKT_CFG_BUFFER_SIZE];
+static uint8_t pucMsgBuffer[GKCOAPPKT_CFG_MSG_BUFFER_SIZE];
 
 const char pcRegPayload[] = "35353535353535353032393030343932040000007FD891836FFAA7C0DD2AC36117E05A9D01E1AE76071E196BCE1D33"
 						"95B390AA55E82A5A8D01B3995EF9F343655FF5E7B300F625AB87465C2FF6ACA42C7DE7EA2E05DFD4430"
@@ -352,7 +352,6 @@ uint16_t GKCOAPPKT_PopulateMsgPacket(uint8_t *_payloadBuf, uint8_t *_msg, uint16
 
 ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 {
-	bool _msgEnqueued= false;
 	/*00hhmmssddMMyyTTC1..C2..CRC1CRC2
 	 *  00: status
 	 *  hhmmssddMMyy: time
@@ -412,17 +411,22 @@ ErrorStatus GKCOAPPKT_ProcessDownlinkPacket(uint8_t *_rxBuffer, uint32_t _rxLen)
 			switch(_tlv.tag)
 			{
 				case 0xFF:/*direct to MSG task*/
-					if(false== _msgEnqueued)/*limit one for now*/
+					if((0!= MSG_Msg_Depth())/*&& (NBIOT_GKCOAP_PKT_TaskId== MSG_Msg_TaskId_Peek())*/)
+						/*MSG_Msg_TaskId_Peek() will returned the tail, doesnt mean the task id is not in the queue.
+						 * Thus to play safe, we don't queue when there is unconsumed message regardless from which task.*/
 					{
-						memcpy(pucBuffer, _tlv.value, _tlv.len);
+						/*limit one for now*/
+					}
+					else
+					{
+						memcpy(pucMsgBuffer, _tlv.value, _tlv.len);
 						MSG_t _msg= {0};
 						_msg.taskId= MSG_TaskId;
-						_msg.buffer= pucBuffer;
+						_msg.buffer= pucMsgBuffer;
 						_msg.bufferLen= _tlv.len;
 						_msg.sendResponse= true;
 						_msg.responseTaskId= NBIOT_GKCOAP_PKT_TaskId;
 						MSG_Msg_Enqueue(_msg);
-						_msgEnqueued= true;
 					}
 					break;
 				case 0x01:/*Reset Meter*/

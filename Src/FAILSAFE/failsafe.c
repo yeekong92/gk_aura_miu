@@ -369,7 +369,7 @@ void FAILSAFE_RTCDrift_Check_Init(void)
 void FAILSAFE_RTCDrift_Check(void)
 {
 	uint32_t _currTs_s= SYS_GetTimestamp_s();
-	uint32_t _drift_s= (float) ((ulPrevTs_s> _currTs_s)? (ulPrevTs_s- _currTs_s): (_currTs_s- ulPrevTs_s));
+	uint32_t _drift_s= (ulPrevTs_s> _currTs_s)? (ulPrevTs_s- _currTs_s): (_currTs_s- ulPrevTs_s);
 
 	if(FAILSAVE_CFG_RTC_DRIFT_MAX_S< _drift_s)
 	{
