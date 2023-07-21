@@ -593,5 +593,27 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//DBG_Print("tracsens.rteErrorPatternJustStarted offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternJustStarted-(void*)&config, config.pulser.tracsens.rteErrorPatternJustStarted);
 	//DBG_Print("_cfg->system.fwVersion offset:%d\r\n", (void*)&config.system.fwVersion-(void*)&config);
 
+	//DBG_Print("rte[GET_READING_PractInstance].dispatchState:%d, value:%d\r\n", (void*)&config.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].dispatchState-(void*)&config, config.nbiot.lwm2m.pract.rte[GET_READING_PractInstance].dispatchState);
+	//DBG_Print("rte[GET_STATUS_PractInstance].dispatchState:%d, value:%d\r\n", (void*)&config.nbiot.lwm2m.pract.rte[GET_STATUS_PractInstance].dispatchState-(void*)&config, config.nbiot.lwm2m.pract.rte[GET_STATUS_PractInstance].dispatchState);
+	//DBG_Print("rte[QUERY_PractInstance].dispatchState:%d, value:%d\r\n", (void*)&config.nbiot.lwm2m.pract.rte[QUERY_PractInstance].dispatchState-(void*)&config, config.nbiot.lwm2m.pract.rte[QUERY_PractInstance].dispatchState);
+
+	//DBG_Print("rtePrevQH:%d, value:%d\r\n", (void*)&config.sensors.battery.rtePrevQH-(void*)&config, config.sensors.battery.rtePrevQH);
+	//DBG_Print("rteQHMultiplier:%d, value:%d\r\n", (void*)&config.sensors.battery.rteQHMultiplier-(void*)&config, config.sensors.battery.rteQHMultiplier);
+
+	//DBG_Print("_cfg->nbiot.enableLwm2mOnAttach:%d\r\n", (void*)&config.nbiot.enableLwm2mOnAttach-(void*)&config);
+	//DBG_Print("_cfg->nbiot.lwm2m.enabled:%d\r\n", (void*)&config.nbiot.lwm2m.enabled-(void*)&config);
+
+	//DBG_Print("nbiot.restartDelay_s:%d\r\n", (void*)&config.nbiot.restartDelay_s-(void*)&config);
+	//DBG_Print("nbiot.gkcoap.logTickSize:%d\r\n", (void*)&config.nbiot.gkcoap.logTickSize-(void*)&config);
+	//DBG_Print("nbiot.gkcoap.reportStartMask:%d\r\n", (void*)&config.nbiot.gkcoap.reportStartMask-(void*)&config);
+	//DBG_Print("nbiot.gkcoap.reportInterval_s:%d\r\n", (void*)&config.nbiot.gkcoap.reportInterval_s-(void*)&config);
+	//DBG_Print("nbiot.enableLwm2mOnAttach:%d\r\n", (void*)&config.nbiot.enableLwm2mOnAttach-(void*)&config);
+	//DBG_Print("nbiot.lwm2m.enabled:%d\r\n", (void*)&config.nbiot.lwm2m.enabled-(void*)&config);
+	//DBG_Print("nbiot.lwm2m.defaultConnection.serverIP:%d\r\n", (void*)&config.nbiot.lwm2m.defaultConnection.serverIP-(void*)&config);
+	//DBG_Print("nbiot.lwm2m.defaultConnection.serverPort:%d\r\n", (void*)&config.nbiot.lwm2m.defaultConnection.serverPort-(void*)&config);
+	//DBG_Print("nbiot.lwm2m.defaultConnection.endpointName:%d\r\n", (void*)&config.nbiot.lwm2m.defaultConnection.endpointName-(void*)&config);
+	//DBG_Print("system.meterSerialNo:%d\r\n", (void*)&config.system.meterSerialNo-(void*)&config);
+	//DBG_Print("system.serialNo:%d\r\n", (void*)&config.system.serialNo-(void*)&config);
+
 	return _status;
 }

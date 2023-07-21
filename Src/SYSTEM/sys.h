@@ -191,6 +191,7 @@ extern SYS_TaskInfo_t pSYS_TaskInfo[MAX_TaskId];
 uint32_t SYS_GetTick_ms(void);
 uint64_t SYS_GetTimestamp_ms();
 uint32_t SYS_GetTimestamp_s();
+uint32_t SYS_GetTimestampUTC_s();
 bool SYS_IsAwake(SYS_TaskId_t _taskId);
 void SYS_Sleep(SYS_TaskId_t _taskId, uint32_t _period_ms);
 void SYS_Wakeup(void);

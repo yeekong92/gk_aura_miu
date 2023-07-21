@@ -50,13 +50,17 @@ uint16_t DTMON_EncodeCBORDataResource(float _data, float _nrtBackflow, uint8_t *
 {
 	cbor_stream_t _stream;
 	uint8_t *_buf= _cborBuffer;
-	uint16_t _size= DTMON_CFG_DATA_REF_RESOURCE_LEN;
+	uint16_t _size= DTMON_CFG_DATA_RESOURCE_LEN;
+	uint32_t _timestamp= (uint32_t) SYS_GetTimestampUTC_s();
+	float _meterReading= PULSER_ValueInLiter_Get();
 
 	cbor_init(&_stream, _buf, _size+ 1);/*+1, might be  a bug on cbor lib*/
 
-	cbor_serialize_array(&_stream, 2);
+	cbor_serialize_array(&_stream, 4);
 	cbor_serialize_float(&_stream, _data);
 	cbor_serialize_float(&_stream, _nrtBackflow);
+	cbor_serialize_int(&_stream, _timestamp);
+	cbor_serialize_float(&_stream, _meterReading);
 
 	return _stream.pos;
 }

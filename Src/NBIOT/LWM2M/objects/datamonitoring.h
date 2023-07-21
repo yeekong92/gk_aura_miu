@@ -15,7 +15,8 @@
 
 #define DTMON_CFG_MASK_RESOURCE_LEN				13 /*"YYMMDDHHmmss\0"*/
 #define DTMON_CFG_START_MASK_RESOURCE_DEFAULT	"----------00"
-#define DTMON_CFG_DATA_REF_RESOURCE_LEN			(1/*array*/+ 9/*float*/*2/*bitmap, nrtbackflow*/)//(1+ sizeof(float))
+#define DTMON_CFG_DATA_RESOURCE_LEN				(1/*array*/+ (9/*float&int*/*4)/*bitmap, nrtbackflow, timestamp, meterReading*/+ 12/*reserve*/)
+#define DTMON_CFG_REF_RESOURCE_LEN				(9/*float*/)
 #define DTMON_CFG_DATA_REF_RESOURCE_DEFAULT		{0xFA, 0x00, 0x00, 0x00, 0x00}/*float value 0.0*/
 
 
@@ -129,10 +130,10 @@ typedef struct
 	DTMON_Rte_t rte[MAX_DtmonInstance];
 	uint8_t settings[MAX_DtmonInstance][DTMON_CFG_SETTINGS_RESOURCE_MAX_LEN];/*opaque*/
 	char samplingStartMask[MAX_DtmonInstance][DTMON_CFG_MASK_RESOURCE_LEN];
-	uint8_t data[MAX_DtmonInstance][DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
-	uint8_t referenceA[MAX_DtmonInstance][DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
-	uint8_t referenceB[MAX_DtmonInstance][DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
-	uint8_t referenceC[MAX_DtmonInstance][DTMON_CFG_DATA_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t data[MAX_DtmonInstance][DTMON_CFG_DATA_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceA[MAX_DtmonInstance][DTMON_CFG_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceB[MAX_DtmonInstance][DTMON_CFG_REF_RESOURCE_LEN];/*opaque*/
+	uint8_t referenceC[MAX_DtmonInstance][DTMON_CFG_REF_RESOURCE_LEN];/*opaque*/
 }DTMON_ResourceHolder_t;
 
 extern const char *const *const DTMON_TEXT[];

@@ -1,4 +1,40 @@
-_____________________________________
+_________________________________________
+Firmware Release:
+v2.5.N.xxxxxxx
+==============================
+- Firmware release for Aura NBIOT:
+Bugs fix:
+1) BOARD_ID len was set to MFC_DATE len
+2) Time Sync with base-station error caused MIU to be in ancient time. Timestamp-based task won't hit for a long time.
+	- Add failsave to check for time drift. Reboot if modulus time drift more than failsafe check period.
+3) too many current and voltage dcode log.
+	- Implement skip 12 times, but still log if current value is higher than 100ua.
+4) Cereg 0 for certain telco means IP drop
+	- Add config for option to disable on cereg0 or not.
+5) Battery percentage drop below 0 
+	- Implement floor check for the RTC register used to store the counter. If both value consider corrupt, set value to 1.
+6) NFC Comm clashed with max1760.
+	- Implement simple 1 second backoff.
+7) Multiple MSG downlink before reply makes gkcoap unresponsive.
+	- Discard new MSG downlink if queue not empty. (1 downlink at a time)
+7) GKCOAP: Report Next Time: 01-Jan-1970 00:00:08  
+
+
+Feature Added:
+1) Change mcu voltage to battery voltage for lwm2m reading reporting
+2) Add timestamp, current consumption for alarm cbor.
+
+
+config size: 9072
+config version: 0025
+
+
+app compatibility:
+Aura Interface App V1.1.9
+Aura Settings App V0.0.1
+Aura Production App V1.2.3
+
+_________________________________
 Firmware Release:
 v2.4.N.8ba7339
 ==============================
