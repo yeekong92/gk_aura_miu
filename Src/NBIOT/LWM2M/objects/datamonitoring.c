@@ -192,6 +192,7 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 					SENSOR_ClearValue(UNINTENTITONAL_MODEM_RESET_FLAG_Sensor);
 					SENSOR_ClearValue(NFC_ACCESS_FLAG_Sensor);
 					SENSOR_ClearValue(NFC_INVALID_ACCESS_FLAG_Sensor);
+					SENSOR_ClearValue(EEPROM_ACCESS_ERROR_FLAG_Sensor);
 				}
 
 				//pLwObj->rte.dtMon->nrtBackflowValue= 0;
@@ -220,6 +221,7 @@ float DTMON_SampleData(LWOBJ_Obj_t *pLwObj)
 				_bitmap|= (((0!= pLwObj->rte.dtMon->nrtBackflowValue)? 1: 0)<< 10);
 				_bitmap|= (((0!= SENSOR_GetValue(NFC_ACCESS_FLAG_Sensor))? 1: 0)<< 11);
 				_bitmap|= (((0!= SENSOR_GetValue(NFC_INVALID_ACCESS_FLAG_Sensor))? 1: 0)<< 12);
+				_bitmap|= (((0!= SENSOR_GetValue(EEPROM_ACCESS_ERROR_FLAG_Sensor))? 1: 0)<< 13);
 
 				bResetDetected= false;
 

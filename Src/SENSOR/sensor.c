@@ -13,6 +13,9 @@
 #include "batterysensor.h"
 #include "flowsensor.h"
 #include "utili.h"
+#include "bc66handler.h"
+#include "nfctag.h"
+#include "m95m01.h"
 
 static SENSOR_t *pConfig;
 
@@ -131,6 +134,9 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case NFC_INVALID_ACCESS_FLAG_Sensor:
 			_value= (true== NFCTAG_GetNFCInvalidAccessFlag())? 1: 0;
 			break;
+		case EEPROM_ACCESS_ERROR_FLAG_Sensor:
+			_value= (true== M95M01_GetM95M01AccessErrorFlag())? 1: 0;
+			break;
 		default:
 			break;
 	}
@@ -182,6 +188,9 @@ void SENSOR_ClearValue(SENSOR_Sensor_t _sensorType)
 			break;
 		case NFC_INVALID_ACCESS_FLAG_Sensor:
 			NFCTAG_ClearNFCInvalidAccessFlag();
+			break;
+		case EEPROM_ACCESS_ERROR_FLAG_Sensor:
+			M95M01_ClearM95M01AccessErrorFlag();
 			break;
 		default:
 			break;

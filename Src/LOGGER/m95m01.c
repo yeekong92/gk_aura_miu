@@ -65,6 +65,8 @@ M95M01_Transaction_t 		*eCurrentM95m01Trx= &eNoTrx;
 uint8_t 			ucM95m01TrxQueueDepth= 0;
 uint8_t 			ucM95m01TrxDequeueIndex= 0;
 
+static bool bM95M01AccessErrorFlag= false;
+
 uint8_t M95M01_QueueDepth(void)
 {
 	return ucM95m01TrxQueueDepth;
@@ -284,6 +286,24 @@ void M95M01_Transaction(void)
 	}
 }
 
+static void M95M01_SetWriteErrorDCODE(uint32_t _value)
+{
+	DIAG_Code(WRITE_ERROR_M95M01DCode, _value);
+	bM95M01AccessErrorFlag= true;
+}
+
+static void M95M01_SetValidateErrorDCODE(uint32_t _value)
+{
+	DIAG_Code(VALIDATE_ERROR_M95M01DCode, _value);
+	bM95M01AccessErrorFlag= true;
+}
+
+static void M95M01_SetReadErrorDCODE(uint32_t _value)
+{
+	DIAG_Code(READ_ERROR_M95M01DCode, _value);
+	bM95M01AccessErrorFlag= true;
+}
+
 static void M95M01_Transaction_Write(void)
 {
 	static uint32_t ulDataAddress;
@@ -329,7 +349,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
-					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_CHECK_WRITE_BUSY);
+					M95M01_SetWriteErrorDCODE(M95M01_WRITE_STATE_CHECK_WRITE_BUSY);
                 }
                 break;
             }
@@ -362,7 +382,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
-					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_SET_WRITE_ENABLE);
+					M95M01_SetWriteErrorDCODE(M95M01_WRITE_STATE_SET_WRITE_ENABLE);
                 }
                 break;
             }
@@ -391,7 +411,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
-					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_WRITE_DATA_1);
+					M95M01_SetWriteErrorDCODE(M95M01_WRITE_STATE_WRITE_DATA_1);
                 }
                 break;
             }
@@ -450,7 +470,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
-					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_READ_RDSR_REGISTER_2);
+					M95M01_SetWriteErrorDCODE(M95M01_WRITE_STATE_READ_RDSR_REGISTER_2);
                 }
                 break;
             }
@@ -479,7 +499,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
-					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2);
+					M95M01_SetWriteErrorDCODE(M95M01_WRITE_STATE_CHECK_WRITE_BUSY_2);
                 }
                 break;
             }
@@ -513,7 +533,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
-					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_VALIDATE_DATA_1);
+					M95M01_SetWriteErrorDCODE(M95M01_WRITE_STATE_VALIDATE_DATA_1);
                 }
                 break;
             }
@@ -543,7 +563,7 @@ static void M95M01_Transaction_Write(void)
                     eCurrentM95m01Trx->state.write= M95M01_WRITE_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
-					DIAG_Code(WRITE_ERROR_M95M01DCode, M95M01_WRITE_STATE_VALIDATE_DATA_2);
+					M95M01_SetWriteErrorDCODE(M95M01_WRITE_STATE_VALIDATE_DATA_2);
                 }
                 break;
             }
@@ -565,7 +585,7 @@ static void M95M01_Transaction_Write(void)
                 	eCurrentM95m01Trx->transactionCompleted= true;
 
                     DBG_Print("M95M01_WRITE_VALIDATE_ERROR.\r\n");
-					DIAG_Code(VALIDATE_ERROR_M95M01DCode, M95M01_WRITE_STATE_VALIDATE_DATA_2);
+					M95M01_SetValidateErrorDCODE(M95M01_WRITE_STATE_VALIDATE_DATA_2);
                 }
                 break;
             }
@@ -671,7 +691,7 @@ static void M95M01_Transaction_Read(void)
                     eCurrentM95m01Trx->state.read= M95M01_READ_STATE_IDLE;
                 	eCurrentM95m01Trx->transactionInProgress= false;
                 	eCurrentM95m01Trx->transactionCompleted= true;
-					DIAG_Code(READ_ERROR_M95M01DCode, 0);
+                	M95M01_SetReadErrorDCODE(0);
                 }
                 break;
             }
@@ -707,6 +727,16 @@ static void M95M01_Transaction_Read(void)
 M95M01_Transaction_Status M95M01_GetTrxStatus(void)
 {
     return eCurrentM95m01Trx->status;
+}
+
+bool M95M01_GetM95M01AccessErrorFlag(void)
+{
+	return bM95M01AccessErrorFlag;
+}
+
+void M95M01_ClearM95M01AccessErrorFlag(void)
+{
+	bM95M01AccessErrorFlag= false;
 }
 
 uint8_t M95M01_TransactionState(void)
