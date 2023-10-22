@@ -110,7 +110,8 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	bool enableGkcoapOnAttach;
 	bool enableLwm2mOnAttach;
 	bool backoffOnCereg0;
-	uint8_t reserve1[15];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	bool bypassBuckBoost;
+	uint8_t reserve1[14];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 
 	GKCOAP_t gkcoap;
 	uint8_t reserve2[96];

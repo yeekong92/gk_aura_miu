@@ -283,6 +283,7 @@ Config_t config= {
 		.nbiot.enableGkcoapOnAttach= true,
 		.nbiot.enableLwm2mOnAttach= true,
 		.nbiot.backoffOnCereg0= false,
+		.nbiot.bypassBuckBoost= false,
 		.nbiot.gkcoap.enabled= false,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		//.nbiot.gkcoap.activeServer= 1,

@@ -133,6 +133,11 @@ void IOCTRL_RadioPowerBypass_Init(bool _enable)
 
 void IOCTRL_RadioPowerBypass_Enable(bool _enable)
 {
+	if(true== config.nbiot.bypassBuckBoost)
+	{
+		_enable= true;
+	}
+
 	if(true== _enable)
 	{
 		LL_GPIO_SetOutputPin(NB_PWR_BYPASS_GPIO_Port, NB_PWR_BYPASS_Pin);

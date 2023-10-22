@@ -17,7 +17,6 @@ Bugs fix:
 	- Implement simple 1 second backoff.
 7) Multiple MSG downlink before reply makes gkcoap unresponsive.
 	- Discard new MSG downlink if queue not empty. (1 downlink at a time)
-7) GKCOAP: Report Next Time: 01-Jan-1970 00:00:08  
 
 
 Feature Added:
