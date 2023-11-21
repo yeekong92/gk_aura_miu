@@ -162,6 +162,10 @@ void PVD_PVM_IRQHandler(void)/*This function handles PVD/PVM interrupt request.*
 			IT_FailureHandler_ASM();
 		}
 	}
+
+//	LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_16);
+//	config.failsafe.rteResetFlags|= PVD_PVM_Reset;
+//	IT_FailureHandler_ASM();
 }
 
 extern uint32_t FAILSAFE_ulSWDGCounter;
