@@ -397,11 +397,6 @@ void BC66LINK_ResetModem(void)
 	BC66PHY_Reset();
 }
 
-void BC66LINK_PullResetPin(void)
-{
-	BC66PHY_ResetPin(1);
-}
-
 void BC66LINK_InvokeRecovery(void)
 {
 	if(NULL!= sBC66Link.coapCallback.Recovery)
@@ -839,7 +834,6 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 
 BC66LINK_RFSignallingState_t BC66LINK_RFSignalling(void)
 {
-	static uint32_t _ts= 0;
 	switch(sBC66Link.subState)
 	{
 		case END_RFSignallingState:
@@ -861,7 +855,7 @@ BC66LINK_RFSignallingState_t BC66LINK_RFSignalling(void)
 				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 5, 2);
 				sBC66Link.rfSignalling.currChannel= sBC66Link.rfSignalling.channel;
 				sBC66Link.rfSignalling.currDBm= sBC66Link.rfSignalling.dBm;
-				BC66LINK_SetTimeout(3600* 1000);/*we don't want to RF Signalling to exceed 1 minutes*/
+				BC66LINK_SetTimeout(60* 1000);/*we don't want to RF Signalling to exceed 1 minutes*/
 				sBC66Link.subState= CHECK_RFSignallingState;
 			}
 			break;
@@ -875,30 +869,6 @@ BC66LINK_RFSignallingState_t BC66LINK_RFSignalling(void)
 			{
 				BC66PHY_TxRxJob("AT*MCAL=\"NRF\",0,1,1,\"L00\"\r\n", 1, rx_OK, 5, 2);/*stop single tone power*/
 				sBC66Link.subState= START_RFSignallingState;
-			}
-			else if(SYS_GetTimestamp_s()>= _ts)
-			{
-				_ts= SYS_GetTimestamp_s()+ 1;
-				DIAG_Code(VOLT_TEMP_MV_C_SensorDCode, ((uint32_t)SENSOR_GetValue(VCELL_Sensor)<< 16)| ((uint32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor)));
-				printf("BP:%d "
-						"Bat:%d Mcu:%d "
-						"T:%d Curr:%duA\r\n",
-						LL_GPIO_IsOutputPinSet(NB_PWR_BYPASS_GPIO_Port, NB_PWR_BYPASS_Pin),
-						(int32_t)SENSOR_GetValue(VCELL_Sensor), (int32_t)SENSOR_GetValue(INTERNAL_VOLTAGE_Sensor),
-						(int32_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor), (int32_t)SENSOR_GetValue(AVECURRENT_Sensor));
-				for(int i= 0; i<50; i++)
-				{
-					BC66PHY_Sleep();
-					BC66PHY_SetRxTxPinOD(true, true);
-					//UTILI_usDelay(50);
-					BC66PHY_Wakeup();
-					//UTILI_usDelay(50);
-					BC66PHY_SetRxTxPinOD(false, false);
-					BC66PHY_Sleep();
-					BC66PHY_Wakeup();
-					BC66PHY_SetRxTxPinOD(true, true);
-				}
-				CFG_Store(&config);
 			}
 			break;
 		case EXIT_RFSignallingState:

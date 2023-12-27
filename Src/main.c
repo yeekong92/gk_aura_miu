@@ -32,7 +32,6 @@ int main(void)
 	CFG_Load(&config);
 
 	///*for debug*/config.system.rteDisableSleep= true;
-	config.sensors.ADCSensorsSamplingInterval_ms= 1000;
 
 	SYS_Init();
 	PULSER_Init(&(config.pulser));

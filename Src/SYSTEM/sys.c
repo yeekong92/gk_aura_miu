@@ -202,7 +202,6 @@ void SYS_FailureHandler(void)
 
 void SYS_FailureHandler_Critical(void)
 {
-	BC66LINK_ResetModem();/*jic*/
 	CFG_Store(&config);
 	SYS_Reset();
 }

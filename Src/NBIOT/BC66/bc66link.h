@@ -827,7 +827,6 @@ uint8_t BC66LINK_GetState(void);
 uint8_t BC66LINK_GetSubState(void);
 void BC66LINK_SaveContext(void);
 void BC66LINK_ResetModem(void);
-void BC66LINK_PullResetPin(void);
 void BC66LINK_ResetJob(void);
 void BC66LINK_CancelTransaction(void);
 void BC66LINK_RequestRFSignalling(bool _enable, uint32_t _channel, uint8_t _dbm);
