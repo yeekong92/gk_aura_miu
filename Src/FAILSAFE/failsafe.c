@@ -261,14 +261,18 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	}
 	if(0!= (FWU_Reset& pConfig->rteResetFlags)){DBG_Print("%s: FWU\r\n", _reseTypeSoftwareString);}
 	if(0!= (FS_CORR_CFG_Reset& pConfig->rteResetFlags)){DBG_Print("%s: FS_CORR_CFG\r\n", _reseTypeSoftwareString);}
-	if(0!= (PVD_PVM_Reset& pConfig->rteResetFlags)){DBG_Print("%s: PVD_PVM\r\n", _reseTypeSoftwareString);}
+	if(0!= (PVD_PVM_Reset& pConfig->rteResetFlags))
+	{
+		DBG_Print("%s: PVD_PVM\r\n", _reseTypeSoftwareString);
+		config.nbiot.modemMode= BACKOFF_ModemMode;
+	}
 	//if(0!= (FIREWALL_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: FIREWALL\r\n");}
 	//if(0!= (OB_LOAD_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: OPTION BYTES LOADER\r\n");}
 	if(0!= (NRST_PIN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: NRST PIN\r\n");}
 	if(0!= (BOR_Reset& pConfig->rteResetFlags))
 	{
 		//_latchPower= IOCTRL_MainPower_IsEnabled();/*if already turned on by magnet*/
-		//DBG_Print("Reset Type: BOR\r\n");
+		DBG_Print("Reset Type: BOR\r\n");
 		if(NCTAG_RFFieldIsPresent())
 		{
 			//DBG_Print("#stat:nfc_: RF Field Present, Unlatch power>\r\n");
@@ -403,7 +407,8 @@ void FAILSAFE_PeriodicCheck_LogSensor(void)
 	}
 }
 
-void FAILSAFE_PeriodicCheck_SaveConfig(void)
+static bool bSaveConfigAllowed= true;
+void FAILSAFE_PeriodicCheck_CFGStoreAllowance(void)
 {
 	/*typically important during brown out reset*/
 	static uint32_t _nextSaveTime= 0;
@@ -412,12 +417,20 @@ void FAILSAFE_PeriodicCheck_SaveConfig(void)
 	if(_nextSaveTime<= _currTime)
 	{
 		_nextSaveTime= _currTime+ pConfig->saveConfigInterval_s;
+		bSaveConfigAllowed= true;
+	}
+}
+
+void FAILSAFE_CFGStore(void)
+{
+	if(true== bSaveConfigAllowed)
+	{
 		CFG_Store(&config);
+		bSaveConfigAllowed= false;
 	}
 }
 
 static uint8_t ucPrevBc66State, ucCurrBc66State;
-
 void FAILSAFE_PeriodicCheck_Nbiot_Init(void)
 {
 	ucPrevBc66State= ucCurrBc66State= (BC66LINK_GetState()<< 8)| BC66LINK_GetSubState();
@@ -564,7 +577,7 @@ void FAILSAFE_PeriodicCheck_Init(void)
 void FAILSAFE_PeriodicCheck(void)
 {
 	FAILSAFE_PeriodicCheck_LogSensor();
-	FAILSAFE_PeriodicCheck_SaveConfig();
+	FAILSAFE_PeriodicCheck_CFGStoreAllowance();
 	FAILSAFE_PeriodicCheck_Nbiot();
 	FAILSAFE_PeriodicCheck_NbiotGKCOAP();
 	FAILSAFE_PeriodicCheck_NbiotLWM2M();

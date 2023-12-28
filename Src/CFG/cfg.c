@@ -484,7 +484,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					_cfg->nbiot.lwm2m.notifyRetryBackoffMin_s= 300;
 					_cfg->nbiot.lwm2m.notifyRetryBackoffMax_s= 900;
 				case 0x0028:
-					_cfg->nbiot.bypassBuckBoost= true;
+					_cfg->nbiot.bypassBuckBoost= false;/*bypoass does not directly solve BOR*/
+					_cfg->nbiot.skipProductionBreakpoint= true;/*at this point, we are past production*/
 
 					/*to add more:
 				case 0xXXXX://previous config
@@ -604,6 +605,7 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 	//DBG_Print("_cfg->nbiot.enableLwm2mOnAttach:%d\r\n", (void*)&config.nbiot.enableLwm2mOnAttach-(void*)&config);
 	//DBG_Print("_cfg->nbiot.bypassBuckBoost offset:%d, value:%d\r\n", (void*)&config.nbiot.bypassBuckBoost-(void*)&config, config.nbiot.bypassBuckBoost);
+	//DBG_Print("_cfg->nbiot.skipProductionBreakpoint offset:%d, value:%d\r\n", (void*)&config.nbiot.skipProductionBreakpoint-(void*)&config, config.nbiot.skipProductionBreakpoint);
 	DBG_Print("_cfg->nbiot.iccid offset:%d, value:%s\r\n", (void*)&config.nbiot.iccid-(void*)&config, config.nbiot.iccid);
 	//DBG_Print("_cfg->nbiot.lwm2m.enabled:%d\r\n", (void*)&config.nbiot.lwm2m.enabled-(void*)&config);
 

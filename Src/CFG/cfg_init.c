@@ -284,6 +284,7 @@ Config_t config= {
 		.nbiot.enableLwm2mOnAttach= true,
 		.nbiot.backoffOnCereg0= false,
 		.nbiot.bypassBuckBoost= false,
+		.nbiot.skipProductionBreakpoint= false,/*don't skip before production done*/
 		.nbiot.gkcoap.enabled= false,
 		.nbiot.gkcoap.localPort= 56830,/*for bc66 coap AT commands*/
 		//.nbiot.gkcoap.activeServer= 1,

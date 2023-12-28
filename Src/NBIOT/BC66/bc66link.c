@@ -492,6 +492,12 @@ void BC66LINK_Task(void)
 //			break;
 
 		case REALLY_RESET_Bc66LinkState:
+			if(BACKOFF_ModemMode== config.nbiot.modemMode)
+			{
+				sBC66Link.state= DISABLE_Bc66LinkState;
+				sBC66Link.subState= SET_PIN_OD_DisableState;
+				break;
+			}
 			BC66LINK_StatusInit();
 			BC66PHY_PrepareRx();//receive interrupt
 			BC66PHY_PowerUp();
@@ -797,6 +803,11 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 	{
 		case END_ProdBreakState:
 		case SET_MIN_FUNCT_ProdBreakState:
+			if(true== config.nbiot.skipProductionBreakpoint)
+			{
+				sBC66Link.subState= END_ProdBreakState;
+				break;
+			}
 //			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 1, 1);
 //			sBC66Link.subState= PWR_DOWN_ProdBreakState;
 //			break;
@@ -1141,6 +1152,9 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 				{
 					config.nbiot.restartDelay_s= DAY_TO_SECONDS(1);
 				}
+
+				/*can skip production breakpoint*/
+				config.nbiot.skipProductionBreakpoint= true;
 			}
 			break;
 		case BS_CLK_SYNC_AttachmentState:/*sync clock with telco base station*/
@@ -1182,6 +1196,7 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     {
     	eCurrentTrx= BC66LINK_Dequeue();
 		BC66LINK_SetTimeout(eCurrentTrx->timeout_ms);
+		FAILSAFE_CFGStore();/*routine cfg store before risky transmission, so that our config is not too outdated if BOR occurred (na'uzubillahminzalik!)*/
 
     	switch(eCurrentTrx->type)
     	{
@@ -1518,6 +1533,11 @@ BC66LINK_DisableState_t BC66LINK_Disable(void)
 			if(true== BC66LINK_IsTimeout())
 			{
 				sBC66Link.subState= END_DisableState;
+				if(BACKOFF_ModemMode== config.nbiot.modemMode)
+				{
+					config.nbiot.modemMode= APPLICATION_ModemMode;/*only back to application after backoff done, regardless there's modem/mcu reset or not
+					(unless modem mode set via msg task)*/
+				}
 			}
 			break;
 	}

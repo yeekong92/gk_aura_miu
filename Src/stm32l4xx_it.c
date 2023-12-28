@@ -5,7 +5,7 @@
 #include "common.h"
 #include "stm32l4xx_it.h"
 
-#define DBG_Print
+//#define DBG_Print
 
 /******************************************************************************/
 /*           Cortex-M4 Processor Interruption and Exception Handlers          */
@@ -150,14 +150,15 @@ void PendSV_Handler(void)/*This function handles Pendable request for system ser
 
 void PVD_PVM_IRQHandler(void)/*This function handles PVD/PVM interrupt request.*/
 {
-	if(LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_16)!= RESET) /*PVD latched on exti line 16*/
+	//if(LL_EXTI_IsActiveFlag_0_31(LL_EXTI_LINE_16)!= RESET) /*PVD latched on exti line 16*/
 	{
 		LL_EXTI_ClearFlag_0_31(LL_EXTI_LINE_16);
 
 		/*only do PVD reset when power pin is already latched.
 		otherwise it could be a shutdown*/
-		if(IOCTRL_MainPower_IsEnabled())
+		//if(IOCTRL_MainPower_IsEnabled())
 		{
+			//DBG_Print("++PVD_PVM\r\n");
 			config.failsafe.rteResetFlags|= PVD_PVM_Reset;
 			IT_FailureHandler_ASM();
 		}
