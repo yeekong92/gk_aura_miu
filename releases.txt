@@ -13,6 +13,8 @@ Feature Added:
 3) skip production breakpoint
 4) save config before transmission
 5) improve pvd/bor emulation
+6) Improves waking up from PSM to avoid watchdog.
+7) Decrease PVD and BOR threshold.
 
 
 config size: 9072

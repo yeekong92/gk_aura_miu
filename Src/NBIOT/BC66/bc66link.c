@@ -1119,6 +1119,10 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 					||(14== sBC66Link.status.cmeErrorType))/*USIM memory full*/
 			)
 			{
+				if(true== BC66LINK_SIMIsPresent())
+				{
+					config.nbiot.iccid[0]= '\0';/*required by Duy(PTP) to clear to indicate SIM damaged*/
+				}
 				/*disable nbiot*/
 				sBC66Link.state= DISABLE_Bc66LinkState;
 				sBC66Link.subState= END_AttachmentState;

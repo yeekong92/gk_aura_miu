@@ -148,7 +148,7 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 
 		if(HAL_OK!= _status)
 		{
-			DBG_Print("CFG_WriteStruct: error, _address: %d\r\n", _address);
+			//DBG_Print("CFG_WriteStruct: error, _address: %d\r\n", _address);
 			HAL_FLASH_Lock();
 			return ERROR;
 		}
@@ -168,7 +168,7 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 	/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
 	if(0!= (_length% 8))
 	{
-		DBG_Print("CFG_WriteProgram: length error\r\n");
+		//DBG_Print("CFG_WriteProgram: length error\r\n");
 		return ERROR;
 	}
 	_length/= 8;
@@ -194,7 +194,7 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 		_writeBuffer+= 8;
 		if(HAL_OK!= _status)
 		{
-			DBG_Print("HAL_FLASH_Program: error, _address: %d\r\n", _address);
+			//DBG_Print("HAL_FLASH_Program: error, _address: %d\r\n", _address);
 			break;
 		}
 	}
@@ -484,9 +484,12 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					_cfg->nbiot.lwm2m.notifyRetryBackoffMin_s= 300;
 					_cfg->nbiot.lwm2m.notifyRetryBackoffMax_s= 900;
 				case 0x0028:
+				case 0x0029:
 					_cfg->nbiot.bypassBuckBoost= false;/*bypoass does not directly solve BOR*/
 					_cfg->nbiot.fastModemReboot= true;/*at this point, we are past production*/
 					_cfg->nbiot.reattachWait_s= 30;
+					_cfg->failsafe.PVDLevel= PWR_PVDLEVEL_0;/*lower PVD level to accomodate PTP BOR units*/
+					_cfg->failsafe.BORLevel= OB_BOR_LEVEL_0;
 
 					/*to add more:
 				case 0xXXXX://previous config
