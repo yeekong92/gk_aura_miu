@@ -395,6 +395,10 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 
 				if(0== strcmp(_token, "ENTERDEEPSLEEP"))
 				{
+					_sBC66Link->status.inPSM= true;
+					_sBC66Link->status.sendLwUpdate= true;
+					_sBC66Link->status.PSMExitTriggered= false;
+
 					_sBC66Link->status.inDeepSleep= true;
 					_sBC66Link->urc.QLWURC.recovered= 0xFF;/*need to check this flag before transmit notify*/
 					BC66PHY_Sleep();

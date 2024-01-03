@@ -112,8 +112,9 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	bool enableLwm2mOnAttach;
 	bool backoffOnCereg0;
 	bool bypassBuckBoost;
-	bool skipProductionBreakpoint;/*to reduce bc66 reset & 800mA spike*/
-	uint8_t reserve1[13];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	bool fastModemReboot;/*to reduce bc66 reset & 800mA spike*/
+	uint16_t reattachWait_s;
+	uint8_t reserve1[11];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 
 	GKCOAP_t gkcoap;
 	uint8_t reserve2[96];

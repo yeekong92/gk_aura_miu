@@ -80,7 +80,8 @@ typedef enum
 
 typedef enum
 {
-	FULL_FUNCT_AttachmentState= 0,
+	JIC_WAKEUP_AttachmentState= 0,
+	FULL_FUNCT_AttachmentState,
 	WAIT_FULL_FUNCT_AttachmentState,
 	SET_BAND_AttachmentState,
 	CHECK_SIM_AttachmentState,
@@ -197,6 +198,8 @@ typedef struct
 		bool inhibitSleep;
 		bool sendLwUpdate;/*to resume lwm2m, jic*/
 		bool qlwregReceived;
+		uint16_t reattachWaitCounter;
+		bool qiOpened;
 
 		struct
 		{
