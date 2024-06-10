@@ -12,6 +12,8 @@
 static FAILSAFE_t *pConfig;
 uint32_t FAILSAFE_ulSWDGCounter= 0;
 
+#define DBG_Print(...)
+
 bool FAILSAFE_SWDGTimeout(void) /*we use systick to detect software hang*/
 {
 	if(pConfig->SWDGTimeout_ms== (++(FAILSAFE_ulSWDGCounter)))
@@ -243,6 +245,8 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	//if(0!= (PENDSV_Reset& pConfig->rteResetFlags)){DBG_Print("%s: PENDSV\r\n", _reseTypeSoftwareString);}
 	if(0!= (SWDG_Reset& pConfig->rteResetFlags))
 	{
+		config.diagnostic.rteFailsafeRebootCount++;
+		config.nbiot.stats.failsafeRebootCount= config.diagnostic.rteFailsafeRebootCount;
 		DIAG_Code(TASK_SLEEP_STATUS_FailsafeDCode, _taskSleepStatus);
 		DBG_Print("%s: SWDG\r\n", _reseTypeSoftwareString);
 //		for(int _i= 0; _i< (sizeof(uint32_t)* 8); _i++)
@@ -263,6 +267,8 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	if(0!= (FS_CORR_CFG_Reset& pConfig->rteResetFlags)){DBG_Print("%s: FS_CORR_CFG\r\n", _reseTypeSoftwareString);}
 	if(0!= (PVD_PVM_Reset& pConfig->rteResetFlags))
 	{
+		config.diagnostic.rtePVDRebootCount++;
+		config.nbiot.stats.PVDRebootCount= config.diagnostic.rtePVDRebootCount;
 		DBG_Print("%s: PVD_PVM\r\n", _reseTypeSoftwareString);
 		config.nbiot.modemMode= BACKOFF_ModemMode;
 	}
@@ -271,6 +277,8 @@ void FAILSAFE_Reset_Check(void)/*this can be optimized/simplified*/
 	if(0!= (NRST_PIN_Reset& pConfig->rteResetFlags)){DBG_Print("Reset Type: NRST PIN\r\n");}
 	if(0!= (BOR_Reset& pConfig->rteResetFlags))
 	{
+		config.diagnostic.rteBORCount++;
+		config.nbiot.stats.BORRebootCount= config.diagnostic.rteBORCount;
 		//_latchPower= IOCTRL_MainPower_IsEnabled();/*if already turned on by magnet*/
 		DBG_Print("Reset Type: BOR\r\n");
 		if(NCTAG_RFFieldIsPresent())

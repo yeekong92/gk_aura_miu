@@ -611,7 +611,7 @@ void BC66LINK_Task(void)
 				case REGISTERED_AS_HOME_BC66LinkNetwork:
 				case REGISTERED_AS_ROAMING_BC66LinkNetwork:
 					/*network is still ok, no need to do anything, just wait for request*/
-				    if(0!= BC66LINK_QueueDepth())/*transaction queued by other task*/
+				    if((sBC66Link.status.ip[0]!= '0')&& (0!= BC66LINK_QueueDepth()))/*transaction queued by other task*/
 				    {
 						if(((true== sBC66Link.status.inPSM)|| (false== sBC66Link.status.isConnected))
 								&& (false== sBC66Link.status.PSMExitTriggered))
@@ -1082,6 +1082,7 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 			break;
 		case FULL_FUNCT_AttachmentState:
 			BC66PHY_TxRxJob("AT+CFUN=0;+CFUN=1\r\n", 1, rx_OK, 5, 2);/*this only reply 1 "OK"*/
+			sBC66Link.status.ip[0]= '0';
 			sBC66Link.subState= WAIT_FULL_FUNCT_AttachmentState;
 			break;
 		case WAIT_FULL_FUNCT_AttachmentState:

@@ -10,6 +10,9 @@
 #include "cfg_keys.h"
 #include "dbg.h"
 
+//#define DBG_PrintLine(...)
+//#define DBG_Print(...)
+
 static uint16_t 	CFG_GetConfigVersion(uint32_t _eepromAddress);
 static void 		CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress);
 static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
@@ -79,7 +82,7 @@ ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _a
 {
 	if(true== FAILSAFE_CFG_IsCorrupted())
 	{
- 		DBG_Print("Config Corrupted.\r\n");
+ 		//DBG_Print("Config Corrupted.\r\n");
 		return ERROR;
 	}
 
@@ -89,12 +92,12 @@ ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _a
 
 	if(0xFFFF== _checksumRead)
 	{
-		DBG_PrintLine("Checksum virgin(%d bytes).", _length);
+		//DBG_PrintLine("Checksum virgin(%d bytes).", _length);
 		_status= ERROR;
 	}
 	else if(_checksumRead== _checksumCalculated)/*check sum is correct*/
 	{
-		DBG_PrintLine("Checksum OK(%d bytes).", _length);
+		//DBG_PrintLine("Checksum OK(%d bytes).", _length);
 //		for(int i= 0; i< _length; i++)
 //		{
 //			_struct[i]= *((__IO uint8_t*)(_address+ (i)));
@@ -255,7 +258,7 @@ cfg_erase_partition_retry:
 	}
 
 	HAL_FLASH_Lock();
-	DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
+	//DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
 	return SUCCESS;
 }
 
@@ -336,7 +339,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	}
 	else if((_flash.configVersion< CFG_MIN_CONFIG_VERSION)|| (_flash.configVersion> CFG_CONFIG_VERSION))
 	{
-		/*limit of supported config backward/forward*/	}
+		/*limit of supported config backward/forward*/
+	}
 	else
 	{
 		NBIOT_t _nbiot= _cfg->nbiot;
@@ -488,9 +492,16 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					_cfg->nbiot.bypassBuckBoost= false;/*bypoass does not directly solve BOR*/
 					_cfg->nbiot.fastModemReboot= true;/*at this point, we are past production*/
 					_cfg->nbiot.reattachWait_s= 30;
-					_cfg->failsafe.PVDLevel= PWR_PVDLEVEL_0;/*lower PVD level to accomodate PTP BOR units*/
-					_cfg->failsafe.BORLevel= OB_BOR_LEVEL_0;
-
+					_cfg->failsafe.PVDLevel= PWR_PVDLEVEL_1;/*lower PVD level to accomodate PTP BOR units*/
+					//_cfg->failsafe.BORLevel= OB_BOR_LEVEL_0;/*BOR threshold cannot be set during firmware upgrade as this will trigger mcu POR, unlatch power*/
+				case 0x0031:
+					_cfg->nbiot.lwm2m.useCellTemperature= true;
+					_cfg->diagnostic.rteFailsafeRebootCount= 0;
+					_cfg->diagnostic.rtePVDRebootCount= 0;
+					_cfg->diagnostic.rteBORCount= 0;
+					_cfg->nbiot.stats.failsafeRebootCount= 0;
+					_cfg->nbiot.stats.PVDRebootCount= 0;
+					_cfg->nbiot.stats.BORRebootCount= 0;
 					/*to add more:
 				case 0xXXXX://previous config
 					{
@@ -591,6 +602,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 
 	//DBG_Print("battery.lowThreshold offset:%d\r\n", (void*)&config.sensors.battery.lowThreshold-(void*)&config);
+	//DBG_Print("nbiot.reattachWait_s offset:%d\r\n", (void*)&config.nbiot.reattachWait_s-(void*)&config);
+	//DBG_Print("nbiot.enableRRCDrop offset:%d\r\n", (void*)&config.nbiot.enableRRCDrop-(void*)&config);
 	//DBG_Print("nbiot.RRCDropPeriod_s offset:%d\r\n", (void*)&config.nbiot.RRCDropPeriod_s-(void*)&config);
 	//DBG_Print("nbiot.downlinkWaitPeriod_s offset:%d\r\n", (void*)&config.nbiot.downlinkWaitPeriod_s-(void*)&config);
 	//DBG_Print("tracsens.rteErrorPatternCount offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternCount-(void*)&config, config.pulser.tracsens.rteErrorPatternCount);

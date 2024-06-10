@@ -1,4 +1,27 @@
-_________________________________________
+_______________________________________________
+Firmware Release:
+v2.7.N.xxxxxxx
+=========================================
+- Firmware release for Aura NBIOT:
+Bugs fix:
+1) 
+2) 
+
+Feature Added:
+1) option to use cell temperature or ad temperature
+2) populate Failsafe/BOR/PVD reset counter in gkcoap and lwm2m
+
+
+config size: 9072
+config version: 0029
+
+
+app compatibility:
+Aura Interface App V1.2.1
+Aura Settings App V0.0.1
+Aura Production App V1.2.3
+
+___________________________________
 Firmware Release:
 v2.6.N.xxxxxxx
 =========================================

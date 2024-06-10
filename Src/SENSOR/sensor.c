@@ -137,6 +137,8 @@ float SENSOR_GetValue(SENSOR_Sensor_t _sensorType)
 		case EEPROM_ACCESS_ERROR_FLAG_Sensor:
 			_value= (true== M95M01_GetM95M01AccessErrorFlag())? 1: 0;
 			break;
+		case CELLTEMPERATURE_Sensor:
+			_value= BATTSENSOR_GetTemperature();
 		default:
 			break;
 	}

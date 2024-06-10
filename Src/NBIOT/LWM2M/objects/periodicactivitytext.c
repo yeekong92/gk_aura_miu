@@ -12,16 +12,16 @@ const char *const *const PRACT_TEXT[]=
 {
     (const char*[]) {
     	"Get Reading\0",
-    	"This activity returns the following:"
-		"1) Meter reading [liter]"
-		"2) Consumption [liter^3]"
-		"3) Temperature [Celsius]"
-		"4) Battery Level [%]."/*no \r\n at the end please*/
+//    	"This activity returns the following:"
+//		"1) Meter reading [liter]"
+//		"2) Consumption [liter^3]"
+//		"3) Temperature [Celsius]"
+//		"4) Battery Level [%]."/*no \r\n at the end please*/
     	"\0",
     },
     (const char*[]) {
     	"Get Status\0",
-    	"This activity returns device's status."
+//    	"This activity returns device's status."
 //		"1) No of transmission\r\n"
 //		"2) No of failed transmission\r\n"
 //		"3) No of attachment\r\n"

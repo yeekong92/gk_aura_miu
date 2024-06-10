@@ -52,6 +52,7 @@ typedef enum
 	NFC_ACCESS_FLAG_Sensor,
 	NFC_INVALID_ACCESS_FLAG_Sensor,
 	EEPROM_ACCESS_ERROR_FLAG_Sensor,
+	CELLTEMPERATURE_Sensor,
 	MAX_Sensor,
 }SENSOR_Sensor_t;
 

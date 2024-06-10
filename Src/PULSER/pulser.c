@@ -136,7 +136,7 @@ void PULSER_TLVRequest(TLV_t *_tlv)
 					//PULSER_Init(&(config.pulser));/*not sure consequence of this*/
 					SYS_Request(SOFT_REBOOT_SysRequest);
 				}
-				LCSENS_StaticCalibration();
+				//LCSENS_StaticCalibration();
 			}
 			break;
 
