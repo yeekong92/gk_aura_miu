@@ -13,7 +13,7 @@ Feature Added:
 
 
 config size: 9072
-config version: 0029
+config version: 0032
 
 
 app compatibility:
