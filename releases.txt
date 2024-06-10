@@ -1,6 +1,6 @@
 _______________________________________________
 Firmware Release:
-v2.7.N.xxxxxxx
+v2.7.N.e365513
 =========================================
 - Firmware release for Aura NBIOT:
 Bugs fix:
