@@ -286,7 +286,27 @@ void SYS_ExecuteRequest(SYS_SysRequest_t _request)
 			SYS_Shutdown(false);
 			break;
 		case PVD_BOR_SHUTDOWN_SysRequest:
-			CFG_Store(&config);
+			/*IWDG*/
+			/*BC66LINK_ResetModem();
+			IOCTRL_MainPower_Enable(false);
+			while(1)
+			{
+				//HAL_PWREx_EnterSHUTDOWNMode();
+				SYSSLEEP_EnterDeepSleep();
+			}*/
+			/*Constant BOR*/
+			BC66LINK_ResetModem();
+			IOCTRL_MainPower_Enable(false);
+			while(1)
+			{
+				BC66LINK_ResetModem();
+				FAILSAFE_SWDG_Clear();/*clear software watchdog in every sleep*/
+				SYS_Delay(500);
+				//CFG_Store(&config);
+				//DBG_Print("-------------- VCell: %u mV, Vint: %u mV.\r\n", (int32_t)BATTSENSOR_GetVCell(), (int32_t)INTSENSOR_Voltage_Get());
+				//DBG_Task();
+				//SENSOR_Task();
+			}
 			break;
 		case SWITCH_PARTITION_SysRequest:
 			config.failsafe.rteResetFlags|= FWU_Reset;

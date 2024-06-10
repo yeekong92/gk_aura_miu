@@ -10,6 +10,9 @@
 #include "cfg_keys.h"
 #include "dbg.h"
 
+//#define DBG_PrintLine(...)
+//#define DBG_Print(...)
+
 static uint16_t 	CFG_GetConfigVersion(uint32_t _eepromAddress);
 static void 		CFG_ReadStruct(Config_t *_cfg, uint32_t _eepromAddress);
 static ErrorStatus 	CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t _address);
@@ -79,7 +82,7 @@ ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _a
 {
 	if(true== FAILSAFE_CFG_IsCorrupted())
 	{
- 		DBG_Print("Config Corrupted.\r\n");
+ 		//DBG_Print("Config Corrupted.\r\n");
 		return ERROR;
 	}
 
@@ -89,12 +92,12 @@ ErrorStatus CFG_ReadSingleStruct(uint8_t *_struct, uint16_t _length, uint32_t _a
 
 	if(0xFFFF== _checksumRead)
 	{
-		DBG_PrintLine("Checksum virgin(%d bytes).", _length);
+		//DBG_PrintLine("Checksum virgin(%d bytes).", _length);
 		_status= ERROR;
 	}
 	else if(_checksumRead== _checksumCalculated)/*check sum is correct*/
 	{
-		DBG_PrintLine("Checksum OK(%d bytes).", _length);
+		//DBG_PrintLine("Checksum OK(%d bytes).", _length);
 //		for(int i= 0; i< _length; i++)
 //		{
 //			_struct[i]= *((__IO uint8_t*)(_address+ (i)));
@@ -148,7 +151,7 @@ static ErrorStatus CFG_WriteStruct(uint8_t *_struct, uint16_t _length, uint32_t 
 
 		if(HAL_OK!= _status)
 		{
-			DBG_Print("CFG_WriteStruct: error, _address: %d\r\n", _address);
+			//DBG_Print("CFG_WriteStruct: error, _address: %d\r\n", _address);
 			HAL_FLASH_Lock();
 			return ERROR;
 		}
@@ -168,7 +171,7 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 	/*we can only program in double-word aligned, so struct are expected to be double-word aligned*/
 	if(0!= (_length% 8))
 	{
-		DBG_Print("CFG_WriteProgram: length error\r\n");
+		//DBG_Print("CFG_WriteProgram: length error\r\n");
 		return ERROR;
 	}
 	_length/= 8;
@@ -194,7 +197,7 @@ ErrorStatus CFG_WriteProgram(uint32_t _address, uint8_t *_writeBuffer, uint16_t 
 		_writeBuffer+= 8;
 		if(HAL_OK!= _status)
 		{
-			DBG_Print("HAL_FLASH_Program: error, _address: %d\r\n", _address);
+			//DBG_Print("HAL_FLASH_Program: error, _address: %d\r\n", _address);
 			break;
 		}
 	}
@@ -255,7 +258,7 @@ cfg_erase_partition_retry:
 	}
 
 	HAL_FLASH_Lock();
-	DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
+	//DBG_Print("HAL_FLASHEx_Erase Success.\r\n");
 	return SUCCESS;
 }
 
@@ -336,7 +339,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	}
 	else if((_flash.configVersion< CFG_MIN_CONFIG_VERSION)|| (_flash.configVersion> CFG_CONFIG_VERSION))
 	{
-		/*limit of supported config backward/forward*/	}
+		/*limit of supported config backward/forward*/
+	}
 	else
 	{
 		NBIOT_t _nbiot= _cfg->nbiot;
@@ -483,7 +487,21 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 					_cfg->nbiot.tiltTamperAttachBackoff_s= HOUR_TO_SECONDS(3);/*roughly handling during installation*/
 					_cfg->nbiot.lwm2m.notifyRetryBackoffMin_s= 300;
 					_cfg->nbiot.lwm2m.notifyRetryBackoffMax_s= 900;
-
+				case 0x0028:
+				case 0x0029:
+					_cfg->nbiot.bypassBuckBoost= false;/*bypoass does not directly solve BOR*/
+					_cfg->nbiot.fastModemReboot= true;/*at this point, we are past production*/
+					_cfg->nbiot.reattachWait_s= 30;
+					_cfg->failsafe.PVDLevel= PWR_PVDLEVEL_1;/*lower PVD level to accomodate PTP BOR units*/
+					//_cfg->failsafe.BORLevel= OB_BOR_LEVEL_0;/*BOR threshold cannot be set during firmware upgrade as this will trigger mcu POR, unlatch power*/
+				case 0x0031:
+					_cfg->nbiot.lwm2m.useCellTemperature= true;
+					_cfg->diagnostic.rteFailsafeRebootCount= 0;
+					_cfg->diagnostic.rtePVDRebootCount= 0;
+					_cfg->diagnostic.rteBORCount= 0;
+					_cfg->nbiot.stats.failsafeRebootCount= 0;
+					_cfg->nbiot.stats.PVDRebootCount= 0;
+					_cfg->nbiot.stats.BORRebootCount= 0;
 					/*to add more:
 				case 0xXXXX://previous config
 					{
@@ -584,6 +602,8 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 
 
 	//DBG_Print("battery.lowThreshold offset:%d\r\n", (void*)&config.sensors.battery.lowThreshold-(void*)&config);
+	//DBG_Print("nbiot.reattachWait_s offset:%d\r\n", (void*)&config.nbiot.reattachWait_s-(void*)&config);
+	//DBG_Print("nbiot.enableRRCDrop offset:%d\r\n", (void*)&config.nbiot.enableRRCDrop-(void*)&config);
 	//DBG_Print("nbiot.RRCDropPeriod_s offset:%d\r\n", (void*)&config.nbiot.RRCDropPeriod_s-(void*)&config);
 	//DBG_Print("nbiot.downlinkWaitPeriod_s offset:%d\r\n", (void*)&config.nbiot.downlinkWaitPeriod_s-(void*)&config);
 	//DBG_Print("tracsens.rteErrorPatternCount offset:%d, value:%d\r\n", (void*)&config.pulser.tracsens.rteErrorPatternCount-(void*)&config, config.pulser.tracsens.rteErrorPatternCount);
@@ -601,6 +621,9 @@ ErrorStatus CFG_Load(Config_t *_cfg)
 	//DBG_Print("rteQHMultiplier:%d, value:%d\r\n", (void*)&config.sensors.battery.rteQHMultiplier-(void*)&config, config.sensors.battery.rteQHMultiplier);
 
 	//DBG_Print("_cfg->nbiot.enableLwm2mOnAttach:%d\r\n", (void*)&config.nbiot.enableLwm2mOnAttach-(void*)&config);
+	//DBG_Print("_cfg->nbiot.bypassBuckBoost offset:%d, value:%d\r\n", (void*)&config.nbiot.bypassBuckBoost-(void*)&config, config.nbiot.bypassBuckBoost);
+	//DBG_Print("_cfg->nbiot.skipProductionBreakpoint offset:%d, value:%d\r\n", (void*)&config.nbiot.skipProductionBreakpoint-(void*)&config, config.nbiot.skipProductionBreakpoint);
+	//DBG_Print("_cfg->nbiot.iccid offset:%d, value:%s\r\n", (void*)&config.nbiot.iccid-(void*)&config, config.nbiot.iccid);
 	//DBG_Print("_cfg->nbiot.lwm2m.enabled:%d\r\n", (void*)&config.nbiot.lwm2m.enabled-(void*)&config);
 
 	//DBG_Print("nbiot.restartDelay_s:%d\r\n", (void*)&config.nbiot.restartDelay_s-(void*)&config);

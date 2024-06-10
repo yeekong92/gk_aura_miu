@@ -12,8 +12,8 @@ const char *const *const DTMON_TEXT[]=
 {
 	(const char*[]) {
 		"Alarm\0",
-		"Monitor device's alarms."
-		"Data is device's alarm bitmap."
+//		"Monitor device's alarms."
+//		"Data is device's alarm bitmap."
 //		" as following:"
 //		"bit0: Magnet tamper. "
 //		"bit1: Tilt. "

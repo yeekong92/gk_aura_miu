@@ -45,7 +45,14 @@ uint16_t PRACT_RunActivity(LWOBJ_Obj_t *pLwObj, uint32_t _index, uint8_t *_recor
 				_pRecord->meterReading= PULSER_ValueInLiter_Get();
 				_pRecord->meterConsumption= _pRecord->meterReading- PULSER_PrevValueInLiter_Get();
 				PULSER_PrevValueInLiter_Set(_pRecord->meterReading);
-				_pRecord->temperature= SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor);
+				if(true== config.nbiot.lwm2m.useCellTemperature)
+				{
+					_pRecord->temperature= (int8_t)SENSOR_GetValue(CELLTEMPERATURE_Sensor);
+				}
+				else
+				{
+					_pRecord->temperature= (int8_t)SENSOR_GetValue(INTERNAL_TEMPERATURE_Sensor);
+				}
 				_pRecord->batteryLevel_percent= SENSOR_GetValue(CELLCAPACITY_PERCENTAGE_Sensor);
 				_recordLen= sizeof(PRACT_GetReadingRecord_t);
 			}

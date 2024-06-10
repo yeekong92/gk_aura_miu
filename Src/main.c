@@ -32,6 +32,8 @@ int main(void)
 	CFG_Load(&config);
 
 	///*for debug*/config.system.rteDisableSleep= true;
+	///*for debug*/config.nbiot.bypassBuckBoost= false;
+	///*for debug*/config.nbiot.skipProductionBreakpoint= true;
 
 	SYS_Init();
 	PULSER_Init(&(config.pulser));

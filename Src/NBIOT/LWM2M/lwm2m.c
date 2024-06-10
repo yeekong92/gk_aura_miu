@@ -270,9 +270,9 @@ void LWM2M_FillValues(LWOBJ_Obj_t *_lwObj, uint16_t _resourceNo, char *_buffer, 
 											cbor_serialize_int(&_cborstream, _record->stats.minLatency_ms);
 											cbor_serialize_int(&_cborstream, _record->stats.maxLatency_ms);
 											cbor_serialize_int(&_cborstream, _record->stats.pingLatency_ms);
-											cbor_serialize_int(&_cborstream, _record->stats.avePingLatency_ms);
-											cbor_serialize_int(&_cborstream, _record->stats.minPingLatency_ms);
-											cbor_serialize_int(&_cborstream, _record->stats.maxPingLatency_ms);
+											cbor_serialize_int(&_cborstream, _record->stats.failsafeRebootCount);
+											cbor_serialize_int(&_cborstream, _record->stats.PVDRebootCount);
+											cbor_serialize_int(&_cborstream, _record->stats.BORRebootCount);
 											cbor_serialize_int(&_cborstream, _record->stats.rsrp);
 											cbor_serialize_int(&_cborstream, _record->stats.aveRsrp);
 											cbor_serialize_int(&_cborstream, _record->stats.minRsrp);

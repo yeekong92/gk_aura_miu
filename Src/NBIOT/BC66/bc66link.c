@@ -220,6 +220,7 @@ void BC66LINK_StatusInit(void)
 	sBC66Link.status.inPSM= false;
 	sBC66Link.status.inhibitSleep= false;
 	sBC66Link.status.sendLwUpdate= false;/*by default we send*/
+	sBC66Link.status.qiOpened= false;/*by default we send qiopen*/
 
 //	sBC66Link.status.ufotas01Received= false;
 //	sBC66Link.status.isWaitingForUfotas01= false;
@@ -427,6 +428,25 @@ void BC66LINK_ResetJob(void)
 	BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
 }
 
+void BC66LINK_ReAttach(void)
+{
+	/*Unintended reset occur*/
+	while(true== BC66PHY_IsTxInProgress())
+	{
+
+	}
+	BC66LINK_CancelTransaction();
+	BC66LINK_InvokeRecovery();
+	BC66LINK_SaveContext();/*save previous tx/rx time*/
+	sBC66Link.state= ATTACHMENT_Bc66LinkState;
+	BC66PHY_ResetJob();
+	BC66PHY_Job();/*just place this here to empty queue from POR rubbish*/
+
+	/*needed flags that are set during init*/
+	sBC66Link.urc.QLWREG= UNKNWON_Lwm2mRegStatus;
+	sBC66Link.urc.QLWURC.recovered= 0;/*initially lwm2m context is "recovered"*/
+}
+
 void BC66LINK_CancelTransaction(void)
 {
 	while(eCurrentTrx!= NULL)
@@ -492,6 +512,12 @@ void BC66LINK_Task(void)
 //			break;
 
 		case REALLY_RESET_Bc66LinkState:
+			if(BACKOFF_ModemMode== config.nbiot.modemMode)
+			{
+				sBC66Link.state= DISABLE_Bc66LinkState;
+				sBC66Link.subState= SET_PIN_OD_DisableState;
+				break;
+			}
 			BC66LINK_StatusInit();
 			BC66PHY_PrepareRx();//receive interrupt
 			BC66PHY_PowerUp();
@@ -585,7 +611,7 @@ void BC66LINK_Task(void)
 				case REGISTERED_AS_HOME_BC66LinkNetwork:
 				case REGISTERED_AS_ROAMING_BC66LinkNetwork:
 					/*network is still ok, no need to do anything, just wait for request*/
-				    if(0!= BC66LINK_QueueDepth())/*transaction queued by other task*/
+				    if((sBC66Link.status.ip[0]!= '0')&& (0!= BC66LINK_QueueDepth()))/*transaction queued by other task*/
 				    {
 						if(((true== sBC66Link.status.inPSM)|| (false== sBC66Link.status.isConnected))
 								&& (false== sBC66Link.status.PSMExitTriggered))
@@ -601,21 +627,37 @@ void BC66LINK_Task(void)
 					break;
 				case REGISTERING_BC66LinkNetwork:/*network searching for network*//*for bc66, when waking up from PSM, cereg will be 2*/
 				case REGISTRATION_UNKNWON_BC66LinkNetwork:/*when out of coverage, this will happen*/
-					break;
 				case UNREGISTERED_BC66LinkNetwork:
 					/*this will happen when:
 					 * 1) sim card is lifted after connect
 					 * 2) telco release context while in PSM (like vietnam telco, SAWACO case
 					 * */
-					///*too risky cos not enough time to test*/if(true== BC66LINK_SIMIsPresent())
+				case REGISTRATION_DENIED_BC66LinkNetwork:/*MAXIS: when waking up from PSM, CEREG:3 then CEREG: 2 then stucked.*/
+// blocked cos its saver to restart than call recovery in middle of queue
+//					else if(sBC66Link.status.cereg1WaitCounter== 20)
+//					{
+//						/*try to manual attach*/
+//						BC66PHY_TxRxJob("AT+CFUN=0;+CFUN=1\r\n", 2, rx_OK, 2, 0);
+//						BC66LINK_InvokeRecovery();
+//						sBC66Link.status.reattachWaitCounter++;
+//						break;
+//
+//					}
+					if(sBC66Link.status.reattachWaitCounter<= config.nbiot.reattachWait_s)
 					{
-						if(false== config.nbiot.backoffOnCereg0)
+						if((true== sBC66Link.status.inPSM)|| (sBC66Link.status.reattachWaitCounter== config.nbiot.reattachWait_s))
 						{
-							break;/*we wait for telco to re-register again, cereg:0 to cereg:1*/
+							//already slept/waited, we reset modem
+							BC66LINK_ReAttach();/*try reattach first, if there's error then modem will reset*///BC66LINK_ResetJob();
+							break;
+						}
+						else
+						{
+							BC66PHY_PauseJob_s(1);/*to avoid sleep too long*/
+							sBC66Link.status.reattachWaitCounter++;
+							break;
 						}
 					}
-				case REGISTRATION_DENIED_BC66LinkNetwork:/*not sure what will cause this*/
-					//break;/*TODO: this is only experimental to check for autoconnect. remove/handle accordingly*/
 				default:
 					/*when network remove our profile this case could happen, so we simply reset sara*/
 					BC66LINK_CancelTransaction();/*need to clear queue otherwise we will trigger swdg*/
@@ -797,6 +839,12 @@ BC66LINK_ProdBreakState_t BC66LINK_ProductionBreakpoint(void)
 	{
 		case END_ProdBreakState:
 		case SET_MIN_FUNCT_ProdBreakState:
+			if(true== config.nbiot.fastModemReboot)
+			{
+				BC66PHY_JobTransition();/*compulsory, otherwise mcu sleep longer*/
+				sBC66Link.subState= END_ProdBreakState;
+				break;
+			}
 //			BC66PHY_TxRxJob("AT+CFUN=0\r\n", 1, rx_OK, 1, 1);
 //			sBC66Link.subState= PWR_DOWN_ProdBreakState;
 //			break;
@@ -886,6 +934,12 @@ BC66LINK_ConfigureState_t BC66LINK_Configure(void)
 	{
 		case END_ConfigureState:
 		case MIN_FUNCT_ConfigureState:
+			if(true== config.nbiot.fastModemReboot)
+			{
+				BC66PHY_JobTransition();/*compulsory, otherwise mcu sleep longer*/
+				sBC66Link.subState= LED_PATTERN_ConfigureState;
+				break;
+			}
 			BC66PHY_TxRxJob("AT+CFUN=0,1\r\n", 1, rx_OK, 5, 2);/*set minimum functionality after subsequent reset*/
 			sBC66Link.subState= APN_ConfigureState;
 			break;
@@ -1021,8 +1075,14 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 	switch(sBC66Link.subState)
 	{
 		case END_AttachmentState:
+		case JIC_WAKEUP_AttachmentState:/*to wakeup modem jic we call this during deepsleep*/
+			BC66PHY_ExitPSM();/*wakeup using PSM_EINT - sometimes need even for light sleep, jic*/
+			BC66PHY_WakeupUsingAT(1);/*to make uart responsive again*/
+			sBC66Link.subState= FULL_FUNCT_AttachmentState;
+			break;
 		case FULL_FUNCT_AttachmentState:
-			BC66PHY_TxRxJob("AT+CFUN=1\r\n", 1, rx_OK, 5, 2);
+			BC66PHY_TxRxJob("AT+CFUN=0;+CFUN=1\r\n", 1, rx_OK, 5, 2);/*this only reply 1 "OK"*/
+			sBC66Link.status.ip[0]= '0';
 			sBC66Link.subState= WAIT_FULL_FUNCT_AttachmentState;
 			break;
 		case WAIT_FULL_FUNCT_AttachmentState:
@@ -1060,6 +1120,10 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 					||(14== sBC66Link.status.cmeErrorType))/*USIM memory full*/
 			)
 			{
+				if(true== BC66LINK_SIMIsPresent())
+				{
+					config.nbiot.iccid[0]= '\0';/*required by Duy(PTP) to clear to indicate SIM damaged*/
+				}
 				/*disable nbiot*/
 				sBC66Link.state= DISABLE_Bc66LinkState;
 				sBC66Link.subState= END_AttachmentState;
@@ -1141,6 +1205,9 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 				{
 					config.nbiot.restartDelay_s= DAY_TO_SECONDS(1);
 				}
+
+				/*can skip production breakpoint*/
+				config.nbiot.fastModemReboot= true;
 			}
 			break;
 		case BS_CLK_SYNC_AttachmentState:/*sync clock with telco base station*/
@@ -1148,7 +1215,7 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 			sBC66Link.subState= RAI_INIT_AttachmentState;
 			break;
 		case RAI_INIT_AttachmentState:
-			if(true== config.nbiot.enableRRCDrop)
+			if((true== config.nbiot.enableRRCDrop) && (false== sBC66Link.status.qiOpened))
 			{
 				char *_ip= "223.25.247.73\0";
 				uint16_t _port= 2100;
@@ -1165,6 +1232,8 @@ BC66LINK_AttachmentState_t BC66LINK_Attachment(void)
 				}
 				sprintf((char *)pucTxBuffer, "AT+QIOPEN=1,0,\"UDP\",\"%s\",%d\r\n", _ip, _port);/*set APN*/
 				BC66PHY_TxRxJob(pucTxBuffer, 1, rx_OK, 1, 1);
+
+				sBC66Link.status.qiOpened= true;/*cant send this again without modem reboot*/
 			}
 			sBC66Link.subState= END_AttachmentState;
 			break;
@@ -1182,6 +1251,7 @@ BC66LINK_ProcessRequestState_t BC66LINK_ProcessRequest(void)
     {
     	eCurrentTrx= BC66LINK_Dequeue();
 		BC66LINK_SetTimeout(eCurrentTrx->timeout_ms);
+		FAILSAFE_CFGStore();/*routine cfg store before risky transmission, so that our config is not too outdated if BOR occurred (na'uzubillahminzalik!)*/
 
     	switch(eCurrentTrx->type)
     	{
@@ -1480,6 +1550,7 @@ BC66LINK_EnterSleepState_t BC66LINK_EnterSleep(void)
 			sBC66Link.subState= END_EnterSleepState;
 			sBC66Link.status.sendLwUpdate= true;/*temp solution: for lwm2m plain connection, ip/port will always change by NAT. so we need to keep updating the connection(which rely on oprt number)
 			For plain and DTLS, this is used to get downlink command.*/
+			sBC66Link.status.reattachWaitCounter= 0;/*renew counter*/
 			break;
 	}
 
@@ -1518,6 +1589,11 @@ BC66LINK_DisableState_t BC66LINK_Disable(void)
 			if(true== BC66LINK_IsTimeout())
 			{
 				sBC66Link.subState= END_DisableState;
+				if(BACKOFF_ModemMode== config.nbiot.modemMode)
+				{
+					config.nbiot.modemMode= APPLICATION_ModemMode;/*only back to application after backoff done, regardless there's modem/mcu reset or not
+					(unless modem mode set via msg task)*/
+				}
 			}
 			break;
 	}
@@ -3176,9 +3252,16 @@ void BC66LINK_LWM2M_Status(void *_param)
 
 uint8_t BC66LINK_TaskState(void)
 {
-	SYS_TaskState_t _taskState=
-			((0!= BC66LINK_QueueDepth())&& (sBC66Link.state!= PROCESS_REQUEST_Bc66LinkState))? /**/
-			RUN_TaskState: SLEEP_TaskState;
+	SYS_TaskState_t _taskState= SLEEP_TaskState;
+
+	if((0!= BC66LINK_QueueDepth())&& (sBC66Link.state!= PROCESS_REQUEST_Bc66LinkState))
+	{
+		if(false==
+				((sBC66Link.state== WAIT_REQUEST_Bc66LinkState)&& (false== BC66LINK_NetworkIsRegistered()))) /*if unregistered, we want to wait for re-registration without triggering wdg*/
+		{
+			_taskState= RUN_TaskState;
+		}
+	}
 
 	return (_taskState| BC66PHY_TaskState());
 }

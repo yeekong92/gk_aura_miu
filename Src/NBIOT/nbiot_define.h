@@ -20,9 +20,9 @@ typedef struct
 	uint16_t minLatency_ms;
 	uint16_t maxLatency_ms;
 	uint16_t pingLatency_ms;
-	uint16_t avePingLatency_ms;
-	uint16_t minPingLatency_ms;
-	uint16_t maxPingLatency_ms;
+	uint16_t failsafeRebootCount;////avePingLatency_ms;
+	uint16_t PVDRebootCount;//minPingLatency_ms;
+	uint16_t BORRebootCount;//maxPingLatency_ms;
 	int16_t rsrp;
 	int16_t aveRsrp;
 	int16_t minRsrp;

@@ -1,7 +1,58 @@
+_______________________________________________
+Firmware Release:
+v2.7.N.xxxxxxx
+=========================================
+- Firmware release for Aura NBIOT:
+Bugs fix:
+1) 
+2) 
+
+Feature Added:
+1) option to use cell temperature or ad temperature
+2) populate Failsafe/BOR/PVD reset counter in gkcoap and lwm2m
+
+
+config size: 9072
+config version: 0029
+
+
+app compatibility:
+Aura Interface App V1.2.1
+Aura Settings App V0.0.1
+Aura Production App V1.2.3
+
+___________________________________
+Firmware Release:
+v2.6.N.xxxxxxx
+=========================================
+- Firmware release for Aura NBIOT:
+Bugs fix:
+1) Improves pvd reset handler,(less checking to gurantee handler hit)
+2)
+
+Feature Added:
+1) Add "always bypass regulator" config option. Option remain false by default cause it does not solve BOR issue.
+2) Add bc66 backoff after pvd
+3) skip production breakpoint
+4) save config before transmission
+5) improve pvd/bor emulation
+6) Improves waking up from PSM to avoid watchdog.
+7) Decrease PVD and BOR threshold.
+
+
+config size: 9072
+config version: 0029
+
+
+app compatibility:
+Aura Interface App V1.2.1
+Aura Settings App V0.0.1
+Aura Production App V1.2.3
+
 _________________________________________
 Firmware Release:
 v2.5.N.xxxxxxx
-==============================
+========================================
 - Firmware release for Aura NBIOT:
 Bugs fix:
 1) BOARD_ID len was set to MFC_DATE len
@@ -17,7 +68,6 @@ Bugs fix:
 	- Implement simple 1 second backoff.
 7) Multiple MSG downlink before reply makes gkcoap unresponsive.
 	- Discard new MSG downlink if queue not empty. (1 downlink at a time)
-7) GKCOAP: Report Next Time: 01-Jan-1970 00:00:08  
 
 
 Feature Added:

@@ -30,6 +30,7 @@ typedef enum
 	RF_SIGNALLING_ModemMode, /*RF signalling compliancy test*/
 	EMULATION_ModemMode, /*LPUART connect to PC emulator*/
 	DISABLE_ModemMode,
+	BACKOFF_ModemMode, /*LPUART connect to PC emulator*/
 }NBIOT_ModemMode_t;
 
 typedef enum
@@ -110,7 +111,10 @@ typedef struct __attribute__((aligned(8)))/*compulsory alignment*/
 	bool enableGkcoapOnAttach;
 	bool enableLwm2mOnAttach;
 	bool backoffOnCereg0;
-	uint8_t reserve1[15];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
+	bool bypassBuckBoost;
+	bool fastModemReboot;/*to reduce bc66 reset & 800mA spike*/
+	uint16_t reattachWait_s;
+	uint8_t reserve1[11];/*to add more param reduce this, thus no need to do backward compatible thing. remember to set the default value after config*/
 
 	GKCOAP_t gkcoap;
 	uint8_t reserve2[96];

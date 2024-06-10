@@ -201,9 +201,9 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 						uint16_t _sent= atoi(_next);
 						uint16_t _rcvd= atoi(strtok(NULL, ","));
 						uint16_t _lost= atoi(strtok(NULL, ","));
-						config.nbiot.stats.minPingLatency_ms= atoi(strtok(NULL, ","));
-						config.nbiot.stats.maxPingLatency_ms= atoi(strtok(NULL, ","));
-						config.nbiot.stats.pingLatency_ms=	config.nbiot.stats.avePingLatency_ms= atoi(strtok(NULL, ","));
+						config.nbiot.stats.pingLatency_ms= atoi(strtok(NULL, ","));
+						config.nbiot.stats.pingLatency_ms= atoi(strtok(NULL, ","));
+						config.nbiot.stats.pingLatency_ms=	atoi(strtok(NULL, ","));
 					}
 				}
 				else
@@ -395,6 +395,10 @@ void BC66HANDLER_URC(BC66LINK_t *_sBC66Link)
 
 				if(0== strcmp(_token, "ENTERDEEPSLEEP"))
 				{
+					_sBC66Link->status.inPSM= true;
+					_sBC66Link->status.sendLwUpdate= true;
+					_sBC66Link->status.PSMExitTriggered= false;
+
 					_sBC66Link->status.inDeepSleep= true;
 					_sBC66Link->urc.QLWURC.recovered= 0xFF;/*need to check this flag before transmit notify*/
 					BC66PHY_Sleep();
