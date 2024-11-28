@@ -276,6 +276,7 @@ void PULSER_Restore(void)
 
 void PULSER_Init(PULSER_t *_config)
 {
+	bool _ElsterPullDown= false;
 	pConfig= _config;
 
 	switch(pConfig->mode)
@@ -303,12 +304,14 @@ void PULSER_Init(PULSER_t *_config)
 //			LCSENS_StartCounting();
 //			break;
 
+		case SIEMENS_Mode:
+			_ElsterPullDown= true;
 		case ELSTER_Mode:
 			PULSER_GetValue= ELSTER_GetValue;
 			PULSER_SetValue= ELSTER_SetValue;
 			PULSER_GetDirection= ELSTER_GetDirection;
 
-			ELSTER_Init(&(pConfig->elster));
+			ELSTER_Init(&(pConfig->elster), _ElsterPullDown);
 			ELSTER_StartCounting();
 			break;
 

@@ -21,7 +21,7 @@ __IO static bool bIsBackward= false;
 static void ELSTER_Power(uint8_t _enable);
 void ELSTER_AutoReloadMatchCallback(void);
 
-void ELSTER_Init(ELSTER_t *_config)
+void ELSTER_Init(ELSTER_t *_config, bool _pullDown)
 {
 	pConfig= _config;
 
@@ -51,7 +51,7 @@ void ELSTER_Init(ELSTER_t *_config)
 	SYS_EnablePortClock(LPTIM1_IN1_GPIO_Port);
     GPIO_InitStruct.Pin = LPTIM1_IN1_Pin;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ALTERNATE;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+    GPIO_InitStruct.Pull = (true== _pullDown)? LL_GPIO_PULL_DOWN: LL_GPIO_PULL_NO;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
     GPIO_InitStruct.Alternate = LL_GPIO_AF_1;
     LL_GPIO_Init(LPTIM1_IN1_GPIO_Port, &GPIO_InitStruct);

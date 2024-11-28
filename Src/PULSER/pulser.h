@@ -19,7 +19,7 @@ typedef enum
 {
   RESERVE0_Mode= 0,
   RESERVE1_Mode= 1,
-  RESERVE2_Mode= 2,
+  SIEMENS_Mode= 2,
   TRACSENS_Mode= 3,
   TRACSENSi_Mode= 4,/*TRACSENS but inverted*/
   LCSENS_Mode= 5,

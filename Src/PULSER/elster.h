@@ -18,7 +18,7 @@ typedef struct
 	int32_t rteLastSavedValue;
 }ELSTER_t;
 
-void ELSTER_Init(ELSTER_t *_config);
+void ELSTER_Init(ELSTER_t *_config, bool _pullDown);
 void ELSTER_StartCounting(void);
 void ELSTER_StopCounting(void);
 uint32_t ELSTER_GetValue(void);

@@ -7,7 +7,7 @@
 					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="e365513"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v2"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
-					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="7"/>
+					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="8"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
 					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="1"/>
@@ -209,7 +209,7 @@
 					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="e365513"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v2"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
-					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="7"/>
+					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="8"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
 					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="2"/>
@@ -411,7 +411,7 @@
 					<stringMacro name="FIRMWARE_VERSION_SHA" type="VALUE_TEXT" value="e365513"/>
 					<stringMacro name="FIRMWARE_VERSION_MAJOR" type="VALUE_TEXT" value="v2"/>
 					<stringMacro name="FIRMWARE_VERSION" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
-					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="7"/>
+					<stringMacro name="FIRMWARE_VERSION_MINOR" type="VALUE_TEXT" value="8"/>
 					<stringMacro name="FIRMWARE_VERSION_TECH" type="VALUE_TEXT" value="N"/>
 					<stringMacro name="FIRMWARE_VERSION_FULL" type="VALUE_TEXT" value="${FIRMWARE_VERSION_MAJOR}.${FIRMWARE_VERSION_MINOR}.${FIRMWARE_VERSION_TECH}.${FIRMWARE_VERSION_SHA}"/>
 					<stringMacro name="FIRMWARE_PARTITION" type="VALUE_TEXT" value="0"/>
