@@ -1,0 +1,984 @@
+
+<17-Oct-2024>
+18:00:00: GKCOAP: Report Next Time: 18-Oct-2024 18:00:00 
+18:00:00: NBIT: Coap Recovered: 0 
+18:00:01: NBIT: Temp(C): 25  Volt(mV): 2990  Modem Power State: ACTIVE 
+18:00:04: NBIT: Lwm2m Recovered: 0 
+18:00:37: NBIT: Temp(C): 25  Volt(mV): 2990  Modem Power State: SLEEP 
+18:00:37: NBIT: Temp(C): 25  Volt(mV): 2990  Modem Power State: SLEEP 
+18:03:20: FLSV: MCU Reset> User: 00000000 
+18:03:20: LWM2M: Reading Next Run Time: 17-Oct-2024 19:00:00 
+18:03:20: LWM2M: Status Next Run Time: 18-Oct-2024 06:00:00 
+18:03:20: GKCOAP: Report Start Time: 17-Oct-2024 19:00:00 
+18:03:20: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Power State: ACTIVE 
+18:03:20: LWM2M: Reading Next Run Time: 17-Oct-2024 15:00:00 
+18:03:20: LWM2M: Status Next Run Time: 17-Oct-2024 18:00:00 
+18:03:20: LWM2M: Query Next Run Time: 18-Oct-2024 00:00:00 
+18:03:20: LWM2M: Query Next Run Time: 18-Oct-2024 00:00:00 
+18:03:20: SNSR: Temp(C): 26  Volt(mV): 2992 
+18:03:20: SNSR: Average Current (uA): 62.5 
+18:03:24: NBIT: Cereg: 2 
+18:03:28: NBIT: Cereg: 1 
+18:03:36: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Error: RESP_ERR 
+18:03:50: NBIT: Earfcn: 3552 
+18:03:50: NBIT: Pci: 303  EarfcnOffset: 2 
+
+18:03:50: NBIT: Cell ID: 00744B5B 
+18:03:50: NBIT: RSRQ: -7  RSRP: -66 
+18:03:50: NBIT: SINR: 20  RSSI: -59 
+18:03:50: NBIT: TAC: 53152  Band: 8 
+18:03:50: NBIT: Opr Mode: 3  Tx Power: -120  ECL: 255 
+18:03:50: NBIT: Sleep Duration: 0 
+18:03:50: NBIT: Rx Time(s): 135 
+18:03:50: NBIT: Tx Time(s): 40 
+18:03:50: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+18:03:50: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+18:03:50: NBIT: Transmission: 50 
+18:03:50: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+18:03:52: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+18:03:53: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+18:03:54: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+18:03:57: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+18:03:58: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+18:04:00: LWM2M: Notify: 10377  : 0  : 3  Status: 1  Ack: 2 
+18:04:03: GKCOAP: Status Code Changed: 1 
+18:04:08: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Power State: SLEEP 
+18:04:09: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Power State: ACTIVE 
+18:04:13: LWM2M: Notify: 10377  : 0  : 3  Status: 1  Ack: 2 
+
+18:04:13: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+18:04:14: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+18:04:14: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+18:04:15: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+18:04:17: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+18:04:17: NBIT: Transmission: 60 
+18:04:18: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+18:04:23: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+18:04:26: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+18:04:27: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+18:04:35: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Power State: SLEEP 
+18:04:36: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Power State: SLEEP 
+19:00:00: GKCOAP: Report Next Time: 18-Oct-2024 19:00:00 
+19:00:00: NBIT: Coap Recovered: 0 
+19:00:01: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Power State: ACTIVE 
+19:00:03: NBIT: Lwm2m Recovered: 0 
+19:00:08: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Power State: SLEEP 
+19:00:08: NBIT: Temp(C): 26  Volt(mV): 2992  Modem Power State: SLEEP 
+20:46:40: LWM2M: Status Next Run Time: 17-Oct-2024 21:00:00 
+21:00:00: LOGG: Meter Log: 7 
+23:46:40: LWM2M: Status Next Run Time: 18-Oct-2024 00:00:00 
+
+<18-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 19-Oct-2024 00:00:00 
+
+00:00:00: LWM2M: Status Next Dispatch Time: 08-Nov-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 19-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 19-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:11: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:12: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+00:00:17: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+00:00:17: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 18-Oct-2024 03:00:00 
+03:00:00: LOGG: Meter Log: 13 
+05:46:40: LWM2M: Status Next Run Time: 18-Oct-2024 06:00:00 
+06:03:20: SNSR: Temp(C): 26  Volt(mV): 3001 
+06:03:20: SNSR: Average Current (uA): 15.625 
+08:46:40: LWM2M: Status Next Run Time: 18-Oct-2024 09:00:00 
+09:00:00: LOGG: Meter Log: 19 
+11:46:40: LWM2M: Status Next Run Time: 18-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 18-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 19-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 18-Oct-2024 15:00:00 
+15:00:00: LOGG: Meter Log: 25 
+
+18:04:21: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+18:04:22: NBIT: Transmission: 70 
+18:04:23: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+18:04:24: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+18:04:26: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+18:04:29: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+18:04:31: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+18:04:36: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: SLEEP 
+18:04:36: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: SLEEP 
+19:00:00: GKCOAP: Report Next Time: 19-Oct-2024 19:00:00 
+19:00:00: NBIT: Coap Recovered: 0 
+19:00:01: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: ACTIVE 
+19:00:04: NBIT: Lwm2m Recovered: 0 
+19:00:05: FLSV: MCU Reset> User: 00000000 
+19:00:05: LWM2M: Reading Next Run Time: 18-Oct-2024 20:00:00 
+19:00:05: LWM2M: Reading Dispatch Dispatch Time: 19-Oct-2024 00:00:00 
+19:00:05: LWM2M: Status Next Run Time: 19-Oct-2024 06:00:00 
+19:00:05: LWM2M: Status Next Dispatch Time: 08-Nov-2024 00:00:00 
+19:00:05: LWM2M: Query Next Dispatch Time: 19-Oct-2024 00:00:00 
+19:00:05: GKCOAP: Report Start Time: 18-Oct-2024 20:00:00 
+19:00:05: NBIT: Temp(C): 25  Volt(mV): 2994  Modem Power State: ACTIVE 
+19:00:05: LWM2M: Query Next Run Time: 19-Oct-2024 00:00:00 
+
+19:00:05: SNSR: Temp(C): 25  Volt(mV): 2994 
+19:00:05: SNSR: Average Current (uA): 10609.37 
+19:00:09: NBIT: Cereg: 2 
+19:00:15: NBIT: Cereg: 1 
+19:00:31: NBIT: Transmission: 80 
+19:00:37: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+19:00:37: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+19:00:38: NBIT: Earfcn: 3552 
+19:00:38: NBIT: Pci: 257  EarfcnOffset: 2 
+19:00:38: NBIT: Cell ID: 009E7B5D 
+19:00:38: NBIT: RSRQ: -10  RSRP: -71 
+19:00:38: NBIT: SINR: 7  RSSI: -61 
+19:00:38: NBIT: TAC: 53152  Band: 8 
+19:00:38: NBIT: Opr Mode: 3  Tx Power: -60  ECL: 255 
+19:00:38: NBIT: Sleep Duration: 0 
+19:00:38: NBIT: Rx Time(s): 166 
+19:00:38: NBIT: Tx Time(s): 25 
+19:00:38: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+19:00:39: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+19:00:40: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+19:00:42: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+19:00:44: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+
+19:00:45: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+19:00:45: NBIT: Transmission: 90 
+19:00:48: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+19:00:56: NBIT: Temp(C): 25  Volt(mV): 2994  Modem Power State: SLEEP 
+19:00:56: NBIT: Temp(C): 25  Volt(mV): 2994  Modem Power State: SLEEP 
+20:00:00: GKCOAP: Report Next Time: 19-Oct-2024 02:00:00 
+20:00:00: NBIT: Coap Recovered: 0 
+20:00:01: NBIT: Temp(C): 25  Volt(mV): 2994  Modem Power State: ACTIVE 
+20:00:04: NBIT: Lwm2m Recovered: 0 
+20:00:05: SNSR: Temp(C): 25  Volt(mV): 2994 
+20:00:05: SNSR: Average Current (uA): 4343.75 
+20:01:01: NBIT: Temp(C): 25  Volt(mV): 3001  Modem Power State: SLEEP 
+20:01:03: NBIT: Transmission Failed: 1 
+20:01:08: NBIT: Temp(C): 25  Volt(mV): 3001  Modem Error: RESP_TIMEOUT 
+20:02:07: NBIT: Transmission Failed: 2 
+20:02:07: NBIT: Temp(C): 25  Volt(mV): 3001  Modem Power State: SLEEP 
+20:02:07: NBIT: Coap Recovered: 0 
+20:02:08: NBIT: Temp(C): 25  Volt(mV): 3001  Modem Power State: ACTIVE 
+20:02:11: NBIT: Lwm2m Recovered: 0 
+
+20:02:44: NBIT: Temp(C): 25  Volt(mV): 3001  Modem Power State: SLEEP 
+20:02:44: NBIT: Temp(C): 25  Volt(mV): 3001  Modem Power State: SLEEP 
+20:46:40: LWM2M: Status Next Run Time: 18-Oct-2024 21:00:00 
+21:00:00: LOGG: Meter Log: 31 
+22:00:05: SNSR: Temp(C): 26  Volt(mV): 3003 
+22:00:05: SNSR: Average Current (uA): 1375 
+23:46:40: LWM2M: Status Next Run Time: 19-Oct-2024 00:00:00 
+
+<19-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 20-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 20-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 20-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+00:00:04: NBIT: Cereg: 1 
+00:00:06: NBIT: Lwm2m Recovered: 0 
+00:00:13: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:16: NBIT: Earfcn: 3552 
+00:00:16: NBIT: Pci: 303  EarfcnOffset: 2 
+00:00:16: NBIT: Cell ID: 00744B5B 
+00:00:16: NBIT: RSRQ: -8  RSRP: -74 
+00:00:16: NBIT: SINR: 6  RSSI: -66 
+00:00:16: NBIT: TAC: 53152  Band: 8 
+00:00:16: NBIT: Opr Mode: 3  Tx Power: -40  ECL: 255 
+
+00:00:16: NBIT: Sleep Duration: 177824 
+00:00:16: NBIT: Rx Time(s): 1063 
+00:00:16: NBIT: Tx Time(s): 58 
+00:00:17: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+00:00:17: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+02:00:00: GKCOAP: Report Next Time: 19-Oct-2024 08:00:00 
+02:00:00: NBIT: Coap Recovered: 0 
+02:00:01: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+02:00:04: NBIT: Lwm2m Recovered: 0 
+02:00:05: SNSR: Temp(C): 26  Volt(mV): 3001 
+02:00:05: SNSR: Average Current (uA): 16406.25 
+
+02:00:06: NBIT: Transmission: 100 
+02:00:12: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+02:00:12: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 19-Oct-2024 03:00:00 
+03:00:00: LOGG: Meter Log: 37 
+05:46:40: LWM2M: Status Next Run Time: 19-Oct-2024 06:00:00 
+07:00:05: SNSR: Temp(C): 27  Volt(mV): 3003 
+07:00:05: SNSR: Average Current (uA): 31.25 
+08:00:00: GKCOAP: Report Next Time: 19-Oct-2024 14:00:00 
+08:00:00: NBIT: Coap Recovered: 0 
+08:00:01: NBIT: Temp(C): 26  Volt(mV): 2998  Modem Power State: ACTIVE 
+08:00:03: NBIT: Lwm2m Recovered: 0 
+08:00:05: SNSR: Temp(C): 26  Volt(mV): 2998 
+08:00:05: SNSR: Average Current (uA): 5031.25 
+
+08:00:57: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+08:00:57: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+08:46:40: LWM2M: Status Next Run Time: 19-Oct-2024 09:00:00 
+09:00:00: LOGG: Meter Log: 43 
+11:46:40: LWM2M: Status Next Run Time: 19-Oct-2024 12:00:00 
+12:00:05: SNSR: Temp(C): 28  Volt(mV): 3003 
+12:00:05: SNSR: Average Current (uA): 718.7499 
+14:00:00: GKCOAP: Report Next Time: 19-Oct-2024 20:00:00 
+14:00:00: NBIT: Coap Recovered: 0 
+14:00:01: NBIT: Temp(C): 29  Volt(mV): 3003  Modem Power State: ACTIVE 
+14:00:04: NBIT: Lwm2m Recovered: 0 
+14:00:16: NBIT: Transmission: 110 
+14:00:35: NBIT: Transmission: 120 
+14:00:54: NBIT: Transmission: 130 
+14:01:13: NBIT: Transmission: 140 
+14:01:32: NBIT: Transmission: 150 
+14:01:52: NBIT: Transmission: 160 
+14:02:12: NBIT: Transmission: 170 
+14:02:31: NBIT: Transmission: 180 
+14:02:51: NBIT: Transmission: 190 
+14:03:10: NBIT: Transmission: 200 
+14:03:29: NBIT: Transmission: 210 
+
+14:03:48: NBIT: Transmission: 220 
+14:04:08: NBIT: Transmission: 230 
+14:04:28: NBIT: Transmission: 240 
+14:04:47: NBIT: Transmission: 250 
+14:05:06: NBIT: Transmission: 260 
+14:05:25: NBIT: Transmission: 270 
+14:05:36: LWM2M: Alarm Next Sample Time: 19-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 20-Oct-2024 14:05:36 
+14:05:45: NBIT: Transmission: 280 
+14:06:04: NBIT: Transmission: 290 
+14:06:23: NBIT: Transmission: 300 
+14:06:42: NBIT: Transmission: 310 
+14:07:02: NBIT: Transmission: 320 
+14:07:21: NBIT: Transmission: 330 
+14:07:41: NBIT: Transmission: 340 
+14:08:01: NBIT: Transmission: 350 
+14:08:20: NBIT: Transmission: 360 
+14:08:39: NBIT: Transmission: 370 
+14:08:48: FLSV: MCU Reset> Firmware Update: 00000000 
+14:08:48: LWM2M: Reading Next Run Time: 19-Oct-2024 15:00:00 
+14:08:48: LWM2M: Reading Dispatch Dispatch Time: 20-Oct-2024 00:00:00 
+14:08:48: LWM2M: Status Next Run Time: 20-Oct-2024 00:00:00 
+
+14:08:48: LWM2M: Status Next Dispatch Time: 08-Nov-2024 00:00:00 
+14:08:48: LWM2M: Query Next Dispatch Time: 20-Oct-2024 00:00:00 
+14:08:48: GKCOAP: Report Start Time: 19-Oct-2024 15:00:00 
+14:08:48: NBIT: Temp(C): 29  Volt(mV): 2994  Modem Power State: ACTIVE 
+14:08:48: LWM2M: Query Next Run Time: 20-Oct-2024 00:00:00 
+14:08:48: SNSR: Temp(C): 29  Volt(mV): 2994 
+14:08:48: SNSR: Average Current (uA): 21703.13 
+14:08:52: NBIT: Cereg: 2 
+14:08:58: NBIT: Cereg: 1 
+
+14:09:19: NBIT: Earfcn: 3552 
+14:09:19: NBIT: Pci: 303  EarfcnOffset: 2 
+14:09:19: NBIT: Cell ID: 00744B5B 
+14:09:19: NBIT: RSRQ: -9  RSRP: -73 
+14:09:19: NBIT: SINR: 8  RSSI: -65 
+14:09:19: NBIT: TAC: 53152  Band: 8 
+14:09:19: NBIT: Opr Mode: 3  Tx Power: -40  ECL: 255 
+14:09:19: NBIT: Sleep Duration: 0 
+14:09:19: NBIT: Rx Time(s): 141 
+14:09:19: NBIT: Tx Time(s): 34 
+14:09:19: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+14:09:20: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+14:09:20: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+14:09:20: NBIT: Transmission: 380 
+14:09:21: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+14:09:22: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+14:09:24: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+14:09:26: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+14:09:28: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+14:09:29: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+14:09:37: NBIT: Temp(C): 29  Volt(mV): 2994  Modem Power State: SLEEP 
+14:09:42: NBIT: Temp(C): 29  Volt(mV): 2994  Modem Power State: ACTIVE 
+
+14:09:48: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+14:09:56: NBIT: Temp(C): 29  Volt(mV): 2994  Modem Power State: SLEEP 
+14:09:57: NBIT: Temp(C): 29  Volt(mV): 2994  Modem Power State: SLEEP 
+14:46:40: LWM2M: Status Next Run Time: 19-Oct-2024 15:00:00 
+15:00:00: LOGG: Meter Log: 49 
+15:00:00: GKCOAP: Report Next Time: 19-Oct-2024 21:00:00 
+15:00:00: NBIT: Coap Recovered: 0 
+15:00:01: NBIT: Temp(C): 29  Volt(mV): 2994  Modem Power State: ACTIVE 
+15:00:04: NBIT: Lwm2m Recovered: 0 
+
+21:00:11: NBIT: Cereg: 1 
+21:00:20: NBIT: Temp(C): 28  Volt(mV): 2992  Modem Error: RESP_ERR 
+21:00:31: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+21:00:32: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+21:00:32: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+21:00:35: NBIT: Earfcn: 3552 
+21:00:35: NBIT: Pci: 303  EarfcnOffset: 2 
+21:00:35: NBIT: Cell ID: 00744B5B 
+21:00:35: NBIT: RSRQ: -7  RSRP: -72 
+21:00:35: NBIT: SINR: 10  RSSI: -65 
+21:00:35: NBIT: TAC: 53152  Band: 8 
+21:00:35: NBIT: Opr Mode: 3  Tx Power: -50  ECL: 255 
+21:00:35: NBIT: Sleep Duration: 0 
+21:00:35: NBIT: Rx Time(s): 166 
+21:00:35: NBIT: Tx Time(s): 24 
+21:00:36: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+21:00:37: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+21:00:39: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+21:00:41: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+21:00:43: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+21:00:43: NBIT: Transmission: 400 
+21:00:45: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+
+21:00:50: GKCOAP: Report Next Time: 20-Oct-2024 21:00:50 
+21:00:53: NBIT: Temp(C): 28  Volt(mV): 2992  Modem Power State: SLEEP 
+21:00:54: NBIT: Temp(C): 28  Volt(mV): 2992  Modem Power State: SLEEP 
+23:46:40: LWM2M: Status Next Run Time: 20-Oct-2024 00:00:00 
+
+<20-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 21-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 21-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 21-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 28  Volt(mV): 3001  Modem Power State: ACTIVE 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:04: SNSR: Temp(C): 28  Volt(mV): 3001 
+00:00:04: SNSR: Average Current (uA): 210031.2 
+00:00:11: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:16: NBIT: Temp(C): 29  Volt(mV): 3001  Modem Power State: SLEEP 
+00:00:16: NBIT: Temp(C): 29  Volt(mV): 3001  Modem Power State: SLEEP 
+02:00:04: SNSR: Temp(C): 29  Volt(mV): 3003 
+02:00:04: SNSR: Average Current (uA): 1343.75 
+02:46:40: LWM2M: Status Next Run Time: 20-Oct-2024 03:00:00 
+03:00:00: LOGG: Meter Log: 61 
+05:46:40: LWM2M: Status Next Run Time: 20-Oct-2024 06:00:00 
+08:46:40: LWM2M: Status Next Run Time: 20-Oct-2024 09:00:00 
+09:00:00: LOGG: Meter Log: 67 
+
+09:00:04: SNSR: Temp(C): 28  Volt(mV): 3001 
+09:00:04: SNSR: Average Current (uA): 0 
+10:00:04: SNSR: Temp(C): 28  Volt(mV): 3003 
+10:00:04: SNSR: Average Current (uA): 1375 
+11:46:40: LWM2M: Status Next Run Time: 20-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 20-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 21-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 20-Oct-2024 15:00:00 
+15:00:00: LOGG: Meter Log: 73 
+17:46:40: LWM2M: Status Next Run Time: 20-Oct-2024 18:00:00 
+20:46:40: LWM2M: Status Next Run Time: 20-Oct-2024 21:00:00 
+21:00:00: LOGG: Meter Log: 79 
+21:00:04: SNSR: Temp(C): 30  Volt(mV): 3003 
+21:00:04: SNSR: Average Current (uA): 62.5 
+21:00:50: GKCOAP: Report Next Time: 21-Oct-2024 21:00:50 
+21:00:50: NBIT: Coap Recovered: 0 
+21:00:51: NBIT: Temp(C): 29  Volt(mV): 3001  Modem Power State: ACTIVE 
+21:00:54: NBIT: Lwm2m Recovered: 0 
+
+21:01:03: NBIT: Temp(C): 29  Volt(mV): 3001  Modem Power State: SLEEP 
+21:01:03: NBIT: Temp(C): 29  Volt(mV): 3001  Modem Power State: SLEEP 
+23:44:31: NBIT: Cereg: 1 
+23:44:31: NBIT: Coap Recovered: 0 
+23:44:31: NBIT: Temp(C): 30  Volt(mV): 3003  Modem Power State: ACTIVE 
+23:44:35: NBIT: Lwm2m Recovered: 0 
+23:44:57: NBIT: Temp(C): 30  Volt(mV): 3003  Modem Power State: SLEEP 
+23:44:57: NBIT: Temp(C): 30  Volt(mV): 3003  Modem Power State: SLEEP 
+23:46:40: LWM2M: Status Next Run Time: 21-Oct-2024 00:00:00 
+
+<21-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 22-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 22-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 22-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 30  Volt(mV): 3003  Modem Power State: ACTIVE 
+00:00:04: SNSR: Temp(C): 30  Volt(mV): 3003 
+00:00:04: SNSR: Average Current (uA): 1484.375 
+00:00:06: NBIT: Cereg: 1 
+00:00:13: NBIT: Lwm2m Recovered: 0 
+00:00:24: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:29: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:32: NBIT: Earfcn: 3552 
+00:00:32: NBIT: Pci: 257  EarfcnOffset: 2 
+
+00:00:32: NBIT: Cell ID: 009E7B5D 
+00:00:32: NBIT: RSRQ: -10  RSRP: -77 
+00:00:32: NBIT: SINR: 4  RSSI: -67 
+00:00:32: NBIT: TAC: 53152  Band: 8 
+00:00:32: NBIT: Opr Mode: 3  Tx Power: 0  ECL: 0 
+00:00:32: NBIT: Sleep Duration: 970947 
+00:00:32: NBIT: Rx Time(s): 825 
+00:00:32: NBIT: Tx Time(s): 87 
+00:00:35: NBIT: Temp(C): 30  Volt(mV): 3001  Modem Power State: SLEEP 
+00:00:36: NBIT: Temp(C): 30  Volt(mV): 3001  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 21-Oct-2024 03:00:00 
+03:00:00: LOGG: Meter Log: 85 
+05:46:40: LWM2M: Status Next Run Time: 21-Oct-2024 06:00:00 
+07:00:04: SNSR: Temp(C): 29  Volt(mV): 3001 
+07:00:04: SNSR: Average Current (uA): 1359.375 
+08:46:40: LWM2M: Status Next Run Time: 21-Oct-2024 09:00:00 
+09:00:00: LOGG: Meter Log: 91 
+09:00:04: SNSR: Temp(C): 28  Volt(mV): 3001 
+09:00:04: SNSR: Average Current (uA): 15.625 
+11:00:04: SNSR: Temp(C): 28  Volt(mV): 3003 
+11:00:04: SNSR: Average Current (uA): 1359.375 
+11:46:40: LWM2M: Status Next Run Time: 21-Oct-2024 12:00:00 
+
+14:05:36: LWM2M: Alarm Next Sample Time: 21-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 22-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 21-Oct-2024 15:00:00 
+15:00:00: LOGG: Meter Log: 97 
+17:46:40: LWM2M: Status Next Run Time: 21-Oct-2024 18:00:00 
+18:00:04: SNSR: Temp(C): 26  Volt(mV): 3001 
+18:00:04: SNSR: Average Current (uA): 140.625 
+20:46:40: LWM2M: Status Next Run Time: 21-Oct-2024 21:00:00 
+21:00:00: LOGG: Meter Log: 103 
+21:00:04: SNSR: Temp(C): 26  Volt(mV): 3000 
+21:00:04: SNSR: Average Current (uA): 15.625 
+21:00:50: GKCOAP: Report Next Time: 22-Oct-2024 21:00:50 
+21:00:50: NBIT: Coap Recovered: 0 
+21:00:51: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+21:00:54: NBIT: Lwm2m Recovered: 0 
+21:00:56: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+21:01:00: NBIT: Cereg: 2 
+21:01:05: NBIT: Cereg: 1 
+21:01:14: NBIT: Transmission: 410 
+21:01:15: NBIT: Earfcn: 3552 
+21:01:15: NBIT: Pci: 303  EarfcnOffset: 2 
+21:01:15: NBIT: Cell ID: 00744B5B 
+
+21:01:15: NBIT: RSRQ: -9  RSRP: -73 
+21:01:15: NBIT: SINR: 4  RSSI: -64 
+21:01:15: NBIT: TAC: 53152  Band: 8 
+21:01:15: NBIT: Opr Mode: 3  Tx Power: -40  ECL: 255 
+21:01:15: NBIT: Sleep Duration: 0 
+21:01:15: NBIT: Rx Time(s): 86 
+21:01:15: NBIT: Tx Time(s): 18 
+21:01:15: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+21:01:15: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+21:01:15: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+21:01:17: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+21:01:18: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+21:01:19: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+21:01:23: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+21:01:25: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+21:01:26: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+21:01:28: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+21:01:36: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+21:01:36: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+23:00:04: SNSR: Temp(C): 26  Volt(mV): 3001 
+23:00:04: SNSR: Average Current (uA): 125 
+23:46:40: LWM2M: Status Next Run Time: 22-Oct-2024 00:00:00 
+
+
+<22-Oct-2024>
+14:46:40: LWM2M: Status Next Run Time: 22-Oct-2024 15:00:00 
+15:00:00: LOGG: Meter Log: 121 
+17:35:05: GKCOAP: Status Code Changed: 1 
+17:35:06: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+17:35:10: NBIT: Cereg: 1 
+17:35:12: NBIT: Transmission: 420 
+17:35:13: FLSV: MCU Reset> User: 00000000 
+17:35:13: LWM2M: Reading Next Run Time: 22-Oct-2024 18:00:00 
+17:35:13: LWM2M: Reading Dispatch Dispatch Time: 23-Oct-2024 00:00:00 
+17:35:13: LWM2M: Status Next Run Time: 23-Oct-2024 03:00:00 
+17:35:13: LWM2M: Status Next Dispatch Time: 08-Nov-2024 00:00:00 
+17:35:13: LWM2M: Query Next Dispatch Time: 23-Oct-2024 00:00:00 
+17:35:13: GKCOAP: Report Start Time: 22-Oct-2024 18:00:00 
+17:35:13: NBIT: Temp(C): 25  Volt(mV): 2992  Modem Power State: ACTIVE 
+17:35:13: LWM2M: Query Next Run Time: 23-Oct-2024 00:00:00 
+17:35:13: SNSR: Temp(C): 25  Volt(mV): 2992 
+17:35:13: SNSR: Average Current (uA): 1125 
+17:35:17: NBIT: Cereg: 2 
+17:35:21: NBIT: Cereg: 1 
+17:35:47: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+17:35:48: NBIT: Earfcn: 3552 
+17:35:48: NBIT: Pci: 257  EarfcnOffset: 2 
+
+17:35:48: NBIT: Cell ID: 009E7B5D 
+17:35:48: NBIT: RSRQ: -10  RSRP: -78 
+17:35:48: NBIT: SINR: 12  RSSI: -69 
+17:35:48: NBIT: TAC: 53152  Band: 8 
+17:35:48: NBIT: Opr Mode: 3  Tx Power: 0  ECL: 0 
+17:35:48: NBIT: Sleep Duration: 0 
+17:35:48: NBIT: Rx Time(s): 214 
+17:35:48: NBIT: Tx Time(s): 25 
+17:35:48: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+17:35:48: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+17:35:50: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+17:35:50: NBIT: Transmission: 430 
+17:35:52: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+17:35:53: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+17:35:55: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+17:35:58: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+17:35:59: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+17:36:08: NBIT: Temp(C): 25  Volt(mV): 2992  Modem Power State: SLEEP 
+17:36:08: NBIT: Temp(C): 25  Volt(mV): 2992  Modem Power State: ACTIVE 
+17:36:10: NBIT: Cereg: 1 
+17:36:14: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+17:36:17: NBIT: Earfcn: 3552 
+
+17:36:17: NBIT: Pci: 303  EarfcnOffset: 2 
+17:36:17: NBIT: Cell ID: 00744B5B 
+17:36:17: NBIT: RSRQ: -9  RSRP: -76 
+17:36:17: NBIT: SINR: 5  RSSI: -67 
+17:36:17: NBIT: TAC: 53152  Band: 8 
+17:36:17: NBIT: Opr Mode: 3  Tx Power: -20  ECL: 255 
+17:36:17: NBIT: Sleep Duration: 7 
+17:36:17: NBIT: Rx Time(s): 396 
+17:36:17: NBIT: Tx Time(s): 38 
+17:36:22: NBIT: Temp(C): 25  Volt(mV): 2992  Modem Power State: SLEEP 
+17:36:23: NBIT: Temp(C): 25  Volt(mV): 2992  Modem Power State: SLEEP 
+17:37:06: GKCOAP: Report Next Time: 01-Jan-1970 00:00:00 
+17:46:40: LWM2M: Status Next Run Time: 22-Oct-2024 18:00:00 
+18:00:00: GKCOAP: Report Next Time: 23-Oct-2024 18:00:00 
+20:46:40: LWM2M: Status Next Run Time: 22-Oct-2024 21:00:00 
+23:35:13: SNSR: Temp(C): 26  Volt(mV): 3003 
+23:35:13: SNSR: Average Current (uA): 1343.75 
+23:46:40: LWM2M: Status Next Run Time: 23-Oct-2024 00:00:00 
+
+<23-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 24-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 24-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 24-Oct-2024 00:00:00 
+
+00:00:01: NBIT: Temp(C): 27  Volt(mV): 3001  Modem Power State: ACTIVE 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:11: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:15: NBIT: Temp(C): 27  Volt(mV): 3001  Modem Power State: SLEEP 
+00:00:15: NBIT: Temp(C): 27  Volt(mV): 3001  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 23-Oct-2024 03:00:00 
+03:01:00: LOGG: Meter Log: 127 
+05:35:13: SNSR: Temp(C): 27  Volt(mV): 3001 
+05:35:13: SNSR: Average Current (uA): 78.125 
+05:46:40: LWM2M: Status Next Run Time: 23-Oct-2024 06:00:00 
+06:35:13: SNSR: Temp(C): 27  Volt(mV): 3003 
+06:35:13: SNSR: Average Current (uA): 749.9999 
+08:46:40: LWM2M: Status Next Run Time: 23-Oct-2024 09:00:00 
+09:01:00: LOGG: Meter Log: 133 
+11:46:40: LWM2M: Status Next Run Time: 23-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 23-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 24-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 23-Oct-2024 15:00:00 
+15:01:00: LOGG: Meter Log: 139 
+17:35:13: SNSR: Temp(C): 26  Volt(mV): 3001 
+17:35:13: SNSR: Average Current (uA): -15.625 
+17:46:40: LWM2M: Status Next Run Time: 23-Oct-2024 18:00:00 
+
+18:00:00: GKCOAP: Report Next Time: 24-Oct-2024 18:00:00 
+18:00:00: NBIT: Coap Recovered: 0 
+18:00:01: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+18:00:04: NBIT: Lwm2m Recovered: 0 
+18:00:34: NBIT: Transmission: 440 
+
+18:00:59: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+18:00:59: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+18:35:13: SNSR: Temp(C): 26  Volt(mV): 3003 
+18:35:13: SNSR: Average Current (uA): 703.125 
+20:46:40: LWM2M: Status Next Run Time: 23-Oct-2024 21:00:00 
+21:01:00: LOGG: Meter Log: 145 
+23:44:28: NBIT: Cereg: 1 
+23:44:28: NBIT: Coap Recovered: 0 
+23:44:29: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+23:44:31: NBIT: Lwm2m Recovered: 0 
+23:44:54: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+23:44:54: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+23:46:40: LWM2M: Status Next Run Time: 24-Oct-2024 00:00:00 
+
+<24-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 25-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 25-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 25-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:10: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:13: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:34: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+
+00:00:34: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 24-Oct-2024 03:00:00 
+03:01:00: LOGG: Meter Log: 151 
+05:35:13: SNSR: Temp(C): 27  Volt(mV): 3001 
+05:35:13: SNSR: Average Current (uA): 46.875 
+05:46:40: LWM2M: Status Next Run Time: 24-Oct-2024 06:00:00 
+08:46:40: LWM2M: Status Next Run Time: 24-Oct-2024 09:00:00 
+09:01:00: LOGG: Meter Log: 157 
+10:35:13: SNSR: Temp(C): 27  Volt(mV): 3003 
+10:35:13: SNSR: Average Current (uA): 109.375 
+11:46:40: LWM2M: Status Next Run Time: 24-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 24-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 25-Oct-2024 14:05:36 
+14:39:13: GKCOAP: Status Code Changed: 64 
+14:39:14: NBIT: Coap Recovered: 0 
+14:39:15: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+14:39:16: NBIT: Cereg: 1 
+
+14:39:26: NBIT: Earfcn: 3552 
+14:39:26: NBIT: Pci: 257  EarfcnOffset: 2 
+14:39:26: NBIT: Cell ID: 009E7B5D 
+14:39:26: NBIT: RSRQ: -8  RSRP: -76 
+14:39:26: NBIT: SINR: 10  RSSI: -68 
+14:39:26: NBIT: TAC: 53152  Band: 8 
+14:39:26: NBIT: Opr Mode: 3  Tx Power: 10  ECL: 0 
+14:39:26: NBIT: Sleep Duration: 1620428 
+14:39:26: NBIT: Rx Time(s): 1438 
+14:39:26: NBIT: Tx Time(s): 93 
+14:39:30: NBIT: Lwm2m Recovered: 0 
+14:39:30: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+14:39:30: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+14:39:36: NBIT: Coap Recovered: 0 
+14:39:37: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+14:39:41: NBIT: Lwm2m Recovered: 0 
+14:39:46: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+14:39:46: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+14:39:46: LWM2M: Notify: 10377  : 0  : 3  Status: 1  Ack: 2 
+14:39:46: NBIT: Transmission: 450 
+14:39:46: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+14:39:49: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+
+14:39:50: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+14:39:52: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+14:39:54: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+14:39:56: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+14:39:58: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+14:40:03: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+14:40:03: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+14:41:13: GKCOAP: Report Next Time: 01-Jan-1970 00:00:00 
+14:41:13: GKCOAP: Status Code Changed: 0 
+14:41:36: NBIT: Coap Recovered: 0 
+14:41:37: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+14:41:40: NBIT: Cereg: 1 
+14:41:42: NBIT: Lwm2m Recovered: 0 
+14:41:46: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+14:41:50: NBIT: Earfcn: 3552 
+14:41:50: NBIT: Pci: 303  EarfcnOffset: 2 
+14:41:50: NBIT: Cell ID: 00744B5B 
+14:41:50: NBIT: RSRQ: -12  RSRP: -80 
+14:41:50: NBIT: SINR: 0  RSSI: -68 
+14:41:50: NBIT: TAC: 53152  Band: 8 
+14:41:50: NBIT: Opr Mode: 3  Tx Power: 0  ECL: 0 
+14:41:50: NBIT: Sleep Duration: 1621405 
+
+14:41:50: NBIT: Rx Time(s): 1715 
+14:41:50: NBIT: Tx Time(s): 126 
+14:41:51: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+14:41:51: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+14:46:40: LWM2M: Status Next Run Time: 24-Oct-2024 15:00:00 
+15:01:00: LOGG: Meter Log: 163 
+17:35:13: SNSR: Temp(C): 26  Volt(mV): 3001 
+17:35:13: SNSR: Average Current (uA): 0 
+17:46:40: LWM2M: Status Next Run Time: 24-Oct-2024 18:00:00 
+18:00:00: GKCOAP: Report Next Time: 25-Oct-2024 18:00:00 
+18:00:00: NBIT: Coap Recovered: 0 
+18:00:01: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: ACTIVE 
+18:00:06: NBIT: Cereg: 1 
+18:00:08: NBIT: Lwm2m Recovered: 0 
+18:00:35: NBIT: Transmission: 460 
+
+18:00:42: NBIT: Earfcn: 3552 
+18:00:42: NBIT: Pci: 257  EarfcnOffset: 2 
+18:00:42: NBIT: Cell ID: 009E7B5D 
+18:00:42: NBIT: RSRQ: -10  RSRP: -78 
+18:00:42: NBIT: SINR: 4  RSSI: -68 
+18:00:42: NBIT: TAC: 53152  Band: 8 
+18:00:42: NBIT: Opr Mode: 3  Tx Power: 0  ECL: 0 
+18:00:42: NBIT: Sleep Duration: 1740290 
+18:00:42: NBIT: Rx Time(s): 2021 
+18:00:42: NBIT: Tx Time(s): 141 
+18:00:47: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: SLEEP 
+18:00:47: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: SLEEP 
+20:46:40: LWM2M: Status Next Run Time: 24-Oct-2024 21:00:00 
+21:01:00: LOGG: Meter Log: 169 
+23:46:40: LWM2M: Status Next Run Time: 25-Oct-2024 00:00:00 
+
+<25-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 26-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 26-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 26-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:09: LWM2M: Request: 10376  : 0  : 6  Type: 10  Status: 0 
+
+00:00:09: LWM2M: Request: 10376  : 1  : 6  Type: 10  Status: 0 
+00:00:09: LWM2M: Notify: 10376  : 0  : 6  Status: 1  Ack: 2 
+00:00:10: LWM2M: Request: 10377  : 0  : 3  Type: 10  Status: 0 
+00:00:13: LWM2M: Observe: 10376  : 0  : 6  Status: 0  Index: 0 
+00:00:14: LWM2M: Observe: 10376  : 1  : 6  Status: 0  Index: 0 
+00:00:15: LWM2M: Observe: 10377  : 0  : 3  Status: 0  Index: 0 
+00:00:18: LWM2M: Notify: 10376  : 1  : 6  Status: 0  Ack: 0 
+00:00:20: LWM2M: Notify: 10377  : 0  : 3  Status: 0  Ack: 0 
+00:00:23: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:27: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+00:00:27: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 25-Oct-2024 03:00:00 
+03:01:00: LOGG: Meter Log: 175 
+05:35:13: SNSR: Temp(C): 27  Volt(mV): 3003 
+05:35:13: SNSR: Average Current (uA): 0 
+05:46:40: LWM2M: Status Next Run Time: 25-Oct-2024 06:00:00 
+08:46:40: LWM2M: Status Next Run Time: 25-Oct-2024 09:00:00 
+09:01:00: LOGG: Meter Log: 181 
+11:46:40: LWM2M: Status Next Run Time: 25-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 25-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 26-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 25-Oct-2024 15:00:00 
+
+15:01:00: LOGG: Meter Log: 187 
+17:35:13: SNSR: Temp(C): 25  Volt(mV): 3001 
+17:35:13: SNSR: Average Current (uA): 31.25 
+17:46:40: LWM2M: Status Next Run Time: 25-Oct-2024 18:00:00 
+18:00:00: GKCOAP: Report Next Time: 26-Oct-2024 18:00:00 
+18:00:00: NBIT: Coap Recovered: 0 
+18:00:01: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: ACTIVE 
+18:00:03: NBIT: Transmission: 470 
+18:00:04: NBIT: Lwm2m Recovered: 0 
+
+18:00:46: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: SLEEP 
+18:00:46: NBIT: Temp(C): 25  Volt(mV): 3003  Modem Power State: SLEEP 
+20:46:40: LWM2M: Status Next Run Time: 25-Oct-2024 21:00:00 
+21:01:00: LOGG: Meter Log: 193 
+21:35:13: SNSR: Temp(C): 25  Volt(mV): 3001 
+21:35:13: SNSR: Average Current (uA): 1406.25 
+23:44:34: NBIT: Cereg: 1 
+23:44:34: NBIT: Coap Recovered: 0 
+23:44:35: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+23:44:37: NBIT: Lwm2m Recovered: 0 
+23:44:59: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+23:44:59: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+23:46:40: LWM2M: Status Next Run Time: 26-Oct-2024 00:00:00 
+
+<26-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 27-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 27-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 27-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:11: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:13: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:16: NBIT: Earfcn: 3552 
+
+00:00:16: NBIT: Pci: 257  EarfcnOffset: 2 
+00:00:16: NBIT: Cell ID: 009E7B5D 
+00:00:16: NBIT: RSRQ: -8  RSRP: -74 
+00:00:16: NBIT: SINR: 7  RSSI: -66 
+00:00:16: NBIT: TAC: 53152  Band: 8 
+00:00:16: NBIT: Opr Mode: 3  Tx Power: -40  ECL: 255 
+00:00:17: NBIT: Sleep Duration: 2818845 
+00:00:17: NBIT: Rx Time(s): 2822 
+00:00:17: NBIT: Tx Time(s): 200 
+00:00:18: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+00:00:18: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 26-Oct-2024 03:00:00 
+03:01:00: LOGG: Meter Log: 199 
+05:35:13: SNSR: Temp(C): 26  Volt(mV): 3003 
+05:35:13: SNSR: Average Current (uA): 15.625 
+05:46:40: LWM2M: Status Next Run Time: 26-Oct-2024 06:00:00 
+08:35:13: SNSR: Temp(C): 26  Volt(mV): 3001 
+08:35:13: SNSR: Average Current (uA): 687.4999 
+08:46:40: LWM2M: Status Next Run Time: 26-Oct-2024 09:00:00 
+09:01:00: LOGG: Meter Log: 205 
+11:46:40: LWM2M: Status Next Run Time: 26-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 26-Oct-2024 14:05:36 
+
+14:05:36: LWM2M: Alarm Stop Sample Time: 27-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 26-Oct-2024 15:00:00 
+15:01:00: LOGG: Meter Log: 211 
+17:35:13: SNSR: Temp(C): 28  Volt(mV): 3001 
+17:35:13: SNSR: Average Current (uA): 31.25 
+17:46:40: LWM2M: Status Next Run Time: 26-Oct-2024 18:00:00 
+18:00:00: GKCOAP: Report Next Time: 27-Oct-2024 18:00:00 
+18:00:00: NBIT: Coap Recovered: 0 
+18:00:01: NBIT: Temp(C): 28  Volt(mV): 3003  Modem Power State: ACTIVE 
+18:00:03: NBIT: Lwm2m Recovered: 0 
+
+18:00:43: NBIT: Temp(C): 28  Volt(mV): 3003  Modem Power State: SLEEP 
+18:00:43: NBIT: Temp(C): 28  Volt(mV): 3003  Modem Power State: SLEEP 
+20:46:40: LWM2M: Status Next Run Time: 26-Oct-2024 21:00:00 
+21:01:00: LOGG: Meter Log: 217 
+23:44:30: NBIT: Cereg: 1 
+23:44:30: NBIT: Coap Recovered: 0 
+23:44:31: NBIT: Temp(C): 28  Volt(mV): 3001  Modem Power State: ACTIVE 
+23:44:34: NBIT: Lwm2m Recovered: 0 
+23:44:56: NBIT: Temp(C): 28  Volt(mV): 3001  Modem Power State: SLEEP 
+23:44:57: NBIT: Temp(C): 28  Volt(mV): 3001  Modem Power State: SLEEP 
+23:46:40: LWM2M: Status Next Run Time: 27-Oct-2024 00:00:00 
+
+<27-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 28-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 28-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 28-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 28  Volt(mV): 3001  Modem Power State: ACTIVE 
+00:00:02: NBIT: Transmission: 480 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:10: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:12: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:17: NBIT: Earfcn: 3552 
+00:00:17: NBIT: Pci: 257  EarfcnOffset: 2 
+
+00:00:17: NBIT: Cell ID: 009E7B5D 
+00:00:17: NBIT: RSRQ: -8  RSRP: -74 
+00:00:17: NBIT: SINR: 10  RSSI: -65 
+00:00:17: NBIT: TAC: 53152  Band: 8 
+00:00:17: NBIT: Opr Mode: 3  Tx Power: -40  ECL: 255 
+00:00:17: NBIT: Sleep Duration: 3681980 
+00:00:17: NBIT: Rx Time(s): 3429 
+00:00:17: NBIT: Tx Time(s): 241 
+00:00:19: NBIT: Temp(C): 28  Volt(mV): 3001  Modem Power State: SLEEP 
+00:00:19: NBIT: Temp(C): 28  Volt(mV): 3001  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 27-Oct-2024 03:00:00 
+03:01:00: LOGG: Meter Log: 223 
+05:35:13: SNSR: Temp(C): 28  Volt(mV): 3001 
+05:35:13: SNSR: Average Current (uA): 0 
+05:46:40: LWM2M: Status Next Run Time: 27-Oct-2024 06:00:00 
+08:46:40: LWM2M: Status Next Run Time: 27-Oct-2024 09:00:00 
+09:01:00: LOGG: Meter Log: 229 
+11:46:40: LWM2M: Status Next Run Time: 27-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 27-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 28-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 27-Oct-2024 15:00:00 
+15:01:00: LOGG: Meter Log: 235 
+
+17:35:13: SNSR: Temp(C): 30  Volt(mV): 3003 
+17:35:13: SNSR: Average Current (uA): 15.625 
+17:46:40: LWM2M: Status Next Run Time: 27-Oct-2024 18:00:00 
+18:00:00: GKCOAP: Report Next Time: 28-Oct-2024 18:00:00 
+18:00:00: NBIT: Coap Recovered: 0 
+18:00:01: NBIT: Temp(C): 30  Volt(mV): 3000  Modem Power State: ACTIVE 
+18:00:03: NBIT: Lwm2m Recovered: 0 
+
+18:00:41: NBIT: Temp(C): 30  Volt(mV): 3000  Modem Power State: SLEEP 
+18:00:41: NBIT: Temp(C): 30  Volt(mV): 3000  Modem Power State: SLEEP 
+20:46:40: LWM2M: Status Next Run Time: 27-Oct-2024 21:00:00 
+21:01:00: LOGG: Meter Log: 241 
+23:44:30: NBIT: Cereg: 1 
+23:44:31: NBIT: Coap Recovered: 0 
+23:44:31: NBIT: Temp(C): 30  Volt(mV): 3001  Modem Power State: ACTIVE 
+23:44:34: NBIT: Lwm2m Recovered: 0 
+23:44:56: NBIT: Temp(C): 30  Volt(mV): 3001  Modem Power State: SLEEP 
+23:44:56: NBIT: Temp(C): 30  Volt(mV): 3001  Modem Power State: SLEEP 
+23:46:40: LWM2M: Status Next Run Time: 28-Oct-2024 00:00:00 
+
+<28-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 29-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 29-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 29-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 30  Volt(mV): 3001  Modem Power State: ACTIVE 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:10: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:13: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:16: NBIT: Earfcn: 3552 
+00:00:16: NBIT: Pci: 257  EarfcnOffset: 2 
+00:00:16: NBIT: Cell ID: 009E7B5D 
+
+00:00:16: NBIT: RSRQ: -7  RSRP: -74 
+00:00:16: NBIT: SINR: 11  RSSI: -67 
+00:00:16: NBIT: TAC: 53152  Band: 8 
+00:00:16: NBIT: Opr Mode: 3  Tx Power: -40  ECL: 255 
+00:00:16: NBIT: Sleep Duration: 4545129 
+00:00:16: NBIT: Rx Time(s): 4011 
+00:00:16: NBIT: Tx Time(s): 275 
+00:00:17: NBIT: Temp(C): 30  Volt(mV): 3001  Modem Power State: SLEEP 
+00:00:17: NBIT: Temp(C): 30  Volt(mV): 3001  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 28-Oct-2024 03:00:00 
+03:01:00: LOGG: Meter Log: 247 
+05:35:13: SNSR: Temp(C): 29  Volt(mV): 3001 
+05:35:13: SNSR: Average Current (uA): -31.25 
+05:46:40: LWM2M: Status Next Run Time: 28-Oct-2024 06:00:00 
+08:46:40: LWM2M: Status Next Run Time: 28-Oct-2024 09:00:00 
+09:01:00: LOGG: Meter Log: 253 
+11:46:40: LWM2M: Status Next Run Time: 28-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 28-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 29-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 28-Oct-2024 15:00:00 
+15:01:00: LOGG: Meter Log: 259 
+17:35:13: SNSR: Temp(C): 26  Volt(mV): 3001 
+
+17:35:13: SNSR: Average Current (uA): 46.875 
+17:46:40: LWM2M: Status Next Run Time: 28-Oct-2024 18:00:00 
+18:00:00: GKCOAP: Report Next Time: 29-Oct-2024 18:00:00 
+18:00:00: NBIT: Coap Recovered: 0 
+18:00:01: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: ACTIVE 
+18:00:03: NBIT: Lwm2m Recovered: 0 
+18:00:36: NBIT: Transmission: 490 
+
+18:00:45: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+18:00:45: NBIT: Temp(C): 26  Volt(mV): 3003  Modem Power State: SLEEP 
+20:46:40: LWM2M: Status Next Run Time: 28-Oct-2024 21:00:00 
+21:01:00: LOGG: Meter Log: 265 
+23:44:30: NBIT: Cereg: 1 
+23:44:30: NBIT: Coap Recovered: 0 
+23:44:31: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+23:44:34: NBIT: Lwm2m Recovered: 0 
+23:44:56: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+23:44:56: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+23:46:40: LWM2M: Status Next Run Time: 29-Oct-2024 00:00:00 
+
+<29-Oct-2024>
+00:00:00: LWM2M: Reading Dispatch Dispatch Time: 30-Oct-2024 00:00:00 
+00:00:00: LWM2M: Query Next Dispatch Time: 30-Oct-2024 00:00:00 
+00:00:00: NBIT: Coap Recovered: 0 
+00:00:01: LWM2M: Query Next Run Time: 30-Oct-2024 00:00:00 
+00:00:01: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: ACTIVE 
+00:00:04: NBIT: Lwm2m Recovered: 0 
+00:00:10: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:13: LWM2M: Notify: 10376  : 0  : 6  Status: 0  Ack: 0 
+00:00:16: NBIT: Earfcn: 3552 
+00:00:16: NBIT: Pci: 257  EarfcnOffset: 2 
+00:00:16: NBIT: Cell ID: 009E7B5D 
+
+00:00:16: NBIT: RSRQ: -7  RSRP: -75 
+00:00:16: NBIT: SINR: 11  RSSI: -68 
+00:00:16: NBIT: TAC: 53152  Band: 8 
+00:00:16: NBIT: Opr Mode: 3  Tx Power: -20  ECL: 255 
+00:00:16: NBIT: Sleep Duration: 5408255 
+00:00:16: NBIT: Rx Time(s): 4621 
+00:00:16: NBIT: Tx Time(s): 323 
+00:00:18: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+00:00:18: NBIT: Temp(C): 26  Volt(mV): 3001  Modem Power State: SLEEP 
+02:46:40: LWM2M: Status Next Run Time: 29-Oct-2024 03:00:00 
+03:01:00: LOGG: Meter Log: 271 
+05:35:13: SNSR: Temp(C): 27  Volt(mV): 3003 
+05:35:13: SNSR: Average Current (uA): 78.125 
+05:46:40: LWM2M: Status Next Run Time: 29-Oct-2024 06:00:00 
+08:46:40: LWM2M: Status Next Run Time: 29-Oct-2024 09:00:00 
+09:01:00: LOGG: Meter Log: 277 
+11:35:13: SNSR: Temp(C): 27  Volt(mV): 3003 
+11:35:13: SNSR: Average Current (uA): 109.375 
+11:46:40: LWM2M: Status Next Run Time: 29-Oct-2024 12:00:00 
+14:05:36: LWM2M: Alarm Next Sample Time: 29-Oct-2024 14:05:36 
+14:05:36: LWM2M: Alarm Stop Sample Time: 30-Oct-2024 14:05:36 
+14:46:40: LWM2M: Status Next Run Time: 29-Oct-2024 15:00:00 
+
+15:01:00: LOGG: Meter Log: 283 
+16:04:38: GKCOAP: Status Code Changed: 1 
+16:04:39: NBIT: Coap Recovered: 0 
+16:04:40: NBIT: Temp(C): 26  Volt(mV): 3000  Modem Power State: ACTIVE 
+16:04:43: NBIT: Cereg: 1 
+16:04:46: NBIT: Lwm2m Recovered: 0 
+
+16:35:10: NBIT: Coap Recovered: 0 
+16:35:10: NBIT: Temp(C): 26  Volt(mV): 3000  Modem Power State: ACTIVE 
+16:35:13: NBIT: Lwm2m Recovered: 0 
+
+16:35:21: NBIT: Temp(C): 27  Volt(mV): 3003  Modem Power State: SLEEP 
+16:35:21: NBIT: Temp(C): 27  Volt(mV): 3003  Modem Power State: SLEEP 
+16:36:19: NBIT: Coap Recovered: 0 
+16:36:20: NBIT: Cereg: 1 
+16:36:20: NBIT: Temp(C): 27  Volt(mV): 3003  Modem Power State: ACTIVE 
+16:36:20: NBIT: Cereg: 0 
+16:36:47: NBIT: Lwm2m Recovered: 3 
+16:36:53: NBIT: Cereg: 2 
+16:36:55: NBIT: Cereg: 1 
+
+16:45:33: FLSV: MCU Reset> User: 00000000 
+16:45:33: LWM2M: Reading Next Run Time: 29-Oct-2024 17:00:00 
+16:45:33: LWM2M: Reading Dispatch Dispatch Time: 30-Oct-2024 00:00:00 
+16:45:33: LWM2M: Status Next Run Time: 30-Oct-2024 03:00:00 
+16:45:33: LWM2M: Status Next Dispatch Time: 08-Nov-2024 00:00:00 
+16:45:33: LWM2M: Query Next Dispatch Time: 30-Oct-2024 00:00:00 
+16:45:33: GKCOAP: Report Start Time: 29-Oct-2024 17:00:00 
+16:45:33: NBIT: Temp(C): 25  Volt(mV): 2992  Modem Power State: ACTIVE 
+16:45:33: LWM2M: Query Next Run Time: 30-Oct-2024 00:00:00 
+16:45:33: SNSR: Temp(C): 25  Volt(mV): 2992 
+16:45:33: SNSR: Average Current (uA): 31.25 
+16:45:37: NBIT: Cereg: 2 
+16:45:44: NBIT: Cereg: 1 
+16:45:53: NBIT: Temp(C): 25  Volt(mV): 2992  Modem Error: RESP_ERR 
+
