@@ -258,6 +258,7 @@ uint8_t UTILI_GetMeterModel(CFG_Transmission_t _transmissionType, float _literPe
 				_meterModelIndex= 0x07;
 			}
 			break;
+		case SIEMENS_Mode:
 		case ELSTER_Mode:
 			if(1== _literPerPulse)
 			{

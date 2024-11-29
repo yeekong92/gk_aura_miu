@@ -1,5 +1,29 @@
 _______________________________________________
 Firmware Release:
+v2.8.N.5a7df90
+=========================================
+- Firmware release for Aura NBIOT:
+Bugs fix:
+1) 
+2) 
+
+Feature Added:
+1) add support for SIEMENS sensor, pulse mode 2
+2)
+
+
+config size: 9072
+config version: 0032
+
+
+app compatibility:
+Aura Interface App V1.3.2
+Aura Settings App V0.0.2
+Aura Production App V1.2.5
+Aura Update Station V1.0.1
+
+_______________________________________________
+Firmware Release:
 v2.7.N.e365513
 =========================================
 - Firmware release for Aura NBIOT:
